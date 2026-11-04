@@ -23,7 +23,7 @@
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "bundleIdentifier": "com.atominosconsulting.nahom",
-      "buildNumber": "23",
+      "buildNumber": "24",
       "associatedDomains": [
         "applinks:nahom.e3esg.com",
         "applinks:app.managemygate.com",
@@ -211,14 +211,14 @@
         {
           "photosPermission": "Nahom requires photo library access to upload receipt images and other supported attachments.",
           "cameraPermission": "Nahom requires camera access to capture receipt photos, scan visitor QR passes, and capture maintenance attachments.",
-          "microphonePermission": false
+          "microphonePermission": "Nahom requires microphone access to enable real-time voice conversation with the AI assistant."
         }
       ],
       [
         "expo-camera",
         {
           "cameraPermission": "Nahom requires camera access to capture receipt photos, scan visitor QR passes, and capture maintenance attachments.",
-          "microphonePermission": false,
+          "microphonePermission": "Nahom requires microphone access to enable real-time voice conversation with the AI assistant.",
           "recordAudioAndroid": false
         }
       ],

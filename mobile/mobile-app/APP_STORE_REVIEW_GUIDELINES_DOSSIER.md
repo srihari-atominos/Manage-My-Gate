@@ -14,7 +14,7 @@
 | **Option A (Phone OTP)** | **Phone:** `9999999999` (Country: India `+91 9999999999`) <br> **OTP Code:** `1234` *(4-digit OTP)* |
 | **Option B (Community Admin Email)** | **Email:** `naveenpv5886@gmail.com` <br> **Password:** `123456` *(or `1234`)* <br> **Community:** Nexus Community (Role: Community Admin) |
 | **Option C (Resident Email)** | **Email:** `naveen@atominosconsulting.com` <br> **Password:** `123456` *(or `1234`)* |
-| **iOS Build Number** | `23` |
+| **iOS Build Number** | `24` |
 | **Backend Environment** | `https://nahom.e3esg.com` |
 | **Notes / Instructions** | *See the "Review Notes for Apple Review Team" section below.* |
 
