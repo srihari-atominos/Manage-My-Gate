@@ -28,7 +28,7 @@ export class GeminiLiveSocket {
     liveEndpoint: string,
     ephemeralToken: string,
     model: string,
-    voiceName: string = 'Puck',
+    voiceName: string = 'Charon',
     authorizedFeatures: AssistantFeature[] = [],
     tools: any[] = []
   ): Promise<void> {

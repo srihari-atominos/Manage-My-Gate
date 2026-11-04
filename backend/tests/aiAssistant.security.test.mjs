@@ -825,7 +825,7 @@ test('25. Data Access: Check Amenity Availability returns slots and booking link
     assert.equal(result.data.found, true);
     assert.equal(result.data.name, 'Tennis Court');
     assert.equal(result.data.availableSlotsCount, 2);
-    assert.match(result.action.route, /\/\(resident\)\/amenities\/507f1f77bcf86cd799439099/);
+    assert.match(result.action.route, /\/\(resident\)\/amenities\/(?:booking\/)?507f1f77bcf86cd799439099/);
   } finally {
     resetTestServices();
   }

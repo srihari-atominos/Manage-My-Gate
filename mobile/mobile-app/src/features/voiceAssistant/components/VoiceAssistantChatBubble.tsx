@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Pressable, ActivityIndicator, TextInput, Platform, Clipboard } from 'react-native';
+import { View, Pressable, ActivityIndicator, TextInput, Platform, Clipboard, Alert, Image as RNImage } from 'react-native';
 import { Text } from '@/components/ui/text';
 import {
   Sparkles,
@@ -21,9 +21,13 @@ import {
   Copy,
   Pencil,
   CreditCard,
+  Flag,
 } from 'lucide-react-native';
 import type { AssistantMessage } from '../store/voiceAssistantSlice';
 import { AIInteractiveOptions } from './AIInteractiveOptions';
+import { AIAmenityBookingTemplateCard } from './AIAmenityBookingTemplateCard';
+import { AIAmenityCreationTemplateCard } from './AIAmenityCreationTemplateCard';
+import { AIComplaintCreationTemplateCard } from './AIComplaintCreationTemplateCard';
 
 interface VoiceAssistantChatBubbleProps {
   message: AssistantMessage;
@@ -52,7 +56,9 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 }) => {
   const isUser = message.sender === 'user';
   const [copied, setCopied] = useState(false);
+  const [reported, setReported] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [isModifyingDetails, setIsModifyingDetails] = useState(false);
   const [editText, setEditText] = useState(message.text);
   const copyTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -63,6 +69,33 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
       }
     };
   }, []);
+
+  const handleReportResponse = () => {
+    Alert.alert(
+      'Report AI Response',
+      'Help improve Nahom AI by flagging objectionable, inaccurate, or inappropriate responses.',
+      [
+        {
+          text: 'Inaccurate Information',
+          onPress: () => {
+            setReported(true);
+            Alert.alert('Report Received', 'Thank you for your feedback. This response has been flagged for review.');
+          },
+        },
+        {
+          text: 'Inappropriate Content',
+          onPress: () => {
+            setReported(true);
+            Alert.alert('Report Received', 'Thank you for your feedback. This response has been flagged for review.');
+          },
+        },
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+      ]
+    );
+  };
 
   const handleCopy = async (textToCopy: string) => {
     if (!textToCopy) return;
@@ -181,15 +214,32 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
     }
 
     return (
-      <View className="w-full items-end my-1.5 px-2">
-        <View className="bg-primary px-4 py-2.5 rounded-2xl rounded-tr-xs max-w-[85%] shadow-2xs">
+      <View className="w-full items-end my-1.5 px-0.5">
+        <View className="bg-primary px-3.5 py-2.5 rounded-2xl rounded-tr-xs max-w-[85%] shadow-2xs">
+          {Array.isArray(message.metadata?.attachments) && message.metadata.attachments.length > 0 && (
+            <View className="flex-row flex-wrap gap-1.5 mb-2">
+              {message.metadata.attachments.map((att: any, idx: number) => {
+                const uri = att?.uri || att?.url || (typeof att === 'string' ? att : null);
+                if (!uri) return null;
+                return (
+                  <RNImage
+                    key={idx}
+                    source={{ uri }}
+                    className="w-16 h-16 rounded-lg bg-black/20"
+                    resizeMode="cover"
+                    accessibilityLabel="Attached photo"
+                  />
+                );
+              })}
+            </View>
+          )}
           <Text className="text-sm font-medium text-primary-foreground leading-relaxed">
             {message.text}
           </Text>
         </View>
 
         {/* Action row with timestamp, Copy, and Edit buttons */}
-        <View className="flex-row items-center gap-2 mt-1 pe-1">
+        <View className="flex-row items-center gap-2 mt-1 pe-0.5">
           <Text className="text-[10px] text-muted-foreground">
             {formatTimestamp(message.timestamp)}
           </Text>
@@ -241,6 +291,9 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
     ? structuredData.options
     : [];
   const interactiveConfig = message.metadata?.interactiveConfig || structuredData?.interactiveConfig;
+  const bookingTemplate = message.metadata?.bookingTemplate || structuredData?.bookingTemplate;
+  const creationTemplate = message.metadata?.creationTemplate || structuredData?.creationTemplate;
+  const complaintTemplate = message.metadata?.complaintTemplate || structuredData?.complaintTemplate;
   const topExpenseCategories = Array.isArray(structuredData?.topExpenseCategories)
     ? structuredData.topExpenseCategories
     : [];
@@ -249,6 +302,37 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
     : [];
 
   const actionCard = message?.metadata?.actionCard;
+
+  // Synthesize template if user tapped "Change Details" on an action confirmation proposal
+  const effectiveCreationTemplate = creationTemplate || (isModifyingDetails && actionCard?.actionType?.includes('AMENITY') ? {
+    archetype: 'SHARED_CAPACITY',
+    archetypeLabel: 'Shared Capacity',
+    name: actionCard.details?.['Facility Name'] || actionCard.title || 'Community Facility',
+    category: actionCard.details?.['Category'] || 'General',
+    location: actionCard.details?.['Location'] || 'Community Campus',
+    capacity: parseInt(actionCard.details?.['Capacity'] || '30', 10) || 30,
+    openTime: '06:00',
+    closeTime: '21:00',
+    slotDurationMinutes: 60,
+    bufferTimeMinutes: 15,
+    isPaid: false,
+    ratePerHour: 0,
+    allowCustomCategory: true,
+    allowCustomCapacity: true,
+    allowCustomSlots: true,
+    allowCustomBuffer: true,
+    maxPhotos: 5,
+  } : null);
+
+  const effectiveComplaintTemplate = complaintTemplate || (isModifyingDetails && (actionCard?.actionType?.includes('COMPLAINT') || actionCard?.actionType?.includes('MAINTENANCE')) ? {
+    title: actionCard.details?.['Issue'] || actionCard.details?.['Title'] || actionCard.title || 'Maintenance Issue',
+    category: actionCard.details?.['Category'] || actionCard.details?.['Trade'] || 'Plumbing',
+    priority: actionCard.details?.['Priority'] || 'Medium',
+    location: actionCard.details?.['Location'] || actionCard.details?.['Unit'] || '',
+    description: actionCard.details?.['Description'] || actionCard.summary || '',
+    allowCustomCategory: true,
+    maxPhotos: 5,
+  } : null);
 
   if (!message) {
     return null;
@@ -260,31 +344,65 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
   }
 
   // Assistant bubble
+  const hasFullWidthTemplate = Boolean(bookingTemplate || effectiveCreationTemplate || effectiveComplaintTemplate);
+
   return (
-    <View className="w-full items-start my-2 px-2">
-      <View className="flex-row items-start max-w-[95%]">
+    <View className="w-full items-start my-1.5 px-0.5">
+      <View className="flex-row items-start w-full max-w-full">
         {/* Gemini Avatar Icon */}
         <View className="w-7 h-7 rounded-full bg-primary/10 border border-primary/20 items-center justify-center me-2 mt-0.5 shrink-0 shadow-2xs">
           <Sparkles size={14} className="text-primary" />
         </View>
 
-        <View className="flex-1">
-          <View className="bg-card border border-border/80 px-4 py-3 rounded-2xl rounded-tl-xs shadow-2xs">
+        <View className="flex-1 w-full min-w-0">
+          <View className="bg-secondary/60 dark:bg-secondary/40 border border-border/70 p-3 sm:p-3.5 rounded-2xl rounded-tl-xs shadow-2xs w-full">
             {/* Natural language response is always rendered as the primary text */}
             <Text className="text-sm font-normal text-foreground leading-relaxed">
               {message.text}
             </Text>
 
+            {/* Unified Amenity Booking Template Card */}
+            {bookingTemplate && (
+              <AIAmenityBookingTemplateCard
+                template={bookingTemplate}
+                disabled={isActionExecuting}
+                onNavigate={onNavigate}
+                onSubmitBooking={(utterance) => onSelectOption?.(utterance)}
+              />
+            )}
+
+            {/* Unified Amenity Creation Template Card with Custom Specs & Live Camera/Gallery Photos */}
+            {effectiveCreationTemplate && (
+              <AIAmenityCreationTemplateCard
+                template={effectiveCreationTemplate}
+                disabled={isActionExecuting}
+                onNavigate={onNavigate}
+                onCancel={() => setIsModifyingDetails(false)}
+              />
+            )}
+
+            {/* Unified Complaint & Helpdesk Creation Template Card with Custom Category & Live Camera/Gallery Photos */}
+            {effectiveComplaintTemplate && (
+              <AIComplaintCreationTemplateCard
+                template={effectiveComplaintTemplate}
+                disabled={isActionExecuting}
+                onNavigate={onNavigate}
+                onCancel={() => setIsModifyingDetails(false)}
+              />
+            )}
+
             {/* Universal Interactive Options (Cards & Chips) */}
-            {options.length > 0 && (
+            {options.length > 0 && !bookingTemplate && !effectiveCreationTemplate && !effectiveComplaintTemplate && (
               <AIInteractiveOptions
                 messageId={message.id}
                 options={options}
                 interactiveConfig={interactiveConfig}
                 disabled={isActionExecuting}
+                onNavigate={onNavigate}
                 onSelectOption={onSelectOption}
                 onDeselectOption={onDeselectOption}
                 onMultiSelectSubmit={onMultiSelectSubmit}
+                onChangeDetails={() => setIsModifyingDetails(true)}
               />
             )}
 
@@ -335,7 +453,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 
             {/* Two-Phase Action Confirmation Proposal Card */}
             {actionCard?.type === 'confirmation' && (
-              <View className="mt-3 p-3.5 bg-secondary/50 rounded-xl border border-primary/40 shadow-2xs">
+              <View className="mt-2.5 p-3 bg-card border border-primary/40 rounded-xl shadow-2xs w-full">
                 {/* Header */}
                 <View className="flex-row items-center justify-between mb-2">
                   <View className="flex-row items-center gap-1.5 flex-1 me-2">
@@ -368,11 +486,20 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 
                 {/* Key-Value Details */}
                 {actionCard.details && typeof actionCard.details === 'object' && (
-                  <View className="bg-card rounded-lg p-2.5 mb-3 gap-1.5 border border-border/60">
-                    {Object.entries(actionCard.details).map(([key, val]) => (
-                      <View key={key} className="flex-row justify-between items-center">
-                        <Text className="text-[11px] text-muted-foreground font-medium">{key}</Text>
-                        <Text className="text-[11px] text-foreground font-semibold">{String(val)}</Text>
+                  <View className="bg-card rounded-lg p-2.5 mb-3 border border-border/60">
+                    {Object.entries(actionCard.details).map(([key, val], idx, arr) => (
+                      <View
+                        key={key}
+                        className={`flex-row justify-between items-start py-1.5 gap-3 ${
+                          idx !== arr.length - 1 ? 'border-b border-border/30' : ''
+                        }`}
+                      >
+                        <Text className="text-[11px] text-muted-foreground font-medium flex-1 pe-2" numberOfLines={2}>
+                          {key}
+                        </Text>
+                        <Text className="text-[11px] text-foreground font-semibold text-end flex-1" numberOfLines={2}>
+                          {String(val)}
+                        </Text>
                       </View>
                     ))}
                   </View>
@@ -460,23 +587,36 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     </Pressable>
                   </View>
                 ) : (
-                  <View className="flex-row items-center gap-2 pt-1 border-t border-border/40">
+                  <View className="flex-row items-center gap-1.5 pt-2 border-t border-border/40 w-full">
                     <Pressable
                       disabled={isActionExecuting}
                       onPress={() => onCancelAction?.(actionCard.actionId)}
-                      className="flex-1 py-2 px-3 rounded-lg border border-border bg-card active:bg-secondary items-center justify-center"
+                      className="flex-1 py-2 px-1 rounded-lg border border-border bg-card active:bg-secondary items-center justify-center min-w-[70px]"
                       accessibilityRole="button"
                       accessibilityLabel={actionCard.cancelLabel || 'Cancel'}
                     >
-                      <Text className="text-xs font-semibold text-muted-foreground">
+                      <Text className="text-xs font-semibold text-muted-foreground" numberOfLines={1}>
                         {actionCard.cancelLabel || 'Cancel'}
                       </Text>
                     </Pressable>
 
                     <Pressable
                       disabled={isActionExecuting}
+                      onPress={() => setIsModifyingDetails(true)}
+                      className="flex-1 py-2 px-1 rounded-lg border border-primary/40 bg-card active:bg-secondary items-center justify-center flex-row gap-1 min-w-[85px]"
+                      accessibilityRole="button"
+                      accessibilityLabel="Change Details"
+                    >
+                      <Pencil size={11} className="text-primary" />
+                      <Text className="text-xs font-semibold text-primary" numberOfLines={1}>
+                        Change Details
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      disabled={isActionExecuting}
                       onPress={() => onConfirmAction?.(actionCard.actionId, actionCard.confirmationToken)}
-                      className="flex-1 py-2 px-3 rounded-lg bg-primary active:bg-primary/90 items-center justify-center flex-row gap-1.5 shadow-2xs"
+                      className="flex-1 py-2 px-1 rounded-lg bg-primary active:bg-primary/90 items-center justify-center flex-row gap-1 shadow-2xs min-w-[75px]"
                       accessibilityRole="button"
                       accessibilityLabel={actionCard.confirmLabel || 'Confirm'}
                     >
@@ -484,8 +624,8 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                         <ActivityIndicator size="small" color="white" />
                       ) : (
                         <>
-                          <Check size={14} color="white" />
-                          <Text className="text-xs font-bold text-primary-foreground">
+                          <Check size={13} color="white" />
+                          <Text className="text-xs font-bold text-primary-foreground" numberOfLines={1}>
                             {actionCard.confirmLabel || 'Confirm'}
                           </Text>
                         </>
@@ -602,28 +742,44 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
               {formatTimestamp(message.timestamp)}
             </Text>
             {Boolean(message.text) && (
-              <Pressable
-                onPress={() => handleCopy(message.text)}
-                hitSlop={8}
-                className="flex-row items-center gap-1 py-0.5 px-1.5 rounded-md active:bg-secondary"
-                accessibilityRole="button"
-                accessibilityLabel="Copy response to clipboard"
-                testID={`copy-assistant-msg-${message.id}`}
-              >
-                {copied ? (
-                  <>
-                    <Check size={12} className="text-emerald-500" />
-                    <Text className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                      Copied
-                    </Text>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={12} className="text-muted-foreground" />
-                    <Text className="text-[10px] text-muted-foreground">Copy</Text>
-                  </>
-                )}
-              </Pressable>
+              <View className="flex-row items-center gap-1.5">
+                <Pressable
+                  onPress={handleReportResponse}
+                  hitSlop={8}
+                  className="flex-row items-center gap-1 py-0.5 px-1.5 rounded-md active:bg-secondary"
+                  accessibilityRole="button"
+                  accessibilityLabel="Report inappropriate or inaccurate AI response"
+                  testID={`report-assistant-msg-${message.id}`}
+                >
+                  <Flag size={11} className={reported ? 'text-amber-500' : 'text-muted-foreground'} />
+                  <Text className={`text-[10px] ${reported ? 'text-amber-500 font-medium' : 'text-muted-foreground'}`}>
+                    {reported ? 'Reported' : 'Report'}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => handleCopy(message.text)}
+                  hitSlop={8}
+                  className="flex-row items-center gap-1 py-0.5 px-1.5 rounded-md active:bg-secondary"
+                  accessibilityRole="button"
+                  accessibilityLabel="Copy response to clipboard"
+                  testID={`copy-assistant-msg-${message.id}`}
+                >
+                  {copied ? (
+                    <>
+                      <Check size={12} className="text-emerald-500" />
+                      <Text className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                        Copied
+                      </Text>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={12} className="text-muted-foreground" />
+                      <Text className="text-[10px] text-muted-foreground">Copy</Text>
+                    </>
+                  )}
+                </Pressable>
+              </View>
             )}
           </View>
         </View>

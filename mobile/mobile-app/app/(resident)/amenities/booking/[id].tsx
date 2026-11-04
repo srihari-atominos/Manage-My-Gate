@@ -21,9 +21,14 @@ import { AppLoader } from '@/components/ui/AppLoader';
 export default function AmenityBookingRoute() {
   // `date` (YYYY-MM-DD) pre-selects a day, e.g. when arriving from the calendar.
   // `residentId`/`residentName` are set when amenity staff book for a resident.
-  const { id, date, residentId, residentName } = useLocalSearchParams<{
+  const { id, date, slot, headcount, notes, payOnline, step, residentId, residentName } = useLocalSearchParams<{
     id: string;
     date?: string;
+    slot?: string;
+    headcount?: string;
+    notes?: string;
+    payOnline?: string;
+    step?: string;
     residentId?: string;
     residentName?: string;
   }>();
@@ -148,6 +153,11 @@ export default function AmenityBookingRoute() {
       facility={facility}
       onBehalfOf={onBehalfOf}
       initialDate={typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined}
+      initialSlot={typeof slot === 'string' ? slot : undefined}
+      initialHeadcount={headcount ? parseInt(headcount, 10) : undefined}
+      initialNotes={typeof notes === 'string' ? notes : undefined}
+      initialStep={typeof step === 'string' ? step : (payOnline === '1' || payOnline === 'true' ? 'payment' : undefined)}
+      payOnline={payOnline === '1' || payOnline === 'true'}
       onClose={() => {
         if (router.canGoBack()) {
           router.back();

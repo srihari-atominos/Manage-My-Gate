@@ -194,9 +194,11 @@ class AudioStreamService {
       return true;
     }
 
-    throw new Error(
-      `Native audio streaming module is not available on ${Platform.OS}. A native build with NahomAudioStream is required.`
+    console.warn(
+      `[AudioStreamService] Native audio streaming module is not available on ${Platform.OS}. Real-time audio streaming is disabled.`
     );
+    this.isCapturing = false;
+    return false;
   }
 
   async stopCapture(): Promise<void> {
@@ -288,9 +290,11 @@ class AudioStreamService {
       return;
     }
 
-    throw new Error(
-      `Native audio playback is not available on ${Platform.OS}. A native build with NahomAudioStream is required.`
+    console.warn(
+      `[AudioStreamService] Native audio playback is not available on ${Platform.OS}. Real-time playback is disabled.`
     );
+    this.isPlaybackActive = false;
+    return;
   }
 
   async playChunk(base64Pcm: string): Promise<void> {
@@ -381,6 +385,100 @@ class AudioStreamService {
     if (NahomAudioStream) {
       try {
         await NahomAudioStream.stopPlayback();
+      } catch {}
+    }
+  }
+
+  private currentWebAudio: any = null;
+  private playbackFinishedSubscription: any = null;
+  private playbackErrorSubscription: any = null;
+
+  async playAudioUri(
+    uri: string,
+    onDone?: () => void,
+    onError?: (err: Error) => void
+  ): Promise<boolean> {
+    if (isTestEnvironment) {
+      onDone?.();
+      return true;
+    }
+
+    // 1. Web Implementation
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      try {
+        await this.stopAudioUri();
+        const audio = new Audio(uri);
+        this.currentWebAudio = audio;
+        audio.onended = () => {
+          this.currentWebAudio = null;
+          onDone?.();
+        };
+        audio.onerror = () => {
+          this.currentWebAudio = null;
+          onError?.(new Error('Web audio playback failed'));
+        };
+        await audio.play();
+        return true;
+      } catch (err: any) {
+        onError?.(err instanceof Error ? err : new Error(String(err)));
+        return false;
+      }
+    }
+
+    // 2. Native Android / iOS Implementation
+    if (NahomAudioStream?.playAudioUri) {
+      try {
+        if (this.eventEmitter) {
+          this.playbackFinishedSubscription?.remove();
+          this.playbackErrorSubscription?.remove();
+
+          this.playbackFinishedSubscription = this.eventEmitter.addListener(
+            'onAudioPlaybackFinished',
+            () => {
+              this.playbackFinishedSubscription?.remove();
+              this.playbackFinishedSubscription = null;
+              onDone?.();
+            }
+          );
+
+          this.playbackErrorSubscription = this.eventEmitter.addListener(
+            'onAudioPlaybackError',
+            (err: any) => {
+              this.playbackErrorSubscription?.remove();
+              this.playbackErrorSubscription = null;
+              onError?.(new Error(err?.message || 'Native audio playback failed'));
+            }
+          );
+        }
+
+        await NahomAudioStream.playAudioUri(uri);
+        return true;
+      } catch (err: any) {
+        onError?.(err instanceof Error ? err : new Error(String(err)));
+        return false;
+      }
+    }
+
+    return false;
+  }
+
+  async stopAudioUri(): Promise<void> {
+    if (this.currentWebAudio) {
+      try {
+        this.currentWebAudio.pause();
+        this.currentWebAudio.currentTime = 0;
+      } catch {}
+      this.currentWebAudio = null;
+    }
+
+    this.playbackFinishedSubscription?.remove();
+    this.playbackFinishedSubscription = null;
+    this.playbackErrorSubscription?.remove();
+    this.playbackErrorSubscription = null;
+
+    if (NahomAudioStream?.stopAudioUri) {
+      try {
+        await NahomAudioStream.stopAudioUri();
       } catch {}
     }
   }

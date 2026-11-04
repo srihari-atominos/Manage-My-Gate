@@ -17,6 +17,7 @@ const legacyMap = {
   // to an administrative amenity permission.
   'amenities:view': 'amenities:my_booking',
   'amenities.view': 'amenities:my_booking',
+  'amenity:book': 'amenities:my_booking',
   'amenities.book': 'amenities:book',
   'amenities.cancel_booking': 'amenities:cancel_booking',
   'amenities.create': 'amenities:create',
@@ -27,6 +28,10 @@ const legacyMap = {
   'amenities.admin_calendar': 'amenities:admin_calander',
   'amenities.admin_calander': 'amenities:admin_calander',
   'amenities.booking_queue': 'amenities:booking_queue',
+  // Complaints Backward Compatibility
+  'complaints:resident': 'complaints:raise_ticket',
+  'complaints.resident': 'complaints:raise_ticket',
+  'complaint:resident': 'complaints:raise_ticket',
   // Notices Backward Compatibility (Legacy to New RBAC)
   'notices.read': 'notices:active_board',
   'notices:read': 'notices:active_board',
@@ -52,6 +57,13 @@ const legacyMap = {
   'notices:manage_polls': 'notices:manage_notices',
   'notices:view_polls': 'polls:read',
   'notices:vote_polls': 'polls:vote',
+  // Invoices & Billing Backward Compatibility
+  'invoices:read': 'billing:my_invoices',
+  'invoices.read': 'billing:my_invoices',
+  'amenity:read': 'amenities:read',
+  'wallet:read': 'billing:action_center',
+  'wallet.read': 'billing:action_center',
+  'wallet:view': 'billing:action_center',
 };
 
 /**

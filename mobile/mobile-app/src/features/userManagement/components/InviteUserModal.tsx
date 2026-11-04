@@ -45,8 +45,20 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const userRoleStr = String(
+    (user?.role as any)?.name ||
+    (user?.role as any)?.roleName ||
+    user?.role ||
+    (Array.isArray(user?.roles) ? (user.roles[0] as any)?.name || user.roles[0] : '') ||
+    ''
+  ).toLowerCase().trim();
+
   const canInviteUsers = Boolean(
-    user?.isPlatform || user?.permissions?.includes('*') || user?.permissions?.includes('users:create')
+    user?.isPlatform ||
+    user?.permissions?.includes('*') ||
+    user?.permissions?.includes('users:create') ||
+    user?.permissions?.includes('user:invite') ||
+    ['admin', 'community admin', 'super admin', 'platform super admin'].includes(userRoleStr)
   );
   // Form values
   const [name, setName] = useState('');

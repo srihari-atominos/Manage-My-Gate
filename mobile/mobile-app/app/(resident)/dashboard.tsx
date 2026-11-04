@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { View, ScrollView, BackHandler, Platform } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
@@ -21,8 +22,19 @@ export default function DashboardScreen() {
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
   const [customiseOpen, setCustomiseOpen] = React.useState(false);
-  const { scrollHandlerProps } = useBottomNavScroll();
+  const scrollViewRef = React.useRef<ScrollView>(null);
+  const { scrollHandlerProps, headerTranslateY, registerScrollRef } = useBottomNavScroll();
   const insets = useSafeAreaInsets();
+
+  React.useEffect(() => {
+    if (typeof registerScrollRef === 'function') {
+      return registerScrollRef(scrollViewRef);
+    }
+  }, [registerScrollRef]);
+
+  const headerAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: headerTranslateY ? headerTranslateY.value : 0 }],
+  }));
 
   const {
     activeQuickActions,
@@ -128,13 +140,16 @@ export default function DashboardScreen() {
       {/* NAHOM Connected Community / Architectural Abstract background system */}
       <DashboardBackground />
 
-      {/* Top Navigation Header */}
-      <MobileHeader transparent />
+      {/* Top Navigation Header with Fluid YouTube Scroll Animation */}
+      <Animated.View style={[headerAnimatedStyle, { zIndex: 30 }]}>
+        <MobileHeader transparent />
+      </Animated.View>
 
       {/* Main Dashboard Scrollable Content with Animated Scroll Minimization */}
       <ScrollView 
+        ref={scrollViewRef}
         onScroll={scrollHandlerProps.onScroll}
-        scrollEventThrottle={32}
+        scrollEventThrottle={16}
         className="flex-1 px-4 pt-3"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"

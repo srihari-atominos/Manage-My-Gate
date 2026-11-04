@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { PaginatedList } from '@/components/ui/PaginatedList';
@@ -17,10 +17,16 @@ import {
 } from '@/src/features/amenities/components/creation-wizard';
 import { AmenityDetailSheet } from '@/src/features/amenities/components/AmenityDetailSheet';
 import { AmenityFacility } from '@/src/features/amenities/types/amenityDomain.types';
+import { getAmenityTemplateById } from '@/src/features/amenities/constants/amenityCatalogPresets';
 import { Plus } from 'lucide-react-native';
 
 export default function AdminAmenityMasterScreen() {
   const router = useRouter();
+  const { openCreate, templateId, archetype } = useLocalSearchParams<{
+    openCreate?: string;
+    templateId?: string;
+    archetype?: string;
+  }>();
   const {
     facilities,
     filteredAmenities,
@@ -60,6 +66,7 @@ export default function AdminAmenityMasterScreen() {
     loadData,
     handleOpenCreateModal,
     handleSelectArchetypeForCreation,
+    handleSelectTemplateForCreation,
     handleCloseArchetypeSheet,
     handleOpenEditModal,
     handleCloseFormModal,
@@ -69,6 +76,28 @@ export default function AdminAmenityMasterScreen() {
     handleConfirmDeactivate,
     handleConfirmDelete,
   } = useAmenityMaster();
+
+  // Auto-launch creation wizard if navigated with openCreate=1, templateId, or archetype
+  React.useEffect(() => {
+    if (openCreate === '1') {
+      if (templateId) {
+        const preset = getAmenityTemplateById(templateId);
+        if (preset) {
+          handleSelectTemplateForCreation(preset);
+          return;
+        }
+      }
+      if (archetype) {
+        const validArchetypes = ['SHARED_CAPACITY', 'EXCLUSIVE_HOURLY', 'EVENT_SPACE', 'ROOM_RESOURCE', 'INVENTORY_TOOLS'];
+        const normalized = archetype.toUpperCase().replace(/\s+/g, '_');
+        if (validArchetypes.includes(normalized)) {
+          handleSelectArchetypeForCreation(normalized as any);
+          return;
+        }
+      }
+      handleOpenCreateModal();
+    }
+  }, [openCreate, templateId, archetype]);
 
   // Status sort options with live counts (matching Billing Ledger pattern)
   const statusSortOptions = useMemo(() => [
@@ -164,6 +193,7 @@ export default function AdminAmenityMasterScreen() {
         selectedArchetype={creationArchetype}
         onClose={handleCloseArchetypeSheet}
         onSelectArchetype={handleSelectArchetypeForCreation}
+        onSelectTemplate={handleSelectTemplateForCreation}
       />
 
       {/* 2. Amenity Create / Edit Flow Wizard */}

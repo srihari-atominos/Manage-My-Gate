@@ -291,5 +291,96 @@ describe('Voice Assistant Universal Hybrid Input Experience', () => {
       });
       expect(onSelectOption).toHaveBeenCalledWith('Guest Pass');
     });
+
+    it('renders all 5 archetypes with badges and examples and navigates to the 5-step wizard on selection', async () => {
+      const msg: any = {
+        id: 'asst_arch',
+        sender: 'assistant',
+        text: 'Please select a facility archetype below to configure capacity, booking rules, and allocation policies:',
+        timestamp: Date.now(),
+        metadata: {
+          options: [
+            {
+              id: 'SHARED_CAPACITY',
+              value: 'SHARED_CAPACITY',
+              label: 'Shared Capacity',
+              badge: 'Headcount',
+              description: 'Concurrent headcount capacity & quota per resident.',
+              examples: 'Swimming Pool, Gym, Club Lounge, Rooftop Deck',
+              route: '/(resident)/amenities/admin-master?openCreate=1&archetype=SHARED_CAPACITY',
+            },
+            {
+              id: 'EXCLUSIVE_HOURLY',
+              value: 'EXCLUSIVE_HOURLY',
+              label: 'Exclusive Hourly',
+              badge: 'Slots & Buffer',
+              description: 'Court exclusivity with discrete time slots & turnaround buffers.',
+              examples: 'Tennis Court, Badminton, Squash Court, Snooker Table',
+              route: '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY',
+            },
+            {
+              id: 'EVENT_SPACE',
+              value: 'EVENT_SPACE',
+              label: 'Event Space',
+              badge: 'Admin Approval',
+              description: 'Daily or session reservations, security deposits & approval workflow.',
+              examples: 'Banquet Hall, Party Lawn, Amphitheater, Clubhouse Hall',
+              route: '/(resident)/amenities/admin-master?openCreate=1&archetype=EVENT_SPACE',
+            },
+            {
+              id: 'ROOM_RESOURCE',
+              value: 'ROOM_RESOURCE',
+              label: 'Room Resource',
+              badge: 'Multi-Room',
+              description: 'Discrete sub-rooms with dedicated equipment and AV specifications.',
+              examples: 'Meeting Room, Co-working Pods, Music Studio, Boardroom',
+              route: '/(resident)/amenities/admin-master?openCreate=1&archetype=ROOM_RESOURCE',
+            },
+            {
+              id: 'INVENTORY_TOOLS',
+              value: 'INVENTORY_TOOLS',
+              label: 'Community Equipment',
+              badge: 'Deposit & Return',
+              description: 'Physical asset checkout, loan duration & return inspection verification.',
+              examples: 'Community Toolkits, Lawn Mowers, Projectors, Ladders',
+              route: '/(resident)/amenities/admin-master?openCreate=1&archetype=INVENTORY_TOOLS',
+            },
+          ],
+        },
+      };
+
+      const onNavigate = jest.fn();
+      const { getByTestId, getByText } = await render(
+        <VoiceAssistantChatBubble
+          message={msg}
+          onNavigate={onNavigate}
+        />
+      );
+
+      // Verify badges and labels
+      expect(getByText('Shared Capacity')).toBeTruthy();
+      expect(getByText('Headcount')).toBeTruthy();
+      expect(getByText('Exclusive Hourly')).toBeTruthy();
+      expect(getByText('Slots & Buffer')).toBeTruthy();
+      expect(getByText('Event Space')).toBeTruthy();
+      expect(getByText('Admin Approval')).toBeTruthy();
+      expect(getByText('Room Resource')).toBeTruthy();
+      expect(getByText('Multi-Room')).toBeTruthy();
+      expect(getByText('Community Equipment')).toBeTruthy();
+      expect(getByText('Deposit & Return')).toBeTruthy();
+
+      // Verify examples
+      expect(getByText('e.g. Swimming Pool, Gym, Club Lounge, Rooftop Deck')).toBeTruthy();
+      expect(getByText('e.g. Tennis Court, Badminton, Squash Court, Snooker Table')).toBeTruthy();
+
+      // Tapping Exclusive Hourly immediately triggers onNavigate to the wizard
+      await act(async () => {
+        fireEvent.press(getByTestId('ai-option-card-EXCLUSIVE_HOURLY'));
+      });
+
+      expect(onNavigate).toHaveBeenCalledWith(
+        '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY'
+      );
+    });
   });
 });

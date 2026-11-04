@@ -82,8 +82,8 @@ export const resolveWalkInRules = [
   body('action')
     .notEmpty()
     .withMessage('Action is required')
-    .isIn(['APPROVE', 'REJECT'])
-    .withMessage('Action must be APPROVE or REJECT')
+    .isIn(['APPROVE', 'REJECT', 'LEAVE_AT_GATE'])
+    .withMessage('Action must be APPROVE, REJECT, or LEAVE_AT_GATE')
 ];
 
 export const checkoutRules = [

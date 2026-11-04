@@ -29,8 +29,11 @@ export const DEFAULT_PLAY_STORE_URL =
 export const fetchAppUpdatePolicy = async (): Promise<AppReleasePolicy> => {
   const platform = Platform.OS === 'ios' ? 'ios' : 'android';
   const applicationId = 'com.atominosconsulting.nahom';
-  const version = Constants.expoConfig?.version || '1.0.8';
-  const versionCode = Constants.expoConfig?.android?.versionCode || 30;
+  const version = Constants.expoConfig?.version || '1.0.9';
+  const versionCode =
+    Platform.OS === 'ios'
+      ? Number(Constants.expoConfig?.ios?.buildNumber || 23)
+      : (Constants.expoConfig?.android?.versionCode || 31);
 
   const response = await apiClient.get('/app-updates/policy', {
     params: {

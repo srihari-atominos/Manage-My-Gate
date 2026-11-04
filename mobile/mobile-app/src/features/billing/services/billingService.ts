@@ -297,6 +297,16 @@ export const billingService = {
     const body = response?.success !== undefined ? response : response?.data;
     return body?.data || body;
   },
+  /**
+   * Download official server-generated PDF receipt/invoice.
+   * @param invoiceId
+   */
+  async downloadInvoicePdf(invoiceId: string): Promise<any> {
+    const response: any = await apiClient.get(`/invoices/${invoiceId}/pdf`, {
+      responseType: 'blob',
+    });
+    return response?.data || response;
+  },
 };
 
 export default billingService;

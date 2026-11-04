@@ -1,7 +1,16 @@
 import React from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import { View, BackHandler } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DraggableSpeedDial, SpeedDialAction } from '../../../components/ui/DraggableSpeedDial';
+
+const renderWithGestureRoot = (ui: React.ReactElement) => {
+  return render(
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {ui}
+    </GestureHandlerRootView>
+  );
+};
 
 // Mock Lucide Icons
 const MockIconComponent: React.FC<{ size?: number; className?: string; color?: string }> = () => (
@@ -25,7 +34,7 @@ describe('DraggableSpeedDial Component', () => {
       },
     ];
 
-    await render(
+    await renderWithGestureRoot(
       <DraggableSpeedDial actions={actionsWithJsx} accessibilityLabel="User Actions" />
     );
 
@@ -44,7 +53,7 @@ describe('DraggableSpeedDial Component', () => {
       },
     ];
 
-    await render(
+    await renderWithGestureRoot(
       <DraggableSpeedDial actions={actionsWithComponent} />
     );
 
@@ -58,7 +67,7 @@ describe('DraggableSpeedDial Component', () => {
       { id: '1', label: 'Item 1', icon: <View />, onPress: jest.fn() },
     ];
 
-    await render(
+    await renderWithGestureRoot(
       <DraggableSpeedDial actions={actions} onOpenChange={handleOpenChange} />
     );
 
@@ -80,7 +89,7 @@ describe('DraggableSpeedDial Component', () => {
       },
     ];
 
-    await render(
+    await renderWithGestureRoot(
       <DraggableSpeedDial actions={actions} />
     );
 
@@ -102,7 +111,7 @@ describe('DraggableSpeedDial Component', () => {
       { id: '1', label: 'Item 1', icon: <View />, onPress: jest.fn() },
     ];
 
-    await render(<DraggableSpeedDial actions={actions} />);
+    await renderWithGestureRoot(<DraggableSpeedDial actions={actions} />);
     const toggleButton = screen.getByLabelText('Quick action menu');
 
     expect(toggleButton.props.accessibilityState).toEqual({ expanded: false });
@@ -128,7 +137,7 @@ describe('DraggableSpeedDial Component', () => {
       { id: '1', label: 'Item 1', icon: <View />, onPress: jest.fn() },
     ];
 
-    await render(
+    await renderWithGestureRoot(
       <DraggableSpeedDial actions={actions} onOpenChange={handleOpenChange} />
     );
 
@@ -154,5 +163,38 @@ describe('DraggableSpeedDial Component', () => {
     expect(consumed).toBe(true);
     expect(handleOpenChange).toHaveBeenCalledWith(false);
     expect(screen.getByLabelText('Quick action menu').props.accessibilityState).toEqual({ expanded: false });
+  });
+
+  it('triggers distinct actions for Invite User, Bulk Invite, and Email Template', async () => {
+    const handleInvite = jest.fn();
+    const handleBulk = jest.fn();
+    const handleTemplate = jest.fn();
+    const handleOpenChange = jest.fn();
+
+    const actions: SpeedDialAction[] = [
+      { id: 'invite_user', label: 'Invite User', icon: <View />, onPress: handleInvite },
+      { id: 'bulk_create', label: 'Bulk Invite', icon: <View />, onPress: handleBulk },
+      { id: 'email_template', label: 'Email Template', icon: <View />, onPress: handleTemplate },
+    ];
+
+    await renderWithGestureRoot(
+      <DraggableSpeedDial actions={actions} onOpenChange={handleOpenChange} />
+    );
+
+    // Open dial
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Quick action menu'));
+    });
+    expect(handleOpenChange).toHaveBeenCalledWith(true);
+
+    // Tap Bulk Invite
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Bulk Invite'));
+    });
+
+    expect(handleBulk).toHaveBeenCalledTimes(1);
+    expect(handleInvite).not.toHaveBeenCalled();
+    expect(handleTemplate).not.toHaveBeenCalled();
+    expect(handleOpenChange).toHaveBeenCalledWith(false);
   });
 });

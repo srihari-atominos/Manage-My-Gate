@@ -36,7 +36,7 @@ const visitorLogSchema = new mongoose.Schema(
     },
     logStatus: {
       type: String,
-      enum: ['PENDING', 'INSIDE', 'COMPLETED', 'REJECTED'],
+      enum: ['PENDING', 'INSIDE', 'COMPLETED', 'REJECTED', 'LEFT_AT_GATE'],
       required: true,
       index: true,
     },
@@ -66,7 +66,7 @@ const visitorLogSchema = new mongoose.Schema(
     },
     actionHistory: [
       {
-        action: { type: String, enum: ['REQUESTED', 'APPROVED', 'REJECTED', 'CHECKED_IN', 'CHECKED_OUT'], required: true },
+        action: { type: String, enum: ['REQUESTED', 'APPROVED', 'REJECTED', 'CHECKED_IN', 'CHECKED_OUT', 'LEFT_AT_GATE'], required: true },
         actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
         gateName: { type: String, trim: true, maxlength: 120 },
         reason: { type: String, trim: true, maxlength: 500 },

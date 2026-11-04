@@ -145,24 +145,34 @@ export class VisitorLogService {
     assertWalkInResolutionAccess(log, actor);
 
     let updateData = {};
+    let recordedAction = 'REJECTED';
+
     if (action === 'APPROVE') {
       updateData = {
         logStatus: 'INSIDE',
         checkInTime: new Date()
       };
+      recordedAction = 'APPROVED';
     } else if (action === 'REJECT') {
       updateData = {
         logStatus: 'REJECTED'
       };
+      recordedAction = 'REJECTED';
+    } else if (action === 'LEAVE_AT_GATE') {
+      updateData = {
+        logStatus: 'LEFT_AT_GATE',
+        checkInTime: new Date()
+      };
+      recordedAction = 'LEFT_AT_GATE';
     } else {
-      throw new HttpError(400, `Invalid action "${action}". Must be "APPROVE" or "REJECT".`);
+      throw new HttpError(400, `Invalid action "${action}". Must be "APPROVE", "REJECT", or "LEAVE_AT_GATE".`);
     }
 
     const updatedLog = await visitorLogRepository.update(logId, {
       $set: updateData,
       $push: {
         actionHistory: {
-          action: action === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+          action: recordedAction,
           actorId: getActorId(actor),
           occurredAt: new Date(),
         },

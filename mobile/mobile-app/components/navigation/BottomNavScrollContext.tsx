@@ -1,7 +1,15 @@
-import React, { createContext, useContext, useState, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import Animated, {
+  useSharedValue,
+  withTiming,
+  Easing,
+  type SharedValue,
+} from 'react-native-reanimated';
 
-interface BottomNavScrollContextType {
+export type ScrollRef = React.RefObject<any> | any;
+
+export interface BottomNavScrollContextType {
   isCompact: boolean;
   setIsCompact: (compact: boolean) => void;
   handleScroll: (event: any) => void;
@@ -9,12 +17,18 @@ interface BottomNavScrollContextType {
     onScroll: (event: any) => void;
     scrollEventThrottle: number;
   };
+  headerTranslateY: SharedValue<number>;
+  bottomNavTranslateY: SharedValue<number>;
+  scrollY: SharedValue<number>;
+  registerScrollRef: (ref: ScrollRef) => () => void;
+  scrollToTop: (animated?: boolean) => void;
 }
 
 const BottomNavScrollContext = createContext<BottomNavScrollContextType | null>(null);
 
 let globalIsCompact = false;
 const globalListeners = new Set<(compact: boolean) => void>();
+const globalScrollRefs = new Set<ScrollRef>();
 
 export const setGlobalBottomNavCompact = (compact: boolean) => {
   if (globalIsCompact !== compact) {
@@ -30,7 +44,34 @@ export const subscribeGlobalBottomNavCompact = (listener: (compact: boolean) => 
   };
 };
 
-const extractScrollY = (event: any): number => {
+export const registerGlobalScrollRef = (ref: ScrollRef) => {
+  if (!ref) return () => {};
+  globalScrollRefs.add(ref);
+  return () => {
+    globalScrollRefs.delete(ref);
+  };
+};
+
+export const scrollGlobalToTop = (animated: boolean = true) => {
+  setGlobalBottomNavCompact(false);
+  globalScrollRefs.forEach((ref) => {
+    const current = ref?.current || ref;
+    if (!current) return;
+    try {
+      if (typeof current.scrollToOffset === 'function') {
+        current.scrollToOffset({ offset: 0, animated });
+      } else if (typeof current.scrollTo === 'function') {
+        current.scrollTo({ y: 0, animated });
+      } else if (typeof current.scrollToPosition === 'function') {
+        current.scrollToPosition(0, 0, animated);
+      }
+    } catch {
+      // Ignored if ref is unmounted
+    }
+  });
+};
+
+export const extractScrollY = (event: any): number => {
   if (typeof event === 'number') return event;
   if (!event) return 0;
   if (typeof event.nativeEvent?.contentOffset?.y === 'number') {
@@ -42,59 +83,109 @@ const extractScrollY = (event: any): number => {
   return 0;
 };
 
+// YouTube Interaction Physics Configuration
+export const YOUTUBE_PHYSICS = {
+  HEADER_HEIGHT: 56,
+  BOTTOM_NAV_HEIGHT: 84,
+  SCROLL_DOWN_THRESHOLD: 15,
+  SCROLL_UP_REVEAL_THRESHOLD: -12,
+  TOP_ANCHOR_THRESHOLD: 60,
+};
+
 export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isCompact, setIsCompactState] = useState<boolean>(globalIsCompact);
   const isCompactRef = useRef<boolean>(globalIsCompact);
   const lastScrollY = useRef<number>(0);
-  const lastScrollTime = useRef<number>(0);
+
+  const headerTranslateY = useSharedValue(0);
+  const bottomNavTranslateY = useSharedValue(0);
+  const scrollY = useSharedValue(0);
 
   const setIsCompact = useCallback((compact: boolean) => {
     if (isCompactRef.current === compact) return;
     isCompactRef.current = compact;
     setIsCompactState(compact);
     setGlobalBottomNavCompact(compact);
-  }, []);
+
+    if (compact) {
+      headerTranslateY.value = withTiming(-YOUTUBE_PHYSICS.HEADER_HEIGHT, {
+        duration: 180,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      });
+      bottomNavTranslateY.value = withTiming(YOUTUBE_PHYSICS.BOTTOM_NAV_HEIGHT, {
+        duration: 180,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      });
+    } else {
+      headerTranslateY.value = withTiming(0, {
+        duration: 160,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      });
+      bottomNavTranslateY.value = withTiming(0, {
+        duration: 160,
+        easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+      });
+    }
+  }, [headerTranslateY, bottomNavTranslateY]);
+
+  const scrollToTop = useCallback((animated: boolean = true) => {
+    headerTranslateY.value = withTiming(0, { duration: 160, easing: Easing.out(Easing.quad) });
+    bottomNavTranslateY.value = withTiming(0, { duration: 160, easing: Easing.out(Easing.quad) });
+    if (isCompactRef.current) {
+      setIsCompact(false);
+    }
+    scrollGlobalToTop(animated);
+  }, [headerTranslateY, bottomNavTranslateY, setIsCompact]);
 
   const handleScroll = useCallback(
     (event: any) => {
       const currentY = extractScrollY(event);
-      const now = Date.now();
+      scrollY.value = currentY;
 
-      // Long-page smart threshold: Never hide bottom bar on top 180px of any page
-      if (currentY <= 180) {
-        if (globalIsCompact) {
+      // Top of screen anchor: Always pin header & bottom bar at top with zero bounce distortion
+      if (currentY <= 0) {
+        if (isCompactRef.current) {
+          setIsCompact(false);
+        } else {
+          headerTranslateY.value = withTiming(0, { duration: 120 });
+          bottomNavTranslateY.value = withTiming(0, { duration: 120 });
+        }
+        lastScrollY.current = 0;
+        return;
+      }
+
+      // Safe header zone for first 60px
+      if (currentY <= YOUTUBE_PHYSICS.TOP_ANCHOR_THRESHOLD) {
+        if (isCompactRef.current) {
           setIsCompact(false);
         }
         lastScrollY.current = Math.max(0, currentY);
         return;
       }
 
-      // Throttle rapid state flip calls
-      if (now - lastScrollTime.current < 90) {
-        return;
-      }
-
       const delta = currentY - lastScrollY.current;
 
-      // Scrolling Down threshold: 45px of downward scroll
-      if (delta > 45 && !globalIsCompact) {
-        lastScrollTime.current = now;
-        setIsCompact(true);
+      // YouTube Scroll Down: Tucks away header up and bottom nav down
+      if (delta > YOUTUBE_PHYSICS.SCROLL_DOWN_THRESHOLD) {
+        if (!isCompactRef.current) {
+          setIsCompact(true);
+        }
         lastScrollY.current = currentY;
       }
-      // Scrolling Up threshold: 25px of upward scroll reveals the bar
-      else if (delta < -25 && globalIsCompact) {
-        lastScrollTime.current = now;
-        setIsCompact(false);
+      // YouTube Scroll Up: Immediate reverse reveal on upward scroll anywhere in feed
+      else if (delta < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD) {
+        if (isCompactRef.current) {
+          setIsCompact(false);
+        }
         lastScrollY.current = currentY;
       }
     },
-    [setIsCompact]
+    [setIsCompact, headerTranslateY, bottomNavTranslateY, scrollY]
   );
 
   const scrollHandlerProps = {
     onScroll: handleScroll,
-    scrollEventThrottle: 32,
+    scrollEventThrottle: 16,
   };
 
   return (
@@ -104,6 +195,11 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
         setIsCompact,
         handleScroll,
         scrollHandlerProps,
+        headerTranslateY,
+        bottomNavTranslateY,
+        scrollY,
+        registerScrollRef: registerGlobalScrollRef,
+        scrollToTop,
       }}
     >
       {children}
@@ -111,14 +207,10 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
   );
 };
 
-/**
- * Dedicated hook for BottomNavigationBar: ONLY component that listens to compact visibility state.
- * Screens DO NOT use this, preventing unnecessary screen re-renders during scroll.
- */
 export const useBottomNavCompact = () => {
   const [compact, setCompact] = useState(globalIsCompact);
 
-  React.useEffect(() => {
+  useEffect(() => {
     let isMounted = true;
     const unsub = subscribeGlobalBottomNavCompact((val) => {
       if (isMounted) {
@@ -134,20 +226,30 @@ export const useBottomNavCompact = () => {
   return compact;
 };
 
-/**
- * Screen scroll hook: Provides stable onScroll handlers with ZERO React state updates.
- * Prevents re-rendering entire screen trees during scroll gestures.
- */
 export const useBottomNavScroll = () => {
   const context = useContext(BottomNavScrollContext);
   const localLastY = useRef(0);
-  const lastScrollTime = useRef(0);
+
+  // Fallback shared values if used outside a provider
+  const fallbackHeaderTranslateY = useSharedValue(0);
+  const fallbackBottomNavTranslateY = useSharedValue(0);
+  const fallbackScrollY = useSharedValue(0);
 
   const handleLocalScroll = useCallback((event: any) => {
     const currentY = extractScrollY(event);
-    const now = Date.now();
+    fallbackScrollY.value = currentY;
 
-    if (currentY <= 180) {
+    if (currentY <= 0) {
+      if (globalIsCompact) {
+        setGlobalBottomNavCompact(false);
+      }
+      fallbackHeaderTranslateY.value = withTiming(0, { duration: 120 });
+      fallbackBottomNavTranslateY.value = withTiming(0, { duration: 120 });
+      localLastY.current = 0;
+      return;
+    }
+
+    if (currentY <= YOUTUBE_PHYSICS.TOP_ANCHOR_THRESHOLD) {
       if (globalIsCompact) {
         setGlobalBottomNavCompact(false);
       }
@@ -155,22 +257,30 @@ export const useBottomNavScroll = () => {
       return;
     }
 
-    if (now - lastScrollTime.current < 90) {
-      return;
-    }
-
     const delta = currentY - localLastY.current;
 
-    if (delta > 45 && !globalIsCompact) {
-      lastScrollTime.current = now;
-      setGlobalBottomNavCompact(true);
+    if (delta > YOUTUBE_PHYSICS.SCROLL_DOWN_THRESHOLD) {
+      if (!globalIsCompact) {
+        setGlobalBottomNavCompact(true);
+      }
+      fallbackHeaderTranslateY.value = withTiming(-YOUTUBE_PHYSICS.HEADER_HEIGHT, { duration: 180 });
+      fallbackBottomNavTranslateY.value = withTiming(YOUTUBE_PHYSICS.BOTTOM_NAV_HEIGHT, { duration: 180 });
       localLastY.current = currentY;
-    } else if (delta < -25 && globalIsCompact) {
-      lastScrollTime.current = now;
-      setGlobalBottomNavCompact(false);
+    } else if (delta < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD) {
+      if (globalIsCompact) {
+        setGlobalBottomNavCompact(false);
+      }
+      fallbackHeaderTranslateY.value = withTiming(0, { duration: 160 });
+      fallbackBottomNavTranslateY.value = withTiming(0, { duration: 160 });
       localLastY.current = currentY;
     }
-  }, []);
+  }, [fallbackHeaderTranslateY, fallbackBottomNavTranslateY, fallbackScrollY]);
+
+  const localScrollToTop = useCallback((animated: boolean = true) => {
+    fallbackHeaderTranslateY.value = withTiming(0, { duration: 160 });
+    fallbackBottomNavTranslateY.value = withTiming(0, { duration: 160 });
+    scrollGlobalToTop(animated);
+  }, [fallbackHeaderTranslateY, fallbackBottomNavTranslateY]);
 
   if (context) {
     return context;
@@ -182,8 +292,13 @@ export const useBottomNavScroll = () => {
     handleScroll: handleLocalScroll,
     scrollHandlerProps: {
       onScroll: handleLocalScroll,
-      scrollEventThrottle: 32,
+      scrollEventThrottle: 16,
     },
+    headerTranslateY: fallbackHeaderTranslateY,
+    bottomNavTranslateY: fallbackBottomNavTranslateY,
+    scrollY: fallbackScrollY,
+    registerScrollRef: registerGlobalScrollRef,
+    scrollToTop: localScrollToTop,
   };
 };
 

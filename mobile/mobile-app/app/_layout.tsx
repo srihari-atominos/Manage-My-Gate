@@ -72,6 +72,7 @@ import { AnimatedSplash } from '@/components/feedback/AnimatedSplash';
 import { ForceUpdateGate } from '@/components/feedback/ForceUpdateGate';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { NetworkRecoveryProvider } from '@/src/features/network/NetworkRecoveryProvider';
+import { BottomNavScrollProvider } from '@/components/navigation/BottomNavScrollContext';
 import { installLocalizedAlertTranslation } from '@/src/utils/alertUtils';
 import { hasActiveCommunity, resolveHomeRoute, SIGNED_IN_AUTH_ROUTES } from '@/src/features/auth/utils/landing';
 
@@ -417,16 +418,18 @@ export default function RootLayout() {
             <I18nProvider>
               <NetworkRecoveryProvider>
                 <BottomSheetModalProvider>
-                <StatusBar
-                  style={visibleColorScheme === 'dark' ? 'light' : 'dark'}
-                  {...({ backgroundColor: visibleColorScheme === 'dark' ? '#131316' : '#FFF8EF' } as any)}
-                />
-                <Stack screenOptions={{ headerShown: false, freezeOnBlur: true }} />
-                <AuthRouteGuard />
-                <ForceUpdateGate />
-                <GlobalNotificationPresenter />
-                <PortalHost />
-                <AnimatedSplash />
+                  <BottomNavScrollProvider>
+                    <StatusBar
+                      style={visibleColorScheme === 'dark' ? 'light' : 'dark'}
+                      {...({ backgroundColor: visibleColorScheme === 'dark' ? '#131316' : '#FFF8EF' } as any)}
+                    />
+                    <Stack screenOptions={{ headerShown: false, freezeOnBlur: true }} />
+                    <AuthRouteGuard />
+                    <ForceUpdateGate />
+                    <GlobalNotificationPresenter />
+                    <PortalHost />
+                    <AnimatedSplash />
+                  </BottomNavScrollProvider>
                 </BottomSheetModalProvider>
               </NetworkRecoveryProvider>
             </I18nProvider>

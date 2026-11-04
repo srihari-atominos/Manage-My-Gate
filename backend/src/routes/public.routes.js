@@ -347,4 +347,12 @@ router.get('/privacy-policy', (req, res) => {
   res.sendFile(path.resolve(__dirname, '../../public/privacy-policy.html'));
 });
 
+router.get('/terms', (req, res) => {
+  res.sendFile(path.resolve(__dirname, '../../public/terms.html'));
+});
+
+router.get('/refund-policy', (req, res) => {
+  res.sendFile(path.resolve(__dirname, '../../public/refund-policy.html'));
+});
+
 export default router;

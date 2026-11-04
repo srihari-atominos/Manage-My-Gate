@@ -102,6 +102,11 @@ router.post(
 );
 
 router.get(
+  '/:id/pdf',
+  invoiceController.downloadInvoicePdf
+);
+
+router.get(
   '/:id',
   tenantContext,
   authorizePermission('billing', ['ledger', 'action_center', 'dashboard', 'assessment_manager']),

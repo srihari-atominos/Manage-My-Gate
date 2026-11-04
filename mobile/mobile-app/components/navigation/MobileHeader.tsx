@@ -123,6 +123,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   // Check if context switching is applicable strictly based on role and actual multiplicity
   const roleLower = ((user?.role || (Array.isArray(user?.roles) ? user?.roles[0] : '') || '') as string).toLowerCase();
   const isResidentRole = /resident|tenant|owner|family/i.test(roleLower);
+  const isAdminRole = /admin|superadmin|manager|executive|director/i.test(roleLower) || user?.isPlatform === true;
+  const canAccessAi = isResidentRole || isAdminRole;
   const userUnits = React.useMemo(() => {
     if (!isResidentRole) return [];
     const unitsMap = new Map<string, any>();
@@ -313,16 +315,18 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             )}
           </TouchableOpacity>
 
-          {/* AI Assistant Trigger Icon Button */}
-          <TouchableOpacity
-            onPress={startSession}
-            activeOpacity={0.7}
-            className="size-11 rounded-full bg-card border border-border items-center justify-center active:bg-secondary shadow-2xs"
-            accessibilityRole="button"
-            accessibilityLabel="Open AI Assistant"
-          >
-            <Sparkles size={18} color="#6366F1" strokeWidth={2.4} />
-          </TouchableOpacity>
+          {/* AI Assistant Trigger Icon Button (Gated strictly for Residents & Admins) */}
+          {canAccessAi ? (
+            <TouchableOpacity
+              onPress={startSession}
+              activeOpacity={0.7}
+              className="size-11 rounded-full bg-card border border-border items-center justify-center active:bg-secondary shadow-2xs"
+              accessibilityRole="button"
+              accessibilityLabel="Open AI Assistant"
+            >
+              <Sparkles size={18} color="#6366F1" strokeWidth={2.4} />
+            </TouchableOpacity>
+          ) : null}
 
           {/* Notification Bell Icon Button */}
           <TouchableOpacity

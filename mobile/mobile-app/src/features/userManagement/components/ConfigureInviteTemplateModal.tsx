@@ -152,7 +152,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
   };
 
   return (
-    <Modal visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent statusBarTranslucent={false} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -194,7 +194,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
           <ScrollView
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
             className="flex-1"
           >
             {loading ? (

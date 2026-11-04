@@ -1597,6 +1597,101 @@ export class InvoiceService {
       notificationId: notification._id,
     };
   }
+
+  /**
+   * Generate official PDF receipt/invoice buffer for download or streaming.
+   * Enforces security: target user can download their own invoice, or authorized billing admins.
+   *
+   * @param {string} invoiceId
+   * @param {object} requestingUser
+   * @param {string} [orgId]
+   * @returns {Promise<{ buffer: Buffer, filename: string }>}
+   */
+  async getInvoicePdfBuffer(invoiceId, requestingUser, orgId = null) {
+    const correlationId = loggerStorage.getStore() || 'N/A';
+    logger.info('getInvoicePdfBuffer called', { invoiceId, userId: requestingUser?._id, correlationId });
+
+    const Invoice = (await import('./invoice.model.js')).default;
+    const Payment = (await import('../payment/payment.model.js')).default;
+    const Organization = (await import('../organization/organization.model.js')).default;
+    const villaService = (await import('../villa/villa.services.js')).default;
+    const invoicePdfService = (await import('./invoicePdf.service.js')).default;
+
+    let invoice = null;
+    if (mongoose.Types.ObjectId.isValid(invoiceId)) {
+      invoice = await Invoice.findById(invoiceId)
+        .populate('unitId')
+        .populate('assessmentId')
+        .populate('targetUserId', 'name email username phone firstName lastName');
+    }
+
+    if (!invoice) {
+      invoice = await Invoice.findOne({ invoiceNumber: invoiceId })
+        .populate('unitId')
+        .populate('assessmentId')
+        .populate('targetUserId', 'name email username phone firstName lastName');
+    }
+
+    if (!invoice) {
+      throw new HttpError(404, 'Invoice not found');
+    }
+
+    // Tenant boundary check
+    const invOrgId = invoice.communityId || invoice.orgId;
+    if (orgId && invOrgId && invOrgId.toString() !== orgId.toString()) {
+      throw new HttpError(404, 'Invoice not found');
+    }
+
+    // Authorization check
+    if (requestingUser) {
+      const targetUserId = invoice.populated?.('targetUserId') || invoice.targetUserId?._id || invoice.targetUserId;
+      const isOwnerOrTarget =
+        targetUserId && String(requestingUser._id || requestingUser.id) === String(targetUserId);
+
+      const hasBillingPrivilege =
+        requestingUser.role === 'ADMIN' ||
+        requestingUser.role === 'Super Admin' ||
+        requestingUser.role === 'Community Admin' ||
+        requestingUser.isPlatform ||
+        Boolean(requestingUser.canManage);
+
+      if (!isOwnerOrTarget && !hasBillingPrivilege) {
+        throw new HttpError(403, 'You do not have permission to download this invoice PDF.');
+      }
+    }
+
+    // Fetch full organization details for receipt header & bank info
+    const org = await Organization.findById(invOrgId).lean().catch(() => null);
+
+    // Fetch latest successful payment for this invoice
+    const payment = await Payment.findOne({
+      $or: [{ invoiceId: invoice._id }, { referenceId: invoice._id }],
+      status: 'success',
+    })
+      .sort({ createdAt: -1 })
+      .lean()
+      .catch(() => null);
+
+    // Fetch villa details
+    let villa = invoice.unitId;
+    if (!villa || !villa.unitNumber) {
+      try {
+        villa = await villaService.getVillaDetailsWithResidents(invoice.unitId?._id || invoice.unitId, invOrgId);
+      } catch {}
+    }
+
+    const buffer = await invoicePdfService.generateReceiptPdfBuffer(invoice, {
+      payment,
+      org,
+      user: invoice.targetUserId,
+      villa,
+    });
+
+    const safeNumber = (invoice.invoiceNumber || String(invoice._id).slice(-8)).replace(/[^a-zA-Z0-9_\-]/g, '_');
+    const filename = `Invoice_${safeNumber}_Receipt.pdf`;
+
+    return { buffer, filename };
+  }
 }
 
 export default new InvoiceService();

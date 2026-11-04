@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useRouter } from 'expo-router';
-import { AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus, Platform } from 'react-native';
 
 import {
   openModal,
@@ -24,6 +24,7 @@ import {
   editAndTruncateMessages,
   updateLastAssistantMessage,
   clearMessages,
+  setSelectedVoiceId,
   VoiceAssistantStatus,
   AssistantMessage,
 } from '../store/voiceAssistantSlice';
@@ -38,6 +39,14 @@ import {
 import speechRecognitionService from '../services/speechRecognitionService';
 import textToSpeechService from '../services/textToSpeechService';
 import { validateVoiceNavigation } from '../services/voiceNavigationGuard';
+import storage from '../../../utils/storage';
+import {
+  VOICE_PRESETS,
+  DEFAULT_VOICE_ID,
+  getVoicePreset,
+  VOICE_STORAGE_KEY,
+  VoicePreset,
+} from '../constants/voicePresets';
 
 const EMPTY_FEATURES: AssistantFeature[] = [];
 const EMPTY_MESSAGES: AssistantMessage[] = [];
@@ -76,8 +85,14 @@ export const useVoiceAssistant = () => {
   const messages = useSelector(
     (state: any) => (state.voiceAssistant?.messages || EMPTY_MESSAGES) as AssistantMessage[]
   );
+  const currentUser = useSelector((state: any) => state.auth?.user || null);
+  const selectedVoiceId = useSelector(
+    (state: any) => (state.voiceAssistant?.selectedVoiceId || DEFAULT_VOICE_ID) as string
+  );
+  const currentVoice = getVoicePreset(selectedVoiceId);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resumeListeningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const currentSessionIdRef = useRef<string | null>(null);
@@ -89,9 +104,58 @@ export const useVoiceAssistant = () => {
   const modeRef = useRef(mode);
   const messagesRef = useRef(messages);
   const conversationStateRef = useRef(conversationState);
+  const selectedVoiceIdRef = useRef(selectedVoiceId);
+  const currentVoiceRef = useRef(currentVoice);
   const isSubmittingVoiceRef = useRef(false);
   const transcriptSnippetRef = useRef('');
   const startListeningRef = useRef<() => Promise<void>>(() => Promise.resolve());
+
+  useEffect(() => {
+    selectedVoiceIdRef.current = selectedVoiceId;
+    currentVoiceRef.current = getVoicePreset(selectedVoiceId);
+  }, [selectedVoiceId]);
+
+  useEffect(() => {
+    let isMounted = true;
+    storage.getItem(VOICE_STORAGE_KEY).then((savedVoiceId) => {
+      if (isMounted && savedVoiceId && savedVoiceId !== selectedVoiceIdRef.current) {
+        const matched = VOICE_PRESETS.find((v) => v.id === savedVoiceId);
+        if (matched) {
+          dispatch(setSelectedVoiceId(savedVoiceId));
+        }
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [dispatch]);
+
+  const changeVoice = useCallback(
+    async (voiceId: string) => {
+      const preset = getVoicePreset(voiceId);
+      dispatch(setSelectedVoiceId(preset.id));
+      try {
+        await storage.setItem(VOICE_STORAGE_KEY, preset.id);
+      } catch {
+        // Safe ignore
+      }
+    },
+    [dispatch]
+  );
+
+  const previewVoice = useCallback(
+    async (voiceId: string) => {
+      const preset = getVoicePreset(voiceId);
+      await textToSpeechService.stop();
+      await textToSpeechService.speak(preset.samplePhrase, {
+        language: preset.language,
+        pitch: preset.pitch,
+        rate: preset.rate,
+        voice: preset.systemVoiceIdentifier,
+      });
+    },
+    []
+  );
 
   useEffect(() => {
     isMutedRef.current = isMuted;
@@ -151,6 +215,10 @@ export const useVoiceAssistant = () => {
    * Cancels any active listening session.
    */
   const cancelListening = useCallback(async () => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
     await speechRecognitionService.cancelListening();
     dispatch(setTranscriptSnippet(''));
     if (statusRef.current === 'listening' || statusRef.current === 'transcribing') {
@@ -163,6 +231,10 @@ export const useVoiceAssistant = () => {
    */
   const endVoiceSession = useCallback(async () => {
     clearTimer();
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
     isSubmittingVoiceRef.current = false;
 
     await speechRecognitionService.cancelListening();
@@ -200,6 +272,10 @@ export const useVoiceAssistant = () => {
    */
   const interruptAssistant = useCallback(() => {
     clearTimer();
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
@@ -216,9 +292,10 @@ export const useVoiceAssistant = () => {
    * Directly consumes the canonical backend /api/v1/ai-assistant/chat endpoint.
    */
   const executeChatRequest = useCallback(
-    async (text: string, isFromVoice: boolean = false): Promise<boolean> => {
+    async (text: string, isFromVoice: boolean = false, attachments: any[] = []): Promise<boolean> => {
       const trimmed = (text || '').trim();
-      if (!trimmed) return false;
+      const hasAttachments = Array.isArray(attachments) && attachments.length > 0;
+      if (!trimmed && !hasAttachments) return false;
 
       // Deduplication guard for voice submissions
       if (isFromVoice) {
@@ -231,13 +308,14 @@ export const useVoiceAssistant = () => {
       // Stop any active speech before starting new conversational turn
       await textToSpeechService.stop();
 
-      // 1. Append user bubble
+      // 1. Append user bubble with attachments metadata
       dispatch(
         addMessage({
           id: `user_${Date.now()}`,
           sender: 'user',
-          text: trimmed,
+          text: trimmed || (hasAttachments ? `${attachments.length} photo(s) attached` : ''),
           timestamp: Date.now(),
+          metadata: hasAttachments ? { attachments } : undefined,
         })
       );
 
@@ -276,10 +354,44 @@ export const useVoiceAssistant = () => {
             ? currentConvState
             : undefined;
 
+        const payloadAttachments = hasAttachments
+          ? await Promise.all(
+              attachments.map(async (a: any) => {
+                if (typeof a === 'string') return a;
+                if (a.data && typeof a.data === 'string') return a.data;
+                if (a.base64 && typeof a.base64 === 'string') {
+                  return a.base64.startsWith('data:')
+                    ? a.base64
+                    : `data:${a.type || 'image/jpeg'};base64,${a.base64}`;
+                }
+                if (a.file && Platform.OS === 'web' && typeof FileReader !== 'undefined') {
+                  try {
+                    return await new Promise<string>((resolve) => {
+                      const reader = new FileReader();
+                      reader.onload = () => resolve(reader.result as string);
+                      reader.onerror = () => resolve(a.uri || a.url || '');
+                      reader.readAsDataURL(a.file);
+                    });
+                  } catch {}
+                }
+                if (a.uri && typeof a.uri === 'string' && a.uri.startsWith('data:')) return a.uri;
+                if (a.uri && typeof a.uri === 'string' && a.uri.startsWith('file://') && Platform.OS !== 'web') {
+                  try {
+                    const FileSystem = require('expo-file-system');
+                    const b64 = await FileSystem.readAsStringAsync(a.uri, { encoding: FileSystem.EncodingType.Base64 });
+                    if (b64) return `data:${a.type || 'image/jpeg'};base64,${b64}`;
+                  } catch {}
+                }
+                return a.uri || a.url || '';
+              })
+            )
+          : undefined;
+
         const result = await sendChatMessage(
           {
-            message: trimmed,
+            message: trimmed || (hasAttachments ? `${attachments.length} photo(s) attached` : ''),
             history: historyList,
+            attachments: payloadAttachments,
             context: {
               currentRoute: (router as any)?.pathname || '',
               ...(cleanConversationState ? { conversationState: cleanConversationState } : {}),
@@ -290,6 +402,7 @@ export const useVoiceAssistant = () => {
 
         if (result) {
           if (result.conversationState) {
+            conversationStateRef.current = result.conversationState;
             dispatch(setConversationState(result.conversationState));
           }
 
@@ -326,6 +439,21 @@ export const useVoiceAssistant = () => {
             dispatch(setLastNavigatedScreen(primaryAction.targetName));
           }
 
+          // Auto-Navigation Support: When backend signals immediate navigation (e.g. Archetype selected)
+          const shouldAutoNavigate =
+            (result as any).status === 'navigating' ||
+            (result as any).autoNavigate === true ||
+            (result.data as any)?.autoNavigate === true ||
+            (result.conversationState?.activeIntent === 'amenity_create' &&
+              result.conversationState?.collectedDetails?.archetype &&
+              primaryAction?.route?.includes('admin-master'));
+
+          if (shouldAutoNavigate && primaryAction?.route) {
+            setTimeout(() => {
+              navigateToFeature(primaryAction.route!);
+            }, 300);
+          }
+
           // Check if this turn requires explicit action confirmation
           const isAwaitingConfirmation =
             result.conversationState?.awaitingConfirmation ||
@@ -348,6 +476,7 @@ export const useVoiceAssistant = () => {
               if (resumeListeningTimerRef.current) {
                 clearTimeout(resumeListeningTimerRef.current);
               }
+              // 750ms buffer to allow acoustic room decay and physical speaker output to clear
               resumeListeningTimerRef.current = setTimeout(() => {
                 resumeListeningTimerRef.current = null;
                 if (
@@ -361,13 +490,18 @@ export const useVoiceAssistant = () => {
                 ) {
                   startListeningRef.current?.();
                 }
-              }, 400);
+              }, 750);
             }
           };
 
           if (shouldSpeak && primaryText) {
             dispatch(setStatus('speaking'));
             await textToSpeechService.speak(primaryText, {
+              language: currentVoiceRef.current.language,
+              pitch: currentVoiceRef.current.pitch,
+              rate: currentVoiceRef.current.rate,
+              voice: currentVoiceRef.current.systemVoiceIdentifier,
+              fishAudioModelId: currentVoiceRef.current.fishAudioModelId,
               onDone: () => {
                 if (statusRef.current === 'speaking') {
                   dispatch(setStatus(isAwaitingConfirmation ? 'awaiting_confirmation' : 'idle'));
@@ -426,6 +560,11 @@ export const useVoiceAssistant = () => {
           textToSpeechService.speak(
             serverError || 'Sorry, I encountered an issue connecting to the assistant. Please try again.',
             {
+              language: currentVoiceRef.current.language,
+              pitch: currentVoiceRef.current.pitch,
+              rate: currentVoiceRef.current.rate,
+              voice: currentVoiceRef.current.systemVoiceIdentifier,
+              fishAudioModelId: currentVoiceRef.current.fishAudioModelId,
               onDone: () => {
                 if (statusRef.current === 'speaking') dispatch(setStatus('error'));
               },
@@ -482,57 +621,109 @@ export const useVoiceAssistant = () => {
     dispatch(setTranscriptSnippet(''));
 
     try {
-      await speechRecognitionService.startListening({
-        onStart: () => {
-          dispatch(setStatus('listening'));
-        },
-        onResult: ({ transcript, isFinal }) => {
-          transcriptSnippetRef.current = transcript;
-          dispatch(setTranscriptSnippet(transcript));
+      await speechRecognitionService.startListening(
+        {
+          onStart: () => {
+            dispatch(setStatus('listening'));
+          },
+          onResult: ({ transcript, isFinal }) => {
+            const trimmed = (transcript || '').trim();
+            transcriptSnippetRef.current = trimmed;
+            dispatch(setTranscriptSnippet(trimmed));
 
-          if (!isFinal) {
-            if (statusRef.current !== 'transcribing') {
-              dispatch(setStatus('transcribing'));
+            // Immediate barge-in: If user speaks while assistant was speaking, cut off audio output
+            if (statusRef.current === 'speaking') {
+              textToSpeechService.stop().catch(() => {});
             }
-          } else {
-            // Final transcription delivered
-            const finalTranscript = transcript.trim();
-            if (!finalTranscript) {
+
+            if (silenceTimerRef.current) {
+              clearTimeout(silenceTimerRef.current);
+              silenceTimerRef.current = null;
+            }
+
+            // Incomplete grammatical trailing particle guard
+            const endsWithTrailingParticle =
+              /\b(?:and|or|to|for|in|my|at|with|is|the|a|an|about|on|because|please|can\s+you|could\s+you|i\s+want\s+to|what\s+about)\s*$/i.test(
+                trimmed
+              );
+
+            // Adaptive silence duration:
+            // 1200ms for short atomic confirmation/options, 2000ms for descriptive requests
+            const wordCount = trimmed ? trimmed.split(/\s+/).length : 0;
+            const adaptiveSilenceMs = wordCount <= 2 ? 1200 : 2000;
+
+            if (!isFinal) {
+              if (statusRef.current !== 'transcribing') {
+                dispatch(setStatus('transcribing'));
+              }
+              // Only arm submission if not ending in a dangling conjunction or preposition
+              if (trimmed && !endsWithTrailingParticle) {
+                silenceTimerRef.current = setTimeout(() => {
+                  silenceTimerRef.current = null;
+                  const snippet = (transcriptSnippetRef.current || '').trim();
+                  if (
+                    snippet &&
+                    !isSubmittingVoiceRef.current &&
+                    (statusRef.current === 'listening' || statusRef.current === 'transcribing')
+                  ) {
+                    isSubmittingVoiceRef.current = true;
+                    speechRecognitionService.stopListening();
+                    executeChatRequest(snippet, true);
+                  }
+                }, adaptiveSilenceMs);
+              }
+            } else {
+              // Final transcription delivered
+              const finalTranscript = trimmed;
+              if (!finalTranscript) {
+                dispatch(setStatus('idle'));
+                return;
+              }
+
+              if (isSubmittingVoiceRef.current) return;
+              isSubmittingVoiceRef.current = true;
+
+              speechRecognitionService.stopListening();
+              executeChatRequest(finalTranscript, true);
+            }
+          },
+          onError: (err) => {
+            if (silenceTimerRef.current) {
+              clearTimeout(silenceTimerRef.current);
+              silenceTimerRef.current = null;
+            }
+            isSubmittingVoiceRef.current = false;
+            speechRecognitionService.resetSubmission();
+            // Ignore aborted or no-speech events cleanly
+            if (err.message.includes('aborted') || err.message.includes('no-speech')) {
               dispatch(setStatus('idle'));
               return;
             }
-
-            if (isSubmittingVoiceRef.current) return;
-            isSubmittingVoiceRef.current = true;
-
-            speechRecognitionService.stopListening();
-            executeChatRequest(finalTranscript, true);
-          }
-        },
-        onError: (err) => {
-          isSubmittingVoiceRef.current = false;
-          // Ignore aborted or no-speech events cleanly
-          if (err.message.includes('aborted') || err.message.includes('no-speech')) {
-            dispatch(setStatus('idle'));
-            return;
-          }
-          dispatch(setError(err.message || 'Speech recognition failed'));
-          dispatch(setStatus('error'));
-        },
-        onEnd: () => {
-          if (statusRef.current === 'listening' || statusRef.current === 'transcribing') {
-            if (!isSubmittingVoiceRef.current) {
-              const pendingSnippet = (transcriptSnippetRef.current || '').trim();
-              if (pendingSnippet && statusRef.current === 'transcribing') {
-                isSubmittingVoiceRef.current = true;
-                executeChatRequest(pendingSnippet, true);
-                return;
-              }
-              dispatch(setStatus('idle'));
+            dispatch(setError(err.message || 'Speech recognition failed'));
+            dispatch(setStatus('error'));
+          },
+          onEnd: () => {
+            if (silenceTimerRef.current) {
+              clearTimeout(silenceTimerRef.current);
+              silenceTimerRef.current = null;
             }
-          }
+            if (statusRef.current === 'listening' || statusRef.current === 'transcribing') {
+              if (!isSubmittingVoiceRef.current) {
+                const pendingSnippet = (transcriptSnippetRef.current || '').trim();
+                if (pendingSnippet) {
+                  isSubmittingVoiceRef.current = true;
+                  executeChatRequest(pendingSnippet, true);
+                  return;
+                }
+                dispatch(setStatus('idle'));
+              }
+            }
+          },
         },
-      });
+        {
+          lang: currentVoiceRef.current.language || 'en-IN',
+        }
+      );
     } catch (err: any) {
       dispatch(setError(err?.message || 'Failed to start microphone'));
       dispatch(setStatus('error'));
@@ -573,11 +764,14 @@ export const useVoiceAssistant = () => {
       dispatch(openModal());
 
       if (messages.length === 0) {
+        const firstName = currentUser?.name ? `, ${currentUser.name.trim().split(' ')[0]}` : '';
+        const unitNo = currentUser?.unitNumber || currentUser?.unit || currentUser?.villaNumber || '';
+        const unitSuffix = unitNo ? ` for Unit ${unitNo}` : '';
         dispatch(
           addMessage({
             id: 'welcome_assistant',
             sender: 'assistant',
-            text: "Hi! I'm your NAHOM AI Assistant. You can speak or type to check expenses, unpaid invoices, amenities, bookings, complaints, visitors, or notices.",
+            text: `Hi${firstName}! I'm your NAHOM AI Assistant. How can I help you${unitSuffix} today? You can speak or type to check expenses, unpaid invoices, amenities, bookings, complaints, visitors, or notices.`,
             timestamp: Date.now(),
           })
         );
@@ -589,7 +783,7 @@ export const useVoiceAssistant = () => {
         dispatch(setMode('chat'));
       }
     },
-    [dispatch, messages.length, startVoiceSession]
+    [dispatch, messages.length, currentUser, startVoiceSession]
   );
 
   const startSession = useCallback(async () => {
@@ -619,9 +813,45 @@ export const useVoiceAssistant = () => {
     }
   }, [dispatch, isTtsEnabled]);
 
+  /**
+   * Primary Mic Button interaction handler:
+   * - In voice mode:
+   *   - If assistant is speaking: interrupt immediately.
+   *   - If listening/transcribing: if speech snippet exists, finalize and submit immediately; else toggle mute.
+   *   - Otherwise: start listening.
+   * - In chat mode: switch to voice mode and start listening.
+   */
+  const handleMicButtonPress = useCallback(async () => {
+    const isVoice = modeRef.current === 'voice' || statusRef.current !== 'idle';
+    if (isVoice) {
+      if (statusRef.current === 'speaking') {
+        interruptAssistant();
+        return;
+      }
+      if (statusRef.current === 'listening' || statusRef.current === 'transcribing') {
+        const snippet = (transcriptSnippetRef.current || '').trim();
+        if (snippet && !isSubmittingVoiceRef.current) {
+          isSubmittingVoiceRef.current = true;
+          if (silenceTimerRef.current) {
+            clearTimeout(silenceTimerRef.current);
+            silenceTimerRef.current = null;
+          }
+          await speechRecognitionService.stopListening();
+          executeChatRequest(snippet, true);
+        } else {
+          toggleMute();
+        }
+        return;
+      }
+      await startListening();
+    } else {
+      await switchToVoiceMode();
+    }
+  }, [interruptAssistant, executeChatRequest, toggleMute, startListening, switchToVoiceMode]);
+
   const sendTextMessage = useCallback(
-    async (text: string): Promise<boolean> => {
-      return await executeChatRequest(text, false);
+    async (text: string, attachments?: any[]): Promise<boolean> => {
+      return await executeChatRequest(text, false, attachments || []);
     },
     [executeChatRequest]
   );
@@ -686,6 +916,7 @@ export const useVoiceAssistant = () => {
 
         if (result) {
           if (result.conversationState) {
+            conversationStateRef.current = result.conversationState;
             dispatch(setConversationState(result.conversationState));
           }
 
@@ -722,6 +953,21 @@ export const useVoiceAssistant = () => {
             dispatch(setLastNavigatedScreen(primaryAction.targetName));
           }
 
+          // Auto-Navigation Support: When backend signals immediate navigation (e.g. Archetype selected)
+          const shouldAutoNavigate =
+            (result as any).status === 'navigating' ||
+            (result as any).autoNavigate === true ||
+            (result.data as any)?.autoNavigate === true ||
+            (result.conversationState?.activeIntent === 'amenity_create' &&
+              result.conversationState?.collectedDetails?.archetype &&
+              primaryAction?.route?.includes('admin-master'));
+
+          if (shouldAutoNavigate && primaryAction?.route) {
+            setTimeout(() => {
+              navigateToFeature(primaryAction.route!);
+            }, 300);
+          }
+
           const isAwaitingConfirmation =
             result.conversationState?.awaitingConfirmation ||
             result.actions?.some((a) => a.type === 'confirmation') ||
@@ -735,6 +981,11 @@ export const useVoiceAssistant = () => {
 
           if (isTtsEnabledRef.current && primaryText && !isAwaitingConfirmation) {
             await textToSpeechService.speak(primaryText, {
+              language: currentVoiceRef.current.language,
+              pitch: currentVoiceRef.current.pitch,
+              rate: currentVoiceRef.current.rate,
+              voice: currentVoiceRef.current.systemVoiceIdentifier,
+              fishAudioModelId: currentVoiceRef.current.fishAudioModelId,
               onStart: () => dispatch(setStatus('speaking')),
               onDone: () => dispatch(setStatus('idle')),
               onError: () => dispatch(setStatus('idle')),
@@ -831,12 +1082,37 @@ export const useVoiceAssistant = () => {
     (route: string) => {
       if (!route) return;
       try {
-        router.push(route as any);
+        dispatch(closeModal());
+
+        // Parse path and query parameters cleanly for Expo Router stack transitions
+        const [pathname, queryString] = route.split('?');
+        const params: Record<string, string> = {};
+        if (queryString) {
+          const pairs = queryString.split('&');
+          pairs.forEach((pair) => {
+            const [k, v] = pair.split('=');
+            if (k) params[decodeURIComponent(k)] = decodeURIComponent(v || '');
+          });
+        }
+
+        // Defer stack transition until after BottomSheet dismiss tick so navigation is not aborted
+        setTimeout(() => {
+          try {
+            router.push(route as any);
+          } catch (directErr) {
+            console.warn('Direct router.push(route) failed, attempting pathname+params push:', directErr);
+            if (Object.keys(params).length > 0) {
+              router.push({ pathname: pathname as any, params });
+            } else {
+              router.push(pathname as any);
+            }
+          }
+        }, 150);
       } catch (err) {
         console.warn('Failed to navigate to route:', route, err);
       }
     },
-    [router]
+    [dispatch, router]
   );
 
   // AppState Backgrounding Guard:
@@ -865,6 +1141,10 @@ export const useVoiceAssistant = () => {
   useEffect(() => {
     return () => {
       clearTimer();
+      if (silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+        silenceTimerRef.current = null;
+      }
       speechRecognitionService.cancelListening();
       textToSpeechService.stop();
       if (currentSessionIdRef.current) {
@@ -897,6 +1177,7 @@ export const useVoiceAssistant = () => {
     handleClose,
     toggleMute,
     toggleTts,
+    handleMicButtonPress,
     sendTextMessage,
     editUserPrompt,
     confirmAction,
@@ -910,6 +1191,11 @@ export const useVoiceAssistant = () => {
     startListening,
     cancelListening,
     stopSpeaking,
+    selectedVoiceId,
+    currentVoice,
+    voicePresets: VOICE_PRESETS,
+    changeVoice,
+    previewVoice,
   };
 };
 

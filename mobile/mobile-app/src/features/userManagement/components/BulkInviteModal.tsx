@@ -391,7 +391,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
   const validCount = rows.filter((r) => r.isValid).length;
 
   return (
-    <Modal visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent statusBarTranslucent={false} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -484,7 +484,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ flexGrow: 1 }}
+                contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
                 className="flex-1"
               >
                 {loadingOptions ? (

@@ -4,7 +4,7 @@ import { analyzeConversationTurn, detectDirectIntent } from '../aiAssistant.conv
 
 const tenant = { orgId: 'evaluation-community' };
 const users = {
-  resident: { id: 'evaluation-resident', role: 'Resident', orgId: tenant.orgId, permissions: ['billing:my_invoices', 'amenities:my_booking', 'amenities:discover', 'visitor:resident', 'complaints:raise_ticket'] },
+  resident: { id: 'evaluation-resident', role: 'Resident', orgId: tenant.orgId, permissions: ['billing:my_invoices', 'amenities:my_booking', 'amenities:discover', 'visitor:resident', 'complaints:raise_ticket', 'complaints:my_tickets', 'notices:active_board', 'notices:read', 'notices:polls', 'polls:read', 'staff:view', 'staff:attendance'] },
   admin: { id: 'evaluation-admin', role: 'Community Admin', orgId: tenant.orgId, permissions: ['*'] },
 };
 

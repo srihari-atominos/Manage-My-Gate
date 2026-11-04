@@ -60,12 +60,12 @@ const adminAlpha = {
 
 const tenantAlpha = {
   orgId: orgAlpha,
-  permissions: ['visitor:resident', 'amenity:book', 'complaints:resident'],
+  permissions: ['visitor:resident', 'amenity:book', 'complaints:resident', 'staff:view', 'notices:active_board', 'notices:polls', 'polls:vote'],
 };
 
 const tenantBeta = {
   orgId: orgBeta,
-  permissions: ['visitor:resident', 'amenity:book', 'complaints:resident'],
+  permissions: ['visitor:resident', 'amenity:book', 'complaints:resident', 'staff:view', 'notices:active_board', 'notices:polls', 'polls:vote'],
 };
 
 test.beforeEach(() => {

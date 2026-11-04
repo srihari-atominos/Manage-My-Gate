@@ -235,8 +235,8 @@ export class PaymentConfigResolver {
    * @param {string} [params.provider='razorpay']
    * @returns {Promise<boolean>}
    */
-  async isConfigured({ orgId, provider = 'razorpay' } = {}) {
-    const config = await this.getConfig({ orgId, provider });
+  async isConfigured({ orgId, provider = 'razorpay', allowEnvFallback = false } = {}) {
+    const config = await this.getConfig({ orgId, provider, allowEnvFallback });
     return config.isConfigured;
   }
 

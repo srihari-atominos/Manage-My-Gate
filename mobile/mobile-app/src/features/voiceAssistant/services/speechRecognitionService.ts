@@ -247,7 +247,7 @@ class SpeechRecognitionService {
         }
 
         await ExpoSpeechRecognitionModule.start({
-          lang: options?.lang || 'en-US',
+          lang: options?.lang || 'en-IN',
           interimResults: options?.interimResults !== false,
           addsPunctuation: true,
         });
@@ -272,7 +272,7 @@ class SpeechRecognitionService {
           this.webRecognition = recognition;
           recognition.continuous = false;
           recognition.interimResults = options?.interimResults !== false;
-          recognition.lang = options?.lang || 'en-US';
+          recognition.lang = options?.lang || 'en-IN';
 
           recognition.onstart = () => {
             this.isListeningActive = true;

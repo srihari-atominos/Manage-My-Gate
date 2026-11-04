@@ -26,6 +26,7 @@ import {
   formatAmenityCreationSummary,
   formatAmenityBookingSummary,
   formatAmenityCancellationSummary,
+  isArchetypeKeyword,
 } from './aiAssistant.conversation.js';
 import { canAttemptOperation, getOperation } from './aiAssistant.registry.js';
 
@@ -53,6 +54,10 @@ let notificationService = null;
 let adminAnalyticsService = null;
 let issueReportService = null;
 let directoryService = null;
+let userManagementService = null;
+let roleManagementService = null;
+let auditLogService = null;
+let workspaceService = null;
 
 let injectedServices = {};
 
@@ -85,6 +90,10 @@ export function resetTestServices() {
   adminAnalyticsService = null;
   issueReportService = null;
   directoryService = null;
+  userManagementService = null;
+  roleManagementService = null;
+  auditLogService = null;
+  workspaceService = null;
 }
 
 async function loadServices() {
@@ -156,6 +165,18 @@ async function loadServices() {
   }
   if (injectedServices.directoryService !== undefined) {
     directoryService = injectedServices.directoryService;
+  }
+  if (injectedServices.userManagementService !== undefined) {
+    userManagementService = injectedServices.userManagementService;
+  }
+  if (injectedServices.roleManagementService !== undefined) {
+    roleManagementService = injectedServices.roleManagementService;
+  }
+  if (injectedServices.auditLogService !== undefined) {
+    auditLogService = injectedServices.auditLogService;
+  }
+  if (injectedServices.workspaceService !== undefined) {
+    workspaceService = injectedServices.workspaceService;
   }
 
   if (!communityFinanceService && mongoose.connection?.readyState === 1) {
@@ -332,6 +353,38 @@ async function loadServices() {
       directoryService = mod.default || mod;
     } catch (e) {
       logger.warn(`Failed to import directoryService: ${e.message}`);
+    }
+  }
+  if (!userManagementService && mongoose.connection?.readyState === 1) {
+    try {
+      const mod = await import('../user/user.services.js');
+      userManagementService = mod.default || mod;
+    } catch (e) {
+      logger.warn(`Failed to import userManagementService: ${e.message}`);
+    }
+  }
+  if (!roleManagementService && mongoose.connection?.readyState === 1) {
+    try {
+      const mod = await import('../role/role.services.js');
+      roleManagementService = mod.default || mod;
+    } catch (e) {
+      logger.warn(`Failed to import roleManagementService: ${e.message}`);
+    }
+  }
+  if (!auditLogService && mongoose.connection?.readyState === 1) {
+    try {
+      const mod = await import('../auditLog/auditLog.services.js');
+      auditLogService = mod.default || mod;
+    } catch (e) {
+      logger.warn(`Failed to import auditLogService: ${e.message}`);
+    }
+  }
+  if (!workspaceService && mongoose.connection?.readyState === 1) {
+    try {
+      const mod = await import('../workspace/workspace.service.js');
+      workspaceService = mod.default || mod;
+    } catch (e) {
+      logger.warn(`Failed to import workspaceService: ${e.message}`);
     }
   }
   if (!parseReceiptTextFn) {
@@ -679,6 +732,28 @@ export const ASSISTANT_TOOL_DECLARATIONS = [
     },
   },
   {
+    name: 'get_amenity_available_slots',
+    description: 'Retrieve dynamically available booking slots for a community amenity on a given date. Filters out fully-booked slots (remainingCapacity <= 0) and returns available slot intervals with remaining capacity, pricing, and headcount bounds for the booking template.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        amenityName: {
+          type: 'STRING',
+          description: 'Name, keyword, or ID of the amenity facility (e.g. "Badminton", "Swimming Pool", "Gym", "Tennis").',
+        },
+        date: {
+          type: 'STRING',
+          description: 'Target booking date in YYYY-MM-DD format (e.g. "2026-11-04"). Defaults to tomorrow or today if omitted.',
+        },
+        headcount: {
+          type: 'INTEGER',
+          description: 'Optional requested participant headcount to validate remaining capacity against.',
+        },
+      },
+      required: ['amenityName'],
+    },
+  },
+  {
     name: 'get_my_bookings',
     description: "Retrieve the authenticated resident's active, upcoming, or past amenity bookings, slot times, and access pass QR codes. Supports filtering by date range (e.g. for 'next week', 'tomorrow', or specific dates) and status.",
     parameters: {
@@ -720,6 +795,18 @@ export const ASSISTANT_TOOL_DECLARATIONS = [
         slotTime: {
           type: 'STRING',
           description: 'Desired start time in HH:mm format (e.g. "06:00", "18:00").',
+        },
+        endTime: {
+          type: 'STRING',
+          description: 'Optional desired end time in HH:mm format for multi-hour sessions (e.g. "19:00").',
+        },
+        headcount: {
+          type: 'INTEGER',
+          description: 'Optional number of participants or attendees (e.g. 2, 20).',
+        },
+        preferredPaymentMethod: {
+          type: 'STRING',
+          description: 'Optional preferred payment method: "WALLET" or "ONLINE".',
         },
       },
       required: ['amenityName', 'date'],
@@ -1178,6 +1265,70 @@ export const ASSISTANT_TOOL_DECLARATIONS = [
     },
   },
   {
+    name: 'get_admin_security_summary',
+    description: 'Administrative tool: Retrieve executive administration and security overview across members, units, active gate visitors, and security alerts. Restricted to Community Admin and Guards.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {},
+    },
+  },
+  {
+    name: 'get_admin_users_overview',
+    description: 'Administrative tool: Retrieve user roster, pending invitations, and account roles for this community. Restricted to Community Admin.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {},
+    },
+  },
+  {
+    name: 'get_unit_management_summary',
+    description: 'Administrative tool: Retrieve community villa and unit allocation status (total units, occupied, vacant). Restricted to Community Admin.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {},
+    },
+  },
+  {
+    name: 'get_role_builder_summary',
+    description: 'Administrative tool: Retrieve dynamic custom roles and RBAC permission overview. Restricted to Security and Community Administrators.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {},
+    },
+  },
+  {
+    name: 'get_security_gate_status',
+    description: 'Security tool: Retrieve live gate console status (active visitor check-ins, today entries, gate guards). Restricted to Security Guards and Community Admin.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {},
+    },
+  },
+  {
+    name: 'get_visitor_blacklist_summary',
+    description: 'Security tool: Retrieve confidential security blacklist telemetry and alert logs. Restricted to Security Guards and Community Admin.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {},
+    },
+  },
+  {
+    name: 'get_audit_logs_summary',
+    description: 'Administrative tool: Retrieve recent security and administrative audit trail events. Restricted to Community Admin.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {},
+    },
+  },
+  {
+    name: 'get_workspace_settings_summary',
+    description: 'Administrative tool: Retrieve workspace settings, enabled modules, and community configurations. Restricted to Community Admin.',
+    parameters: {
+      type: 'OBJECT',
+      properties: {},
+    },
+  },
+  {
     name: 'get_wallet_balance',
     description: 'Retrieve the resident digital wallet balance, active passes count, and transaction ledger count.',
     parameters: {
@@ -1343,11 +1494,14 @@ export const ASSISTANT_TOOL_DECLARATIONS = [
  */
 function hasFinancePermission(user) {
   if (!user) return false;
-  if (user.isPlatform === true || user.role === 'Super Admin' || user.role === 'Platform Super Admin' || user.role === 'Admin' || user.role === 'Community Admin') {
-    return true;
+  if (user.isPlatform === true || user.role === 'Platform Super Admin') return true;
+  const rawPerms = Array.isArray(user.permissions)
+    ? user.permissions
+    : (Array.isArray(user.tenantPermissions) ? user.tenantPermissions : null);
+  if (Array.isArray(rawPerms)) {
+    return rawPerms.includes('billing:view_expense') || rawPerms.includes('billing:dashboard') || rawPerms.includes('*') || rawPerms.includes('all');
   }
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
-  return perms.includes('billing:view_expense') || perms.includes('billing:dashboard') || perms.includes('*');
+  return user.role === 'Super Admin' || user.role === 'Admin' || user.role === 'Community Admin';
 }
 
 /**
@@ -1355,20 +1509,21 @@ function hasFinancePermission(user) {
  */
 function hasComplaintAdminPermission(user) {
   if (!user) return false;
-  if (
-    user.isPlatform === true ||
+  if (user.isPlatform === true || user.role === 'Platform Super Admin') return true;
+  const rawPerms = Array.isArray(user.permissions)
+    ? user.permissions
+    : (Array.isArray(user.tenantPermissions) ? user.tenantPermissions : null);
+  if (Array.isArray(rawPerms)) {
+    return rawPerms.includes('complaints:manage') || rawPerms.includes('complaints:admin') || rawPerms.includes('*') || rawPerms.includes('all');
+  }
+  return (
     user.role === 'Super Admin' ||
-    user.role === 'Platform Super Admin' ||
     user.role === 'Admin' ||
     user.role === 'Community Admin' ||
     user.role === 'FacilityManager' ||
     user.role === 'Manager' ||
     user.role === 'Facility Manager'
-  ) {
-    return true;
-  }
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
-  return perms.includes('complaints:manage') || perms.includes('complaints:admin') || perms.includes('*');
+  );
 }
 
 /**
@@ -1376,11 +1531,16 @@ function hasComplaintAdminPermission(user) {
  */
 function hasAdminRole(user) {
   if (!user) return false;
+  if (user.isPlatform === true || user.role === 'Platform Super Admin') return true;
+  const rawPerms = Array.isArray(user.permissions)
+    ? user.permissions
+    : (Array.isArray(user.tenantPermissions) ? user.tenantPermissions : null);
+  if (Array.isArray(rawPerms)) {
+    return rawPerms.includes('*') || rawPerms.includes('all');
+  }
   return (
-    user.isPlatform === true ||
     user.role === 'Super Admin' ||
     user.role === 'SuperAdmin' ||
-    user.role === 'Platform Super Admin' ||
     user.role === 'Admin' ||
     user.role === 'Community Admin' ||
     user.role === 'CommunityManager' ||
@@ -1453,6 +1613,21 @@ function hasNoticeAdminPermission(user) {
     perms.includes('notices') ||
     perms.includes('*')
   );
+}
+
+/**
+ * Converts 24-hour time "HH:mm" to 12-hour "hh:mm AM/PM" format.
+ */
+function formatTime12h(timeStr) {
+  if (!timeStr || typeof timeStr !== 'string') return '';
+  const parts = timeStr.trim().split(':');
+  if (parts.length < 2) return timeStr;
+  let h = parseInt(parts[0], 10);
+  const m = parts[1].padStart(2, '0');
+  if (isNaN(h)) return timeStr;
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
 }
 
 /**
@@ -1535,7 +1710,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
   }
   await loadServices();
 
-  const orgId = tenant?.orgId || user?.orgId;
+  const orgId = tenant?.orgId || tenant?._id || user?.orgId || user?.tenantId;
   const userId = user?.id || user?._id;
 
   try {
@@ -1562,7 +1737,8 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           };
         }
 
-        if (!communityFinanceService || typeof communityFinanceService.getDashboard !== 'function') {
+        const getFinanceFn = communityFinanceService?.getDashboard || communityFinanceService?.getFinanceSummary;
+        if (typeof getFinanceFn !== 'function') {
           return { success: false, error: 'Community finance service is currently unavailable.' };
         }
 
@@ -1572,17 +1748,19 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           filterQuery.endDate = endDate;
         }
 
-        const dashboard = await communityFinanceService.getDashboard(orgId, filterQuery);
+        const dashboard = await getFinanceFn.call(communityFinanceService, orgId, filterQuery);
 
         const totalExpenses = Number(
           dashboard?.overview?.totalExpensesIncurred ??
           dashboard?.expenses?.summary?.totalExpensesIncurred ??
           dashboard?.totalExpensesIncurred ??
+          dashboard?.totalCommunityExpenses ??
           0
         );
         const totalCollections = Number(
           dashboard?.overview?.grossSuccessfulCollections ??
           dashboard?.grossSuccessfulCollections ??
+          dashboard?.totalCollections ??
           0
         );
         const netCollections = Number(
@@ -1899,7 +2077,12 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           return { success: false, error: 'Invoice service is currently unavailable.' };
         }
 
-        const duesOverview = await getDuesOverview(user, orgId);
+        let duesOverview = null;
+        try {
+          duesOverview = await getDuesOverview(user, orgId);
+        } catch (err) {
+          logger.warn(`[AIAssistant] getDuesOverview non-fatal fallback: ${err.message}`);
+        }
 
         const totalOutstanding = Number(
           duesOverview?.personalDues?.totalPortfolioDue ??
@@ -2131,6 +2314,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             id: a._id,
             name: a.name,
             category: a.category || a.type || 'General',
+            archetype: a.archetype,
             type: a.type,
             capacity: a.capacity,
             pricing: priceDisplay,
@@ -2229,7 +2413,151 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           action: {
             type: 'navigation',
             label: `Book ${targetAmenity.name}`,
-            route: `/(resident)/amenities/${targetAmenity._id}?date=${dateStr}`,
+            route: `/(resident)/amenities/booking/${targetAmenity._id}?date=${dateStr}&payOnline=1${sampleSlots.length > 0 ? `&slot=${encodeURIComponent(sampleSlots[0].split(' - ')[0])}` : ''}`, 
+            targetRoute: `/(resident)/amenities/booking/${targetAmenity._id}?date=${dateStr}&payOnline=1${sampleSlots.length > 0 ? `&slot=${encodeURIComponent(sampleSlots[0].split(' - ')[0])}` : ''}`,
+            targetName: targetAmenity.name,
+            category: 'amenities',
+          },
+        };
+      }
+
+      // 4b-2. Get Available Slots (With 100% full slots hidden and booking template)
+      case 'get_amenity_available_slots': {
+        if (!amenityService || typeof amenityService.getAllAmenities !== 'function') {
+          return { success: false, error: 'Amenity service is currently unavailable.' };
+        }
+
+        const amenityKeyword = (toolArgs?.amenityName || toolArgs?.amenityId || '').trim();
+        const dateStr = toolArgs?.date || new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+        const allAmenities = await amenityService.getAllAmenities(orgId, {});
+        const targetAmenity = (Array.isArray(allAmenities) ? allAmenities : []).find((a) => {
+          if (!a || a.isDeleted) return false;
+          if (toolArgs?.amenityId && String(a._id) === String(toolArgs.amenityId)) return true;
+          const aName = (a.name || '').toLowerCase();
+          const aType = (a.type || '').toLowerCase();
+          const kw = amenityKeyword.toLowerCase();
+          return aName.includes(kw) || kw.includes(aName) || aType.includes(kw);
+        });
+
+        if (!targetAmenity) {
+          return {
+            success: false,
+            error: `Could not find an amenity matching "${amenityKeyword}".`,
+          };
+        }
+
+        if (targetAmenity.status && targetAmenity.status !== 'active') {
+          return {
+            success: false,
+            error: `${targetAmenity.name} is currently ${targetAmenity.status} and cannot be booked.`,
+          };
+        }
+
+        let rawSlots = [];
+        try {
+          if (typeof amenityService.getAllSlots === 'function') {
+            rawSlots = await amenityService.getAllSlots(targetAmenity._id, orgId, dateStr, userId);
+          } else if (typeof amenityService.getAvailableSlots === 'function') {
+            rawSlots = await amenityService.getAvailableSlots(targetAmenity._id, orgId, dateStr);
+          }
+        } catch (err) {
+          logger.warn(`[AIAssistantTools] slot lookup warning: ${err.message}`);
+        }
+
+        let existingBookings = [];
+        if (amenityBookingService && typeof amenityBookingService.findByOrgPaginated === 'function') {
+          try {
+            const bRes = await amenityBookingService.findByOrgPaginated(orgId, {
+              amenityId: targetAmenity._id,
+              bookingDate: dateStr,
+              status: { $in: ['pending', 'approved', 'confirmed', 'checked-in'] },
+            }, 0, 1000);
+            existingBookings = Array.isArray(bRes) ? bRes : (bRes?.data || []);
+          } catch (bErr) {
+            logger.warn(`[AIAssistantTools] booking lookup warning: ${bErr.message}`);
+          }
+        }
+
+        const totalCapacity = targetAmenity.capacity || 4;
+        const rate = targetAmenity.pricing?.baseRate !== undefined ? targetAmenity.pricing.baseRate : (targetAmenity.ratePerHour || 0);
+        const pType = targetAmenity.pricing?.pricingType || 'hourly';
+        const priceDisplay = rate === 0 ? 'Free' : `₹${rate}/${pType}`;
+
+        const openSlots = [];
+        for (const slot of (rawSlots || [])) {
+          if (slot.status && slot.status !== 'Available') continue;
+
+          let overlappingSpots = 0;
+          for (const b of existingBookings) {
+            const bStart = b.startTime;
+            const bEnd = b.endTime || slot.endTime;
+            if (bStart === slot.startTime || (bStart < slot.endTime && bEnd > slot.startTime)) {
+              overlappingSpots += (parseInt(b.numberOfPersons, 10) || 1);
+            }
+          }
+
+          const remainingCapacity = Math.max(0, totalCapacity - overlappingSpots);
+          // STRICT RULE: If remainingCapacity <= 0, the slot is full and MUST NOT BE SHOWN
+          if (remainingCapacity <= 0) continue;
+
+          const label = `${formatTime12h(slot.startTime)} - ${formatTime12h(slot.endTime)}`;
+          openSlots.push({
+            id: `slot_${slot.startTime.replace(':', '_')}`,
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+            label,
+            remainingCapacity,
+            maxCapacity: totalCapacity,
+            badge: `${remainingCapacity} ${remainingCapacity === 1 ? 'spot' : 'spots'} left`,
+            description: `${priceDisplay} • ${remainingCapacity} of ${totalCapacity} spots available`,
+            price: slot.price !== undefined ? slot.price : rate,
+          });
+        }
+
+        const maxUsersPerSlot = Math.min(totalCapacity, targetAmenity.bookingRules?.maxParticipantsPerBooking || totalCapacity);
+        const headcountPresets = [1, 2, Math.min(4, maxUsersPerSlot)].filter((v, i, a) => a.indexOf(v) === i && v <= maxUsersPerSlot);
+
+        const bookingTemplate = {
+          amenityId: String(targetAmenity._id),
+          amenityName: targetAmenity.name,
+          archetype: targetAmenity.archetype ? targetAmenity.archetype.replace(/_/g, ' ') : (targetAmenity.type || targetAmenity.category || 'Facility'),
+          ratePerHour: rate,
+          pricingDisplay: priceDisplay,
+          capacity: totalCapacity,
+          maxUsersPerSlot,
+          operatingHours: `${targetAmenity.bookingRules?.openTime || '06:00'} - ${targetAmenity.bookingRules?.closeTime || '22:00'}`,
+          date: dateStr,
+          datePresets: ['Today', 'Tomorrow', 'This Saturday', 'This Sunday'],
+          availableSlots: openSlots,
+          headcountPresets,
+          paymentOptions: rate > 0 ? ['wallet', 'online'] : ['free'],
+          allowCustomDate: true,
+          allowCustomTime: true,
+          allowCustomHeadcount: true,
+          allowCustomNotes: true,
+        };
+
+        return {
+          success: true,
+          data: {
+            found: true,
+            amenityId: targetAmenity._id,
+            name: targetAmenity.name,
+            date: dateStr,
+            rate,
+            pricing: priceDisplay,
+            totalCapacity,
+            maxUsersPerSlot,
+            availableSlotsCount: openSlots.length,
+            availableSlots: openSlots,
+            bookingTemplate,
+          },
+          action: {
+            type: 'navigation',
+            label: `Book ${targetAmenity.name}`,
+            route: `/(resident)/amenities/booking/${targetAmenity._id}?date=${dateStr}&payOnline=1${openSlots.length > 0 ? `&slot=${encodeURIComponent(openSlots[0].startTime)}` : ''}`,
+            targetRoute: `/(resident)/amenities/booking/${targetAmenity._id}?date=${dateStr}&payOnline=1${openSlots.length > 0 ? `&slot=${encodeURIComponent(openSlots[0].startTime)}` : ''}`,
             targetName: targetAmenity.name,
             category: 'amenities',
           },
@@ -2399,6 +2727,45 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           }
         }
 
+        // Check remaining slot capacity against requested headcount
+        if (amenityBookingService && typeof amenityBookingService.findByOrgPaginated === 'function') {
+          try {
+            const bRes = await amenityBookingService.findByOrgPaginated(orgId, {
+              amenityId: targetAmenity._id,
+              bookingDate: dateStr,
+              status: { $in: ['pending', 'approved', 'confirmed', 'checked-in'] },
+            }, 0, 1000);
+            const bookingsList = Array.isArray(bRes) ? bRes : (bRes?.data || []);
+            let overlappingSpots = 0;
+            for (const b of bookingsList) {
+              const bStart = b.startTime;
+              const bEnd = b.endTime || calculateSlotEnd(bStart, slotDurationMinutes);
+              if (bStart === slotTime || (bStart < endTime && bEnd > slotTime)) {
+                overlappingSpots += (parseInt(b.numberOfPersons, 10) || 1);
+              }
+            }
+            const remainingSpots = Math.max(0, (targetAmenity.capacity || 10) - overlappingSpots);
+            if (bookingsList.length > 0 && overlappingSpots >= (targetAmenity.capacity || 10)) {
+              return {
+                success: false,
+                slotUnavailable: true,
+                amenityName: targetAmenity.name,
+                requestedSlot: slotTime,
+                date: dateStr,
+                error: `Slot ${slotTime} for ${targetAmenity.name} on ${dateStr} is fully booked. Please choose another available slot.`,
+              };
+            }
+            if (bookingsList.length > 0 && parsedHeadcount > remainingSpots) {
+              return {
+                success: false,
+                error: `Requested headcount of ${parsedHeadcount} exceeds the remaining available capacity of ${remainingSpots} spot(s) for the ${slotTime} slot. Please select ${remainingSpots} or fewer participants.`,
+              };
+            }
+          } catch (bErr) {
+            logger.warn(`[AIAssistantTools] booking slot capacity check warning: ${bErr.message}`);
+          }
+        }
+
         // Calculate authoritative pricing with duration scaling and headcount rules
         const pConfig = targetAmenity.pricingConfig || targetAmenity.pricing || {};
         const pricingType = (pConfig.pricingType || (targetAmenity.pricing?.pricingType === 'daily' ? 'DAILY' : 'HOURLY')).toUpperCase();
@@ -2537,9 +2904,12 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           summary,
         });
 
-        const proposalMessage = isWalletShort
-          ? `${formattedSummary}\n\nNote: Your wallet balance is ₹${residentWalletBalance}, which is insufficient for this booking (Total: ₹${totalAmount}). Please choose your payment method:\n• 💳 Online Payment (Google Pay, PhonePe, UPI, Card)\n• 🪙 Top Up Wallet (₹${shortageAmount} short) to pay via NAHOM Wallet`
-          : `${formattedSummary}\n\nDo you want me to proceed with this booking? Please confirm your reservation!`;
+        let proposalMessage;
+        if (totalAmount > 0) {
+          proposalMessage = `${formattedSummary}\n\nThe total amount for this booking is ${priceDisplay}. How would you like to pay?\n\n1. 💳 Pay Online Instant (Google Pay, PhonePe, UPI, Cards)\n2. 🪙 NAHOM Wallet (${residentWalletBalance >= totalAmount ? `₹${residentWalletBalance} available` : `₹${residentWalletBalance} available - ₹${shortageAmount} short`})\n\nPlease select your preferred payment option below to proceed.`;
+        } else {
+          proposalMessage = `${formattedSummary}\n\nThis booking is completely free of charge. Please confirm to reserve your slot.`;
+        }
 
         const durationLabel = durationHours >= 1
           ? `${durationHours} hr${durationHours > 1 ? 's' : ''} (${slotCount} slot${slotCount > 1 ? 's' : ''})`
@@ -2554,6 +2924,9 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           'Booking Fee': baseAmount > 0 ? `₹${baseAmount}` : 'Free',
           'Total Amount': priceDisplay,
         };
+        if (toolArgs?.customNotes) {
+          details['Notes'] = String(toolArgs.customNotes);
+        }
         if (taxPercentage > 0) {
           details[`Tax (${taxPercentage}%)`] = `₹${taxAmount}`;
         }
@@ -2846,6 +3219,13 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           };
         }
 
+        if (isArchetypeKeyword(name)) {
+          return {
+            success: false,
+            error: `"${name}" is a facility archetype/template category, not a specific facility name. Please specify an actual facility name (e.g. Olympic Swimming Pool, Badminton Court 1, Grand Banquet Hall) or use the 5-step creation wizard.`,
+          };
+        }
+
         // Check for duplicate amenity name in this community
         const allExisting = await amenityService.getAllAmenities(orgId, {}).catch(() => []);
         const duplicate = (Array.isArray(allExisting) ? allExisting : []).find(
@@ -3101,7 +3481,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             confirmationToken: proposal.confirmationToken,
             title: `Create Poll: "${question}"`,
             targetName: 'Community Polls',
-            route: '/(resident)/polls/active',
+            route: '/(resident)/polls',
             confirmLabel: 'Confirm & Publish Poll',
             cancelLabel: 'Cancel',
             summary,
@@ -3189,7 +3569,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             confirmationToken: proposal.confirmationToken,
             title: `Publish Notice: "${title}"`,
             targetName: 'Community Notice Board',
-            route: '/(resident)/notices',
+            route: '/(resident)/notices/active-board',
             confirmLabel: 'Confirm & Publish Notice',
             cancelLabel: 'Cancel',
             summary,
@@ -3383,6 +3763,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             summary,
             details: {
               'Title': title,
+              'Issue': title,
               'Category': category,
               'Priority': priority,
               'Location': locationFlat,
@@ -4258,14 +4639,19 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
         if (toolArgs?.priority && toolArgs.priority !== 'ALL') queryParams.priority = String(toolArgs.priority).trim();
         if (toolArgs?.readStatus) queryParams.readStatus = String(toolArgs.readStatus).trim();
 
-        const noticesRes = await noticeBoardService.getAllNotices(
-          orgId,
-          userId,
-          1,
-          limit,
-          queryParams,
-          !isManager
-        );
+        let noticesRes = null;
+        try {
+          noticesRes = await noticeBoardService.getAllNotices(
+            orgId,
+            userId,
+            1,
+            limit,
+            queryParams,
+            !isManager
+          );
+        } catch (err) {
+          logger.warn(`[AIAssistant] getAllNotices non-fatal fallback: ${err.message}`);
+        }
 
         const noticesList = noticesRes?.data || (Array.isArray(noticesRes) ? noticesRes : []);
         const formatted = noticesList.slice(0, limit).map((n) => ({
@@ -4294,8 +4680,8 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           },
           action: {
             type: 'navigation',
-            label: 'View Community Notices',
-            route: '/(resident)/notices',
+            label: 'View Community Notice Board',
+            route: '/(resident)/notices/active-board',
             targetName: 'Community Notice Board',
             category: 'notice_board',
           },
@@ -4467,7 +4853,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           action: {
             type: 'navigation',
             label: 'View Staff Directory',
-            route: '/(resident)/staff',
+            route: '/(resident)/admin/staff/directory',
             targetName: 'Community Staff & Domestic Help',
             category: 'staff_management',
           },
@@ -4481,12 +4867,17 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
         }
 
         const isManager = hasComplaintAdminPermission(user);
-        const associations = await staffUnitAssociationService.getAssociations(
-          userId,
-          orgId,
-          { status: 'Active' },
-          isManager
-        );
+        let associations = [];
+        try {
+          associations = await staffUnitAssociationService.getAssociations(
+            userId,
+            orgId,
+            { status: 'Active' },
+            isManager
+          );
+        } catch (err) {
+          logger.warn(`[AIAssistant] getAssociations non-fatal fallback: ${err.message}`);
+        }
 
         const list = Array.isArray(associations) ? associations : [];
         const formatted = list.slice(0, 10).map((a) => ({
@@ -4514,7 +4905,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           action: {
             type: 'navigation',
             label: 'Manage Unit Staff',
-            route: '/(resident)/staff',
+            route: '/(resident)/staff/my-staff',
             targetName: 'My Domestic Help',
             category: 'staff_management',
           },
@@ -4528,7 +4919,12 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
         }
 
         const isManager = hasComplaintAdminPermission(user);
-        const activeSessions = await staffAttendanceService.getActiveStaffForMyUnits(userId, orgId, isManager);
+        let activeSessions = [];
+        try {
+          activeSessions = await staffAttendanceService.getActiveStaffForMyUnits(userId, orgId, isManager);
+        } catch (err) {
+          logger.warn(`[AIAssistant] getActiveStaffForMyUnits non-fatal fallback: ${err.message}`);
+        }
         const sessions = Array.isArray(activeSessions) ? activeSessions : [];
 
         const formatted = sessions.map((s) => ({
@@ -4552,7 +4948,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           action: {
             type: 'navigation',
             label: 'Staff Attendance',
-            route: '/(resident)/staff',
+            route: '/(resident)/admin/staff/attendance',
             targetName: 'Staff Gate Attendance',
             category: 'staff_management',
           },
@@ -4978,9 +5374,290 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           action: {
             type: 'navigation',
             label: 'View Analytics Dashboard',
-            route: '/(admin)/dashboard',
+            route: '/(resident)/admin/billing/community-finance',
             targetName: 'Executive Analytics',
             category: 'admin_dashboard',
+          },
+        };
+      }
+
+      // 15. Administration & Security Suite
+      case 'get_admin_security_summary': {
+        let totalUsers = 0;
+        let totalUnits = 0;
+        let occupiedUnits = 0;
+        let activeVisitorsInside = 0;
+        let blacklistCount = 0;
+
+        if (userManagementService && typeof userManagementService.getAllUsersInOrg === 'function') {
+          try {
+            const uRes = await userManagementService.getAllUsersInOrg(orgId, 1, 1);
+            totalUsers = uRes?.total || (Array.isArray(uRes?.users) ? uRes.users.length : 0);
+          } catch (e) {}
+        }
+        if (villaServices && typeof villaServices.getVillaStats === 'function') {
+          try {
+            const vStats = await villaServices.getVillaStats(orgId);
+            totalUnits = vStats?.totalVillas || vStats?.totalUnits || 0;
+            occupiedUnits = vStats?.occupiedVillas || vStats?.occupiedUnits || 0;
+          } catch (e) {}
+        }
+        if (visitorLogService && typeof visitorLogService.getActiveLogsInside === 'function') {
+          try {
+            const vLogs = await visitorLogService.getActiveLogsInside(orgId, user);
+            activeVisitorsInside = Array.isArray(vLogs) ? vLogs.length : (vLogs?.total || 0);
+          } catch (e) {}
+        }
+        if (blacklistService && typeof blacklistService.getBlacklistByOrg === 'function') {
+          try {
+            const bRes = await blacklistService.getBlacklistByOrg(orgId, 0, 1);
+            blacklistCount = bRes?.total || (Array.isArray(bRes?.data) ? bRes.data.length : 0);
+          } catch (e) {}
+        }
+
+        return {
+          success: true,
+          data: {
+            totalUsers,
+            totalUnits,
+            occupiedUnits,
+            vacantUnits: Math.max(0, totalUnits - occupiedUnits),
+            activeVisitorsInside,
+            blacklistCount,
+            communityId: orgId,
+          },
+          action: {
+            type: 'navigation',
+            label: 'Open Administration Hub',
+            route: '/(resident)/admin/users',
+            targetName: 'Administration Hub',
+            category: 'admin_security',
+          },
+        };
+      }
+
+      case 'get_admin_users_overview': {
+        let users = [];
+        let total = 0;
+        if (userManagementService && typeof userManagementService.getAllUsersInOrg === 'function') {
+          try {
+            const res = await userManagementService.getAllUsersInOrg(orgId, 1, 10);
+            users = (res?.users || []).map((u) => ({
+              id: String(u._id || u.id),
+              name: u.name || u.username || 'Resident',
+              email: u.email,
+              role: u.role || (Array.isArray(u.roles) ? u.roles[0]?.name : 'Resident'),
+              status: u.status || 'Active',
+            }));
+            total = res?.total || users.length;
+          } catch (e) {}
+        }
+
+        return {
+          success: true,
+          data: {
+            totalUsers: total,
+            recentUsers: users.slice(0, 5),
+          },
+          action: {
+            type: 'navigation',
+            label: 'Manage Users & Invites',
+            route: '/(resident)/admin/users',
+            targetName: 'User Management',
+            category: 'admin_security',
+          },
+        };
+      }
+
+      case 'get_unit_management_summary': {
+        let stats = { totalVillas: 0, occupiedVillas: 0, vacantVillas: 0 };
+        if (villaServices && typeof villaServices.getVillaStats === 'function') {
+          try {
+            stats = await villaServices.getVillaStats(orgId);
+          } catch (e) {}
+        }
+
+        const total = stats.totalVillas || stats.totalUnits || 0;
+        const occupied = stats.occupiedVillas || stats.occupiedUnits || 0;
+        const vacant = stats.vacantVillas !== undefined ? stats.vacantVillas : Math.max(0, total - occupied);
+
+        return {
+          success: true,
+          data: {
+            totalUnits: total,
+            occupiedUnits: occupied,
+            vacantUnits: vacant,
+            occupancyRate: total > 0 ? `${Math.round((occupied / total) * 100)}%` : '0%',
+          },
+          action: {
+            type: 'navigation',
+            label: 'Manage Villas & Units',
+            route: '/(resident)/admin/villas',
+            targetName: 'Unit Management',
+            category: 'admin_security',
+          },
+        };
+      }
+
+      case 'get_role_builder_summary': {
+        let roles = [];
+        let total = 0;
+        if (roleManagementService && typeof roleManagementService.getAllRoles === 'function') {
+          try {
+            const res = await roleManagementService.getAllRoles(orgId, 1, 50);
+            const rawRoles = res?.roles || (Array.isArray(res) ? res : []);
+            roles = rawRoles.map((r) => ({
+              id: String(r._id || r.id),
+              name: r.name,
+              description: r.description || '',
+              isTenantRole: Boolean(r.isTenantRole),
+            }));
+            total = res?.total || roles.length;
+          } catch (e) {}
+        }
+
+        return {
+          success: true,
+          data: {
+            totalRoles: total,
+            roles: roles.slice(0, 6),
+          },
+          action: {
+            type: 'navigation',
+            label: 'Configure Roles & Permissions',
+            route: '/(resident)/admin/role-builder',
+            targetName: 'Role Builder',
+            category: 'admin_security',
+          },
+        };
+      }
+
+      case 'get_security_gate_status': {
+        let activeInside = 0;
+        let todayWalkIns = 0;
+
+        if (visitorLogService && typeof visitorLogService.getActiveLogsInside === 'function') {
+          try {
+            const insideLogs = await visitorLogService.getActiveLogsInside(orgId, user);
+            activeInside = Array.isArray(insideLogs) ? insideLogs.length : (insideLogs?.total || 0);
+          } catch (e) {}
+        }
+        if (visitorLogService && typeof visitorLogService.getWalkInBoard === 'function') {
+          try {
+            const todayStr = new Date().toISOString().split('T')[0];
+            const board = await visitorLogService.getWalkInBoard(orgId, user, todayStr);
+            todayWalkIns = Array.isArray(board) ? board.length : (board?.total || 0);
+          } catch (e) {}
+        }
+
+        return {
+          success: true,
+          data: {
+            activeVisitorsInside: activeInside,
+            todayWalkIns,
+            gateConsoleReady: true,
+            status: 'Operational',
+          },
+          action: {
+            type: 'navigation',
+            label: 'Open Gate Console',
+            route: '/(resident)/visitor/gate-console',
+            targetName: 'Security Gate Console',
+            category: 'security',
+          },
+        };
+      }
+
+      case 'get_visitor_blacklist_summary': {
+        let blacklistCount = 0;
+        let entries = [];
+        if (blacklistService && typeof blacklistService.getBlacklistByOrg === 'function') {
+          try {
+            const bRes = await blacklistService.getBlacklistByOrg(orgId, 0, 5);
+            entries = (bRes?.data || (Array.isArray(bRes) ? bRes : [])).map((b) => ({
+              id: String(b._id || b.id),
+              name: b.name || b.visitorName || 'Blacklisted Person',
+              reason: b.reason || 'Security Caution',
+              severity: b.severity || 'HIGH',
+            }));
+            blacklistCount = bRes?.total || entries.length;
+          } catch (e) {}
+        }
+
+        return {
+          success: true,
+          data: {
+            blacklistCount,
+            recentEntries: entries,
+          },
+          action: {
+            type: 'navigation',
+            label: 'View Blacklist Registry',
+            route: '/(resident)/visitor/admin/blacklist',
+            targetName: 'Visitor Blacklist',
+            category: 'security',
+          },
+        };
+      }
+
+      case 'get_audit_logs_summary': {
+        let logs = [];
+        let total = 0;
+        if (auditLogService && typeof auditLogService.getLogs === 'function') {
+          try {
+            const aRes = await auditLogService.getLogs(orgId, 1, 5);
+            logs = (aRes?.logs || (Array.isArray(aRes) ? aRes : [])).map((l) => ({
+              id: String(l._id || l.id),
+              action: l.action || l.event || 'System Event',
+              actor: l.actorName || l.actor || 'Administrator',
+              createdAt: l.createdAt,
+            }));
+            total = aRes?.total || logs.length;
+          } catch (e) {}
+        }
+
+        return {
+          success: true,
+          data: {
+            totalAuditLogs: total,
+            recentEvents: logs,
+          },
+          action: {
+            type: 'navigation',
+            label: 'View Audit Trail',
+            route: '/(resident)/admin/audit-logs',
+            targetName: 'Security Audit Logs',
+            category: 'admin_security',
+          },
+        };
+      }
+
+      case 'get_workspace_settings_summary': {
+        let modules = [];
+        if (workspaceService && typeof workspaceService.getCurrentWorkspaceModules === 'function') {
+          try {
+            const mRes = await workspaceService.getCurrentWorkspaceModules(orgId, userId);
+            modules = (mRes?.modules || (Array.isArray(mRes) ? mRes : [])).map((m) => ({
+              id: m.id || m.key,
+              name: m.name || m.label,
+              enabled: Boolean(m.enabled),
+            }));
+          } catch (e) {}
+        }
+
+        return {
+          success: true,
+          data: {
+            activeModulesCount: modules.filter((m) => m.enabled).length,
+            totalConfiguredModules: modules.length,
+            modules,
+          },
+          action: {
+            type: 'navigation',
+            label: 'Configure Workspace',
+            route: '/(resident)/admin/workspace-settings',
+            targetName: 'Workspace Settings',
+            category: 'admin_security',
           },
         };
       }
@@ -5245,7 +5922,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
                     requiresOnlinePayment: true,
                     rate: p.estimatedCost,
                     walletBalance: p.walletBalance || 0,
-                    route: `/(resident)/amenities/booking/${p.amenityId}?date=${p.dateStr}&slot=${p.startTime}&payOnline=1`,
+                    route: `/(resident)/amenities/booking/${p.amenityId}?date=${p.dateStr}&slot=${p.startTime}&payOnline=1&step=payment`,
                     message: `Your reservation request for ${p.amenityName} has been held! Your wallet balance is insufficient, so please click below to complete payment via Online Payment (Google Pay, PhonePe, UPI, or Card).`,
                   };
                 } else if (!createdBooking) {
@@ -5265,7 +5942,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
                 paymentMethod: isPendingPayment ? 'ONLINE' : 'WALLET',
                 requiresOnlinePayment: isPendingPayment,
                 qrCode: createdBooking.qrCode || null,
-                route: `/(resident)/amenities/booking/${p.amenityId}?date=${p.dateStr}&slot=${p.startTime}&payOnline=1`,
+                route: `/(resident)/amenities/booking/${p.amenityId}?date=${p.dateStr}&slot=${p.startTime}&payOnline=1&step=payment`,
                 message: isPendingPayment
                   ? `Your reservation request for ${p.amenityName} has been held! Your wallet balance is insufficient, so please click below to complete online payment of ${p.estimatedCost} via Google Pay, PhonePe, UPI, or Card.`
                   : `Booking confirmed for ${p.amenityName} on ${p.dateStr} (${p.startTime} - ${p.endTime}). Booking ID: ${createdBooking._id || createdBooking.bookingId}.`,
@@ -5685,6 +6362,29 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             }
 
             const p = actionRecord.params;
+            const fullPayload = {
+              orgId,
+              name: p.name,
+              archetype: p.archetype || (p.type === 'court' || p.type === 'sports' ? 'EXCLUSIVE_HOURLY' : p.type === 'hall' ? 'EVENT_SPACE' : 'SHARED_CAPACITY'),
+              category: p.category || (p.archetype === 'EXCLUSIVE_HOURLY' ? 'Sports' : p.archetype === 'EVENT_SPACE' ? 'Event Space' : p.archetype === 'SHARED_CAPACITY' ? 'Pool & Spa' : 'General'),
+              type: p.type || (p.archetype === 'EXCLUSIVE_HOURLY' ? 'sports' : p.archetype === 'EVENT_SPACE' ? 'hall' : p.archetype === 'SHARED_CAPACITY' ? 'pool' : 'general'),
+              capacity: Number(p.capacity) || (p.archetype === 'EXCLUSIVE_HOURLY' ? 4 : p.archetype === 'SHARED_CAPACITY' ? 30 : 10),
+              location: p.location || 'Community Premises',
+              status: 'active',
+              bookingRules: {
+                openTime: p.openTime || p.operatingHours?.open || '06:00',
+                closeTime: p.closeTime || p.operatingHours?.close || '22:00',
+                slotDurationMinutes: Number(p.slotDurationMinutes || p.slotDuration || 60),
+                bufferTimeMinutes: Number(p.bufferTimeMinutes !== undefined ? p.bufferTimeMinutes : (p.archetype === 'EXCLUSIVE_HOURLY' ? 10 : 0)),
+                maxAdvanceDays: Number(p.advanceBookingDays || 7),
+                maxBookingsPerUserPerSlot: p.archetype === 'EXCLUSIVE_HOURLY' ? 4 : 2,
+              },
+              pricing: {
+                pricingType: String(p.pricingType || (p.ratePerHour ? 'hourly' : 'free')).toLowerCase(),
+                baseRate: Number(p.ratePerHour || p.baseRate || 0),
+              },
+              ...p,
+            };
 
             // Deterministic check to avoid duplicate on retry/replay
             let createdAmenity = null;
@@ -5694,7 +6394,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             );
 
             if (!createdAmenity) {
-              createdAmenity = await amenityService.createAmenity(orgId, p);
+              createdAmenity = await amenityService.createAmenity(orgId, fullPayload);
             }
 
             const amenityId = String(createdAmenity._id || createdAmenity.id);
@@ -5704,11 +6404,13 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
               amenityId,
               amenityCode,
               name: p.name,
+              archetype: fullPayload.archetype,
               type: p.type,
-              capacity: p.capacity,
+              capacity: fullPayload.capacity,
               ratePerHour: p.ratePerHour,
               status: createdAmenity.status || 'active',
-              message: `Amenity facility "${p.name}" has been created successfully in Amenity Master! Facility ID: ${amenityId}, Code: ${amenityCode}.`,
+              route: '/(resident)/amenities/admin-master',
+              message: `Amenity facility "${p.name}" (${fullPayload.archetype.replace(/_/g, ' ')}) has been created successfully in Amenity Master! Facility ID: ${amenityId}, Code: ${amenityCode}.`,
             };
           } else if (actionRecord.actionType === 'CREATE_ASSESSMENT') {
             if (!assessmentService || typeof assessmentService.createAssessment !== 'function') {
@@ -5774,7 +6476,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
               question: p.question || p.title,
               optionsCount: Array.isArray(p.options) ? p.options.length : 0,
               status: 'Active',
-              route: '/(resident)/polls/active',
+              route: '/(resident)/polls',
               message: `Community poll "${p.question || p.title}" has been created successfully! Poll ID: ${pollId}.`,
             };
           } else if (actionRecord.actionType === 'CREATE_NOTICE') {
@@ -5810,7 +6512,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
               priority: p.priority,
               category: p.category,
               status: 'Published',
-              route: '/(resident)/notices',
+              route: '/(resident)/notices/active-board',
               message: `Community notice "${p.title}" [${p.priority} Priority] has been published successfully to the Notice Board! Notice ID: ${noticeId}.`,
             };
           } else if (actionRecord.actionType === 'SUBMIT_ISSUE_REPORT') {
@@ -5841,7 +6543,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
               feature: p.feature,
               reportType: p.reportType,
               status: 'SUBMITTED',
-              route: '/(resident)/issue-reports',
+              route: '/(resident)/complaints/issue-reports',
               message: `Issue report submitted successfully! Ticket #${reportNumber}. Our engineering team has been notified.`,
             };
           } else {
@@ -5882,7 +6584,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             resRoute = '/(resident)/expense-manager';
           } else if (actionRecord.actionType === 'CREATE_COMPLAINT') {
             resTitle = 'Complaint Submitted';
-            resRoute = '/(resident)/complaints/my-tickets';
+            resRoute = '/(resident)/complaints/manage';
           } else if (actionRecord.actionType === 'CREATE_MAINTENANCE_REQUEST') {
             resTitle = 'Maintenance Request Submitted';
             resRoute = '/(resident)/complaints/my-tickets';
@@ -5897,7 +6599,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             resRoute = '/(resident)/complaints/my-tickets';
           } else if (actionRecord.actionType === 'CANCEL_COMPLAINT') {
             resTitle = 'Ticket Cancelled';
-            resRoute = '/(resident)/complaints/my-tickets';
+            resRoute = '/(resident)/complaints/manage';
           } else if (actionRecord.actionType === 'ACKNOWLEDGE_NOTICE') {
             resTitle = 'Notice Acknowledged';
             resRoute = '/(resident)/notices';
@@ -6126,7 +6828,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           action: {
             type: 'navigation',
             label: 'View Issue Reports',
-            route: '/(resident)/issue-reports',
+            route: '/(resident)/complaints/issue-reports',
             screenId: 'issue-reports',
             targetName: 'Issue Reports',
             category: 'Support',
@@ -6172,7 +6874,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             actionType: 'SUBMIT_ISSUE_REPORT',
             confirmationToken: proposal.confirmationToken,
             title: `Submit issue report: "${title}"`,
-            route: '/(resident)/issue-reports',
+            route: '/(resident)/complaints/issue-reports',
           },
         };
       }

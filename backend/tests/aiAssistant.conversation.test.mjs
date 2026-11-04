@@ -216,7 +216,7 @@ test('10. Multi-Turn: Step-by-step intake for amenity booking with clarification
   assert.equal(step2.collectedDetails.amenityName, 'Clubhouse');
   assert.deepEqual(step2.missingFields, ['date', 'slotTime']);
   assert.equal(step2.interactionType, 'clarification');
-  assert.match(step2.nextQuestion, /What date would you like to book the Clubhouse/i);
+  assert.match(step2.nextQuestion, /(?:What date would you like to book the Clubhouse|Clubhouse.*Booking Template)/i);
   assert.equal(step2.awaitingConfirmation, false);
 
   // Step 3: User responds with date and time ("Saturday at 6 PM")
@@ -1015,4 +1015,29 @@ test('46. Multi-Visitor extraction and Invoice query filtering', () => {
   const invExplain = extractInvoiceQueryDetails('Explain invoice INV-123.');
   assert.equal(invExplain.invoiceNumber, 'INV-123');
   assert.equal(invExplain.action, 'explain');
+});
+
+test('47. Voice Assistant: Natural resident voice requests & conversational preambles', () => {
+  // Conversational wake-word and preamble stripping
+  assert.equal(detectDirectIntent('Hey Jarvis, what is my wallet balance?'), INTENTS.WALLET_BALANCE);
+  assert.equal(detectDirectIntent('Jarvis, book badminton court tomorrow at 6 PM'), INTENTS.AMENITY_BOOKING);
+  assert.equal(detectDirectIntent('Please check society expenses'), INTENTS.COMMUNITY_FINANCE);
+  assert.equal(detectDirectIntent('Can you please show my unpaid bills'), INTENTS.RESIDENT_DUES);
+
+  // Spoken breakdowns & maintenance requests
+  assert.equal(detectDirectIntent('Water is leaking in the bathroom'), INTENTS.MAINTENANCE_CREATE);
+  assert.equal(detectDirectIntent('water leaking from ceiling'), INTENTS.MAINTENANCE_CREATE);
+  assert.equal(detectDirectIntent('the ac is making strange noise'), INTENTS.MAINTENANCE_CREATE);
+  assert.equal(detectDirectIntent('power cut in my flat'), INTENTS.MAINTENANCE_CREATE);
+  assert.equal(detectDirectIntent('corridor lights are flickering'), INTENTS.MAINTENANCE_CREATE);
+  assert.equal(detectDirectIntent('lift is stuck on 4th floor'), INTENTS.MAINTENANCE_CREATE);
+
+  // Spoken complaints with past-tense verbs
+  assert.equal(detectDirectIntent('security guard was sleeping at the gate'), INTENTS.COMPLAINT_CREATE);
+  assert.equal(detectDirectIntent('garbage not collected since morning'), INTENTS.COMPLAINT_CREATE);
+
+  // Emergency safety contacts & amenity rules
+  assert.equal(detectDirectIntent('emergency security contact'), INTENTS.EMERGENCY_CONTACTS);
+  assert.equal(detectDirectIntent('what are the clubhouse rules'), INTENTS.AMENITY_INQUIRY);
+  assert.equal(detectDirectIntent('can I bring guests to the pool'), INTENTS.AMENITY_INQUIRY);
 });

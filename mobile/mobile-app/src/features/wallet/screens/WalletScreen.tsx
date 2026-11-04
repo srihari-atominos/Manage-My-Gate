@@ -189,7 +189,7 @@ export function WalletScreen() {
         paymentId,
         amount: topUpAmount,
         currency: orderData?.currency || 'INR',
-        description: `Digital Wallet Top-Up (₹${topUpAmount})`,
+        description: `Community Maintenance Wallet Top-Up (₹${topUpAmount})`,
       });
     } catch (err: any) {
       setIsProcessingTopUp(false);
@@ -210,7 +210,7 @@ export function WalletScreen() {
       setIsProcessingTopUp(false);
       setShowTopUpSheet(false);
       dispatch(fetchWalletBalance());
-      Alert.alert('Top-Up Successful!', `₹${topUpAmount.toLocaleString('en-IN')} has been added to your Digital Wallet balance.`);
+      Alert.alert('Top-Up Successful!', `₹${topUpAmount.toLocaleString('en-IN')} has been added to your Community Maintenance Wallet balance.`);
     } catch (err: any) {
       setIsProcessingTopUp(false);
       Alert.alert('Verification Failed', err?.message || err || 'Wallet top-up signature verification failed.');
@@ -219,8 +219,8 @@ export function WalletScreen() {
 
   return (
     <ScreenShell
-      title="Digital Wallet"
-      subtitle="Instant maintenance top-up & statement history"
+      title="Community Maintenance Wallet"
+      subtitle="Society dues, maintenance assessments & facility reservations"
       iconName="Wallet"
       loading={isLoading && history.length === 0}
     >
@@ -288,10 +288,17 @@ export function WalletScreen() {
         <BottomSheet
           visible={showTopUpSheet}
           onClose={() => setShowTopUpSheet(false)}
-          title="Add Money to Digital Wallet"
+          title="Top Up Maintenance Wallet"
         >
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="w-full">
             <View className="py-2 gap-4">
+              {/* Apple Review Guideline 3.1.3(e) Goods and Services Outside of the App notice */}
+              <View className="bg-primary/5 border border-primary/20 rounded-xl p-3 flex-row items-center gap-2">
+                <Icon as={ShieldCheck} size={15} className="text-primary shrink-0" />
+                <Text className="text-[11px] text-muted-foreground flex-1 leading-relaxed">
+                  Funds added to this wallet are strictly allocated toward real-world community maintenance assessments, utility fees, and amenity facility deposits.
+                </Text>
+              </View>
               {!isGatewayReady ? (
                 <View className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
                   <Text className="text-xs text-amber-900 dark:text-amber-200 font-semibold">

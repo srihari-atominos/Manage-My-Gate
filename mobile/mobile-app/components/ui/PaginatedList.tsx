@@ -64,7 +64,15 @@ export function PaginatedList<T>({
   paginationSummary = false,
 }: PaginatedListProps<T>) {
   const { language } = useTranslation();
-  const { handleScroll } = useBottomNavScroll();
+  const { handleScroll, registerScrollRef } = useBottomNavScroll();
+  const listRef = React.useRef<FlatList<T>>(null);
+
+  React.useEffect(() => {
+    if (typeof registerScrollRef === 'function') {
+      return registerScrollRef(listRef);
+    }
+  }, [registerScrollRef]);
+
   const onEndReachedCalledDuringMomentum = React.useRef(false);
   const connectionIssue = useIsNetworkBannerVisible();
   // Reload automatically once the connection is back so stale or empty lists recover on their own
@@ -195,6 +203,7 @@ export function PaginatedList<T>({
 
   return (
     <FlatList
+      ref={listRef}
       className="flex-1"
       style={{ flex: 1 }}
       data={data}

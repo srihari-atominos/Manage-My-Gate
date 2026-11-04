@@ -2,6 +2,8 @@
 export * from './store/visitorPassSlice';
 export { default as visitorService } from './services/visitorService';
 export { default as visitorAdminService } from './services/visitorAdminService';
+export { default as gateTripwireService } from './services/gateTripwireService';
+export * from './services/gateTripwireService';
 export { default as useVisitorPass } from './hooks/useVisitorPass';
 export { default as useVisitorSocket } from './hooks/useVisitorSocket';
 
@@ -11,6 +13,7 @@ export { default as WalkInApprovalsView } from './components/walkin/WalkInApprov
 
 // Components
 export { default as VisitorPassCard } from './components/VisitorPassCard';
+export { default as LiveActivityTripwireBanner } from './components/tripwire/LiveActivityTripwireBanner';
 export { default as VisitorPassDetailsModal } from './components/VisitorPassDetailsModal';
 export { default as CreateVisitorPassSheet } from './components/CreateVisitorPassSheet';
 export { default as VisitorQRCode } from './components/shared/VisitorQRCode';

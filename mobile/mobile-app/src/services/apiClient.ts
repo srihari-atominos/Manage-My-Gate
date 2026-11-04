@@ -13,11 +13,24 @@ const generateUUID = (): string => {
   });
 };
 
-export const PRODUCTION_API_URL = 'https://managemygate.e3esg.com/api/v1';
-export const PRODUCTION_SOCKET_URL = 'https://managemygate.e3esg.com';
+export const IOS_PRODUCTION_API_URL = process.env.EXPO_PUBLIC_IOS_API_URL || 'https://nahom.e3esg.com/api/v1';
+export const IOS_PRODUCTION_SOCKET_URL = process.env.EXPO_PUBLIC_IOS_SOCKET_URL || 'https://nahom.e3esg.com';
+export const ANDROID_PRODUCTION_API_URL = 'https://managemygate.e3esg.com/api/v1';
+export const ANDROID_PRODUCTION_SOCKET_URL = 'https://managemygate.e3esg.com';
+
+export const PRODUCTION_API_URL = Platform.OS === 'ios' ? IOS_PRODUCTION_API_URL : ANDROID_PRODUCTION_API_URL;
+export const PRODUCTION_SOCKET_URL = Platform.OS === 'ios' ? IOS_PRODUCTION_SOCKET_URL : ANDROID_PRODUCTION_SOCKET_URL;
+
 
 export const getApiBaseUrl = () => {
   let url = process.env.EXPO_PUBLIC_API_URL;
+
+  // On iOS, direct to the live iOS backend server
+  if (Platform.OS === 'ios') {
+    if (process.env.EXPO_PUBLIC_IOS_API_URL) return process.env.EXPO_PUBLIC_IOS_API_URL;
+    if (url && url.includes('nahom.e3esg.com')) return url;
+    if (!__DEV__) return IOS_PRODUCTION_API_URL;
+  }
 
   // In production builds, never allow local/LAN or emulator fallback IPs
   if (!__DEV__) {
@@ -116,6 +129,13 @@ export const isAuthenticationRequest = (url?: string): boolean => {
 
 export const getSocketBaseUrl = () => {
   let socketUrl = process.env.EXPO_PUBLIC_SOCKET_URL;
+
+  // On iOS, direct to the live iOS socket server
+  if (Platform.OS === 'ios') {
+    if (process.env.EXPO_PUBLIC_IOS_SOCKET_URL) return process.env.EXPO_PUBLIC_IOS_SOCKET_URL;
+    if (socketUrl && socketUrl.includes('nahom.e3esg.com')) return socketUrl;
+    if (!__DEV__) return IOS_PRODUCTION_SOCKET_URL;
+  }
 
   // 0. Explicit local backend override during development (matches getApiBaseUrl)
   if (process.env.EXPO_PUBLIC_USE_LOCAL_BACKEND === 'true') {

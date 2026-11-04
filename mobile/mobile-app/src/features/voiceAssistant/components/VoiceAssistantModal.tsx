@@ -27,6 +27,7 @@ import { useVoiceAssistant } from '../hooks/useVoiceAssistant';
 import { VoiceStateBadge } from './VoiceStateBadge';
 import { VoiceWaveform } from './VoiceWaveform';
 import { VoiceAssistantChatBubble } from './VoiceAssistantChatBubble';
+import { VoicePersonalitySelectorSheet } from './VoicePersonalitySelectorSheet';
 
 export const VoiceAssistantModal: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth?.user);
@@ -43,10 +44,12 @@ export const VoiceAssistantModal: React.FC = () => {
     elapsedSeconds,
     maxDurationSeconds,
     lastNavigatedScreen,
+    authorizedFeatures,
     messages,
     handleClose,
     toggleMute,
     toggleTts,
+    handleMicButtonPress,
     retryPermission,
     startSession,
     sendTextMessage,
@@ -60,11 +63,45 @@ export const VoiceAssistantModal: React.FC = () => {
     navigateToFeature,
     startListening,
     cancelListening,
+    selectedVoiceId,
+    currentVoice,
+    voicePresets,
+    changeVoice,
+    previewVoice,
   } = useVoiceAssistant();
 
   const { keyboardShown } = useKeyboard();
   const [inputText, setInputText] = useState('');
+  const [isVoiceSelectorOpen, setIsVoiceSelectorOpen] = useState(false);
   const scrollViewRef = useRef<any>(null);
+
+  // Dynamic RBAC: Derive feature capabilities from authorizedFeatures and user permissions
+  const hasLoadedFeatures = Array.isArray(authorizedFeatures) && authorizedFeatures.length > 0;
+  const userPerms: string[] = Array.isArray(user?.permissions) ? user.permissions : [];
+
+  const canDiscoverAmenities = hasLoadedFeatures
+    ? authorizedFeatures.some((f) => f.id === 'amenities_discover')
+    : (userPerms.length > 0 ? (userPerms.includes('amenities:discover') || userPerms.includes('amenities:read') || userPerms.includes('*')) : !isAdmin);
+
+  const canBookAmenities = hasLoadedFeatures
+    ? authorizedFeatures.some((f) => f.id === 'amenities_my_booking')
+    : (userPerms.length > 0 ? (userPerms.includes('amenities:my_booking') || userPerms.includes('amenities:book') || userPerms.includes('*')) : !isAdmin);
+
+  const canViewExpenses = hasLoadedFeatures
+    ? authorizedFeatures.some((f) => f.id === 'billing_expenses' || f.id === 'community_finance')
+    : (userPerms.length > 0 ? (userPerms.includes('billing:view_expense') || userPerms.includes('billing:dashboard') || userPerms.includes('*')) : isAdmin);
+
+  const canViewInvoices = hasLoadedFeatures
+    ? authorizedFeatures.some((f) => f.id === 'billing_my_invoices' || f.id === 'billing_wallet')
+    : (userPerms.length > 0 ? (userPerms.includes('billing:my_invoices') || userPerms.includes('billing:action_center') || userPerms.includes('*')) : true);
+
+  const canViewVisitors = hasLoadedFeatures
+    ? authorizedFeatures.some((f) => f.id === 'visitor_resident_passes' || f.id === 'visitor_admin_dashboard' || f.id === 'visitor_gate_console')
+    : (userPerms.length > 0 ? (userPerms.includes('visitor:resident') || userPerms.includes('visitor:admin') || userPerms.includes('visitor:guard') || userPerms.includes('*')) : true);
+
+  const canViewHelpdesk = hasLoadedFeatures
+    ? authorizedFeatures.some((f) => f.id === 'complaints_my_tickets' || f.id === 'complaints_raise_ticket' || f.id === 'complaints_management')
+    : (userPerms.length > 0 ? (userPerms.includes('complaints:my_tickets') || userPerms.includes('complaints:raise_ticket') || userPerms.includes('complaints:view') || userPerms.includes('*')) : true);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -74,8 +111,10 @@ export const VoiceAssistantModal: React.FC = () => {
 
   const handleSendText = async () => {
     if (!inputText || !inputText.trim() || isGeneratingText) return;
+
     const textToSend = inputText.trim();
     setInputText('');
+
     await sendTextMessage(textToSend);
   };
 
@@ -149,7 +188,7 @@ export const VoiceAssistantModal: React.FC = () => {
       <View className="flex-1 flex-col w-full justify-between overflow-hidden">
         {/* Top Header Row: Mode Switcher & Status Badge */}
         <View className="flex-shrink-0 w-full">
-        <View className="flex-row items-center justify-between w-full mb-2.5 px-2">
+        <View className="flex-row items-center justify-between w-full mb-2.5 px-1">
           {/* Segmented Mode Selector: Chat vs Live Voice */}
           <View className="flex-row items-center bg-secondary/80 p-0.5 rounded-full border border-border/60">
             <Pressable
@@ -179,6 +218,16 @@ export const VoiceAssistantModal: React.FC = () => {
 
           {/* Right Header Area: Voice Speaker Toggle, Clear Chat & Status Indicator */}
           <View className="flex-row items-center gap-1.5 shrink-0">
+            <Pressable
+              onPress={() => setIsVoiceSelectorOpen(true)}
+              className="size-7 items-center justify-center rounded-full border bg-secondary/80 border-border/60 active:bg-secondary"
+              accessibilityRole="button"
+              accessibilityLabel={`Select voice personality (current: ${currentVoice.shortName})`}
+              testID="voice-personality-button"
+            >
+              <Sparkles size={13} className="text-primary" />
+            </Pressable>
+
             <Pressable
               onPress={toggleTts}
               className={`size-7 items-center justify-center rounded-full border ${
@@ -229,8 +278,8 @@ export const VoiceAssistantModal: React.FC = () => {
           </View>
         )}
 
-        {/* Dynamic Status Guidance Text (Collapsed when typing with keyboard open) */}
-        {!keyboardShown && (
+        {/* Dynamic Status Guidance Text (Shown in voice mode or when conversation is in initial state) */}
+        {!keyboardShown && (isVoiceMode || messages.length <= 1) && (
           <View className="items-center px-4 my-1">
             <Text
               testID="voice-status-helper-text"
@@ -266,8 +315,8 @@ export const VoiceAssistantModal: React.FC = () => {
           ref={scrollViewRef}
           showsVerticalScrollIndicator={true}
           keyboardShouldPersistTaps="handled"
-          className="flex-1 w-full my-1"
-          contentContainerClassName="pt-1 pb-2 px-1 flex-grow justify-start"
+          className="flex-1 w-full my-0.5"
+          contentContainerClassName="pt-1 pb-6 px-0.5 flex-grow justify-start"
         >
           {messages.map((msg) => (
             <VoiceAssistantChatBubble
@@ -358,59 +407,58 @@ export const VoiceAssistantModal: React.FC = () => {
             keyboardShouldPersistTaps="handled"
             contentContainerClassName="gap-1.5 px-2 flex-row items-center"
           >
-            {isAdmin ? (
+            {canViewExpenses && (
               <Chip
                 label="Community Expenses"
                 onPress={() => handleQuickPrompt("What is my current month's community expense?")}
               />
-            ) : (
+            )}
+            {canViewInvoices && !canViewExpenses && (
               <Chip
                 label="My Dues"
                 onPress={() => handleQuickPrompt("How much maintenance is outstanding for my apartment?")}
               />
             )}
-            <Chip
-              label="Check Amenities"
-              onPress={() => handleQuickPrompt('Check Amenities')}
-            />
-            <Chip
-              label="My Bookings"
-              onPress={() => handleQuickPrompt('My Bookings')}
-            />
-            <Chip
-              label="My Invoices"
-              onPress={() => handleQuickPrompt('What are my maintenance charges and dues?')}
-            />
-            <Chip
-              label="Visitor Passes"
-              onPress={() => handleQuickPrompt('Visitor Passes')}
-            />
-            <Chip
-              label="Helpdesk"
-              onPress={() => handleQuickPrompt('Open Helpdesk Tickets')}
-            />
+            {canDiscoverAmenities && (
+              <Chip
+                label="Check Amenities"
+                onPress={() => handleQuickPrompt('Check Amenities')}
+              />
+            )}
+            {canBookAmenities && (
+              <Chip
+                label="My Bookings"
+                onPress={() => handleQuickPrompt('My Bookings')}
+              />
+            )}
+            {canViewInvoices && (
+              <Chip
+                label="My Invoices"
+                onPress={() => handleQuickPrompt('What are my maintenance charges and dues?')}
+              />
+            )}
+            {canViewVisitors && (
+              <Chip
+                label="Visitor Passes"
+                onPress={() => handleQuickPrompt('Visitor Passes')}
+              />
+            )}
+            {canViewHelpdesk && (
+              <Chip
+                label="Helpdesk"
+                onPress={() => handleQuickPrompt('Open Helpdesk Tickets')}
+              />
+            )}
           </ScrollView>
         </View>
         )}
 
         {/* Unified Input Dock: Stable layout with permanent Mic button, Text input, and Action button */}
-        <View className={`w-full px-2 pt-1 ${keyboardShown ? 'pb-1.5' : 'pb-3'}`}>
+        <View className={`w-full px-0.5 pt-1 ${keyboardShown ? 'pb-1' : 'pb-2.5'}`}>
           <View className="flex-row items-center gap-2 bg-secondary/50 p-1.5 rounded-2xl border border-border/80 shadow-2xs">
             {/* Mic / Mode Button — ALWAYS rendered at fixed size so the input bar layout never jumps */}
             <Pressable
-              onPress={() => {
-                if (isVoiceMode) {
-                  if (status === 'listening' || status === 'transcribing') {
-                    toggleMute();
-                  } else if (status === 'speaking') {
-                    interruptAssistant();
-                  } else {
-                    startListening();
-                  }
-                } else {
-                  switchToVoiceMode();
-                }
-              }}
+              onPress={handleMicButtonPress}
               className={`w-10 h-10 rounded-xl items-center justify-center border shadow-2xs ${
                 isVoiceMode
                   ? isMuted
@@ -518,9 +566,29 @@ export const VoiceAssistantModal: React.FC = () => {
               </Button>
             </View>
           )}
+
+          {/* Apple Guideline 1.2 & Generative AI Compliance Disclaimer */}
+          <View className="w-full items-center pt-1.5 pb-0.5">
+            <Text className="text-[10px] text-muted-foreground/80 text-center">
+              Nahom AI can make mistakes. Verify critical actions and maintenance details.
+            </Text>
+          </View>
         </View>
         </View>
       </View>
+
+      <VoicePersonalitySelectorSheet
+        visible={isVoiceSelectorOpen}
+        onClose={() => setIsVoiceSelectorOpen(false)}
+        selectedVoiceId={selectedVoiceId}
+        onSelectVoice={(id) => {
+          changeVoice(id);
+        }}
+        onPreviewVoice={(id) => {
+          previewVoice(id);
+        }}
+        presets={voicePresets}
+      />
     </BottomSheet>
   );
 };

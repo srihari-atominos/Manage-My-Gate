@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import React, { useState, useEffect, useMemo } from 'react';
+import { View, ScrollView, TouchableOpacity, Linking, Alert } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
@@ -9,17 +9,21 @@ import { SegmentedControl } from '@/components/common/SegmentedControl';
 import { getLocalizedPresetNotes } from '../types/communityNoteTypes';
 import { useCommunityNote, formatExpirationCountdown } from '../hooks/useCommunityNote';
 import { DirectoryQuickMessageSheet } from '../components/DirectoryQuickMessageSheet';
+import { ReportNoteModal } from '../components/ReportNoteModal';
+import { getBlockedResidentIds, blockResident } from '../utils/blockStorage';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTranslation } from '@/src/utils/i18n';
-import { Sparkles, Send, Trash2, ThumbsUp, Phone, Clock } from 'lucide-react-native';
+import { Sparkles, Send, Trash2, ThumbsUp, Phone, Clock, Flag, ShieldAlert, UserX } from 'lucide-react-native';
 
 export function AllNotesScreen() {
   const [currentTab, setCurrentTab] = useState<'feed' | 'compose'>('feed');
   const { t, tRole } = useTranslation();
+  const { user } = useAuth();
+  const currentUserId = user?.id || (user as any)?._id;
 
   const {
     myActiveNote,
     activeNotes,
-    totalActiveNotesCount,
     noteText,
     setNoteText,
     loading,
@@ -31,6 +35,22 @@ export function AllNotesScreen() {
   const [quickSheetOpen, setQuickSheetOpen] = useState(false);
   const [selectedMemberForMsg, setSelectedMemberForMsg] = useState<any>(null);
   const [interestedNoteIds, setInterestedNoteIds] = useState<Set<string>>(new Set());
+
+  // Blocked users & reporting management (Apple Review Guideline 1.2 Compliance)
+  const [blockedUserIds, setBlockedUserIds] = useState<string[]>([]);
+  const [reportingNote, setReportingNote] = useState<any | null>(null);
+
+  useEffect(() => {
+    getBlockedResidentIds().then(setBlockedUserIds).catch(() => {});
+  }, []);
+
+  const visibleNotes = useMemo(() => {
+    if (!blockedUserIds || blockedUserIds.length === 0) return activeNotes;
+    return activeNotes.filter((note) => {
+      const authorId = typeof note.userId === 'string' ? note.userId : (note.userId as any)?._id || note._id;
+      return !blockedUserIds.includes(String(authorId));
+    });
+  }, [activeNotes, blockedUserIds]);
 
   const charCount = noteText.length;
   const isOverLimit = charCount > 80;
@@ -58,6 +78,53 @@ export function AllNotesScreen() {
     if (dialNumber) Linking.openURL(`tel:${dialNumber}`).catch(() => {});
   };
 
+  const handleReportSubmitted = async (_reason: string, shouldBlockAuthor: boolean) => {
+    if (!reportingNote) return;
+    const authorId = typeof reportingNote.userId === 'string'
+      ? reportingNote.userId
+      : (reportingNote.userId as any)?._id || reportingNote._id;
+
+    if (shouldBlockAuthor && authorId) {
+      const updated = await blockResident(String(authorId));
+      setBlockedUserIds(updated);
+    }
+
+    Alert.alert(
+      t('report_submitted_title', 'Report Submitted'),
+      t(
+        'report_submitted_desc',
+        'Thank you. This note has been reported to community administrators for review. We enforce a strict zero-tolerance policy for objectionable or abusive content.'
+      ),
+      [{ text: t('ok', 'OK') }]
+    );
+    setReportingNote(null);
+  };
+
+  const handleDirectBlock = (authorName: string, authorId: string) => {
+    Alert.alert(
+      t('block_neighbor_title', 'Block Neighbor?'),
+      t(
+        'block_neighbor_confirm',
+        `Are you sure you want to block ${authorName}? You will no longer see notes or updates from this resident.`
+      ),
+      [
+        { text: t('cancel', 'Cancel'), style: 'cancel' },
+        {
+          text: t('block', 'Block'),
+          style: 'destructive',
+          onPress: async () => {
+            const updated = await blockResident(String(authorId));
+            setBlockedUserIds(updated);
+            Alert.alert(
+              t('neighbor_blocked_title', 'Resident Blocked'),
+              t('neighbor_blocked_desc', `${authorName} has been blocked.`)
+            );
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <ScreenShell
       title={t('all_community_notes', 'All Community Notes')}
@@ -69,7 +136,7 @@ export function AllNotesScreen() {
         {/* Navigation Segmented Control */}
         <SegmentedControl
           segments={[
-            { key: 'feed', label: `${t('all_notes_tab', 'All Notes')} (${totalActiveNotesCount || activeNotes.length || 0})` },
+            { key: 'feed', label: `${t('all_notes_tab', 'All Notes')} (${visibleNotes.length || 0})` },
             { key: 'compose', label: myActiveNote ? t('my_active_note_tab', 'My Active Note') : t('publish_note_tab', '+ Publish Note') },
           ]}
           activeSegment={currentTab}
@@ -146,6 +213,22 @@ export function AllNotesScreen() {
               </View>
             </View>
 
+            {/* Safety & Conduct Disclaimer (Apple Review Guideline 1.2 Compliance) */}
+            <View className="bg-primary/5 border border-primary/20 rounded-xl p-3 flex-row items-start gap-2.5">
+              <ShieldAlert size={16} className="text-primary shrink-0 mt-0.5" />
+              <View className="flex-1">
+                <Text className="text-[11px] font-bold text-foreground">
+                  {t('community_standards_title', 'Community Conduct Standards')}
+                </Text>
+                <Text className="text-[10.5px] text-muted-foreground mt-0.5 leading-relaxed">
+                  {t(
+                    'community_standards_desc',
+                    'By publishing, you agree to our Terms of Service. Harassment, vulgarity, hate speech, defamation, or commercial spam will result in immediate content removal and account suspension.'
+                  )}
+                </Text>
+              </View>
+            </View>
+
             {/* Actions */}
             <View className="flex-row gap-2.5 pt-2">
               {myActiveNote ? (
@@ -179,8 +262,8 @@ export function AllNotesScreen() {
         ) : (
           /* All Notes Feed */
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3.5 pb-12">
-            {activeNotes.length > 0 ? (
-              activeNotes.map((note) => {
+            {visibleNotes.length > 0 ? (
+              visibleNotes.map((note) => {
                 const authorName = note.userName || t('logged_in_resident', 'Community Resident');
                 const authorUnit = note.userUnit || t('active_resident', 'Villa Resident');
                 const initial = authorName.charAt(0).toUpperCase();
@@ -197,6 +280,7 @@ export function AllNotesScreen() {
 
                 const targetUserId = typeof note.userId === 'string' ? note.userId : (note.userId as any)?._id || note._id;
                 const noteId = note._id || note.id || targetUserId;
+                const isOwnNote = String(targetUserId) === String(currentUserId);
 
                 const targetMember = note.memberData || {
                   id: targetUserId,
@@ -210,7 +294,7 @@ export function AllNotesScreen() {
 
                 return (
                   <View key={note._id || note.id} className="bg-card border border-border/80 rounded-2xl p-4 gap-3 shadow-xs">
-                    {/* Header Row: Avatar + Author Info + Expiry */}
+                    {/* Header Row: Avatar + Author Info + Expiry & Controls */}
                     <View className="flex-row items-start justify-between">
                       <View className="flex-row items-center gap-3 flex-1 me-2">
                         {/* Avatar initials */}
@@ -229,11 +313,25 @@ export function AllNotesScreen() {
                         </View>
                       </View>
 
-                      {/* Expiry Pill */}
-                      <View className="bg-secondary/80 border border-border/50 px-2 py-1 rounded-lg shrink-0 mt-0.5">
-                        <Text className="text-[11px] font-semibold text-muted-foreground">
-                          {formatExpirationCountdown(note.expiresAt)}
-                        </Text>
+                      {/* Expiry Pill & Flag Report Button (Guideline 1.2 Compliance) */}
+                      <View className="flex-row items-center gap-1.5 shrink-0 mt-0.5">
+                        <View className="bg-secondary/80 border border-border/50 px-2 py-1 rounded-lg shrink-0">
+                          <Text className="text-[11px] font-semibold text-muted-foreground">
+                            {formatExpirationCountdown(note.expiresAt)}
+                          </Text>
+                        </View>
+
+                        {!isOwnNote && (
+                          <TouchableOpacity
+                            onPress={() => setReportingNote(note)}
+                            hitSlop={8}
+                            className="p-1.5 rounded-lg bg-secondary/80 border border-border/50 items-center justify-center active:bg-destructive/15"
+                            accessibilityRole="button"
+                            accessibilityLabel={t('report_note', 'Report Note')}
+                          >
+                            <Flag size={12} className="text-muted-foreground" />
+                          </TouchableOpacity>
+                        )}
                       </View>
                     </View>
 
@@ -271,6 +369,18 @@ export function AllNotesScreen() {
                           {t('btn_call', 'Call')}
                         </Button>
                       ) : null}
+
+                      {!isOwnNote && (
+                        <TouchableOpacity
+                          onPress={() => handleDirectBlock(authorName, String(targetUserId))}
+                          hitSlop={8}
+                          className="h-9.5 px-3 rounded-xl border border-border/60 bg-muted/20 items-center justify-center active:bg-destructive/10"
+                          accessibilityRole="button"
+                          accessibilityLabel={t('block_neighbor', 'Block Neighbor')}
+                        >
+                          <UserX size={14} className="text-muted-foreground" />
+                        </TouchableOpacity>
+                      )}
                     </View>
                   </View>
                 );
@@ -306,6 +416,19 @@ export function AllNotesScreen() {
         onClose={() => setQuickSheetOpen(false)}
         member={selectedMemberForMsg}
       />
+
+      {/* Report Note BottomSheet Modal (Guideline 1.2 Compliance) */}
+      {reportingNote && (
+        <ReportNoteModal
+          visible={Boolean(reportingNote)}
+          noteId={reportingNote._id || reportingNote.id}
+          authorName={reportingNote.userName || t('logged_in_resident', 'Community Resident')}
+          authorUserId={typeof reportingNote.userId === 'string' ? reportingNote.userId : (reportingNote.userId as any)?._id || ''}
+          noteContent={reportingNote.text || ''}
+          onClose={() => setReportingNote(null)}
+          onReportSubmitted={handleReportSubmitted}
+        />
+      )}
     </ScreenShell>
   );
 }

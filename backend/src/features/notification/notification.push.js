@@ -165,6 +165,9 @@ export const dispatchPushNotification = async (recipientUserIds, notificationPay
         },
         channelId: resolvedChannel,
         priority: 'high',
+        ...(data.categoryId || resolvedType === 'VISITOR_REQUEST'
+          ? { categoryId: data.categoryId || 'GATE_APPROVAL' }
+          : {}),
       });
     }
 

@@ -44,6 +44,7 @@ jest.mock('react-native-worklets', () => ({
   makeShareable: jest.fn((val) => val),
   makeShareableCloneRecursive: jest.fn((val) => val),
   serializableMappingCache: new Map(),
+  makeMutable: jest.fn((val) => ({ value: val })),
 }));
 jest.mock('react-native-reanimated', () => {
   try {

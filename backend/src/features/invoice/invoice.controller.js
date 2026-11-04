@@ -268,8 +268,15 @@ export class InvoiceController {
   
   async downloadInvoicePdf(req, res, next) {
     try {
-      // Stub: Generate and return PDF buffer
-      res.status(501).json({ message: 'Invoice PDF generation not yet implemented in this phase' });
+      const { id } = req.params;
+      const user = req.user;
+      const orgId = req.tenant?.orgId;
+      const { buffer, filename } = await invoiceService.getInvoicePdfBuffer(id, user, orgId);
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+      res.setHeader('Content-Length', buffer.length);
+      return res.end(buffer);
     } catch (error) {
       next(error);
     }

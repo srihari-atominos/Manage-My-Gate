@@ -2,6 +2,7 @@ import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import {
   View,
   Pressable,
+  TouchableOpacity,
   Platform,
   useWindowDimensions,
   StyleSheet,
@@ -91,6 +92,22 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
   const isDragging = useSharedValue(false);
   const dialProgress = useSharedValue(0);
 
+  const [fabPosition, setFabPosition] = useState<{ x: number; y: number }>({
+    x: defaultInitialX,
+    y: defaultInitialY,
+  });
+
+  useEffect(() => {
+    if (!isDragging.value) {
+      translateX.value = defaultInitialX;
+      translateY.value = defaultInitialY;
+      setFabPosition((prev) => {
+        if (prev.x === defaultInitialX && prev.y === defaultInitialY) return prev;
+        return { x: defaultInitialX, y: defaultInitialY };
+      });
+    }
+  }, [defaultInitialX, defaultInitialY]);
+
   // Debounce ref to prevent accidental double-toggle when both Gesture & Pressable trigger
   const lastToggleTime = useRef<number>(0);
 
@@ -121,6 +138,12 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
     }
     lastToggleTime.current = now;
 
+    const currentX = translateX.value;
+    const currentY = translateY.value;
+    const side: 'left' | 'right' = currentX < screenWidth / 2 ? 'left' : 'right';
+    setRestingSide(side);
+    setFabPosition({ x: currentX, y: currentY });
+
     setIsOpen((prev) => {
       const next = !prev;
       dialProgress.value = reduceMotion
@@ -132,15 +155,16 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
       if (onOpenChange) onOpenChange(next);
       return next;
     });
-  }, [dialProgress, onOpenChange, reduceMotion]);
+  }, [dialProgress, onOpenChange, reduceMotion, screenWidth, translateX, translateY]);
 
-  const updateRestingSide = useCallback((side: 'left' | 'right') => {
+  const updateRestingState = useCallback((side: 'left' | 'right', x: number, y: number) => {
     setRestingSide(side);
+    setFabPosition({ x, y });
   }, []);
 
-  // Pan Gesture: Only activates after moving at least 8px so clicks/taps are never intercepted
+  // Pan Gesture: Only activates after moving at least 10px so clicks/taps are never intercepted
   const panGesture = Gesture.Pan()
-    .minDistance(8)
+    .minDistance(10)
     .onStart(() => {
       'worklet';
       startX.value = translateX.value;
@@ -163,6 +187,12 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
       'worklet';
       isDragging.value = false;
       scale.value = reduceMotion ? 1 : withSpring(1.0, { damping: 15, stiffness: 220 });
+
+      const distMoved = Math.hypot(event.translationX, event.translationY);
+      if (distMoved < 8) {
+        runOnJS(toggleDial)();
+        return;
+      }
 
       const snapX = calculateSnapTarget(
         translateX.value,
@@ -196,7 +226,7 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
           });
 
       const side: 'left' | 'right' = finalX < screenWidth / 2 ? 'left' : 'right';
-      runOnJS(updateRestingSide)(side);
+      runOnJS(updateRestingState)(side, finalX, finalY);
     })
     .onFinalize(() => {
       'worklet';
@@ -204,10 +234,10 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
       scale.value = reduceMotion ? 1 : withSpring(1.0, { damping: 15, stiffness: 220 });
     });
 
-  // Tap Gesture: Quickly toggles open/close on touch release within 300ms
+  // Tap Gesture: Quickly toggles open/close on touch release
   const tapGesture = Gesture.Tap()
-    .maxDuration(300)
-    .maxDistance(8)
+    .maxDuration(600)
+    .maxDistance(16)
     .onEnd(() => {
       'worklet';
       runOnJS(toggleDial)();
@@ -251,7 +281,7 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
       pointerEvents="box-none"
       style={[
         StyleSheet.absoluteFill,
-        { zIndex: 9990, overflow: 'visible' },
+        { zIndex: 9990, overflow: 'visible', pointerEvents: 'box-none' },
       ]}
       onLayout={(e) => {
         const h = e.nativeEvent.layout.height;
@@ -274,20 +304,12 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
         />
       )}
 
-      {/* Speed Dial Sub-Actions Container attached to current FAB Position */}
-      <Animated.View
+      {/* Speed Dial Sub-Actions Container attached to active FAB Position */}
+      <View
         pointerEvents={isOpen ? 'box-none' : 'none'}
         style={[
-          {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: fabSize,
-            height: fabSize,
-            zIndex: 9995,
-            overflow: 'visible',
-          },
-          fabAnimatedStyle,
+          StyleSheet.absoluteFill,
+          { zIndex: 9995, pointerEvents: isOpen ? 'box-none' : 'none' },
         ]}
       >
         {actions.map((action, index) => {
@@ -306,7 +328,10 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
               targetY={targetY}
               progress={dialProgress}
               isLeft={isLeft}
+              fabPosition={fabPosition}
               fabSize={fabSize}
+              screenWidth={screenWidth}
+              isOpen={isOpen}
               onPress={() => {
                 closeDial();
                 action.onPress();
@@ -314,7 +339,7 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
             />
           );
         })}
-      </Animated.View>
+      </View>
 
       {/* Main Draggable FAB Button */}
       <GestureDetector gesture={composedGesture}>
@@ -363,7 +388,10 @@ interface SpeedDialActionItemProps {
   targetY: number;
   progress: SharedValue<number>;
   isLeft: boolean;
+  fabPosition: { x: number; y: number };
   fabSize: number;
+  screenWidth: number;
+  isOpen: boolean;
   onPress: () => void;
 }
 
@@ -373,14 +401,30 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
   targetY,
   progress,
   isLeft,
+  fabPosition,
   fabSize,
+  screenWidth,
+  isOpen,
   onPress,
 }) => {
+  const fabOffset = (fabSize - 48) / 2;
+  const buttonX = fabPosition.x + fabOffset + targetX;
+  const buttonY = fabPosition.y + fabOffset + targetY;
+
+  const lastPressRef = useRef<number>(0);
+  const handleActionPress = useCallback(() => {
+    if (!isOpen) return;
+    const now = Date.now();
+    if (now - lastPressRef.current < 250) return;
+    lastPressRef.current = now;
+    onPress();
+  }, [isOpen, onPress]);
+
   const itemStyle = useAnimatedStyle(() => {
-    const transX = interpolate(progress.value, [0, 1], [0, targetX]);
-    const transY = interpolate(progress.value, [0, 1], [0, targetY]);
+    const transX = interpolate(progress.value, [0, 1], [-targetX, 0]);
+    const transY = interpolate(progress.value, [0, 1], [-targetY, 0]);
     const opacity = interpolate(progress.value, [0, 0.35, 1], [0, 0.5, 1]);
-    const scale = interpolate(progress.value, [0, 0.7, 1], [0.3, 1.1, 1]);
+    const scale = interpolate(progress.value, [0, 0.7, 1], [0.3, 1.0, 1]);
 
     return {
       transform: [{ translateX: transX }, { translateY: transY }, { scale }],
@@ -403,57 +447,56 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
     return null;
   };
 
+  const rightDistance = Math.max(screenWidth - buttonX - 48, 8);
+  const leftDistance = Math.max(buttonX, 8);
+
   return (
     <Animated.View
+      pointerEvents={isOpen ? 'box-none' : 'none'}
       style={[
         {
           position: 'absolute',
-          top: 4,
-          left: 4,
-          width: 50,
-          height: 50,
-          alignItems: 'center',
-          justifyContent: 'center',
+          top: buttonY,
+          [isLeft ? 'left' : 'right']: isLeft ? leftDistance : rightDistance,
           zIndex: 9996,
-          overflow: 'visible',
         },
         itemStyle,
       ]}
     >
-      {/* Position-Aware Pill Label: Inward facing so it never clips off screen */}
-      <View
+      <TouchableOpacity
+        activeOpacity={0.75}
+        onPress={handleActionPress}
+        accessibilityRole="button"
+        accessibilityLabel={action.accessibilityLabel || action.label}
+        hitSlop={{ top: 16, bottom: 16, left: 20, right: 20 }}
+        className={`flex-row items-center gap-2.5 ${isLeft ? '' : 'flex-row-reverse'}`}
         style={{
-          position: 'absolute',
-          [isLeft ? 'left' : 'right']: 56,
-          alignItems: isLeft ? 'flex-start' : 'flex-end',
-          justifyContent: 'center',
-          minWidth: 100,
+          cursor: Platform.OS === 'web' ? 'pointer' : undefined,
+          elevation: 8,
+          zIndex: 9999,
         }}
       >
-        <View className="bg-card px-3 py-1.5 rounded-xl border border-border/70 shadow-sm" style={{ elevation: 3 }}>
+        {/* Circular Sub-Action Button */}
+        <View
+          className="w-12 h-12 rounded-full bg-card border border-border/80 items-center justify-center shadow-md active:bg-secondary"
+        >
+          {renderActionIcon()}
+        </View>
+
+        {/* Inward-facing Pill Label */}
+        <View
+          className="bg-card px-3.5 py-1.5 rounded-xl border border-border/70 shadow-sm"
+        >
           <Text
             numberOfLines={1}
-            className="text-foreground text-caption font-bold tracking-tight"
+            ellipsizeMode="tail"
+            className="text-foreground text-caption font-bold tracking-tight max-w-[170px]"
             style={Platform.OS === 'web' ? ({ whiteSpace: 'nowrap' } as any) : undefined}
           >
             {action.label}
           </Text>
         </View>
-      </View>
-
-      {/* Sub-Action Button */}
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={action.label}
-        className="w-[48px] h-[48px] rounded-full bg-secondary border border-border/80 items-center justify-center shadow-md active:bg-secondary/80"
-        style={{
-          elevation: 4,
-          cursor: Platform.OS === 'web' ? 'pointer' : undefined,
-        }}
-      >
-        {renderActionIcon()}
-      </Pressable>
+      </TouchableOpacity>
     </Animated.View>
   );
 };

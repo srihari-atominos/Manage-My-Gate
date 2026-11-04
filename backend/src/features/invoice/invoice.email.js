@@ -113,10 +113,10 @@ export const DEFAULT_TEMPLATES = {
     subject: 'Payment received - {{amount_paid}} for {{invoice_number}} by {{community_name}}',
     body: layout({
       heading: 'Thank you, payment received',
-      intro: 'Hi {{resident_name}}, we have received your payment for your {{community_name}} invoice. Your receipt and full history are in the app.',
+      intro: 'Hi {{resident_name}}, we have received your payment for your {{community_name}} invoice. Your official payment receipt (PDF) is attached to this email and your full history is available in the Nahom app.',
       rows: [...baseRows, ['Amount paid', '{{amount_paid}}'], ['Reference', '{{payment_reference}}'], ['Balance remaining', '{{amount_due}}']],
       showPay: false,
-      footer: 'Keep this email for your records.',
+      footer: 'Keep this email and the attached PDF receipt for your records.',
     }),
   },
 };
@@ -133,7 +133,7 @@ const loadContext = async (invoice) => {
   const Organization = (await import('../organization/organization.model.js')).default;
   const orgId = invoice.orgId || invoice.communityId;
   const [org, user] = await Promise.all([
-    Organization.findById(orgId).select('name timezone').lean().catch(() => null),
+    Organization.findById(orgId).select('name timezone address city state country billingSettings financialSettings').lean().catch(() => null),
     userService.getUserById(invoice.targetUserId?._id || invoice.targetUserId).catch(() => null),
   ]);
   return { orgId, org, user };
@@ -225,8 +225,45 @@ export async function sendInvoiceEmail(kind, invoiceId, opts = {}) {
     }
     const template = await resolveTemplate(orgId, kind);
     const vars = buildVariables({ invoice, org, user, payment: opts.payment });
+
+    let attachments;
+    if (kind === 'receipt') {
+      try {
+        const invoicePdfService = (await import('./invoicePdf.service.js')).default;
+        const villaService = (await import('../villa/villa.services.js')).default;
+        const villa = invoice.unitId
+          ? (typeof invoice.unitId === 'object' && invoice.unitId?.unitNumber
+              ? invoice.unitId
+              : await villaService.getVillaDetailsWithResidents(invoice.unitId, orgId).catch(() => null))
+          : null;
+        const pdfBuffer = await invoicePdfService.generateReceiptPdfBuffer(invoice, {
+          payment: opts.payment,
+          org,
+          user,
+          villa,
+        });
+        const receiptNo =
+          opts.payment?.receiptNumber ||
+          invoice.offlineReference ||
+          invoice.invoiceNumber ||
+          String(invoice._id).slice(-8);
+
+        attachments = [
+          {
+            filename: `Receipt_${receiptNo}.pdf`,
+            content: pdfBuffer,
+            contentType: 'application/pdf',
+          },
+        ];
+        logger.info('Receipt PDF generated and attached to billing email', { invoiceId: String(invoice._id), receiptNo });
+      } catch (pdfErr) {
+        logger.error('Failed to generate receipt PDF attachment for email', { invoiceId: String(invoice._id), error: pdfErr.message });
+      }
+    }
+
     const sent = await deliver(orgId, user.email.trim(), compileTemplate(template.subject, vars), compileTemplate(template.body, vars), {
       fromName: org?.name,
+      attachments,
     });
     if (!sent) {
       await release(); // SMTP missing/down: allow a later retry (cron/manual resend)

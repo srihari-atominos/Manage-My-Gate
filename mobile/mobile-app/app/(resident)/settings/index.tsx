@@ -130,9 +130,11 @@ export default function SettingsScreen() {
     return 'U';
   }, [user]);
 
+  const legalBaseUrl = Platform.OS === 'ios' ? 'https://nahom.e3esg.com' : 'https://managemygate.e3esg.com';
+
   const handleOpenPrivacyPolicy = async () => {
     try {
-      await WebBrowser.openBrowserAsync('https://managemygate.e3esg.com/privacy-policy');
+      await WebBrowser.openBrowserAsync(`${legalBaseUrl}/privacy-policy`);
     } catch (e) {
       console.warn('Could not open privacy policy in browser:', e);
     }
@@ -140,7 +142,7 @@ export default function SettingsScreen() {
 
   const handleOpenTerms = async () => {
     try {
-      await WebBrowser.openBrowserAsync('https://managemygate.e3esg.com/terms');
+      await WebBrowser.openBrowserAsync(`${legalBaseUrl}/terms`);
     } catch (e) {
       console.warn('Could not open terms in browser:', e);
     }
@@ -148,7 +150,7 @@ export default function SettingsScreen() {
 
   const handleOpenRefundPolicy = async () => {
     try {
-      await WebBrowser.openBrowserAsync('https://managemygate.e3esg.com/refund-policy');
+      await WebBrowser.openBrowserAsync(`${legalBaseUrl}/refund-policy`);
     } catch (e) {
       console.warn('Could not open refund policy in browser:', e);
     }

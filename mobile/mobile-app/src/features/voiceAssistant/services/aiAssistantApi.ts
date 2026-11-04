@@ -57,6 +57,8 @@ export interface InteractiveOptionItem {
   type?: string;
   badge?: string | null;
   description?: string | null;
+  examples?: string | null;
+  route?: string | null;
   selected?: boolean;
   icon?: string | null;
 }
@@ -92,6 +94,7 @@ export interface ConversationState {
 
 export interface ChatRequestPayload {
   message: string;
+  attachments?: any[];
   history?: Array<{ role: 'user' | 'model' | 'assistant'; text: string }>;
   context?: {
     currentRoute?: string;
@@ -190,4 +193,35 @@ export const executeAssistantTool = async (
 ): Promise<ToolExecutionResponse> => {
   const response = await apiClient.post('/ai-assistant/tools/execute', { toolName, toolArgs });
   return extractData<ToolExecutionResponse>(response);
+};
+
+export interface SynthesizeSpeechRequest {
+  text: string;
+  voiceId?: string;
+  format?: 'mp3' | 'wav' | 'pcm' | 'opus';
+}
+
+export interface SynthesizeSpeechResponse {
+  success: boolean;
+  available?: boolean;
+  cached?: boolean;
+  audioBase64?: string;
+  format?: string;
+  modelId?: string;
+  error?: string;
+}
+
+export const synthesizeSpeechWithFishAudio = async (
+  request: SynthesizeSpeechRequest,
+  signal?: AbortSignal
+): Promise<SynthesizeSpeechResponse | null> => {
+  try {
+    const response = await apiClient.post('/ai-assistant/tts/synthesize', request, {
+      signal,
+      timeout: 15000,
+    });
+    return extractData<SynthesizeSpeechResponse>(response);
+  } catch {
+    return null;
+  }
 };

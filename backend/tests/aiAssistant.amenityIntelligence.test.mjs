@@ -1,3 +1,5 @@
+import { sanitizeConversationState } from '../src/features/aiAssistant/aiAssistant.conversation.js';
+import { requireAiAccess } from '../src/features/aiAssistant/aiAssistant.routes.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -1200,4 +1202,336 @@ test('E6. Strict Created Amenities Only: When community has only 1 created facil
   assert.ok(!values.includes('Clubhouse'));
   assert.ok(!values.includes('Tennis Court'));
   assert.ok(!values.includes('Gym'));
+});
+
+// =========================================================================
+// 6. Dual Payment Options & AI Access Control (RBAC)
+// =========================================================================
+
+test('F1. Dual Payment Options: Paid amenity booking proposal explicitly asks payment method and includes both Wallet and Online options', async () => {
+  setTestServices({
+    amenityService: {
+      getAllAmenities: async () => [
+        {
+          _id: 'amenity_basketball_1',
+          name: 'Basket Ball Court',
+          type: 'sports',
+          capacity: 20,
+          operatingHours: { open: '06:00', close: '21:00' },
+          pricing: { isFree: false, baseRate: 500, rate: 500, rateType: 'hourly' }, ratePerHour: 500,
+          bookingRules: { slotDurationMinutes: 60, minAdvanceBookingHours: 2, maxAdvanceBookingDays: 7 },
+        },
+      ],
+    },
+    walletService: {
+      getWallet: async () => ({ balance: 200 }),
+    },
+    amenityBookingService: {
+      getAvailableSlots: async () => ({
+        availableSlots: [{ startTime: '18:00', endTime: '19:00', isAvailable: true }],
+      }),
+    },
+  });
+
+  const res = await executeAssistantTool(
+    RESIDENT_USER,
+    { orgId: TEST_ORG_ID },
+    'prepare_amenity_booking',
+    {
+      amenityName: 'Basket Ball Court',
+      date: '2026-10-31',
+      slotTime: '18:00',
+      headcount: 10,
+    }
+  );
+
+  assert.equal(res.success, true);
+  assert.ok(res.data.proposalReady);
+  assert.ok(Array.isArray(res.action.paymentOptions));
+  assert.equal(res.action.paymentOptions.length, 2);
+
+  const walletOpt = res.action.paymentOptions.find((p) => p.id === 'WALLET');
+  const onlineOpt = res.action.paymentOptions.find((p) => p.id === 'ONLINE');
+
+  assert.ok(walletOpt, 'Wallet option must be present');
+  assert.ok(onlineOpt, 'Online payment option must be present');
+  assert.equal(walletOpt.label, 'NAHOM Wallet');
+  assert.equal(walletOpt.isSufficient, false); // 200 < 500
+  assert.equal(walletOpt.shortageAmount, 300);
+  assert.ok(walletOpt.actionLabel.includes('Top Up'));
+
+  assert.equal(onlineOpt.isSufficient, true);
+  assert.ok(onlineOpt.actionLabel.includes('Online'));
+  assert.ok(onlineOpt.route.includes('payOnline=1'));
+
+  // Message must explicitly ask payment method
+  assert.ok(res.data.message.includes('How would you like to pay?'));
+  assert.ok(res.data.message.includes('Online Payment'));
+  assert.ok(res.data.message.includes('NAHOM Wallet'));
+});
+
+test('F2. State Sanitization: sanitizeConversationState retains paymentOptions, details, title, and route', () => {
+  const rawState = {
+    activeIntent: 'AMENITY_BOOKING',
+    workflow: 'amenity_booking_ready',
+    awaitingConfirmation: true,
+    pendingAction: {
+      id: 'act_test_123',
+      actionType: 'CREATE_AMENITY_BOOKING',
+      confirmationToken: 'token_abc_xyz',
+      summary: 'Booking for Basket Ball Court',
+      title: 'Confirm Basket Ball Court Booking',
+      route: '/(resident)/amenities/booking/amenity_1?payOnline=1',
+      confirmLabel: 'Pay Online Instant',
+      cancelLabel: 'Cancel',
+      details: {
+        'Amenity': 'Basket Ball Court',
+        'Total Amount': '₹500',
+      },
+      paymentOptions: [
+        { id: 'WALLET', label: 'NAHOM Wallet', isSufficient: false, shortageAmount: 300 },
+        { id: 'ONLINE', label: 'Online Payment', isSufficient: true },
+      ],
+    },
+  };
+
+  const sanitized = sanitizeConversationState(rawState);
+  assert.ok(sanitized.pendingAction);
+  assert.equal(sanitized.pendingAction.id, 'act_test_123');
+  assert.equal(sanitized.pendingAction.title, 'Confirm Basket Ball Court Booking');
+  assert.equal(sanitized.pendingAction.confirmLabel, 'Pay Online Instant');
+  assert.ok(sanitized.pendingAction.details);
+  assert.equal(sanitized.pendingAction.details['Total Amount'], '₹500');
+  assert.ok(Array.isArray(sanitized.pendingAction.paymentOptions));
+  assert.equal(sanitized.pendingAction.paymentOptions.length, 2);
+});
+
+test('F3. Role-Based AI Access Control: requireAiAccess strictly enforces permitted vs restricted roles', () => {
+  // 1. Guard should be rejected with 403
+  let guardError = null;
+  const guardReq = {
+    user: { role: 'Security Guard', roles: ['Security Guard'], isPlatform: false },
+    tenant: { role: 'Security Guard' },
+  };
+  requireAiAccess(guardReq, {}, (err) => {
+    guardError = err;
+  });
+  assert.ok(guardError, 'Guard must be rejected');
+  assert.equal(guardError.status || guardError.statusCode, 403);
+
+  // 2. Technician / Domestic Worker should be rejected with 403
+  let techError = null;
+  const techReq = {
+    user: { role: 'Technician', roles: ['Staff'], isPlatform: false },
+    tenant: { role: 'Technician' },
+  };
+  requireAiAccess(techReq, {}, (err) => {
+    techError = err;
+  });
+  assert.ok(techError, 'Technician must be rejected');
+  assert.equal(techError.status || techError.statusCode, 403);
+
+  // 3. Resident Owner should be allowed (err is undefined / next called)
+  let residentError = null;
+  const residentReq = {
+    user: { role: 'Resident Owner', roles: ['Resident Owner'], isPlatform: false },
+    tenant: { role: 'Resident Owner' },
+  };
+  requireAiAccess(residentReq, {}, (err) => {
+    residentError = err;
+  });
+  assert.equal(residentError, undefined, 'Resident Owner must be permitted');
+
+  // 4. Community Admin should be allowed
+  let adminError = null;
+  const adminReq = {
+    user: { role: 'Community Admin', roles: ['Community Admin'], isPlatform: false },
+    tenant: { role: 'Community Admin' },
+  };
+  requireAiAccess(adminReq, {}, (err) => {
+    adminError = err;
+  });
+  assert.equal(adminError, undefined, 'Community Admin must be permitted');
+});
+
+// ============================================================================
+// SUITE G: Dynamic Slot Filtering, Capacity Engine & All-In-One Template
+// ============================================================================
+
+test('G1. Dynamic Slot Filtering: Completely excludes 100% full slots from available slots', async () => {
+  const mockAmenity = {
+    _id: '507f191e810c19729de86001',
+    name: 'Badminton Court 1',
+    capacity: 4,
+    status: 'active',
+    pricing: { baseRate: 200, pricingType: 'hourly' },
+    bookingRules: { openTime: '06:00', closeTime: '10:00', slotDurationMinutes: 60 },
+  };
+
+  setTestServices({
+    amenityService: {
+      getAllAmenities: async () => [mockAmenity],
+      getAllSlots: async () => [
+        { startTime: '06:00', endTime: '07:00', status: 'Available', price: 200 },
+        { startTime: '07:00', endTime: '08:00', status: 'Available', price: 200 },
+        { startTime: '08:00', endTime: '09:00', status: 'Available', price: 200 },
+      ],
+    },
+    amenityBookingService: {
+      findByOrgPaginated: async (orgId, filter) => {
+        // 07:00 - 08:00 is 100% booked (4 players already registered)
+        // 08:00 - 09:00 has 2 players registered (2 spots remaining)
+        return {
+          data: [
+            { startTime: '07:00', endTime: '08:00', numberOfPersons: 4, status: 'confirmed' },
+            { startTime: '08:00', endTime: '09:00', numberOfPersons: 2, status: 'confirmed' },
+          ],
+        };
+      },
+    },
+  });
+
+  const res = await executeAssistantTool(
+    RESIDENT_USER,
+    { _id: TEST_ORG_ID },
+    'get_amenity_available_slots',
+    { amenityName: 'Badminton Court 1', date: '2026-11-04' },
+    ['amenities:amenities', 'amenities:booking']
+  );
+
+  assert.equal(res.success, true);
+  const openSlots = res.data.availableSlots;
+
+  // 07:00 - 08:00 was 4/4 booked -> MUST NOT BE IN openSlots!
+  const fullSlotExists = openSlots.some((s) => s.startTime === '07:00');
+  assert.equal(fullSlotExists, false, '100% full slot (07:00 - 08:00) must be completely excluded from available slots');
+
+  // 06:00 - 07:00 is fully open (4 spots left)
+  const slot6 = openSlots.find((s) => s.startTime === '06:00');
+  assert.ok(slot6, 'Fully open slot must be included');
+  assert.equal(slot6.remainingCapacity, 4);
+
+  // 08:00 - 09:00 has 2 spots left
+  const slot8 = openSlots.find((s) => s.startTime === '08:00');
+  assert.ok(slot8, 'Partially open slot must be included');
+  assert.equal(slot8.remainingCapacity, 2);
+  assert.match(slot8.badge, /2 spots left/);
+});
+
+test('G2. Dynamic Slot Engine: Generates unified bookingTemplate with presets and custom fill allowed', async () => {
+  const mockAmenity = {
+    _id: '507f191e810c19729de86002',
+    name: 'Tennis Court',
+    capacity: 4,
+    status: 'active',
+    archetype: 'exclusive_hourly',
+    pricing: { baseRate: 350, pricingType: 'hourly' },
+    bookingRules: { openTime: '06:00', closeTime: '22:00', maxParticipantsPerBooking: 4 },
+  };
+
+  setTestServices({
+    amenityService: {
+      getAllAmenities: async () => [mockAmenity],
+      getAllSlots: async () => [
+        { startTime: '18:00', endTime: '19:00', status: 'Available', price: 350 },
+      ],
+    },
+    amenityBookingService: {
+      findByOrgPaginated: async () => ({ data: [] }),
+    },
+  });
+
+  const res = await executeAssistantTool(
+    RESIDENT_USER,
+    { _id: TEST_ORG_ID },
+    'get_amenity_available_slots',
+    { amenityName: 'Tennis Court', date: '2026-11-04' },
+    ['amenities:amenities', 'amenities:booking']
+  );
+
+  assert.equal(res.success, true);
+  const template = res.data.bookingTemplate;
+  assert.ok(template, 'Unified bookingTemplate must be present');
+  assert.equal(template.amenityName, 'Tennis Court');
+  assert.equal(template.ratePerHour, 350);
+  assert.equal(template.allowCustomDate, true);
+  assert.equal(template.allowCustomTime, true);
+  assert.equal(template.allowCustomHeadcount, true);
+  assert.equal(template.allowCustomNotes, true);
+  assert.deepEqual(template.paymentOptions, ['wallet', 'online']);
+});
+
+test('G3. Headcount Limit Protection: prepare_amenity_booking blocks requested headcount exceeding slot remaining capacity', async () => {
+  const mockAmenity = {
+    _id: '507f191e810c19729de86003',
+    name: 'Badminton Court 1',
+    capacity: 4,
+    status: 'active',
+    pricing: { baseRate: 200, pricingType: 'hourly' },
+    bookingRules: { slotDurationMinutes: 60, maxParticipantsPerBooking: 4 },
+  };
+
+  setTestServices({
+    amenityService: {
+      getAllAmenities: async () => [mockAmenity],
+      getAvailableSlots: async () => [{ startTime: '18:00', endTime: '19:00' }],
+    },
+    amenityBookingService: {
+      findByOrgPaginated: async () => ({
+        // Slot has 3 spots already taken, only 1 spot remaining!
+        data: [{ startTime: '18:00', endTime: '19:00', numberOfPersons: 3, status: 'confirmed' }],
+      }),
+    },
+  });
+
+  // User attempts to book 2 participants into a slot with only 1 spot left
+  const res = await executeAssistantTool(
+    RESIDENT_USER,
+    { _id: TEST_ORG_ID },
+    'prepare_amenity_booking',
+    { amenityName: 'Badminton Court 1', date: '2026-11-04', slotTime: '18:00', headcount: 2 },
+    ['amenities:amenities', 'amenities:booking']
+  );
+
+  assert.equal(res.success, false);
+  assert.match(res.error, /exceeds the remaining available capacity of 1 spot/i);
+});
+
+test('G4. Custom Notes & Purpose: prepare_amenity_booking records custom notes in details', async () => {
+  const mockAmenity = {
+    _id: '507f191e810c19729de86004',
+    name: 'Swimming Pool',
+    capacity: 20,
+    status: 'active',
+    pricing: { baseRate: 0, pricingType: 'hourly' },
+    bookingRules: { slotDurationMinutes: 60 },
+  };
+
+  setTestServices({
+    amenityService: {
+      getAllAmenities: async () => [mockAmenity],
+      getAvailableSlots: async () => [{ startTime: '07:00', endTime: '08:00' }],
+    },
+    amenityBookingService: {
+      findByOrgPaginated: async () => ({ data: [] }),
+    },
+  });
+
+  const res = await executeAssistantTool(
+    RESIDENT_USER,
+    { _id: TEST_ORG_ID },
+    'prepare_amenity_booking',
+    {
+      amenityName: 'Swimming Pool',
+      date: '2026-11-04',
+      slotTime: '07:00',
+      headcount: 2,
+      customNotes: 'Family morning swim session',
+    },
+    ['amenities:amenities', 'amenities:booking']
+  );
+
+  assert.equal(res.success, true);
+  assert.equal(res.data.proposalReady, true);
+  assert.equal(res.action.details['Notes'], 'Family morning swim session');
 });

@@ -450,3 +450,44 @@ test('12. Security: Cross-community tenant isolation rejects execution for diffe
   assert.equal(confirmRes.success, false);
   assert.match(confirmRes.error, /community|workspace|forbidden|tenant/i);
 });
+
+test('13. User Grounding: Resident asks "Who am I?" and receives verified identity & role', async () => {
+  const residentWithProfile = {
+    ...mockResidentUser,
+    name: 'Aarav Sharma',
+    unitNumber: 'Tower B - 402',
+  };
+
+  const res = await aiAssistantService.generateChatResponse(residentWithProfile, mockTenant, {
+    message: 'Who am I and what is my role?',
+    history: [],
+    context: { referenceDate: FIXED_REF_DATE.toISOString() },
+  });
+
+  assert.ok(res);
+  assert.ok(res.message);
+  assert.match(res.message, /Aarav Sharma/i);
+  assert.match(res.message, /Resident/i);
+  assert.match(res.message, /Tower B - 402/i);
+  assert.match(res.message, /Alpha Heights/i);
+});
+
+test('14. User Grounding: User asks "Which unit do I live in?" and gets assigned unit details', async () => {
+  const residentWithUnit = {
+    ...mockResidentUser,
+    name: 'Priya Patel',
+    unitNumber: 'Villa 12',
+  };
+
+  const res = await aiAssistantService.generateChatResponse(residentWithUnit, mockTenant, {
+    message: 'Which unit do I live in?',
+    history: [],
+    context: { referenceDate: FIXED_REF_DATE.toISOString() },
+  });
+
+  assert.ok(res);
+  assert.match(res.message, /Villa 12/i);
+  assert.equal(res.data?.unit, 'Villa 12');
+  assert.equal(res.data?.role, 'Resident');
+});
+

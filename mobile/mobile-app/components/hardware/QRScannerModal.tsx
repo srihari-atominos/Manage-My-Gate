@@ -96,7 +96,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
                 </View>
                 <Text className="text-white font-bold text-center">Camera Access Required</Text>
                 <Text className="text-white/60 text-xs text-center px-4">
-                  Enable camera to scan and verify QR codes or barcodes.
+                  Camera access is required to scan and verify QR codes or barcodes.
                 </Text>
                 <Button variant="default" size="sm" onPress={requestPermission} className="mt-2">
                   <Text className="text-white font-bold text-xs">Continue</Text>

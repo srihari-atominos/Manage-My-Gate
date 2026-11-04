@@ -31,14 +31,19 @@ export interface AmenityBookingWizardProps {
   facility: AmenityFacility;
   /** Day to start on (YYYY-MM-DD); defaults to today. */
   initialDate?: string;
+  initialSlot?: string;
+  initialStep?: string;
+  initialHeadcount?: number;
+  initialNotes?: string;
+  payOnline?: boolean;
   /** Staff booking for a resident (no charge). */
   onBehalfOf?: BookingOnBehalfOf | null;
   onClose?: () => void;
 }
 
-export function AmenityBookingWizard({ facility, initialDate, onBehalfOf = null, onClose }: AmenityBookingWizardProps) {
+export function AmenityBookingWizard({ facility, initialDate, initialSlot, initialStep, initialHeadcount, initialNotes, payOnline, onBehalfOf = null, onClose }: AmenityBookingWizardProps) {
   const router = useRouter();
-  const wizard = useAmenityBookingWizard(facility, { initialDate, onBehalfOf });
+  const wizard = useAmenityBookingWizard(facility, { initialDate, initialSlot, initialStep, initialHeadcount, initialNotes, payOnline, onBehalfOf });
 
   const windowLabel = formatBookingWindow(wizard.startUtcIso, wizard.endUtcIso, facility.timezone || 'Asia/Kolkata');
   // Largest party the facility type allows for this booking.
@@ -109,7 +114,7 @@ export function AmenityBookingWizard({ facility, initialDate, onBehalfOf = null,
       {/* Main Scrollable Step Canvas */}
       <ScrollView
         className="flex-1 px-4 pt-3"
-        contentContainerClassName="pb-6"
+        contentContainerClassName="pb-12"
         keyboardShouldPersistTaps="handled"
       >
         {wizard.currentStep.key === 'resource' && (

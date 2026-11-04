@@ -101,7 +101,21 @@ export function ScreenShell({
   const insets = useSafeAreaInsets();
   const supportEmail = useSupportEmail();
   const { t, translateText, language } = useTranslation();
-  const { isCompact, setIsCompact, scrollHandlerProps } = useBottomNavScroll();
+  const { isCompact, setIsCompact, scrollHandlerProps, headerTranslateY, registerScrollRef } = useBottomNavScroll();
+  const scrollableRef = React.useRef<any>(null);
+
+  React.useEffect(() => {
+    if (scrollable && scrollableRef.current && typeof registerScrollRef === 'function') {
+      return registerScrollRef(scrollableRef);
+    }
+  }, [scrollable, registerScrollRef]);
+
+  const headerAnimatedStyle = useAnimatedStyle(() => {
+    if (!collapsibleHeader) return { transform: [{ translateY: 0 }] };
+    return {
+      transform: [{ translateY: headerTranslateY ? headerTranslateY.value : 0 }],
+    };
+  });
 
   // Paint the shell (header, background, nav) first and mount the content on the next frame.
   // Waiting for InteractionManager here added a fixed delay to every page open.
@@ -248,7 +262,8 @@ export function ScreenShell({
 
       {/* Header row (seamless transparent header showing warm peach gradient) */}
       {!hideHeader && (
-        <View
+        <Animated.View
+          style={headerAnimatedStyle}
           className="bg-transparent px-4 pt-1 pb-2.5 z-30"
         >
           <View className="flex-row items-center justify-between gap-2 min-h-[48px]">
@@ -315,7 +330,7 @@ export function ScreenShell({
               </View>
             ) : null}
           </View>
-        </View>
+        </Animated.View>
       )}
 
       {/* Error banner */}
@@ -366,6 +381,7 @@ Time: ${new Date().toISOString()}`
         </View>
       ) : scrollable ? (
         <KeyboardAwareScrollView 
+          ref={scrollableRef}
           extraScrollHeight={48}
           className="flex-1 bg-transparent"
           showsVerticalScrollIndicator={false}
@@ -386,17 +402,9 @@ Time: ${new Date().toISOString()}`
           keyboardVerticalOffset={0}
           className="flex-1 bg-transparent"
         >
-          {Platform.OS === 'web' ? (
-            <View className="flex-1 bg-transparent">
-              {children}
-            </View>
-          ) : (
-            <Pressable onPress={Keyboard.dismiss} accessible={false} className="flex-1 bg-transparent">
-              <View className="flex-1 bg-transparent">
-                {children}
-              </View>
-            </Pressable>
-          )}
+          <View className="flex-1 bg-transparent">
+            {children}
+          </View>
         </KeyboardAvoidingView>
       )}
 

@@ -197,9 +197,10 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
           amenity.pricingConfig?.securityDeposit ??
           amenity.pricingConfig?.depositAmount ??
           amenity.pricing?.securityDeposit ??
+          amenity.securityDeposit ??
           0,
         securityDepositDescription:
-          amenity.pricing?.securityDepositDescription || '',
+          amenity.pricing?.securityDepositDescription || amenity.securityDepositDescription || '',
         isCancellationAllowed:
           amenity.cancellationPolicy?.isAllowed ??
           amenity.bookingRules?.isCancellationEnabled ??

@@ -93,7 +93,7 @@ export const getSafeApiErrorMessage = (error: any): string => {
   if (isNetworkFailure(error)) return 'Unable to connect. Please try again.';
 
   const statusCode = error?.response?.status;
-  if (statusCode === 401) return 'Your session has expired. Please sign in again.';
+  if (statusCode === 401) return error?.response?.data?.message || 'Authentication failed. Please check your credentials and try again.';
   if (statusCode === 403) return "You don't have permission to perform this action.";
   if (statusCode === 404) return 'The requested information is no longer available.';
   if (statusCode === 422) return error?.response?.data?.message || 'Please review the entered information.';

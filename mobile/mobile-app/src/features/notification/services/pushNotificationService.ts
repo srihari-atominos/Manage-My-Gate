@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import storage from '../../../utils/storage';
+import { setupGateTripwireNotificationHandlers } from '../../visitor/services/gateTripwireService';
 
 export const isExpoGo =
   (Constants as any)?.executionEnvironment === 'storeClient' ||
@@ -225,6 +226,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
     }
 
     await setupAndroidNotificationChannels();
+    setupGateTripwireNotificationHandlers().catch(() => {});
 
     if (!Device.isDevice) {
       console.log('[PushNotificationService] Running on simulator/emulator; returning dev placeholder token.');

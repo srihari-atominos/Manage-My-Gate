@@ -35,6 +35,10 @@ visitorLogEvents.on('walk_in_pending', (log) => {
         gateName: log.gateName || 'Main gate',
         entryType: 'WALK_IN',
         waitingSince: log.createdAt || new Date().toISOString(),
+        tripwire: true,
+        categoryId: 'GATE_APPROVAL',
+        channelId: 'visitors',
+        priority: 'high',
       },
     }).catch((err) => {
       logger.error(`Failed to create VMS notification for resident ${log.residentId}:`, err);
@@ -49,15 +53,27 @@ visitorLogEvents.on('walk_in_resolved', (log) => {
   // Create a DB notification for the guard to alert them via UI headers/inbox
   if (log.guardId) {
     const isApproved = log.logStatus === 'INSIDE';
+    const isLeftAtGate = log.logStatus === 'LEFT_AT_GATE';
     const logIdStr = log._id ? log._id.toString() : '';
+
+    let notifTitle = isApproved ? 'Walk-in Entry Approved' : 'Walk-in Entry Denied';
+    let notifBody = `Walk-in request for visitor "${log.snapshot?.visitorName || 'Walk-in'}" has been ${isApproved ? 'approved' : 'denied'} by host.`;
+    let notifType = isApproved ? 'SUCCESS' : 'ERROR';
+
+    if (isLeftAtGate) {
+      notifTitle = 'Parcel Deposit Approved: Leave at Gate';
+      notifBody = `Host authorized visitor "${log.snapshot?.visitorName || 'Delivery'}" to leave package in parcel drop box.`;
+      notifType = 'INFO';
+    }
+
     notificationService.createNotification({
       recipientId: log.guardId,
       orgId: log.orgId || null,
       senderId: log.residentId,
-      title: isApproved ? 'Walk-in Entry Approved' : 'Walk-in Entry Denied',
-      body: `Walk-in request for visitor "${log.snapshot?.visitorName || 'Walk-in'}" has been ${isApproved ? 'approved' : 'denied'} by host.`,
+      title: notifTitle,
+      body: notifBody,
       actionUrl: '#/visitor-management?tab=live',
-      type: isApproved ? 'SUCCESS' : 'ERROR',
+      type: notifType,
       metadata: {
         logId: logIdStr,
         visitorLogId: logIdStr,
@@ -66,6 +82,7 @@ visitorLogEvents.on('walk_in_resolved', (log) => {
         visitorName: log.snapshot?.visitorName || 'Walk-in',
         status: log.logStatus,
         isApproved,
+        isLeftAtGate,
       },
     }).catch((err) => {
       logger.error(`Failed to create VMS notification for guard ${log.guardId}:`, err);

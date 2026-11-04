@@ -35,9 +35,10 @@ import { BookingReviewStep } from '../components/wizard/steps/BookingReviewStep'
 import { BookingHoldPaymentStep } from '../components/wizard/steps/BookingHoldPaymentStep';
 import { BookingResultView } from '../components/wizard/steps/BookingResultView';
 
-// Mock react-native-worklets & reanimated
-jest.mock('react-native-worklets', () => ({
-  isWorkletFunction: jest.fn(() => false),
+// Mock react-native-reanimated
+/*
+// jest.mock('react-native-worklets', () => ({
+// isWorkletFunction: jest.fn(() => false),
   createWorkletRuntime: jest.fn(),
   runOnJS: jest.fn((fn) => fn),
   runOnUI: jest.fn((fn) => fn),
@@ -48,6 +49,7 @@ jest.mock('react-native-worklets', () => ({
   makeMutable: jest.fn((val) => ({ value: val })),
 }));
 
+*/
 jest.mock('react-native-reanimated', () => {
   const Reanimated = require('react-native-reanimated/mock');
   return {
@@ -621,6 +623,34 @@ describe('Amenity Management Phase 6B.2: Resident Booking Wizard Tests', () => {
     expect(screen.getByText('Pay online')).toBeTruthy();
     expect(screen.getByText('Pay ₹3,250 from wallet')).toBeTruthy();
     expect(screen.getByText('₹3,750')).toBeTruthy();
+  });
+
+  it('Test 22B: wallet balance 0 shows pay online quick switch and allows online selection', async () => {
+    const onPaymentMethodChange = jest.fn();
+    await render(
+      <BookingHoldPaymentStep
+        activeHold={mockActiveHold}
+        holdRemainingSeconds={300}
+        isHoldExpired={false}
+        schedule={{ mode: 'FULL', priceAmount: 21, depositAmount: 0, advanceAmount: 0, dueNowAmount: 21, balanceAmount: 0 } as any}
+        paymentMethod="WALLET"
+        onPaymentMethodChange={onPaymentMethodChange}
+        balance={0}
+        isRazorpayConfigured={true}
+        onOpenTopUp={jest.fn()}
+        onConfirm={jest.fn()}
+        onRestartBooking={jest.fn()}
+      />
+    );
+
+    expect(screen.getByText('Digital Wallet')).toBeTruthy();
+    expect(screen.getAllByText(/Pay online/i).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(/Add ₹21 to your wallet to pay/i)).toBeTruthy();
+
+    const payOnlineBtn = screen.getByLabelText('Pay Online (UPI / Cards)');
+    expect(payOnlineBtn).toBeTruthy();
+    fireEvent.press(payOnlineBtn);
+    expect(onPaymentMethodChange).toHaveBeenCalledWith('RAZORPAY');
   });
 
   // ==========================================

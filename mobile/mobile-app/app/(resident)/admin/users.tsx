@@ -1,4 +1,4 @@
-import React, { useState, useRef, Suspense, lazy } from 'react';
+import React, { useState, useRef } from 'react';
 import { View, FlatList, RefreshControl, ScrollView, TouchableOpacity, Alert, Modal, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Filter, Users, Mail, Users2, Plus, UserPlus, X } from 'lucide-react-native';
@@ -18,25 +18,42 @@ import {
   UserData,
   AssignedUnit,
   InviteUserData,
+  InviteUserModal,
+  BulkInviteModal,
+  ConfigureInviteTemplateModal,
+  ManageRolesModal,
+  EditUserModal,
 } from '@/src/features/userManagement';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { Text } from '@/components/ui/text';
 import { DraggableSpeedDial, SpeedDialAction } from '@/components/ui/DraggableSpeedDial';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 
-// Lazy Load Heavy Modals for Performance Optimization
-const InviteUserModal = lazy(() => import('@/src/features/userManagement').then(m => ({ default: m.InviteUserModal })));
-const BulkInviteModal = lazy(() => import('@/src/features/userManagement').then(m => ({ default: m.BulkInviteModal })));
-const ConfigureInviteTemplateModal = lazy(() => import('@/src/features/userManagement').then(m => ({ default: m.ConfigureInviteTemplateModal })));
-const ManageRolesModal = lazy(() => import('@/src/features/userManagement').then(m => ({ default: m.ManageRolesModal })));
-const EditUserModal = lazy(() => import('@/src/features/userManagement').then(m => ({ default: m.EditUserModal })));
+
+
+
+
+
+
 
 export default function UserManagementScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const userRoleStr = String(
+    (user?.role as any)?.name ||
+    (user?.role as any)?.roleName ||
+    user?.role ||
+    (Array.isArray(user?.roles) ? (user.roles[0] as any)?.name || user.roles[0] : '') ||
+    ''
+  ).toLowerCase().trim();
+
   const canInviteUsers = Boolean(
-    user?.isPlatform || user?.permissions?.includes('*') || user?.permissions?.includes('users:create')
+    user?.isPlatform ||
+    user?.permissions?.includes('*') ||
+    user?.permissions?.includes('users:create') ||
+    user?.permissions?.includes('user:invite') ||
+    ['admin', 'community admin', 'super admin', 'platform super admin'].includes(userRoleStr)
   );
 
   // Controller Hook
@@ -81,26 +98,14 @@ export default function UserManagementScreen() {
       label: t('invite_user', 'Invite User'),
       icon: <UserPlus size={22} className="text-primary" />,
       accessibilityLabel: t('invite_user', 'Invite User'),
-      onPress: () => {
-        if (canInviteUsers) {
-          setShowInviteModal(true);
-        } else {
-          Alert.alert('Permission required', 'Your role cannot invite users.');
-        }
-      },
+      onPress: () => setShowInviteModal(true),
     },
     {
       id: 'bulk_create',
-      label: t('bulk_create', 'Bulk Create'),
+      label: t('bulk_invite', 'Bulk Invite'),
       icon: <Users size={22} className="text-primary" />,
-      accessibilityLabel: t('bulk_create', 'Bulk Create'),
-      onPress: () => {
-        if (canInviteUsers) {
-          setShowBulkInviteModal(true);
-        } else {
-          Alert.alert('Permission required', 'Your role cannot invite users.');
-        }
-      },
+      accessibilityLabel: t('bulk_invite', 'Bulk Invite'),
+      onPress: () => setShowBulkInviteModal(true),
     },
     {
       id: 'email_template',
@@ -283,14 +288,14 @@ export default function UserManagementScreen() {
       {/* Physics-based Draggable Speed Dial FAB */}
       <DraggableSpeedDial
         actions={speedDialActions}
-        initialBottom={24}
+        initialBottom={96}
         initialRight={20}
         accessibilityLabel={t('user_actions', 'User Actions')}
       />
 
       {/* Modals & Bottom Sheets */}
       {/* Lazy Loaded Heavy Modals & Bottom Sheets */}
-      <Suspense fallback={null}>
+
         {userToEdit && (
           <EditUserModal
             visible={!!userToEdit}
@@ -338,7 +343,7 @@ export default function UserManagementScreen() {
             availableRoles={ROLES}
           />
         )}
-      </Suspense>
+
 
       <UserFilterSheet
         visible={showFilterSheet}

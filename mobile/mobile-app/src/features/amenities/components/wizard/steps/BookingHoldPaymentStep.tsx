@@ -69,13 +69,14 @@ export function BookingHoldPaymentStep({
   const seconds = holdRemainingSeconds % 60;
   const countdown = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
+  const isOnlineAvailable = isRazorpayConfigured !== false;
   const methodOptions = [
     {
       value: 'WALLET',
       label: t('amenity_booking_pay_wallet', 'Digital Wallet'),
       description: t('amenity_booking_pay_wallet_balance', 'Balance: {amount}', { amount: money(balance, currency) }),
     },
-    ...(isRazorpayConfigured
+    ...(isOnlineAvailable
       ? [
           {
             value: 'RAZORPAY',
@@ -95,7 +96,7 @@ export function BookingHoldPaymentStep({
         : t('amenity_booking_pay_wallet_cta', 'Pay {amount} from wallet', { amount: money(dueNow, currency) });
 
   return (
-    <View className="gap-4">
+    <View className="gap-4 pb-8">
       {activeHold ? (
         <View
           className={`p-4 rounded-2xl border ${
@@ -190,13 +191,40 @@ export function BookingHoldPaymentStep({
             onValueChange={(v) => onPaymentMethodChange(v as BookingPaymentMethod)}
           />
           {walletShort ? (
-            <View className="flex-row items-center justify-between pt-2 border-t border-border/50">
-              <Text className="text-xs text-destructive font-medium flex-1 me-2">
-                {t('amenity_booking_wallet_short', 'Wallet balance is insufficient. Switch to Online Payment (GPay, PhonePe, UPI) or Top Up.', { amount: money(dueNow - balance, currency) })}
+            <View className="pt-2 border-t border-border/50 gap-2">
+              <Text className="text-xs text-destructive font-medium">
+                {t(
+                  'amenity_booking_wallet_short',
+                  'Wallet balance is insufficient. Switch to Online Payment (GPay, PhonePe, UPI) or Top Up.',
+                  { amount: money(dueNow - balance, currency) }
+                )}
               </Text>
-              <Button variant="outline" size="sm" onPress={onOpenTopUp} accessibilityLabel={t('amenity_booking_top_up', 'Top up wallet')}>
-                <Text className="text-xs font-semibold text-foreground">{t('amenity_booking_top_up', 'Top up wallet')}</Text>
-              </Button>
+              <View className="flex-row items-center gap-2">
+                {isOnlineAvailable ? (
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onPress={() => onPaymentMethodChange('RAZORPAY')}
+                    accessibilityLabel={t('amenity_booking_switch_online', 'Pay Online (UPI / Cards)')}
+                    className="flex-1"
+                  >
+                    <Text className="text-xs font-semibold text-primary-foreground">
+                      {t('amenity_booking_pay_online_btn', 'Pay Online')}
+                    </Text>
+                  </Button>
+                ) : null}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onPress={onOpenTopUp}
+                  accessibilityLabel={t('amenity_booking_top_up', 'Top up wallet')}
+                  className={isOnlineAvailable ? 'flex-1' : 'self-start'}
+                >
+                  <Text className="text-xs font-semibold text-foreground">
+                    {t('amenity_booking_top_up', 'Top up wallet')}
+                  </Text>
+                </Button>
+              </View>
             </View>
           ) : null}
         </View>

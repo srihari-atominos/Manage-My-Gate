@@ -1,6 +1,8 @@
 export * from './store/voiceAssistantSlice';
 export * from './hooks/useVoiceAssistant';
 export * from './components/VoiceAssistantModal';
+export * from './components/VoicePersonalitySelectorSheet';
+export * from './constants/voicePresets';
 export * from './components/VoiceStateBadge';
 export * from './components/VoiceWaveform';
 export * from './services/aiAssistantApi';
@@ -9,3 +11,6 @@ export * from './services/geminiLiveSocket';
 export * from './services/speechRecognitionService';
 export * from './services/textToSpeechService';
 export * from './services/voiceNavigationGuard';
+export * from './components/AIAmenityBookingTemplateCard';
+export * from './components/AIAmenityCreationTemplateCard';
+export * from './components/AIComplaintCreationTemplateCard';

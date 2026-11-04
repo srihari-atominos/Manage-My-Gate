@@ -1368,6 +1368,37 @@ export default function LoginScreen() {
                 </View>
               </View>
 
+              {/* Legal Links: Privacy Policy & Terms of Service (App Store Review Guideline 5.1.1) */}
+              <View className="flex-row items-center justify-center gap-2 mt-3 mb-1">
+                <TouchableOpacity
+                  accessibilityRole="link"
+                  accessibilityLabel={t('privacy_policy', 'Privacy Policy')}
+                  onPress={() => {
+                    const legalBase = Platform.OS === 'ios' ? 'https://nahom.e3esg.com' : 'https://managemygate.e3esg.com';
+                    void WebBrowser.openBrowserAsync(`${legalBase}/privacy-policy`);
+                  }}
+                  hitSlop={8}
+                >
+                  <RNText style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 12, textDecorationLine: 'underline', fontWeight: '500' }}>
+                    {t('privacy_policy', 'Privacy Policy')}
+                  </RNText>
+                </TouchableOpacity>
+                <RNText style={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: 11 }}>•</RNText>
+                <TouchableOpacity
+                  accessibilityRole="link"
+                  accessibilityLabel={t('terms_conditions', 'Terms of Service')}
+                  onPress={() => {
+                    const legalBase = Platform.OS === 'ios' ? 'https://nahom.e3esg.com' : 'https://managemygate.e3esg.com';
+                    void WebBrowser.openBrowserAsync(`${legalBase}/terms`);
+                  }}
+                  hitSlop={8}
+                >
+                  <RNText style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 12, textDecorationLine: 'underline', fontWeight: '500' }}>
+                    {t('terms_conditions', 'Terms of Service')}
+                  </RNText>
+                </TouchableOpacity>
+              </View>
+
             </Animated.View>
           </View>
         </KeyboardAwareScrollView>

@@ -111,7 +111,11 @@ export class UnifiedPaymentService {
         referenceId,
       });
 
-      const config = await paymentConfigResolver.getConfig({ orgId, provider: activeGateway });
+      const config = await paymentConfigResolver.getConfig({
+      orgId,
+      provider: activeGateway,
+      allowEnvFallback: Boolean(options?.allowEnvFallback || paymentContext?.allowEnvFallback),
+    });
 
       return {
         success: true,
@@ -139,7 +143,11 @@ export class UnifiedPaymentService {
     const provider = paymentProviderFactory.getProvider(activeGateway);
 
     // 5. Resolve Tenant Credentials
-    const config = await paymentConfigResolver.getConfig({ orgId, provider: activeGateway });
+    const config = await paymentConfigResolver.getConfig({
+      orgId,
+      provider: activeGateway,
+      allowEnvFallback: Boolean(options?.allowEnvFallback || paymentContext?.allowEnvFallback),
+    });
 
     if (activeGateway === 'razorpay') {
       if (!config.isConfigured || !paymentConfigResolver.validateConfig(config)) {
@@ -336,6 +344,7 @@ export class UnifiedPaymentService {
     const config = await paymentConfigResolver.getConfig({
       orgId: effectiveOrgId,
       provider: activeGateway,
+      allowEnvFallback: true,
     });
 
     // 4. Verify Signature
@@ -693,6 +702,7 @@ export class UnifiedPaymentService {
     const config = await paymentConfigResolver.getConfig({
       orgId: originalPayment.orgId,
       provider: activeGateway,
+      allowEnvFallback: true,
     });
 
     let gatewayRefund = { refundId: `rfnd_${uuidv4().replace(/-/g, '').substring(0, 12)}` };

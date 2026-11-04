@@ -6,17 +6,72 @@ import {
   releaseRequestValidator,
   chatRequestValidator,
   toolExecutionValidator,
+  synthesizeSpeechValidator,
 } from './aiAssistant.validator.js';
 import isAuthenticated from '../../middlewares/auth.middleware.js';
 import tenantContext from '../../middlewares/tenant.middleware.js';
 import { aiAssistantLimiter } from './aiAssistant.limiter.js';
 import authorizePermission from '../../middlewares/rbac.middleware.js';
+import HttpError from '../../utils/httpError.utils.js';
+
+/**
+ * Enforces role-based access control (RBAC) on the AI Assistant.
+ * Strictly permits Resident Owners, Tenants, Family Members, and Community Administrators.
+ * Rejects non-resident staff (Guards, Technicians, Domestic Workers, Vendors) with 403 Forbidden.
+ */
+export const requireAiAccess = (req, res, next) => {
+  const user = req.user;
+  if (!user) {
+    return next(new HttpError(401, 'Authentication required to access AI Assistant.'));
+  }
+
+  // Platform super admin has global administrative access
+  if (user.isPlatform === true || req.tenant?.isPlatform === true) {
+    return next();
+  }
+
+  // Collect all role identifiers from user profile and active tenant membership
+  const roleStrings = [
+    user.role,
+    ...(Array.isArray(user.roles) ? user.roles : []),
+    req.tenant?.role,
+    ...(Array.isArray(req.tenant?.roles) ? req.tenant.roles : []),
+  ]
+    .filter(Boolean)
+    .map((r) => String(r).toLowerCase().trim());
+
+  // Check if caller holds an authorized resident or admin role
+  const isAuthorizedRole = roleStrings.some((r) =>
+    /admin|superadmin|manager|executive|director|resident|tenant|owner|family/i.test(r)
+  );
+
+  const permissions = Array.isArray(req.tenantPermissions)
+    ? req.tenantPermissions
+    : (Array.isArray(user.permissions) ? user.permissions : []);
+
+  // If caller has explicit permissions assigned from the Role Builder, allow AI access
+  const hasDynamicPermissions = permissions.length > 0;
+
+  // Check if caller is restricted non-resident staff without any granted permissions
+  const isRestrictedRole = roleStrings.some((r) =>
+    /guard|security|staff|worker|maid|cook|driver|technician|vendor|janitor|cleaner/i.test(r)
+  ) && !isAuthorizedRole && !hasDynamicPermissions;
+
+  if ((!isAuthorizedRole && !hasDynamicPermissions) || isRestrictedRole) {
+    return next(
+      new HttpError(403, 'AI Assistant access is restricted to authorized residents and community administrators.')
+    );
+  }
+
+  next();
+};
 
 const router = Router();
 
 // Enforce authentication and valid tenant/community context across all AI Assistant endpoints
 router.use(isAuthenticated);
 router.use(tenantContext());
+router.use(requireAiAccess);
 
 /**
  * GET /api/v1/ai-assistant/config
@@ -80,6 +135,16 @@ router.post(
   '/tools/execute',
   validate(toolExecutionValidator),
   aiAssistantController.executeTool
+);
+
+/**
+ * POST /api/v1/ai-assistant/tts/synthesize
+ * Synthesizes neural text-to-speech using Fish Audio
+ */
+router.post(
+  '/tts/synthesize',
+  validate(synthesizeSpeechValidator),
+  aiAssistantController.synthesizeSpeech
 );
 
 export default router;

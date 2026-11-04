@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, TouchableOpacity, Image, BackHandler } from 'react-native';
+import { View, TouchableOpacity, Image, BackHandler, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -16,6 +16,7 @@ import {
   Sparkles,
   LogOut,
   Edit3,
+  UserX,
 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
@@ -37,7 +38,7 @@ import { getImageUrl } from '@/src/utils/imageUrl';
 export default function AccountScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, logout } = useAuth();
+  const { user, logout, deleteAccount } = useAuth();
   const { t, tRole } = useTranslation();
   const { themeMode, setThemeMode } = useSettings();
   const { handleScroll } = useBottomNavScroll();
@@ -98,6 +99,8 @@ export default function AccountScreen() {
   const [orgModalVisible, setOrgModalVisible] = useState(false);
   const [roleModalVisible, setRoleModalVisible] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Scroll animations for bottom navigation bar
@@ -352,6 +355,19 @@ export default function AccountScreen() {
                 {t('sign_out', 'Sign Out')}
               </Text>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setDeleteModalOpen(true)}
+              activeOpacity={0.75}
+              className="mt-2.5 bg-destructive/5 border border-destructive/20 rounded-2xl p-3.5 flex-row items-center justify-center gap-2 active:bg-destructive/15"
+              accessibilityRole="button"
+              accessibilityLabel={t('delete_account', 'Delete Account')}
+            >
+              <UserX size={16} className="text-destructive" />
+              <Text className="text-xs font-semibold text-destructive font-sans">
+                {t('delete_account', 'Delete Account')}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Animated.ScrollView>
@@ -397,6 +413,35 @@ export default function AccountScreen() {
         loading={isLoggingOut}
         onConfirm={handleConfirmSignOut}
         onCancel={() => setLogoutModalOpen(false)}
+      />
+
+      {/* Account Deletion Confirmation Modal (Guideline 5.1.1(v)) */}
+      <ConfirmationModal
+        visible={deleteModalOpen}
+        title={t('confirm_delete_account_title', 'Delete Account?')}
+        message={t('confirm_delete_account_message', 'Are you sure you want to delete your account? This action cannot be undone. All personal profile records, passes, and device tokens will be permanently purged.')}
+        confirmLabel={t('confirm_delete_account_action', 'Delete Permanently')}
+        cancelLabel={t('cancel', 'Cancel')}
+        variant="danger"
+        loading={isDeleting}
+        onConfirm={async () => {
+          setIsDeleting(true);
+          try {
+            const result = await deleteAccount();
+            if (result?.meta?.requestStatus === 'rejected') {
+              const msg = (result as any)?.payload || t('error', 'Failed to delete account. Please try again.');
+              Alert.alert(t('error', 'Error'), String(msg));
+              return;
+            }
+            setDeleteModalOpen(false);
+            router.replace('/(auth)/login');
+          } catch (e: any) {
+            Alert.alert(t('error', 'Error'), e?.message || 'Failed to delete account');
+          } finally {
+            setIsDeleting(false);
+          }
+        }}
+        onCancel={() => setDeleteModalOpen(false)}
       />
     </ScreenShell>
   );

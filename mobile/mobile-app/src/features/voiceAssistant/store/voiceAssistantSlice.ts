@@ -38,6 +38,11 @@ export interface AssistantMessage {
     options?: InteractiveOptionItem[];
     interactiveConfig?: InteractiveOptionGroup;
     selectedOptions?: Record<string, any>;
+    attachments?: any[];
+    bookingTemplate?: any;
+    creationTemplate?: any;
+    complaintTemplate?: any;
+    [key: string]: any;
   };
 }
 
@@ -56,6 +61,7 @@ export interface VoiceAssistantState {
   lastNavigatedScreen: string | null;
   conversationState: ConversationState | null;
   messages: AssistantMessage[];
+  selectedVoiceId: string;
 }
 
 const initialState: VoiceAssistantState = {
@@ -73,6 +79,7 @@ const initialState: VoiceAssistantState = {
   lastNavigatedScreen: null,
   conversationState: null,
   messages: [],
+  selectedVoiceId: 'jarvis_male',
 };
 
 export const voiceAssistantSlice = createSlice({
@@ -128,6 +135,9 @@ export const voiceAssistantSlice = createSlice({
     },
     toggleTtsEnabled: (state) => {
       state.isTtsEnabled = !state.isTtsEnabled;
+    },
+    setSelectedVoiceId: (state, action: PayloadAction<string>) => {
+      state.selectedVoiceId = action.payload;
     },
     setTranscriptSnippet: (state, action: PayloadAction<string>) => {
       state.transcriptSnippet = action.payload;
@@ -243,6 +253,7 @@ export const {
   setMuted,
   setTtsEnabled,
   toggleTtsEnabled,
+  setSelectedVoiceId,
   setTranscriptSnippet,
   incrementElapsed,
   setAuthorizedFeatures,

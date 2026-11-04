@@ -14,6 +14,14 @@
       "android": {
         "buildType": "apk"
       },
+      "ios": {
+        "env": {
+          "EXPO_PUBLIC_API_URL": "https://nahom.e3esg.com/api/v1",
+          "EXPO_PUBLIC_SOCKET_URL": "https://nahom.e3esg.com",
+          "EXPO_PUBLIC_IOS_API_URL": "https://nahom.e3esg.com/api/v1",
+          "EXPO_PUBLIC_IOS_SOCKET_URL": "https://nahom.e3esg.com"
+        }
+      },
       "channel": "preview",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://managemygate.e3esg.com/api/v1",
@@ -29,6 +37,14 @@
       "channel": "production",
       "android": {
         "buildType": "app-bundle"
+      },
+      "ios": {
+        "env": {
+          "EXPO_PUBLIC_API_URL": "https://nahom.e3esg.com/api/v1",
+          "EXPO_PUBLIC_SOCKET_URL": "https://nahom.e3esg.com",
+          "EXPO_PUBLIC_IOS_API_URL": "https://nahom.e3esg.com/api/v1",
+          "EXPO_PUBLIC_IOS_SOCKET_URL": "https://nahom.e3esg.com"
+        }
       },
       "env": {
         "EXPO_USE_PRECOMPILED_MODULES": "1",

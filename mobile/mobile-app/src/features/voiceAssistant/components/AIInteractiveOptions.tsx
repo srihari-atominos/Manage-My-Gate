@@ -9,9 +9,11 @@ export interface AIInteractiveOptionsProps {
   options: InteractiveOptionItem[];
   interactiveConfig?: InteractiveOptionGroup;
   disabled?: boolean;
+  onNavigate?: (route: string) => void;
   onSelectOption?: (optionText: string) => void;
   onDeselectOption?: (optionText: string) => void;
   onMultiSelectSubmit?: (selectedValues: string[]) => void;
+  onChangeDetails?: () => void;
 }
 
 export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
@@ -19,9 +21,11 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
   options,
   interactiveConfig,
   disabled = false,
+  onNavigate,
   onSelectOption,
   onDeselectOption,
   onMultiSelectSubmit,
+  onChangeDetails,
 }) => {
   if (!options || options.length === 0) return null;
 
@@ -42,10 +46,40 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
 
   const handleCardPress = (opt: InteractiveOptionItem) => {
     if (disabled) return;
+    if (opt.route && onNavigate) {
+      onNavigate(opt.route);
+      return;
+    }
+
+    // Archetype auto-navigation: when user selects any of the 5 archetypes, automatically move directly to that 5-step wizard page
+    const ARCHETYPES_ROUTE_MAP: Record<string, string> = {
+      SHARED_CAPACITY: 'SHARED_CAPACITY',
+      'Shared Capacity': 'SHARED_CAPACITY',
+      EXCLUSIVE_HOURLY: 'EXCLUSIVE_HOURLY',
+      'Exclusive Hourly': 'EXCLUSIVE_HOURLY',
+      EVENT_SPACE: 'EVENT_SPACE',
+      'Event Space': 'EVENT_SPACE',
+      ROOM_RESOURCE: 'ROOM_RESOURCE',
+      'Room Resource': 'ROOM_RESOURCE',
+      INVENTORY_TOOLS: 'INVENTORY_TOOLS',
+      'Inventory & Tools': 'INVENTORY_TOOLS',
+      'Inventory Tools': 'INVENTORY_TOOLS',
+    };
+
+    const targetArchetype = ARCHETYPES_ROUTE_MAP[opt.id] || ARCHETYPES_ROUTE_MAP[opt.value] || ARCHETYPES_ROUTE_MAP[opt.label];
+    if (targetArchetype && onNavigate) {
+      onNavigate(`/(resident)/amenities/admin-master?openCreate=1&archetype=${targetArchetype}`);
+      return;
+    }
+
     const optVal = opt.value || opt.id || opt.label;
     const isCurrentlySelected = mode === 'multiple'
       ? selectedValues.includes(optVal)
       : opt.selected || selectedValues.includes(optVal);
+
+    if (opt.id === 'change' || opt.value === 'change' || (opt.label && opt.label.toLowerCase().includes('change detail'))) {
+      onChangeDetails?.();
+    }
 
     if (mode === 'single') {
       if (isCurrentlySelected && allowDeselect) {
@@ -86,7 +120,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
   return (
     <View
       testID={`ai-interactive-options-${messageId}`}
-      className="mt-3 gap-2 border-t border-border/40 pt-2.5"
+      className="mt-2.5 gap-2 border-t border-border/40 pt-2.5 w-full"
     >
       {/* Header Row: Title & Clear CTA */}
       <View className="flex-row items-center justify-between">
@@ -111,7 +145,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
 
       {/* Options Rendering: Rich Cards vs Compact Chip Grid */}
       {hasRichDescriptions ? (
-        <View className="gap-2">
+        <View className="gap-2 w-full">
           {options.map((opt, idx) => {
             const optVal = opt.value || opt.id || opt.label;
             const isSelected = mode === 'multiple'
@@ -127,10 +161,10 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected, disabled }}
                 accessibilityLabel={`${opt.label}${opt.badge ? ` (${opt.badge})` : ''}: ${opt.description || ''}`}
-                className={`p-3 rounded-xl border transition-colors ${
+                className={`p-3 rounded-xl border w-full transition-colors ${
                   isSelected
                     ? 'border-primary bg-primary/10 shadow-2xs'
-                    : 'border-border/80 bg-secondary/40 active:bg-secondary/80'
+                    : 'border-border/80 bg-card active:bg-secondary/60'
                 } flex-row items-center justify-between`}
               >
                 <View className="flex-1 me-2.5">
@@ -164,6 +198,14 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                       {opt.description}
                     </Text>
                   )}
+                  {opt.examples && (
+                    <Text
+                      className="text-[11px] text-primary/90 font-medium mt-0.5 leading-relaxed"
+                      numberOfLines={2}
+                    >
+                      e.g. {opt.examples}
+                    </Text>
+                  )}
                 </View>
 
                 {/* Selection Indicator */}
@@ -185,7 +227,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
           })}
         </View>
       ) : (
-        <View className="flex-row flex-wrap gap-1.5">
+        <View className="flex-row flex-wrap gap-1.5 w-full">
           {options.map((opt, idx) => {
             const optVal = opt.value || opt.id || opt.label;
             const isSelected = mode === 'multiple'
@@ -204,7 +246,11 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                 allowDeselect={allowDeselect}
                 onPress={() => handleCardPress(opt)}
                 onDeselect={() => {
-                  if (mode === 'single') {
+                  if (opt.id === 'change' || opt.value === 'change' || (opt.label && opt.label.toLowerCase().includes('change detail'))) {
+      onChangeDetails?.();
+    }
+
+    if (mode === 'single') {
                     setSelectedValues([]);
                     onDeselectOption?.(`deselect ${optVal}`);
                   } else {

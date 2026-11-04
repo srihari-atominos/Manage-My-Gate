@@ -264,7 +264,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   const isDark = colorScheme === 'dark';
   const isIOS = Platform.OS === 'ios';
   const isCompact = useBottomNavCompact();
-  const { setIsCompact } = useBottomNavScroll();
+  const { setIsCompact, scrollToTop } = useBottomNavScroll();
 
   // Breadth (width) dimensions — fixed to comfortable pill size
   const FULL_BREADTH = Math.min(SCREEN_WIDTH - 32, 252);
@@ -329,8 +329,8 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
     const shouldHide = isKeyboardVisible || isCompact;
     
     navTranslateY.value = withTiming(shouldHide ? (isIOS ? 140 : 120) : 0, {
-      duration: 80,
-      easing: Easing.out(Easing.exp),
+      duration: shouldHide ? 180 : 160,
+      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
     });
   }, [isKeyboardVisible, isCompact, isIOS, navTranslateY]);
 
@@ -400,9 +400,13 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
     const currentNorm = normalizeRoute(pathname);
     const targetNorm = normalizeRoute(item.route);
 
-    // ROOT CAUSE FIX: If the user is ALREADY on the exact screen for this tab,
-    // DO NOT NAVIGATE. This stops re-opening and re-mounting the same page.
+    // ROOT CAUSE FIX & YOUTUBE INTERACTION:
+    // If the user is ALREADY on the exact screen for this tab, do NOT re-navigate or re-mount.
+    // Instead, smoothly scroll the active list/feed to the top!
     if (currentNorm === targetNorm) {
+      if (typeof scrollToTop === 'function') {
+        scrollToTop(true);
+      }
       return;
     }
 

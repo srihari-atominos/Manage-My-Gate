@@ -390,6 +390,29 @@ describe('NAHOM Real-Time AI Voice Assistant — Hardened Test Suite', () => {
       expect(getByPlaceholderText('Type a message or command...')).toBeTruthy();
     });
 
+    it('hides amenity suggestion chips when role permissions do not include amenities (0/12 in Role Builder)', async () => {
+      const store = createMockStore({
+        isModalOpen: true,
+        status: 'listening',
+        authorizedFeatures: [
+          { id: 'visitor_resident_passes', name: 'Visitor Passes', route: '/(resident)/visitor' },
+          { id: 'billing_my_invoices', name: 'My Invoices', route: '/(resident)/billing' },
+          { id: 'complaints_my_tickets', name: 'Helpdesk', route: '/(resident)/complaints' },
+        ],
+      });
+      const { queryByText, getByText } = await render(
+        <Provider store={store}>
+          <VoiceAssistantModal />
+        </Provider>
+      );
+
+      expect(queryByText('Check Amenities')).toBeNull();
+      expect(queryByText('My Bookings')).toBeNull();
+      expect(getByText('Visitor Passes')).toBeTruthy();
+      expect(getByText('My Invoices')).toBeTruthy();
+      expect(getByText('Helpdesk')).toBeTruthy();
+    });
+
     it('renders conversation bubbles and interactive cards for messages', async () => {
       const store = createMockStore({
         isModalOpen: true,

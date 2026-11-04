@@ -4,13 +4,14 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
-import { ShieldAlert, Clock, Check, X, Car, User } from 'lucide-react-native';
+import { ShieldAlert, Clock, Check, X, Car, User, PackageCheck } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
 export interface WalkInApprovalCardProps {
   item: WalkInApprovalItem;
   onApprove: (item: WalkInApprovalItem) => void;
   onReject: (item: WalkInApprovalItem) => void;
+  onLeaveAtGate?: (item: WalkInApprovalItem) => void;
   onPressDetails: (item: WalkInApprovalItem) => void;
 }
 
@@ -18,6 +19,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
   item,
   onApprove,
   onReject,
+  onLeaveAtGate,
   onPressDetails,
 }) => {
   const { t, translateText } = useTranslation();
@@ -81,22 +83,33 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
       </TouchableOpacity>
 
       {/* Quick Action Buttons */}
-      <View className="flex-row items-center gap-2.5 pt-2">
+      <View className="flex-row items-center gap-2 pt-2">
         <Button
           variant="destructive"
           onPress={() => onReject(item)}
-          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1.5"
+          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1"
         >
-          <X size={18} color="#fff" />
+          <X size={16} color="#fff" />
           <Text>{t('deny', 'Deny')}</Text>
         </Button>
+
+        {onLeaveAtGate ? (
+          <Button
+            variant="secondary"
+            onPress={() => onLeaveAtGate(item)}
+            className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1 bg-amber-500/15 border border-amber-500/30 active:bg-amber-500/25"
+          >
+            <PackageCheck size={16} className="text-amber-600 dark:text-amber-400" />
+            <Text className="text-amber-700 dark:text-amber-300 font-bold text-[13px]">{t('at_gate', 'At Gate')}</Text>
+          </Button>
+        ) : null}
 
         <Button
           variant="success"
           onPress={() => onApprove(item)}
-          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1.5"
+          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1"
         >
-          <Check size={18} color="#fff" />
+          <Check size={16} color="#fff" />
           <Text>{t('approve', 'Approve')}</Text>
         </Button>
       </View>

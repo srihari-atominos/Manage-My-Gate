@@ -43,12 +43,18 @@ export const INTENTS = Object.freeze({
   VISITOR_MANAGEMENT: 'visitor_management',
   VISITOR_PASS_CREATE: 'visitor_pass_create',
   VISITOR_PASS_REVOKE: 'visitor_pass_revoke',
+  VISITOR_HISTORY: 'visitor_history',
+  GATE_APPROVALS: 'gate_approvals',
   COMMUNITY_NOTICES: 'community_notices',
   NOTICE_CREATE: 'notice_create',
+  NOTICE_DETAILS: 'notice_details',
   STAFF_DIRECTORY: 'staff_directory',
   HOUSEHOLD_VEHICLES: 'household_vehicles',
+  HOUSEHOLD_MEMBERS: 'household_members',
+  VEHICLES_PARKING: 'vehicles_parking',
   COMMUNITY_POLLS: 'community_polls',
   POLL_CREATE: 'poll_create',
+  POLL_DETAILS: 'poll_details',
   USER_SETTINGS: 'user_settings',
   ADMIN_ANALYTICS: 'admin_analytics',
   WALLET_BALANCE: 'wallet_balance',
@@ -59,6 +65,18 @@ export const INTENTS = Object.freeze({
   ISSUE_REPORTS_LIST: 'issue_reports_list',
   EMERGENCY_CONTACTS: 'emergency_contacts',
   AI_FEEDBACK: 'ai_feedback',
+  ADMIN_SECURITY_OVERVIEW: 'admin_security_overview',
+  ADMIN_USER_MANAGEMENT: 'admin_user_management',
+  ADMIN_UNIT_MANAGEMENT: 'admin_unit_management',
+  ADMIN_ROLE_BUILDER: 'admin_role_builder',
+  SECURITY_GATE_CONSOLE: 'security_gate_console',
+  SECURITY_GATE_LOGS: 'security_gate_logs',
+  SECURITY_BLACKLIST: 'security_blacklist',
+  ADMIN_AUDIT_LOGS: 'admin_audit_logs',
+  ADMIN_WORKSPACE_SETTINGS: 'admin_workspace_settings',
+  BILLING_OVERVIEW: 'billing_overview',
+  STAFF_MANAGEMENT_OVERVIEW: 'staff_management_overview',
+  MY_UNIT_STAFF: 'my_unit_staff',
   GENERAL_INQUIRY: 'general_inquiry',
 });
 
@@ -148,6 +166,65 @@ export const INTERACTIVE_OPTION_SETS = Object.freeze({
     { id: 'cook', value: 'Cook', label: 'Cook' },
     { id: 'carpenter', value: 'Carpenter', label: 'Carpenter' },
     { id: 'pest_control', value: 'Pest Control', label: 'Pest Control' },
+  ]),
+
+  AMENITY_ARCHETYPES: Object.freeze([
+    {
+      id: 'SHARED_CAPACITY',
+      value: 'SHARED_CAPACITY',
+      label: 'Shared Capacity',
+      badge: 'Headcount',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=SHARED_CAPACITY',
+      description: 'Concurrent headcount capacity & quota per resident.',
+      examples: 'Swimming Pool, Gym, Club Lounge, Rooftop Deck',
+    },
+    {
+      id: 'EXCLUSIVE_HOURLY',
+      value: 'EXCLUSIVE_HOURLY',
+      label: 'Exclusive Hourly',
+      badge: 'Slots & Buffer',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY',
+      description: 'Court exclusivity with discrete time slots & turnaround buffers.',
+      examples: 'Tennis Court, Badminton, Squash Court, Snooker Table',
+    },
+    {
+      id: 'EVENT_SPACE',
+      value: 'EVENT_SPACE',
+      label: 'Event Space',
+      badge: 'Admin Approval',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=EVENT_SPACE',
+      description: 'Daily or session reservations, security deposits & approval workflow.',
+      examples: 'Banquet Hall, Party Lawn, Amphitheater, Clubhouse Hall',
+    },
+    {
+      id: 'ROOM_RESOURCE',
+      value: 'ROOM_RESOURCE',
+      label: 'Room Resource',
+      badge: 'Multi-Room',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=ROOM_RESOURCE',
+      description: 'Discrete sub-rooms with dedicated equipment and AV specifications.',
+      examples: 'Meeting Room, Co-working Pods, Music Studio, Boardroom',
+    },
+    {
+      id: 'INVENTORY_TOOLS',
+      value: 'INVENTORY_TOOLS',
+      label: 'Community Equipment',
+      badge: 'Deposit & Return',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=INVENTORY_TOOLS',
+      description: 'Physical asset checkout, loan duration & return inspection verification.',
+      examples: 'Community Toolkits, Lawn Mowers, Projectors, Ladders',
+    },
+  ]),
+
+  AMENITY_TEMPLATES: Object.freeze([
+    { id: 'badminton_court', value: 'Badminton Court', label: 'Badminton Court', badge: 'Sports', description: 'Exclusive hourly court with 10-min transition buffer' },
+    { id: 'swimming_pool', value: 'Swimming Pool', label: 'Swimming Pool', badge: 'Pool & Spa', description: 'Shared capacity pool with resident guest quotas' },
+    { id: 'fitness_gym', value: 'Fitness Gym', label: 'Fitness Gym', badge: 'Fitness', description: 'Shared gym with cardio and strength equipment' },
+    { id: 'party_hall', value: 'Party & Banquet Hall', label: 'Party & Banquet Hall', badge: 'Event Space', description: 'Private event space with admin approval & security deposit' },
+    { id: 'tennis_court', value: 'Tennis Court', label: 'Tennis Court', badge: 'Sports', description: 'Outdoor synthetic court with floodlights & turnaround buffers' },
+    { id: 'table_tennis', value: 'Table Tennis Room', label: 'Table Tennis Room', badge: 'Indoor Games', description: 'Indoor games room with tournament TT table' },
+    { id: 'tool_lending', value: 'Tools & Equipment', label: 'Tools & Equipment', badge: 'Inventory Loan', description: 'Physical equipment checkout with return inspection' },
+    { id: 'custom_facility', value: 'Custom Facility', label: 'Custom Facility', badge: 'From Scratch', description: 'Configure every detail and rule from scratch' },
   ]),
 
   AMENITY_CATEGORIES: Object.freeze([
@@ -288,7 +365,414 @@ export const INTERACTIVE_OPTION_SETS = Object.freeze({
     { id: 'change', value: 'change', label: 'Change Details', description: 'Modify dates, timings, or parameters' },
     { id: 'cancel', value: 'cancel', label: 'Cancel Request', description: 'Discard this request' },
   ]),
+
+  ADMIN_SECURITY_MODULES: Object.freeze([
+    {
+      id: 'admin_users',
+      value: 'User Management',
+      label: 'User Management',
+      description: 'Residents roster, staff onboarding, pending invitations & account roles',
+      badge: 'Admin',
+      route: '/(resident)/admin/users',
+    },
+    {
+      id: 'admin_villas',
+      value: 'Unit Management',
+      label: 'Unit Management',
+      description: 'Community villas, flats, blocks & occupancy allocations',
+      badge: 'Units',
+      route: '/(resident)/admin/villas',
+    },
+    {
+      id: 'admin_role_builder',
+      value: 'Role Builder',
+      label: 'Role Builder (RBAC)',
+      description: 'Dynamic custom roles, permission matrix & administrative authority',
+      badge: 'Security',
+      route: '/(resident)/admin/role-builder',
+    },
+    {
+      id: 'visitor_gate_console',
+      value: 'Security Gate Console',
+      label: 'Gate Console & Tripwire',
+      description: 'Live guard check-in/out, tripwire security monitoring & vehicle clearance',
+      badge: 'Guard',
+      route: '/(resident)/visitor/gate-console',
+    },
+    {
+      id: 'visitor_blacklist',
+      value: 'Visitor Blacklist',
+      label: 'Visitor Blacklist',
+      description: 'Restricted registry, banned entries & proactive security flags',
+      badge: 'Restricted',
+      route: '/(resident)/visitor/admin/blacklist',
+    },
+    {
+      id: 'visitor_admin_logs',
+      value: 'Gate Activity Logs',
+      label: 'Gate Security Logs',
+      description: 'Live physical access logs, guard shift reports & entry timestamps',
+      badge: 'Audit',
+      route: '/(resident)/visitor/admin-logs',
+    },
+    {
+      id: 'admin_audit_logs',
+      value: 'Security Audit Logs',
+      label: 'Audit Logs',
+      description: 'Immutable system security trails, privileged events & compliance logs',
+      badge: 'System',
+      route: '/(resident)/admin/audit-logs',
+    },
+    {
+      id: 'admin_workspace_settings',
+      value: 'Workspace Settings',
+      label: 'Workspace Settings',
+      description: 'Tenant policies, gate rules, visitor caps & notification configuration',
+      badge: 'Config',
+      route: '/(resident)/admin/workspace-settings',
+    },
+  ]),
+
+  NOTICE_BOARD_MODULES: Object.freeze([
+    {
+      id: 'active_board',
+      value: 'Resident Feed',
+      label: 'Resident Feed (Active Board)',
+      description: 'Live community notice bulletin, circulars, announcements & polls',
+      badge: 'Active',
+      route: '/(resident)/notices/active-board',
+    },
+    {
+      id: 'all_notices',
+      value: 'Community Notices',
+      label: 'All Community Notices',
+      description: 'Historical official notices, search by priority & category filters',
+      badge: 'Archive',
+      route: '/(resident)/notices',
+    },
+    {
+      id: 'community_engagement',
+      value: 'Engagement Hub',
+      label: 'Community Engagement Hub',
+      description: 'Broadcasts, polls, and announcements center',
+      badge: 'Hub',
+      route: '/(resident)/community-engagement',
+    },
+    {
+      id: 'notice_create',
+      value: 'Publish Notice',
+      label: 'Publish Official Notice',
+      description: 'Create and broadcast new community notice or circular',
+      badge: 'Admin',
+      route: '/(resident)/notices/create',
+    },
+    {
+      id: 'notice_manage',
+      value: 'Manage Notices',
+      label: 'Notice Ledger & Management',
+      description: 'Audit notice delivery, acknowledgement logs and active notices',
+      badge: 'Manage',
+      route: '/(resident)/community-engagement/ledger',
+    },
+  ]),
+
+  BILLING_ADMIN_MODULES: Object.freeze([
+    {
+      id: 'community_finance',
+      value: 'Community Finance',
+      label: 'Community Finance & Reserves',
+      description: 'Society income, expenditure, collections, surplus/deficit & reserves',
+      badge: 'Overview',
+      route: '/(resident)/admin/billing/community-finance',
+    },
+    {
+      id: 'billing_assessments',
+      value: 'Assessment Manager',
+      label: 'Assessments & Bulk Levies',
+      description: 'Configure recurring maintenance levies, bulk billing runs & rates',
+      badge: 'Levy',
+      route: '/(resident)/admin/billing/assessments',
+    },
+    {
+      id: 'billing_ledger',
+      value: 'General Billing Ledger',
+      label: 'Billing Ledger & Invoices',
+      description: 'All resident invoices, collection tracking & audit statements',
+      badge: 'Ledger',
+      route: '/(resident)/admin/billing/ledger',
+    },
+    {
+      id: 'billing_expenses',
+      value: 'Community Expenses',
+      label: 'Society Expenses & Payments',
+      description: 'Vendor disbursements, utility bills & society operational costs',
+      badge: 'Expenses',
+      route: '/(resident)/admin/billing/expenses',
+    },
+    {
+      id: 'my_personal_dues',
+      value: 'My Personal Dues',
+      label: 'My Unit Invoices & Dues',
+      description: 'Personal maintenance fees and payment receipts for your home',
+      badge: 'Personal',
+      route: '/(resident)/billing/my-dues',
+    },
+  ]),
+
+  BILLING_RESIDENT_MODULES: Object.freeze([
+    {
+      id: 'billing_my_dues',
+      value: 'dues',
+      label: 'My Maintenance Dues',
+      description: 'Outstanding invoices, due dates, breakdown & instant payment',
+      badge: 'Pending',
+      route: '/(resident)/billing/my-dues',
+    },
+    {
+      id: 'billing_history',
+      value: 'Financial History',
+      label: 'Payment History & Receipts',
+      description: 'Verified receipts, past maintenance payments & transaction statements',
+      badge: 'Receipts',
+      route: '/(resident)/billing/history',
+    },
+    {
+      id: 'billing_wallet',
+      value: 'Digital Wallet',
+      label: 'Digital Wallet & Top-Up',
+      description: 'Prepaid wallet balance, quick amenity payments & recharge history',
+      badge: 'Wallet',
+      route: '/(resident)/billing/wallet',
+    },
+    {
+      id: 'billing_dashboard',
+      value: 'Billing Dashboard',
+      label: 'Billing & Invoices Hub',
+      description: 'Overview of all maintenance charges, payment receipts & bills',
+      badge: 'Hub',
+      route: '/(resident)/billing',
+    },
+  ]),
+
+  STAFF_ADMIN_MODULES: Object.freeze([
+    {
+      id: 'admin_staff_directory',
+      value: 'Staff Directory',
+      label: 'Community Staff Directory',
+      description: 'Technicians, security guards, housekeeping & administrative roster',
+      badge: 'Registry',
+      route: '/(resident)/admin/staff/directory',
+    },
+    {
+      id: 'admin_staff_attendance',
+      value: 'Staff Attendance',
+      label: 'Live Staff Attendance & Duty',
+      description: 'Real-time check-in logs, gate passes & active shift duty',
+      badge: 'Live',
+      route: '/(resident)/admin/staff/attendance',
+    },
+    {
+      id: 'admin_staff_portal',
+      value: 'Staff Portal',
+      label: 'Staff Portal & Pass',
+      description: 'Staff member credentials, QR gate passes & work schedules',
+      badge: 'Pass',
+      route: '/(resident)/staff/dashboard',
+    },
+    {
+      id: 'my_unit_staff',
+      value: 'My Unit Staff',
+      label: 'Household Staff Allocations',
+      description: 'Domestic help linked to your personal residential unit',
+      badge: 'Unit',
+      route: '/(resident)/staff/my-staff',
+    },
+  ]),
+
+  STAFF_RESIDENT_MODULES: Object.freeze([
+    {
+      id: 'my_unit_staff',
+      value: 'My Unit Staff',
+      label: 'My Domestic Help & Staff',
+      description: 'Maids, cooks, drivers and helpers currently assigned to your unit',
+      badge: 'Household',
+      route: '/(resident)/staff/my-staff',
+    },
+    {
+      id: 'staff_portal',
+      value: 'Staff Portal & Passes',
+      label: 'Staff Entry Passes & Roster',
+      description: 'Check active gate status and entry permissions for your domestic staff',
+      badge: 'Passes',
+      route: '/(resident)/staff/dashboard',
+    },
+    {
+      id: 'community_staff_roster',
+      value: 'Domestic Help Directory',
+      label: 'Community Help Directory',
+      description: 'Browse available community maids, cooks and technicians',
+      badge: 'Directory',
+      route: '/(resident)/staff',
+    },
+  ]),
 });
+
+export const KNOWN_ARCHETYPE_STRINGS = Object.freeze([
+  'shared capacity', 'shared_capacity', 'shared capacity facility', 'headcount pool',
+  'exclusive hourly', 'exclusive_hourly', 'exclusive hourly facility', 'slots & buffer', 'slots and buffer',
+  'event space', 'event_space', 'event space facility', 'admin approval',
+  'room resource', 'room_resource', 'room resource facility', 'multi-room', 'multi room',
+  'inventory & tools', 'inventory and tools', 'inventory tools', 'inventory_tools', 'stock checkout',
+]);
+
+export function isArchetypeKeyword(str) {
+  if (!str || typeof str !== 'string') return false;
+  const s = str.trim().toLowerCase().replace(/[_\-&]/g, (m) => (m === '&' ? 'and' : ' ')).replace(/\s+/g, ' ');
+  return KNOWN_ARCHETYPE_STRINGS.some((kw) => {
+    const norm = kw.replace(/[_\-&]/g, (m) => (m === '&' ? 'and' : ' ')).replace(/\s+/g, ' ');
+    return s === norm || s === `${norm} facility` || s === `${norm} template` || s === `create ${norm}`;
+  });
+}
+
+export function formatArchetypeLabel(arch) {
+  if (!arch) return 'Amenity';
+  const map = {
+    SHARED_CAPACITY: 'Shared Capacity',
+    EXCLUSIVE_HOURLY: 'Exclusive Hourly',
+    EVENT_SPACE: 'Event Space',
+    ROOM_RESOURCE: 'Room Resource',
+    INVENTORY_TOOLS: 'Inventory & Tools',
+  };
+  return map[arch] || arch.replace(/_/g, ' ');
+}
+
+export function buildAmenityCreationTemplate(archetype, collected = {}) {
+  const norm = String(archetype || 'SHARED_CAPACITY').toUpperCase().replace(/\s+/g, '_');
+  const templates = {
+    SHARED_CAPACITY: {
+      archetype: 'SHARED_CAPACITY',
+      archetypeLabel: 'Shared Capacity',
+      name: collected.name || 'Community Swimming Pool',
+      category: collected.category || 'Pool & Spa',
+      location: collected.location || 'Community Campus',
+      capacity: collected.capacity || 30,
+      openTime: collected.openTime || '06:00',
+      closeTime: collected.closeTime || '21:00',
+      slotDurationMinutes: collected.slotDurationMinutes || 60,
+      bufferTimeMinutes: collected.bufferTimeMinutes || 15,
+      isPaid: Boolean(collected.isPaid),
+      ratePerHour: collected.ratePerHour || 0,
+      advanceBookingDays: collected.advanceBookingDays || 7,
+      maxParticipantsPerBooking: collected.maxParticipantsPerBooking || 4,
+      description: 'Shared capacity facility with concurrent resident headcount allocation',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=SHARED_CAPACITY',
+      availableCategories: ['Pool & Spa', 'Gym & Fitness', 'Club Lounge', 'General'],
+      capacityPresets: [15, 25, 30, 50],
+      slotPresets: [30, 60, 90],
+      bufferPresets: [0, 10, 15, 30],
+    },
+    EXCLUSIVE_HOURLY: {
+      archetype: 'EXCLUSIVE_HOURLY',
+      archetypeLabel: 'Exclusive Hourly',
+      name: collected.name || 'Badminton Court 1',
+      category: collected.category || 'Sports & Fitness',
+      location: collected.location || 'Sports Complex',
+      capacity: collected.capacity || 4,
+      openTime: collected.openTime || '06:00',
+      closeTime: collected.closeTime || '22:00',
+      slotDurationMinutes: collected.slotDurationMinutes || 60,
+      bufferTimeMinutes: collected.bufferTimeMinutes || 10,
+      isPaid: Boolean(collected.isPaid),
+      ratePerHour: collected.ratePerHour || 0,
+      advanceBookingDays: collected.advanceBookingDays || 7,
+      maxParticipantsPerBooking: collected.maxParticipantsPerBooking || 4,
+      description: 'Court exclusivity with discrete time slots and turnaround buffers',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY',
+      availableCategories: ['Sports & Fitness', 'Tennis', 'Badminton', 'Squash'],
+      capacityPresets: [2, 4, 6, 8],
+      slotPresets: [30, 45, 60, 90],
+      bufferPresets: [5, 10, 15],
+    },
+    EVENT_SPACE: {
+      archetype: 'EVENT_SPACE',
+      archetypeLabel: 'Event Space',
+      name: collected.name || 'Clubhouse Banquet Hall',
+      category: collected.category || 'Event Space',
+      location: collected.location || 'Clubhouse Level 2',
+      capacity: collected.capacity || 150,
+      openTime: collected.openTime || '09:00',
+      closeTime: collected.closeTime || '23:00',
+      slotDurationMinutes: collected.slotDurationMinutes || 240,
+      bufferTimeMinutes: collected.bufferTimeMinutes || 60,
+      isPaid: collected.isPaid !== false,
+      ratePerHour: collected.ratePerHour || 5000,
+      securityDeposit: collected.securityDeposit || 5000,
+      advanceBookingDays: collected.advanceBookingDays || 30,
+      maxParticipantsPerBooking: collected.maxParticipantsPerBooking || 150,
+      description: 'Private event space with admin approval and refundable security deposit',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=EVENT_SPACE',
+      availableCategories: ['Event Space', 'Party Lawn', 'Amphitheater', 'Clubhouse'],
+      capacityPresets: [50, 100, 150, 250],
+      slotPresets: [120, 180, 240, 480],
+      bufferPresets: [30, 60, 120],
+    },
+    ROOM_RESOURCE: {
+      archetype: 'ROOM_RESOURCE',
+      archetypeLabel: 'Room Resource',
+      name: collected.name || 'Meeting Room Alpha',
+      category: collected.category || 'Workspace',
+      location: collected.location || 'Business Center',
+      capacity: collected.capacity || 12,
+      openTime: collected.openTime || '08:00',
+      closeTime: collected.closeTime || '20:00',
+      slotDurationMinutes: collected.slotDurationMinutes || 60,
+      bufferTimeMinutes: collected.bufferTimeMinutes || 15,
+      isPaid: Boolean(collected.isPaid),
+      ratePerHour: collected.ratePerHour || 0,
+      advanceBookingDays: collected.advanceBookingDays || 14,
+      maxParticipantsPerBooking: collected.maxParticipantsPerBooking || 12,
+      description: 'Dedicated room or workspace with AV specs and keycard check-in',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=ROOM_RESOURCE',
+      availableCategories: ['Workspace', 'Conference', 'Studio', 'Study'],
+      capacityPresets: [6, 10, 12, 20],
+      slotPresets: [30, 60, 90, 120],
+      bufferPresets: [10, 15, 30],
+    },
+    INVENTORY_TOOLS: {
+      archetype: 'INVENTORY_TOOLS',
+      archetypeLabel: 'Inventory & Tools',
+      name: collected.name || 'Community Tool Lending Hub',
+      category: collected.category || 'General',
+      location: collected.location || 'Maintenance Hub',
+      capacity: 1,
+      availableStock: 3,
+      openTime: collected.openTime || '08:00',
+      closeTime: collected.closeTime || '18:00',
+      slotDurationMinutes: collected.slotDurationMinutes || 120,
+      bufferTimeMinutes: collected.bufferTimeMinutes || 15,
+      isPaid: Boolean(collected.isPaid),
+      ratePerHour: collected.ratePerHour || 0,
+      advanceBookingDays: collected.advanceBookingDays || 3,
+      maxParticipantsPerBooking: 1,
+      description: 'Physical equipment checkout with return inspection verification',
+      route: '/(resident)/amenities/admin-master?openCreate=1&archetype=INVENTORY_TOOLS',
+      availableCategories: ['General', 'Tools', 'Maintenance', 'Garden'],
+      capacityPresets: [1, 3, 5, 10],
+      slotPresets: [60, 120, 240, 480],
+      bufferPresets: [15, 30],
+    },
+  };
+  const base = templates[norm] || templates.SHARED_CAPACITY;
+  return {
+    ...base,
+    images: Array.isArray(collected.images) ? collected.images : (Array.isArray(collected.attachments) ? collected.attachments : []),
+    allowCustomCategory: true,
+    allowCustomCapacity: true,
+    allowCustomSlots: true,
+    allowCustomBuffer: true,
+    maxPhotos: 5,
+  };
+}
 
 export function extractPassType(text) {
   if (!text || typeof text !== 'string') return null;
@@ -345,11 +829,23 @@ export function extractServiceCategory(text) {
  */
 export function hasAdminRole(user) {
   if (!user) return false;
+  // Platform super admin retains universal system-wide access
+  if (user.isPlatform === true || user.role === 'Platform Super Admin') return true;
+
+  // If user has explicit permissions assigned from Role Builder, do NOT bypass via role name.
+  // The assigned permissions strictly govern feature access.
+  const rawPerms = Array.isArray(user.permissions)
+    ? user.permissions
+    : (Array.isArray(user.tenantPermissions) ? user.tenantPermissions : null);
+
+  if (Array.isArray(rawPerms)) {
+    return rawPerms.includes('*') || rawPerms.includes('all');
+  }
+
+  // Fallback for unconfigured legacy mock/test fixtures where permissions array is undefined
   return (
-    user.isPlatform === true ||
     user.role === 'Super Admin' ||
     user.role === 'SuperAdmin' ||
-    user.role === 'Platform Super Admin' ||
     user.role === 'Admin' ||
     user.role === 'Community Admin' ||
     user.role === 'CommunityManager' ||
@@ -373,6 +869,14 @@ export function canUserCreateAmenity(user) {
   );
 }
 
+function getNormalizedUserPermissions(user) {
+  if (!user) return [];
+  const raw = Array.isArray(user.permissions)
+    ? user.permissions
+    : (Array.isArray(user.tenantPermissions) ? user.tenantPermissions : []);
+  return expandUserPermissions(raw.map(mapPermission));
+}
+
 export function canUserBookAmenity(user) {
   if (!user) return false;
   if (hasAdminRole(user)) return true;
@@ -380,7 +884,7 @@ export function canUserBookAmenity(user) {
   // The assistant must neither lose valid legacy access nor invent access that
   // the authenticated permission set does not provide.
   const perms = expandUserPermissions(
-    (Array.isArray(user.permissions) ? user.permissions : []).map(mapPermission)
+    (Array.isArray(user.permissions) ? user.permissions : (Array.isArray(user.tenantPermissions) ? user.tenantPermissions : [])).map(mapPermission)
   );
   if (perms.length > 0) {
     return (
@@ -390,6 +894,7 @@ export function canUserBookAmenity(user) {
       perms.includes('*')
     );
   }
+  if (Array.isArray(user.permissions) || Array.isArray(user.tenantPermissions)) return false;
   const role = String(user.role || '').toLowerCase();
   return role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family');
 }
@@ -397,26 +902,42 @@ export function canUserBookAmenity(user) {
 export function canUserDiscoverAmenities(user) {
   if (!user) return false;
   if (hasAdminRole(user)) return true;
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  const perms = getNormalizedUserPermissions(user);
   if (perms.length > 0) {
     return (
       perms.includes('amenities:discover') ||
       perms.includes('amenities:read') ||
       perms.includes('amenities.read') ||
       perms.includes('amenities:my_booking') ||
+      perms.includes('amenities:master') ||
       perms.includes('*')
     );
   }
-  return true;
+  if (Array.isArray(user.permissions) || Array.isArray(user.tenantPermissions)) return false;
+  const role = String(user.role || '').toLowerCase();
+  return role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family');
 }
 
 export function canUserCreateVisitorPass(user) {
   if (!user) return false;
   if (hasAdminRole(user)) return true;
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  const perms = getNormalizedUserPermissions(user);
   if (perms.length > 0) {
     return perms.includes('visitor:resident') || perms.includes('visitor:admin') || perms.includes('*');
   }
+  if (Array.isArray(user.permissions)) return false;
+  const role = String(user.role || '').toLowerCase();
+  return role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family');
+}
+
+export function canUserViewVisitorPasses(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  if (perms.length > 0) {
+    return perms.includes('visitor:resident') || perms.includes('visitor:guard') || perms.includes('visitor:admin') || perms.includes('*');
+  }
+  if (Array.isArray(user.permissions)) return false;
   const role = String(user.role || '').toLowerCase();
   return role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family');
 }
@@ -424,23 +945,122 @@ export function canUserCreateVisitorPass(user) {
 export function canUserRaiseComplaint(user) {
   if (!user) return false;
   if (hasAdminRole(user)) return true;
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  const perms = getNormalizedUserPermissions(user);
   if (perms.length > 0) {
     return (
       perms.includes('complaints:raise_ticket') ||
       perms.includes('complaints:create') ||
       perms.includes('complaints.create') ||
+      perms.includes('complaints:complaint_management') ||
       perms.includes('*')
     );
   }
+  if (Array.isArray(user.permissions)) return false;
   const role = String(user.role || '').toLowerCase();
   return role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family');
+}
+
+export function canUserViewComplaints(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  if (perms.length > 0) {
+    return (
+      perms.includes('complaints:my_tickets') ||
+      perms.includes('complaints:raise_ticket') ||
+      perms.includes('complaints:complaint_management') ||
+      perms.includes('complaints:assignee') ||
+      perms.includes('*')
+    );
+  }
+  if (Array.isArray(user.permissions)) return false;
+  const role = String(user.role || '').toLowerCase();
+  return role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family');
+}
+
+export function canUserViewNotices(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  if (perms.length > 0) {
+    return perms.includes('notices:active_board') || perms.includes('notices:read') || perms.includes('notices:manage_notices') || perms.includes('*');
+  }
+  if (Array.isArray(user.permissions)) return false;
+  return true;
+}
+
+export function canUserViewPolls(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  if (perms.length > 0) {
+    return perms.includes('notices:polls') || perms.includes('polls:read') || perms.includes('polls:vote') || perms.includes('notices:manage_notices') || perms.includes('*');
+  }
+  if (Array.isArray(user.permissions)) return false;
+  return true;
+}
+
+export function canUserViewDues(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  if (perms.length > 0) {
+    return perms.includes('billing:my_invoices') || perms.includes('billing:my_dues') || perms.includes('*');
+  }
+  if (Array.isArray(user.permissions)) return false;
+  const role = String(user.role || '').toLowerCase();
+  return role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family');
+}
+
+export function canUserAccessWallet(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  if (perms.length > 0) {
+    return perms.includes('billing:action_center') || perms.includes('amenities:wallet') || perms.includes('*');
+  }
+  if (Array.isArray(user.permissions)) return false;
+  return true;
+}
+
+export function canUserViewStaff(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  if (perms.length > 0) {
+    return (
+      perms.includes('staff:view') ||
+      perms.includes('staff:directory') ||
+      perms.includes('staff:attendance') ||
+      perms.includes('staff:manage') ||
+      perms.includes('staff:assign_unit') ||
+      perms.includes('staff:view_own') ||
+      perms.includes('*')
+    );
+  }
+  if (Array.isArray(user.permissions)) {
+    const role = String(user.role || '').toLowerCase();
+    return (
+      role.includes('resident') ||
+      role.includes('tenant') ||
+      role.includes('owner') ||
+      role.includes('family') ||
+      role.includes('staff') ||
+      role.includes('admin')
+    );
+  }
+  return true;
+}
+
+export function canUserViewMyUnitStaff(user) {
+  if (!user) return false;
+  return true;
 }
 
 export function canUserCreatePoll(user) {
   if (!user) return false;
   if (hasAdminRole(user)) return true;
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  const perms = getNormalizedUserPermissions(user);
   return (
     perms.includes('polls:create') ||
     perms.includes('polls:manage') ||
@@ -452,7 +1072,7 @@ export function canUserCreatePoll(user) {
 export function canUserCreateNotice(user) {
   if (!user) return false;
   if (hasAdminRole(user)) return true;
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  const perms = getNormalizedUserPermissions(user);
   return (
     perms.includes('notices:create') ||
     perms.includes('notices:manage') ||
@@ -464,7 +1084,7 @@ export function canUserCreateNotice(user) {
 export function canUserCreateAssessment(user) {
   if (!user) return false;
   if (hasAdminRole(user)) return true;
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  const perms = getNormalizedUserPermissions(user);
   return (
     perms.includes('billing:assessments') ||
     perms.includes('billing:manage') ||
@@ -476,12 +1096,8 @@ export function canUserCreateAssessment(user) {
 export function canUserViewCommunityFinance(user) {
   if (!user) return false;
   if (hasAdminRole(user)) return true;
-  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  const perms = getNormalizedUserPermissions(user);
   return perms.includes('billing:view_expense') || perms.includes('billing:dashboard') || perms.includes('*');
-}
-
-export function canUserAccessWallet(user) {
-  return Boolean(user);
 }
 
 export function canUserViewNotifications(user) {
@@ -498,6 +1114,105 @@ export function canUserViewEmergencyContacts(user) {
 
 export function canUserSubmitFeedback(user) {
   return Boolean(user);
+}
+
+export function canUserAccessAdministration(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  return (
+    perms.includes('users:read') ||
+    perms.includes('villas:read') ||
+    perms.includes('roles:read') ||
+    perms.includes('workspaces:read') ||
+    perms.includes('visitor:admin') ||
+    perms.includes('visitor:guard') ||
+    perms.includes('platform:super_admin') ||
+    perms.includes('*')
+  );
+}
+
+export function canUserManageUsers(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  return (
+    perms.includes('users:read') ||
+    perms.includes('users:create') ||
+    perms.includes('users:update') ||
+    perms.includes('users:manage') ||
+    perms.includes('*')
+  );
+}
+
+export function canUserManageVillas(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  return (
+    perms.includes('villas:read') ||
+    perms.includes('villas:create') ||
+    perms.includes('villas:update') ||
+    perms.includes('*')
+  );
+}
+
+export function canUserManageRoles(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  return (
+    perms.includes('roles:read') ||
+    perms.includes('roles:create') ||
+    perms.includes('roles:update') ||
+    perms.includes('*')
+  );
+}
+
+export function canUserAccessSecurityGate(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  return (
+    perms.includes('visitor:guard') ||
+    perms.includes('visitor:admin') ||
+    perms.includes('security:logs') ||
+    perms.includes('*')
+  );
+}
+
+export function canUserAccessVisitorBlacklist(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  return (
+    perms.includes('visitor:admin') ||
+    perms.includes('visitor:guard') ||
+    perms.includes('security:manage') ||
+    perms.includes('*')
+  );
+}
+
+export function canUserViewAuditLogs(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  return (
+    perms.includes('platform:super_admin') ||
+    perms.includes('audit:read') ||
+    perms.includes('*')
+  );
+}
+
+export function canUserManageWorkspaceSettings(user) {
+  if (!user) return false;
+  if (hasAdminRole(user)) return true;
+  const perms = getNormalizedUserPermissions(user);
+  return (
+    perms.includes('workspaces:read') ||
+    perms.includes('workspaces:update') ||
+    perms.includes('*')
+  );
 }
 
 // Canonical Workflows
@@ -539,7 +1254,7 @@ export const KNOWN_AMENITIES = Object.freeze([
   { canonical: 'Squash', aliases: ['squash', 'squash court'] },
   { canonical: 'Banquet Hall', aliases: ['banquet hall', 'banquet', 'event hall'] },
   { canonical: 'Table Tennis', aliases: ['table tennis', 'tt', 'ping pong'] },
-  { canonical: 'Basketball', aliases: ['basketball', 'basketball court'] },
+  { canonical: 'Basketball', aliases: ['basketball', 'basketball court', 'basket ball', 'basket ball court', 'sports court', 'b-ball'] },
   { canonical: 'Billiards', aliases: ['billiards', 'pool table', 'snooker'] },
   { canonical: 'Meeting Room', aliases: ['meeting room', 'conference room', 'coworking'] },
   { canonical: 'Yoga Room', aliases: ['yoga room', 'meditation hall', 'aerobics studio'] },
@@ -633,6 +1348,7 @@ export function resolveDateExpression(expr, baseDateInput = null) {
       type: 'range',
       startDate: formatDate(saturday),
       endDate: formatDate(sunday),
+      date: formatDate(saturday),
       label: 'This weekend',
     };
   }
@@ -651,6 +1367,7 @@ export function resolveDateExpression(expr, baseDateInput = null) {
       type: 'range',
       startDate: formatDate(nextMonday),
       endDate: formatDate(nextSunday),
+      date: formatDate(nextMonday),
       label: 'Next week',
     };
   }
@@ -669,8 +1386,69 @@ export function resolveDateExpression(expr, baseDateInput = null) {
       type: 'range',
       startDate: formatDate(thisMonday),
       endDate: formatDate(thisSunday),
+      date: formatDate(thisMonday),
       label: 'This week',
     };
+  }
+
+  // 6b. Day range expressions: "monday to friday", "mon - fri", "weekdays", etc.
+  const weekdayNames = {
+    sunday: 0, sun: 0,
+    monday: 1, mon: 1,
+    tuesday: 2, tue: 2, tues: 2,
+    wednesday: 3, wed: 3,
+    thursday: 4, thu: 4, thur: 4, thurs: 4,
+    friday: 5, fri: 5,
+    saturday: 6, sat: 6,
+  };
+
+  if (/\bweekdays?\b/i.test(text)) {
+    const currentDay = baseDate.getDay();
+    const diffToMonday = (1 - currentDay + 7) % 7;
+    const targetMonday = new Date(baseDate);
+    targetMonday.setDate(baseDate.getDate() + diffToMonday);
+    const targetFriday = new Date(targetMonday);
+    targetFriday.setDate(targetMonday.getDate() + 4);
+
+    return {
+      type: 'range',
+      startDate: formatDate(targetMonday),
+      endDate: formatDate(targetFriday),
+      date: formatDate(targetMonday),
+      label: 'Monday to Friday',
+    };
+  }
+
+  const mDayRange = text.match(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\s*(?:to|-|through|until)\s*(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\b/i);
+  if (mDayRange) {
+    const d1Str = mDayRange[1].toLowerCase();
+    const d2Str = mDayRange[2].toLowerCase();
+    const dayNum1 = weekdayNames[d1Str];
+    const dayNum2 = weekdayNames[d2Str];
+
+    if (dayNum1 !== undefined && dayNum2 !== undefined) {
+      const currentDay = baseDate.getDay();
+      let diff1 = (dayNum1 - currentDay + 7) % 7;
+      if (diff1 === 0 && text.includes('next')) diff1 = 7;
+      const targetStart = new Date(baseDate);
+      targetStart.setDate(baseDate.getDate() + diff1);
+
+      let diff2 = (dayNum2 - dayNum1 + 7) % 7;
+      if (diff2 === 0) diff2 = 7;
+      const targetEnd = new Date(targetStart);
+      targetEnd.setDate(targetStart.getDate() + diff2);
+
+      const cap1 = d1Str.charAt(0).toUpperCase() + d1Str.slice(1);
+      const cap2 = d2Str.charAt(0).toUpperCase() + d2Str.slice(1);
+
+      return {
+        type: 'range',
+        startDate: formatDate(targetStart),
+        endDate: formatDate(targetEnd),
+        date: formatDate(targetStart),
+        label: `${cap1} to ${cap2}`,
+      };
+    }
   }
 
   // 7. Day of week names: Monday..Sunday
@@ -1352,7 +2130,7 @@ export function isAffirmativeConfirmation(text) {
   }
 
   // Affirmative variations e.g. "Yes", "Yeah", "Definitely", "Please go ahead", "Sure", "Okay", "Confirm", "Proceed", "Go ahead"
-  return /^(yes|yeah|yep|yup|definitely|absolutely|sure|okay|ok|confirm|proceed|go ahead|please go ahead|go for it|yes please|confirm it|do it|approve|submit|yes proceed|yes confirm|please confirm|yes book|yes create|yes, confirm|yes confirm the booking|confirm the booking|confirm booking|proceed with booking|book it|create it)\b/i.test(lower);
+  return /^(yes|yeah|yep|yup|definitely|absolutely|sure|okay|ok|confirm|proceed|go ahead|please go ahead|go for it|yes please|confirm it|do it|approve|submit|yes proceed|yes confirm|please confirm|yes book|yes create|yes, confirm|yes confirm the booking|confirm the booking|confirm booking|proceed with booking|book it|create it|pay via wallet|pay with wallet|pay online|pay online instant)\b/i.test(lower);
 }
 
 /**
@@ -1615,8 +2393,10 @@ export function extractComplaintDetails(text, existing = {}) {
     category = 'Plumbing';
   } else if (/(light|bulb|electricity|power|wire|switch|fan|socket|corridor light|short circuit)/i.test(lower)) {
     category = 'Electrical';
-  } else if (/(lift|elevator)/i.test(lower)) {
+  } else if (/elevator/i.test(lower)) {
     category = 'Elevators';
+  } else if (/lift/i.test(lower)) {
+    category = 'Lift';
   } else if (/(door|window|lock|handle|wood|hinge|carpenter)/i.test(lower)) {
     category = 'Carpentry';
   }
@@ -1791,14 +2571,20 @@ export function formatComplaintSummary(collected = {}) {
   const location = collected.location || 'Resident Unit';
   const description = collected.description || title;
 
-  return [
+  const lines = [
     '### Complaint Registration Summary:',
     `* Title: ${title}`,
     `* Category: ${category}`,
     `* Priority: ${priority}`,
     `* Location: ${location}`,
     `* Description: ${description}`,
-  ].join('\n');
+  ];
+
+  if (Array.isArray(collected.attachments) && collected.attachments.length > 0) {
+    lines.push(`* Photos: ${collected.attachments.length} image(s) attached`);
+  }
+
+  return lines.join('\n');
 }
 
 /**
@@ -1954,7 +2740,13 @@ export function extractNoticeDetails(text = '') {
  */
 export function detectDirectIntent(text) {
   if (!text || typeof text !== 'string') return INTENTS.GENERAL_INQUIRY;
-  const lower = text.toLowerCase().trim();
+  let lower = text.toLowerCase().trim();
+
+  // Strip conversational wake-words and polite preambles for robust voice classification
+  lower = lower
+    .replace(/^(?:hey\s+)?(?:jarvis|friday|nahom|assistant)[\s,:-]+/i, '')
+    .replace(/^(?:please|can you(?: please)?|could you(?: please)?|i want to|i would like to)[\s]+/i, '')
+    .trim();
 
   // Wallet is a distinct financial resource, not a personal-expense query.
   if (!/(personal\s+budget|my\s+expenses?|expense\s+manager)/i.test(lower) && /\b(wall?et|wallat)\s*(balance|balence|transactions?|ledger|history)?\b|\b(wallet|wallat)\s+(balance|balence|transactions?|ledger|history)\b/i.test(lower)) {
@@ -1963,7 +2755,11 @@ export function detectDirectIntent(text) {
 
   // Resolve safety contacts before the staff-directory rule, since a request
   // mentioning a security guard is asking for an emergency escalation path.
-  if (/(emergency\s*contacts?|security\s*number|guard\s*(number|contact|phone)|security\s*guard\s*phone|gate\s*intercom|emergency\s*helpline|ambulance\s*(number|emergency)|fire\s*number|estate\s*office\s*number|intercom\s*numbers?)/i.test(lower)) {
+  if (
+    /(emergency\s*(?:security\s*)?contacts?|security\s*(?:guard\s*)?(?:contact|number|phone)|guard\s*(?:number|contact|phone)|security\s*guard\s*phone|gate\s*(?:intercom|phone|contact)|emergency\s*helpline|ambulance\s*(?:number|emergency)|fire\s*(?:number|station)|estate\s*office\s*number|intercom\s*numbers?)/i.test(
+      lower
+    )
+  ) {
     return INTENTS.EMERGENCY_CONTACTS;
   }
 
@@ -1977,9 +2773,18 @@ export function detectDirectIntent(text) {
     return INTENTS.ASSESSMENT_CREATE;
   }
 
+  // 1b. Billing & Invoice Hub (Role-Aware Overview)
+  if (
+    /(?:billing\s*(?:and|&)\s*invoices?|billing\s*hub|billing\s*dashboard|financial\s*suite|society\s*billing|^billing$|^invoices?$)/i.test(
+      lower
+    )
+  ) {
+    return INTENTS.BILLING_OVERVIEW;
+  }
+
   // 1. Resident Dues & Maintenance Charges
   if (
-    /(maintenance.*(pay|charge|due|amount|bill|owe|outstanding|pending)|pending.*(due|bill)|unpaid.*(bill|invoice|due)|outstanding.*(due|bill|balance|maintenance)|how much.*(owe|pay|maintenance|dues?|outstanding|pending)|my dues|pay.*(dues|maintenance)|unpaid invoices|bill payment|maintenance dues|latest invoices|show.*invoices)/i.test(
+    /(maintenance.*(pay|charge|due|amount|bill|owe|outstanding|pending)|pending.*(due|bill)|unpaid.*(bill|invoice|due)|outstanding.*(due|bill|balance|maintenance)|how much.*(owe|pay|maintenance|dues?|outstanding|pending)|my dues|pay.*(dues|maintenance)|unpaid invoices|bill payment|maintenance dues|latest invoices|show.*invoices|paid.*(bill|invoice|receipt)|payment.*(receipt|history)|verified.*payment|show.*payments?)/i.test(
       lower
     )
   ) {
@@ -2043,7 +2848,8 @@ export function detectDirectIntent(text) {
     /pipe\s+is\s+leaking\s+in\s+block\s+b/i.test(lower) ||
     /(?:housekeeping(?:\s+team)?|cleaning\s+team|cleaners?)\s+(?:is|are)?\s*(?:not cleaning|shoddy|poor|dirty|neglected)/i.test(lower) ||
     /(?:garbage|trash|waste)\s+(?:has\s+)?(?:not been|not)\s+(?:collected|cleared|picked up)/i.test(lower) ||
-    /(?:security|guard|guards?)\s+(?:is|are)?\s*(?:not responding|sleeping|unresponsive|rude|absent)/i.test(lower) ||
+    /(?:security|guard|guards?)\s+(?:is|are|was|were)?\s*(?:not responding|sleeping|unresponsive|rude|absent|drunk|negligent)/i.test(lower) ||
+    /(?:security|guard|guards?)\s+(?:sleeping|unresponsive|rude|absent)/i.test(lower) ||
     /(?:too much noise|loud music|noise disturbance|barking dog)/i.test(lower) ||
     /(?:report\s+a\s+water leakage complaint)/i.test(lower) ||
     /i want to (?:complain|raise a complaint)/i.test(lower)
@@ -2066,9 +2872,12 @@ export function detectDirectIntent(text) {
   // 4f. Maintenance Requests (Breakdowns, Servicing & Physical Asset Repairs)
   if (
     /(?:arrange|need|call|send|book|request|schedule)\s+(?:a|an)?\s*(?:plumber|electrician|technician|carpenter|repairman|ac service|ac technician|mechanic)/i.test(lower) ||
-    /\b(?:the\s+)?(?:ac|air conditioner|tap|faucet|pipe|flush|drain|light|switchboard|fan|geyser|door|lock|window|lift|elevator|motor|pump)\b(?:\s+(?:in|of|at)\s+[^,.]+?)?\s+(?:is\s+)?(?:not working|broken|damaged|leaking|faulty|down|not cooling|sparking|making noise|making unusual noise|jammed)\b/i.test(lower) ||
+    /\b(?:power\s+cut|no\s+power|no\s+electricity|power\s+tripped|electricity\s+tripped|power\s+outage|short\s+circuit)\b/i.test(lower) ||
+    /\b(?:lift|elevator)\s+(?:is\s+)?(?:stuck|not moving|halted|down)\b/i.test(lower) ||
+    /\b(?:water|pipe|tap|faucet|ceiling|roof)\s+(?:is\s+)?(?:leaking|leak|seeping|dripping)\b/i.test(lower) ||
+    /\bwater\s+leak(?:ing|age)?\b/i.test(lower) ||
+    /\b(?:the\s+)?(?:ac|air conditioner|tap|faucet|pipe|flush|drain|(?:corridor\s+|street\s+|staircase\s+|common\s+)?lights?|bulbs?|lamps?|switchboard|fan|geyser|door|lock|window|lift|elevator|motor|pump)\b(?:\s+(?:in|of|at)\s+[^,.]+?)?\s+(?:is|are)?\s*(?:not working|broken|damaged|leaking|faulty|down|not cooling|sparking|flickering|making\s+(?:an?\s+)?(?:strange|unusual|loud|weird|abnormal)?\s*noise|jammed)\b/i.test(lower) ||
     /\b(?:bathroom|kitchen|bedroom|washroom)\s+tap\s+(?:is\s+)?(?:leaking|broken)\b/i.test(lower) ||
-    /\b(?:pipe|tap|faucet|ceiling|roof)\s+(?:is\s+)?(?:leaking|leak)\b/i.test(lower) ||
     /(?:need someone to repair|please repair|fix my|repair my|service my)\s+.*(?:ac|tap|pipe|light|door|lock|motor|fan|lift)/i.test(lower) ||
     /(?:book|request|need|schedule)\s+maintenance(?:\s+(?:for|on|service))?/i.test(lower)
   ) {
@@ -2077,6 +2886,8 @@ export function detectDirectIntent(text) {
 
   // 5. Visitor Management (includes creation, revocation, and inquiries)
   if (
+    !/bring\s+(?:guests?|friends?|visitors?)\s+(?:to|in)\s+.*(?:pool|gym|clubhouse|court|amenity)/i.test(lower) &&
+    !/(blacklist|banned|tripwire|gate\s*console|gate\s*logs?)/i.test(lower) &&
     /(visitor|guest|visited|visitor pass|invite\b|invited|delivery pass|cab entry|gate entry|guard console|visitor log|gate approval|at the gate|\bpasses?\s+for\b|\b(?:create|issue|generate|make|get)\s+(?:a\s+)?pass\b|\bregister\s+[a-z]+|\b(?:cab|auto|taxi|uber|ola|delivery|courier|swiggy|zomato|amazon|service|staff|group)\s+pass(?:es)?\b|\bgroup\s+visit\b)/i.test(
       lower
     )
@@ -2115,7 +2926,7 @@ export function detectDirectIntent(text) {
 
   // 6b. Amenity Booking Requests
   if (
-    /(want to book|(?:book|reserve|need|schedule)\s+(?:a|the|my|an)?\s*.*(amenity|court|clubhouse|badminton|tennis|pool|gym|hall|slot|facility)|reserve a slot|book a slot|slot booking|can\s+.*(?:use|book|reserve)\s+.*(amenity|court|clubhouse|badminton|tennis|pool|gym|hall|facility)|book\s+the\s+same|book\s+it\s+for|i\s+need\s+the\s+(?:gym|court|clubhouse|pool))/i.test(
+    /(want to book|(?:book|reserve|need|schedule)\s+(?:a|the|my|an)?\s*.*(amenity|court|clubhouse|badminton|tennis|basketball|squash|billiards|table tennis|pool|gym|hall|slot|facility)|reserve a slot|book a slot|slot booking|can\s+.*(?:use|book|reserve)\s+.*(amenity|court|clubhouse|badminton|tennis|basketball|squash|billiards|pool|gym|hall|facility)|book\s+the\s+same|book\s+it\s+for|i\s+need\s+the\s+(?:gym|court|clubhouse|pool|badminton|tennis|basketball))/i.test(
       lower
     )
   ) {
@@ -2124,9 +2935,10 @@ export function detectDirectIntent(text) {
 
   // 8. Amenity Catalog Discovery & Navigation
   if (
-    /(open|view|show|navigate to|go to|list|check|see|get|browse|display)\s+.*amenit(y|ies)|(what|which)\s+amenities|list\s+all\s+.*amenit(y|ies)|list\s+of\s+amenities|all\s+amenit(y|ies)|amenity\s+list|community facilities|amenity catalog|sports facilities|what(\'s|\s+is)?\s+available\s+in\s+(our|my|the)\s+community|facilities\s+in\s+(our|my|the)\s+community|what\s+facilities|facilities\s+we\s+have/i.test(
+    !/(booking|reservation)/i.test(lower) &&
+    (/(open|view|show|navigate to|go to|list|check|see|get|browse|display)\s+.*amenit(y|ies)|(what|which)\s+amenities|list\s+all\s+.*amenit(y|ies)|list\s+of\s+amenities|all\s+amenit(y|ies)|amenity\s+list|community facilities|amenity catalog|sports facilities|what(\'s|\s+is)?\s+available\s+in\s+(our|my|the)\s+community|facilities\s+in\s+(our|my|the)\s+community|what\s+facilities|facilities\s+we\s+have|(?:rules?|guidelines?|regulations?|policy)\s+(?:for|of)\s+.*(?:amenity|amenities|court|pool|gym|hall|clubhouse|badminton|tennis)|(?:what\s+are\s+the\s+)?(?:clubhouse|gym|pool|court|amenity)\s+(?:rules?|guidelines?)|can\s+i\s+bring\s+(?:guests?|friends?|visitors?)\s+(?:to|in)\s+.*(?:pool|gym|clubhouse|court|amenity)/i.test(
       lower
-    )
+    ))
   ) {
     return INTENTS.AMENITY_INQUIRY;
   }
@@ -2166,25 +2978,60 @@ export function detectDirectIntent(text) {
 
   // 11. Community Notices & Announcements
   if (
-    /(community notice|latest notice|notices|announcement|announcements|circular|circulars|community broadcast|latest updates|bulletin|what.*notices)/i.test(
+    /(?:notice\s*board|active\s*board|resident\s*feed|community\s*notices?|latest\s*notices?|notices?|announcements?|circulars?|community\s*broadcast|latest\s*updates|bulletins?|what.*notices?)/i.test(
       lower
     )
   ) {
     return INTENTS.COMMUNITY_NOTICES;
   }
 
-  // 12. Staff & Domestic Help Directory
+  // 12a. My Unit Staff & Domestic Helpers (Resident specific)
   if (
-    /(staff directory|domestic help|maid|maids|cook|cooks|cleaner|cleaners|driver|drivers|technician|technicians|electrician|plumber|security guard|gate guard|facility maintenance|who can i contact|assigned to my (unit|flat|villa)|who is assigned|staff assigned|assigned staff|who is on duty|on duty|maintenance duty|staff duty|duty today)/i.test(
+    /(?:my\s+staff|my\s+domestic\s+help|my\s+maid|my\s+cook|my\s+driver|household\s+staff|staff\s+assigned\s+to\s+my)/i.test(
+      lower
+    )
+  ) {
+    return INTENTS.MY_UNIT_STAFF;
+  }
+
+  // 12b. Staff Management Overview
+  if (
+    /(?:staff\s*management|manage\s*staff|community\s*staff|staff\s*overview|staff\s*hub)/i.test(
+      lower
+    )
+  ) {
+    return INTENTS.STAFF_MANAGEMENT_OVERVIEW;
+  }
+
+  // 12c. Staff & Domestic Help Directory
+  if (
+    /(?:staff\s*directory|staff\s*portal|domestic\s*help|maids?|cooks?|cleaners?|drivers?|technicians?|electricians?|plumbers?|carpenters?|security\s*guards?|gate\s*guards?|facility\s*maintenance|who\s+can\s+i\s+contact|who\s+is\s+assigned|who\s+is\s+on\s+duty|on\s+duty|maintenance\s+duty|staff\s+duty|duty\s+today|staff)/i.test(
       lower
     )
   ) {
     return INTENTS.STAFF_DIRECTORY;
   }
 
-  // 13. Household Members & Registered Vehicles
+  // 13a. Household Members
   if (
-    /(household|family member|co-resident|my flat members|my unit members|who lives in my|registered vehicles?|my vehicle|my car|my bike|parking slot|my parking|parking space)/i.test(
+    /(household|family member|co-resident|my flat members|my unit members|who lives in my|family in my unit)/i.test(
+      lower
+    )
+  ) {
+    return INTENTS.HOUSEHOLD_MEMBERS;
+  }
+
+  // 13b. Registered Vehicles & Parking Slots
+  if (
+    /(parking slots?|parking space|vehicle sticker)/i.test(lower) ||
+    /registered vehicles? and parking slots/i.test(lower)
+  ) {
+    return INTENTS.VEHICLES_PARKING;
+  }
+
+  // 13c. Household Members & Registered Vehicles Combined
+  if (
+    /(household|family member|co-resident|registered vehicles?|my vehicle|my car|my bike|my parking)/i.test(
       lower
     )
   ) {
@@ -2202,6 +3049,7 @@ export function detectDirectIntent(text) {
 
   // 15. User Settings & Preferences
   if (
+    !/(?:workspace|community|tenant)\s*settings/i.test(lower) &&
     /(settings|notification preference|notification settings|quick actions|theme mode|app settings|my preferences)/i.test(
       lower
     )
@@ -2216,6 +3064,69 @@ export function detectDirectIntent(text) {
     )
   ) {
     return INTENTS.ADMIN_ANALYTICS;
+  }
+
+  // 16b. Administration & Security Overview Hub
+  if (
+    /(?:administration(?:\s+(?:and|&)\s+security)?|admin\s*(?:and|&)\s*security|admin\s*(?:hub|console|portal|panel|dashboard)|security\s*hub|manage\s*community\b)/i.test(lower)
+  ) {
+    return INTENTS.ADMIN_SECURITY_OVERVIEW;
+  }
+
+  // 16c. User Management
+  if (
+    /(?:user\s*management|manage\s*users?|(?:resident|member|community)\s*roster|residents?\s*list|staff\s*members?\s*list|community\s*members?\s*list|invite\s*(?:a\s+)?user|onboard\s*(?:a\s+)?user|show\s*(?:all\s*)?(?:users?|members?))/i.test(lower)
+  ) {
+    return INTENTS.ADMIN_USER_MANAGEMENT;
+  }
+
+  // 16d. Unit & Villa Management
+  if (
+    /(?:unit\s*management|villa\s*management|manage\s*villas?|manage\s*units?|blocks?\s*and\s*villas?|flats?\s*and\s*villas?|units?\s*list|show\s*(?:all\s*|community\s*)?(?:villas?|units?|flats?)|block\s*management|unit\s*allocations?)/i.test(lower)
+  ) {
+    return INTENTS.ADMIN_UNIT_MANAGEMENT;
+  }
+
+  // 16e. Role Builder & Dynamic RBAC
+  if (
+    /(?:role\s*builder|manage\s*roles?|create\s*(?:a\s+)?role|custom\s*roles?|dynamic\s*roles?|rbac|access\s*matrix|role\s*permissions?|permission\s*matrix|security\s*roles?)/i.test(lower)
+  ) {
+    return INTENTS.ADMIN_ROLE_BUILDER;
+  }
+
+  // 16f. Security Gate Console & Tripwire
+  if (
+    /(?:gate\s*console|guard\s*console|security\s*console|gate\s*check-?in|guard\s*duty|tripwire(?:\s*alerts?)?|access\s*control\s*console|security\s*monitoring)/i.test(lower)
+  ) {
+    return INTENTS.SECURITY_GATE_CONSOLE;
+  }
+
+  // 16g. Security Gate Logs
+  if (
+    /(?:gate\s*logs?|admin\s*gate\s*logs?|security\s*logs?|gate\s*entry\s*logs?|physical\s*access\s*logs?|gate\s*activity)/i.test(lower)
+  ) {
+    return INTENTS.SECURITY_GATE_LOGS;
+  }
+
+  // 16h. Visitor Blacklist
+  if (
+    /(?:visitor\s*blacklist|blacklist(?:ed)?\s*visitors?|banned\s*visitors?|block(?:ed)?\s*visitors?|restricted\s*registry|security\s*blacklist)/i.test(lower)
+  ) {
+    return INTENTS.SECURITY_BLACKLIST;
+  }
+
+  // 16i. Security Audit Logs
+  if (
+    /(?:audit\s*logs?|security\s*audit|system\s*audit|privileged\s*audit|admin\s*activity\s*logs?|audit\s*trail)/i.test(lower)
+  ) {
+    return INTENTS.ADMIN_AUDIT_LOGS;
+  }
+
+  // 16j. Workspace Settings
+  if (
+    /(?:workspace\s*settings|community\s*settings|tenant\s*settings|community\s*rules|community\s*policies|gate\s*rules|workspace\s*config)/i.test(lower)
+  ) {
+    return INTENTS.ADMIN_WORKSPACE_SETTINGS;
   }
 
   // 17a. Wallet Balance
@@ -2264,22 +3175,22 @@ export function detectDirectIntent(text) {
     return INTENTS.EMERGENCY_CONTACTS;
   }
 
-  // 20a. Issue Reporting (Mutations)
+  // 20a. Issue Reports (Queries)
+  if (
+    /(show|view|list|my|check|submitted)\s*.*(issue\s*reports?|reported\s*issues?|support\s*tickets?|technical\s*issues?)/i.test(
+      lower
+    )
+  ) {
+    return INTENTS.ISSUE_REPORTS_LIST;
+  }
+
+  // 20b. Issue Reporting (Mutations)
   if (
     /(report\s*(an?\s*)?(app\s*)?bug|report\s*(an?\s*)?issue|submit\s*(an?\s*)?issue|app\s*issue|system\s*issue|technical\s*issue|feedback\s*about\s*(app|system)|feature\s*request)/i.test(
       lower
     )
   ) {
     return INTENTS.ISSUE_REPORT_CREATE;
-  }
-
-  // 20b. Issue Reports (Queries)
-  if (
-    /(show|view|list|my)\s*(issue\s*reports?|reported\s*issues?|support\s*tickets?)/i.test(
-      lower
-    )
-  ) {
-    return INTENTS.ISSUE_REPORTS_LIST;
   }
 
   // 21. AI Assistant Feedback
@@ -2382,7 +3293,8 @@ function formatAmenityBookingQuestion(collected = {}, missing = [], seed = '') {
   }
 
   if (!collected.date && !collected.slotTime) {
-    return `What date would you like to book the ${collected.amenityName} for, and what time slot? (e.g. Tomorrow at 6 PM)`;
+    return `📋 **${collected.amenityName} — Booking Template**\n` +
+      `Tap **[Open ${collected.amenityName} Booking Form]** below to choose your date and slot from the facility calendar, or tell me what date and time you prefer!`;
   }
 
   if (!collected.date) {
@@ -2531,25 +3443,27 @@ export function extractAmenityCreationDetails(text, existing = {}) {
   if (!text || typeof text !== 'string') return collected;
   const str = text.trim();
 
-  // Name
+  // Name (never treat archetype strings or generic amenity triggers as facility name)
   if (!collected.name) {
-    const createLeadMatch = str.match(/(?:create|cretae|add|register|setup|set\s+up|build|configure|name(?:d)?|called)\s+(?:a\s+)?(?:new\s+)?(?:paid\s+|free\s+)?([A-Za-z0-9\s]+?)(?:,|$|\s+(?:type|category|at|in|with|for|capacity|operating|hours|slot|buffer|rules))/i);
+    const createLeadMatch = str.match(/(?:create|cretae|add|register|setup|set\s+up|build|configure|name(?:d)?|called)\s+(?:an?\s+)?(?:new\s+)?(?:paid\s+|free\s+)?([A-Za-z0-9\s]+?)(?:,|$|\s+(?:type|category|at|in|with|for|capacity|operating|hours|slot|buffer|rules))/i);
     if (
       createLeadMatch &&
       createLeadMatch[1] &&
-      !/^(a|an|new|the|amenity|amenities|amentity|amentities|facility|one|one\s+amenities|paid|free)$/i.test(createLeadMatch[1].trim())
+      !/^(?:an?\s+)?(?:new\s+)?(?:paid\s+|free\s+)?(?:amenit(?:y|ies)?|amentit(?:y|ies)?|amenty|facility|facilities|one|one\s+amenities|court)$/i.test(createLeadMatch[1].trim())
     ) {
       const candidate = createLeadMatch[1].trim();
-      collected.name = candidate.charAt(0).toUpperCase() + candidate.slice(1);
+      if (!isArchetypeKeyword(candidate)) {
+        collected.name = candidate.charAt(0).toUpperCase() + candidate.slice(1);
+      }
     } else {
       const amenity = extractAmenityName(str);
-      if (amenity) {
+      if (amenity && !isArchetypeKeyword(amenity)) {
         collected.name = amenity;
       } else {
         const nameMatch = str.match(/(?:amenity master|amenities in amenity master|create.*amenit(?:y|ies)|add.*facility)\s+([A-Za-z0-9\s]+?)(?:\s+(?:slot|per|with|for|capacity|rate|rupees|rs)|$)/i);
         if (nameMatch && nameMatch[1]) {
           const candidate = nameMatch[1].trim();
-          if (!/^(a|an|new|the|amenity|amenities|amentity|facility)$/i.test(candidate)) {
+          if (!/^(?:an?\s+)?(?:new\s+)?(?:amenit(?:y|ies)?|amentit(?:y|ies)?|amenty|facility|facilities)$/i.test(candidate) && !isArchetypeKeyword(candidate)) {
             collected.name = candidate.charAt(0).toUpperCase() + candidate.slice(1);
           }
         }
@@ -2704,6 +3618,65 @@ export function extractAmenityCreationDetails(text, existing = {}) {
     collected.rules = rulesMatch[1].trim();
   }
 
+  // Archetype extraction from text or keyword
+  if (!collected.archetype) {
+    if (/(?:exclusive\s+hourly|slots?\s*(?:&|and)?\s*buffer|court|badminton|tennis|squash|snooker|table\s+tennis)/i.test(str)) {
+      collected.archetype = 'EXCLUSIVE_HOURLY';
+    } else if (/(?:shared\s+capacity|headcount|pool|swimming|gym|fitness|lounge|rooftop\s+deck)/i.test(str)) {
+      collected.archetype = 'SHARED_CAPACITY';
+    } else if (/(?:event\s+space|admin\s+approval|banquet|party\s+hall|party\s+lawn|amphitheater|clubhouse\s+hall)/i.test(str)) {
+      collected.archetype = 'EVENT_SPACE';
+    } else if (/(?:room\s+resource|multi-?room|meeting\s+room|co-?working|studio|boardroom)/i.test(str)) {
+      collected.archetype = 'ROOM_RESOURCE';
+    } else if (/(?:inventory|tools?|stock\s+checkout|toolkit|mower|projector|ladder)/i.test(str)) {
+      collected.archetype = 'INVENTORY_TOOLS';
+    } else if (collected.type) {
+      const t = String(collected.type).toLowerCase();
+      if (t.includes('court') || t.includes('sports') || t.includes('tennis') || t.includes('badminton')) {
+        collected.archetype = 'EXCLUSIVE_HOURLY';
+      } else if (t.includes('hall') || t.includes('event')) {
+        collected.archetype = 'EVENT_SPACE';
+      } else if (t.includes('room') || t.includes('workspace')) {
+        collected.archetype = 'ROOM_RESOURCE';
+      } else if (t.includes('tool') || t.includes('inventory')) {
+        collected.archetype = 'INVENTORY_TOOLS';
+      } else {
+        collected.archetype = 'SHARED_CAPACITY';
+      }
+    }
+  }
+
+  // Populate archetype defaults if archetype is set
+  if (collected.archetype === 'EXCLUSIVE_HOURLY') {
+    if (!collected.slotDurationMinutes) collected.slotDurationMinutes = 60;
+    if (collected.bufferTimeMinutes === undefined) collected.bufferTimeMinutes = 10;
+    if (!collected.capacity) collected.capacity = 4;
+    if (!collected.openTime) collected.openTime = '06:00';
+    if (!collected.closeTime) collected.closeTime = '22:00';
+    if (!collected.category) collected.category = 'Sports';
+  } else if (collected.archetype === 'SHARED_CAPACITY') {
+    if (!collected.capacity) collected.capacity = 30;
+    if (!collected.openTime) collected.openTime = '06:00';
+    if (!collected.closeTime) collected.closeTime = '21:00';
+    if (!collected.category) collected.category = 'Pool & Spa';
+  } else if (collected.archetype === 'EVENT_SPACE') {
+    if (!collected.capacity) collected.capacity = 150;
+    if (!collected.openTime) collected.openTime = '09:00';
+    if (!collected.closeTime) collected.closeTime = '23:00';
+    if (!collected.category) collected.category = 'Event Space';
+    if (!collected.securityDeposit) collected.securityDeposit = 5000;
+  } else if (collected.archetype === 'ROOM_RESOURCE') {
+    if (!collected.capacity) collected.capacity = 10;
+    if (!collected.openTime) collected.openTime = '08:00';
+    if (!collected.closeTime) collected.closeTime = '20:00';
+    if (!collected.slotDurationMinutes) collected.slotDurationMinutes = 60;
+    if (!collected.category) collected.category = 'Workspace';
+  } else if (collected.archetype === 'INVENTORY_TOOLS') {
+    if (!collected.availableStock) collected.availableStock = 5;
+    if (!collected.maxLoanHours) collected.maxLoanHours = 24;
+    if (!collected.category) collected.category = 'General';
+  }
+
   return collected;
 }
 
@@ -2801,11 +3774,11 @@ export function formatAmenityBookingSummary(collected = {}, pricing = {}) {
     participantsText = `${collected.headcount} persons`;
   }
 
-  const fee = pricing.baseRate ?? collected.rateAmount ?? 200;
+  const fee = pricing.baseAmount ?? pricing.baseRate ?? collected.rateAmount ?? 200;
   const isPaid = fee > 0;
   const taxPct = pricing.taxPercentage ?? 0;
-  const taxAmount = taxPct > 0 ? Math.round((fee * taxPct) / 100) : 0;
-  const totalAmount = fee + taxAmount;
+  const taxAmount = pricing.taxAmount ?? (taxPct > 0 ? Math.round((fee * taxPct) / 100) : 0);
+  const totalAmount = pricing.totalAmount ?? (fee + taxAmount);
   const walletBalance = pricing.walletBalance ?? collected.walletBalance ?? 850;
   const isWalletShort = isPaid && walletBalance < totalAmount;
 
@@ -2822,7 +3795,7 @@ export function formatAmenityBookingSummary(collected = {}, pricing = {}) {
 
   const lines = [
     'Booking Summary:',
-    'Please review your booking:',
+    'Please review your booking and confirm your reservation:',
     '',
     `* Amenity: ${name}`,
     `* Date: ${dateStr}`,
@@ -2886,15 +3859,16 @@ export function formatAmenityCancellationSummary(details = {}) {
  * Formats an engaging question asking for missing amenity creation details in logical groups.
  */
 function formatAmenityCreationQuestion(collected = {}, missing = [], seed = '') {
-  if (!collected.name && !collected.capacity) {
-    return 'What amenity facility would you like to create? Please let me know:\n• 🏷️ Amenity name: (e.g. Badminton Court, Swimming Pool, Clubhouse)\n• 📂 Amenity type: (e.g. Sports, Court, Pool, Hall, Gym)\n• 👥 Maximum capacity: Physical headcount limit (e.g. 20 people)\n• 💰 Booking rate: Free or ₹ per slot (e.g. ₹200/slot)';
+  if (!collected.archetype && !collected.name && !collected.capacity) {
+    return 'Please select a facility archetype below (e.g. Shared Capacity, Exclusive Hourly, Event Space, Room Resource, Inventory & Tools):\n• Amenity name: What would you like to call it?\n• Amenity type: Court, Hall, Pool, Gym, etc.\n• Maximum capacity: How many users?\n• Booking rate: Free or hourly fee';
   }
 
-  if (!collected.name) {
-    return 'What should we name this new amenity facility? (e.g. Badminton Court, Swimming Pool, Clubhouse, Gym)';
+  if (!collected.archetype) {
+    return 'Please select a facility archetype below (e.g. Shared Capacity, Exclusive Hourly, Event Space, Room Resource, Inventory & Tools):\n• Amenity name: What would you like to call it?\n• Amenity type: Court, Hall, Pool, Gym, etc.\n• Maximum capacity: How many users?\n• Booking rate: Free or hourly fee';
   }
 
-  return `Please let me know the booking configuration for ${collected.name}:\n• Operating hours (e.g. 6 AM to 10 PM) & slot duration (e.g. 60 mins)\n• Booking fee (Free or ₹ per slot)\n• Max participants per booking & max bookings per user\n• Cancellation policy (e.g. up to 24 hours before booking)`;
+  const archLabel = formatArchetypeLabel(collected.archetype);
+  return `Tap below to open the **${archLabel}** 5-step creation wizard in Amenity Master:`;
 }
 
 
@@ -2930,11 +3904,14 @@ function formatStaffIntakeQuestion(collected = {}, seed = '') {
  * @param {Date} [referenceDate] - Current reference date for relative resolution
  * @returns {object} Updated conversation state
  */
-function _analyzeConversationTurnInternal(message, previousState = null, history = [], referenceDate = null, userContext = null) {
+function _analyzeConversationTurnInternal(message, previousState = null, history = [], referenceDate = null, userContext = null, attachments = []) {
   const refDate = getReferenceDate(referenceDate);
   const text = (message || '').trim();
   const directIntent = detectDirectIntent(text);
   const user = userContext?.user || (userContext && typeof userContext === 'object' && ('role' in userContext || 'permissions' in userContext) ? userContext : null);
+  const incomingAttachments = Array.isArray(attachments) && attachments.length > 0
+    ? attachments
+    : (Array.isArray(userContext?.attachments) ? userContext.attachments : []);
 
   // RBAC Pre-Execution Intent Check
   if (directIntent === INTENTS.AMENITY_CREATE && user && !canUserCreateAmenity(user)) {
@@ -3043,6 +4020,148 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
     };
   }
 
+  // Dynamic Role Builder RBAC checks for inquiry & management requests
+  if (
+    (directIntent === INTENTS.VISITOR_MANAGEMENT ||
+      directIntent === INTENTS.VISITOR_HISTORY ||
+      directIntent === INTENTS.GATE_APPROVALS ||
+      directIntent === INTENTS.VISITOR_PASS_REVOKE) &&
+    user &&
+    !canUserViewVisitorPasses(user)
+  ) {
+    return {
+      activeIntent: directIntent,
+      workflow: 'unauthorized',
+      collectedDetails: {},
+      missingFields: [],
+      nextQuestion: null,
+      interactionType: 'permission_denied',
+      awaitingConfirmation: false,
+      denialReason: `You do not have permission to access Visitor Management under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+    };
+  }
+
+  if (
+    (directIntent === INTENTS.AMENITY_INQUIRY ||
+      directIntent === INTENTS.AMENITY_AVAILABILITY ||
+      directIntent === INTENTS.MY_BOOKINGS ||
+      directIntent === INTENTS.AMENITY_CANCELLATION) &&
+    user &&
+    !canUserDiscoverAmenities(user)
+  ) {
+    return {
+      activeIntent: directIntent,
+      workflow: 'unauthorized',
+      collectedDetails: {},
+      missingFields: [],
+      nextQuestion: null,
+      interactionType: 'permission_denied',
+      awaitingConfirmation: false,
+      denialReason: `You do not have permission to access Amenities & Facilities under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+    };
+  }
+
+  if (
+    (directIntent === INTENTS.COMPLAINTS_HELPDESK ||
+      directIntent === INTENTS.MY_TICKETS ||
+      directIntent === INTENTS.COMPLAINT_CANCEL ||
+      directIntent === INTENTS.COMPLAINT_ESCALATE ||
+      directIntent === INTENTS.COMPLAINT_REOPEN ||
+      directIntent === INTENTS.COMPLAINT_COMMENT) &&
+    user &&
+    !canUserViewComplaints(user)
+  ) {
+    return {
+      activeIntent: directIntent,
+      workflow: 'unauthorized',
+      collectedDetails: {},
+      missingFields: [],
+      nextQuestion: null,
+      interactionType: 'permission_denied',
+      awaitingConfirmation: false,
+      denialReason: `You do not have permission to view or manage complaints under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+    };
+  }
+
+  if (
+    (directIntent === INTENTS.COMMUNITY_NOTICES || directIntent === INTENTS.NOTICE_DETAILS) &&
+    user &&
+    !canUserViewNotices(user)
+  ) {
+    return {
+      activeIntent: directIntent,
+      workflow: 'unauthorized',
+      collectedDetails: {},
+      missingFields: [],
+      nextQuestion: null,
+      interactionType: 'permission_denied',
+      awaitingConfirmation: false,
+      denialReason: `You do not have permission to view community notices under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+    };
+  }
+
+  if (
+    (directIntent === INTENTS.COMMUNITY_POLLS ||
+      directIntent === INTENTS.POLL_DETAILS ||
+      directIntent === INTENTS.POLL_VOTE) &&
+    user &&
+    !canUserViewPolls(user)
+  ) {
+    return {
+      activeIntent: directIntent,
+      workflow: 'unauthorized',
+      collectedDetails: {},
+      missingFields: [],
+      nextQuestion: null,
+      interactionType: 'permission_denied',
+      awaitingConfirmation: false,
+      denialReason: `You do not have permission to view or vote in community polls under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+    };
+  }
+
+  if (directIntent === INTENTS.RESIDENT_DUES && user && !canUserViewDues(user)) {
+    return {
+      activeIntent: directIntent,
+      workflow: 'unauthorized',
+      collectedDetails: {},
+      missingFields: [],
+      nextQuestion: null,
+      interactionType: 'permission_denied',
+      awaitingConfirmation: false,
+      denialReason: `You do not have permission to view billing invoices and maintenance dues under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+    };
+  }
+
+  if (directIntent === INTENTS.STAFF_DIRECTORY && user && !canUserViewStaff(user)) {
+    return {
+      activeIntent: directIntent,
+      workflow: 'unauthorized',
+      collectedDetails: {},
+      missingFields: [],
+      nextQuestion: null,
+      interactionType: 'permission_denied',
+      awaitingConfirmation: false,
+      denialReason: `You do not have permission to access the staff directory under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+    };
+  }
+
+  if (
+    (directIntent === INTENTS.WALLET_BALANCE || directIntent === INTENTS.WALLET_TRANSACTIONS) &&
+    user &&
+    !canUserAccessWallet(user)
+  ) {
+    return {
+      activeIntent: directIntent,
+      workflow: 'unauthorized',
+      collectedDetails: {},
+      missingFields: [],
+      nextQuestion: null,
+      interactionType: 'permission_denied',
+      awaitingConfirmation: false,
+      denialReason: `You do not have permission to access the digital wallet under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+    };
+  }
+
   // Normalize previous state
   const prev = sanitizeConversationState(previousState);
 
@@ -3063,6 +4182,21 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
       };
     }
 
+    // Check if user is changing/selecting payment method while awaiting confirmation
+    if (/(?:pay\s+online|online\s+payment|via\s+online|upi|gpay|phonepe|card)/i.test(text)) {
+      const collected = { ...(prev.collectedDetails || {}), preferredPaymentMethod: 'ONLINE' };
+      return {
+        ...prev,
+        collectedDetails: collected,
+      };
+    } else if (/(?:pay\s+via\s+wallet|from\s+wallet|use\s+(?:my\s+)?wallet)/i.test(text)) {
+      const collected = { ...(prev.collectedDetails || {}), preferredPaymentMethod: 'WALLET' };
+      return {
+        ...prev,
+        collectedDetails: collected,
+      };
+    }
+
     if (isAffirmativeConfirmation(text)) {
       return {
         activeIntent: prev.activeIntent,
@@ -3075,6 +4209,128 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
         actionConfirmed: true,
         actionCancelled: false,
         pendingAction: prev.pendingAction,
+      };
+    }
+
+    // Check if user wants to change/modify details or parameters
+    const isChangeDetails = /^(?:change(?:\s+details?)?|modify(?:\s+details?)?|edit(?:\s+details?)?|update(?:\s+details?)?|change\s+parameters?)$/i.test(text.trim()) ||
+      /(?:change|modify|edit|update)\s+(?:the\s+)?(?:details|information|fields|parameters|form|specs|specification|custom)/i.test(text.trim());
+
+    if (isChangeDetails) {
+      const activeIntent = prev.activeIntent;
+      const pendingAction = prev.pendingAction;
+      const collected = { ...(prev.collectedDetails || {}), ...(pendingAction?.details || {}) };
+
+      // 1. Amenity Creation Workflow
+      if (activeIntent === INTENTS.AMENITY_CREATE || prev.workflow?.includes('amenity_creat')) {
+        const archetype = collected.archetype || 'SHARED_CAPACITY';
+        const ARCHETYPE_LABELS = {
+          SHARED_CAPACITY: 'Shared Capacity',
+          EXCLUSIVE_HOURLY: 'Exclusive Hourly',
+          EVENT_SPACE: 'Event Space',
+          ROOM_RESOURCE: 'Room Resource',
+          INVENTORY_TOOLS: 'Inventory Tools',
+        };
+        const creationTemplate = {
+          archetype,
+          archetypeLabel: collected.archetypeLabel || ARCHETYPE_LABELS[archetype] || 'Shared Capacity',
+          name: collected.name || 'Community Facility',
+          category: collected.category || 'General',
+          location: collected.location || 'Community Campus',
+          capacity: Number(collected.capacity || collected.maxCapacity || 30),
+          openTime: collected.openTime || '06:00',
+          closeTime: collected.closeTime || '21:00',
+          slotDurationMinutes: Number(collected.slotDurationMinutes || 60),
+          bufferTimeMinutes: Number(collected.bufferTimeMinutes || 15),
+          isPaid: Boolean(collected.isPaid),
+          ratePerHour: Number(collected.ratePerHour || collected.baseRate || 0),
+          description: collected.description || '',
+          allowCustomCategory: true,
+          allowCustomCapacity: true,
+          allowCustomSlots: true,
+          allowCustomBuffer: true,
+          maxPhotos: 5,
+        };
+        return {
+          ...prev,
+          activeIntent: INTENTS.AMENITY_CREATE,
+          workflow: WORKFLOWS.AMENITY_CREATE_INTAKE,
+          collectedDetails: collected,
+          awaitingConfirmation: false,
+          interactionType: 'clarification',
+          nextQuestion: 'You can modify the facility details, enter custom specifications, and attach photos below:',
+          creationTemplate,
+        };
+      }
+
+      // 2. Complaint Intake Workflow
+      if (activeIntent === INTENTS.COMPLAINT_CREATE || prev.workflow?.includes('complaint')) {
+        const complaintTemplate = {
+          title: collected.title || '',
+          category: collected.category || 'Plumbing',
+          priority: collected.priority || 'Medium',
+          location: collected.location || '',
+          description: collected.description || '',
+          attachments: Array.isArray(collected.attachments) ? collected.attachments : [],
+          allowCustomCategory: true,
+          maxPhotos: 5,
+        };
+        return {
+          ...prev,
+          activeIntent: INTENTS.COMPLAINT_CREATE,
+          workflow: WORKFLOWS.COMPLAINT_INTAKE,
+          collectedDetails: collected,
+          awaitingConfirmation: false,
+          interactionType: 'clarification',
+          nextQuestion: 'You can modify the complaint details, enter custom specifications, and attach up to 5 photos below:',
+          complaintTemplate,
+        };
+      }
+
+      // 3. Maintenance Intake Workflow
+      if (activeIntent === INTENTS.MAINTENANCE_CREATE || prev.workflow?.includes('maintenance')) {
+        const complaintTemplate = {
+          title: collected.title || '',
+          category: collected.category || collected.trade || 'General Maintenance',
+          priority: collected.priority || 'Medium',
+          location: collected.location || '',
+          description: collected.description || '',
+          preferredVisitDate: collected.preferredVisitDate || '',
+          preferredVisitTime: collected.preferredVisitTime || '',
+          attachments: Array.isArray(collected.attachments) ? collected.attachments : [],
+          allowCustomCategory: true,
+          maxPhotos: 5,
+        };
+        return {
+          ...prev,
+          activeIntent: INTENTS.MAINTENANCE_CREATE,
+          workflow: WORKFLOWS.MAINTENANCE_INTAKE,
+          collectedDetails: collected,
+          awaitingConfirmation: false,
+          interactionType: 'clarification',
+          nextQuestion: 'You can modify the maintenance request details, enter custom specifications, and attach up to 5 photos below:',
+          complaintTemplate,
+        };
+      }
+
+      // 4. Amenity Booking
+      if (activeIntent === INTENTS.AMENITY_BOOKING || prev.workflow?.includes('amenity_booking')) {
+        return {
+          ...prev,
+          activeIntent: INTENTS.AMENITY_BOOKING,
+          workflow: WORKFLOWS.AMENITY_BOOKING_INTAKE,
+          awaitingConfirmation: false,
+          interactionType: 'clarification',
+          nextQuestion: 'You can modify your booking details and slot selection below:',
+        };
+      }
+
+      // 5. Generic Fallback
+      return {
+        ...prev,
+        awaitingConfirmation: false,
+        interactionType: 'clarification',
+        nextQuestion: 'You can modify the details below:',
       };
     }
   }
@@ -3184,7 +4440,7 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
     if (prev?.pendingAction?.id) {
       cancelPendingAction(prev.pendingAction.id, 'Task switching');
     }
-    return handleFreshIntent(directIntent, text, refDate, user);
+    return handleFreshIntent(directIntent, text, refDate, user, prev);
   }
 
   // 1b. Ordinal or pronoun follow-up referencing previous turn (e.g. "The second one" in amenity booking)
@@ -3329,7 +4585,27 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
     const collected = extractAmenityCreationDetails(text, prev.collectedDetails || {});
     let extractedAny = false;
 
-    // 0. Extract type
+    // 0a. Check for Archetype if missing
+    if (!collected.archetype) {
+      if (/^(?:1|first|option\s*1)\b/i.test(text.trim()) || /(?:shared\s+capacity|headcount|pool|swimming|gym|fitness|lounge|rooftop\s+deck)/i.test(text)) {
+        collected.archetype = 'SHARED_CAPACITY';
+        extractedAny = true;
+      } else if (/^(?:2|second|option\s*2)\b/i.test(text.trim()) || /(?:exclusive\s+hourly|slots?\s*(?:&|and)?\s*buffer|court|badminton|tennis|squash|snooker|table\s+tennis)/i.test(text)) {
+        collected.archetype = 'EXCLUSIVE_HOURLY';
+        extractedAny = true;
+      } else if (/^(?:3|third|option\s*3)\b/i.test(text.trim()) || /(?:event\s+space|admin\s+approval|banquet|party\s+hall|party\s+lawn|amphitheater|clubhouse\s+hall)/i.test(text)) {
+        collected.archetype = 'EVENT_SPACE';
+        extractedAny = true;
+      } else if (/^(?:4|fourth|option\s*4)\b/i.test(text.trim()) || /(?:room\s+resource|multi-?room|meeting\s+room|co-?working|studio|boardroom)/i.test(text)) {
+        collected.archetype = 'ROOM_RESOURCE';
+        extractedAny = true;
+      } else if (/^(?:5|fifth|option\s*5)\b/i.test(text.trim()) || /(?:community\s+equipment|deposit\s*(?:&|and)?\s*return|inventory|tools?|stock\s+checkout|toolkit|mower|projector|ladder)/i.test(text)) {
+        collected.archetype = 'INVENTORY_TOOLS';
+        extractedAny = true;
+      }
+    }
+
+    // 0b. Extract type
     const typeMatch = text.match(/(?:a|an|type:?)\s*(clubhouse|gym|swimming\s+pool|pool|party\s+hall|sports\s+court|tennis\s+court|badminton\s+court|theater|auditorium|lounge)/i) ||
                       text.match(/\b(clubhouse|gym|swimming\s+pool|pool|party\s+hall|sports\s+court|tennis\s+court|badminton\s+court|theater|auditorium)\b/i);
     if (typeMatch && !collected.type) {
@@ -3337,21 +4613,26 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
       extractedAny = true;
     }
 
-    // 1. Check for amenity name if missing
+    // 1. Check for amenity name if missing (reject archetype strings)
     if (!collected.name) {
       const explicitNameMatch = text.match(/(?:create|add|setup|build|name(?:d)?|called)\s+([A-Z][A-Za-z0-9\s]+?)(?:,|\s+a\s+|\s+an\s+|\s+for\s+|\s+with\s+|$)/i);
-      if (explicitNameMatch && explicitNameMatch[1] && !/^(a|an|new|the|amenity|facility)$/i.test(explicitNameMatch[1].trim())) {
+      if (explicitNameMatch && explicitNameMatch[1] && !/^(a|an|new|the|amenity|facility)$/i.test(explicitNameMatch[1].trim()) && !isArchetypeKeyword(explicitNameMatch[1].trim())) {
         collected.name = explicitNameMatch[1].trim();
         extractedAny = true;
       } else {
-        const amenity = extractAmenityName(text);
-        if (amenity) {
+        const matchedPresented = (prev?.presentedAmenities || []).find((name) => {
+        const cleanT = text.trim().toLowerCase();
+        const cleanN = name.trim().toLowerCase();
+        return cleanT === cleanN || cleanT.includes(cleanN) || cleanN.includes(cleanT);
+      });
+      const amenity = matchedPresented || extractAmenityName(text);
+        if (amenity && !isArchetypeKeyword(amenity)) {
           collected.name = amenity;
           extractedAny = true;
         } else {
           // Natural language name response like "Rooftop party hall" or "Sky Lounge"
           const cleaned = text.trim().replace(/[.!?]+$/, '');
-          if (cleaned.length > 1 && !/^(create|amenity|facility|add)$/i.test(cleaned)) {
+          if (cleaned.length > 1 && !/^(create|amenity|facility|add|shared|exclusive|event|room|inventory)$/i.test(cleaned) && !isArchetypeKeyword(cleaned)) {
             collected.name = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
             extractedAny = true;
           }
@@ -3410,10 +4691,13 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
     }
 
     const missing = [];
+    if (!collected.archetype && !collected.type) missing.push('archetype');
     if (!collected.name) missing.push('name');
 
     if (missing.length === 0) {
-      if (!collected.capacity) collected.capacity = 10;
+      if (!collected.capacity) {
+        collected.capacity = collected.archetype === 'EXCLUSIVE_HOURLY' ? 4 : (collected.archetype === 'SHARED_CAPACITY' ? 30 : 10);
+      }
       const summaryText = formatAmenityCreationSummary(collected);
       return {
         activeIntent: INTENTS.AMENITY_CREATE,
@@ -3426,14 +4710,23 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
       };
     }
 
+    const archLabel = formatArchetypeLabel(collected.archetype);
+    const targetRoute = '/(resident)/amenities/admin-master?openCreate=1' + (collected.archetype ? `&archetype=${encodeURIComponent(collected.archetype)}` : '');
+    const targetName = collected.archetype ? `Open ${archLabel} Creation Form` : 'Amenity Master';
+    const creationTemplate = collected.archetype ? buildAmenityCreationTemplate(collected.archetype, collected) : undefined;
+
     return {
       activeIntent: INTENTS.AMENITY_CREATE,
       workflow: WORKFLOWS.AMENITY_CREATE_INTAKE,
       collectedDetails: collected,
       missingFields: missing,
-      nextQuestion: formatAmenityCreationQuestion(collected),
-      interactionType: 'clarification',
+      nextQuestion: collected.archetype ? `Tap below to open the **${archLabel}** 5-step creation wizard in Amenity Master:` : formatAmenityCreationQuestion(collected, missing),
+      interactionType: collected.archetype ? 'navigating' : 'clarification',
+      autoNavigate: Boolean(collected.archetype),
       awaitingConfirmation: false,
+      targetRoute,
+      targetName,
+      creationTemplate,
     };
   }
 
@@ -3467,12 +4760,31 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
     }
 
     // Check for amenity updates or ordinal selection
+    const matchedPresented = (prev?.presentedAmenities || []).find((name) => {
+      const cleanT = text.trim().toLowerCase();
+      const cleanN = name.trim().toLowerCase();
+      return cleanT === cleanN || cleanT.includes(cleanN) || cleanN.includes(cleanT);
+    });
     const ordinal = extractOrdinalReference(text, history, prev?.presentedAmenities);
-    if (ordinal) {
+
+    if (matchedPresented) {
+      collected.amenityName = matchedPresented;
+      const matchedObj = (prev?.presentedAmenityObjects || []).find((o) => o.name === matchedPresented);
+      if (matchedObj) {
+        collected.amenityId = String(matchedObj.id || matchedObj._id);
+        collected.archetype = matchedObj.archetype;
+      }
+      extractedAny = true;
+    } else if (ordinal) {
       collected.amenityName = ordinal;
       extractedAny = true;
     } else if (!collected.amenityName || /(?:change|switch|book).*?(?:amenity|court|pool|hall|gym)/i.test(text)) {
-      const amenity = extractAmenityName(text);
+      const matchedPresented = (prev?.presentedAmenities || []).find((name) => {
+        const cleanT = text.trim().toLowerCase();
+        const cleanN = name.trim().toLowerCase();
+        return cleanT === cleanN || cleanT.includes(cleanN) || cleanN.includes(cleanT);
+      });
+      const amenity = matchedPresented || extractAmenityName(text);
       if (amenity) {
         collected.amenityName = amenity;
         extractedAny = true;
@@ -3481,8 +4793,11 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
 
     // Check for date updates or changes
     const dateRes = resolveDateExpression(text, refDate);
-    if (dateRes && (!collected.date || /(?:change|move|reschedule|instead|for|on|to)\s+(?:tomorrow|today|sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|next|day after)/i.test(text) || !prev.collectedDetails?.date)) {
-      collected.date = dateRes.type === 'range' ? dateRes.startDate : dateRes.date;
+    if (dateRes && (!collected.date || /(?:change|move|reschedule|instead|for|on|to|make it|set to)\s+(?:tomorrow|today|sunday|monday|tuesday|wednesday|thursday|friday|saturday|weekend|next|day after|weekday)/i.test(text) || !prev.collectedDetails?.date || (dateRes.label && dateRes.label.toLowerCase() !== (collected.dateLabel || '').toLowerCase()))) {
+      collected.date = dateRes.type === 'range' ? (dateRes.startDate || dateRes.date) : dateRes.date;
+      if (dateRes.type === 'range' && dateRes.endDate) {
+        collected.endDate = dateRes.endDate;
+      }
       collected.dateLabel = dateRes.label;
       extractedAny = true;
     }
@@ -3494,7 +4809,7 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
       collected.slotTime = timeRange.startTime;
       collected.endTime = timeRange.endTime;
       extractedAny = true;
-    } else if (timeRes && (!collected.slotTime || /(?:change|move|reschedule|at|to)\s+\d+/i.test(text) || !prev.collectedDetails?.slotTime)) {
+    } else if (timeRes && (!collected.slotTime || /(?:change|move|reschedule|at|to|make it|set to)\s+\d+/i.test(text) || !prev.collectedDetails?.slotTime || timeRes !== collected.slotTime)) {
       collected.slotTime = timeRes;
       extractedAny = true;
     }
@@ -3511,6 +4826,7 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
       if (!collected.slotTime) missing.push('slotTime');
 
       if (missing.length === 0) {
+        const targetRoute = `/(resident)/amenities/booking/${collected.amenityId || ''}?date=${encodeURIComponent(collected.date)}&slot=${encodeURIComponent(collected.slotTime)}&step=payment&payOnline=1`;
         return {
           activeIntent: INTENTS.AMENITY_BOOKING,
           workflow: WORKFLOWS.AMENITY_BOOKING_READY,
@@ -3519,11 +4835,15 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
           nextQuestion: null,
           interactionType: 'confirmation',
           awaitingConfirmation: true,
+          targetRoute,
+          targetName: 'Proceed to Pay Online',
           presentedAmenities: prev?.presentedAmenities || [],
         };
       }
 
       const nextQuestion = formatAmenityBookingQuestion(collected, missing);
+      const targetRoute = collected.amenityName ? `/(resident)/amenities/booking/${collected.amenityId || ''}` : '/(resident)/amenities/discover';
+      const targetName = collected.amenityName ? `Open ${collected.amenityName} Booking Form` : 'Browse Amenities';
 
       return {
         activeIntent: INTENTS.AMENITY_BOOKING,
@@ -3533,6 +4853,8 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
         nextQuestion,
         interactionType: 'clarification',
         awaitingConfirmation: false,
+        targetRoute,
+        targetName,
         presentedAmenities: prev?.presentedAmenities || [],
       };
     }
@@ -3821,6 +5143,9 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
   // 6. Multi-Turn Clarification within Complaint Intake Workflow
   if (prev?.workflow === WORKFLOWS.COMPLAINT_INTAKE || prev?.workflow === WORKFLOWS.COMPLAINT_READY) {
     const collected = { ...(prev.collectedDetails || {}) };
+    if (incomingAttachments.length > 0) {
+      collected.attachments = [...(collected.attachments || []), ...incomingAttachments].slice(0, 5);
+    }
     const details = extractComplaintDetails(text, collected);
 
     if (details.title && !collected.title) collected.title = details.title;
@@ -3985,11 +5310,14 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
 
   // 9. Fresh Intent Routing
   const targetIntent = directIntent || prev?.activeIntent || INTENTS.GENERAL_INQUIRY;
-  return handleFreshIntent(targetIntent, text, refDate, user);
+  return handleFreshIntent(targetIntent, text, refDate, user, prev, incomingAttachments);
 }
 
-export function analyzeConversationTurn(message, previousState = null, history = [], referenceDate = null, userContext = null) {
-  const result = _analyzeConversationTurnInternal(message, previousState, history, referenceDate, userContext);
+export function analyzeConversationTurn(message, previousState = null, history = [], referenceDate = null, userContext = null, tenantContext = null, attachments = []) {
+  const actualAttachments = Array.isArray(attachments) && attachments.length > 0
+    ? attachments
+    : (Array.isArray(userContext?.attachments) ? userContext.attachments : (Array.isArray(tenantContext?.attachments) ? tenantContext.attachments : []));
+  const result = _analyzeConversationTurnInternal(message, previousState, history, referenceDate, userContext, actualAttachments);
   if (!result) return result;
   const withOptions = attachUniversalInteractiveOptions(result, userContext, history);
   return {
@@ -4002,7 +5330,7 @@ export function analyzeConversationTurn(message, previousState = null, history =
 /**
  * Handles initialization of a new intent
  */
-function handleFreshIntent(intent, text, refDate, user = null) {
+function handleFreshIntent(intent, text, refDate, user = null, prev = null, incomingAttachments = []) {
   switch (intent) {
     case INTENTS.RESIDENT_DUES: {
       const explicitLimit = extractRecordLimit(text, null);
@@ -4054,7 +5382,10 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       }
       if (title) collected.merchantOrSource = title;
       if (dateRes) {
-        collected.date = dateRes.type === 'range' ? dateRes.startDate : dateRes.date;
+        collected.date = dateRes.type === 'range' ? (dateRes.startDate || dateRes.date) : dateRes.date;
+        if (dateRes.type === 'range' && dateRes.endDate) {
+          collected.endDate = dateRes.endDate;
+        }
         collected.dateLabel = dateRes.label;
       } else {
         collected.date = formatDate(refDate);
@@ -4167,19 +5498,72 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       };
     }
 
-    case INTENTS.AMENITY_INQUIRY:
+    case INTENTS.AMENITY_INQUIRY: {
+      if (user && !canUserDiscoverAmenities(user)) {
+        return {
+          activeIntent: INTENTS.AMENITY_INQUIRY,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: `You do not have permission to access Amenities & Facilities under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+        };
+      }
+
+      const matchedPresented = (prev?.presentedAmenities || []).find((name) => {
+        const cleanT = text.trim().toLowerCase();
+        const cleanN = name.trim().toLowerCase();
+        return cleanT === cleanN || cleanT.includes(cleanN) || cleanN.includes(cleanT);
+      });
+      const amenity = matchedPresented || extractAmenityName(text);
+      const isPolicyInquiry = /(?:what is the|tell me|show me|check)?\s*(?:cancellation|refund)\s*(?:policy|rules|charges|terms)/i.test(text) ||
+                              /(?:can I get|is there|do I get|how much)\s*(?:a\s+)?refund/i.test(text) ||
+                              /will\s+i\s+get\s+my\s+money\s+back/i.test(text) ||
+                              /cancellation\s+policy/i.test(text);
+      if (isPolicyInquiry) {
+        return {
+          activeIntent: INTENTS.AMENITY_INQUIRY,
+          workflow: 'amenity_policy_inquiry',
+          collectedDetails: { amenityName: amenity, inquiryType: 'cancellation_policy' },
+          missingFields: amenity ? [] : ['amenityName'],
+          nextQuestion: null,
+          interactionType: 'answering',
+          awaitingConfirmation: false,
+        };
+      }
+
       return {
         activeIntent: INTENTS.AMENITY_INQUIRY,
         workflow: null,
-        collectedDetails: {},
+        collectedDetails: amenity ? { amenityName: amenity } : {},
         missingFields: [],
         nextQuestion: null,
         interactionType: 'answering',
         awaitingConfirmation: false,
       };
+    }
 
     case INTENTS.AMENITY_AVAILABILITY: {
-      const amenity = extractAmenityName(text);
+      if (user && !canUserDiscoverAmenities(user)) {
+        return {
+          activeIntent: INTENTS.AMENITY_AVAILABILITY,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: `You do not have permission to access Amenities & Facilities under your current community role (${user.role || 'Resident'}). Please contact your community administrator to update your role permissions.`,
+        };
+      }
+      const matchedPresented = (prev?.presentedAmenities || []).find((name) => {
+        const cleanT = text.trim().toLowerCase();
+        const cleanN = name.trim().toLowerCase();
+        return cleanT === cleanN || cleanT.includes(cleanN) || cleanN.includes(cleanT);
+      });
+      const amenity = matchedPresented || extractAmenityName(text);
       const dateRes = resolveDateExpression(text, refDate);
       return {
         activeIntent: INTENTS.AMENITY_AVAILABILITY,
@@ -4212,7 +5596,12 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       }
       const allAmenities = extractAllAmenityNames(text);
       const isMultiple = allAmenities.length > 1;
-      const amenity = extractAmenityName(text);
+      const matchedPresented = (prev?.presentedAmenities || []).find((name) => {
+        const cleanT = text.trim().toLowerCase();
+        const cleanN = name.trim().toLowerCase();
+        return cleanT === cleanN || cleanT.includes(cleanN) || cleanN.includes(cleanT);
+      });
+      const amenity = matchedPresented || extractAmenityName(text);
       const dateRes = resolveDateExpression(text, refDate);
       const timeRange = resolveTimeRange(text);
       const exactTime = timeRange ? timeRange.startTime : resolveTimeExpression(text, { exactOnly: true });
@@ -4229,7 +5618,10 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       }
       if (isMultiple) collected.multipleAmenities = allAmenities;
       if (dateRes) {
-        collected.date = dateRes.type === 'range' ? dateRes.startDate : dateRes.date;
+        collected.date = dateRes.type === 'range' ? (dateRes.startDate || dateRes.date) : dateRes.date;
+        if (dateRes.type === 'range' && dateRes.endDate) {
+          collected.endDate = dateRes.endDate;
+        }
         collected.dateLabel = dateRes.label;
       }
       if (timeRange) {
@@ -4257,6 +5649,7 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       if (!collected.slotTime) missing.push('slotTime');
 
       if (missing.length === 0 && !isMultiple) {
+        const targetRoute = `/(resident)/amenities/booking/${collected.amenityId || ''}?date=${encodeURIComponent(collected.date)}&slot=${encodeURIComponent(collected.slotTime)}&step=payment&payOnline=1`;
         return {
           activeIntent: INTENTS.AMENITY_BOOKING,
           workflow: WORKFLOWS.AMENITY_BOOKING_READY,
@@ -4265,6 +5658,8 @@ function handleFreshIntent(intent, text, refDate, user = null) {
           nextQuestion: null,
           interactionType: 'confirmation',
           awaitingConfirmation: true,
+          targetRoute,
+          targetName: 'Proceed to Pay Online',
         };
       }
 
@@ -4272,6 +5667,8 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       if (isMultiple) {
         nextQuestion = `In NAHOM, amenity bookings are confirmed individually to verify court and facility availability. I'll help you book ${allAmenities[0]} first! For ${allAmenities[0]}, what time would you prefer${collected.dateLabel ? ` on ${collected.dateLabel.toLowerCase()}` : ''}${collected.headcount ? ` for ${collected.headcount} people` : ''}?`;
       }
+      const targetRoute = collected.amenityName ? `/(resident)/amenities/booking/${collected.amenityId || ''}` : '/(resident)/amenities/discover';
+      const targetName = collected.amenityName ? `Open ${collected.amenityName} Booking Form` : 'Browse Amenities';
 
       return {
         activeIntent: INTENTS.AMENITY_BOOKING,
@@ -4281,6 +5678,8 @@ function handleFreshIntent(intent, text, refDate, user = null) {
         nextQuestion,
         interactionType: 'clarification',
         awaitingConfirmation: false,
+        targetRoute,
+        targetName,
       };
     }
 
@@ -4299,27 +5698,46 @@ function handleFreshIntent(intent, text, refDate, user = null) {
         };
       }
 
-      // Check if user just said "Create a new amenity" without specific name or details
-      const isBarePrompt = /^(?:please\s+)?(?:create|add|new|setup)\s+(?:a\s+)?(?:new\s+)?(?:amenit(?:y|ies)?|amentit(?:y|ies)?|amenty|facility)[.!?]*$/i.test(text.trim());
-      if (isBarePrompt) {
+      const lower = text.toLowerCase();
+      let matchedTemplate = null;
+      if (lower.includes('badminton') || lower.includes('shuttle')) matchedTemplate = 'badminton_court';
+      else if (lower.includes('pool') || lower.includes('swim')) matchedTemplate = 'swimming_pool';
+      else if (lower.includes('gym') || lower.includes('fitness') || lower.includes('workout')) matchedTemplate = 'fitness_gym';
+      else if (lower.includes('party') || lower.includes('hall') || lower.includes('banquet') || lower.includes('celebration')) matchedTemplate = 'party_hall';
+      else if (lower.includes('tennis')) matchedTemplate = 'tennis_court';
+      else if (lower.includes('table tennis') || lower.includes('tt') || lower.includes('ping pong')) matchedTemplate = 'table_tennis';
+      else if (lower.includes('tool') || lower.includes('equipment') || lower.includes('inventory') || lower.includes('drill') || lower.includes('mower')) matchedTemplate = 'tool_lending';
+
+      const isBarePrompt =
+        /^(?:(?:i\s+(?:want|need|would\s+like)\s+to|please|help\s+me|how\s+to|can\s+i|can\s+we)\s+)?(?:create|add|setup|set\s+up|register|build|new)\s+(?:an?\s+)?(?:new\s+)?(?:amenit(?:y|ies)?|amentit(?:y|ies)?|amenty|facility|facilities)[.!?]*$/i.test(text.trim()) ||
+        /^(?:create|add|setup|build)\s+(?:an?\s+)?(?:new\s+)?(?:amenit(?:y|ies)?|facility|facilities)\s*(?:in\s+amenity\s+master)?[.!?]*$/i.test(text.trim());
+      if (isBarePrompt && !matchedTemplate) {
         return {
           activeIntent: INTENTS.AMENITY_CREATE,
           workflow: WORKFLOWS.AMENITY_CREATE_INTAKE,
           collectedDetails: {},
-          missingFields: ['name', 'capacity'],
-          nextQuestion: formatAmenityCreationQuestion({}),
+          missingFields: ['archetype', 'name'],
+          nextQuestion: formatAmenityCreationQuestion({}, ['archetype', 'name']),
           interactionType: 'clarification',
           awaitingConfirmation: false,
+          targetRoute: '/(resident)/amenities/admin-master?openCreate=1',
+          targetName: 'Amenity Master',
         };
       }
 
       const collected = extractAmenityCreationDetails(text);
+      if (incomingAttachments.length > 0) {
+        collected.images = incomingAttachments;
+      }
 
       const missing = [];
+      if (!collected.archetype && !collected.type) missing.push('archetype');
       if (!collected.name) missing.push('name');
 
       if (missing.length === 0) {
-        if (!collected.capacity) collected.capacity = 10;
+        if (!collected.capacity) {
+          collected.capacity = collected.archetype === 'EXCLUSIVE_HOURLY' ? 4 : (collected.archetype === 'SHARED_CAPACITY' ? 30 : 10);
+        }
         const summary = formatAmenityCreationSummary(collected);
         return {
           activeIntent: INTENTS.AMENITY_CREATE,
@@ -4332,14 +5750,23 @@ function handleFreshIntent(intent, text, refDate, user = null) {
         };
       }
 
+      const archLabel = formatArchetypeLabel(collected.archetype);
+      const targetRoute = '/(resident)/amenities/admin-master?openCreate=1' + (collected.archetype ? `&archetype=${encodeURIComponent(collected.archetype)}` : '');
+      const targetName = collected.archetype ? `Open ${archLabel} Creation Form` : 'Amenity Master';
+      const creationTemplate = collected.archetype ? buildAmenityCreationTemplate(collected.archetype, collected) : undefined;
+
       return {
         activeIntent: INTENTS.AMENITY_CREATE,
         workflow: WORKFLOWS.AMENITY_CREATE_INTAKE,
         collectedDetails: collected,
         missingFields: missing,
-        nextQuestion: formatAmenityCreationQuestion(collected),
-        interactionType: 'clarification',
+        nextQuestion: collected.archetype ? `Opening the ${archLabel} creation wizard...` : formatAmenityCreationQuestion(collected, missing),
+        interactionType: collected.archetype ? 'navigating' : 'clarification',
+        autoNavigate: Boolean(collected.archetype),
         awaitingConfirmation: false,
+        targetRoute,
+        targetName,
+        creationTemplate,
       };
     }
 
@@ -4384,7 +5811,12 @@ function handleFreshIntent(intent, text, refDate, user = null) {
     }
 
     case INTENTS.AMENITY_CANCELLATION: {
-      const amenity = extractAmenityName(text);
+      const matchedPresented = (prev?.presentedAmenities || []).find((name) => {
+        const cleanT = text.trim().toLowerCase();
+        const cleanN = name.trim().toLowerCase();
+        return cleanT === cleanN || cleanT.includes(cleanN) || cleanN.includes(cleanT);
+      });
+      const amenity = matchedPresented || extractAmenityName(text);
       const bookingIdMatch = text.match(/\b(BKG-?[A-Za-z0-9\-]+|[0-9a-f]{24})\b/i);
       const bookingId = bookingIdMatch ? bookingIdMatch[1] : null;
 
@@ -4446,11 +5878,22 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       const isBare = /^(?:(?:please\s+)?(?:raise|file|lodge|create|new|submit|register)\s+(?:an?\s+)?(?:complaint|ticket|issue))[.!?]*$/i.test(text.trim());
       const details = extractComplaintDetails(text);
       const collected = {};
-      if (!isBare && details.title) collected.title = details.title;
+      if (incomingAttachments.length > 0) {
+        collected.attachments = incomingAttachments;
+      }
+      if (!isBare && details.title) {
+        collected.title = details.title;
+      } else if (incomingAttachments.length > 0 && text.trim().length > 2) {
+        collected.title = text.trim();
+      }
       if (details.category && details.category !== 'General') collected.category = details.category;
       if (details.priority) collected.priority = details.priority;
       if (details.location) collected.location = details.location;
-      if (!isBare && details.description) collected.description = details.description;
+      if (!isBare && details.description) {
+        collected.description = details.description;
+      } else if (incomingAttachments.length > 0 && !collected.description && collected.title) {
+        collected.description = `${collected.title} (with ${incomingAttachments.length} attached photo(s))`;
+      }
 
       const missing = [];
       if (!collected.category) missing.push('category');
@@ -4561,9 +6004,10 @@ function handleFreshIntent(intent, text, refDate, user = null) {
     case INTENTS.COMPLAINT_CANCEL: {
       const complaintId = extractComplaintId(text);
       const details = extractComplaintDetails(text);
+      const isGenericCancel = /^(?:i\s+(?:want|would\s+like|need)\s+to\s+)?cancel\s+(?:a|my|the)?\s*(?:complaint|ticket|maintenance(?:\s+request)?)$/i.test(text.trim());
       const collected = {};
       if (complaintId) collected.complaintId = complaintId;
-      if (details.title) collected.title = details.title;
+      if (details.title && !isGenericCancel) collected.title = details.title;
 
       if (collected.complaintId || collected.title) {
         return {
@@ -4828,10 +6272,20 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       }
 
       // Read query (e.g. "Who visited today?", "Show my visitor passes")
+      const isHistory = /(who\s+visited|visitor\s+(logs?|history)|visit\s+history|entry\s+logs?|who\s+came\s+to\s+my|check-?in\s+logs?|log\s+history)/i.test(text);
+      const isGateApproval = /(who\s+is\s+at\s+the\s+gate|gate\s+approval|pending\s+(gate\s+)?approval|waiting\s+at\s+the\s+gate|gate\s+entry\s+request)/i.test(text);
+      const view = isHistory ? 'history' : (isGateApproval ? 'gate_approvals' : 'passes');
+      const operation = isHistory ? 'get_visitor_history' : (isGateApproval ? 'get_pending_gate_approvals' : 'get_my_visitor_passes');
+
       return {
         activeIntent: INTENTS.VISITOR_MANAGEMENT,
         workflow: null,
-        collectedDetails: {},
+        collectedDetails: {
+          view,
+          operation,
+          ...(isHistory ? { subIntent: 'visitor_history', status: /inside|current/i.test(text) ? 'INSIDE' : (/past|previous|checked[- ]?out/i.test(text) ? 'CHECKED_OUT' : 'ALL') } : {}),
+          ...(isGateApproval ? { subIntent: 'gate_approvals' } : {}),
+        },
         missingFields: [],
         nextQuestion: null,
         interactionType: 'answering',
@@ -4946,6 +6400,186 @@ function handleFreshIntent(intent, text, refDate, user = null) {
       };
     }
 
+    case INTENTS.VISITOR_HISTORY: {
+      const explicitLimit = extractRecordLimit(text, 5);
+      const status = /inside|current/i.test(text) ? 'INSIDE' : (/past|previous|checked[- ]?out/i.test(text) ? 'CHECKED_OUT' : 'ALL');
+      return {
+        activeIntent: INTENTS.VISITOR_HISTORY,
+        workflow: null,
+        collectedDetails: { limit: explicitLimit, status },
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+      };
+    }
+
+    case INTENTS.GATE_APPROVALS: {
+      return {
+        activeIntent: INTENTS.GATE_APPROVALS,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+      };
+    }
+
+    case INTENTS.STAFF_DIRECTORY: {
+      const mTrade = text.match(/\b(plumber|electrician|carpenter|cleaner|maid|cook|driver|technician|mechanic|gardener|security)\b/i);
+      const role = mTrade ? mTrade[1].toLowerCase() : null;
+      const isAttendance = /on duty|duty today|who is inside|checked in/i.test(text);
+      const isAdmin = user && (hasAdminRole(user) || (user.permissions && (user.permissions.includes('staff:view') || user.permissions.includes('staff:manage') || user.permissions.includes('*'))));
+      return {
+        activeIntent: INTENTS.STAFF_DIRECTORY,
+        workflow: null,
+        collectedDetails: { role, isAttendance, search: role || text.trim() },
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: isAdmin ? '/(resident)/admin/staff/directory' : '/(resident)/staff/my-staff',
+        targetName: isAdmin ? 'Open Staff Directory' : 'View My Domestic Help',
+      };
+    }
+
+    case INTENTS.STAFF_MANAGEMENT_OVERVIEW: {
+      const isAdmin = user && (hasAdminRole(user) || (user.permissions && (user.permissions.includes('staff:view') || user.permissions.includes('staff:manage') || user.permissions.includes('*'))));
+      return {
+        activeIntent: INTENTS.STAFF_MANAGEMENT_OVERVIEW,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: isAdmin ? '/(resident)/admin/staff/directory' : '/(resident)/staff/my-staff',
+        targetName: isAdmin ? 'Open Staff Directory' : 'View My Domestic Help',
+      };
+    }
+
+    case INTENTS.MY_UNIT_STAFF: {
+      return {
+        activeIntent: INTENTS.MY_UNIT_STAFF,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/staff/my-staff',
+        targetName: 'View My Domestic Help',
+      };
+    }
+
+    case INTENTS.HOUSEHOLD_MEMBERS: {
+      return {
+        activeIntent: INTENTS.HOUSEHOLD_MEMBERS,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+      };
+    }
+
+    case INTENTS.VEHICLES_PARKING: {
+      return {
+        activeIntent: INTENTS.VEHICLES_PARKING,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+      };
+    }
+
+    case INTENTS.HOUSEHOLD_VEHICLES: {
+      const wantsParking = /parking|vehicle|car|bike|sticker/i.test(text);
+      const wantsMembers = /family|member|who lives|co-resident/i.test(text);
+      return {
+        activeIntent: INTENTS.HOUSEHOLD_VEHICLES,
+        workflow: null,
+        collectedDetails: { wantsParking, wantsMembers },
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+      };
+    }
+
+    case INTENTS.COMMUNITY_POLLS: {
+      return {
+        activeIntent: INTENTS.COMMUNITY_POLLS,
+        workflow: null,
+        collectedDetails: { status: 'ACTIVE' },
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+      };
+    }
+
+    case INTENTS.COMMUNITY_NOTICES: {
+      const explicitLimit = extractRecordLimit(text, 5);
+      const categoryMatch = text.match(/\b(maintenance|security|general|event|emergency|billing)\b/i);
+      return {
+        activeIntent: INTENTS.COMMUNITY_NOTICES,
+        workflow: null,
+        collectedDetails: { limit: explicitLimit, category: categoryMatch ? categoryMatch[1] : undefined },
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/notices/active-board',
+        targetName: 'Open Community Notice Board',
+      };
+    }
+
+    case INTENTS.BILLING_OVERVIEW: {
+      const isAdmin = user && (hasAdminRole(user) || canUserViewCommunityFinance(user) || canUserCreateAssessment(user));
+      const targetRoute = isAdmin ? '/(resident)/admin/billing/community-finance' : '/(resident)/billing/my-dues';
+      const targetName = isAdmin ? 'Open Community Finance' : 'View My Dues & Invoices';
+      return {
+        activeIntent: INTENTS.BILLING_OVERVIEW,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute,
+        targetName,
+      };
+    }
+
+    case INTENTS.USER_SETTINGS: {
+      return {
+        activeIntent: INTENTS.USER_SETTINGS,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+      };
+    }
+
+    case INTENTS.ADMIN_ANALYTICS: {
+      return {
+        activeIntent: INTENTS.ADMIN_ANALYTICS,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+      };
+    }
+
     case INTENTS.AI_FEEDBACK: {
       let rating = 5;
       const numMatch = text.match(/\b([1-5])\s*(?:stars?|\/5)?\b/i);
@@ -4961,6 +6595,249 @@ function handleFreshIntent(intent, text, refDate, user = null) {
         nextQuestion: null,
         interactionType: 'answering',
         awaitingConfirmation: false,
+      };
+    }
+
+    case INTENTS.ADMIN_SECURITY_OVERVIEW: {
+      if (user && !canUserAccessAdministration(user)) {
+        return {
+          activeIntent: INTENTS.ADMIN_SECURITY_OVERVIEW,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "Administration & Security console access requires administrative or security guard privileges. As a resident, you can explore community amenities, view maintenance dues, or manage visitor passes.",
+          permittedAlternatives: ['discover_amenities', 'my_invoices', 'visitor_pass'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.ADMIN_SECURITY_OVERVIEW,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/admin/users',
+        targetName: 'Open Administration Hub',
+      };
+    }
+
+    case INTENTS.ADMIN_USER_MANAGEMENT: {
+      if (user && !canUserManageUsers(user)) {
+        return {
+          activeIntent: INTENTS.ADMIN_USER_MANAGEMENT,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "User and member management is restricted to community administrators. You can view your household profile or directory settings instead.",
+          permittedAlternatives: ['household_profile', 'directory_search'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.ADMIN_USER_MANAGEMENT,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/admin/users',
+        targetName: 'Open User Management',
+      };
+    }
+
+    case INTENTS.ADMIN_UNIT_MANAGEMENT: {
+      if (user && !canUserManageVillas(user)) {
+        return {
+          activeIntent: INTENTS.ADMIN_UNIT_MANAGEMENT,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "Community unit and villa allocation is restricted to community administrators. You can check your assigned home unit in settings.",
+          permittedAlternatives: ['my_unit_details', 'household_profile'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.ADMIN_UNIT_MANAGEMENT,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/admin/villas',
+        targetName: 'Open Unit Management',
+      };
+    }
+
+    case INTENTS.ADMIN_ROLE_BUILDER: {
+      if (user && !canUserManageRoles(user)) {
+        return {
+          activeIntent: INTENTS.ADMIN_ROLE_BUILDER,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "Role Builder and RBAC configuration is restricted to security administrators.",
+          permittedAlternatives: ['my_permissions_view'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.ADMIN_ROLE_BUILDER,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/admin/role-builder',
+        targetName: 'Open Role Builder',
+      };
+    }
+
+    case INTENTS.SECURITY_GATE_CONSOLE: {
+      if (user && !canUserAccessSecurityGate(user)) {
+        return {
+          activeIntent: INTENTS.SECURITY_GATE_CONSOLE,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "The Security Gate Console and QR/NFC gate check-in systems are designated for on-duty security guards and administrators. Residents can invite visitors or manage guest passes.",
+          permittedAlternatives: ['create_visitor_pass', 'my_visitor_history'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.SECURITY_GATE_CONSOLE,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/visitor/gate-console',
+        targetName: 'Open Security Gate Console',
+      };
+    }
+
+    case INTENTS.SECURITY_GATE_LOGS: {
+      if (user && !canUserAccessSecurityGate(user)) {
+        return {
+          activeIntent: INTENTS.SECURITY_GATE_LOGS,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "Security gate logs and check-in history across all units are reserved for guards and management. You can view visitor logs for your own villa.",
+          permittedAlternatives: ['my_visitor_history', 'create_visitor_pass'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.SECURITY_GATE_LOGS,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/visitor/admin-logs',
+        targetName: 'Open Gate Activity Logs',
+      };
+    }
+
+    case INTENTS.SECURITY_BLACKLIST: {
+      if (user && !canUserAccessVisitorBlacklist(user)) {
+        return {
+          activeIntent: INTENTS.SECURITY_BLACKLIST,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "The security visitor blacklist is confidential and accessible only to security personnel and community administrators.",
+          permittedAlternatives: ['create_visitor_pass', 'emergency_contacts'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.SECURITY_BLACKLIST,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/visitor/admin/blacklist',
+        targetName: 'Open Visitor Blacklist',
+      };
+    }
+
+    case INTENTS.ADMIN_AUDIT_LOGS: {
+      if (user && !canUserViewAuditLogs(user)) {
+        return {
+          activeIntent: INTENTS.ADMIN_AUDIT_LOGS,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "Security and administrative audit trails are restricted to community administrators.",
+          permittedAlternatives: ['my_activity_history'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.ADMIN_AUDIT_LOGS,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/admin/audit-logs',
+        targetName: 'Open Security Audit Logs',
+      };
+    }
+
+    case INTENTS.ADMIN_WORKSPACE_SETTINGS: {
+      if (user && !canUserManageWorkspaceSettings(user)) {
+        return {
+          activeIntent: INTENTS.ADMIN_WORKSPACE_SETTINGS,
+          workflow: 'unauthorized',
+          collectedDetails: {},
+          missingFields: [],
+          nextQuestion: null,
+          interactionType: 'permission_denied',
+          awaitingConfirmation: false,
+          denialReason: "Community workspace configuration and tenant feature toggles require workspace administrator access.",
+          permittedAlternatives: ['household_profile'],
+        };
+      }
+      return {
+        activeIntent: INTENTS.ADMIN_WORKSPACE_SETTINGS,
+        workflow: null,
+        collectedDetails: {},
+        missingFields: [],
+        nextQuestion: null,
+        interactionType: 'answering',
+        awaitingConfirmation: false,
+        targetRoute: '/(resident)/admin/workspace-settings',
+        targetName: 'Open Workspace Settings',
       };
     }
 
@@ -5066,6 +6943,45 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
         allowCustomText: true,
         title: 'Select Facilities (Multiple allowed):',
       };
+    } else if (missing.includes('archetype') || (!collected.archetype && !collected.name)) {
+      options = INTERACTIVE_OPTION_SETS.AMENITY_ARCHETYPES.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'archetype',
+        allowDeselect: false,
+        allowCustomText: true,
+        title: 'Select Facility Archetype:',
+      };
+    } else if (missing.includes('name') || !collected.name) {
+      const arch = collected.archetype;
+      const archLabel = formatArchetypeLabel(arch) || 'Facility';
+      options = [
+        {
+          id: 'open_creation_wizard',
+          value: 'open_creation_wizard',
+          label: `Open ${archLabel} Creation Form`,
+          badge: '5-Step Wizard',
+          route: `/(resident)/amenities/admin-master?openCreate=1${arch ? `&archetype=${encodeURIComponent(arch)}` : ''}`,
+          description: `Open blank wizard pre-configured for ${archLabel} to enter facility specifications`,
+        },
+      ];
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'name',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: `Fill in ${archLabel} Details:`,
+        customPlaceholder: `Type ${archLabel} name (e.g. Olympic Pool)...`,
+      };
+    } else if (missing.includes('facilities')) {
+      options = INTERACTIVE_OPTION_SETS.AMENITY_FACILITIES.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'multiple',
+        targetField: 'facilities',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Select Facilities (Multiple allowed):',
+      };
     } else if (missing.includes('cancellationPolicy') || (missing.length === 0 && !collected.cancellationPolicy && collected.pricingType)) {
       options = INTERACTIVE_OPTION_SETS.AMENITY_CANCELLATION_POLICIES.map((opt) => ({ ...opt }));
       interactiveConfig = {
@@ -5108,14 +7024,22 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
   // 4. Amenity Booking
   else if (state.activeIntent === INTENTS.AMENITY_BOOKING) {
     if (missing.includes('amenityName') || !collected.amenityName) {
-      const dynamicAmenities = Array.isArray(state.presentedAmenities) && state.presentedAmenities.length > 0
-        ? state.presentedAmenities.map((name, i) => ({
-            id: `amenity_${i}`,
-            value: name,
-            label: name,
-            badge: 'Facility',
+      const dynamicAmenities = Array.isArray(state.presentedAmenityObjects) && state.presentedAmenityObjects.length > 0
+        ? state.presentedAmenityObjects.map((a, i) => ({
+            id: `amenity_${a.id || i}`,
+            value: a.name,
+            label: a.name,
+            badge: a.archetype ? a.archetype.replace(/_/g, ' ') : (a.category || a.type || 'Facility'),
+            description: `${a.pricing || 'Free'} • ${a.operationalHours || '06:00 - 22:00'} • Capacity: ${a.capacity || 'Standard'}`,
           }))
-        : [];
+        : (Array.isArray(state.presentedAmenities) && state.presentedAmenities.length > 0
+            ? state.presentedAmenities.map((name, i) => ({
+                id: `amenity_${i}`,
+                value: name,
+                label: name,
+                badge: 'Facility',
+              }))
+            : []);
       options = dynamicAmenities;
       if (options.length > 0) {
         interactiveConfig = {
@@ -5127,25 +7051,72 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
         };
       }
     } else if (missing.includes('date') || !collected.date) {
-      options = INTERACTIVE_OPTION_SETS.DATE_PRESETS.map((opt) => ({ ...opt }));
+      const datePresets = INTERACTIVE_OPTION_SETS.DATE_PRESETS.map((opt) => ({ ...opt }));
+      const wizardOption = collected.amenityName
+        ? [
+            {
+              id: 'open_booking_wizard',
+              value: 'open_booking_wizard',
+              label: `Open ${collected.amenityName} Booking Form`,
+              badge: 'Facility Calendar',
+              route: `/(resident)/amenities/booking/${collected.amenityId || ''}`,
+              description: `Open date and slot selector for ${collected.amenityName}`,
+            },
+          ]
+        : [];
+      options = [...wizardOption, ...datePresets];
       interactiveConfig = {
         mode: 'single',
         targetField: 'date',
         allowDeselect: true,
         allowCustomText: true,
-        title: 'Select Date:',
+        title: `Select Date for ${collected.amenityName || 'Amenity'}:`,
       };
     } else if (missing.includes('slotTime') || !collected.slotTime) {
-      options = INTERACTIVE_OPTION_SETS.AMENITY_TIME_SLOTS.map((opt) => ({ ...opt }));
+      let liveSlots = [];
+      const sourceSlots = Array.isArray(state.presentedSlots) && state.presentedSlots.length > 0
+        ? state.presentedSlots
+        : (Array.isArray(state.bookingTemplate?.availableSlots) ? state.bookingTemplate.availableSlots : []);
+      if (sourceSlots.length > 0) {
+        liveSlots = sourceSlots.map((s) => ({
+          id: s.id || `slot_${(s.startTime || '').replace(':', '_')}`,
+          value: s.startTime,
+          label: s.label || `${s.startTime} - ${s.endTime}`,
+          badge: s.badge || (s.remainingCapacity !== undefined ? `${s.remainingCapacity} spots left` : 'Open'),
+          description: s.description || (s.price !== undefined ? `₹${s.price} per slot` : null),
+        }));
+      }
+
+      const slotPresets = liveSlots.length > 0 ? liveSlots : INTERACTIVE_OPTION_SETS.AMENITY_TIME_SLOTS.map((opt) => ({ ...opt }));
+      const wizardOption = collected.amenityName
+        ? [
+            {
+              id: 'open_booking_wizard',
+              value: 'open_booking_wizard',
+              label: `Open ${collected.amenityName} Booking Form`,
+              badge: 'Facility Calendar',
+              route: `/(resident)/amenities/booking/${collected.amenityId || ''}${collected.date ? `?date=${encodeURIComponent(collected.date)}` : ''}`,
+              description: `Open interactive slot selector on ${collected.dateLabel || collected.date || 'selected date'}`,
+            },
+          ]
+        : [];
+      options = [...wizardOption, ...slotPresets];
       interactiveConfig = {
         mode: 'single',
         targetField: 'slotTime',
         allowDeselect: true,
         allowCustomText: true,
-        title: 'Select Time Slot:',
+        title: `Select Time Slot for ${collected.amenityName || 'Amenity'}:`,
       };
     } else if (missing.includes('headcount') || missing.includes('participants')) {
-      options = INTERACTIVE_OPTION_SETS.PARTICIPANTS_PRESETS.map((opt) => ({ ...opt }));
+      const presets = Array.isArray(state.bookingTemplate?.headcountPresets) && state.bookingTemplate.headcountPresets.length > 0
+        ? state.bookingTemplate.headcountPresets.map((cnt) => ({
+            id: `hc_${cnt}`,
+            value: String(cnt),
+            label: cnt === 1 ? '1 Person (Solo)' : `${cnt} People`,
+          }))
+        : INTERACTIVE_OPTION_SETS.PARTICIPANTS_PRESETS.map((opt) => ({ ...opt }));
+      options = presets;
       interactiveConfig = {
         mode: 'single',
         targetField: 'headcount',
@@ -5243,19 +7214,53 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
     };
   }
 
-  // 8. Resident Dues
-  else if (state.activeIntent === INTENTS.RESIDENT_DUES) {
-    options = INTERACTIVE_OPTION_SETS.FINANCE_VIEWS.map((opt) => ({ ...opt }));
+  // Notice Board Modules
+  else if (state.activeIntent === INTENTS.COMMUNITY_NOTICES || state.activeIntent === INTENTS.NOTICE_DETAILS) {
+    const userObj = user || userContext?.user;
+    options = INTERACTIVE_OPTION_SETS.NOTICE_BOARD_MODULES.filter((mod) => {
+      if (mod.id === 'notice_create') return canUserCreateNotice(userObj);
+      if (mod.id === 'notice_manage') return canUserCreateNotice(userObj) || hasAdminRole(userObj);
+      return true;
+    }).map((opt) => ({ ...opt }));
     interactiveConfig = {
       mode: 'single',
-      targetField: 'view',
+      targetField: 'noticeModule',
       allowDeselect: true,
       allowCustomText: true,
-      title: 'Select Breakdown View:',
+      title: 'Notice Board Modules:',
     };
   }
 
-  // 9. Personal Expenses
+  // 7. Billing & Finance Modules (Overview, Community Finance, Resident Dues)
+  else if (
+    state.activeIntent === INTENTS.BILLING_OVERVIEW ||
+    state.activeIntent === INTENTS.COMMUNITY_FINANCE ||
+    state.activeIntent === INTENTS.RESIDENT_DUES
+  ) {
+    const userObj = user || userContext?.user;
+    const isAdmin = userObj && (hasAdminRole(userObj) || canUserViewCommunityFinance(userObj) || canUserCreateAssessment(userObj));
+    if (isAdmin && (state.activeIntent === INTENTS.BILLING_OVERVIEW || state.activeIntent === INTENTS.COMMUNITY_FINANCE)) {
+      options = INTERACTIVE_OPTION_SETS.BILLING_ADMIN_MODULES.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'billingModule',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Community Finance & Billing Modules:',
+      };
+    } else {
+      options = INTERACTIVE_OPTION_SETS.BILLING_RESIDENT_MODULES.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'billingModule',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Billing & Invoice Modules:',
+      };
+    }
+  }
+
+  // 8. Personal Expenses
   else if (state.activeIntent === INTENTS.PERSONAL_EXPENSE_CREATE) {
     if (missing.includes('category') || !collected.categoryName) {
       options = INTERACTIVE_OPTION_SETS.PERSONAL_EXPENSE_CATEGORIES.map((opt) => ({ ...opt }));
@@ -5269,16 +7274,33 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
     }
   }
 
-  // 10. Staff Directory
-  else if (state.activeIntent === INTENTS.STAFF_DIRECTORY) {
-    options = INTERACTIVE_OPTION_SETS.STAFF_DEPARTMENTS.map((opt) => ({ ...opt }));
-    interactiveConfig = {
-      mode: 'single',
-      targetField: 'department',
-      allowDeselect: true,
-      allowCustomText: true,
-      title: 'Filter Staff Department:',
-    };
+  // 10. Staff Management Modules
+  else if (
+    state.activeIntent === INTENTS.STAFF_MANAGEMENT_OVERVIEW ||
+    state.activeIntent === INTENTS.STAFF_DIRECTORY ||
+    state.activeIntent === INTENTS.MY_UNIT_STAFF
+  ) {
+    const userObj = user || userContext?.user;
+    const isAdmin = userObj && (hasAdminRole(userObj) || (userObj.permissions && (userObj.permissions.includes('staff:view') || userObj.permissions.includes('staff:manage') || userObj.permissions.includes('*'))));
+    if (isAdmin && state.activeIntent !== INTENTS.MY_UNIT_STAFF) {
+      options = INTERACTIVE_OPTION_SETS.STAFF_ADMIN_MODULES.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'staffModule',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Community Staff Modules:',
+      };
+    } else {
+      options = INTERACTIVE_OPTION_SETS.STAFF_RESIDENT_MODULES.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'staffModule',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Household Staff & Help Modules:',
+      };
+    }
   }
 
   // 11. Notifications
@@ -5291,6 +7313,41 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
       allowCustomText: true,
       title: 'Filter Notifications:',
     };
+  }
+
+  // 12. Administration & Security Modules
+  else if (
+    state.activeIntent === INTENTS.ADMIN_SECURITY_OVERVIEW ||
+    state.activeIntent === INTENTS.ADMIN_USER_MANAGEMENT ||
+    state.activeIntent === INTENTS.ADMIN_UNIT_MANAGEMENT ||
+    state.activeIntent === INTENTS.ADMIN_ROLE_BUILDER ||
+    state.activeIntent === INTENTS.SECURITY_GATE_CONSOLE ||
+    state.activeIntent === INTENTS.SECURITY_GATE_LOGS ||
+    state.activeIntent === INTENTS.SECURITY_BLACKLIST ||
+    state.activeIntent === INTENTS.ADMIN_AUDIT_LOGS ||
+    state.activeIntent === INTENTS.ADMIN_WORKSPACE_SETTINGS
+  ) {
+    if (state.interactionType !== 'permission_denied') {
+      const user = userContext?.user;
+      options = INTERACTIVE_OPTION_SETS.ADMIN_SECURITY_MODULES.filter((mod) => {
+        if (mod.id === 'admin_users') return canUserManageUsers(user);
+        if (mod.id === 'admin_villas') return canUserManageVillas(user);
+        if (mod.id === 'admin_role_builder') return canUserManageRoles(user);
+        if (mod.id === 'security_gate' || mod.id === 'security_logs') return canUserAccessSecurityGate(user);
+        if (mod.id === 'security_blacklist') return canUserAccessVisitorBlacklist(user);
+        if (mod.id === 'admin_audit') return canUserViewAuditLogs(user);
+        if (mod.id === 'admin_workspace') return canUserManageWorkspaceSettings(user);
+        return true;
+      }).map((opt) => ({ ...opt }));
+
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'adminModule',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Administration & Security Modules:',
+      };
+    }
   }
 
   // Mark selected status
@@ -5365,6 +7422,8 @@ export function sanitizeConversationState(state) {
   const activeIntent = cleanString(state.activeIntent, 50);
   const workflow = cleanString(state.workflow, 50);
   const nextQuestion = cleanString(state.nextQuestion, 300);
+  const targetRoute = cleanString(state.targetRoute, 250) || undefined;
+  const targetName = cleanString(state.targetName, 100) || undefined;
 
   let interactionType = 'answering';
   if (['answering', 'clarification', 'confirmation', 'navigating', 'executing'].includes(state.interactionType)) {
@@ -5392,19 +7451,30 @@ export function sanitizeConversationState(state) {
     } else if (typeof v === 'number' || typeof v === 'boolean') {
       collectedDetails[k] = v;
     } else if (Array.isArray(v)) {
-      collectedDetails[k] = v.map((item) => (typeof item === 'string' ? cleanString(item, 100) : item));
+      collectedDetails[k] = v.map((item) => {
+        if (typeof item === 'string') return cleanString(item, 500);
+        if (item && typeof item === 'object') return item;
+        return item;
+      });
     }
   }
 
   let pendingAction = null;
   if (state.pendingAction && typeof state.pendingAction === 'object') {
+    const rawAction = state.pendingAction;
     pendingAction = {
-      id: cleanString(state.pendingAction.id || state.pendingAction.actionId, 80),
-      actionType: cleanString(state.pendingAction.actionType, 60),
-      summary: cleanString(state.pendingAction.summary, 200),
-      confirmationToken: cleanString(state.pendingAction.confirmationToken, 200),
-      expiresAt: typeof state.pendingAction.expiresAt === 'number' ? state.pendingAction.expiresAt : null,
-      cancelled: Boolean(state.pendingAction.cancelled),
+      id: cleanString(rawAction.id || rawAction.actionId, 80),
+      actionType: cleanString(rawAction.actionType, 60),
+      summary: cleanString(rawAction.summary, 200),
+      title: cleanString(rawAction.title || rawAction.summary, 120),
+      route: cleanString(rawAction.route, 250),
+      confirmLabel: cleanString(rawAction.confirmLabel, 80),
+      cancelLabel: cleanString(rawAction.cancelLabel, 40),
+      confirmationToken: cleanString(rawAction.confirmationToken, 200),
+      expiresAt: typeof rawAction.expiresAt === 'number' ? rawAction.expiresAt : null,
+      cancelled: Boolean(rawAction.cancelled),
+      details: rawAction.details && typeof rawAction.details === 'object' ? rawAction.details : undefined,
+      paymentOptions: Array.isArray(rawAction.paymentOptions) ? rawAction.paymentOptions : undefined,
     };
   }
 
@@ -5415,7 +7485,9 @@ export function sanitizeConversationState(state) {
         value: cleanString(opt.value || opt.type || opt.id, 40),
         label: cleanString(opt.label || opt.title, 80),
         description: cleanString(opt.description || opt.subtitle, 160),
+        examples: cleanString(opt.examples, 160) || undefined,
         badge: cleanString(opt.badge || opt.badgeText, 40),
+        route: cleanString(opt.route, 250) || undefined,
         selected: Boolean(opt.selected),
       })).slice(0, 15)
     : undefined;
@@ -5438,6 +7510,22 @@ export function sanitizeConversationState(state) {
     ? state.selectedOptions
     : undefined;
 
+  const bookingTemplate = state.bookingTemplate && typeof state.bookingTemplate === 'object'
+    ? state.bookingTemplate
+    : undefined;
+
+  const creationTemplate = state.creationTemplate && typeof state.creationTemplate === 'object'
+    ? state.creationTemplate
+    : undefined;
+
+  const complaintTemplate = state.complaintTemplate && typeof state.complaintTemplate === 'object'
+    ? state.complaintTemplate
+    : undefined;
+
+  const presentedAmenityObjects = Array.isArray(state.presentedAmenityObjects)
+    ? state.presentedAmenityObjects
+    : undefined;
+
   return {
     activeIntent,
     workflow,
@@ -5450,6 +7538,13 @@ export function sanitizeConversationState(state) {
     actionCancelled,
     pendingAction,
     presentedAmenities,
+    ...(bookingTemplate ? { bookingTemplate } : {}),
+    ...(creationTemplate ? { creationTemplate } : {}),
+    ...(complaintTemplate ? { complaintTemplate } : {}),
+    ...(presentedAmenityObjects ? { presentedAmenityObjects } : {}),
+    ...(targetRoute ? { targetRoute } : {}),
+    ...(targetName ? { targetName } : {}),
+    ...(state.autoNavigate ? { autoNavigate: true } : {}),
     ...(options ? { options } : {}),
     ...(interactiveConfig ? { interactiveConfig } : {}),
     ...(selectedOptions ? { selectedOptions } : {}),
@@ -5458,14 +7553,36 @@ export function sanitizeConversationState(state) {
 
 /**
  * Builds a prompt guidance block summarizing the active multi-turn context
- * for injection into the model's systemInstruction.
+ * and user identity for injection into the model's systemInstruction.
  */
-export function buildPromptContextInstruction(state, referenceDate = null) {
+export function buildPromptContextInstruction(state, referenceDate = null, user = null, tenant = null) {
   const refDate = getReferenceDate(referenceDate);
   const todayStr = formatDate(refDate);
   const dayName = refDate.toLocaleDateString('en-US', { weekday: 'long' });
 
   let text = `Current Date Context: Today is ${dayName}, ${todayStr} (Timezone: Asia/Kolkata).\n`;
+
+  if (user) {
+    const userName =
+      user.name ||
+      user.fullName ||
+      user.username ||
+      (user.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : '') ||
+      'Resident';
+    const userRole = user.role || 'Resident';
+    const unitNo = user.unitNumber || user.unit || user.villaNumber || user.flatNumber || user.unitName || '';
+    const orgName = tenant?.name || tenant?.orgName || user.organizationName || user.activeOrganizationName || '';
+
+    text += `Active User Profile:\n- Name: ${userName}\n- Role: ${userRole}\n`;
+    if (unitNo) {
+      text += `- Assigned Unit/Apartment: ${unitNo}\n`;
+    }
+    if (orgName) {
+      text += `- Community: ${orgName}\n`;
+    }
+    text += `When answering identity or profile inquiries (e.g., "who am I", "what is my unit", "what is my role"), reference these verified user profile details accurately.\n`;
+    text += `Role-Based Access Control (RBAC): The user's role is "${userRole}". You MUST strictly operate ONLY within the user's Authorized Features. If the user asks for information, records, passes, bookings, tickets, or actions for a feature outside their authorized list, politely refuse and explain that their assigned community role does not have permission to access that feature.\n`;
+  }
 
   if (state?.activeIntent) {
     text += `Active Conversation Intent: "${state.activeIntent}"\n`;

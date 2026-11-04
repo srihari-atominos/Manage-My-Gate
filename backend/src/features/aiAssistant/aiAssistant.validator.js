@@ -69,6 +69,10 @@ export const chatRequestValidator = [
     .trim()
     .isLength({ min: 1, max: 2000 })
     .withMessage('Message must be between 1 and 2000 characters'),
+  body('attachments')
+    .optional({ nullable: true })
+    .isArray({ max: 5 })
+    .withMessage('Attachments must be an array of at most 5 items'),
   body('history')
     .optional({ nullable: true })
     .isArray({ max: 50 })
@@ -172,4 +176,29 @@ export const toolExecutionValidator = [
       }
       return true;
     }),
+];
+
+/**
+ * Validation rules for POST /api/v1/ai-assistant/tts/synthesize
+ */
+export const synthesizeSpeechValidator = [
+  body('text')
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage('Text is required for speech synthesis')
+    .isLength({ max: 2000 })
+    .withMessage('Text cannot exceed 2000 characters'),
+  body('voiceId')
+    .optional({ nullable: true })
+    .isString()
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('Voice ID must be a valid string up to 100 characters'),
+  body('format')
+    .optional({ nullable: true })
+    .isString()
+    .trim()
+    .isIn(['mp3', 'wav', 'pcm', 'opus'])
+    .withMessage('Format must be mp3, wav, pcm, or opus'),
 ];

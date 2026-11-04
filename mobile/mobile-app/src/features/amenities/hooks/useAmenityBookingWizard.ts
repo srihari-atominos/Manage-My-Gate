@@ -78,7 +78,15 @@ const todayLocal = () => {
 
 export function useAmenityBookingWizard(
   facility: AmenityFacility,
-  options: { initialDate?: string; onBehalfOf?: BookingOnBehalfOf | null } = {}
+  options: {
+    initialDate?: string;
+    initialSlot?: string;
+    initialStep?: string;
+    initialHeadcount?: number;
+    initialNotes?: string;
+    payOnline?: boolean;
+    onBehalfOf?: BookingOnBehalfOf | null;
+  } = {}
 ) {
   const onBehalfOf = options.onBehalfOf || null;
   const dispatch = useDispatch<AppDispatch>();
@@ -144,13 +152,13 @@ export function useAmenityBookingWizard(
   const [nights, setNights] = useState<number>(1);
   const [loanDays, setLoanDays] = useState<number>(0);
 
-  const [headcount, setHeadcount] = useState<number>(1);
+  const [headcount, setHeadcount] = useState<number>(options.initialHeadcount || 1);
   const [quantity, setQuantity] = useState<number>(1);
   const [guests, setGuests] = useState<AmenityGuest[]>([]);
-  const [bookingNotes, setBookingNotes] = useState<string>('');
+  const [bookingNotes, setBookingNotes] = useState<string>(options.initialNotes || '');
 
-  const [paymentMethod, setPaymentMethod] = useState<BookingPaymentMethod>('WALLET');
-  const [isRazorpayConfigured, setIsRazorpayConfigured] = useState<boolean>(false);
+  const [paymentMethod, setPaymentMethod] = useState<BookingPaymentMethod>(options.payOnline ? 'RAZORPAY' : 'WALLET');
+  const [isRazorpayConfigured, setIsRazorpayConfigured] = useState<boolean>(true);
 
   const [availabilityResult, setAvailabilityResult] = useState<AmenityAvailabilityResult | null>(null);
   const [checkingAvailability, setCheckingAvailability] = useState<boolean>(false);
@@ -231,7 +239,10 @@ export function useAmenityBookingWizard(
         });
         const slots: ApiDailySlot[] = (res?.data as any)?.slots || (res as any)?.slots || [];
         setAvailableDailySlots(slots);
-        setSelectedSlot((prev) => (prev && slots.some((s) => s.startUtc === prev.startUtc) ? prev : slots[0] || null));
+        const matchingSlot = options.initialSlot
+          ? slots.find((s) => s.start === options.initialSlot || s.startUtc === options.initialSlot || `${s.start} - ${s.end}`.includes(options.initialSlot) || s.start.startsWith(options.initialSlot) || (s.label && s.label.toLowerCase().includes(options.initialSlot.toLowerCase())))
+          : null;
+        setSelectedSlot((prev) => (matchingSlot || (prev && slots.some((s) => s.startUtc === prev.startUtc) ? prev : slots[0] || null)));
       } catch {
         setAvailableDailySlots([]);
         setSelectedSlot(null);
@@ -321,6 +332,7 @@ export function useAmenityBookingWizard(
     }
   }, [dispatch, facility._id, startUtcIso, endUtcIso, headcount, quantity, t]);
 
+
   // ─── Step progression ───────────────────────────────────────────────────
   const validateCurrentStep = useCallback(async (): Promise<boolean> => {
     switch (currentStep.key) {
@@ -376,6 +388,36 @@ export function useAmenityBookingWizard(
     }
   }, [dispatch, facility._id, selectedResource?._id, selectedSlot, selectedDate, startUtcIso, endUtcIso, partyIsQuantity, headcount, quantity, t, onBehalfOf]);
 
+  // ─── Auto-Advance to Hold & Payment if deep-linked with payOnline / payment step ───
+  const autoNavigatedRef = useRef<boolean>(false);
+  useEffect(() => {
+    const isPaymentRequested = options.initialStep === 'payment' || options.payOnline;
+    if (!isPaymentRequested) return;
+
+    const pIdx = steps.findIndex((s) => s.key === 'payment');
+    if (pIdx === -1) return;
+
+    if (activeHold) {
+      if (currentStepIndex !== pIdx) {
+        setCurrentStepIndex(pIdx);
+      }
+      return;
+    }
+
+    if (selectedSlot && !autoNavigatedRef.current) {
+      autoNavigatedRef.current = true;
+      (async () => {
+        try {
+          await handleFetchAuthoritativePricing();
+          await handleCreateHold();
+          setCurrentStepIndex(pIdx);
+        } catch (err) {
+          console.warn('[useAmenityBookingWizard] auto-advance to payment failed:', err);
+        }
+      })();
+    }
+  }, [options.initialStep, options.payOnline, selectedSlot, activeHold, handleFetchAuthoritativePricing, handleCreateHold, steps, currentStepIndex]);
+
   const handleNext = useCallback(async () => {
     if (!(await validateCurrentStep())) return;
     const nextIndex = currentStepIndex + 1;
@@ -423,7 +465,7 @@ export function useAmenityBookingWizard(
 
   // When amount is due and wallet balance is insufficient, default to Online Payment (Razorpay / UPI / Cards)
   useEffect(() => {
-    if (dueNow > 0 && balance < dueNow && isRazorpayConfigured) {
+    if (dueNow > 0 && balance < dueNow && isRazorpayConfigured !== false) {
       setPaymentMethod('RAZORPAY');
     }
   }, [dueNow, balance, isRazorpayConfigured]);

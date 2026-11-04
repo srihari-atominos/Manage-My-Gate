@@ -31,8 +31,8 @@ export class PaymentService {
       throw new HttpError(400, 'This payment is not available for checkout.');
     }
 
-    const credentials = await integrationHubService.getDecryptedCredentials(payment.orgId, 'razorpay');
-    const razorpayKeyId = credentials?.keyId || credentials?.key_id;
+    const config = await paymentConfigResolver.getConfig({ orgId: payment.orgId, provider: 'razorpay', allowEnvFallback: true });
+    const razorpayKeyId = config?.keyId;
     if (!razorpayKeyId) {
       throw new HttpError(400, 'Razorpay credentials configured for your community are invalid. Please contact your community admin.');
     }
@@ -123,6 +123,7 @@ export class PaymentService {
     return await unifiedPaymentService.createPaymentOrder(paymentContext, {
       gateway,
       session,
+      allowEnvFallback: true,
     });
   }
 
@@ -172,7 +173,7 @@ export class PaymentService {
    * Check if payment gateway is configured for an organization.
    */
   async isGatewayConfigured(orgId, provider = 'razorpay') {
-    return await paymentConfigResolver.isConfigured({ orgId, provider });
+    return await paymentConfigResolver.isConfigured({ orgId, provider, allowEnvFallback: true });
   }
 
   /**
