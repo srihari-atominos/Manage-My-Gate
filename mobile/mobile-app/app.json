@@ -70,6 +70,7 @@
         "NSCameraUsageDescription": "Nahom requires camera access to capture receipt photos, scan visitor QR passes, and capture maintenance attachments.",
         "NSLocationWhenInUseUsageDescription": "Nahom uses your precise location only when you tap Current Location in your Profile to suggest your city and state, for example Hyderabad, Telangana. Nahom does not use your location for advertising, tracking, or in the background.",
         "NSPhotoLibraryUsageDescription": "Nahom requires photo library access to upload receipt images and other supported attachments.",
+        "NSPhotoLibraryAddUsageDescription": "Nahom requires photo library access to save receipt photos and visitor passes to your device.",
         "NSMicrophoneUsageDescription": "Nahom requires microphone access to enable real-time voice conversation with the AI assistant.",
         "NSSpeechRecognitionUsageDescription": "Nahom requires speech recognition access to transcribe your voice requests.",
         "NSContactsUsageDescription": "Nahom uses your contacts only when you choose one, to fill in a visitor's or staff member's name and phone number. Contacts are never uploaded.",
