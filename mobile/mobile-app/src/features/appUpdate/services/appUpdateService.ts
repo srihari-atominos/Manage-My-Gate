@@ -32,7 +32,7 @@ export const fetchAppUpdatePolicy = async (): Promise<AppReleasePolicy> => {
   const version = Constants.expoConfig?.version || '1.0.9';
   const versionCode =
     Platform.OS === 'ios'
-      ? Number(Constants.expoConfig?.ios?.buildNumber || 24)
+      ? Number(Constants.expoConfig?.ios?.buildNumber || 25)
       : (Constants.expoConfig?.android?.versionCode || 31);
 
   const response = await apiClient.get('/app-updates/policy', {
