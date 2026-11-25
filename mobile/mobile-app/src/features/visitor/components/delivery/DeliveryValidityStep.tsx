@@ -2,7 +2,9 @@ import React from 'react';
 import { View, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
-import { Clock, Calendar, Plus, Trash2 } from 'lucide-react-native';
+import { Clock, Calendar, Plus, Trash2, Zap } from 'lucide-react-native';
+import { DatePicker } from '@/components/common/DatePicker';
+import { TimePicker } from '@/components/common/TimePicker';
 import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { toLocalDateKey } from '../../utils/localDate';
 
@@ -13,7 +15,7 @@ export interface TimeSlotWindow {
 
 export interface DeliveryValidityData {
   usageType?: 'ONE_TIME' | 'MULTI_USE';
-  validityDuration: 'THIRTY_MINS' | 'ONE_HOUR' | 'TWO_HOURS' | 'END_OF_DAY' | 'CUSTOM';
+  validityDuration: 'IMMEDIATE' | 'FULL_DAY' | 'CUSTOM' | 'THIRTY_MINS' | 'ONE_HOUR' | 'TWO_HOURS' | 'END_OF_DAY' | 'TODAY';
   customVisitDate?: string;
   customStartTime?: string;
   customEndTime?: string;
@@ -27,12 +29,29 @@ export interface DeliveryValidityStepProps {
 }
 
 const DELIVERY_VALIDITY_OPTIONS = [
-  { id: 'THIRTY_MINS', label: '30 Minutes Quick Pass', subtitle: 'Instant delivery (Blinkit / Zepto / Swiggy Instamart)' },
-  { id: 'ONE_HOUR', label: '1 Hour Pass', subtitle: 'Standard food delivery (Swiggy / Zomato / Talabat)' },
-  { id: 'TWO_HOURS', label: '2 Hours Pass', subtitle: 'Standard e-commerce courier & parcel delivery' },
-  { id: 'END_OF_DAY', label: 'Valid Until Midnight Today', subtitle: 'Flexible full-day delivery window' },
+  { id: 'IMMEDIATE', label: 'Arriving Now (Next 15 Mins)', subtitle: 'Instant delivery (Blinkit / Zepto / Swiggy Instamart)' },
+  { id: 'FULL_DAY', label: 'Full Day Pass', subtitle: 'Valid until midnight today' },
   { id: 'CUSTOM', label: 'Custom Timing', subtitle: 'Specify custom date & arrival time window' },
 ];
+
+const formatTimeToAmPm = (d: Date): string => {
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+};
+
+const parseTimeToDate = (timeStr?: string, baseDateKey?: string): Date => {
+  const d = baseDateKey ? new Date(baseDateKey + 'T00:00:00') : new Date();
+  if (!timeStr) return d;
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+  if (match) {
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const ampm = match[3]?.toUpperCase();
+    if (ampm === 'PM' && hours < 12) hours += 12;
+    if (ampm === 'AM' && hours === 12) hours = 0;
+    d.setHours(hours, minutes, 0, 0);
+  }
+  return d;
+};
 
 const DEFAULT_TIME_SLOT: TimeSlotWindow = {
   startTime: '06:00 AM',
@@ -174,30 +193,25 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
 
           {data.validityDuration === 'CUSTOM' ? (
             <View className="bg-card border border-border rounded-2xl p-4 gap-3 mt-1">
-              <Input
-                label="Delivery Date (YYYY-MM-DD)"
-                placeholder={toLocalDateKey()}
-                leftIcon={<Calendar size={18} className="text-muted-foreground" />}
-                value={data.customVisitDate || toLocalDateKey()}
-                onChangeText={(val) => onChange({ ...data, customVisitDate: val })}
+              <DatePicker
+                label="Delivery Date"
+                value={data.customVisitDate ? new Date(data.customVisitDate + 'T00:00:00') : new Date()}
+                onChange={(date) => onChange({ ...data, customVisitDate: toLocalDateKey(date) })}
+                minDate={new Date()}
               />
               <View className="flex-row items-center gap-3">
                 <View className="flex-1">
-                  <Input
+                  <TimePicker
                     label="Start Time"
-                    placeholder="02:00 PM"
-                    leftIcon={<Clock size={18} className="text-muted-foreground" />}
-                    value={data.customStartTime || '02:00 PM'}
-                    onChangeText={(val) => onChange({ ...data, customStartTime: val })}
+                    value={parseTimeToDate(data.customStartTime || '02:00 PM', data.customVisitDate)}
+                    onChange={(time) => onChange({ ...data, customStartTime: formatTimeToAmPm(time) })}
                   />
                 </View>
                 <View className="flex-1">
-                  <Input
+                  <TimePicker
                     label="End Time"
-                    placeholder="06:00 PM"
-                    leftIcon={<Clock size={18} className="text-muted-foreground" />}
-                    value={data.customEndTime || '06:00 PM'}
-                    onChangeText={(val) => onChange({ ...data, customEndTime: val })}
+                    value={parseTimeToDate(data.customEndTime || '06:00 PM', data.customVisitDate)}
+                    onChange={(time) => onChange({ ...data, customEndTime: formatTimeToAmPm(time) })}
                   />
                 </View>
               </View>

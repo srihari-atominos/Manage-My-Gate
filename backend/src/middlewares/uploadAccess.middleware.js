@@ -4,6 +4,7 @@ import Invoice from '../features/invoice/invoice.model.js';
 import Notice from '../features/noticeBoard/noticeBoard.model.js';
 import Complaint from '../features/complaint/complaint.model.js';
 import User from '../features/user/user.model.js';
+import VisitorLog from '../features/visitorLog/visitorLog.model.js';
 import OrgMembership from '../features/orgMembership/orgMembership.model.js';
 import { isPlatformAdministrator } from './rbac.middleware.js';
 
@@ -71,6 +72,14 @@ export const authorizeUploadAccess = async (req, res, next) => {
       } else {
         owner = user;
       }
+    } else if (kind === 'visitors') {
+      owner = await VisitorLog.exists({
+        ...tenantFilter,
+        $or: [
+          { 'snapshot.photoUrl': { $in: urlCandidates } },
+          { 'snapshot.photo': { $in: urlCandidates } },
+        ],
+      });
     } else {
       throw notFound();
     }

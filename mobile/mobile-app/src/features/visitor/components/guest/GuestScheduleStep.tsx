@@ -3,11 +3,13 @@ import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Calendar, Clock, Sparkles } from 'lucide-react-native';
+import { DatePicker } from '@/components/common/DatePicker';
+import { TimePicker } from '@/components/common/TimePicker';
 import { toLocalDateKey } from '../../utils/localDate';
 
 export interface GuestScheduleData {
   visitDate: string;
-  timeSlot: string; // 'NOW' | 'TODAY_EVENING' | 'TOMORROW' | 'CUSTOM'
+  timeSlot: string; // 'NOW' | 'FULL_DAY' | 'CUSTOM' | 'TODAY_EVENING' | 'TOMORROW'
   customTimeWindow?: string;
   customStartTime?: string;
   customEndTime?: string;
@@ -20,10 +22,28 @@ export interface GuestScheduleStepProps {
 
 const SCHEDULE_PRESETS = [
   { id: 'NOW', label: 'Arriving Now (Valid 4 Hours)', subtitle: 'Immediate single entry' },
-  { id: 'TODAY_EVENING', label: 'Today Evening (5 PM - 11 PM)', subtitle: 'Dinner / Party visit' },
-  { id: 'TOMORROW', label: 'Tomorrow Full Day (8 AM - 10 PM)', subtitle: 'Scheduled next day' },
+  { id: 'FULL_DAY', label: 'Full Day Pass', subtitle: 'Valid until midnight' },
   { id: 'CUSTOM', label: 'Custom Time Window', subtitle: 'Specify custom start/end time' },
 ];
+
+const formatTimeToAmPm = (d: Date): string => {
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+};
+
+const parseTimeToDate = (timeStr?: string, baseDateKey?: string): Date => {
+  const d = baseDateKey ? new Date(baseDateKey + 'T00:00:00') : new Date();
+  if (!timeStr) return d;
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+  if (match) {
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const ampm = match[3]?.toUpperCase();
+    if (ampm === 'PM' && hours < 12) hours += 12;
+    if (ampm === 'AM' && hours === 12) hours = 0;
+    d.setHours(hours, minutes, 0, 0);
+  }
+  return d;
+};
 
 export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
   data,
@@ -101,30 +121,25 @@ export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
 
       {data.timeSlot === 'CUSTOM' ? (
         <View className="bg-card border border-border rounded-2xl p-4 gap-3">
-          <Input
-            label="Visit Date (YYYY-MM-DD)"
-            placeholder={toLocalDateKey()}
-            leftIcon={<Calendar size={18} className="text-muted-foreground" />}
-            value={data.visitDate}
-            onChangeText={(val) => onChange({ ...data, visitDate: val })}
+          <DatePicker
+            label="Visit Date"
+            value={data.visitDate ? new Date(data.visitDate + 'T00:00:00') : new Date()}
+            onChange={(date) => onChange({ ...data, visitDate: toLocalDateKey(date) })}
+            minDate={new Date()}
           />
           <View className="flex-row items-center gap-3">
             <View className="flex-1">
-              <Input
+              <TimePicker
                 label="Start Time"
-                placeholder="02:00 PM"
-                leftIcon={<Clock size={18} className="text-muted-foreground" />}
-                value={data.customStartTime || '02:00 PM'}
-                onChangeText={(val) => onChange({ ...data, customStartTime: val })}
+                value={parseTimeToDate(data.customStartTime || '02:00 PM', data.visitDate)}
+                onChange={(time) => onChange({ ...data, customStartTime: formatTimeToAmPm(time) })}
               />
             </View>
             <View className="flex-1">
-              <Input
+              <TimePicker
                 label="End Time"
-                placeholder="06:00 PM"
-                leftIcon={<Clock size={18} className="text-muted-foreground" />}
-                value={data.customEndTime || '06:00 PM'}
-                onChangeText={(val) => onChange({ ...data, customEndTime: val })}
+                value={parseTimeToDate(data.customEndTime || '06:00 PM', data.visitDate)}
+                onChange={(time) => onChange({ ...data, customEndTime: formatTimeToAmPm(time) })}
               />
             </View>
           </View>

@@ -8,6 +8,7 @@ import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
+import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
 import { SuccessToast } from '@/components/feedback/SuccessToast';
 import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { ProfileHeaderCard, ContactChangeWizardModal, LocationPickerModal } from '@/src/features/profile/components';
@@ -94,6 +95,7 @@ export default function ProfileScreen() {
   const [hometown, setHometown] = useState('');
   const [interestsText, setInterestsText] = useState('');
   const [allowCalls, setAllowCalls] = useState(false);
+  const [showPhoneInDirectory, setShowPhoneInDirectory] = useState(true);
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [selectedAvatarFile, setSelectedAvatarFile] = useState<SelectedAvatarFile | null>(null);
   const [showPhotoOptions, setShowPhotoOptions] = useState(false);
@@ -227,6 +229,7 @@ export default function ProfileScreen() {
       setHometown(uAny.hometown || '');
       setInterestsText(Array.isArray(uAny.interests) ? uAny.interests.join(', ') : '');
       setAllowCalls(uAny.allowIntercomCalls !== false);
+      setShowPhoneInDirectory(uAny.showPhoneInDirectory !== false);
       if (user.avatar || uAny.avatarUrl) {
         setAvatarUri(user.avatar || uAny.avatarUrl);
       } else {
@@ -465,6 +468,7 @@ export default function ProfileScreen() {
         formData.append('work', work.trim());
         formData.append('hometown', hometown.trim());
         formData.append('allowIntercomCalls', String(allowCalls));
+        formData.append('showPhoneInDirectory', String(showPhoneInDirectory));
         formData.append('interests', JSON.stringify(interests));
         if (emailToUpdate && emailOtp) {
           formData.append('email', emailToUpdate);
@@ -495,6 +499,7 @@ export default function ProfileScreen() {
           work: work.trim(),
           hometown: hometown.trim(),
           allowIntercomCalls: allowCalls,
+          showPhoneInDirectory,
           interests,
           ...(emailToUpdate && emailOtp ? { email: emailToUpdate, emailOtp } : {}),
         };
@@ -923,6 +928,25 @@ export default function ProfileScreen() {
               onRightIconPress={() => { setWizardType('phone'); setWizardVisible(true); }}
             />
 
+            {/* Directory Privacy Toggle */}
+            <View className="p-3.5 rounded-2xl bg-muted/30 border border-border/70 gap-1.5">
+              <View className="flex-row items-center gap-2">
+                <ShieldCheck size={16} className="text-primary shrink-0" />
+                <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  {t('directory_privacy', 'Directory Privacy')}
+                </Text>
+              </View>
+              <ToggleSwitch
+                label={t('hide_phone_in_directory', 'Hide phone in Community Directory')}
+                description={t(
+                  'hide_phone_in_directory_desc',
+                  'Keep your phone number private so other community residents cannot view or call it from the directory.'
+                )}
+                value={!showPhoneInDirectory}
+                onValueChange={(hide) => setShowPhoneInDirectory(!hide)}
+              />
+            </View>
+
             <View className="h-px bg-border/70" />
 
             {/* Bio with suggestions */}
@@ -1108,7 +1132,7 @@ export default function ProfileScreen() {
       </ScrollView>
 
       {/* Photo Picker Options Bottom Sheet Modal */}
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={showPhotoOptions}
         transparent={true}
         animationType="fade"

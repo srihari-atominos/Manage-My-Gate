@@ -175,7 +175,13 @@ export const bootstrapAuth = createAsyncThunk(
   'auth/bootstrapAuth',
   async (_, { dispatch }) => {
     try {
-      const keepSignedIn = await storage.getItem('keep_signed_in');
+      // Read all four keys in parallel (each is a separate native secure-store round trip).
+      const [keepSignedIn, storedToken, storedRefreshToken, storedUser] = await Promise.all([
+        storage.getItem('keep_signed_in'),
+        storage.getItem('token'),
+        storage.getItem('refreshToken'),
+        storage.getItem('user'),
+      ]);
       if (keepSignedIn === 'false') {
         await storage.removeItem('token');
         await storage.removeItem('refreshToken');
@@ -183,9 +189,9 @@ export const bootstrapAuth = createAsyncThunk(
         return { token: null, refreshToken: null, user: null };
       }
 
-      const token = await storage.getItem('token');
-      const refreshToken = await storage.getItem('refreshToken');
-      const userStr = await storage.getItem('user');
+      const token = storedToken;
+      const refreshToken = storedRefreshToken;
+      const userStr = storedUser;
       let user = null;
 
       if (userStr) {
@@ -388,7 +394,7 @@ export const loginWithMicrosoftThunk = createAsyncThunk(
 
 export const loginWithAppleThunk = createAsyncThunk(
   'auth/loginWithApple',
-  async (tokenPayload: { token: string; nonce: string; fullName?: string }, { rejectWithValue }) => {
+  async (tokenPayload: { token: string; nonce: string; fullName?: string; authorizationCode?: string }, { rejectWithValue }) => {
     try {
       const response = await authService.loginWithApple(tokenPayload);
       const body = response && (response as any).success !== undefined ? response : (response as any)?.data;

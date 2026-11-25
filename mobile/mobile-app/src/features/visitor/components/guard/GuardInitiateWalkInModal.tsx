@@ -8,6 +8,7 @@ import { AdminVillaFilterSheet } from '../admin/AdminVillaFilterSheet';
 import { ShieldAlert, Building2 } from 'lucide-react-native';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { validatePhone } from '@/src/utils/validation';
+import { VisitorPhotoCapture, type VisitorPhotoFile } from './VisitorPhotoCapture';
 
 export interface GuardInitiateWalkInModalProps {
   visible: boolean;
@@ -22,6 +23,7 @@ export interface GuardInitiateWalkInModalProps {
     residentName?: string;
     idProofNumber?: string;
     vehicleNumber?: string;
+    photo?: VisitorPhotoFile | null;
   }) => Promise<void>;
 }
 
@@ -33,6 +35,7 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
 }) => {
   const [visitorName, setVisitorName] = useState('');
   const [phone, setPhone] = useState('');
+  const [photo, setPhoto] = useState<VisitorPhotoFile | null>(null);
   const [idProofNumber, setIdProofNumber] = useState('');
   const [vehicleNumber, setVehicleNumber] = useState('');
   const [villaId, setVillaId] = useState<string | undefined>(undefined);
@@ -71,9 +74,11 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
         residentName,
         idProofNumber,
         vehicleNumber,
+        photo,
       });
       setVisitorName('');
       setPhone('');
+      setPhoto(null);
       setIdProofNumber('');
       setVehicleNumber('');
       setVillaId(undefined);
@@ -141,6 +146,13 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
             value={phone}
             onChangeText={setPhone}
             testID="guard-walkin-phone"
+          />
+
+          {/* Visitor Photo (Real-Time Live Capture) */}
+          <VisitorPhotoCapture
+            photo={photo}
+            onChange={setPhoto}
+            disabled={loading}
           />
 
           {/* Vehicle Number */}

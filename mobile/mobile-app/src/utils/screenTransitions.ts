@@ -29,11 +29,17 @@ export const premiumScreenTransition: any = Platform.select({
     animation: 'slide_from_right',
     gestureEnabled: true,
     gestureDirection: 'horizontal',
-    animationDuration: 250,
+    animationDuration: 160,
+  },
+  web: {
+    animation: 'fade',
+    gestureEnabled: false,
+    animationDuration: 100,
   },
   default: {
     animation: 'slide_from_right',
     gestureEnabled: true,
+    animationDuration: 160,
   },
 }) as any;
 
@@ -43,7 +49,7 @@ export const premiumScreenTransition: any = Platform.select({
 export const fadeScreenTransition: any = {
   animation: 'fade',
   gestureEnabled: true,
-  animationDuration: 250,
+  animationDuration: 180,
 };
 
 /**
@@ -53,7 +59,7 @@ export const slideUpTransition: any = {
   animation: 'slide_from_bottom',
   gestureEnabled: true,
   gestureDirection: 'vertical',
-  animationDuration: 300,
+  animationDuration: 220,
 };
 
 /**

@@ -13,12 +13,12 @@ import { useSelector } from 'react-redux';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-const MIN_VISIBLE_MS = 1100; // Let the entrance & District text display gracefully
-const MAX_VISIBLE_MS = 3200; // Safety fallback timeout so the user is never stuck
-const ZOOM_DURATION = 480;   // Wordmark zooms into the camera first
-const FLASH_IN_DELAY = 220;  // Flash strikes 220ms into the zoom at peak momentum
-const FLASH_IN_MS = 220;
-const REVEAL_MS = 400;       // Flash & splash overlay dissolve away into dashboard
+const MIN_VISIBLE_MS = 120;  // Snappy brand entrance that never holds the app back
+const MAX_VISIBLE_MS = 2000; // Safety fallback timeout so the user is never stuck
+const ZOOM_DURATION = 180;   // Wordmark zooms into the camera fast
+const FLASH_IN_DELAY = 80;   // Flash strikes quickly at peak momentum
+const FLASH_IN_MS = 90;
+const REVEAL_MS = 150;       // Flash & splash overlay dissolve away into dashboard quickly
 
 /**
  * Nahom District + Flipkart Inspired Animated Splash Screen

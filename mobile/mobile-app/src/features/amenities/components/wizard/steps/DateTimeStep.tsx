@@ -5,7 +5,7 @@
  */
 
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Chip } from '@/components/common/Chip';
 import { DatePicker } from '@/components/common/DatePicker';
@@ -13,8 +13,9 @@ import { QuantitySelector } from '@/components/common/QuantitySelector';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
-import { CalendarX } from 'lucide-react-native';
+import { CalendarX, Clock } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { cn } from '@/lib/utils';
 import { AmenityFacility, AmenityAvailabilityResult } from '../../../types/amenityDomain.types';
 import { ApiDailySlot } from '../../../services/amenityManagementService';
 import { formatBookingWindow } from '../../../utils/amenityStateHelpers';
@@ -99,12 +100,12 @@ export function DateTimeStep({
         <Text variant="large" className="font-bold text-foreground">
           {t('amenity_booking_when_title', 'When would you like to book?')}
         </Text>
-        <Text variant="muted" className="text-xs mt-0.5">
+        <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed">
           {t('amenity_booking_when_sub', 'Times are shown in the facility time zone ({tz}).', { tz })}
         </Text>
       </View>
 
-      <View className="bg-card p-4 rounded-2xl border border-border gap-2">
+      <View className="bg-card p-4 rounded-2xl border border-border/80 shadow-2xs gap-2">
         <DatePicker
           label={dateLabel}
           value={toDate(selectedDate)}
@@ -119,7 +120,7 @@ export function DateTimeStep({
         ) : null}
       </View>
 
-      <View className="bg-card p-4 rounded-2xl border border-border gap-3">
+      <View className="bg-card p-4 rounded-2xl border border-border/80 shadow-2xs gap-3">
         <Text className="font-semibold text-sm text-foreground">{windowsTitle}</Text>
         {slotsLoading ? (
           <View className="gap-2">
@@ -127,22 +128,65 @@ export function DateTimeStep({
             <Skeleton className="h-9 w-2/3 rounded-xl" />
           </View>
         ) : slots && slots.length > 0 ? (
-          <View className="flex-row flex-wrap gap-2">
-            {slots.map((slot) => {
-              const left =
-                facility.archetype === 'SHARED_CAPACITY' && slot.maxCapacity && slot.maxCapacity > 1
-                  ? ` · ${t('amenity_booking_places_left', '{n} left', { n: slot.availableUnits ?? 0 })}`
-                  : '';
-              return (
-                <Chip
-                  key={slot.startUtc}
-                  label={`${slot.label}${left}`}
-                  selected={selectedSlot?.startUtc === slot.startUtc}
-                  onPress={() => onSelectSlot(slot)}
-                  accessibilityLabel={`${t('amenity_booking_select_window', 'Select')} ${slot.label}`}
-                />
-              );
-            })}
+          <View className="gap-2.5">
+            <View className="flex-row flex-wrap justify-between gap-y-2.5">
+              {slots.map((slot) => {
+                const isSelected = selectedSlot?.startUtc === slot.startUtc;
+                const hasCapacity =
+                  facility.archetype === 'SHARED_CAPACITY' && slot.maxCapacity && slot.maxCapacity > 1;
+                const placesLeft = hasCapacity
+                  ? t('amenity_booking_places_left', '{n} left', { n: slot.availableUnits ?? 0 })
+                  : null;
+
+                return (
+                  <TouchableOpacity
+                    key={slot.startUtc}
+                    onPress={() => onSelectSlot(slot)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={`${t('amenity_booking_select_window', 'Select')} ${slot.label}`}
+                    className={cn(
+                      'w-[48.5%] min-h-[64px] rounded-xl border p-2.5 items-center justify-center gap-1',
+                      isSelected
+                        ? 'bg-primary/10 border-primary shadow-2xs'
+                        : 'bg-card border-border/80'
+                    )}
+                  >
+                    <Clock size={13} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                    <Text
+                      numberOfLines={1}
+                      className={cn(
+                        'text-xs font-semibold text-center',
+                        isSelected ? 'text-primary font-bold' : 'text-foreground'
+                      )}
+                    >
+                      {slot.label}
+                    </Text>
+                    {placesLeft ? (
+                      <Text
+                        numberOfLines={1}
+                        className={cn(
+                          'text-[10px] text-center font-medium',
+                          isSelected ? 'text-primary/90' : 'text-muted-foreground'
+                        )}
+                      >
+                        {placesLeft}
+                      </Text>
+                    ) : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {selectedSlot && endUtcIso ? (
+              <View className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 flex-row items-center gap-2">
+                <Clock size={13} className="text-primary shrink-0" />
+                <Text className="text-xs font-semibold text-primary flex-1">
+                  {t('amenity_booking_selected', 'Selected')}: {formatBookingWindow(selectedSlot.startUtc, endUtcIso, tz)}
+                </Text>
+              </View>
+            ) : null}
           </View>
         ) : (
           <EmptyState
@@ -179,14 +223,6 @@ export function DateTimeStep({
               />
             ))}
           </View>
-        </View>
-      ) : null}
-
-      {selectedSlot && endUtcIso ? (
-        <View className="p-3 rounded-xl bg-muted/40 border border-border/60">
-          <Text className="text-xs font-medium text-foreground">
-            {t('amenity_booking_selected', 'Selected')}: {formatBookingWindow(selectedSlot.startUtc, endUtcIso, tz)}
-          </Text>
         </View>
       ) : null}
 

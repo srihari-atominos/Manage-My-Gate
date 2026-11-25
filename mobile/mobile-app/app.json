@@ -2,7 +2,7 @@
   "expo": {
     "name": "Nahom",
     "slug": "atominos",
-    "version": "1.0.9",
+    "version": "1.0.10",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": [
@@ -20,13 +20,12 @@
     },
     "ios": {
       "deploymentTarget": "16.4",
-      "supportsTablet": false,
+      "supportsTablet": true,
       "usesAppleSignIn": true,
       "bundleIdentifier": "com.atominosconsulting.nahom",
-      "buildNumber": "25",
+      "buildNumber": "28",
       "associatedDomains": [
         "applinks:nahom.e3esg.com",
-        "applinks:app.managemygate.com",
         "applinks:managemygate.e3esg.com"
       ],
       "privacyManifests": {
@@ -64,6 +63,17 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "UIRequiresFullScreen": true,
+        "UISupportedInterfaceOrientations": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown"
+        ],
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ],
         "UIBackgroundModes": [
           "remote-notification"
         ],
@@ -85,7 +95,7 @@
       "softwareKeyboardLayoutMode": "resize",
       "package": "com.atominosconsulting.nahom",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 31,
+      "versionCode": 33,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#0D1015"
@@ -111,11 +121,6 @@
             },
             {
               "scheme": "https",
-              "host": "app.managemygate.com",
-              "pathPrefix": "/invite"
-            },
-            {
-              "scheme": "https",
               "host": "managemygate.e3esg.com",
               "pathPrefix": "/invite"
             },
@@ -126,22 +131,12 @@
             },
             {
               "scheme": "https",
-              "host": "app.managemygate.com",
-              "pathPrefix": "/billing"
-            },
-            {
-              "scheme": "https",
               "host": "managemygate.e3esg.com",
               "pathPrefix": "/billing"
             },
             {
               "scheme": "https",
               "host": "nahom.e3esg.com",
-              "pathPrefix": "/invite/"
-            },
-            {
-              "scheme": "https",
-              "host": "app.managemygate.com",
               "pathPrefix": "/invite/"
             },
             {
@@ -157,11 +152,6 @@
             {
               "scheme": "https",
               "host": "nahom.e3esg.com",
-              "pathPrefix": "/"
-            },
-            {
-              "scheme": "https",
-              "host": "app.managemygate.com",
               "pathPrefix": "/"
             }
           ],
@@ -196,6 +186,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "./plugins/withHardwareFeatures",
       "./plugins/withNahomUpi",
       "./plugins/withNahomAudioStream",
       "expo-router",

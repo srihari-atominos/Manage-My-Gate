@@ -48,9 +48,22 @@ export const useContactPicker = () => {
   const pickContact = useCallback(async (): Promise<PickedContact | null> => {
     if (!isContactPickerSupported) return null;
     try {
-      if (!(await ensurePermission())) return null;
       const Contacts = loadContacts();
-      const contact = await Contacts.Contact.presentPicker();
+      // Guideline 5.1.1(iii): prefer the system (out-of-process) picker over full Contacts access.
+      // The picker returns only the chosen contact and needs no permission on iOS, so try it first and
+      // only fall back to requesting access if the platform refuses.
+      let contact: any = null;
+      if (Platform.OS === 'ios') {
+        try {
+          contact = await Contacts.Contact.presentPicker();
+        } catch {
+          if (!(await ensurePermission())) return null;
+          contact = await Contacts.Contact.presentPicker();
+        }
+      } else {
+        if (!(await ensurePermission())) return null;
+        contact = await Contacts.Contact.presentPicker();
+      }
       if (!contact) return null;
 
       const [fullName, contactPhones, contactEmails] = await Promise.all([

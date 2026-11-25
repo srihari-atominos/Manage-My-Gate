@@ -250,7 +250,7 @@ export function RazorpayCheckoutModal({
           <div id="fallbackContainer" style="display: none; margin-top: 20px; text-align: center;">
             <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Gateway credentials inactive or taking too long?</p>
             <button type="button" onclick="sendToParent('PAYMENT_ERROR', { code: 'AUTH_401', description: 'Razorpay gateway test credentials inactive (401)' })" style="background-color: #2563eb; color: #ffffff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;">
-              Switch to Test Mode / UPI
+              Select Offline Payment
             </button>
           </div>
 
@@ -418,7 +418,7 @@ export function RazorpayCheckoutModal({
 
   // For Web or Mock mode, we render the Modal UI
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       animationType="slide"
       transparent={false}
@@ -455,58 +455,104 @@ export function RazorpayCheckoutModal({
           </Button>
         </View>
 
+        {/* Apple App Store Review Guideline 3.1.3(e) Real-World Services Compliance Badge */}
+        <View className="bg-muted/40 border-b border-border/60 px-4 py-2 items-center justify-center">
+          <Text className="text-[11px] text-muted-foreground text-center font-sans">
+            Physical Community Services • Real-world property dues & facility bookings (Guideline 3.1.3(e))
+          </Text>
+        </View>
+
         <View className="flex-1 bg-background">
           {isMock ? (
-            <View className="flex-1 items-center justify-center p-6">
-              <View className="w-16 h-16 rounded-full bg-primary/10 items-center justify-center mb-4">
-                <Icon as={ShieldCheck} size={36} className="text-primary" />
+            __DEV__ || process.env.NODE_ENV === 'test' ? (
+              <View className="flex-1 items-center justify-center p-6">
+                <View className="w-16 h-16 rounded-full bg-primary/10 items-center justify-center mb-4">
+                  <Icon as={ShieldCheck} size={36} className="text-primary" />
+                </View>
+                <Text className="text-xl font-bold text-foreground mb-1 text-center">
+                  Razorpay Gateway (Test Mode)
+                </Text>
+                <Text className="text-xs text-muted-foreground mb-6 text-center">
+                  Development Test Key Detected ({options.razorpayKeyId || 'Mock Mode'})
+                </Text>
+
+                <View className="w-full bg-card border border-border rounded-2xl p-4 mb-6 gap-2.5">
+                  <View className="flex-row justify-between items-center">
+                    <Text className="text-xs text-muted-foreground">Order ID</Text>
+                    <Text className="text-xs font-mono font-bold text-foreground">#{options.orderId}</Text>
+                  </View>
+                  <View className="flex-row justify-between items-center">
+                    <Text className="text-xs text-muted-foreground">Settlement Amount</Text>
+                    <Text className="text-base font-extrabold text-primary">₹{options.amount.toLocaleString('en-IN')}</Text>
+                  </View>
+                  <View className="flex-row justify-between items-center">
+                    <Text className="text-xs text-muted-foreground">Status</Text>
+                    <Text className="text-xs font-bold text-amber-500">Ready for Simulation</Text>
+                  </View>
+                </View>
+
+                <Button
+                  variant="default"
+                  size="lg"
+                  className="w-full flex-row items-center justify-center mb-3 bg-status-success"
+                  onPress={handleSimulateMockSuccess}
+                >
+                  <Icon as={CheckCircle2} size={18} className="text-white me-2" />
+                  <Text className="font-bold text-white">Simulate Payment Success</Text>
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="w-full"
+                  onPress={() => {
+                    if (!isHandledRef.current) {
+                      isHandledRef.current = true;
+                      onDismiss('User cancelled test payment');
+                    }
+                  }}
+                >
+                  <Text>Cancel Checkout</Text>
+                </Button>
               </View>
-              <Text className="text-xl font-bold text-foreground mb-1 text-center">
-                Razorpay Gateway (Test Mode)
-              </Text>
-              <Text className="text-xs text-muted-foreground mb-6 text-center">
-                Development Test Key Detected ({options.razorpayKeyId || 'Mock Mode'})
-              </Text>
+            ) : (
+              <View className="flex-1 items-center justify-center p-6">
+                <View className="w-16 h-16 rounded-full bg-amber-500/10 items-center justify-center mb-4">
+                  <Icon as={AlertCircle} size={36} className="text-amber-500" />
+                </View>
+                <Text className="text-xl font-bold text-foreground mb-1 text-center">
+                  Payment Gateway Unavailable
+                </Text>
+                <Text className="text-xs text-muted-foreground mb-6 text-center leading-relaxed max-w-xs">
+                  Online payment is temporarily unavailable for this community. Please contact your property administrator or settle this invoice via direct bank transfer or cheque.
+                </Text>
 
-              <View className="w-full bg-card border border-border rounded-2xl p-4 mb-6 gap-2.5">
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-xs text-muted-foreground">Order ID</Text>
-                  <Text className="text-xs font-mono font-bold text-foreground">#{options.orderId}</Text>
+                <View className="w-full bg-card border border-border rounded-2xl p-4 mb-6 gap-2.5">
+                  <View className="flex-row justify-between items-center">
+                    <Text className="text-xs text-muted-foreground">Invoice Reference</Text>
+                    <Text className="text-xs font-mono font-bold text-foreground">#{options.orderId}</Text>
+                  </View>
+                  <View className="flex-row justify-between items-center">
+                    <Text className="text-xs text-muted-foreground">Payable Amount</Text>
+                    <Text className="text-base font-extrabold text-primary">₹{options.amount.toLocaleString('en-IN')}</Text>
+                  </View>
                 </View>
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-xs text-muted-foreground">Settlement Amount</Text>
-                  <Text className="text-base font-extrabold text-primary">₹{options.amount.toLocaleString('en-IN')}</Text>
-                </View>
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-xs text-muted-foreground">Status</Text>
-                  <Text className="text-xs font-bold text-amber-500">Ready for Simulation</Text>
-                </View>
+
+                <Button
+                  variant="default"
+                  size="lg"
+                  className="w-full"
+                  onPress={() => {
+                    if (!isHandledRef.current) {
+                      isHandledRef.current = true;
+                      onDismiss('Payment gateway unavailable');
+                    }
+                  }}
+                >
+                  <Text className="font-bold text-white">Return to Community</Text>
+                </Button>
               </View>
-
-              <Button
-                variant="default"
-                size="lg"
-                className="w-full flex-row items-center justify-center mb-3 bg-status-success"
-                onPress={handleSimulateMockSuccess}
-              >
-                <Icon as={CheckCircle2} size={18} className="text-white me-2" />
-                <Text className="font-bold text-white">Simulate Payment Success</Text>
-              </Button>
-
-              <Button
-                variant="outline"
-                size="lg"
-                className="w-full"
-                onPress={() => {
-                  if (!isHandledRef.current) {
-                    isHandledRef.current = true;
-                    onDismiss('User cancelled test payment');
-                  }
-                }}
-              >
-                <Text>Cancel Checkout</Text>
-              </Button>
-            </View>
+            )
           ) : Platform.OS === 'web' ? (
             <iframe
               srcDoc={htmlContent}

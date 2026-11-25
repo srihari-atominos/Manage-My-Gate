@@ -1,0 +1,177 @@
+import React from 'react';
+import { View, TouchableOpacity, Platform } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { TextInput } from '@/components/forms/TextInput';
+import { PhoneInput } from '@/components/forms/PhoneInput';
+import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
+import { StaffDetailsData } from './StaffDetailsStep';
+import { MOCK_SERVICE_TYPES } from '../../mocks/visitorMocks';
+import {
+  Sparkles,
+  Car,
+  Zap,
+  Wrench,
+  Utensils,
+  Flower2,
+  Hammer,
+  Shirt,
+  Briefcase,
+  Check,
+  UserCheck,
+} from 'lucide-react-native';
+import { useTranslation } from '@/src/utils/i18n';
+
+export interface ServiceStaffCategoryStepProps {
+  staffData: StaffDetailsData;
+  onStaffChange: (data: StaffDetailsData) => void;
+  selectedCategory: string;
+  onSelectCategory: (category: string) => void;
+  error?: string;
+}
+
+const SERVICE_ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  Sparkles,
+  Car,
+  Zap,
+  Wrench,
+  Utensils,
+  Flower2,
+  Hammer,
+  Shirt,
+  Briefcase,
+};
+
+export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> = ({
+  staffData,
+  onStaffChange,
+  selectedCategory,
+  onSelectCategory,
+  error,
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <KeyboardAwareScrollView
+      extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
+      className="flex-1 bg-background"
+      contentContainerClassName="p-4 pb-48 gap-4"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Banner */}
+      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-3.5 sm:p-4 flex-row items-center gap-3 sm:gap-3.5">
+        <View className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+          <UserCheck size={20} className="text-primary" />
+        </View>
+        <View className="flex-1 min-w-0">
+          <Text className="text-sm font-bold text-foreground">
+            {t('staff_service_pass', 'Daily Staff & Contractor Pass')}
+          </Text>
+          <Text variant="muted" className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+            {t('staff_service_sub', 'Long-term recurring entry clearance for household staff and service providers.')}
+          </Text>
+        </View>
+      </View>
+
+      {/* Card 1: Staff Details */}
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3.5">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-sm font-bold text-foreground">
+            {t('staff_info', '1. Staff Details')}
+          </Text>
+          <Text variant="muted" className="text-xs">
+            {t('required', 'Required')}
+          </Text>
+        </View>
+
+        {/* Staff Name */}
+        <TextInput
+          label={t('staff_name', 'Full Name / Contractor Name')}
+          required
+          value={staffData.staffName}
+          onChangeText={(text) => onStaffChange({ ...staffData, staffName: text })}
+          placeholder="e.g. Sunita Devi, Ramesh Plumber"
+          autoCapitalize="words"
+          leftIcon={<UserCheck size={18} className="text-muted-foreground" />}
+        />
+
+        {/* Phone */}
+        <PhoneInput
+          label={t('phone_number', 'Phone Number')}
+          value={staffData.phone}
+          onChangeText={(phone: string) => onStaffChange({ ...staffData, phone })}
+          testID="staff-phone"
+          helperText={t('staff_phone_sub', 'For gate biometric matching and SMS security notifications')}
+          rightElement={
+            <ContactPickerButton
+              onPick={(contact) => {
+                onStaffChange({
+                  ...staffData,
+                  staffName: staffData.staffName || contact.name,
+                  phone: contact.phone || staffData.phone,
+                });
+              }}
+            />
+          }
+        />
+
+        {/* Notes / Agency */}
+        <TextInput
+          label={t('staff_agency_notes', 'Agency Name or Notes (Optional)')}
+          value={staffData.notes}
+          onChangeText={(text) => onStaffChange({ ...staffData, notes: text })}
+          placeholder="e.g. Urban Company, Daily Morning Cook"
+          leftIcon={<Briefcase size={16} className="text-muted-foreground" />}
+        />
+      </View>
+
+      {/* Card 2: Service Category */}
+      <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <Text className="text-sm font-bold text-foreground">
+          {t('service_category', '2. Service Category')}
+        </Text>
+
+        <View className="flex-row flex-wrap gap-2">
+          {MOCK_SERVICE_TYPES.map((type) => {
+            const isSelected = selectedCategory === type.id;
+            const IconComp = SERVICE_ICONS[type.icon] || Briefcase;
+
+            return (
+              <TouchableOpacity
+                key={type.id}
+                onPress={() => onSelectCategory(type.id)}
+                activeOpacity={0.7}
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl border flex-row items-center gap-2 ${
+                  isSelected
+                    ? 'bg-primary/10 border-primary'
+                    : 'bg-muted/30 border-border'
+                }`}
+              >
+                <IconComp
+                  size={16}
+                  className={isSelected ? 'text-primary' : 'text-muted-foreground'}
+                />
+                <Text
+                  className={`text-xs font-semibold ${
+                    isSelected ? 'text-primary font-bold' : 'text-foreground'
+                  }`}
+                >
+                  {type.label}
+                </Text>
+                {isSelected ? (
+                  <View className="w-4 h-4 rounded-full bg-primary items-center justify-center ms-0.5">
+                    <Check size={10} color="#fff" />
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+    </KeyboardAwareScrollView>
+  );
+};
+
+export default ServiceStaffCategoryStep;

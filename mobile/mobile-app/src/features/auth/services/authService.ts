@@ -63,6 +63,7 @@ export const loginWithApple = async (payload: {
   token: string;
   nonce: string;
   fullName?: string;
+  authorizationCode?: string;
 }) => {
   return await apiClient.post('/auth/apple', payload);
 };

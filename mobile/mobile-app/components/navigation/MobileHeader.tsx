@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { View, TouchableOpacity, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Bell, Home, Building2, ChevronDown, Sun, Moon, User, Sparkles } from 'lucide-react-native';
-import { useVoiceAssistant, VoiceAssistantModal } from '@/src/features/voiceAssistant';
+import {
+  useVoiceAssistant,
+  VoiceAssistantModal,
+  AiDataConsentModal,
+  hasAiConsent,
+  grantAiConsent,
+} from '@/src/features/voiceAssistant';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
 import storage from '../../src/utils/storage';
@@ -39,6 +45,20 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
 }) => {
   const { user } = useAuth();
   const { startSession } = useVoiceAssistant();
+  // Guideline 5.1.2(i): explicit consent before any data is shared with the third-party AI provider.
+  const [aiConsentVisible, setAiConsentVisible] = useState(false);
+  const handleAiPress = React.useCallback(async () => {
+    if (await hasAiConsent()) {
+      void startSession();
+    } else {
+      setAiConsentVisible(true);
+    }
+  }, [startSession]);
+  const handleAiConsentAgree = React.useCallback(async () => {
+    await grantAiConsent();
+    setAiConsentVisible(false);
+    void startSession();
+  }, [startSession]);
   const router = useRouter();
   const { t, translateText, language } = useTranslation();
   
@@ -209,7 +229,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
     if (onNotificationPress) {
       onNotificationPress();
     } else {
-      router.navigate('/(resident)/notifications' as any);
+      router.push('/(resident)/notifications' as any);
     }
   };
 
@@ -318,7 +338,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           {/* AI Assistant Trigger Icon Button (Gated strictly for Residents & Admins) */}
           {canAccessAi ? (
             <TouchableOpacity
-              onPress={startSession}
+              onPress={handleAiPress}
               activeOpacity={0.7}
               className="size-11 rounded-full bg-card border border-border items-center justify-center active:bg-secondary shadow-2xs"
               accessibilityRole="button"
@@ -338,8 +358,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           >
             <Bell size={18} color={colorScheme === 'dark' ? '#FFFFFF' : '#000000'} strokeWidth={2.6} />
             {liveUnreadCount > 0 ? (
-              <View className="absolute -top-0.5 -right-0.5 bg-primary rounded-full min-w-4 h-4 px-1 items-center justify-center border-2 border-card shadow-2xs">
-                <Text className="text-[8.5px] font-bold font-sans text-primary-foreground leading-tight">
+              <View className="absolute -top-1 -right-1 bg-primary rounded-full min-w-[20px] h-[20px] px-1.5 items-center justify-center border-[1.5px] border-card shadow-xs z-20">
+                <Text
+                  className="text-[10px] font-extrabold font-sans text-white text-center"
+                  style={{ includeFontPadding: false, textAlignVertical: 'center', lineHeight: Platform.OS === 'android' ? 12 : undefined }}
+                >
                   {liveUnreadCount > 99 ? '99+' : liveUnreadCount}
                 </Text>
               </View>
@@ -443,6 +466,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
       )}
       {/* Real-Time AI Voice Assistant Modal */}
       <VoiceAssistantModal />
+      <AiDataConsentModal
+        visible={aiConsentVisible}
+        onAgree={handleAiConsentAgree}
+        onDecline={() => setAiConsentVisible(false)}
+      />
     </>
   );
 };

@@ -17,7 +17,12 @@ let activeIncomingNotificationHandler: ((notification: any) => void) | null = nu
 
 export const useNotifications = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const notificationState = useSelector((state: RootState) => state.notification);
+  const items = useSelector((state: RootState) => state.notification?.items);
+  const unreadCount = useSelector((state: RootState) => state.notification?.unreadCount ?? 0);
+  const latestNotification = useSelector((state: RootState) => state.notification?.latestNotification);
+  const pagination = useSelector((state: RootState) => state.notification?.pagination);
+  const loading = useSelector((state: RootState) => state.notification?.loading);
+  const error = useSelector((state: RootState) => state.notification?.error);
   const { isAuthenticated } = useAuth();
   const initialFetchedRef = useRef(false);
   const { socket } = useAppSocket();
@@ -83,12 +88,12 @@ export const useNotifications = () => {
   }, [socket, dispatch]);
 
   return {
-    items: notificationState.items,
-    unreadCount: notificationState.unreadCount,
-    latestNotification: notificationState.latestNotification,
-    pagination: notificationState.pagination,
-    loading: notificationState.loading,
-    error: notificationState.error,
+    items,
+    unreadCount,
+    latestNotification,
+    pagination,
+    loading,
+    error,
     fetchNotifications,
     markAsRead,
     markAllAsRead,

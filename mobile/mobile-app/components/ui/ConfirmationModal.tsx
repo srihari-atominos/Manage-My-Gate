@@ -98,7 +98,7 @@ const ConfirmationModal = React.forwardRef<View, ConfirmationModalProps>(
     const confirmButtonVariant = validVariant === 'danger' ? 'destructive' : 'default';
 
     return (
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={visible}
         transparent={true}
         animationType="fade"
@@ -133,7 +133,7 @@ const ConfirmationModal = React.forwardRef<View, ConfirmationModalProps>(
                 variant="outline"
                 disabled={loading}
                 onPress={onCancel}
-                className="flex-1 border-border active:bg-secondary/60"
+                className="flex-1 px-3 min-h-11 h-auto py-2 border-border active:bg-secondary/60"
               >
                 <Text className="text-foreground">{translateText(cancelLabel)}</Text>
               </Button>
@@ -150,9 +150,9 @@ const ConfirmationModal = React.forwardRef<View, ConfirmationModalProps>(
                 disabled={loading}
                 loading={loading}
                 onPress={onConfirm}
-                className="flex-1"
+                className="flex-1 px-3 min-h-11 h-auto py-2"
               >
-                <Text>{translateText(confirmLabel)}</Text>
+                <Text numberOfLines={1}>{translateText(confirmLabel)}</Text>
               </Button>
             </View>
           </View>

@@ -24,6 +24,7 @@ import expenseAttemptCron from './src/features/expense/expenseAttempt.cron.js';
 import invoiceReminderCron from './src/features/invoice/invoiceReminder.cron.js';
 import userCron from './src/features/user/user.cron.js';
 import communityEngagementCron from './src/features/communityEngagement/communityEngagement.cron.js';
+import auditLogCron from './src/features/auditLog/auditLog.cron.js';
 import outboxWorker from './src/workers/outbox.worker.js';
 import {
   amenityHoldExpirationWorker,
@@ -40,6 +41,7 @@ const initCronJobs = () => {
     expenseAttemptCron.init();
     userCron.init();
     communityEngagementCron.init();
+    auditLogCron.init();
     logger.info('Background Cron Jobs Initialized');
   }
 };

@@ -1,8 +1,10 @@
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
 import React, { useState } from 'react';
-import { View, ScrollView, Modal, Pressable, Alert, Platform, BackHandler } from 'react-native';
+import { View, ScrollView, Modal, Pressable, Alert, Platform, BackHandler, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
+import { hasAiConsent, grantAiConsent, revokeAiConsent } from '@/src/features/voiceAssistant/utils/aiConsent';
+import { AiDataConsentModal } from '@/src/features/voiceAssistant';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
@@ -24,9 +26,6 @@ import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation, LANGUAGE_OPTIONS } from '@/src/utils/i18n';
-import { useCommunityPulse } from '@/src/features/communityPulse/hooks/useCommunityPulse';
-import { InterestSelectorModal } from '@/src/features/communityPulse/components/InterestSelectorModal';
-import { CreatePulseBottomSheet } from '@/src/features/communityPulse/components/CreatePulseBottomSheet';
 import { VillaSwitchModal } from '@/components/navigation/VillaSwitchModal';
 import { OrgSwitchModal } from '@/components/navigation/OrgSwitchModal';
 import { RoleSwitchModal } from '@/components/navigation/RoleSwitchModal';
@@ -51,14 +50,6 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { scrollHandlerProps } = useBottomNavScroll();
-  
-  // Lazy loading state to prevent navigation stutter
-  const [isReady, setIsReady] = React.useState(false);
-  React.useEffect(() => {
-    // Tab screens have no transition animation, so just wait one frame
-    const id = requestAnimationFrame(() => setIsReady(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -73,8 +64,6 @@ export default function SettingsScreen() {
   );
   const { user, logout, deleteAccount } = useAuth();
   const { t, tRole } = useTranslation();
-  const [createPulseOpen, setCreatePulseOpen] = useState(false);
-  const [interestsOpen, setInterestsOpen] = useState(false);
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [villaModalVisible, setVillaModalVisible] = useState(false);
@@ -130,7 +119,51 @@ export default function SettingsScreen() {
     return 'U';
   }, [user]);
 
-  const legalBaseUrl = Platform.OS === 'ios' ? 'https://nahom.e3esg.com' : 'https://managemygate.e3esg.com';
+  const legalBaseUrl = 'https://nahom.e3esg.com';
+
+  // Guideline 5.1.1(ii): an easily accessible way to grant or withdraw consent (AI assistant data sharing).
+  const [aiConsentGranted, setAiConsentGranted] = useState(false);
+  const [aiConsentModalVisible, setAiConsentModalVisible] = useState(false);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+      hasAiConsent().then((granted) => {
+        if (active) setAiConsentGranted(granted);
+      });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
+
+  const handleAiConsentRow = () => {
+    if (!aiConsentGranted) {
+      setAiConsentModalVisible(true);
+      return;
+    }
+    Alert.alert(
+      t('stop_sharing_ai', 'Stop sharing data with the AI Assistant?'),
+      t('stop_sharing_ai_desc', 'The assistant will stop working until you agree again. Nothing else in the app is affected.'),
+      [
+        { text: t('cancel', 'Cancel'), style: 'cancel' },
+        {
+          text: t('withdraw_consent', 'Withdraw consent'),
+          style: 'destructive',
+          onPress: async () => {
+            await revokeAiConsent();
+            setAiConsentGranted(false);
+          },
+        },
+      ]
+    );
+  };
+
+  const handleAiConsentAgree = async () => {
+    await grantAiConsent();
+    setAiConsentGranted(true);
+    setAiConsentModalVisible(false);
+  };
 
   const handleOpenPrivacyPolicy = async () => {
     try {
@@ -235,15 +268,6 @@ export default function SettingsScreen() {
     t: tSettings,
   } = useSettings();
 
-  const {
-    activePulses,
-    userActivePulse,
-    userInterests,
-    masterInterests,
-    createPulse,
-    saveInterests,
-  } = useCommunityPulse();
-
   const handleSignOut = async () => {
     const doLogout = async () => {
       try {
@@ -320,16 +344,8 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
         {...scrollHandlerProps}
       >
-        {!isReady ? (
-          <View className="px-4 pt-4">
-            <Skeleton variant="card" />
-            <View className="mt-4" />
-            <Skeleton variant="listItem" count={4} />
-          </View>
-        ) : (
-          <>
-            {/* 2. Profile Block */}
-            <SettingsProfileBlock
+        {/* 2. Profile Block */}
+        <SettingsProfileBlock
           name={user?.name || user?.username || (user?.email ? user.email.split('@')[0] : t('logged_in_resident', 'Resident Member'))}
           unitId={dynamicUnit}
           roleLabel={tRole(dynamicRole, dynamicRole)}
@@ -385,6 +401,28 @@ export default function SettingsScreen() {
         {/* Group C: Help & Support */}
         <SettingsCard title={t('help_support_group', 'Help & Support')}>
           <SettingsRow
+            icon={Sparkles}
+            iconColor="#6366F1"
+            iconBgColor="rgba(99, 102, 241, 0.12)"
+            title={t('ai_data_sharing_title', 'AI Assistant data sharing')}
+            subtitle={
+              aiConsentGranted
+                ? t('ai_consent_on', 'On - tap to withdraw consent')
+                : t('ai_consent_off', 'Off - tap to review and enable')
+            }
+            showChevron={false}
+            onPress={handleAiConsentRow}
+            rightElement={
+              <Switch
+                value={aiConsentGranted}
+                onValueChange={handleAiConsentRow}
+                trackColor={{ false: themeMode === 'dark' ? '#374151' : '#CBD5E1', true: '#6366F1' }}
+                thumbColor="#FFFFFF"
+                accessibilityLabel="AI Assistant data sharing toggle"
+              />
+            }
+          />
+          <SettingsRow
             icon={HelpCircle}
             iconColor="#f59e0b"
             iconBgColor="rgba(245, 158, 11, 0.12)"
@@ -435,15 +473,13 @@ export default function SettingsScreen() {
           onPressTerms={handleOpenTerms}
           onPressRefund={handleOpenRefundPolicy}
         />
-          </>
-        )}
       </ScrollView>
 
       {/* ─── Modals & Bottom Sheets ─── */}
 
       {/* Language Selection Bottom Sheet */}
       {languageModalOpen ? (
-        <Modal
+        <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
           visible={languageModalOpen}
           transparent
           animationType="slide"
@@ -529,32 +565,15 @@ export default function SettingsScreen() {
         <ResidentDirectoryModal
           visible={directoryOpen}
           onClose={() => setDirectoryOpen(false)}
-          pulses={activePulses}
         />
       ) : null}
 
-      {/* Interests Modal */}
-      {interestsOpen ? (
-        <InterestSelectorModal
-          visible={interestsOpen}
-          onClose={() => setInterestsOpen(false)}
-          masterInterests={masterInterests}
-          selectedInterests={userInterests}
-          onSave={(selectedIds) => saveInterests(selectedIds)}
-        />
-      ) : null}
-
-      {/* Create Pulse Sheet */}
-      {createPulseOpen ? (
-        <CreatePulseBottomSheet
-          visible={createPulseOpen}
-          onClose={() => setCreatePulseOpen(false)}
-          initialPulse={userActivePulse}
-          onSubmit={(text, emoji, category, contextText) =>
-            createPulse(text, emoji, category, contextText)
-          }
-        />
-      ) : null}
+      {/* AI Assistant Data Sharing Consent Modal */}
+      <AiDataConsentModal
+        visible={aiConsentModalVisible}
+        onAgree={handleAiConsentAgree}
+        onDecline={() => setAiConsentModalVisible(false)}
+      />
 
       <BottomNavigationBar />
     </View>

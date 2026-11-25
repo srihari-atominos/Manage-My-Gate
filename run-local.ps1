@@ -76,8 +76,19 @@ function Test-Mongo {
 
 function Wait-Mongo($label, $seconds = 90) {
   $deadline = (Get-Date).AddSeconds($seconds)
+  $restarted = $false
   while ((Get-Date) -lt $deadline) {
     if (Test-Mongo) { Ok "$label is answering queries"; return $true }
+    # On Windows, Docker Desktop / WSL2 port forwarding proxy can occasionally become stale/wedged for long-running containers.
+    # If the container itself is already marked healthy by Docker but host queries fail, restart container once to refresh port mapping.
+    if (-not $restarted -and ((Get-Date).AddSeconds($seconds - 15) -gt $deadline)) {
+      $cStatus = docker inspect mmg-mongodb -f '{{.State.Health.Status}}' 2>$null
+      if ($cStatus -eq 'healthy') {
+        Warn 'Container is healthy in Docker but host port forwarding is wedged; refreshing container port binding...'
+        docker compose --env-file $EnvFile restart mongodb redis | Out-Null
+        $restarted = $true
+      }
+    }
     Start-Sleep -Seconds 3
   }
   Bad "$label is not answering queries within ${seconds}s"
@@ -111,9 +122,30 @@ function Read-EnvValue($name, $default = $null) {
 function Test-DockerReady {
   if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { return $false }
   # `docker info` can hang forever when Docker Desktop is half-started, so bound it to 15s.
-  $p = Start-Process docker -ArgumentList 'info' -NoNewWindow -PassThru -RedirectStandardOutput ([IO.Path]::GetTempFileName()) -RedirectStandardError ([IO.Path]::GetTempFileName())
-  if (-not $p.WaitForExit(15000)) { try { $p.Kill() } catch {}; return $false }
-  return ($p.ExitCode -eq 0)
+  $p = $null
+  try {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = 'docker'
+    $psi.Arguments = 'info'
+    $psi.CreateNoWindow = $true
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $p = New-Object System.Diagnostics.Process
+    $p.StartInfo = $psi
+    if (-not $p.Start()) { return $false }
+    $null = $p.StandardOutput.ReadToEndAsync()
+    $null = $p.StandardError.ReadToEndAsync()
+    if (-not $p.WaitForExit(15000)) {
+      try { $p.Kill() } catch {}
+      return $false
+    }
+    return ($p.ExitCode -eq 0)
+  } catch {
+    return $false
+  } finally {
+    if ($p) { $p.Dispose() }
+  }
 }
 
 # Ports this stack uses (read from .env / docker-compose defaults)
@@ -127,7 +159,7 @@ $ExpressPort  = [int](Read-EnvValue 'MONGO_EXPRESS_PORT' '8081')
 if ($Stop) {
   Step 'Stopping docker containers'
   Push-Location $Root
-  docker compose stop mongodb mongodb-rs-init redis mongo-express
+  docker compose --env-file $EnvFile stop mongodb mongodb-rs-init redis mongo-express
   Pop-Location
   Write-Host 'Close the terminal tabs to stop the backend/frontend/mobile.' -ForegroundColor DarkGray
   exit 0
@@ -232,7 +264,7 @@ if (-not $SkipDocker) {
   $services = @('mongodb', 'mongodb-rs-init', 'redis')
   if ($MongoExpress) { $services += 'mongo-express' }
   Push-Location $Root
-  docker compose up -d @services
+  docker compose --env-file $EnvFile up -d @services
   $code = $LASTEXITCODE
   Pop-Location
   if ($code -ne 0) { Abort 'docker compose failed to start the containers.' }

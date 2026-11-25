@@ -20,7 +20,9 @@ import {
   CModalBody,
   CModalFooter,
   CFormSelect,
+  CBadge,
 } from '@coreui/react'
+import auditLogApi from '../../auditLog/services/auditLogApi.js'
 import CIcon from '@coreui/icons-react'
 import * as CoreIcons from '@coreui/icons'
 import { cilQrCode, cilSettings } from '@coreui/icons'
@@ -49,6 +51,65 @@ export const WorkspaceDetailsView = () => {
   } = useWorkspaceDetails()
 
   const isManager = ['Platform Super Admin', 'Super Admin', 'Community Admin'].includes(activeRole)
+
+  const [logRetentionDays, setLogRetentionDays] = React.useState(30)
+  const [isSavingRetention, setIsSavingRetention] = React.useState(false)
+  const [isPurging, setIsPurging] = React.useState(false)
+  const [retentionStatusMsg, setRetentionStatusMsg] = React.useState('')
+  const [retentionStatusType, setRetentionStatusType] = React.useState('success')
+
+  React.useEffect(() => {
+    if (activeTab === 'settings') {
+      auditLogApi
+        .fetchAuditLogSettings()
+        .then((res) => {
+          if (res?.data?.retentionDays) {
+            setLogRetentionDays(res.data.retentionDays)
+          }
+        })
+        .catch(() => {})
+    }
+  }, [activeTab])
+
+  const handleSaveRetention = async () => {
+    const days = parseInt(logRetentionDays, 10)
+    if (isNaN(days) || days < 1 || days > 3650) {
+      setRetentionStatusType('danger')
+      setRetentionStatusMsg('Retention days must be between 1 and 3,650.')
+      return
+    }
+    try {
+      setIsSavingRetention(true)
+      await auditLogApi.updateAuditLogSettings({ retentionDays: days, autoDeleteEnabled: true })
+      setRetentionStatusType('success')
+      setRetentionStatusMsg(`Retention policy updated to ${days} days successfully.`)
+    } catch (err) {
+      setRetentionStatusType('danger')
+      setRetentionStatusMsg(err.message || 'Failed to update retention policy.')
+    } finally {
+      setIsSavingRetention(false)
+    }
+  }
+
+  const handlePurgeNow = async () => {
+    if (
+      window.confirm(
+        `Are you sure you want to permanently purge audit logs older than ${logRetentionDays} days now?`,
+      )
+    ) {
+      try {
+        setIsPurging(true)
+        const res = await auditLogApi.triggerAuditLogPurge()
+        setRetentionStatusType('success')
+        setRetentionStatusMsg(res?.message || 'Purge completed successfully.')
+      } catch (err) {
+        setRetentionStatusType('danger')
+        setRetentionStatusMsg(err.message || 'Failed to purge logs.')
+      } finally {
+        setIsPurging(false)
+      }
+    }
+  }
 
   const {
     register: registerEdit,
@@ -383,6 +444,64 @@ export const WorkspaceDetailsView = () => {
                     </div>
                   )}
                 </CForm>
+
+                {/* Audit Log Retention Policy Section */}
+                <CCard className="border rounded-3 p-4 mb-4 bg-light shadow-sm">
+                  <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                      <h5 className="fw-semibold mb-1">
+                        {t('workspace.details.auditLogTitle', 'Audit Log Retention Policy')}
+                      </h5>
+                      <p className="text-muted small mb-0">
+                        {t(
+                          'workspace.details.auditLogSubtitle',
+                          'Configure how many days administrative and system audit logs are retained before automatic deletion.',
+                        )}
+                      </p>
+                    </div>
+                    <CBadge color="info" className="p-2 text-white">
+                      Current: {logRetentionDays} Days
+                    </CBadge>
+                  </div>
+                  <CRow className="g-3 align-items-end">
+                    <CCol md={6}>
+                      <CFormInput
+                        type="number"
+                        min={1}
+                        max={3650}
+                        label="Log Retention Period (Days)"
+                        value={logRetentionDays}
+                        disabled={!isManager}
+                        onChange={(e) => setLogRetentionDays(e.target.value)}
+                        text="Logs older than this threshold are automatically excluded and purged."
+                      />
+                    </CCol>
+                    <CCol md={6} className="d-flex gap-2">
+                      <CButton
+                        color="primary"
+                        disabled={!isManager || isSavingRetention}
+                        onClick={handleSaveRetention}
+                      >
+                        {isSavingRetention ? <CSpinner size="sm" /> : 'Update Retention Days'}
+                      </CButton>
+                      <CButton
+                        color="danger"
+                        variant="outline"
+                        disabled={!isManager || isPurging}
+                        onClick={handlePurgeNow}
+                      >
+                        {isPurging ? <CSpinner size="sm" /> : 'Purge Expired Now'}
+                      </CButton>
+                    </CCol>
+                  </CRow>
+                  {retentionStatusMsg && (
+                    <div className="mt-3">
+                      <CAlert color={retentionStatusType} dismissible>
+                        {retentionStatusMsg}
+                      </CAlert>
+                    </div>
+                  )}
+                </CCard>
               </div>
             )}
           </CCardBody>

@@ -3,8 +3,8 @@ import { Skeleton } from './Skeleton';
 import { AppLoader } from './AppLoader';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
-import * as LucideIcons from 'lucide-react-native';
-import { CloudOff, Inbox } from 'lucide-react-native';
+import { CloudOff, Inbox, type LucideIcon } from 'lucide-react-native';
+import { getLucideIcon } from './iconRegistry';
 import { useIsNetworkBannerVisible, useReconnectEffect } from '../../src/features/network/NetworkRecoveryProvider';
 import * as React from 'react';
 import { FlatList, RefreshControl, View, StyleProp, ViewStyle, Platform } from 'react-native';
@@ -33,12 +33,10 @@ export interface PaginatedListProps<T> {
   paginationSummary?: boolean;
 }
 
-const getEmptyIconComponent = (iconName?: string): LucideIcons.LucideIcon => {
-  if (iconName && iconName in LucideIcons) {
-    const IconComp = (LucideIcons as Record<string, any>)[iconName];
-    if (typeof IconComp === 'function' || typeof IconComp === 'object') {
-      return IconComp as LucideIcons.LucideIcon;
-    }
+const getEmptyIconComponent = (iconName?: string): LucideIcon => {
+  if (iconName) {
+    const resolved = getLucideIcon(iconName);
+    if (resolved) return resolved;
   }
   return Inbox;
 };

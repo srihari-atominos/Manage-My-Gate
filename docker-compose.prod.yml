@@ -7,6 +7,11 @@
 #   - Frontend UI (Nginx Alpine Static Bundle)  -> Port 3005:80
 # ==============================================================================
 
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
 
 services:
   # ----------------------------------------------------------------------------
@@ -16,6 +21,7 @@ services:
     image: mongo:7.0.14
     container_name: mmg-mongodb
     restart: always
+    logging: *default-logging
     environment:
       - GLIBC_TUNABLES=glibc.pthread.rseq=0
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER:-manageadmin}
@@ -55,6 +61,7 @@ services:
     image: mongo:7.0.14
     container_name: mmg-mongodb-rs-init
     restart: "no"
+    logging: *default-logging
     environment:
       - GLIBC_TUNABLES=glibc.pthread.rseq=0
       - TZ=${TZ:-Asia/Kolkata}
@@ -78,6 +85,7 @@ services:
     image: redis:alpine
     container_name: mmg-redis
     restart: always
+    logging: *default-logging
     ports:
       - "127.0.0.1:${REDIS_PORT_EXTERNAL:-6379}:6379"
     volumes:
@@ -94,9 +102,10 @@ services:
   # 4. Backend Application API
   # ----------------------------------------------------------------------------
   backend:
-    image: ${BACKEND_IMAGE:-atocash/manage-my-gate-server:prd1.0}
+    image: ${BACKEND_IMAGE:-atocash/manage-my-gate-server:prd1.3}
     container_name: ${BACKEND_CONTAINER_NAME:-nahom-backend}
     restart: always
+    logging: *default-logging
     ports:
       - "127.0.0.1:${SERVER_PORT:-5007}:5000"
     environment:
@@ -122,10 +131,10 @@ services:
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
       - MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID:-00000000-0000-0000-0000-000000000000}
       - MICROSOFT_TENANT_ID=${MICROSOFT_TENANT_ID:-common}
-      - CLIENT_URL=${CLIENT_URL:-https://managemygate.e3esg.com}
-      - APP_CLIENT_URL=${APP_CLIENT_URL:-https://managemygate.e3esg.com}
-      - WEB_CLIENT_URL=${WEB_CLIENT_URL:-https://managemygate.e3esg.com}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://managemygate.e3esg.com}
+      - CLIENT_URL=${CLIENT_URL:-https://nahom.e3esg.com}
+      - APP_CLIENT_URL=${APP_CLIENT_URL:-https://nahom.e3esg.com}
+      - WEB_CLIENT_URL=${WEB_CLIENT_URL:-https://nahom.e3esg.com}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://nahom.e3esg.com,https://managemygate.e3esg.com}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -138,15 +147,37 @@ services:
   # 5. Frontend Web Application (Nginx)
   # ----------------------------------------------------------------------------
   frontend:
-    image: ${FRONTEND_IMAGE:-atocash/manage-my-gate-client:prd1.0}
+    image: ${FRONTEND_IMAGE:-atocash/manage-my-gate-client:prd1.3}
     container_name: ${FRONTEND_CONTAINER_NAME:-nahom-frontend}
     restart: always
+    logging: *default-logging
     ports:
       - "${CLIENT_PORT:-3005}:80"
     environment:
       - TZ=${TZ:-Asia/Kolkata}
     depends_on:
       - backend
+    networks:
+      - mmg-network
+
+  # ----------------------------------------------------------------------------
+  # 6. Log Cleaner Maintenance Service (Automatically truncates logs > 30 days)
+  # ----------------------------------------------------------------------------
+  log-cleaner:
+    image: alpine:latest
+    container_name: ${LOG_CLEANER_CONTAINER_NAME:-nahom-log-cleaner}
+    restart: always
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:rw
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          echo "[$(date)] Running production Docker container log cleanup for files older than 30 days..."
+          find /var/lib/docker/containers/ -type f -name "*-json.log" -mtime +30 -exec truncate -s 0 {} \; 2>/dev/null || true
+          sleep 86400
+        done
     networks:
       - mmg-network
 

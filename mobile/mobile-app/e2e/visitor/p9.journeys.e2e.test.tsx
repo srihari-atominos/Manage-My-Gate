@@ -60,9 +60,6 @@ describe('P9 full journeys', () => {
     const invite = await renderScreen(<InviteVisitorScreen />);
     await typeInto(invite, 'e.g. Ramesh Chandra', 'Journey Jaya');
     await typePhone(invite, 'guest-phone', '9812345678');
-    await tap(invite, 'Continue');
-    await tap(invite, 'Continue');
-    await tap(invite, 'Continue');
     await tap(invite, 'Generate Pass');
     const code = await codeOnScreen(invite);
     await invite.unmount();
@@ -120,16 +117,12 @@ describe('P9 full journeys', () => {
     const wizard = await renderScreen(<StaffPassScreen />);
     await typeInto(wizard, 'e.g. Sunita Devi, Ramesh Plumber', 'Journey Maid');
     await typePhone(wizard, 'staff-phone', '9814444444');
-    await tap(wizard, 'Continue'); // → category
-    await tap(wizard, 'Continue'); // → date range
-    await tap(wizard, 'Continue'); // → weekdays
+    await tap(wizard, 'Continue'); // page 1 → page 2
     if (wizard.queryByText('Select All Days')) await tap(wizard, 'Select All Days');
-    await tap(wizard, 'Continue'); // → daily slot
     await tap(wizard, 'Custom Time Slot');
     const now = Date.now();
     await typeInto(wizard, '09:00 AM', hhmm(new Date(now - 60 * 60 * 1000)));
     await typeInto(wizard, '06:00 PM', hhmm(new Date(now + 60 * 60 * 1000)));
-    await tap(wizard, 'Continue'); // → review
     await tap(wizard, 'Generate Pass');
     const code = await codeOnScreen(wizard);
     await wizard.unmount();

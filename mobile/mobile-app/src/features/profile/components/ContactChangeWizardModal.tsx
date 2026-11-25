@@ -130,7 +130,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
   const isEmail = type === 'email';
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       transparent
       animationType="slide"

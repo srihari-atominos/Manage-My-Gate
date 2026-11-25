@@ -45,7 +45,7 @@ const PrivacyPolicyPage = () => {
       canonical.rel = 'canonical'
       document.head.appendChild(canonical)
     }
-    canonical.href = 'https://managemygate.e3esg.com/privacy-policy'
+    canonical.href = 'https://nahom.e3esg.com/privacy-policy'
   }, [])
 
   return (
@@ -105,12 +105,12 @@ const PrivacyPolicyPage = () => {
                       Welcome to <strong>Nahom</strong> (accessible via the <strong>Nahom</strong>{' '}
                       platform at{' '}
                       <a
-                        href="https://managemygate.e3esg.com"
+                        href="https://nahom.e3esg.com"
                         target="_blank"
                         rel="noreferrer"
                         className="text-decoration-none"
                       >
-                        https://managemygate.e3esg.com
+                        https://nahom.e3esg.com
                       </a>
                       ). This Privacy Policy explains how{' '}
                       <strong>Atominos Consulting Private Limited</strong> (&quot;Company&quot;,
@@ -152,12 +152,12 @@ const PrivacyPolicyPage = () => {
                             Official Website
                           </span>
                           <a
-                            href="https://managemygate.e3esg.com"
+                            href="https://nahom.e3esg.com"
                             target="_blank"
                             rel="noreferrer"
                             className="text-decoration-none"
                           >
-                            https://managemygate.e3esg.com
+                            https://nahom.e3esg.com
                           </a>
                         </CCol>
                         <CCol md={6}>
@@ -486,7 +486,7 @@ const PrivacyPolicyPage = () => {
                         <strong>Web Deletion Request:</strong> Users may submit an Account Deletion
                         request online at{' '}
                         <Link to="/delete-account" className="text-decoration-none fw-semibold">
-                          https://managemygate.e3esg.com/delete-account
+                          https://nahom.e3esg.com/delete-account
                         </Link>
                         .
                       </li>

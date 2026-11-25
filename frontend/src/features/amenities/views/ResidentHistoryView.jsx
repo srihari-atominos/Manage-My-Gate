@@ -1,9 +1,13 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import useResidentHistory from '../hooks/useResidentHistory.js'
 import { CCard, CCardBody } from '@coreui/react'
 import CancelBookingModal from '../components/booking/CancelBookingModal.jsx'
+import BookingApprovalModal from '../components/booking/BookingApprovalModal.jsx'
+import useResidentBookingSocket from '../hooks/useResidentBookingSocket.js'
+import useAmenityPayment from '../hooks/useAmenityPayment.js'
 import { cancelBooking } from '../services/amenityBookingApi.js'
+import { formatCurrency } from '../utils/amenityUtils.js'
 import toast from 'react-hot-toast'
 import '../styles/_amenities.scss'
 import AppLoader from '../../../components/common/AppLoader'
@@ -30,8 +34,79 @@ const calculateDuration = (start, end) => {
 
 const ResidentHistoryView = () => {
   const { bookings, loading, error, loadBookings } = useResidentHistory()
-  const [bookingToCancel, setBookingToCancel] = React.useState(null)
-  const [isCancelling, setIsCancelling] = React.useState(false)
+  const [bookingToCancel, setBookingToCancel] = useState(null)
+  const [isCancelling, setIsCancelling] = useState(false)
+  const [approvalModalData, setApprovalModalData] = useState(null)
+  const [approvalModalVisible, setApprovalModalVisible] = useState(false)
+  const { processPayment } = useAmenityPayment()
+
+  const handleApprovalDecision = useCallback((decision) => {
+    setApprovalModalData(decision)
+    setApprovalModalVisible(true)
+  }, [])
+
+  useResidentBookingSocket(loadBookings, handleApprovalDecision)
+
+  const handlePayNow = async (booking) => {
+    const due = Number(
+      booking.balanceAmount !== undefined
+        ? booking.balanceAmount
+        : booking.amountDue !== undefined
+          ? booking.amountDue
+          : booking.pricingDetails?.totalAmount || booking.totalPrice || booking.price || 0,
+    )
+    const intent = {
+      paymentId: booking.paymentId || booking._id,
+      orderId: booking._id,
+      amount: due,
+      currency: 'INR',
+      status: 'pending',
+    }
+    await processPayment({
+      paymentIntent: intent,
+      onSuccess: () => {
+        toast.success('Payment completed successfully! Gate pass is ready.')
+        loadBookings()
+        setApprovalModalVisible(false)
+      },
+      onFailure: (err) => {
+        toast.error(err?.message || 'Payment was cancelled or failed.')
+      },
+    })
+  }
+
+  const handleOpenPassModal = (booking) => {
+    setApprovalModalData({
+      action: 'APPROVED',
+      status: 'confirmed',
+      bookingStatus: 'CONFIRMED',
+      facilityName: booking.amenityId?.name,
+      bookingDate: booking.bookingDate,
+      startTime: booking.startTime,
+      endTime: booking.endTime,
+      reservationNumber: booking.bookingId || booking._id?.substring(0, 8).toUpperCase(),
+      qrCode: booking.qrCode,
+      isPaid: true,
+      balanceAmount: 0,
+    })
+    setApprovalModalVisible(true)
+  }
+
+  const handleOpenReasonModal = (booking) => {
+    setApprovalModalData({
+      action: 'REJECTED',
+      status: 'rejected',
+      bookingStatus: 'REJECTED',
+      facilityName: booking.amenityId?.name,
+      bookingDate: booking.bookingDate,
+      startTime: booking.startTime,
+      endTime: booking.endTime,
+      reservationNumber: booking.bookingId || booking._id?.substring(0, 8).toUpperCase(),
+      rejectionReason: booking.rejectionReason || booking.cancellationReason || 'Declined by Administrator',
+      refundAmount: booking.pricingDetails?.refundAmount || booking.refundAmount || 0,
+    })
+    setApprovalModalVisible(true)
+  }
 
   useEffect(() => {
     loadBookings()
@@ -213,14 +288,48 @@ const ResidentHistoryView = () => {
                           <td>{getPaymentStatusBadge(booking.paymentStatus, booking.status)}</td>
                           <td>{getQrStatusBadge(booking.qrStatus, booking.status)}</td>
                           <td>
-                            {['pending', 'confirmed'].includes(booking.status) && (
-                              <button
-                                className="btn btn-sm btn-outline-danger"
-                                onClick={() => setBookingToCancel(booking)}
-                              >
-                                Cancel
-                              </button>
-                            )}
+                            <div className="d-flex align-items-center gap-2">
+                              {/* If Approved and Payment Due */}
+                              {(booking.status === 'approved' || (booking.status === 'pending' && booking.approvalStatus === 'APPROVED')) &&
+                                !['paid', 'PAID', 'success'].includes(booking.paymentStatus) && (
+                                  <button
+                                    className="btn btn-sm btn-success text-white shadow-sm text-nowrap"
+                                    onClick={() => handlePayNow(booking)}
+                                  >
+                                    <i className="fa-solid fa-credit-card me-1"></i> Pay Now
+                                  </button>
+                                )}
+
+                              {/* If Confirmed, can view QR Pass */}
+                              {booking.status === 'confirmed' && (
+                                <button
+                                  className="btn btn-sm btn-outline-primary text-nowrap"
+                                  onClick={() => handleOpenPassModal(booking)}
+                                >
+                                  <i className="fa-solid fa-qrcode me-1"></i> Pass
+                                </button>
+                              )}
+
+                              {/* If Rejected, can view Rejection Reason */}
+                              {booking.status === 'rejected' && (
+                                <button
+                                  className="btn btn-sm btn-outline-secondary text-nowrap"
+                                  onClick={() => handleOpenReasonModal(booking)}
+                                >
+                                  <i className="fa-solid fa-circle-info me-1"></i> Reason
+                                </button>
+                              )}
+
+                              {/* Cancellation Option */}
+                              {['pending', 'confirmed'].includes(booking.status) && (
+                                <button
+                                  className="btn btn-sm btn-outline-danger text-nowrap"
+                                  onClick={() => setBookingToCancel(booking)}
+                                >
+                                  Cancel
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -239,6 +348,15 @@ const ResidentHistoryView = () => {
         onConfirm={handleConfirmCancel}
         booking={bookingToCancel}
         isSubmitting={isCancelling}
+      />
+
+      {/* Real-Time Booking Approval / Rejection Pop-up Modal */}
+      <BookingApprovalModal
+        visible={approvalModalVisible}
+        onClose={() => setApprovalModalVisible(false)}
+        data={approvalModalData}
+        onPayNow={handlePayNow}
+        onViewBookings={() => setApprovalModalVisible(false)}
       />
     </>
   )

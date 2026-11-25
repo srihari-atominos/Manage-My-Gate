@@ -134,12 +134,27 @@ export const INTERACTIVE_OPTION_SETS = Object.freeze({
     }))
   ),
 
+  DATE_PRESETS: Object.freeze([
+    { id: 'today', value: 'Today', label: 'Today', badge: 'Today' },
+    { id: 'tomorrow', value: 'Tomorrow', label: 'Tomorrow' },
+    { id: 'this_saturday', value: 'This Saturday', label: 'This Saturday', badge: 'Weekend' },
+    { id: 'this_sunday', value: 'This Sunday', label: 'This Sunday', badge: 'Weekend' },
+  ]),
+
   ARRIVAL_TIME_PRESETS: Object.freeze([
     { id: 'immediate', value: 'right now', label: 'Immediate (Right Now)', badge: 'Now' },
     { id: '15_mins', value: 'in 15 mins', label: 'In 15 Mins' },
     { id: '30_mins', value: 'in 30 mins', label: 'In 30 Mins' },
     { id: '1_hour', value: 'in 1 hour', label: 'In 1 Hour' },
     { id: 'evening', value: '6:00 PM', label: 'Evening (6:00 PM)' },
+  ]),
+
+  GROUP_COUNTS: Object.freeze([
+    { id: '2_guests', value: '2', label: '2 Guests' },
+    { id: '5_guests', value: '5', label: '5 Guests' },
+    { id: '10_guests', value: '10', label: '10 Guests' },
+    { id: '15_guests', value: '15', label: '15 Guests' },
+    { id: '20_guests', value: '20', label: '20 Guests' },
   ]),
 
   CAB_PROVIDERS: Object.freeze([
@@ -644,6 +659,69 @@ export function formatArchetypeLabel(arch) {
     INVENTORY_TOOLS: 'Inventory & Tools',
   };
   return map[arch] || arch.replace(/_/g, ' ');
+}
+
+export function buildVisitorPassTemplate(passType = 'GUEST', collected = {}) {
+  const normType = String(passType || 'GUEST').toUpperCase();
+  const datePresets = ['Today', 'Tomorrow', 'This Saturday', 'This Sunday'];
+  const timePresets = ['Immediate (Right Now)', 'In 15 Mins', 'In 30 Mins', 'In 1 Hour', 'Evening (6:00 PM)'];
+  const cabProviders = ['Uber', 'Ola', 'Rapido', 'Red Taxi', 'Namma Yatri', 'BluSmart', 'Auto / Local Taxi', 'Other'];
+  const deliveryPartners = ['Swiggy', 'Zomato', 'Amazon', 'Flipkart', 'Blinkit', 'Zepto', 'Courier', 'Other'];
+  const serviceCategories = ['Maid', 'Cook', 'Plumber', 'Electrician', 'Carpenter', 'Pest Control', 'Painter', 'Other'];
+
+  const base = {
+    passType: normType,
+    visitorName: collected.visitorName || '',
+    phone: collected.phone || '',
+    date: collected.date || formatDate(new Date()),
+    dateLabel: collected.dateLabel || 'Today',
+    slotTime: collected.slotTime || 'NOW',
+    vehicleNumber: collected.vehicleNumber || '',
+    purpose: collected.purpose || '',
+    datePresets,
+    timePresets,
+    allowCustomDate: true,
+    allowCustomTime: true,
+  };
+
+  switch (normType) {
+    case 'CAB':
+      return {
+        ...base,
+        vendor: collected.vendor || '',
+        cabProviders,
+        driverName: collected.visitorName || (collected.vendor ? `${collected.vendor} Driver` : ''),
+      };
+    case 'DELIVERY':
+      return {
+        ...base,
+        deliveryPartner: collected.deliveryPartner || collected.vendor || '',
+        deliveryPartners,
+        agentName: collected.visitorName || (collected.deliveryPartner ? `${collected.deliveryPartner} Delivery` : ''),
+        deliveryAction: collected.deliveryAction || 'Leave at Door',
+      };
+    case 'SERVICE':
+      return {
+        ...base,
+        serviceCategory: collected.serviceCategory || '',
+        serviceCategories,
+        staffName: collected.visitorName || '',
+      };
+    case 'GROUP':
+      return {
+        ...base,
+        groupTitle: collected.visitorName || '',
+        visitorCount: collected.visitorCount || 2,
+        groupGuests: Array.isArray(collected.visitors) ? collected.visitors : [],
+      };
+    case 'GUEST':
+    default:
+      return {
+        ...base,
+        passType: 'GUEST',
+        isIdProofPass: Boolean(collected.isIdProofPass),
+      };
+  }
 }
 
 export function buildAmenityCreationTemplate(archetype, collected = {}) {
@@ -2050,7 +2128,7 @@ export function extractVisitorPassIntentAndCount(text) {
     return { count, isGroup, isSeparate, isInfo, isAddAnother: false };
   }
 
-  const mCount = str.match(/(?:for|passes for|create a pass for|group of|generate passes for)\s+(\d+|[a-z\-]+)\s+(?:people|persons|guests|visitors|friends)\b/);
+  const mCount = str.match(/(?:for|with|passes for|create a pass for|group of|generate passes for)?\s*(\d+|[a-z\-]+)\s+(?:people|persons|guests|visitors|friends)\b/);
   if (mCount) {
     count = parseNaturalNumber(mCount[1]) || 1;
     if (count > 1 && !isSeparate) isGroup = true;
@@ -2888,7 +2966,7 @@ export function detectDirectIntent(text) {
   if (
     !/bring\s+(?:guests?|friends?|visitors?)\s+(?:to|in)\s+.*(?:pool|gym|clubhouse|court|amenity)/i.test(lower) &&
     !/(blacklist|banned|tripwire|gate\s*console|gate\s*logs?)/i.test(lower) &&
-    /(visitor|guest|visited|visitor pass|invite\b|invited|delivery pass|cab entry|gate entry|guard console|visitor log|gate approval|at the gate|\bpasses?\s+for\b|\b(?:create|issue|generate|make|get)\s+(?:a\s+)?pass\b|\bregister\s+[a-z]+|\b(?:cab|auto|taxi|uber|ola|delivery|courier|swiggy|zomato|amazon|service|staff|group)\s+pass(?:es)?\b|\bgroup\s+visit\b)/i.test(
+    /(visitor|guest|visited|visitor pass|invite\b|invited|delivery pass|cab entry|gate entry|guard console|visitor log|gate approval|at the gate|\bpasses?\s+for\b|\b(?:create|issue|generate|make|get|pre-?approve)\s+(?:a\s+)?(?:pass|cab|taxi|auto|uber|ola|rapido|blusmart|delivery|swiggy|zomato|guest|visitor|staff|service)\b|\bregister\s+[a-z]+|\b(?:cab|auto|taxi|uber|ola|delivery|courier|swiggy|zomato|amazon|service|staff|group)\s+pass(?:es)?\b|\b(?:swiggy|zomato|blinkit|zepto|dunzo)\s+(?:delivery|courier|agent)?\b|\bgroup\s+visit\b)/i.test(
       lower
     )
   ) {
@@ -3331,35 +3409,45 @@ export function formatVisitorPassQuestion(collected = {}, missing = [], seed = '
   const passType = collected.passType;
 
   if (passType === 'CAB') {
-    if (!collected.slotTime && !collected.vehicleNumber && !collected.vendor) {
-      return 'What is the cab service/vehicle registration number (e.g. Uber, Ola KA01AB1234) and when is it arriving? (e.g. in 15 mins or 5:30 PM)';
+    if (!collected.vendor) {
+      return 'Cab provider (e.g. Uber, Ola, Rapido, BluSmart) is required. Which cab service are you taking?';
+    }
+    if (!collected.slotTime && !collected.date) {
+      return `When is the ${collected.vendor} arriving? (e.g. in 15 mins, or at a specific time like 5:30 PM)`;
     }
     if (!collected.slotTime) {
-      return `When is the ${collected.vendor || 'cab'} arriving? (e.g. in 15 mins, or at a specific time like 5:30 PM)`;
+      return `What time is the ${collected.vendor} arriving? (e.g. in 15 mins, or at 5:30 PM)`;
     }
-    if (!collected.vehicleNumber && !collected.vendor) {
-      return 'What is the vehicle number or cab provider? (e.g. Uber KA01AB1234, or you can skip if unknown)';
+    if (!collected.date) {
+      return `What date is the ${collected.vendor} arriving? (e.g. Today or Tomorrow)`;
     }
   }
 
   if (passType === 'DELIVERY') {
-    if (!collected.slotTime && !collected.vendor && !collected.deliveryPartner) {
-      return 'Which delivery partner (e.g. Swiggy, Zomato, Amazon) and when are they arriving? (e.g. in 20 mins or 1:00 PM)';
+    if (!collected.deliveryPartner && !collected.vendor) {
+      return 'Delivery partner (e.g. Swiggy, Zomato, Amazon, Blinkit) is required. Which company is delivering?';
+    }
+    const partner = collected.deliveryPartner || collected.vendor;
+    if (!collected.slotTime && !collected.date) {
+      return `When is the ${partner} delivery expected to arrive? (e.g. in 20 mins or 1:30 PM)`;
     }
     if (!collected.slotTime) {
-      return `When is the ${collected.deliveryPartner || collected.vendor || 'delivery'} expected to arrive? (e.g. in 20 mins or at 1:30 PM)`;
+      return `What time is the ${partner} delivery arriving? (e.g. in 20 mins or at 1:30 PM)`;
     }
-    if (!collected.deliveryPartner && !collected.vendor) {
-      return 'Which delivery company or partner is this for? (e.g. Swiggy, Zomato, Amazon)';
+    if (!collected.date) {
+      return `What date is the ${partner} delivery arriving? (e.g. Today or Tomorrow)`;
     }
   }
 
   if (passType === 'SERVICE') {
-    if (!collected.visitorName && !collected.date && !collected.slotTime) {
-      return 'What service is visiting (e.g. Maid, Electrician Ramesh, Plumber) and what date and time will they arrive? (e.g. Tomorrow at 10 AM)';
+    if (!collected.serviceCategory && !collected.visitorName) {
+      return 'Service category and staff name are required for contractor entry. Who will be visiting and for what work? (e.g. Electrician Ramesh)';
+    }
+    if (!collected.serviceCategory) {
+      return 'What type of service or maintenance is this for? (e.g. Maid, Plumber, Electrician, Cook)';
     }
     if (!collected.visitorName) {
-      return 'What is the service provider or staff member name? (e.g. Ramesh - Electrician, or Maid)';
+      return 'What is the staff or technician\'s name? (e.g. Ramesh - Electrician)';
     }
     if (!collected.date && !collected.slotTime) {
       return `What date and time is ${collected.visitorName} scheduled to visit? (e.g. Tomorrow at 10 AM)`;
@@ -3376,7 +3464,10 @@ export function formatVisitorPassQuestion(collected = {}, missing = [], seed = '
     if (!collected.visitorCount && !collected.visitorName && !collected.date && !collected.slotTime) {
       return 'How many guests are in the group, and what date and time will they arrive? (e.g. 5 guests tonight at 8 PM)';
     }
-    if (!collected.visitorName && (!collected.visitors || collected.visitors.length === 0) && !collected.visitorCount) {
+    if (!collected.visitorName && (!collected.visitors || collected.visitors.length === 0)) {
+      return 'What is the group name or primary contact person? (e.g. Birthday Party or Rahul & Team)';
+    }
+    if (!collected.visitorCount || collected.visitorCount < 2) {
       return 'How many guests are visiting or what are their names? (e.g. 4 guests or Rahul, Priya, Arun)';
     }
     if (!collected.date && !collected.slotTime) {
@@ -3396,17 +3487,7 @@ export function formatVisitorPassQuestion(collected = {}, missing = [], seed = '
   }
 
   if (!collected.visitorName) {
-    if (collected.visitorCount === 2) {
-      return 'What are the names of both visitors? Please provide both names (e.g. Rahul and Priya)';
-    }
-    if (collected.visitorCount > 2) {
-      return `What are the names of the ${collected.visitorCount} visitors? (e.g. Rahul, Priya, and Arun)`;
-    }
-    const extra = [];
-    if (!collected.date) extra.push('date');
-    if (!collected.slotTime) extra.push('arrival time');
-    const extraHint = extra.length > 0 ? ` (along with their ${extra.join(' and ')} if known)` : '';
-    return `What is the visitor's name?${extraHint}`;
+    return 'Visitor name is compulsory to issue a gate security pass. Who will be visiting?';
   }
 
   if (!collected.date && !collected.slotTime) {
@@ -4988,10 +5069,10 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
         collected.vendor = cabProv;
         extractedAny = true;
       }
-      if (!collected.visitorName) {
-        collected.visitorName = collected.vendor ? `${collected.vendor} Driver` : 'Cab Driver';
+      if (!collected.visitorName && collected.vendor) {
+        collected.visitorName = `${collected.vendor} Driver`;
       }
-      if (!collected.date) {
+      if (!collected.date && (dateRes || collected.vendor)) {
         collected.date = formatDate(refDate);
         collected.dateLabel = 'Today';
       }
@@ -5001,10 +5082,10 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
         collected.deliveryPartner = delPartner;
         extractedAny = true;
       }
-      if (!collected.visitorName) {
-        collected.visitorName = collected.deliveryPartner ? `${collected.deliveryPartner} Delivery` : 'Delivery Partner';
+      if (!collected.visitorName && collected.deliveryPartner) {
+        collected.visitorName = `${collected.deliveryPartner} Delivery`;
       }
-      if (!collected.date) {
+      if (!collected.date && (dateRes || collected.deliveryPartner)) {
         collected.date = formatDate(refDate);
         collected.dateLabel = 'Today';
       }
@@ -5016,10 +5097,8 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
       }
       const srvName = extractVisitorName(text);
       if (srvName) {
-        collected.visitorName = collected.serviceCategory ? `${srvName} (${collected.serviceCategory})` : srvName;
+        collected.visitorName = srvName;
         extractedAny = true;
-      } else if (!collected.visitorName && collected.serviceCategory) {
-        collected.visitorName = collected.serviceCategory;
       }
     } else if (collected.passType === 'GROUP' || collected.isGroupPass) {
       collected.isGroupPass = true;
@@ -5034,20 +5113,45 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
         collected.visitorName = grpName;
         extractedAny = true;
       }
+    } else {
+      // GUEST
+      const gName = extractVisitorName(text);
+      if (gName) {
+        collected.visitorName = gName;
+        extractedAny = true;
+      }
     }
 
     if (extractedAny || (!directIntent || directIntent === INTENTS.VISITOR_MANAGEMENT || directIntent === INTENTS.VISITOR_PASS_CREATE)) {
       const missing = [];
       if (!collected.passType) {
         missing.push('passType');
-      } else if (collected.passType === 'CAB' || collected.passType === 'DELIVERY') {
+      } else if (collected.passType === 'CAB') {
+        if (!collected.vendor) missing.push('vendor');
+        if (!collected.date) missing.push('date');
+        if (!collected.slotTime) missing.push('slotTime');
+      } else if (collected.passType === 'DELIVERY') {
+        if (!collected.deliveryPartner && !collected.vendor) missing.push('deliveryPartner');
+        if (!collected.date) missing.push('date');
+        if (!collected.slotTime) missing.push('slotTime');
+      } else if (collected.passType === 'SERVICE') {
+        if (!collected.serviceCategory) missing.push('serviceCategory');
+        if (!collected.visitorName) missing.push('visitorName');
+        if (!collected.date) missing.push('date');
+        if (!collected.slotTime) missing.push('slotTime');
+      } else if (collected.passType === 'GROUP' || collected.isGroupPass) {
+        if (!collected.visitorName && (!collected.visitors || collected.visitors.length === 0)) missing.push('visitorName');
+        if (!collected.visitorCount || collected.visitorCount < 2) missing.push('visitorCount');
         if (!collected.date) missing.push('date');
         if (!collected.slotTime) missing.push('slotTime');
       } else {
+        // GUEST
         if (!collected.visitorName && (!collected.visitors || collected.visitors.length === 0)) missing.push('visitorName');
         if (!collected.date) missing.push('date');
         if (!collected.slotTime) missing.push('slotTime');
       }
+
+      const visitorTemplate = buildVisitorPassTemplate(collected.passType, collected);
 
       if (missing.length === 0) {
         return {
@@ -5058,6 +5162,7 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
           nextQuestion: null,
           interactionType: 'confirmation',
           awaitingConfirmation: true,
+          visitorTemplate,
         };
       }
 
@@ -5071,6 +5176,7 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
         nextQuestion,
         interactionType: 'clarification',
         awaitingConfirmation: false,
+        visitorTemplate,
       };
     }
   }
@@ -6081,9 +6187,11 @@ function handleFreshIntent(intent, text, refDate, user = null, prev = null, inco
 
       const isCreateRequest =
         /^(?:please\s+)?(?:invite|pass\s+for|passes\s+for)\b/i.test(text.trim()) ||
-        /(create|new|generate|issue|make|book|invite|register)\s+.*(pass|entry|visitor|guest)/i.test(text) ||
+        /(create|new|generate|issue|make|book|invite|register|pre-?approve)\s+.*(pass|entry|visitor|guest|cab|taxi|auto|uber|ola|delivery|swiggy|service)/i.test(text) ||
         /\b(?:cab|auto|taxi|uber|ola|delivery|courier|swiggy|zomato|amazon|service|staff|group|guest)\s+pass(?:es)?\b/i.test(text) ||
+        /\b(?:swiggy|zomato|blinkit|zepto|dunzo)\s+(?:delivery|courier|agent)?\b/i.test(text) ||
         /\bgroup\s+visit\b/i.test(text) ||
+        /\b\d+\s+guests\b/i.test(text) ||
         /create.*pass/i.test(text) ||
         /invite.*guest/i.test(text) ||
         /register\s+[a-z]+/i.test(text) ||
@@ -6144,14 +6252,14 @@ function handleFreshIntent(intent, text, refDate, user = null, prev = null, inco
         collected.passType = passType || (multVisitors.length > 1 ? 'GROUP' : 'GUEST');
 
         if (collected.passType === 'CAB') {
-          const provider = extractCabProvider(text) || 'Cab';
-          collected.vendor = provider;
-          collected.visitorName = vName || `${provider} Driver`;
+          const provider = extractCabProvider(text);
+          if (provider) collected.vendor = provider;
+          collected.visitorName = vName || (collected.vendor ? `${collected.vendor} Driver` : '');
           if (vehicle) collected.vehicleNumber = vehicle;
           if (dateRes) {
             collected.date = dateRes.type === 'range' ? dateRes.startDate : dateRes.date;
             collected.dateLabel = dateRes.label;
-          } else {
+          } else if (collected.vendor) {
             collected.date = formatDate(refDate);
             collected.dateLabel = 'Today';
           }
@@ -6162,13 +6270,13 @@ function handleFreshIntent(intent, text, refDate, user = null, prev = null, inco
             collected.slotTime = timeRes;
           }
         } else if (collected.passType === 'DELIVERY') {
-          const partner = extractDeliveryPartner(text) || 'Delivery Partner';
-          collected.deliveryPartner = partner;
-          collected.visitorName = vName || `${partner} Delivery`;
+          const partner = extractDeliveryPartner(text);
+          if (partner) collected.deliveryPartner = partner;
+          collected.visitorName = vName || (collected.deliveryPartner ? `${collected.deliveryPartner} Delivery` : '');
           if (dateRes) {
             collected.date = dateRes.type === 'range' ? dateRes.startDate : dateRes.date;
             collected.dateLabel = dateRes.label;
-          } else {
+          } else if (collected.deliveryPartner) {
             collected.date = formatDate(refDate);
             collected.dateLabel = 'Today';
           }
@@ -6179,9 +6287,9 @@ function handleFreshIntent(intent, text, refDate, user = null, prev = null, inco
             collected.slotTime = timeRes;
           }
         } else if (collected.passType === 'SERVICE') {
-          const srvCat = extractServiceCategory(text) || 'Staff';
-          collected.serviceCategory = srvCat;
-          collected.visitorName = vName ? `${vName} (${srvCat})` : srvCat;
+          const srvCat = extractServiceCategory(text);
+          if (srvCat) collected.serviceCategory = srvCat;
+          collected.visitorName = vName || '';
           if (dateRes) {
             collected.date = dateRes.type === 'range' ? dateRes.startDate : dateRes.date;
             collected.dateLabel = dateRes.label;
@@ -6237,14 +6345,32 @@ function handleFreshIntent(intent, text, refDate, user = null, prev = null, inco
         if (vehicle && !collected.vehicleNumber) collected.vehicleNumber = vehicle;
 
         const missing = [];
-        if (collected.passType === 'CAB' || collected.passType === 'DELIVERY') {
+        if (collected.passType === 'CAB') {
+          if (!collected.vendor) missing.push('vendor');
+          if (!collected.date) missing.push('date');
+          if (!collected.slotTime) missing.push('slotTime');
+        } else if (collected.passType === 'DELIVERY') {
+          if (!collected.deliveryPartner && !collected.vendor) missing.push('deliveryPartner');
+          if (!collected.date) missing.push('date');
+          if (!collected.slotTime) missing.push('slotTime');
+        } else if (collected.passType === 'SERVICE') {
+          if (!collected.serviceCategory) missing.push('serviceCategory');
+          if (!collected.visitorName) missing.push('visitorName');
+          if (!collected.date) missing.push('date');
+          if (!collected.slotTime) missing.push('slotTime');
+        } else if (collected.passType === 'GROUP' || collected.isGroupPass) {
+          if (!collected.visitorName && (!collected.visitors || collected.visitors.length === 0)) missing.push('visitorName');
+          if (!collected.visitorCount || collected.visitorCount < 2) missing.push('visitorCount');
           if (!collected.date) missing.push('date');
           if (!collected.slotTime) missing.push('slotTime');
         } else {
+          // GUEST
           if (!collected.visitorName && (!collected.visitors || collected.visitors.length === 0)) missing.push('visitorName');
           if (!collected.date) missing.push('date');
           if (!collected.slotTime) missing.push('slotTime');
         }
+
+        const visitorTemplate = buildVisitorPassTemplate(collected.passType, collected);
 
         if (missing.length === 0) {
           return {
@@ -6255,6 +6381,7 @@ function handleFreshIntent(intent, text, refDate, user = null, prev = null, inco
             nextQuestion: null,
             interactionType: 'confirmation',
             awaitingConfirmation: true,
+            visitorTemplate,
           };
         }
 
@@ -6268,6 +6395,7 @@ function handleFreshIntent(intent, text, refDate, user = null, prev = null, inco
           nextQuestion,
           interactionType: 'clarification',
           awaitingConfirmation: false,
+          visitorTemplate,
         };
       }
 
@@ -6883,6 +7011,9 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
 
   // 2. Visitor Management
   else if (state.activeIntent === INTENTS.VISITOR_PASS_CREATE || state.activeIntent === INTENTS.VISITOR_MANAGEMENT) {
+    if (!state.visitorTemplate && collected.passType) {
+      state.visitorTemplate = buildVisitorPassTemplate(collected.passType, collected);
+    }
     if (missing.includes('passType') || !collected.passType) {
       options = INTERACTIVE_OPTION_SETS.VISITOR_INVITATION.map((opt) => ({ ...opt }));
       interactiveConfig = {
@@ -6893,15 +7024,6 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
         title: 'Select Invitation Type:',
         customPlaceholder: 'Or describe your visitor...',
       };
-    } else if (missing.includes('slotTime') || !collected.slotTime) {
-      options = INTERACTIVE_OPTION_SETS.ARRIVAL_TIME_PRESETS.map((opt) => ({ ...opt }));
-      interactiveConfig = {
-        mode: 'single',
-        targetField: 'slotTime',
-        allowDeselect: true,
-        allowCustomText: true,
-        title: 'Choose Arrival Time:',
-      };
     } else if (collected.passType === 'CAB' && (missing.includes('vendor') || !collected.vendor)) {
       options = INTERACTIVE_OPTION_SETS.CAB_PROVIDERS.map((opt) => ({ ...opt }));
       interactiveConfig = {
@@ -6911,11 +7033,11 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
         allowCustomText: true,
         title: 'Select Cab Provider:',
       };
-    } else if (collected.passType === 'DELIVERY' && (missing.includes('vendor') || !collected.deliveryPartner)) {
+    } else if (collected.passType === 'DELIVERY' && (missing.includes('deliveryPartner') || (!collected.deliveryPartner && !collected.vendor))) {
       options = INTERACTIVE_OPTION_SETS.DELIVERY_PARTNERS.map((opt) => ({ ...opt }));
       interactiveConfig = {
         mode: 'single',
-        targetField: 'vendor',
+        targetField: 'deliveryPartner',
         allowDeselect: true,
         allowCustomText: true,
         title: 'Select Delivery Partner:',
@@ -6928,6 +7050,36 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
         allowDeselect: true,
         allowCustomText: true,
         title: 'Select Service Type:',
+      };
+    } else if (collected.passType === 'GROUP' && (missing.includes('visitorCount') || !collected.visitorCount || collected.visitorCount < 2)) {
+      options = INTERACTIVE_OPTION_SETS.GROUP_COUNTS.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'visitorCount',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Select Expected Guest Count:',
+        customPlaceholder: 'Or enter guest count (e.g. 10)...',
+      };
+    } else if (missing.includes('date') || !collected.date) {
+      options = INTERACTIVE_OPTION_SETS.DATE_PRESETS.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'date',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Choose Visit Date:',
+        customPlaceholder: 'Or enter custom date YYYY-MM-DD...',
+      };
+    } else if (missing.includes('slotTime') || !collected.slotTime) {
+      options = INTERACTIVE_OPTION_SETS.ARRIVAL_TIME_PRESETS.map((opt) => ({ ...opt }));
+      interactiveConfig = {
+        mode: 'single',
+        targetField: 'slotTime',
+        allowDeselect: true,
+        allowCustomText: true,
+        title: 'Choose Arrival Time:',
+        customPlaceholder: 'Or enter custom time (e.g. 5:30 PM)...',
       };
     }
   }
@@ -7025,13 +7177,17 @@ export function attachUniversalInteractiveOptions(state, userContext = null, his
   else if (state.activeIntent === INTENTS.AMENITY_BOOKING) {
     if (missing.includes('amenityName') || !collected.amenityName) {
       const dynamicAmenities = Array.isArray(state.presentedAmenityObjects) && state.presentedAmenityObjects.length > 0
-        ? state.presentedAmenityObjects.map((a, i) => ({
-            id: `amenity_${a.id || i}`,
-            value: a.name,
-            label: a.name,
-            badge: a.archetype ? a.archetype.replace(/_/g, ' ') : (a.category || a.type || 'Facility'),
-            description: `${a.pricing || 'Free'} • ${a.operationalHours || '06:00 - 22:00'} • Capacity: ${a.capacity || 'Standard'}`,
-          }))
+        ? state.presentedAmenityObjects.map((a, i) => {
+            const amenityId = a.id || a._id;
+            return {
+              id: `amenity_${amenityId || i}`,
+              value: a.name,
+              label: a.name,
+              badge: a.archetype ? a.archetype.replace(/_/g, ' ') : (a.category || a.type || 'Facility'),
+              description: `${a.pricing || 'Free'} • ${a.operationalHours || '06:00 - 22:00'} • Capacity: ${a.capacity || 'Standard'}`,
+              route: a.route || (amenityId ? `/(resident)/amenities/booking/${amenityId}` : undefined),
+            };
+          })
         : (Array.isArray(state.presentedAmenities) && state.presentedAmenities.length > 0
             ? state.presentedAmenities.map((name, i) => ({
                 id: `amenity_${i}`,
@@ -7522,6 +7678,10 @@ export function sanitizeConversationState(state) {
     ? state.complaintTemplate
     : undefined;
 
+  const visitorTemplate = state.visitorTemplate && typeof state.visitorTemplate === 'object'
+    ? state.visitorTemplate
+    : undefined;
+
   const presentedAmenityObjects = Array.isArray(state.presentedAmenityObjects)
     ? state.presentedAmenityObjects
     : undefined;
@@ -7541,6 +7701,7 @@ export function sanitizeConversationState(state) {
     ...(bookingTemplate ? { bookingTemplate } : {}),
     ...(creationTemplate ? { creationTemplate } : {}),
     ...(complaintTemplate ? { complaintTemplate } : {}),
+    ...(visitorTemplate ? { visitorTemplate } : {}),
     ...(presentedAmenityObjects ? { presentedAmenityObjects } : {}),
     ...(targetRoute ? { targetRoute } : {}),
     ...(targetName ? { targetName } : {}),

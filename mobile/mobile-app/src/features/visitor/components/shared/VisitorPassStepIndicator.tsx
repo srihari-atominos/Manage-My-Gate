@@ -18,6 +18,9 @@ export const VisitorPassStepIndicator: React.FC<VisitorPassStepIndicatorProps> =
   currentStepIndex,
 }) => {
   const { t, translateText } = useTranslation();
+  if (!steps || steps.length <= 1) {
+    return null;
+  }
   const currentStep = steps[currentStepIndex] || steps[0];
   const totalSteps = steps.length;
   const stepNumber = currentStepIndex + 1;

@@ -30,11 +30,13 @@ import {
   Keyboard,
   AccessibilityInfo,
   Text as RNText,
+  useWindowDimensions,
 } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { useGoogleAuthSession } from '@/src/features/auth/hooks/useGoogleAuthSession';
 import { AppleSignInButton } from '@/src/features/auth/components/AppleSignInButton';
 import {
@@ -91,6 +93,10 @@ interface PhoneFormValues {
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const { formMaxWidth: tabletFormMaxWidth } = useTabletLayout();
+  const isCompact = windowHeight < 780;
+  const isVeryCompact = windowHeight < 680;
   const { t } = useTranslation();
   const dispatch = useDispatch();
   
@@ -167,15 +173,11 @@ export default function LoginScreen() {
     return () => sub?.remove?.();
   }, []);
 
-  // Keyboard state & scroll lock management
+  // Keyboard state & scroll ref
   const { keyboardShown } = useKeyboard();
   const scrollRef = React.useRef<ScrollView>(null);
 
-  React.useEffect(() => {
-    if (!keyboardShown) {
-      scrollRef.current?.scrollTo({ y: 0, animated: true });
-    }
-  }, [keyboardShown]);
+
 
   // 1. Background Cinematic Parallax Drivers (Subtle slow breathing drift)
   const bgTranslateX = React.useRef(new Animated.Value(0)).current;
@@ -700,21 +702,25 @@ export default function LoginScreen() {
           ref={scrollRef}
           extraScrollHeight={56}
           enableAutoScroll={Platform.OS !== 'ios'}
-          scrollEnabled={keyboardShown}
-          bounces={false}
+          scrollEnabled={true}
+          bounces={true}
           alwaysBounceVertical={false}
-          overScrollMode="never"
+          overScrollMode="always"
           contentContainerStyle={{
             flexGrow: 1,
-            paddingTop: Math.max(insets.top, 20) + 4,
-            paddingBottom: Math.max(insets.bottom, 16) + 8,
+            justifyContent: isCompact ? 'flex-start' : 'center',
+            paddingTop: Math.max(insets.top, 16) + (isCompact ? 4 : 8),
+            paddingBottom: Math.max(insets.bottom, 24) + 48,
           }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           className="px-5"
         >
-          <View className="max-w-sm mx-auto w-full">
+          <View
+            className="max-w-sm sm:max-w-md mx-auto w-full"
+            style={tabletFormMaxWidth ? { maxWidth: tabletFormMaxWidth } : undefined}
+          >
             {/* Logo Emblem with Luxury Reveal & Weightless Float */}
             <Animated.View
               style={{
@@ -728,7 +734,7 @@ export default function LoginScreen() {
               }}
               pointerEvents="none"
             >
-              <NahomEmblem size={106} />
+              <NahomEmblem size={isVeryCompact ? 72 : isCompact ? 84 : 106} />
             </Animated.View>
 
             {/* App Name: N (Orange), A (White), H (Orange House SVG with white window), O (White), M (Orange) */}
@@ -760,7 +766,7 @@ export default function LoginScreen() {
                   elevation: 6,
                 }}
               >
-                <NahomThemedTitle fontSize={28} variant="house" textColor="#FFFFFF" orangeColor="#FF7A1A" />
+                <NahomThemedTitle fontSize={isCompact ? 24 : 28} variant="house" textColor="#FFFFFF" orangeColor="#FF7A1A" />
               </View>
             </Animated.View>
 
@@ -773,16 +779,16 @@ export default function LoginScreen() {
                 ],
                 alignItems: 'center',
                 justifyContent: 'center',
-                marginTop: 18,
-                marginBottom: 16,
+                marginTop: isCompact ? 10 : 18,
+                marginBottom: isCompact ? 10 : 16,
               }}
             >
               <RNText
                 style={{
                   color: '#FFFFFF',
                   fontWeight: '700',
-                  fontSize: 28,
-                  lineHeight: 38,
+                  fontSize: isCompact ? 24 : 28,
+                  lineHeight: isCompact ? 32 : 38,
                   textAlign: 'center',
                   letterSpacing: -0.4,
                   includeFontPadding: false,
@@ -797,10 +803,10 @@ export default function LoginScreen() {
                 style={{
                   color: '#FFFFFF',
                   fontWeight: '500',
-                  fontSize: 15,
-                  lineHeight: 22,
+                  fontSize: isCompact ? 13.5 : 15,
+                  lineHeight: isCompact ? 19 : 22,
                   textAlign: 'center',
-                  marginTop: 4,
+                  marginTop: 3,
                   includeFontPadding: false,
                   textShadowColor: 'rgba(0, 0, 0, 0.75)',
                   textShadowOffset: { width: 0, height: 1 },
@@ -828,7 +834,7 @@ export default function LoginScreen() {
                   borderColor: '#E2E8F0',
                   borderWidth: 1.5,
                   borderRadius: 28,
-                  padding: 22,
+                  padding: isCompact ? 18 : 22,
                   overflow: 'hidden',
                   shadowColor: '#64748B',
                   shadowOffset: { width: 0, height: 8 },
@@ -1031,7 +1037,7 @@ export default function LoginScreen() {
                         disabled={deviceOffline || isSubmittingBasic || isSubmittingPhone || googleLoading || (otpSent && emailOtpCode.length < 6)}
                         activeOpacity={0.9}
                         style={{
-                          height: 56,
+                          height: isCompact ? 50 : 56,
                           borderRadius: 30,
                           shadowColor: '#FF7A1A',
                           shadowOffset: { width: 0, height: 6 },
@@ -1080,7 +1086,7 @@ export default function LoginScreen() {
                         ) : (
                           <View className="flex-row items-center justify-center gap-2.5 z-10">
                             <Send size={18} color="#FFFFFF" strokeWidth={2.4} style={{ transform: [{ rotate: '-10deg' }] }} />
-                            <Text style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 16.5, includeFontPadding: false }}>
+                            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 16.5, includeFontPadding: false }}>
                               {otpSent ? t('verify_and_sign_in', 'Verify & Sign In') : t('send_otp', 'Send OTP')}
                             </Text>
                             <Animated.View style={{ transform: [{ translateX: arrowShiftX }] }}>
@@ -1213,7 +1219,7 @@ export default function LoginScreen() {
                         disabled={deviceOffline || isSubmittingBasic || isSubmittingPhone || googleLoading || (otpSent && phoneOtpCode.length < 4)}
                         activeOpacity={0.9}
                         style={{
-                          height: 56,
+                          height: isCompact ? 50 : 56,
                           borderRadius: 30,
                           shadowColor: '#FF7A1A',
                           shadowOffset: { width: 0, height: 6 },
@@ -1262,7 +1268,7 @@ export default function LoginScreen() {
                         ) : (
                           <View className="flex-row items-center justify-center gap-2.5 z-10">
                             <Send size={18} color="#FFFFFF" strokeWidth={2.4} style={{ transform: [{ rotate: '-10deg' }] }} />
-                            <Text style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 16.5, includeFontPadding: false }}>
+                            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 16.5, includeFontPadding: false }}>
                               {otpSent ? t('verify_and_sign_in', 'Verify & Sign In') : t('send_otp', 'Send OTP')}
                             </Text>
                             <Animated.View style={{ transform: [{ translateX: arrowShiftX }] }}>
@@ -1277,7 +1283,7 @@ export default function LoginScreen() {
               </View>
 
               {/* OR CONTINUE WITH Divider */}
-              <View className="flex-row items-center my-4 gap-3">
+              <View className={isCompact ? "flex-row items-center my-3 gap-3" : "flex-row items-center my-4 gap-3"}>
                 <View className="flex-1 h-[1px] bg-white/40" />
                 <Text
                   className="text-[11px] font-bold tracking-widest uppercase font-sans"
@@ -1310,7 +1316,7 @@ export default function LoginScreen() {
 
               {/* Bottom Tagline: Display only Connect Harmony with subtle orange decorative lines */}
               <View
-                className="w-full items-center justify-center mt-5 mb-2"
+                className={isCompact ? "w-full items-center justify-center mt-3 mb-1" : "w-full items-center justify-center mt-5 mb-2"}
               >
                 <View
                   style={{
@@ -1374,7 +1380,7 @@ export default function LoginScreen() {
                   accessibilityRole="link"
                   accessibilityLabel={t('privacy_policy', 'Privacy Policy')}
                   onPress={() => {
-                    const legalBase = Platform.OS === 'ios' ? 'https://nahom.e3esg.com' : 'https://managemygate.e3esg.com';
+                    const legalBase = 'https://nahom.e3esg.com';
                     void WebBrowser.openBrowserAsync(`${legalBase}/privacy-policy`);
                   }}
                   hitSlop={8}
@@ -1388,7 +1394,7 @@ export default function LoginScreen() {
                   accessibilityRole="link"
                   accessibilityLabel={t('terms_conditions', 'Terms of Service')}
                   onPress={() => {
-                    const legalBase = Platform.OS === 'ios' ? 'https://nahom.e3esg.com' : 'https://managemygate.e3esg.com';
+                    const legalBase = 'https://nahom.e3esg.com';
                     void WebBrowser.openBrowserAsync(`${legalBase}/terms`);
                   }}
                   hitSlop={8}

@@ -82,12 +82,8 @@ export const useDirectory = () => {
 
   useFocusEffect(
     useCallback(() => {
-      // Refresh on focus so role assignments saved on another screen appear
-      // immediately. The short delay also debounces search and tab changes.
-      const timer = setTimeout(() => {
-        loadData(1);
-      }, 300);
-      return () => clearTimeout(timer);
+      // Refresh on focus so directory stays current across navigation
+      loadData(1);
     }, [loadData])
   );
 

@@ -64,52 +64,52 @@ export const VisitorInvitationTypeSheet: React.FC<VisitorInvitationTypeSheetProp
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('select_invitation_type', 'Select Invitation Type')}>
+      <View className="gap-2.5 sm:gap-3 pb-8">
+        <Text variant="muted" className="text-xs text-muted-foreground px-1 leading-relaxed mb-0.5">
+          {t('select_visitor_pass_type_desc', 'Choose the type of visitor pass to generate the appropriate multi-step entry approval.')}
+        </Text>
 
-        <View className="gap-3 pb-6">
-          <Text variant="muted" className="text-xs px-1">
-            {t('select_visitor_pass_type_desc', 'Choose the type of visitor pass to generate the appropriate multi-step entry approval.')}
-          </Text>
+        {INVITATION_OPTIONS.map((option) => {
+          const IconComp = option.icon;
+          return (
+            <TouchableOpacity
+              key={option.type}
+              onPress={() => {
+                onSelectType(option.type);
+                onClose();
+              }}
+              activeOpacity={0.7}
+              className="flex-row items-start bg-card border border-border/80 rounded-2xl p-3.5 sm:p-4 gap-3 sm:gap-3.5 active:bg-muted/30 shadow-2xs"
+            >
+              <View className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 items-center justify-center shrink-0 mt-0.5">
+                <IconComp size={20} className="text-primary" />
+              </View>
 
-          {INVITATION_OPTIONS.map((option) => {
-            const IconComp = option.icon;
-            return (
-              <TouchableOpacity
-                key={option.type}
-                onPress={() => {
-                  onSelectType(option.type);
-                  onClose();
-                }}
-                activeOpacity={0.7}
-                className="flex-row items-center bg-card border border-border rounded-2xl p-3.5 gap-3.5 active:bg-muted/40"
-              >
-                <View className="w-11 h-11 rounded-xl bg-primary/10 items-center justify-center">
-                  <IconComp size={22} className="text-primary" />
-                </View>
-
-                <View className="flex-1 gap-0.5">
-                  <View className="flex-row items-center gap-2">
-                    <Text className="text-base font-bold text-foreground">
-                      {translateText(option.title)}
-                    </Text>
-                    {option.badge ? (
-                      <View className="bg-secondary px-2 py-0.5 rounded-full border border-border">
-                        <Text className="text-[10px] font-semibold text-secondary-foreground">
-                          {translateText(option.badge)}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
-                  <Text variant="muted" className="text-xs leading-4">
-                    {translateText(option.description)}
+              <View className="flex-1 min-w-0 gap-1">
+                <View className="flex-row items-center flex-wrap gap-1.5 sm:gap-2">
+                  <Text className="text-sm sm:text-base font-bold text-foreground">
+                    {translateText(option.title)}
                   </Text>
+                  {option.badge ? (
+                    <View className="bg-secondary px-2 py-0.5 rounded-full border border-border shrink-0">
+                      <Text className="text-[10px] font-semibold text-secondary-foreground">
+                        {translateText(option.badge)}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
+                <Text variant="muted" className="text-xs text-muted-foreground leading-5">
+                  {translateText(option.description)}
+                </Text>
+              </View>
 
+              <View className="self-center shrink-0 ms-1">
                 <ChevronRight size={18} className="text-muted-foreground" />
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
     </BottomSheet>
   );
 };

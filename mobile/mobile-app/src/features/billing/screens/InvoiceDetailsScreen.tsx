@@ -757,7 +757,7 @@ export function InvoiceDetailsScreen() {
         />
 
         {/* Fullscreen Proof Preview Modal */}
-        <Modal visible={!!previewProofUrl} transparent animationType="fade">
+        <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewProofUrl} transparent animationType="fade">
           <View className="flex-1 bg-black/90 items-center justify-center p-4">
             <View className="absolute top-12 left-6 right-6 flex-row justify-between items-center z-10">
               <TouchableOpacity

@@ -1,7 +1,6 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
-import 'core-js'
 
 import config from './config/config.js'
 import App from './App'
@@ -97,25 +96,33 @@ const hideBootLoader = () => {
   )
 }
 
-// Initialize MSAL, process redirects, and then render the app
-if (msalInstance) {
+// Fast Boot: If URL does not contain an MSAL callback, render immediately to eliminate blank screen latency
+const hasMsalCallback = typeof window !== 'undefined' && (
+  window.location.hash.includes('code=') ||
+  window.location.hash.includes('error=') ||
+  window.location.search.includes('code=')
+);
+
+if (msalInstance && hasMsalCallback) {
   msalInstance
     .initialize()
-    .then(() => {
-      // Must handle redirect promise before HashRouter mounts, otherwise HashRouter overwrites the MSAL #code= fragment!
-      return msalInstance.handleRedirectPromise()
-    })
+    .then(() => msalInstance.handleRedirectPromise())
     .then(() => {
       createRoot(document.getElementById('root')).render(renderApp())
       hideBootLoader()
     })
     .catch((err) => {
       console.error('MSAL Initialization failed:', err)
-      // Render anyway so the rest of the app works, even if Microsoft SSO fails
       createRoot(document.getElementById('root')).render(renderApp())
       hideBootLoader()
     })
 } else {
+  // Fast Path: Instant paint first, initialize MSAL asynchronously in background
   createRoot(document.getElementById('root')).render(renderApp())
   hideBootLoader()
+  if (msalInstance) {
+    msalInstance.initialize().catch((err) => {
+      console.warn('Background MSAL initialization warning:', err)
+    })
+  }
 }

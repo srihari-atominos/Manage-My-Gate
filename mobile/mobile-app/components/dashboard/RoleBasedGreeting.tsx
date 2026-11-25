@@ -359,7 +359,7 @@ export const RoleBasedGreeting: React.FC<RoleBasedGreetingProps> = ({
 
   return (
     <>
-      <View className="flex-row items-center justify-between pt-1 pb-2.5 px-1">
+      <View className="flex-row items-start justify-between pt-1 pb-2.5 px-1">
         {/* Left: Salutation & Subtitle */}
         <View className="flex-1 pe-2">
           <View className="flex-row items-center flex-wrap gap-1.5">

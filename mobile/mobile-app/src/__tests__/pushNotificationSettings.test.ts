@@ -1,3 +1,12 @@
+jest.mock('expo-notifications', () => ({
+  setNotificationCategoryAsync: jest.fn().mockResolvedValue(true),
+  addNotificationResponseReceivedListener: jest.fn().mockReturnValue({ remove: jest.fn() }),
+  addNotificationReceivedListener: jest.fn().mockReturnValue({ remove: jest.fn() }),
+  getPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted' }),
+  setNotificationHandler: jest.fn(),
+}));
+
 import {
   isPushNotificationEnabled,
   setPushNotificationEnabled,

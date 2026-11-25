@@ -173,7 +173,7 @@ export const DropdownSelect = ({
       )}
 
       {/* Full Sheet Modal Dropdown for standard (non-inline) usage */}
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={modalVisible}
         transparent
         animationType="fade"

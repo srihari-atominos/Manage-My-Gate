@@ -170,6 +170,7 @@ export const syncPermissions = async () => {
       'billing:assessments', 'billing:ledger', 'billing:my_invoices', 'billing:action_center', 'billing:view_expense', 'billing:create_expense', 'billing:record_expense_payment', 'billing:reconcile_expense_payment',
       'workspaces:create', 'workspaces:read', 'workspaces:update', 'workspaces:delete',
       'staff:view', 'staff:manage', 'staff:assign_unit', 'staff:attendance',
+      'directory:read', 'directory:notes',
     ];
 
     const RoleModel = (await import('../features/role/role.model.js')).default;
@@ -240,6 +241,40 @@ export const syncPermissions = async () => {
       if (removal.deletedCount > 0) {
         tenantRoleIds.forEach((id) => rolePermissionService.cache.delete(id.toString()));
         logger.info(`Self-healed ${removal.deletedCount} admin-only permission grant(s) off tenant roles.`);
+      }
+    }
+
+    // 6.6b Self-healing: Clean up legacy unwanted permissions on default roles from previous seeds
+    const guardRoles = await RoleModel.find({ name: 'Security Guard' }, { _id: 1 });
+    if (guardRoles.length) {
+      const guardUnwantedPerms = await PermissionModel.find({ name: { $in: ['villas:read', 'users:read'] } }, { _id: 1 });
+      if (guardUnwantedPerms.length) {
+        await RolePermissionModel.deleteMany({
+          roleId: { $in: guardRoles.map((r) => r._id) },
+          permissionId: { $in: guardUnwantedPerms.map((p) => p._id) },
+        });
+      }
+    }
+
+    const residentRoles = await RoleModel.find({ name: { $in: ['Resident Owner', 'Resident Tenant', 'Family Member'] } }, { _id: 1 });
+    if (residentRoles.length) {
+      const residentUnwantedPerms = await PermissionModel.find({ name: { $in: ['users:read', 'notices:polls'] } }, { _id: 1 });
+      if (residentUnwantedPerms.length) {
+        await RolePermissionModel.deleteMany({
+          roleId: { $in: residentRoles.map((r) => r._id) },
+          permissionId: { $in: residentUnwantedPerms.map((p) => p._id) },
+        });
+      }
+    }
+
+    const familyRoles = await RoleModel.find({ name: 'Family Member' }, { _id: 1 });
+    if (familyRoles.length) {
+      const familyUnwantedPerms = await PermissionModel.find({ name: { $in: ['billing:dashboard', 'billing:community_finance'] } }, { _id: 1 });
+      if (familyUnwantedPerms.length) {
+        await RolePermissionModel.deleteMany({
+          roleId: { $in: familyRoles.map((r) => r._id) },
+          permissionId: { $in: familyUnwantedPerms.map((p) => p._id) },
+        });
       }
     }
 

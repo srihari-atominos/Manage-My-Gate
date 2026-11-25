@@ -21,7 +21,7 @@ import useRoleForm from '../hooks/useRoleForm';
 import RoleIntegrationConfigurator from './RoleIntegrationConfigurator';
 import PermissionMatrix from './PermissionMatrix';
 import '../styles/_roleBuilder.scss';
-import { ROLE_SCOPE_OPTIONS } from '../roleScopes'
+import { ROLE_SCOPE_OPTIONS, COMMUNITY_DEFAULT_ROLE_TEMPLATES } from '../roleScopes'
 
 const RoleFormModal = ({ visible, role, onClose, onSave }) => {
   const { permissionsList, isPermissionsLoading, loadPermissions } = useRoles();
@@ -53,6 +53,27 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
     onClose();
   };
 
+  const handleApplyTemplate = (template) => {
+    setValue('name', template.name, { shouldValidate: true, shouldDirty: true });
+    setValue('description', template.description, { shouldValidate: true, shouldDirty: true });
+    handleSelectScope(template.roleScope);
+    setValue('isTenantRole', template.isTenantRole, { shouldValidate: true, shouldDirty: true });
+    if (template.allPermissions) {
+      const allPerms = [];
+      Object.values(permissionsList || {}).forEach((group) => {
+        if (Array.isArray(group)) {
+          group.forEach((p) => {
+            const val = p.name || p.code || p._id;
+            if (val) allPerms.push(val);
+          });
+        }
+      });
+      setValue('permissions', allPerms, { shouldValidate: true, shouldDirty: true });
+    } else if (template.permissions) {
+      setValue('permissions', template.permissions, { shouldValidate: true, shouldDirty: true });
+    }
+  };
+
   return (
     <Dialog open={visible} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent className="max-w-3xl bg-white dark:bg-boxdark border-stroke dark:border-strokedark text-black dark:text-white p-6 rounded-lg shadow-default max-h-[90vh] overflow-y-auto">
@@ -63,6 +84,26 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
         </DialogHeader>
         
         <form id="role-form" onSubmit={handleSubmit} className="space-y-4 mt-2">
+          {!role && (
+            <div className="p-3 bg-gray-50 dark:bg-meta-4 border border-stroke dark:border-strokedark rounded-md">
+              <div className="font-bold text-xs mb-1 text-black dark:text-white">Community Default Templates</div>
+              <div className="text-xs text-body-secondary dark:text-bodydark mb-2">
+                Click a preset to quickly prefill recommended permissions, then customize freely:
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {COMMUNITY_DEFAULT_ROLE_TEMPLATES.map((tmpl) => (
+                  <button
+                    key={tmpl.name}
+                    type="button"
+                    className="text-xs font-semibold px-2.5 py-1 rounded border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition"
+                    onClick={() => handleApplyTemplate(tmpl)}
+                  >
+                    {tmpl.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div>
             <Label htmlFor="role-name-input" className="text-sm font-semibold">
               Role Name

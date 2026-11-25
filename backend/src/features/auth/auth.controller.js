@@ -194,8 +194,8 @@ export class AuthController {
 
   async appleLogin(req, res, next) {
     try {
-      const { token, inviteToken, nonce, fullName } = req.body;
-      const data = await authService.loginWithApple({ token, nonce, fullName }, inviteToken);
+      const { token, inviteToken, nonce, fullName, authorizationCode } = req.body;
+      const data = await authService.loginWithApple({ token, nonce, fullName, authorizationCode }, inviteToken);
 
       setAuthCookie(res, data.token);
       if (data.refreshToken) {

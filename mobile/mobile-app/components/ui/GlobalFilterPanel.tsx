@@ -99,7 +99,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
     : Math.round(screenHeight * 0.82);
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       transparent
       statusBarTranslucent={Platform.OS === 'android' ? false : true}

@@ -21,6 +21,7 @@ import { ListCard } from '@/components/ui/ListCard';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { StatusVariant } from '@/components/ui/StatusBadge';
 import { CommunityEngagementTypeSheet } from '../components/CommunityEngagementTypeSheet';
+import { NoticeBoardBannerCard } from '../components/NoticeBoardBannerCard';
 import { useCommunityEngagementDashboard } from '../hooks/useCommunityEngagementDashboard';
 import { EngagementContentType } from '../types/communityEngagement.types';
 import { useTranslation } from '@/src/utils/i18n';
@@ -112,9 +113,9 @@ export function CommunityEngagementDashboardScreen() {
       headerRight={
         <HeaderActionButton
           icon={Plus}
-          label={t('create_engagement', 'Create Engagement')}
+          label={t('create', 'Create')}
           onPress={() => setTypeSheetVisible(true)}
-          accessibilityLabel={t('create_engagement')}
+          accessibilityLabel={t('create_engagement', 'Create Engagement')}
         />
       }
       loading={loading && !isRefreshing}
@@ -129,6 +130,9 @@ export function CommunityEngagementDashboardScreen() {
           <RefreshControl refreshing={isRefreshing} onRefresh={refreshDashboard} />
         }
       >
+        {/* Notice Board & Polls High-Resolution Feature Banner */}
+        <NoticeBoardBannerCard showQuickPills={false} />
+
         {/* 1. 4 KPI Metrics Grid (2x2) */}
         <View className="mb-2">
           <KPIDashboardStrip

@@ -1,8 +1,15 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   mongodb:
-    image: mongo:7.0.14
+    image: mongo:latest
     container_name: mmg-mongodb
     restart: unless-stopped
+    logging: *default-logging
     environment:
       - GLIBC_TUNABLES=glibc.pthread.rseq=0
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER}
@@ -35,8 +42,9 @@ services:
           - mongodb
 
   mongodb-rs-init:
-    image: mongo:7.0.14
+    image: mongo:latest
     container_name: mmg-mongodb-rs-init
+    logging: *default-logging
     environment:
       - GLIBC_TUNABLES=glibc.pthread.rseq=0
       - TZ=${TZ:-Asia/Kolkata}
@@ -57,6 +65,7 @@ services:
     image: redis:alpine
     container_name: mmg-redis
     restart: unless-stopped
+    logging: *default-logging
     ports:
       - "${REDIS_PORT_EXTERNAL:-6379}:6379"
     healthcheck:
@@ -74,6 +83,7 @@ services:
       dockerfile: Dockerfile
     container_name: ${BACKEND_CONTAINER_NAME:-nahom-backend}
     restart: unless-stopped
+    logging: *default-logging
     ports:
       - "${SERVER_PORT:-5007}:5000"
     environment:
@@ -93,11 +103,11 @@ services:
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
       - MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID}
       - MICROSOFT_TENANT_ID=${MICROSOFT_TENANT_ID}
-      - CLIENT_URL=${CLIENT_URL}
-      - APP_CLIENT_URL=${APP_CLIENT_URL:-https://managemygate.e3esg.com}
-      - WEB_CLIENT_URL=${WEB_CLIENT_URL:-https://managemygate.e3esg.com}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
-      - APP_LOGO_URL=${APP_LOGO_URL:-https://managemygate.e3esg.com/nahom_full_logo.png}
+      - CLIENT_URL=${CLIENT_URL:-https://nahom.e3esg.com}
+      - APP_CLIENT_URL=${APP_CLIENT_URL:-https://nahom.e3esg.com}
+      - WEB_CLIENT_URL=${WEB_CLIENT_URL:-https://nahom.e3esg.com}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://nahom.e3esg.com,https://managemygate.e3esg.com}
+      - APP_LOGO_URL=${APP_LOGO_URL:-https://nahom.e3esg.com/nahom_full_logo.png}
       - REDIS_URL=${REDIS_URL}
       - REQUIRE_REDIS_ADAPTER=${REQUIRE_REDIS_ADAPTER:-true}
       - REQUIRE_REDIS_LOCK=${REQUIRE_REDIS_LOCK:-true}
@@ -130,6 +140,7 @@ services:
         - VITE_MICROSOFT_TENANT_ID=${MICROSOFT_TENANT_ID:-common}
     container_name: ${FRONTEND_CONTAINER_NAME:-nahom-frontend}
     restart: unless-stopped
+    logging: *default-logging
     ports:
       - "${CLIENT_PORT:-3005}:80"
     environment:
@@ -143,6 +154,7 @@ services:
     image: mongo-express:latest
     container_name: ${MONGO_EXPRESS_CONTAINER_NAME:-nahom-mongo-express}
     restart: unless-stopped
+    logging: *default-logging
     ports:
       - "${MONGO_EXPRESS_PORT:-8082}:8081"
     environment:
@@ -159,6 +171,24 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+    networks:
+      - mmg-network
+
+  log-cleaner:
+    image: alpine:latest
+    container_name: ${LOG_CLEANER_CONTAINER_NAME:-nahom-log-cleaner}
+    restart: unless-stopped
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:rw
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        while true; do
+          echo "[$(date)] Executing scheduled Docker container log cleanup for files older than 30 days..."
+          find /var/lib/docker/containers/ -type f -name "*-json.log" -mtime +30 -exec truncate -s 0 {} \; 2>/dev/null || true
+          sleep 86400
+        done
     networks:
       - mmg-network
 

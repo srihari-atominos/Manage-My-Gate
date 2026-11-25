@@ -50,7 +50,7 @@ export function BookingReviewStep({
         <Text variant="large" className="font-bold text-foreground">
           Review Booking Details
         </Text>
-        <Text variant="muted" className="text-xs text-muted-foreground mt-0.5">
+        <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed">
           Verify your reservation specifics and authoritative pricing quote before creating a hold.
         </Text>
       </View>
@@ -128,7 +128,7 @@ export function BookingReviewStep({
               Administrative Approval Required
             </Text>
             <Text className="text-xs text-amber-700 dark:text-amber-300 mt-0.5 leading-relaxed">
-              This facility enforces maker-checker governance. After hold creation and confirmation, your request will be placed in PENDING_APPROVAL status for estate management review.
+              This facility enforces maker-checker governance. After hold creation and confirmation, your request will be placed in PENDING_APPROVAL status for community management review.
             </Text>
           </View>
         </View>

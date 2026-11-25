@@ -90,17 +90,17 @@ export const mapCabFormToApiPayload = (
   } else {
     if (schedule.arrivalWindow === 'IMMEDIATE') {
       endDate = new Date(now.getTime() + 30 * 60 * 1000); // 30 mins
+    } else if (schedule.arrivalWindow === 'FULL_DAY' || schedule.arrivalWindow === 'TODAY_LATER') {
+      endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
     } else if (schedule.arrivalWindow === 'THIRTY_MINS') {
       endDate = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour
     } else if (schedule.arrivalWindow === 'ONE_HOUR') {
       endDate = new Date(now.getTime() + 2 * 60 * 60 * 1000); // 2 hours
-    } else if (schedule.arrivalWindow === 'TODAY_LATER') {
-      endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
     } else if (schedule.arrivalWindow === 'CUSTOM') {
       const visitDateStr = schedule.customVisitDate && schedule.customVisitDate.trim()
         ? schedule.customVisitDate.trim()
         : toLocalDateKey(now);
-      const baseDate = new Date(visitDateStr);
+      const baseDate = new Date(visitDateStr.includes('T') ? visitDateStr : `${visitDateStr}T00:00:00`);
       
       if (schedule.customStartTime) {
         const [h, m] = convertTo24Hr(schedule.customStartTime).split(':');
@@ -122,7 +122,7 @@ export const mapCabFormToApiPayload = (
       ? customProviderName.trim()
       : provider;
 
-  const vendorName = (rawVendor || 'CAB').toUpperCase();
+  const vendorName = (rawVendor || 'CAB').replace(/_/g, ' ').toUpperCase();
   const vehicleType = (vehicle.vehicleType || 'CAB').toUpperCase();
   const visitorName = `${vendorName} Driver`;
 

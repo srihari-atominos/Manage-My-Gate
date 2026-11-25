@@ -8,7 +8,7 @@ import { AppLoader } from '@/components/ui/AppLoader';
 
 const buttonVariants = cva(
   cn(
-    'group shrink-0 flex-row items-center justify-center gap-2 rounded-2xl shadow-none',
+    'group flex-row items-center justify-center gap-2 rounded-2xl shadow-none',
     Platform.select({
       web: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive whitespace-nowrap outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     })
@@ -93,12 +93,12 @@ const buttonVariants = cva(
         link: '',
       },
       size: {
-        default: cn('h-12 px-5 py-2.5 sm:h-11 rounded-2xl', Platform.select({ web: 'has-[>svg]:px-4' })),
+        default: cn('min-h-12 px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl', Platform.select({ web: 'has-[>svg]:px-4' })),
         // Keep every shared compact action at least 44pt on phones. Desktop
         // layouts retain the denser visual treatment at the Tailwind sm breakpoint.
-        sm: cn('h-11 gap-1.5 rounded-xl px-4 sm:h-9.5', Platform.select({ web: 'has-[>svg]:px-3' })),
-        lg: cn('h-14 rounded-2xl px-7 sm:h-12', Platform.select({ web: 'has-[>svg]:px-5' })),
-        icon: 'h-11 w-11 sm:h-10 sm:w-10 rounded-xl shadow-2xs',
+        sm: cn('min-h-11 gap-1.5 rounded-xl px-3 sm:px-4 sm:min-h-9.5', Platform.select({ web: 'has-[>svg]:px-3' })),
+        lg: cn('min-h-14 rounded-2xl px-6 sm:px-7 sm:min-h-12', Platform.select({ web: 'has-[>svg]:px-5' })),
+        icon: 'h-11 w-11 sm:h-10 sm:w-10 rounded-xl shadow-2xs shrink-0',
       },
     },
     defaultVariants: {
@@ -112,7 +112,7 @@ const buttonTextVariants = cva(
   cn(
     // Buttons are touch targets, not text blocks. Center labels by default so
     // wrapped labels remain visually balanced with their icon and surface.
-    'text-foreground text-center leading-tight flex-shrink text-[16px] font-bold tracking-tight font-sans',
+    'text-foreground text-center leading-tight text-[16px] font-bold tracking-tight font-sans',
     Platform.select({ web: 'pointer-events-none transition-colors' })
   ),
   {
@@ -198,6 +198,9 @@ export interface ButtonProps
   loading?: boolean;
   isLoading?: boolean;
   textClassName?: string;
+  numberOfLines?: number;
+  minimumFontScale?: number;
+  adjustsFontSizeToFit?: boolean;
 }
 
 const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>(
@@ -212,6 +215,9 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
       isLoading,
       disabled = false,
       textClassName,
+      numberOfLines: customNumberOfLines,
+      minimumFontScale: customMinimumFontScale,
+      adjustsFontSizeToFit: customAdjustsFontSizeToFit,
       children,
       ...props
     },
@@ -271,29 +277,72 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
               ) : (
                 LeftIcon && <LeftIcon size={iconSize} className={cn(buttonTextVariants({ variant }))} />
               )}
-              {typeof children === 'function'
-                ? children(state)
-                : typeof children === 'string' ||
+              {(() => {
+                const effectiveNumberOfLines = customNumberOfLines ?? 1;
+                const effectiveFontScale = customMinimumFontScale ?? 0.85;
+                const shouldAdjustFont = customAdjustsFontSizeToFit ?? false;
+
+                if (typeof children === 'function') {
+                  return children(state);
+                }
+
+                if (
+                  typeof children === 'string' ||
                   typeof children === 'number' ||
                   (Array.isArray(children) &&
                     children.every(
                       (c) => c == null || typeof c === 'string' || typeof c === 'number' || typeof c === 'boolean'
                     ))
-                ? (
-                  <Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1}>
-                    {children}
-                  </Text>
-                )
-                : React.Children.map(children, (child) => {
+                ) {
+                  return (
+                    <Text
+                      adjustsFontSizeToFit={shouldAdjustFont}
+                      minimumFontScale={effectiveFontScale}
+                      numberOfLines={effectiveNumberOfLines}
+                      className="text-center"
+                    >
+                      {children}
+                    </Text>
+                  );
+                }
+
+                if (Array.isArray(children)) {
+                  return React.Children.map(children, (child) => {
                     if (typeof child === 'string' || typeof child === 'number') {
                       return (
-                        <Text adjustsFontSizeToFit minimumFontScale={0.7} numberOfLines={1}>
+                        <Text
+                          adjustsFontSizeToFit={shouldAdjustFont}
+                          minimumFontScale={effectiveFontScale}
+                          numberOfLines={effectiveNumberOfLines}
+                          className="text-center"
+                        >
                           {child}
                         </Text>
                       );
                     }
+                    if (React.isValidElement(child) && (child.type === Text || (child.type as any)?.displayName === 'Text')) {
+                      return React.cloneElement(child as React.ReactElement<any>, {
+                        adjustsFontSizeToFit: (child.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
+                        minimumFontScale: (child.props as any).minimumFontScale ?? effectiveFontScale,
+                        numberOfLines: (child.props as any).numberOfLines ?? effectiveNumberOfLines,
+                        className: cn('text-center', (child.props as any).className),
+                      });
+                    }
                     return child;
-                  })}
+                  });
+                }
+
+                if (React.isValidElement(children) && (children.type === Text || (children.type as any)?.displayName === 'Text')) {
+                  return React.cloneElement(children as React.ReactElement<any>, {
+                    adjustsFontSizeToFit: (children.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
+                    minimumFontScale: (children.props as any).minimumFontScale ?? effectiveFontScale,
+                    numberOfLines: (children.props as any).numberOfLines ?? effectiveNumberOfLines,
+                    className: cn('text-center', (children.props as any).className),
+                  });
+                }
+
+                return children;
+              })()}
               {!loading && RightIcon && (
                 <RightIcon size={iconSize} className={cn(buttonTextVariants({ variant }))} />
               )}

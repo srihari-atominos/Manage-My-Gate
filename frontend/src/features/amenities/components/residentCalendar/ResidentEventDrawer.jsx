@@ -116,9 +116,13 @@ const ResidentEventDrawer = memo(({ visible, onClose, event, onCancel, onPayNow 
     (event.status === 'pending' || event.status === 'confirmed' || event.status === 'approved') &&
     !!onCancel
   const isPending = event.status === 'pending'
-  const isConfirmed = event.status === 'confirmed' || event.status === 'approved'
+  const isConfirmed = (event.status === 'confirmed' || event.status === 'approved') && event.paymentStatus === 'paid'
   const isCompleted = event.status === 'completed'
   const isCancelled = event.status === 'cancelled' || event.status === 'rejected'
+  const isUnpaid =
+    !['paid', 'PAID', 'success'].includes(event.paymentStatus) &&
+    Number(event.balanceAmount || event.price || 0) > 0 &&
+    !isCancelled
 
   return (
     <>
@@ -274,29 +278,20 @@ const ResidentEventDrawer = memo(({ visible, onClose, event, onCancel, onPayNow 
 
           {/* Action Buttons */}
           <div className="d-grid gap-2 mt-auto">
-            {isPending && (
-              <>
-                <CButton
-                  color="warning"
-                  className="fw-bold"
-                  onClick={() => onPayNow && onPayNow(event)}
-                >
-                  <i className="fa-solid fa-credit-card me-2"></i> Complete Payment
-                </CButton>
-                <CButton color="danger" variant="ghost" onClick={handleCancelClick}>
-                  <i className="fa-solid fa-xmark me-2"></i> Cancel Booking
-                </CButton>
-              </>
+            {isUnpaid && (
+              <CButton
+                color="success"
+                className="fw-bold text-white shadow-sm"
+                onClick={() => onPayNow && onPayNow(event)}
+              >
+                <i className="fa-solid fa-credit-card me-2"></i> Pay Now ({formatCurrency(event.balanceAmount || event.price || 0)})
+              </CButton>
             )}
 
-            {isConfirmed && (
-              <>
-                {isCancellable && (
-                  <CButton color="danger" variant="ghost" onClick={handleCancelClick}>
-                    <i className="fa-solid fa-xmark me-2"></i> Cancel Booking
-                  </CButton>
-                )}
-              </>
+            {isCancellable && (
+              <CButton color="danger" variant="ghost" onClick={handleCancelClick}>
+                <i className="fa-solid fa-xmark me-2"></i> Cancel Booking
+              </CButton>
             )}
 
             {(isCompleted || isCancelled) && (

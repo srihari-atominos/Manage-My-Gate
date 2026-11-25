@@ -26,14 +26,30 @@ import { useCallback } from 'react';
  */
 export const useAuth = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const storeState = useSelector((state: RootState) => state.auth);
-  const authState = storeState || {
-    user: null,
-    isAuthenticated: false,
-    isInitialized: true,
-    loading: false,
-    error: null,
-    otpSent: false,
+  const user = useSelector((state: RootState) => state.auth?.user ?? null);
+  const isAuthenticated = useSelector((state: RootState) => state.auth?.isAuthenticated ?? false);
+  const isInitialized = useSelector((state: RootState) => state.auth?.isInitialized ?? false);
+  const loading = useSelector((state: RootState) => state.auth?.loading ?? false);
+  const error = useSelector((state: RootState) => state.auth?.error ?? null);
+  const otpSent = useSelector((state: RootState) => state.auth?.otpSent ?? false);
+  const token = useSelector((state: RootState) => state.auth?.token ?? null);
+  const refreshToken = useSelector((state: RootState) => state.auth?.refreshToken ?? null);
+  const successMsg = useSelector((state: RootState) => state.auth?.successMsg ?? null);
+  const errorDetail = useSelector((state: RootState) => state.auth?.errorDetail ?? null);
+  const invitationSelection = useSelector((state: RootState) => state.auth?.invitationSelection ?? null);
+
+  const authState = {
+    user,
+    isAuthenticated,
+    isInitialized,
+    loading,
+    error,
+    otpSent,
+    token,
+    refreshToken,
+    successMsg,
+    errorDetail,
+    invitationSelection,
   };
 
   

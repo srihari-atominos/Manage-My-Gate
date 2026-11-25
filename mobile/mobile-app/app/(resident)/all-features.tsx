@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { View, TouchableOpacity, ScrollView, TextInput, BackHandler } from 'react-native';
+import { View, TouchableOpacity, ScrollView, TextInput, BackHandler, useWindowDimensions } from 'react-native';
+import { useTabletLayout, getTileGrid } from '@/src/hooks/useTabletLayout';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -51,6 +52,10 @@ const DEFAULT_CATEGORY_META = {
 export default function AllFeaturesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // Usable content width = window, capped by the tablet column and the 768px body cap, minus side padding.
+  const { width: windowWidth } = useWindowDimensions();
+  const { isTablet, fullWidthStyle } = useTabletLayout();
+  const tileGrid = getTileGrid((isTablet ? windowWidth : Math.min(windowWidth, 768)) - 32);
   const params = useLocalSearchParams<{ category?: string }>();
   const { t, tCategoryName, tFeatureName, tFeatureSubtitle, translateText } = useTranslation();
   const { scrollHandlerProps } = useBottomNavScroll();
@@ -90,14 +95,6 @@ export default function AllFeaturesScreen() {
       })
       .filter((cat) => cat.items.length > 0);
   }, [featureCatalog, user, searchQuery, tFeatureName]);
-
-  // Lazy loading state to prevent navigation stutter
-  const [isReady, setIsReady] = useState(false);
-  useEffect(() => {
-    // Tab screens have no transition animation, so just wait one frame (header + nav paint first)
-    const id = requestAnimationFrame(() => setIsReady(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
 
   // Sync selected category with accessible categories
   useEffect(() => {
@@ -192,19 +189,16 @@ export default function AllFeaturesScreen() {
       scrollable={false}
       showBackButton={true}
       onBackPress={handleBackPress}
-      loading={!isReady}
-      disableInteractionDeferral
     >
-      {isReady ? (
-        <ScrollView
-          className="flex-1 px-4 pt-3"
+      <ScrollView
+        className="flex-1 px-4 pt-3"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         {...scrollHandlerProps}
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom + 95, 130) }}
       >
-        <View className="gap-4 pb-8 max-w-md mx-auto w-full">
+        <View className="gap-4 pb-8 max-w-3xl mx-auto w-full" style={fullWidthStyle}>
           {/* Search All Features Bar */}
           <SearchFilterBar
             searchValue={searchQuery}
@@ -223,9 +217,9 @@ export default function AllFeaturesScreen() {
             >
               <TouchableOpacity
                 onPress={() => setSelectedCategoryKey(null)}
-                className={`px-4 py-1.5 rounded-full mr-2.5 ${!selectedCategoryKey ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
+                className={`px-4 py-1.5 min-h-9 items-center justify-center rounded-full mr-2.5 ${!selectedCategoryKey ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
               >
-                <Text className={`text-[12px] font-bold tracking-tight ${!selectedCategoryKey ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                <Text className={`text-xs phone-md:text-[13px] font-bold tracking-tight ${!selectedCategoryKey ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                   {t('all', 'All')}
                 </Text>
               </TouchableOpacity>
@@ -240,9 +234,9 @@ export default function AllFeaturesScreen() {
                   <TouchableOpacity
                     key={cat.categoryKey}
                     onPress={() => setSelectedCategoryKey(cat.categoryKey)}
-                    className={`px-4 py-1.5 rounded-full mr-2.5 ${isSelected ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
+                    className={`px-4 py-1.5 min-h-9 items-center justify-center rounded-full mr-2.5 ${isSelected ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
                   >
-                    <Text className={`text-[12px] font-bold tracking-tight ${isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                    <Text className={`text-xs phone-md:text-[13px] font-bold tracking-tight ${isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                       {shortName}
                     </Text>
                   </TouchableOpacity>
@@ -286,7 +280,7 @@ export default function AllFeaturesScreen() {
                       className="px-0 py-1"
                     />
 
-                    <View className="flex-row flex-wrap justify-start gap-x-[2.6%] gap-y-3">
+                    <View className={`flex-row flex-wrap justify-start ${tileGrid.gridGapClassName}`}>
                       {displayedItems.map((item) => {
                         const meta = FEATURES_BY_ID.get(item.id);
                         const iconName = meta?.iconName || item.iconName;
@@ -294,7 +288,7 @@ export default function AllFeaturesScreen() {
                         return (
                           <ActionTile
                             key={item.id}
-                            containerClassName="w-[31.6%]"
+                            containerClassName={tileGrid.tileClassName}
                             icon={<FeatureIcon iconName={iconName} color={colorIcon} size={25} strokeWidth={1.9} />}
                             label={tFeatureName(item.id, meta?.name || item.name)}
                             subtitle={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
@@ -316,7 +310,6 @@ export default function AllFeaturesScreen() {
           )}
         </View>
       </ScrollView>
-      ) : null}
     </ScreenShell>
   );
 }

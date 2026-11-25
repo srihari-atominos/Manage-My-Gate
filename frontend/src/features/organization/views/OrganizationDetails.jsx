@@ -250,15 +250,15 @@ export const OrganizationDetails = () => {
         )}
 
         {/* User Detail Offcanvas Drawer */}
-        {userDrawerOpen && (
-          <UserDetailDrawer
-            visible={userDrawerOpen}
-            onClose={handleCloseDrawer}
-            user={selectedUser}
-            loading={userDrawerLoading}
-            organizationName={organization?.name}
-          />
-        )}
+        <UserDetailDrawer
+          visible={userDrawerOpen}
+          onClose={handleCloseDrawer}
+          user={selectedUser}
+          loading={userDrawerLoading}
+          error={usersError}
+          onRetry={() => selectedUser?.userId && handleViewUser(selectedUser.userId)}
+          organizationName={organization?.name}
+        />
 
         {/* Bulk Invite Modal */}
         {showBulkInviteModal && (

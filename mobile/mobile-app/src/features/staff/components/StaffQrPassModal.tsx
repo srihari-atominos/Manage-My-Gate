@@ -62,7 +62,7 @@ export const StaffQrPassModal: React.FC<StaffQrPassModalProps> = ({
           </Text>
         </View>
         <Text className="text-xs text-muted-foreground text-center mb-4">
-          Present this official QR code at estate security gates for attendance
+          Present this official QR code at community security gates for attendance
         </Text>
 
         {/* Loading / Error / QR State */}

@@ -72,8 +72,8 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
       defaultTitle: 'COMMUNITY & DIRECTORY',
       items: [
         { id: 'cd-engagement', labelKey: 'community_engagement', defaultLabel: 'Community Engagement', route: '/(resident)/community-engagement', icon: Megaphone, color: '#6366f1', permission: 'notices:polls' },
-        { id: 'cd-directory', labelKey: 'community_directory', defaultLabel: 'Community Directory', route: '/(resident)/directory/index', icon: Users, color: '#10b981' },
-        { id: 'cd-notes', labelKey: 'all_community_notes', defaultLabel: 'All Community Notes', route: '/(resident)/notes/index', icon: Sparkles, color: '#ec4899' },
+        { id: 'cd-directory', labelKey: 'community_directory', defaultLabel: 'Community Directory', route: '/(resident)/directory/index', icon: Users, color: '#10b981', permission: 'directory:read' },
+        { id: 'cd-notes', labelKey: 'all_community_notes', defaultLabel: 'All Community Notes', route: '/(resident)/notes/index', icon: Sparkles, color: '#ec4899', permission: 'directory:notes' },
       ],
     },
     {
@@ -171,7 +171,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
     .filter((cat) => cat.items.length > 0);
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 bg-black/60 justify-end">
         <View className="bg-card border-t border-border rounded-t-3xl h-[85%] p-4 shadow-2xl gap-3">
           {/* Header Bar */}

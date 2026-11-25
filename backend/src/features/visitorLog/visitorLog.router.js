@@ -2,6 +2,7 @@ import { Router } from 'express';
 import visitorLogController from './visitorLog.controller.js';
 import { validate } from '../../middlewares/validator.middleware.js';
 import { preApprovedEntryRules, walkInRequestRules, resolveWalkInRules, checkoutRules } from './visitorLog.validator.js';
+import { visitorPhotoUpload } from './middlewares/visitorPhotoUpload.middleware.js';
 import isAuthenticated from '../../middlewares/auth.middleware.js';
 import tenantContext from '../../middlewares/tenant.middleware.js';
 
@@ -9,6 +10,7 @@ const router = Router();
 
 router.use(isAuthenticated, tenantContext);
 
+router.post('/photo', visitorPhotoUpload, visitorLogController.uploadVisitorPhoto);
 router.post('/pre-approved', validate(preApprovedEntryRules), visitorLogController.logPreApproved);
 router.post('/walk-in', validate(walkInRequestRules), visitorLogController.initiateWalkIn);
 router.patch('/walk-in/:id/resolve', validate(resolveWalkInRules), visitorLogController.resolveWalkIn);

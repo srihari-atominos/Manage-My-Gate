@@ -200,7 +200,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
 
       {/* Notice Detail Sheet Modal */}
       {selectedNotice ? (
-        <Modal
+        <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
           visible={!!selectedNotice}
           transparent
           animationType="fade"

@@ -6,7 +6,7 @@
 set -e
 
 IMAGE_NAME="${1:-nahom}"
-TAG="${2:-prd1.1}"
+TAG="${2:-prd1.3}"
 REGISTRY="${3:-atocash}"
 SKIP_PUSH="${4:-true}"
 

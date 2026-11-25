@@ -61,10 +61,10 @@ export const CameraViewFinder: React.FC<CameraViewFinderProps> = ({
           <CameraOff size={24} color="#ffffff" />
         </View>
         <Text className="text-white text-sm font-bold text-center mb-1">
-          Camera Permission Required
+          Camera Permission Needed
         </Text>
         <Text className="text-white/60 text-xs text-center px-4 mb-3">
-          Camera access is required to scan facility entry QR passes.
+          Camera access is needed to scan facility entry QR passes.
         </Text>
         <Button
           size="sm"

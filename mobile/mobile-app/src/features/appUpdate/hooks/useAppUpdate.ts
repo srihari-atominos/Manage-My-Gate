@@ -31,6 +31,7 @@ export const useAppUpdate = () => {
     isDownloaded,
     isOptionalModalVisible,
     isMandatoryModalVisible,
+    storeUpdateAvailable,
     playStoreUpdateAvailable,
   } = appUpdateState;
 
@@ -56,7 +57,8 @@ export const useAppUpdate = () => {
   }, [dispatch]);
 
   /**
-   * Start Google Play in-app update flow
+   * Start store update flow:
+   * Google Play Flexible update on Android; Apple App Store redirect on iOS
    */
   const triggerUpdate = useCallback(
     async (kind: InAppUpdateKind = 'FLEXIBLE') => {
@@ -85,20 +87,25 @@ export const useAppUpdate = () => {
   }, []);
 
   /**
-   * Direct user to the Google Play Store listing
+   * Direct user to the official App Store (iOS) or Google Play Store (Android) listing
    */
-  const openPlayStore = useCallback(async () => {
-    await inAppUpdateManager.openPlayStoreListing(policy?.storeUrl);
+  const openStore = useCallback(async () => {
+    await inAppUpdateManager.openStoreListing(policy?.storeUrl);
   }, [policy?.storeUrl]);
 
-  // Initial check on startup (delayed slightly to keep startup silky smooth)
+  /**
+   * Backwards-compatible alias for existing callers
+   */
+  const openPlayStore = openStore;
+
+  // Instant check on startup (short 300ms delay to let initial layout mount)
   useEffect(() => {
     if (initialCheckPerformedRef.current || Platform.OS === 'web') return;
     initialCheckPerformedRef.current = true;
 
     const startupTimer = setTimeout(() => {
       checkNow(false);
-    }, 2500);
+    }, 300);
 
     return () => clearTimeout(startupTimer);
   }, [checkNow]);
@@ -132,11 +139,13 @@ export const useAppUpdate = () => {
     isDownloaded,
     isOptionalModalVisible,
     isMandatoryModalVisible,
-    playStoreUpdateAvailable,
+    storeUpdateAvailable: storeUpdateAvailable || playStoreUpdateAvailable,
+    playStoreUpdateAvailable: storeUpdateAvailable || playStoreUpdateAvailable,
     checkNow,
     dismissPrompt,
     triggerUpdate,
     completeUpdate,
+    openStore,
     openPlayStore,
   };
 };

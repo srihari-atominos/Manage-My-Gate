@@ -73,7 +73,7 @@ export function GuestQuantityStep({
         <Text variant="large" className="font-bold text-foreground">
           {isTool ? 'Specify Equipment Quantity' : 'Participants & Attendees'}
         </Text>
-        <Text variant="muted" className="text-xs text-muted-foreground mt-0.5">
+        <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed">
           {isTool
             ? 'Indicate the quantity of units requested for checkout.'
             : 'Specify attendee headcount and optional companion details.'}
@@ -166,33 +166,31 @@ export function GuestQuantityStep({
               onChangeText={setNewGuestName}
             />
 
-            <View className="flex-row gap-2">
-              <View className="flex-1">
-                <PhoneInput
-                  label=""
-                  placeholder="Mobile number (optional)"
-                  value={newGuestPhone}
-                  onChangeText={setNewGuestPhone}
-                  testID="amenity-guest-phone"
-                  rightElement={
-                    <ContactPickerButton
-                      onPick={(c) => {
-                        if (c.name) setNewGuestName(c.name);
-                        if (c.phone) setNewGuestPhone(c.phone);
-                      }}
-                    />
-                  }
-                />
-              </View>
+            <View className="gap-2">
+              <PhoneInput
+                label=""
+                placeholder="Mobile number (optional)"
+                value={newGuestPhone}
+                onChangeText={setNewGuestPhone}
+                testID="amenity-guest-phone"
+                rightElement={
+                  <ContactPickerButton
+                    onPick={(c) => {
+                      if (c.name) setNewGuestName(c.name);
+                      if (c.phone) setNewGuestPhone(c.phone);
+                    }}
+                  />
+                }
+              />
 
               <Button
                 variant="outline"
                 onPress={handleAddGuestRow}
                 disabled={!newGuestName.trim()}
-                className="h-10 px-3 rounded-xl flex-row items-center gap-1 self-end mb-0.5"
+                className="h-9 px-3.5 rounded-xl flex-row items-center gap-1.5 self-end"
               >
                 <Plus size={14} className="text-foreground" />
-                <Text className="text-xs font-semibold text-foreground">Add</Text>
+                <Text className="text-xs font-semibold text-foreground">Add Guest</Text>
               </Button>
             </View>
           </View>

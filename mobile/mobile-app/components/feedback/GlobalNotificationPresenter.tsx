@@ -51,17 +51,36 @@ export const GlobalNotificationPresenter: React.FC = () => {
   // Helper to determine whether a notification represents an invitation
   const isInvitation = useCallback((notification?: NotificationItemData | null): boolean => {
     if (!notification) return false;
-    if (notification.type === 'INVITATION') return true;
+    const metaType = String(notification.metadata?.type || notification.type || '').toUpperCase();
+
+    // STRICT EXCLUSION: Visitor pass, visitor log, or gate approval notifications are NEVER community invitations
+    if (
+      metaType.startsWith('VISITOR') ||
+      metaType.includes('PASS') ||
+      metaType.includes('GATE') ||
+      notification.metadata?.channelId === 'visitors'
+    ) {
+      return false;
+    }
+
+    if (notification.type === 'INVITATION' || metaType === 'INVITATION' || metaType === 'COMMUNITY_INVITATION') {
+      return true;
+    }
+    if (notification.metadata?.invitationToken || notification.metadata?.token) {
+      return true;
+    }
+    const url = (notification.actionUrl || '').toLowerCase();
+    if (url.includes('/invite/') || url.includes('accept-invite')) {
+      return true;
+    }
+
     const title = (notification.title || '').toLowerCase();
     const body = (notification.body || '').toLowerCase();
-    const url = (notification.actionUrl || '').toLowerCase();
     return (
-      title.includes('invitation') ||
-      body.includes('invited') ||
-      url.includes('/invite/') ||
-      url.includes('accept-invite') ||
-      !!notification.metadata?.invitationToken ||
-      !!notification.metadata?.token
+      title.includes('community invite') ||
+      title.includes('workspace invite') ||
+      body.includes('invited to join') ||
+      body.includes('invited you to join')
     );
   }, []);
 

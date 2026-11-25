@@ -14,3 +14,6 @@ export * from './services/voiceNavigationGuard';
 export * from './components/AIAmenityBookingTemplateCard';
 export * from './components/AIAmenityCreationTemplateCard';
 export * from './components/AIComplaintCreationTemplateCard';
+export * from './components/AiDataConsentModal';
+export * from './components/AIThinkingIndicator';
+export * from './utils/aiConsent';

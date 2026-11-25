@@ -28,7 +28,8 @@ const WaveformBar: React.FC<{
     status === 'listening' ||
     status === 'speaking' ||
     status === 'transcribing' ||
-    status === 'processing';
+    status === 'processing' ||
+    status === 'thinking';
   const isSpeaking = status === 'speaking';
 
   useEffect(() => {

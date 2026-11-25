@@ -22,10 +22,6 @@ describe('P1 guest pass — resident invite wizard → backend', () => {
 
     await typeInto(view, 'e.g. Ramesh Chandra', 'Kiran Guest');
     await typePhone(view, 'guest-phone', '9876543210');
-    await typeInto(view, 'e.g. Family dinner, Personal meeting', 'Dinner');
-    await tap(view, 'Continue'); // → schedule (default: arriving now)
-    await tap(view, 'Continue'); // → options (default: single entry)
-    await tap(view, 'Continue'); // → review
     await tap(view, 'Generate Pass');
 
     await waitFor(() => expect(findCalls('POST', '/visitor-pass').length).toBe(1));
@@ -60,11 +56,11 @@ describe('P1 guest pass — resident invite wizard → backend', () => {
     expect(token).toMatchObject({ shortKey: pass.shortKey, orgId: oid(residentA.orgId) });
   });
 
-  it('blocks Continue without a guest name and sends nothing to the backend', async () => {
+  it('blocks Generate Pass without a guest name and sends nothing to the backend', async () => {
     await signInAs('residentA');
     const view = await renderScreen(<InviteVisitorScreen />);
 
-    await tap(view, 'Continue');
+    await tap(view, 'Generate Pass');
 
     expect(await view.findByText('Please enter the guest name.')).toBeOnTheScreen();
     expect(findCalls('POST', '/visitor-pass')).toHaveLength(0);
@@ -77,10 +73,9 @@ describe('P1 guest pass — resident invite wizard → backend', () => {
 
     await typeInto(view, 'e.g. Ramesh Chandra', 'Short Phone');
     await typePhone(view, 'guest-phone', '12345');
-    await tap(view, 'Continue');
+    await tap(view, 'Generate Pass');
 
     expect(await view.findByText('Please enter a valid phone number.')).toBeOnTheScreen();
-    expect(view.getByText('Step 1 of 4: Guest Details')).toBeOnTheScreen();
     expect(findCalls('POST', '/visitor-pass')).toHaveLength(0);
     expect(await passCount({ createdById: oid(residentA.id) })).toBe(before);
   });

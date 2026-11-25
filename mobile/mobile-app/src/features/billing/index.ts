@@ -22,3 +22,4 @@ export { default as ResidentDueCard } from './components/ResidentDueCard';
 export { default as OfflineSettleSheet } from './components/OfflineSettleSheet';
 export { default as AssessmentManagementScreen } from './screens/AssessmentManagementScreen';
 export { default as AssessmentRuleCard } from './components/AssessmentRuleCard';
+export { default as FinancialSuiteBannerCard } from './components/FinancialSuiteBannerCard';

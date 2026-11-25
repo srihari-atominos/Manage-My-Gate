@@ -28,6 +28,11 @@ const formatPermissionLabel = (permissionString) => {
     'billing:expenses': 'Community Expenses',
     'billing:dashboard': 'Community Finance',
     'billing:action_center': 'Digital Wallet & Resident Ledger',
+    'notices:active_board': 'Resident Feed',
+    'notices:polls': 'Community Engagement',
+    'notices:manage_notices': 'Manage Engagement',
+    'directory:read': 'Community Directory',
+    'directory:notes': 'Community Notes',
   }
 
   if (customLabels[normalized]) {
@@ -79,6 +84,7 @@ const getCategoryDisplayName = (category) => {
     villas: 'Unit Management',
     users: 'User Management',
     notices: 'Notice Board & Polls',
+    directory: 'Community Directory',
     integrations: 'Integrations Hub',
     complaints: 'Complaints & Maintenance',
     roles: 'Role Builder',
@@ -94,13 +100,14 @@ const CATEGORY_ORDER = {
   amenities: 3,
   complaints: 4,
   notices: 5,
-  digital_wallet: 6,
-  billing: 7,
-  villas: 8,
-  users: 9,
-  roles: 10,
-  workspaces: 11,
-  integrations: 12,
+  directory: 6,
+  digital_wallet: 7,
+  billing: 8,
+  villas: 9,
+  users: 10,
+  roles: 11,
+  workspaces: 12,
+  integrations: 13,
 }
 
 const PermissionMatrix = ({
@@ -188,8 +195,27 @@ const PermissionMatrix = ({
         }
         return
       }
+      if (lowerKey === 'directory') {
+        result.directory = perms || []
+        return
+      }
       result[lowerKey] = perms || []
     })
+
+    if (!result.directory || result.directory.length === 0) {
+      result.directory = [
+        {
+          _id: 'directory:read',
+          name: 'directory:read',
+          description: 'Access resident, villa, and neighbor directory',
+        },
+        {
+          _id: 'directory:notes',
+          name: 'directory:notes',
+          description: 'Community public notes feed and announcements',
+        },
+      ]
+    }
 
     return result
   }, [groupedPermissions])
@@ -269,6 +295,21 @@ const PermissionMatrix = ({
           if (!existingActions.includes('polls')) perms.push({ name: 'notices:polls' })
           if (!existingActions.includes('manage_notices'))
             perms.push({ name: 'notices:manage_notices' })
+        }
+
+        if (category === 'directory') {
+          perms = [
+            {
+              _id: 'directory:read',
+              name: 'directory:read',
+              description: 'Access resident, villa, and neighbor directory',
+            },
+            {
+              _id: 'directory:notes',
+              name: 'directory:notes',
+              description: 'Community public notes feed and announcements',
+            },
+          ]
         }
 
         const groupCodes = perms.map((p) => p.name || p.code || p._id)

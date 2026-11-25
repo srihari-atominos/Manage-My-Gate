@@ -375,7 +375,7 @@ export class UserController {
   async updateProfile(req, res, next) {
     try {
       const userId = req.user.id || req.user._id;
-      const { name, phone, phoneOtp, email, emailOtp, updateAuthToken, removeAvatar, bio, work, hometown, allowIntercomCalls, notificationPreferences } = req.body;
+      const { name, phone, phoneOtp, email, emailOtp, updateAuthToken, removeAvatar, bio, work, hometown, allowIntercomCalls, showPhoneInDirectory, notificationPreferences } = req.body;
       let interests = req.body.interests;
       if (typeof interests === 'string') {
         interests = JSON.parse(interests);
@@ -392,6 +392,9 @@ export class UserController {
         work,
         hometown,
         allowIntercomCalls,
+        showPhoneInDirectory: showPhoneInDirectory !== undefined
+          ? (showPhoneInDirectory === 'true' || showPhoneInDirectory === true || showPhoneInDirectory === '1')
+          : undefined,
         interests,
         notificationPreferences,
         avatarFilename,
@@ -411,6 +414,7 @@ export class UserController {
         work: updatedUser.work || '',
         hometown: updatedUser.hometown || '',
         allowIntercomCalls: Boolean(updatedUser.allowIntercomCalls),
+        showPhoneInDirectory: updatedUser.showPhoneInDirectory !== false,
         interests: updatedUser.interests || [],
         notificationPreferences: updatedUser.notificationPreferences || { email: true, sms: true, push: true },
       }, 'Profile updated successfully');

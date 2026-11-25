@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/common/DatePicker';
 import { Calendar, AlertCircle } from 'lucide-react-native';
 import { toLocalDateKey } from '../../utils/localDate';
 
@@ -90,21 +90,18 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
       </View>
 
       <View className="bg-card border border-border rounded-2xl p-4 gap-4">
-        <Input
-          label="Pass Start Date (YYYY-MM-DD)"
-          placeholder={toLocalDateKey()}
-          leftIcon={<Calendar size={18} className="text-muted-foreground" />}
-          value={data.startDate}
-          onChangeText={(val) => onChange({ ...data, startDate: val })}
+        <DatePicker
+          label="Pass Start Date"
+          value={data.startDate ? new Date(data.startDate + 'T00:00:00') : new Date()}
+          onChange={(date) => onChange({ ...data, startDate: toLocalDateKey(date) })}
+          minDate={new Date()}
         />
 
-        <Input
-          label="Pass Expiration / End Date (YYYY-MM-DD)"
-          placeholder="2026-12-31"
-          leftIcon={<Calendar size={18} className="text-muted-foreground" />}
-          value={data.endDate}
-          onChangeText={(val) => onChange({ ...data, endDate: val })}
-          error={isInvalidDateRange ? 'Start date cannot be after end date' : undefined}
+        <DatePicker
+          label="Pass Expiration / End Date"
+          value={data.endDate ? new Date(data.endDate + 'T00:00:00') : new Date()}
+          onChange={(date) => onChange({ ...data, endDate: toLocalDateKey(date) })}
+          minDate={data.startDate ? new Date(data.startDate + 'T00:00:00') : new Date()}
         />
       </View>
     </ScrollView>

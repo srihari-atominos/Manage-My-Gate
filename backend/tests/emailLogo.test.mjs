@@ -14,7 +14,7 @@ describe('Email App Logo URL Resolution', () => {
     process.env.CLIENT_URL = 'http://localhost:3004';
 
     const logoUrl = getAppLogoUrl();
-    assert.strictEqual(logoUrl, 'https://managemygate.e3esg.com/nahom_full_logo.png');
+    assert.strictEqual(logoUrl, 'https://nahom.e3esg.com/nahom_full_logo.png');
     assert.ok(!logoUrl.includes('localhost'), 'Logo URL must never be localhost in emails');
   });
 
@@ -29,7 +29,7 @@ describe('Email App Logo URL Resolution', () => {
     process.env.APP_LOGO_URL = 'http://localhost:5000/logo.png';
     process.env.CLIENT_URL = 'http://localhost:3004';
     const logoUrl = getAppLogoUrl();
-    assert.strictEqual(logoUrl, 'https://managemygate.e3esg.com/nahom_full_logo.png');
+    assert.strictEqual(logoUrl, 'https://nahom.e3esg.com/nahom_full_logo.png');
     delete process.env.APP_LOGO_URL;
   });
 

@@ -3,6 +3,8 @@ import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { Clock, Zap, Plus, Trash2, Calendar } from 'lucide-react-native';
+import { DatePicker } from '@/components/common/DatePicker';
+import { TimePicker } from '@/components/common/TimePicker';
 import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { toLocalDateKey } from '../../utils/localDate';
 
@@ -13,7 +15,7 @@ export interface TimeSlotWindow {
 
 export interface CabScheduleData {
   usageType: 'ONE_TIME' | 'MULTI_USE';
-  arrivalWindow: 'IMMEDIATE' | 'THIRTY_MINS' | 'ONE_HOUR' | 'TODAY_LATER' | 'CUSTOM';
+  arrivalWindow: 'IMMEDIATE' | 'FULL_DAY' | 'CUSTOM' | 'THIRTY_MINS' | 'ONE_HOUR' | 'TODAY_LATER';
   customVisitDate?: string;
   customStartTime?: string;
   customEndTime?: string;
@@ -29,11 +31,28 @@ export interface CabScheduleStepProps {
 
 const CAB_SCHEDULE_OPTIONS = [
   { id: 'IMMEDIATE', label: 'Arriving Now (Next 15 Mins)', subtitle: 'Immediate auto-approval' },
-  { id: 'THIRTY_MINS', label: 'Next 30 Minutes', subtitle: 'Cab booked & on the way' },
-  { id: 'ONE_HOUR', label: 'Next 1 Hour', subtitle: 'Scheduled pickup / drop' },
-  { id: 'TODAY_LATER', label: 'Later Today (Valid 4 Hours)', subtitle: 'Flexible time window' },
+  { id: 'FULL_DAY', label: 'Full Day Pass', subtitle: 'Valid until midnight' },
   { id: 'CUSTOM', label: 'Custom Timing', subtitle: 'Specify custom date & arrival time window' },
 ];
+
+const formatTimeToAmPm = (d: Date): string => {
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+};
+
+const parseTimeToDate = (timeStr?: string, baseDateKey?: string): Date => {
+  const d = baseDateKey ? new Date(baseDateKey + 'T00:00:00') : new Date();
+  if (!timeStr) return d;
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+  if (match) {
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const ampm = match[3]?.toUpperCase();
+    if (ampm === 'PM' && hours < 12) hours += 12;
+    if (ampm === 'AM' && hours === 12) hours = 0;
+    d.setHours(hours, minutes, 0, 0);
+  }
+  return d;
+};
 
 const DEFAULT_TIME_SLOT: TimeSlotWindow = {
   startTime: '07:30 AM',
@@ -177,30 +196,25 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
 
           {data.arrivalWindow === 'CUSTOM' ? (
             <View className="bg-card border border-border rounded-2xl p-4 gap-3">
-              <TextInput
-                label="Visit Date (YYYY-MM-DD)"
-                placeholder={toLocalDateKey()}
-                leftIcon={Calendar}
-                value={data.customVisitDate || toLocalDateKey()}
-                onChangeText={(val) => onChange({ ...data, customVisitDate: val })}
+              <DatePicker
+                label="Visit Date"
+                value={data.customVisitDate ? new Date(data.customVisitDate + 'T00:00:00') : new Date()}
+                onChange={(date) => onChange({ ...data, customVisitDate: toLocalDateKey(date) })}
+                minDate={new Date()}
               />
               <View className="flex-row items-center gap-3">
                 <View className="flex-1">
-                  <TextInput
+                  <TimePicker
                     label="Start Time"
-                    placeholder="02:00 PM"
-                    leftIcon={Clock}
-                    value={data.customStartTime || '02:00 PM'}
-                    onChangeText={(val) => onChange({ ...data, customStartTime: val })}
+                    value={parseTimeToDate(data.customStartTime || '02:00 PM', data.customVisitDate)}
+                    onChange={(time) => onChange({ ...data, customStartTime: formatTimeToAmPm(time) })}
                   />
                 </View>
                 <View className="flex-1">
-                  <TextInput
+                  <TimePicker
                     label="End Time"
-                    placeholder="06:00 PM"
-                    leftIcon={Clock}
-                    value={data.customEndTime || '06:00 PM'}
-                    onChangeText={(val) => onChange({ ...data, customEndTime: val })}
+                    value={parseTimeToDate(data.customEndTime || '06:00 PM', data.customVisitDate)}
+                    onChange={(time) => onChange({ ...data, customEndTime: formatTimeToAmPm(time) })}
                   />
                 </View>
               </View>

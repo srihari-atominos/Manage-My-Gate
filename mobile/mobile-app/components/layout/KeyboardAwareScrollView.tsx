@@ -17,6 +17,7 @@ export interface KeyboardAwareScrollViewProps extends ScrollViewProps {
   children: React.ReactNode;
   extraScrollHeight?: number;
   enableAutoScroll?: boolean;
+  enableResetScrollToCoords?: boolean;
 }
 
 export const KeyboardAwareScrollView = forwardRef<ScrollView, KeyboardAwareScrollViewProps>(
@@ -25,6 +26,7 @@ export const KeyboardAwareScrollView = forwardRef<ScrollView, KeyboardAwareScrol
       children,
       extraScrollHeight = 40,
       enableAutoScroll = true,
+      enableResetScrollToCoords = false,
       contentContainerStyle,
       keyboardShouldPersistTaps = 'handled',
       keyboardDismissMode = 'on-drag',
@@ -66,14 +68,16 @@ export const KeyboardAwareScrollView = forwardRef<ScrollView, KeyboardAwareScrol
 
       const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
       const hideSubscription = Keyboard.addListener(hideEvent, () => {
-        scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+        if (enableResetScrollToCoords) {
+          scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+        }
       });
 
       return () => {
         showSubscription.remove();
         hideSubscription.remove();
       };
-    }, [extraScrollHeight, keyboardHeight]);
+    }, [extraScrollHeight, keyboardHeight, enableResetScrollToCoords]);
 
     const dismissAnyKeyboard = () => {
       Keyboard.dismiss();

@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
 import noticeAcknowledgementRepository from './noticeAcknowledgement.repository.js';
 import audienceService from '../audience/audience.service.js';
-import auditLogService from '../auditLog/auditLog.services.js';
 import HttpError from '../../utils/httpError.utils.js';
 import logger, { loggerStorage } from '../../utils/logger.utils.js';
 
@@ -80,22 +79,6 @@ export class NoticeAcknowledgementService {
     };
 
     const created = await noticeAcknowledgementRepository.create(acknowledgementData, session);
-
-    // Record governance audit event
-    try {
-      await auditLogService.logEvent({
-        actorId: userId,
-        action: 'NOTICE_ACKNOWLEDGED',
-        targetId: orgId,
-        metadata: {
-          noticeId: noticeId.toString(),
-          acknowledgementId: created._id.toString(),
-          title: notice.title,
-        },
-      });
-    } catch (auditErr) {
-      logger.error('Failed to log audit event for notice acknowledgement:', auditErr);
-    }
 
     return created;
   }

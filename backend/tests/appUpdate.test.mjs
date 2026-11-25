@@ -176,6 +176,60 @@ describe('AppUpdate Service — Version Comparison & Grace Period Policy', () =>
     }
   });
 
+  describe('iOS App Store review safety', () => {
+    const iosRelease = (overrides = {}) => ({
+      platform: 'ios',
+      applicationId: 'com.atominosconsulting.nahom',
+      version: '1.1.0',
+      versionCode: 27,
+      releaseType: RELEASE_TYPES.CRITICAL,
+      gracePeriodDays: 0,
+      gracePeriodDeadline: new Date(Date.now() - 1000),
+      minSupportedVersion: null,
+      minSupportedVersionCode: null,
+      releaseNotes: [],
+      status: RELEASE_STATUSES.AVAILABLE,
+      storeUrl: 'https://apps.apple.com/app/id6809765747',
+      ...overrides,
+    });
+
+    const policyFor = async (release, installedVersionCode = 26) => {
+      const service = new AppUpdateService();
+      const repo = (await import('../src/features/appUpdate/appUpdate.repository.js')).default;
+      const originalGet = repo.getLatestAvailableRelease;
+      repo.getLatestAvailableRelease = async () => release;
+      try {
+        return await service.getReleasePolicy({
+          platform: 'ios',
+          applicationId: 'com.atominosconsulting.nahom',
+          installedVersion: '1.0.9',
+          installedVersionCode,
+        });
+      } finally {
+        repo.getLatestAvailableRelease = originalGet;
+      }
+    };
+
+    it('does not block a build in review when a newer CRITICAL release is published early', async () => {
+      const policy = await policyFor(iosRelease());
+      assert.equal(policy.hasUpdate, true);
+      assert.equal(policy.action, 'OPTIONAL');
+      assert.equal(policy.isSupported, true);
+    });
+
+    it('does not block on an expired IMPORTANT grace period', async () => {
+      const policy = await policyFor(iosRelease({ releaseType: RELEASE_TYPES.IMPORTANT }));
+      assert.equal(policy.action, 'OPTIONAL');
+      assert.equal(policy.isSupported, true);
+    });
+
+    it('still blocks when the admin explicitly sets a minimum supported build above the installed one', async () => {
+      const policy = await policyFor(iosRelease({ minSupportedVersionCode: 27 }));
+      assert.equal(policy.action, 'MANDATORY');
+      assert.equal(policy.isSupported, false);
+    });
+  });
+
   it('returns action NONE when installed version is up to date', async () => {
     const service = new AppUpdateService();
     const mockRelease = {

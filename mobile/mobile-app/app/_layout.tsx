@@ -18,6 +18,7 @@ import { useColorScheme } from 'nativewind';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { store } from '@/src/store/store';
 import { View, I18nManager, TouchableOpacity, Linking, Platform } from 'react-native';
+import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { AlertTriangle, Mail } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 
@@ -251,6 +252,11 @@ function AuthRouteGuard() {
       return;
     }
 
+    // Fast path: signed-in users navigating within the resident app have already passed auth gating
+    if (isAuthenticated && hasOrg && !pendingRoute && firstSegment === '(resident)') {
+      return;
+    }
+
     if (!isAuthenticated && !inAuthGroup) {
       // Billing email links (/billing/invoice/<id>): return there after login.
       if (pathname?.startsWith('/billing/invoice/')) {
@@ -294,26 +300,50 @@ function AuthRouteGuard() {
   return null;
 }
 
+// Inner navigation container: consumes route segments without forcing RootLayout and global providers to re-render
+function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
+  const segments = useSegments();
+  const isAuthRoute = segments[0] === '(auth)';
+  const visibleColorScheme = isAuthRoute ? 'light' : colorScheme;
+  const { contentMaxWidth: tabletContentMaxWidth } = useTabletLayout();
+
+  return (
+    <>
+      <StatusBar
+        style={visibleColorScheme === 'dark' ? 'light' : 'dark'}
+        {...({ backgroundColor: visibleColorScheme === 'dark' ? '#131316' : '#FFF8EF' } as any)}
+      />
+      <View
+        style={{
+          flex: 1,
+          width: '100%',
+          maxWidth: isAuthRoute ? undefined : tabletContentMaxWidth,
+          alignSelf: 'center',
+        }}
+      >
+        <Stack screenOptions={{ headerShown: false, freezeOnBlur: true }} />
+      </View>
+      <AuthRouteGuard />
+      <ForceUpdateGate />
+      <GlobalNotificationPresenter />
+      <PortalHost />
+      <AnimatedSplash />
+    </>
+  );
+}
+
 export default function RootLayout() {
   const { colorScheme, setColorScheme } = useColorScheme();
   const setColorSchemeRef = useRef(setColorScheme);
   setColorSchemeRef.current = setColorScheme;
-  const segments = useSegments();
-  const isAuthRoute = segments[0] === '(auth)';
-  const visibleColorScheme = isAuthRoute ? 'light' : colorScheme;
 
   useEffect(() => {
-    let isCurrentRoute = true;
+    let isMounted = true;
 
-    const applyRouteTheme = async () => {
-      if (isAuthRoute) {
-        setColorSchemeRef.current('light');
-        return;
-      }
-
+    const restoreTheme = async () => {
       try {
         const savedTheme = await storage.getItem('theme_preference');
-        if (!isCurrentRoute) return;
+        if (!isMounted) return;
 
         if (savedTheme === 'dark' || savedTheme === 'light' || savedTheme === 'system') {
           setColorSchemeRef.current(savedTheme);
@@ -322,18 +352,18 @@ export default function RootLayout() {
           await storage.setItem('theme_preference', 'light');
         }
       } catch (e) {
-        if (isCurrentRoute) {
+        if (isMounted) {
           setColorSchemeRef.current('light');
           console.warn('Failed to restore theme on startup:', e);
         }
       }
     };
 
-    applyRouteTheme();
+    restoreTheme();
     return () => {
-      isCurrentRoute = false;
+      isMounted = false;
     };
-  }, [isAuthRoute]);
+  }, []);
 
   const [fontsLoaded, fontError] = useFonts({
     HankenGrotesk_400Regular,
@@ -404,7 +434,7 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: visibleColorScheme === 'dark' ? '#131316' : '#FFF8EF' }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colorScheme === 'dark' ? '#131316' : '#FFF8EF' }}>
         <AppLoader variant="block" />
       </View>
     );
@@ -413,22 +443,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className={visibleColorScheme === 'dark' ? 'dark flex-1 bg-background' : 'flex-1 bg-background'}>
+        <View className={colorScheme === 'dark' ? 'dark flex-1 bg-background' : 'flex-1 bg-background'}>
           <Provider store={store}>
             <I18nProvider>
               <NetworkRecoveryProvider>
                 <BottomSheetModalProvider>
                   <BottomNavScrollProvider>
-                    <StatusBar
-                      style={visibleColorScheme === 'dark' ? 'light' : 'dark'}
-                      {...({ backgroundColor: visibleColorScheme === 'dark' ? '#131316' : '#FFF8EF' } as any)}
-                    />
-                    <Stack screenOptions={{ headerShown: false, freezeOnBlur: true }} />
-                    <AuthRouteGuard />
-                    <ForceUpdateGate />
-                    <GlobalNotificationPresenter />
-                    <PortalHost />
-                    <AnimatedSplash />
+                    <RootNavigationContent colorScheme={colorScheme} />
                   </BottomNavScrollProvider>
                 </BottomSheetModalProvider>
               </NetworkRecoveryProvider>

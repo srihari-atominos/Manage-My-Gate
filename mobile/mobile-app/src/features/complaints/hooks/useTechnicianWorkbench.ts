@@ -24,69 +24,9 @@ export interface WorkOrderItem {
   workStartedDate?: string;
 }
 
-const DEMO_WORK_ORDERS: WorkOrderItem[] = [
-  {
-    _id: 'wo-1',
-    complaintNumber: 'CMP-2026-0042',
-    title: 'Water Pipe Leakage Under Kitchen Sink',
-    category: 'Plumbing',
-    priority: 'High',
-    status: 'In Progress',
-    location: { building: 'Tower A', flat: 'Villa 104', exactLocation: 'Kitchen Under-sink pipe' },
-    residentName: 'Alexander Wright',
-    residentMobile: '+1 555 234 5678',
-    description: 'Continuous leaking from the primary supply pipe under the kitchen sink. Requires washer replacement.',
-    slaDueDate: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
-    assignedDate: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-    workStartedDate: new Date(Date.now() - 34 * 60 * 1000).toISOString(),
-  },
-  {
-    _id: 'wo-2',
-    complaintNumber: 'CMP-2026-0045',
-    title: 'Master Bedroom AC Not Cooling / Thermostat Trip',
-    category: 'HVAC',
-    priority: 'Critical',
-    status: 'Assigned',
-    location: { building: 'Tower B', flat: 'Villa 208', exactLocation: 'Master Bedroom AC' },
-    residentName: 'Fatima Al-Sayed',
-    residentMobile: '+971 50 987 6543',
-    description: 'Split AC blowing room-temperature air. Compressor trips every 5 minutes.',
-    slaDueDate: new Date(Date.now() + 1 * 60 * 60 * 1000).toISOString(),
-    assignedDate: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    _id: 'wo-3',
-    complaintNumber: 'CMP-2026-0039',
-    title: 'Balcony Light Fixture Sparks on Switch On',
-    category: 'Electrical',
-    priority: 'Medium',
-    status: 'Assigned',
-    location: { building: 'Tower A', flat: 'Villa 310', exactLocation: 'Balcony' },
-    residentName: 'Carlos Gomez',
-    residentMobile: '+1 555 456 7890',
-    description: 'Switch box creates small spark when switched on.',
-    slaDueDate: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
-    assignedDate: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    _id: 'wo-4',
-    complaintNumber: 'CMP-2026-0031',
-    title: 'Main Door Smart Lock Battery Replacement & Jam',
-    category: 'Civil',
-    priority: 'Low',
-    status: 'Work Completed',
-    location: { building: 'Tower C', flat: 'Villa 102', exactLocation: 'Front Entrance' },
-    residentName: 'Deepak Sharma',
-    residentMobile: '+91 98765 43210',
-    description: 'Installed fresh high-drain AA batteries and lubricated lock latch.',
-    slaDueDate: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-    assignedDate: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
-  },
-];
-
 export function useTechnicianWorkbench() {
   const authUser = useSelector(selectAuthUser);
-  const [workOrders, setWorkOrders] = useState<WorkOrderItem[]>(DEMO_WORK_ORDERS);
+  const [workOrders, setWorkOrders] = useState<WorkOrderItem[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED'>('ALL');
@@ -101,14 +41,10 @@ export function useTechnicianWorkbench() {
       });
       const body = res && (res as any).success !== undefined ? res : (res as any)?.data;
       const list = Array.isArray(body?.data || body?.complaints || body) ? body?.data || body?.complaints || body : [];
-      if (list.length > 0) {
-        setWorkOrders(list);
-      } else {
-        setWorkOrders(DEMO_WORK_ORDERS);
-      }
-    } catch {
-      // Keep demo list for reliability
-      setWorkOrders(DEMO_WORK_ORDERS);
+      setWorkOrders(list);
+    } catch (err: any) {
+      setWorkOrders([]);
+      setError(err?.message || 'Unable to load work orders. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -121,8 +57,10 @@ export function useTechnicianWorkbench() {
   const acceptTask = useCallback(async (id: string) => {
     try {
       await complaintService.acceptAssignment(id);
-    } catch {
-      // Optimistic state
+    } catch (err: any) {
+      // Do not pretend the action succeeded: surface the failure and leave state untouched.
+      setError(err?.message || 'Action failed. Please try again.');
+      return;
     }
     setWorkOrders((prev) =>
       prev.map((item) => (item._id === id ? { ...item, status: 'In Progress', workStartedDate: new Date().toISOString() } : item))
@@ -132,8 +70,10 @@ export function useTechnicianWorkbench() {
   const startJob = useCallback(async (id: string) => {
     try {
       await complaintService.startWork(id);
-    } catch {
-      // Optimistic state
+    } catch (err: any) {
+      // Do not pretend the action succeeded: surface the failure and leave state untouched.
+      setError(err?.message || 'Action failed. Please try again.');
+      return;
     }
     setWorkOrders((prev) =>
       prev.map((item) => (item._id === id ? { ...item, status: 'In Progress', workStartedDate: new Date().toISOString() } : item))
@@ -143,8 +83,10 @@ export function useTechnicianWorkbench() {
   const pauseJob = useCallback(async (id: string, reason?: string) => {
     try {
       await complaintService.pauseWork(id, reason);
-    } catch {
-      // Optimistic state
+    } catch (err: any) {
+      // Do not pretend the action succeeded: surface the failure and leave state untouched.
+      setError(err?.message || 'Action failed. Please try again.');
+      return;
     }
     setWorkOrders((prev) =>
       prev.map((item) => (item._id === id ? { ...item, status: 'On Hold' } : item))
@@ -154,8 +96,10 @@ export function useTechnicianWorkbench() {
   const resumeJob = useCallback(async (id: string) => {
     try {
       await complaintService.resumeWork(id);
-    } catch {
-      // Optimistic state
+    } catch (err: any) {
+      // Do not pretend the action succeeded: surface the failure and leave state untouched.
+      setError(err?.message || 'Action failed. Please try again.');
+      return;
     }
     setWorkOrders((prev) =>
       prev.map((item) => (item._id === id ? { ...item, status: 'In Progress' } : item))
@@ -200,8 +144,10 @@ export function useTechnicianWorkbench() {
       if (data.notes) {
         await complaintService.addWorkNotes(id, data.notes);
       }
-    } catch {
-      // Optimistic state
+    } catch (err: any) {
+      // Do not pretend the action succeeded: surface the failure and leave state untouched.
+      setError(err?.message || 'Action failed. Please try again.');
+      return;
     }
     setWorkOrders((prev) =>
       prev.map((item) => (item._id === id ? { ...item, status: 'Work Completed' } : item))

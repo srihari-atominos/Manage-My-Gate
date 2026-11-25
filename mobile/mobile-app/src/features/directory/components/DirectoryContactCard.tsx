@@ -5,7 +5,7 @@ import { ListCard } from '@/components/ui/ListCard';
 import { StatusVariant } from '@/components/ui/StatusBadge';
 import { useTranslation, i18n } from '@/src/utils/i18n';
 import { DirectoryMember } from '../types/directoryTypes';
-import { Phone, Mail } from 'lucide-react-native';
+import { Phone, PhoneOff, Mail } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
 
 export interface DirectoryContactCardProps {
@@ -73,9 +73,9 @@ export const DirectoryContactCard = ({
       className={cn('mb-3.5 p-4 rounded-2xl border border-border/80 shadow-xs', className)}
     >
       {/* Contact Details Section */}
-      {(member.phone || member.email) && (
+      {(Boolean(member.phone && member.showPhoneInDirectory !== false) || member.showPhoneInDirectory === false || Boolean(member.email)) && (
         <View className="gap-1.5 pt-2.5 mt-2.5 border-t border-border/30">
-          {member.phone ? (
+          {member.phone && member.showPhoneInDirectory !== false ? (
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-row items-center gap-2 flex-1 min-w-0">
                 <Phone size={13} className="text-muted-foreground shrink-0" />
@@ -93,6 +93,13 @@ export const DirectoryContactCard = ({
                 <Phone size={14} className="text-primary" />
                 <Text className="text-xs font-bold text-primary">{t('action_call', 'Call')}</Text>
               </TouchableOpacity>
+            </View>
+          ) : member.showPhoneInDirectory === false ? (
+            <View className="flex-row items-center gap-2 py-0.5">
+              <PhoneOff size={13} className="text-muted-foreground/60 shrink-0" />
+              <Text className="text-xs font-medium text-muted-foreground/75 italic">
+                {t('phone_hidden_by_resident', 'Phone number kept private')}
+              </Text>
             </View>
           ) : null}
 

@@ -197,4 +197,112 @@ describe('DraggableSpeedDial Component', () => {
     expect(handleTemplate).not.toHaveBeenCalled();
     expect(handleOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it('triggers unit management actions (Create Unit, Bulk Upload, Batch Generate)', async () => {
+    const handleCreate = jest.fn();
+    const handleUpload = jest.fn();
+    const handleBatch = jest.fn();
+
+    const unitActions: SpeedDialAction[] = [
+      { id: 'create_unit', label: 'Create Unit', icon: <View />, onPress: handleCreate },
+      { id: 'bulk_upload', label: 'Bulk Upload', icon: <View />, onPress: handleUpload },
+      { id: 'batch_generate', label: 'Batch Generate', icon: <View />, onPress: handleBatch },
+    ];
+
+    await renderWithGestureRoot(
+      <DraggableSpeedDial actions={unitActions} accessibilityLabel="Unit Actions" />
+    );
+
+    // Open dial
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Unit Actions'));
+    });
+
+    // Press Create Unit
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Create Unit'));
+    });
+    expect(handleCreate).toHaveBeenCalledTimes(1);
+
+    // Reopen dial
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Unit Actions'));
+    });
+
+    // Press Bulk Upload
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Bulk Upload'));
+    });
+    expect(handleUpload).toHaveBeenCalledTimes(1);
+
+    // Reopen dial
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Unit Actions'));
+    });
+
+    // Press Batch Generate
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Batch Generate'));
+    });
+    expect(handleBatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('ensures action buttons have pointerEvents="auto" for phone responsiveness when open', async () => {
+    const actions: SpeedDialAction[] = [
+      { id: 'invite_user', label: 'Invite User', icon: <View />, onPress: jest.fn() },
+    ];
+
+    await renderWithGestureRoot(
+      <DraggableSpeedDial actions={actions} />
+    );
+
+    // Open dial
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Quick action menu'));
+    });
+
+    const button = screen.getByLabelText('Invite User');
+    expect(button.props.style).toEqual(
+      expect.objectContaining({
+        pointerEvents: 'auto',
+      })
+    );
+  });
+
+  it('triggers action when clicking the circular logo button or the name pill', async () => {
+    const handleInvite = jest.fn();
+    const actions: SpeedDialAction[] = [
+      { id: 'invite_user', label: 'Invite User', icon: <View />, onPress: handleInvite },
+    ];
+
+    await renderWithGestureRoot(
+      <DraggableSpeedDial actions={actions} />
+    );
+
+    // Open dial
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Quick action menu'));
+    });
+
+    // 1. Press via the Logo button
+    const logoButton = screen.getByTestId('speed-dial-action-invite_user-logo');
+    expect(logoButton).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(logoButton);
+    });
+    expect(handleInvite).toHaveBeenCalledTimes(1);
+
+    // Reopen dial
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Quick action menu'));
+    });
+
+    // 2. Press via the Name pill label
+    const labelButton = screen.getByTestId('speed-dial-action-invite_user-label');
+    expect(labelButton).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(labelButton);
+    });
+    expect(handleInvite).toHaveBeenCalledTimes(2);
+  });
 });

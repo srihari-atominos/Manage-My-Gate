@@ -75,7 +75,14 @@ const AppSidebar = () => {
   const currentUser = useSelector((state) => state.auth.user)
   const activeWorkspace = { modules: workspaceModules, workspaceModules: workspaceEnabledModules }
   const allowedFeatures = useSelector((state) => state.workspace?.allowedFeatures) || EMPTY_LIST
-  const isPlatform = useSelector((state) => state.workspace?.isPlatform || false)
+  const isPlatformWorkspace = useSelector((state) => state.workspace?.isPlatform || false)
+  const isPlatformUser = Boolean(
+    currentUser?.role === 'Platform Super Admin' ||
+    currentUser?.isPlatform === true ||
+    currentUser?.isPlatformSuperAdmin === true ||
+    (Array.isArray(currentUser?.permissions) && currentUser.permissions.includes('*'))
+  )
+  const isPlatform = isPlatformWorkspace || isPlatformUser
 
   const { checkPermission } = useAuth()
 
@@ -88,6 +95,10 @@ const AppSidebar = () => {
    * Super-admin platform items are handled via the isPlatform gate.
    */
   const isFeatureEnabled = (perm) => {
+    if (!perm) return true
+    if (isPlatform) return true
+    if (allowedFeatures.includes('*')) return true
+
     const featurePart = perm.split(':')[0]
     if (featurePart === 'workspaces' || featurePart === 'dashboard') return true
 
@@ -120,15 +131,19 @@ const AppSidebar = () => {
       return true
     }
 
+    if (isPlatform) {
+      return true
+    }
+
     if (Array.isArray(item.requiredPermission)) {
       return item.requiredPermission.some(
-        (perm) => isFeatureEnabled(perm) && (isPlatform || checkPermission(perm)),
+        (perm) => isFeatureEnabled(perm) && checkPermission(perm),
       )
     }
 
     return (
       isFeatureEnabled(item.requiredPermission) &&
-      (isPlatform || checkPermission(item.requiredPermission))
+      checkPermission(item.requiredPermission)
     )
   }
 
@@ -156,6 +171,7 @@ const AppSidebar = () => {
         const remaining = items.slice(i + 1)
         const hasVisible = remaining.some((next) => {
           if (!next.to && !next.items) return false // another title
+          if (isPlatform && tenantOnlyRoutes.includes(next.to)) return false
           return isPermitted(next)
         })
         if (hasVisible) result.push(item)
@@ -167,7 +183,10 @@ const AppSidebar = () => {
         if (!isPermitted(item)) {
           continue
         }
-        const filteredChildren = item.items.filter(isPermitted)
+        const filteredChildren = item.items.filter((child) => {
+          if (isPlatform && tenantOnlyRoutes.includes(child.to)) return false
+          return isPermitted(child)
+        })
         if (filteredChildren.length === 0) continue
         result.push({ ...item, items: filteredChildren })
         continue

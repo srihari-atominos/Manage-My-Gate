@@ -81,8 +81,8 @@ export const ALL_AVAILABLE_FEATURES: AppFeatureItem[] = [
   { id: 'admin_audit_logs', name: 'Audit Logs', subtitle: 'Security Activity', iconName: 'History', colorBg: 'bg-slate-100 dark:bg-slate-800/40', colorIcon: '#475569', iconShapeClass: 'rounded-[18px]', route: '/(resident)/admin/audit-logs', permission: 'platform:super_admin', categoryKey: 'administration_security', categoryName: 'Administration & Security' },
 
   // 7. Community & Directory
-  { id: 'community_directory', name: 'Directory', subtitle: 'Resident Directory', iconName: 'ContactRound', colorBg: 'bg-blue-50 dark:bg-blue-950/40', colorIcon: '#2563EB', iconShapeClass: 'rounded-[18px]', route: '/(resident)/directory', categoryKey: 'community_directory', categoryName: 'Community' },
-  { id: 'community_notes', name: 'Community Notes', subtitle: 'Public Notes Feed', iconName: 'Sparkles', colorBg: 'bg-pink-50 dark:bg-pink-950/40', colorIcon: '#EC4899', iconShapeClass: 'rounded-[18px]', route: '/(resident)/notes', categoryKey: 'community_directory', categoryName: 'Community' },
+  { id: 'community_directory', name: 'Directory', subtitle: 'Resident Directory', iconName: 'ContactRound', colorBg: 'bg-blue-50 dark:bg-blue-950/40', colorIcon: '#2563EB', iconShapeClass: 'rounded-[18px]', route: '/(resident)/directory', permission: 'directory:read', categoryKey: 'community_directory', categoryName: 'Community' },
+  { id: 'community_notes', name: 'Community Notes', subtitle: 'Public Notes Feed', iconName: 'Sparkles', colorBg: 'bg-pink-50 dark:bg-pink-950/40', colorIcon: '#EC4899', iconShapeClass: 'rounded-[18px]', route: '/(resident)/notes', permission: 'directory:notes', categoryKey: 'community_directory', categoryName: 'Community' },
 ];
 
 export const REAL_APP_FEATURES = ALL_AVAILABLE_FEATURES;

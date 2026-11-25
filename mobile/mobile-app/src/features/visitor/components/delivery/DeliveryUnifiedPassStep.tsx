@@ -1,0 +1,339 @@
+import React from 'react';
+import { View, TouchableOpacity, Platform } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { TextInput } from '@/components/forms/TextInput';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
+import { MOCK_DELIVERY_PARTNERS } from '../../mocks/visitorMocks';
+import { DeliveryDetailsData } from './DeliveryDetailsStep';
+import { DeliveryValidityData } from './DeliveryValidityStep';
+import { Package, Clock, ShieldCheck, DoorOpen, Shield, Check, Calendar } from 'lucide-react-native';
+import { DatePicker } from '@/components/common/DatePicker';
+import { TimePicker } from '@/components/common/TimePicker';
+import { toLocalDateKey } from '../../utils/localDate';
+import { useTranslation } from '@/src/utils/i18n';
+
+export interface DeliveryUnifiedPassStepProps {
+  selectedPartner: string;
+  onSelectPartner: (providerId: string) => void;
+  customPartnerName?: string;
+  onCustomPartnerChange?: (name: string) => void;
+  detailsData: DeliveryDetailsData;
+  onDetailsChange: (data: DeliveryDetailsData) => void;
+  validityData: DeliveryValidityData;
+  onValidityChange: (data: DeliveryValidityData) => void;
+}
+
+const DELIVERY_VALIDITY_PRESETS = [
+  { id: 'IMMEDIATE', label: 'Arriving Now', subtitle: 'Next 15 mins' },
+  { id: 'FULL_DAY', label: 'Full Day', subtitle: 'All-day pass' },
+  { id: 'CUSTOM', label: 'Custom Timing', subtitle: 'Pick date & hours' },
+];
+
+const formatTimeToAmPm = (d: Date): string => {
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+};
+
+const parseTimeToDate = (timeStr?: string, baseDateKey?: string): Date => {
+  const d = baseDateKey ? new Date(baseDateKey + 'T00:00:00') : new Date();
+  if (!timeStr) return d;
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+  if (match) {
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const ampm = match[3]?.toUpperCase();
+    if (ampm === 'PM' && hours < 12) hours += 12;
+    if (ampm === 'AM' && hours === 12) hours = 0;
+    d.setHours(hours, minutes, 0, 0);
+  }
+  return d;
+};
+
+export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = ({
+  selectedPartner,
+  onSelectPartner,
+  customPartnerName = '',
+  onCustomPartnerChange,
+  detailsData,
+  onDetailsChange,
+  validityData,
+  onValidityChange,
+}) => {
+  const { t } = useTranslation();
+  const validityDuration = validityData.validityDuration || 'ONE_HOUR';
+  const deliveryAction = detailsData.deliveryAction || 'DOORSTEP';
+
+  return (
+    <KeyboardAwareScrollView
+      extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
+      className="flex-1 bg-background"
+      contentContainerClassName="p-4 sm:p-5 pb-52 gap-5"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Banner */}
+      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-3.5 sm:p-4 flex-row items-center gap-3 sm:gap-3.5">
+        <View className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+          <Package size={20} className="text-primary" />
+        </View>
+        <View className="flex-1 min-w-0">
+          <Text className="text-sm font-bold text-foreground">
+            {t('delivery_quick_pass', 'Delivery Pre-Approval')}
+          </Text>
+          <Text variant="muted" className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+            {t('delivery_sub', 'Pre-approve food delivery and courier agents for instant gate entry.')}
+          </Text>
+        </View>
+      </View>
+
+      {/* Card 1: Partner Selection */}
+      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+        <View className="flex-row items-center justify-between mb-0.5">
+          <Text className="text-sm font-bold text-foreground">
+            {t('delivery_partner', '1. Delivery Partner')}
+          </Text>
+          <Text variant="muted" className="text-xs">
+            {t('required', 'Required')}
+          </Text>
+        </View>
+
+        <View className="flex-row flex-wrap gap-2">
+          {MOCK_DELIVERY_PARTNERS.map((partner) => {
+            const isSelected = selectedPartner === partner.id;
+            return (
+              <TouchableOpacity
+                key={partner.id}
+                onPress={() => onSelectPartner(partner.id)}
+                activeOpacity={0.7}
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl border flex-row items-center gap-2 ${
+                  isSelected
+                    ? 'bg-primary/10 border-primary'
+                    : 'bg-muted/30 border-border'
+                }`}
+              >
+                <View
+                  style={{ backgroundColor: partner.color }}
+                  className="w-3 h-3 rounded-full shrink-0"
+                />
+                <Text
+                  className={`text-xs font-semibold ${
+                    isSelected ? 'text-primary font-bold' : 'text-foreground'
+                  }`}
+                >
+                  {partner.label}
+                </Text>
+                {isSelected ? (
+                  <View className="w-4 h-4 rounded-full bg-primary items-center justify-center ms-0.5">
+                    <Check size={10} color="#fff" />
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {selectedPartner === 'other' && onCustomPartnerChange ? (
+          <View className="mt-1">
+            <TextInput
+              label={t('custom_delivery_partner', 'Specify Courier / Logistics Partner')}
+              value={customPartnerName}
+              onChangeText={onCustomPartnerChange}
+              placeholder="e.g. DTDC, Delhivery, Local Grocer"
+              leftIcon={<Package size={16} className="text-muted-foreground" />}
+            />
+          </View>
+        ) : null}
+      </View>
+
+      {/* Card 2: Drop-Off Preference & Order Info */}
+      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+        <Text className="text-sm font-bold text-foreground mb-0.5">
+          {t('dropoff_details', '2. Delivery & Drop-off Instructions')}
+        </Text>
+
+        {/* Dropoff Preference Chips */}
+        <View className="flex-row gap-2">
+          {[
+            {
+              id: 'DOORSTEP',
+              label: 'Doorstep Delivery',
+              desc: 'Allow entry to villa door',
+              icon: DoorOpen,
+            },
+            {
+              id: 'LEAVE_AT_GATE',
+              label: 'Leave at Security Gate',
+              desc: 'Keep at security desk',
+              icon: Shield,
+            },
+          ].map((action) => {
+            const isSelected = deliveryAction === action.id;
+            const IconComp = action.icon;
+            return (
+              <TouchableOpacity
+                key={action.id}
+                onPress={() =>
+                  onDetailsChange({
+                    ...detailsData,
+                    deliveryAction: action.id as any,
+                  })
+                }
+                activeOpacity={0.7}
+                className={`flex-1 min-h-[60px] p-2.5 sm:p-3 rounded-xl border gap-1 justify-center ${
+                  isSelected
+                    ? 'bg-primary/10 border-primary'
+                    : 'bg-muted/30 border-border'
+                }`}
+              >
+                <View className="flex-row items-center gap-1.5 min-w-0">
+                  <IconComp
+                    size={16}
+                    className={`shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`}
+                  />
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                    className={`text-xs font-bold flex-1 ${
+                      isSelected ? 'text-primary' : 'text-foreground'
+                    }`}
+                  >
+                    {action.label}
+                  </Text>
+                </View>
+                <Text numberOfLines={1} variant="muted" className="text-[10px]">
+                  {action.desc}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        {/* Order ID Input */}
+        <TextInput
+          label={t('order_id_optional', 'Order Number (Optional)')}
+          value={detailsData.orderId}
+          onChangeText={(text) =>
+            onDetailsChange({ ...detailsData, orderId: text })
+          }
+          placeholder="e.g. #ORD-992014"
+          autoCapitalize="characters"
+          inputClassName="font-mono text-sm"
+          leftIcon={<Package size={16} className="text-muted-foreground" />}
+        />
+
+        {/* Instructions */}
+        <TextInput
+          label={t('gate_instructions_optional', 'Gate / Delivery Instructions (Optional)')}
+          value={detailsData.instructions || ''}
+          onChangeText={(text) =>
+            onDetailsChange({ ...detailsData, instructions: text })
+          }
+          placeholder="e.g. Leave package with guard or ring doorbell"
+          leftIcon={<DoorOpen size={16} className="text-muted-foreground" />}
+        />
+      </View>
+
+      {/* Card 3: Pass Validity Window */}
+      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-3.5 shadow-2xs">
+        <Text className="text-sm font-bold text-foreground mb-0.5">
+          {t('pass_validity', '3. Pass Validity')}
+        </Text>
+
+        <View className="gap-2">
+          <View className="flex-row flex-wrap gap-2 justify-between">
+            {DELIVERY_VALIDITY_PRESETS.map((preset) => {
+              const isSelected = validityDuration === preset.id;
+              return (
+                <TouchableOpacity
+                  key={preset.id}
+                  onPress={() =>
+                    onValidityChange({
+                      ...validityData,
+                      validityDuration: preset.id as any,
+                    })
+                  }
+                  activeOpacity={0.7}
+                  className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
+                    isSelected
+                      ? 'bg-primary/10 border-primary'
+                      : 'bg-muted/20 border-border active:bg-muted/40'
+                  }`}
+                >
+                  <Clock
+                    size={15}
+                    className={isSelected ? 'text-primary' : 'text-muted-foreground'}
+                  />
+                  <Text
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                    className={`text-[11px] sm:text-[11.5px] font-semibold text-center leading-tight ${
+                      isSelected ? 'text-primary font-bold' : 'text-foreground'
+                    }`}
+                  >
+                    {preset.label}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    variant="muted"
+                    className="text-[10px] text-center leading-3"
+                  >
+                    {preset.subtitle}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {validityDuration === 'CUSTOM' ? (
+            <View className="mt-2.5 p-3.5 bg-muted/40 border border-border rounded-xl gap-3">
+              <Text className="text-xs font-semibold text-foreground">
+                Custom Arrival Window
+              </Text>
+              <DatePicker
+                label="Visit Date"
+                value={validityData.customVisitDate ? new Date(validityData.customVisitDate + 'T00:00:00') : new Date()}
+                onChange={(date) =>
+                  onValidityChange({
+                    ...validityData,
+                    customVisitDate: toLocalDateKey(date),
+                  })
+                }
+                minDate={new Date()}
+              />
+              <View className="flex-row gap-2">
+                <View className="flex-1">
+                  <TimePicker
+                    label="Start Time"
+                    value={parseTimeToDate(validityData.customStartTime || '02:00 PM', validityData.customVisitDate)}
+                    onChange={(time) =>
+                      onValidityChange({
+                        ...validityData,
+                        customStartTime: formatTimeToAmPm(time),
+                      })
+                    }
+                  />
+                </View>
+                <View className="flex-1">
+                  <TimePicker
+                    label="End Time"
+                    value={parseTimeToDate(validityData.customEndTime || '06:00 PM', validityData.customVisitDate)}
+                    onChange={(time) =>
+                      onValidityChange({
+                        ...validityData,
+                        customEndTime: formatTimeToAmPm(time),
+                      })
+                    }
+                  />
+                </View>
+              </View>
+            </View>
+          ) : null}
+        </View>
+      </View>
+    </KeyboardAwareScrollView>
+  );
+};
+
+export default DeliveryUnifiedPassStep;

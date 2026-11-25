@@ -33,7 +33,7 @@ export function HeaderActionButton({
       disabled={disabled || loading}
       className={cn(
         label
-          ? 'h-11 min-w-11 max-w-[132px] shrink flex-row items-center justify-center gap-1.5 rounded-full border border-border/80 bg-card px-3 shadow-xs active:bg-secondary'
+          ? 'h-11 min-w-11 max-w-[180px] shrink flex-row items-center justify-center gap-1.5 rounded-full border border-border/80 bg-card px-3 shadow-xs active:bg-secondary'
           : 'h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-card shadow-xs active:bg-secondary',
         (disabled || loading) && 'opacity-70',
         className
@@ -49,7 +49,7 @@ export function HeaderActionButton({
         <Text
           className="min-w-0 shrink text-[13px] font-extrabold text-foreground"
           numberOfLines={1}
-          minimumFontScale={0.75}
+          minimumFontScale={0.85}
         >
           {label}
         </Text>

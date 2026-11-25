@@ -79,18 +79,39 @@ export default function NotificationsScreen() {
 
 
 
-  // Helper to determine if a notification represents an invitation
+  // Helper to determine if a notification represents an organization/community membership invitation
   const isInvitationNotification = useCallback((notification?: NotificationItemData | null): boolean => {
     if (!notification) return false;
-    if (notification.type === 'INVITATION') return true;
+    const metaType = String(notification.metadata?.type || notification.type || '').toUpperCase();
+
+    // STRICT EXCLUSION: Any visitor pass, visitor log, or gate approval notification is NEVER a community workspace invitation
+    if (
+      metaType.startsWith('VISITOR') ||
+      metaType.includes('PASS') ||
+      metaType.includes('GATE') ||
+      notification.metadata?.channelId === 'visitors'
+    ) {
+      return false;
+    }
+
+    if (notification.type === 'INVITATION' || metaType === 'INVITATION' || metaType === 'COMMUNITY_INVITATION') {
+      return true;
+    }
+    if (notification.metadata?.invitationToken || notification.metadata?.token) {
+      return true;
+    }
+    const url = (notification.actionUrl || '').toLowerCase();
+    if (url.includes('/invite/') || url.includes('accept-invite')) {
+      return true;
+    }
+
     const title = (notification.title || '').toLowerCase();
     const body = (notification.body || '').toLowerCase();
-    const url = (notification.actionUrl || '').toLowerCase();
     return (
-      title.includes('invitation') ||
-      body.includes('invited') ||
-      url.includes('/invite/') ||
-      url.includes('accept-invite')
+      title.includes('community invite') ||
+      title.includes('workspace invite') ||
+      body.includes('invited to join') ||
+      body.includes('invited you to join')
     );
   }, []);
 
@@ -167,13 +188,27 @@ export default function NotificationsScreen() {
         notification
       );
       router.navigate(route as any);
+      return;
     }
+
+    const route = resolveNotificationRoute({
+      notificationId: id,
+      type: notification.type,
+      actionUrl: notification.actionUrl,
+      title: notification.title,
+      body: notification.body,
+      orgId: notification.orgId,
+      ...(notification.metadata || {}),
+    });
+    router.navigate(route as any);
   };
 
   const getNotificationIcon = (type?: string) => {
-    switch (type?.toUpperCase()) {
-      case 'VISITOR':
-        return <QrCode size={20} color="#2563EB" />;
+    const normalized = type?.toUpperCase() || '';
+    if (normalized.startsWith('VISITOR') || normalized.includes('PASS') || normalized.includes('GATE')) {
+      return <QrCode size={20} color="#2563EB" />;
+    }
+    switch (normalized) {
       case 'BILLING':
       case 'FINANCIAL':
         return <CreditCard size={20} color="#16A34A" />;
@@ -410,6 +445,7 @@ export default function NotificationsScreen() {
         }
         iconName="Bell"
         showBackButton={true}
+        collapsibleHeader={false}
         headerRight={
           <TouchableOpacity
             onPress={() => {
@@ -429,7 +465,7 @@ export default function NotificationsScreen() {
           </TouchableOpacity>
         }
       >
-        <View className="flex-1 bg-background">
+        <View className="flex-1">
 
           {/* Selection Mode Action Bar */}
           {isSelectionMode && (
@@ -592,8 +628,8 @@ export default function NotificationsScreen() {
                 <View className="pt-2" />
               )
             }
-            contentContainerClassName="px-4 pb-28"
-            contentContainerStyle={{ paddingBottom: 110 }}
+            contentContainerClassName="px-4 pb-28 pt-1"
+            contentContainerStyle={{ paddingBottom: 110, paddingTop: 4 }}
             emptyIcon="Bell"
             emptyTitle={
               activeTab === 'unread'

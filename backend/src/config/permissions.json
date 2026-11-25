@@ -46,6 +46,10 @@
   {
     "feature": "staff",
     "actions": ["view", "manage", "assign_unit", "attendance", "view_own"]
+  },
+  {
+    "feature": "directory",
+    "actions": ["read", "notes"]
   }
 ]
 

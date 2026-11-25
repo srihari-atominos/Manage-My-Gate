@@ -75,7 +75,7 @@ export const EditProfileModal = ({
     try {
       const permResult = await ImagePicker.requestCameraPermissionsAsync();
       if (!permResult.granted) {
-        Alert.alert('Permission Required', 'Camera access is needed to take a profile photo.');
+        Alert.alert('Camera Access Needed', 'Camera access is needed to take a profile photo.');
         return;
       }
       const result = await ImagePicker.launchCameraAsync({
@@ -225,7 +225,7 @@ export const EditProfileModal = ({
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}

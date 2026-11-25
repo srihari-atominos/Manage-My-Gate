@@ -1,4 +1,12 @@
 import { WalkInApprovalItem, PassTypeKey } from '../mocks/visitorMocks';
+import apiClient from '../../../services/apiClient';
+
+export function resolveVisitorPhotoUrl(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  if (/^(https?:|file:|blob:|data:|content:)/i.test(url)) return url;
+  const base = String((apiClient as any)?.defaults?.baseURL || '').replace(/\/api\/v1\/?$/, '').replace(/\/+$/, '');
+  return `${base}${url.startsWith('/') ? '' : '/'}${url}`;
+}
 
 /**
  * Pure mapper function converting raw backend VisitorLog objects (WALK_IN)
@@ -55,6 +63,7 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
     requestTimestamp: log.createdAt || new Date().toISOString(),
     vehicleNo,
     notes,
+    photoUrl: resolveVisitorPhotoUrl(log.snapshot?.photoUrl || log.photoUrl || undefined),
     status,
     resolvedAt,
     rawLog: log,

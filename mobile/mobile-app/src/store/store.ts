@@ -17,7 +17,6 @@ import roleBuilderReducer from '../features/roleBuilder/store/roleSlice';
 import userManagementReducer from '../features/userManagement/store/userSlice';
 import integrationHubReducer from '../features/integrationHub/store/integrationHubSlice';
 import workspaceReducer from '../features/workspace/store/workspaceSlice';
-import communityPulseReducer from '../features/communityPulse/store/communityPulseSlice';
 import directoryReducer from '../features/directory/store/directorySlice';
 import communityNoteReducer from '../features/directory/store/communityNoteSlice';
 import directoryMessagingReducer from '../features/directory/store/directoryMessagingSlice';
@@ -75,7 +74,6 @@ const appReducer = combineReducers({
   userManagement: userManagementReducer,
   integrationHub: integrationHubReducer,
   workspace: workspaceReducer,
-  communityPulse: communityPulseReducer,
   directory: directoryReducer,
   communityNote: communityNoteReducer,
   directoryMessaging: directoryMessagingReducer,

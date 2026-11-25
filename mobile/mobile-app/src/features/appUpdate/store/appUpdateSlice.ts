@@ -1,5 +1,10 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import appUpdateService, { AppReleasePolicy } from '../services/appUpdateService';
+import { Platform } from 'react-native';
+import appUpdateService, {
+  AppReleasePolicy,
+  DEFAULT_APP_STORE_URL,
+  DEFAULT_PLAY_STORE_URL,
+} from '../services/appUpdateService';
 import inAppUpdateManager from '../services/inAppUpdateManager';
 
 export interface AppUpdateState {
@@ -13,7 +18,8 @@ export interface AppUpdateState {
   isDownloaded: boolean;
   isOptionalModalVisible: boolean;
   isMandatoryModalVisible: boolean;
-  playStoreUpdateAvailable: boolean;
+  storeUpdateAvailable: boolean;
+  playStoreUpdateAvailable: boolean; // Backwards compatibility alias
 }
 
 const initialState: AppUpdateState = {
@@ -27,6 +33,7 @@ const initialState: AppUpdateState = {
   isDownloaded: false,
   isOptionalModalVisible: false,
   isMandatoryModalVisible: false,
+  storeUpdateAvailable: false,
   playStoreUpdateAvailable: false,
 };
 
@@ -35,16 +42,44 @@ export const checkAppUpdateThunk = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       // 1. Fetch policy from backend
-      const policy = await appUpdateService.fetchAppUpdatePolicy();
-
-      // 2. Check native Google Play availability in parallel
-      let playStoreAvailable = false;
+      let policy: AppReleasePolicy | null = null;
       try {
-        const playCheck = await inAppUpdateManager.checkPlayStoreUpdate();
-        playStoreAvailable = playCheck.isAvailable;
+        policy = await appUpdateService.fetchAppUpdatePolicy();
+      } catch (policyErr: any) {
+        console.log('[checkAppUpdateThunk] Backend policy fetch skipped or offline:', policyErr?.message || policyErr);
+      }
+
+      // 2. Check native Store (App Store on iOS or Google Play on Android)
+      let storeAvailable = false;
+      let storeVersion: string | undefined;
+      try {
+        const storeCheck = await inAppUpdateManager.checkStoreUpdate();
+        storeAvailable = storeCheck.isAvailable;
+        storeVersion = storeCheck.storeVersion;
       } catch (_) {}
 
-      return { policy, playStoreAvailable };
+      // If backend was unreachable or had no record, but the store has an update, synthesize an optional policy
+      if ((!policy || !policy.hasUpdate) && storeAvailable) {
+        policy = {
+          platform: Platform.OS === 'ios' ? 'ios' : 'android',
+          applicationId: 'com.atominosconsulting.nahom',
+          hasUpdate: true,
+          action: 'OPTIONAL',
+          isSupported: true,
+          latestVersion: storeVersion || 'Latest',
+          latestVersionCode: null,
+          releaseType: 'NORMAL',
+          releaseNotes: ['A newer version is available in the store with performance improvements.'],
+          gracePeriodDays: 0,
+          gracePeriodDeadline: null,
+          daysRemaining: null,
+          minSupportedVersion: null,
+          minSupportedVersionCode: null,
+          storeUrl: Platform.OS === 'ios' ? DEFAULT_APP_STORE_URL : DEFAULT_PLAY_STORE_URL,
+        };
+      }
+
+      return { policy, storeAvailable };
     } catch (err: any) {
       return rejectWithValue(err?.response?.data?.message || err?.message || 'Failed to check app update');
     }
@@ -60,7 +95,7 @@ export const appUpdateSlice = createSlice({
       state.isOptionalModalVisible = false;
     },
     showOptionalPrompt(state) {
-      if (state.policy && state.policy.action === 'OPTIONAL' && state.policy.hasUpdate) {
+      if (state.policy && (state.policy.hasUpdate || state.storeUpdateAvailable)) {
         state.isOptionalModalVisible = true;
       }
     },
@@ -89,16 +124,16 @@ export const appUpdateSlice = createSlice({
         state.isLoading = false;
         state.lastCheckedAt = Date.now();
         state.policy = action.payload.policy;
-        state.playStoreUpdateAvailable = action.payload.playStoreAvailable;
+        state.storeUpdateAvailable = action.payload.storeAvailable;
+        state.playStoreUpdateAvailable = action.payload.storeAvailable;
 
-        if (action.payload.policy.action === 'MANDATORY') {
+        const policy = action.payload.policy;
+        const hasUpdate = Boolean(policy?.hasUpdate || action.payload.storeAvailable);
+
+        if (policy?.action === 'MANDATORY') {
           state.isMandatoryModalVisible = true;
           state.isOptionalModalVisible = false;
-        } else if (
-          action.payload.policy.action === 'OPTIONAL' &&
-          action.payload.policy.hasUpdate &&
-          !state.promptDismissed
-        ) {
+        } else if (hasUpdate && !state.promptDismissed) {
           state.isOptionalModalVisible = true;
           state.isMandatoryModalVisible = false;
         } else {
@@ -109,7 +144,6 @@ export const appUpdateSlice = createSlice({
       .addCase(checkAppUpdateThunk.rejected, (state, action) => {
         state.isLoading = false;
         state.error = (action.payload as string) || 'Check failed';
-        // Note: Fails open on network/backend error so user is not blocked
       });
   },
 });

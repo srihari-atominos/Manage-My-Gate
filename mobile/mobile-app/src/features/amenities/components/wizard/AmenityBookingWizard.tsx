@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { formatBookingWindow } from '../../utils/amenityStateHelpers';
@@ -16,6 +16,8 @@ import { AmenityBookingStepIndicator } from './AmenityBookingStepIndicator';
 import { AmenityBookingFlowFooter } from './AmenityBookingFlowFooter';
 
 // Steps
+import { AmenityBookingDetailsStep } from './steps/AmenityBookingDetailsStep';
+import { AmenityBookingCheckoutStep } from './steps/AmenityBookingCheckoutStep';
 import { FacilityResourceStep } from './steps/FacilityResourceStep';
 import { DateTimeStep } from './steps/DateTimeStep';
 import { GuestQuantityStep } from './steps/GuestQuantityStep';
@@ -58,7 +60,7 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
           ? facility.maxCapacity
           : facility.maxHeadcountPerReservation || facility.maxCapacity;
 
-  const isPaymentStep = wizard.currentStep.key === 'payment';
+  const isPaymentStep = wizard.currentStep.key === 'payment' || wizard.currentStep.key === 'checkout';
   const isResultStep = wizard.currentStep.key === 'result';
   const isReviewStep = wizard.currentStep.key === 'review';
 
@@ -96,6 +98,7 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
       {/* Header */}
       <AmenityBookingFlowHeader
         archetype={facility.archetype}
+        facilityName={facility.name}
         stepTitle={wizard.currentStep.title}
         stepSubtitle={wizard.currentStep.subtitle}
         onBack={wizard.isFirstStep ? undefined : wizard.handleBack}
@@ -106,7 +109,7 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
       {/* Segmented Step Indicator (Hidden on Result View) */}
       {!isResultStep && (
         <AmenityBookingStepIndicator
-          steps={wizard.steps}
+          steps={wizard.steps.filter((s) => s.key !== 'result')}
           currentStepIndex={wizard.currentStepIndex}
         />
       )}
@@ -114,9 +117,72 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
       {/* Main Scrollable Step Canvas */}
       <ScrollView
         className="flex-1 px-4 pt-3"
-        contentContainerClassName="pb-12"
+        contentContainerStyle={{ paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
+        <View className="gap-5 pb-6">
+        {wizard.currentStep.key === 'details' && (
+          <AmenityBookingDetailsStep
+            facility={facility}
+            availableResources={wizard.availableResources}
+            selectedResource={wizard.selectedResource}
+            onSelectResource={wizard.setSelectedResource}
+            resourcesLoading={wizard.resourcesLoading}
+            selectedDate={wizard.selectedDate}
+            onDateChange={wizard.setSelectedDate}
+            slots={wizard.availableDailySlots}
+            slotsLoading={wizard.loadingDailySlots}
+            selectedSlot={wizard.selectedSlot}
+            onSelectSlot={wizard.selectWindow}
+            nights={wizard.nights}
+            onNightsChange={wizard.setNights}
+            loanDays={wizard.loanDays}
+            onLoanDaysChange={wizard.setLoanDays}
+            maxLoanDays={wizard.maxLoanDays}
+            endUtcIso={wizard.endUtcIso}
+            availabilityResult={wizard.availabilityResult}
+            headcount={wizard.headcount}
+            quantity={wizard.quantity}
+            guests={wizard.guests}
+            notes={wizard.bookingNotes}
+            onHeadcountChange={wizard.setHeadcount}
+            onQuantityChange={wizard.setQuantity}
+            onGuestsChange={wizard.setGuests}
+            onNotesChange={wizard.setBookingNotes}
+            maxParty={maxParty}
+            error={wizard.stepError}
+          />
+        )}
+
+        {wizard.currentStep.key === 'checkout' && (
+          <AmenityBookingCheckoutStep
+            facility={facility}
+            selectedResource={wizard.selectedResource}
+            windowLabel={windowLabel}
+            headcount={wizard.headcount}
+            quantity={wizard.quantity}
+            notes={wizard.bookingNotes}
+            activeHold={wizard.activeHold}
+            holdRemainingSeconds={wizard.holdRemainingSeconds}
+            isHoldExpired={wizard.isHoldExpired}
+            schedule={wizard.amountSchedule}
+            pricingSnapshot={wizard.pricingSnapshot ?? wizard.activeHold?.pricingSnapshot ?? null}
+            currency={wizard.currency}
+            paymentMethod={wizard.paymentMethod}
+            onPaymentMethodChange={wizard.setPaymentMethod}
+            balance={wizard.balance}
+            isRazorpayConfigured={wizard.isRazorpayConfigured}
+            onOpenTopUp={() => wizard.setIsTopUpOpen(true)}
+            onConfirm={wizard.handleConfirmReservation}
+            onRestartBooking={wizard.handleRestartBooking}
+            confirming={wizard.v2Confirming}
+            error={wizard.stepError}
+            staffBookingFor={onBehalfOf?.residentName || null}
+          />
+        )}
+
+        {/* Legacy granular step fallbacks for backward compatibility */}
         {wizard.currentStep.key === 'resource' && (
           <FacilityResourceStep
             facility={facility}
@@ -207,6 +273,7 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
             onViewBookings={handleViewBookingsPress}
           />
         )}
+        </View>
       </ScrollView>
 
       {/* Bottom Sticky Action Footer (Hidden on Payment and Result views) */}
@@ -216,13 +283,23 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
           onNext={wizard.handleNext}
           canGoBack={!wizard.isFirstStep}
           isLastStep={wizard.isLastStep}
+          nextLabel={wizard.currentStep.key === 'details' ? 'Review & Continue' : undefined}
           isHoldStep={isReviewStep}
           priceTotal={wizard.pricingSnapshot?.totalAmount ?? wizard.activeHold?.pricingSnapshot?.totalAmount}
           currency={wizard.pricingSnapshot?.currency ?? wizard.activeHold?.pricingSnapshot?.currency ?? 'INR'}
           loading={wizard.checkingAvailability || wizard.calculatingPricing || wizard.v2Holding}
           disabled={
-            (wizard.currentStep.key === 'datetime' && !wizard.selectedSlot) ||
-            (wizard.currentStep.key === 'resource' && !wizard.selectedResource)
+            wizard.currentStep.key === 'details'
+              ? !wizard.selectedSlot ||
+                ((facility.archetype === 'ROOM_RESOURCE' || facility.archetype === 'INVENTORY_TOOLS') &&
+                  !wizard.selectedResource)
+              : (wizard.currentStep.key === 'datetime' && !wizard.selectedSlot) ||
+                (wizard.currentStep.key === 'resource' && !wizard.selectedResource)
+          }
+          disabledHint={
+            wizard.currentStep.key === 'details' && !wizard.selectedSlot
+              ? 'Select an available time slot above to continue'
+              : undefined
           }
         />
       )}

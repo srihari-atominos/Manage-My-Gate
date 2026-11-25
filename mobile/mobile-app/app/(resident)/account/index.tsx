@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { View, TouchableOpacity, Image, BackHandler, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,6 +37,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { getImageUrl } from '@/src/utils/imageUrl';
 
 export default function AccountScreen() {
+  const { fullWidthStyle } = useTabletLayout();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, logout, deleteAccount } = useAuth();
@@ -196,7 +198,7 @@ export default function AccountScreen() {
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 120 }}
       >
-        <View className="gap-2 max-w-md mx-auto w-full pt-2">
+        <View className="gap-2 max-w-3xl mx-auto w-full pt-2" style={fullWidthStyle}>
           {/* 1. User Profile Header Hero Card */}
           <TouchableOpacity
             onPress={() => router.navigate('/(resident)/profile' as any)}

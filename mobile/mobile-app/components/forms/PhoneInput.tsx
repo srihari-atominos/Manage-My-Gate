@@ -272,6 +272,9 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                   outlineWidth: 0,
                   outlineColor: 'transparent',
                   color: isNavy ? '#FFFFFF' : undefined, 
+                  includeFontPadding: false,
+                  paddingVertical: 0,
+                  textAlignVertical: 'center',
                 } as any,
                 style,
               ]}
@@ -336,7 +339,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       )}
 
       {/* Country Selection Modal */}
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={isPickerVisible}
         transparent
         statusBarTranslucent={true}

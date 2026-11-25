@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Modal, Platform, ScrollView } from 'react-native';
 import Constants from 'expo-constants';
+import * as Application from 'expo-application';
 import { ShieldAlert, Download, RefreshCw, ExternalLink } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,10 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
 }) => {
   if (!visible || !policy || Platform.OS === 'web') return null;
 
-  const currentVersion = Constants.expoConfig?.version || '1.0.8';
+  const currentVersion =
+    Application.nativeApplicationVersion ||
+    Constants.expoConfig?.version ||
+    '1.0.9';
   const targetVersion = policy.latestVersion || 'Latest';
   const isCritical = policy.releaseType === 'CRITICAL';
 
@@ -34,7 +38,7 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
   const targetVersionLabel = `v${targetVersion}`;
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       animationType="fade"
       transparent={false}
@@ -106,11 +110,13 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
               variant="outline"
               onPress={onOpenStore}
               accessibilityRole="button"
-              accessibilityLabel="Open Google Play Store"
+              accessibilityLabel={Platform.OS === 'ios' ? 'Open App Store' : 'Open Google Play Store'}
               className="w-full h-11"
             >
               <ExternalLink size={16} className="text-foreground me-1.5" />
-              <Text className="font-semibold text-xs text-foreground">Open Google Play Store</Text>
+              <Text className="font-semibold text-xs text-foreground">
+                {Platform.OS === 'ios' ? 'Open App Store' : 'Open Google Play Store'}
+              </Text>
             </Button>
 
             <Button

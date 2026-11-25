@@ -21,6 +21,7 @@ import { PaymentCheckoutSheet } from '../components/PaymentCheckoutSheet';
 import { OfflineSettleSheet } from '../components/OfflineSettleSheet';
 import { PaymentReceiptModal } from '../components/PaymentReceiptModal';
 import { InvoiceQRModal } from '../components/InvoiceQRModal';
+import FinancialSuiteBannerCard from '../components/FinancialSuiteBannerCard';
 
 export function ResidentMyDuesScreen() {
   const router = useRouter();
@@ -151,6 +152,11 @@ export function ResidentMyDuesScreen() {
             />
           }
         >
+          {/* Financial Suite High-Resolution Feature Banner */}
+          <View className="px-4 pt-3 pb-0">
+            <FinancialSuiteBannerCard showQuickPills={false} />
+          </View>
+
           {/* Portfolio Liability Hero Banner */}
           <View className="p-4 pb-2">
             <View className="bg-card border border-border rounded-2xl p-5">

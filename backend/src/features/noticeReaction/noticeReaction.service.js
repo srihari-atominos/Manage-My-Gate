@@ -2,7 +2,6 @@ import mongoose from 'mongoose';
 import noticeReactionRepository from './noticeReaction.repository.js';
 import { NOTICE_REACTION_TYPES } from './noticeReaction.model.js';
 import audienceService from '../audience/audience.service.js';
-import auditLogService from '../auditLog/auditLog.services.js';
 import HttpError from '../../utils/httpError.utils.js';
 import logger, { loggerStorage } from '../../utils/logger.utils.js';
 
@@ -75,21 +74,6 @@ export class NoticeReactionService {
       // Add or switch reaction
       await noticeReactionRepository.upsert(noticeObjectId, userObjectId, orgObjectId, reactionType, session);
       actionTaken = existing ? 'updated' : 'added';
-
-      // Log audit event
-      try {
-        await auditLogService.logEvent({
-          actorId: userId,
-          action: 'NOTICE_REACTION_ADDED',
-          targetId: orgId,
-          metadata: {
-            noticeId: noticeId.toString(),
-            reactionType,
-          },
-        });
-      } catch (auditErr) {
-        logger.error('Failed to log audit event for notice reaction:', auditErr);
-      }
     }
 
     const counts = await noticeReactionRepository.getReactionCounts(noticeObjectId, orgObjectId, session);

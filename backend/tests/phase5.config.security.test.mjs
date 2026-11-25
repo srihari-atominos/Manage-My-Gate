@@ -68,6 +68,7 @@ describe('Phase 5 — Security Configuration, Headers, and CORS Policy', () => {
     assert.ok(!config.cors.allowedOrigins.includes('http://localhost:3000'), 'Production CORS allowlist must not include localhost:3000');
     assert.ok(!config.cors.allowedOrigins.includes('http://127.0.0.1:5173'), 'Production CORS allowlist must not include 127.0.0.1:5173');
     assert.ok(config.cors.allowedOrigins.includes('https://managemygate.e3esg.com'), 'Must contain production allowed origin');
+    assert.ok(config.cors.allowedOrigins.includes('https://nahom.e3esg.com'), 'Must contain production allowed origin');
   });
 
   it('safe handling for non-browser requests without Origin header', async () => {

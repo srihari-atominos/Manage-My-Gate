@@ -14,6 +14,7 @@ import { SearchBar } from '@/components/forms/SearchBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { TextInput } from '@/components/forms/TextInput';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
+import { ComplaintsBannerCard } from '../components/ComplaintsBannerCard';
 import { ComplaintCard } from '../components/ComplaintCard';
 import { ComplaintDetailSheet } from '../components/ComplaintDetailSheet';
 import { ComplaintTypeSheet } from '../components/ComplaintTypeSheet';
@@ -332,6 +333,9 @@ export function ComplaintDashboardScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
         {error ? <ErrorBanner message={error} onDismiss={clearErrors} /> : null}
+
+        {/* Complaints & Helpdesk High-Resolution Feature Banner */}
+        <ComplaintsBannerCard showQuickPills={false} />
 
         {/* Master Search Bar */}
         <SearchBar

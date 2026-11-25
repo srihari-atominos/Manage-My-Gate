@@ -173,6 +173,11 @@ export const updateProfileRules = [
     .isBoolean()
     .withMessage('allowIntercomCalls must be a boolean')
     .toBoolean(),
+  body('showPhoneInDirectory')
+    .optional()
+    .isBoolean()
+    .withMessage('showPhoneInDirectory must be a boolean')
+    .toBoolean(),
   body('interests')
     .optional()
     .custom((value) => {

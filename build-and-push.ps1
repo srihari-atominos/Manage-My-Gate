@@ -4,7 +4,7 @@
 # ==============================================================================
 param(
     [string]$ImageName = "nahom",
-    [string]$Tag = "prd1.2",
+    [string]$Tag = "prd1.3",
     [string]$Registry = "atocash",
     [switch]$SkipPush
 )

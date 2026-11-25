@@ -316,7 +316,7 @@ export const DateRangePicker = React.forwardRef<View, DateRangePickerProps>(
         )}
 
         {/* Modal Date Picker */}
-        <Modal
+        <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
           visible={modalVisible}
           transparent
           animationType="fade"

@@ -151,7 +151,8 @@ export const GuardWalkInStatusView: React.FC = () => {
               key={item.id}
               title={item.visitorName}
               subtitle={subtitle}
-              leftIcon="ShieldAlert"
+              leftImage={item.photoUrl}
+              leftIcon={item.photoUrl ? undefined : "ShieldAlert"}
               leftIconBgColor="bg-status-warning/15"
               status={{
                 label: badge.label,

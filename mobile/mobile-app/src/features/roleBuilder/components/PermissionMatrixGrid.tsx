@@ -34,6 +34,9 @@ const formatPermissionLabel = (permissionString: string) => {
     'billing:community_finance': 'Community Finance',
     'notices:active_board': 'Resident Feed',
     'notices:polls': 'Community Engagement',
+    'notices:manage_notices': 'Manage Engagement',
+    'directory:read': 'Community Directory',
+    'directory:notes': 'Community Notes',
   };
   if (!permissionString) return '';
   const normalized = String(permissionString).toLowerCase().replace(/\./g, ':');
@@ -70,6 +73,10 @@ const getPermissionDescription = (permissionString: string) => {
       return 'Executive financial health, net cash flow, reserve runway, and reports';
     case 'billing:action_center':
       return 'Prepaid wallet top-up, dues payments, and personal transaction receipts';
+    case 'directory:read':
+      return 'Resident and neighbor directory access';
+    case 'directory:notes':
+      return 'Community notes feed, posting, and reactions';
     default:
       return '';
   }
@@ -120,6 +127,8 @@ export const isPermissionSelected = (perm: any, selectedIds: string[] = []) => {
       'staff:attendance': ['staff:attendance'],
       'staff:assign_unit': ['staff:assign_unit'],
       'staff:portal': ['staff:portal', 'staff:view_own'],
+      'directory:read': ['directory:read', 'directory.read', 'directory:view', 'community_directory'],
+      'directory:notes': ['directory:notes', 'directory.notes', 'community_notes', 'notes:read'],
     };
     if (noticeAliases[normalizedPerm]?.some((alias) => normalizedSelected.has(alias))) {
       return true;
@@ -138,6 +147,7 @@ const getCategoryDisplayName = (category: string) => {
     amenities: 'Amenities & Booking',
     complaints: 'Complaints & Maintenance',
     notices: 'Notice Board & Polls',
+    directory: 'Community Directory',
     digital_wallet: 'Digital Wallet & Ledger',
     billing: 'Billing & Invoices',
     staff: 'Staff Management',
@@ -156,6 +166,7 @@ const getCategoryIcon = (category: string) => {
     amenities: Calendar,
     complaints: Settings,
     notices: MessageSquare,
+    directory: Users,
     digital_wallet: CreditCard,
     billing: CreditCard,
     staff: Users,
@@ -173,14 +184,15 @@ const CATEGORY_ORDER: Record<string, number> = {
   amenities: 2,
   complaints: 3,
   notices: 4,
-  digital_wallet: 5,
-  billing: 6,
-  staff: 7,
-  villas: 8,
-  users: 9,
-  roles: 10,
-  workspaces: 11,
-  integrations: 12,
+  directory: 5,
+  digital_wallet: 6,
+  billing: 7,
+  staff: 8,
+  villas: 9,
+  users: 10,
+  roles: 11,
+  workspaces: 12,
+  integrations: 13,
 };
 interface PermissionMatrixGridProps {
   groupedPermissions: Record<string, any[]>;
@@ -322,8 +334,19 @@ const PermissionMatrixGrid = ({
         result.billing = canonical6BillingItems;
         return;
       }
+      if (lowerKey === 'directory') {
+        result.directory = [...(result.directory || []), ...categoryPermissions];
+        return;
+      }
       result[lowerKey] = categoryPermissions;
     });
+
+    if (!result.directory || result.directory.length === 0) {
+      result.directory = [
+        { name: 'directory:read', description: 'Resident and neighbor directory access' },
+        { name: 'directory:notes', description: 'Community notes feed, posting, and reactions' },
+      ];
+    }
     return result;
   }, [groupedPermissions]);
 
@@ -443,6 +466,21 @@ const PermissionMatrixGrid = ({
               _id: 'staff:portal',
               name: 'staff:portal',
               description: 'Staff Portal & Pass',
+            },
+          ];
+        }
+
+        if (category === 'directory') {
+          perms = [
+            {
+              _id: 'directory:read',
+              name: 'directory:read',
+              description: 'Resident and neighbor directory access',
+            },
+            {
+              _id: 'directory:notes',
+              name: 'directory:notes',
+              description: 'Community notes feed, posting, and reactions',
             },
           ];
         }

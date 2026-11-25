@@ -560,7 +560,7 @@ export function AssessmentManagementScreen() {
       />
 
       {/* Interactive Modal for Manual Billing Run with Smart Pre-fill & Live Validation */}
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={showRunConfirmModal}
         transparent
         animationType="fade"

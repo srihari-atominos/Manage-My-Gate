@@ -21,6 +21,7 @@ import { StaffCard } from '../components/StaffCard';
 import { StaffFormModal } from '../components/StaffFormModal';
 import { StaffDetailModal } from '../components/StaffDetailModal';
 import { StaffFilterSheet } from '../components/StaffFilterSheet';
+import { StaffBannerCard } from '../components/StaffBannerCard';
 import { StaffMember, CreateStaffPayload, UpdateStaffPayload } from '../services/staffService';
 import { ShieldAlert, RotateCw, Plus } from 'lucide-react-native';
 
@@ -199,6 +200,11 @@ export const StaffDirectoryScreen: React.FC = () => {
       }
     >
       {toastNode}
+
+      {/* Staff Management High-Resolution Feature Banner */}
+      <View className="px-4 pt-2 pb-0">
+        <StaffBannerCard showQuickPills={false} />
+      </View>
 
       {/* Search & Filter Header */}
       <SearchFilterBar

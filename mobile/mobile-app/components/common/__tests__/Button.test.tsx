@@ -63,7 +63,7 @@ describe('Button (Common)', () => {
     expect(button.props.className).toContain('min-h-11');
   });
 
-  it('renders leftIcon and scales plain text child with adjustsFontSizeToFit', async () => {
+  it('renders leftIcon and does not auto-shrink plain text by default', async () => {
     const { getByText } = await render(
       <Button leftIcon={Camera}>
         Take Live Photo
@@ -71,9 +71,20 @@ describe('Button (Common)', () => {
     );
 
     const textElement = getByText('Take Live Photo');
-    expect(textElement.props.adjustsFontSizeToFit).toBe(true);
-    expect(textElement.props.minimumFontScale).toBe(0.7);
+    expect(textElement.props.adjustsFontSizeToFit).toBe(false);
+    expect(textElement.props.minimumFontScale).toBe(0.85);
     expect(textElement.props.numberOfLines).toBe(1);
+  });
+
+  it('honors adjustsFontSizeToFit when explicitly requested', async () => {
+    const { getByText } = await render(
+      <Button adjustsFontSizeToFit>
+        Explicit Scale
+      </Button>
+    );
+
+    const textElement = getByText('Explicit Scale');
+    expect(textElement.props.adjustsFontSizeToFit).toBe(true);
   });
 
   it('safely renders custom React element children without wrapping inside nested Text', async () => {

@@ -86,9 +86,13 @@ export const CabPassReviewStep: React.FC<CabPassReviewStepProps> = ({
             value={
               schedule.arrivalWindow === 'CUSTOM' ? (
                 <StatusBadge
-                  label={`Custom (${schedule.customStartTime || '02:00 PM'} - ${schedule.customEndTime || '06:00 PM'})`}
+                  label={`Custom (${schedule.customVisitDate ? `${schedule.customVisitDate} ` : ''}${schedule.customStartTime || '02:00 PM'} - ${schedule.customEndTime || '06:00 PM'})`}
                   variant="info"
                 />
+              ) : schedule.arrivalWindow === 'FULL_DAY' ? (
+                <StatusBadge label="Full Day Pass" variant="info" />
+              ) : schedule.arrivalWindow === 'IMMEDIATE' ? (
+                <StatusBadge label="Arriving Now" variant="info" />
               ) : (
                 <StatusBadge label={schedule.arrivalWindow} variant="info" />
               )

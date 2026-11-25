@@ -30,6 +30,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { cn } from '../../lib/utils';
 import { useBottomNavScroll, useBottomNavCompact } from './BottomNavScrollContext';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { isFeatureAllowedForUser } from '../../src/utils/rbac';
 
 export type MainTabKey = 'dashboard' | 'view_all' | 'directory';
 
@@ -349,14 +351,24 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
 
   const [containerWidth, setContainerWidth] = useState(0);
 
+  const { user } = useAuth();
+  const allowedTabItems = useMemo(() => {
+    return TAB_ITEMS.filter((item) => {
+      if (item.key === 'directory') {
+        return user ? isFeatureAllowedForUser({ id: 'community_directory', permission: 'directory:read' }, user) : true;
+      }
+      return true;
+    });
+  }, [user]);
+
   const horizontalPadding = 6;
   const availableWidth = containerWidth > 0 ? containerWidth - (horizontalPadding * 2) : 0;
-  const tabWidth = availableWidth > 0 ? availableWidth / TAB_ITEMS.length : 0;
+  const tabWidth = availableWidth > 0 ? availableWidth / allowedTabItems.length : 0;
 
   const activeIndex = useMemo(() => {
-    const idx = TAB_ITEMS.findIndex((item) => item.key === selectedTabKey);
+    const idx = allowedTabItems.findIndex((item) => item.key === selectedTabKey);
     return idx >= 0 ? idx : 0;
-  }, [selectedTabKey]);
+  }, [allowedTabItems, selectedTabKey]);
 
   const activeTabRatio = useSharedValue(activeIndex);
   const pillScaleX = useSharedValue(1.0);
@@ -371,7 +383,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   }, [activeIndex, isDraggingShared, activeTabRatio, pillScaleX]);
 
   const slidingPillStyle = useAnimatedStyle(() => {
-    const currentTabW = (containerBreadth.value - horizontalPadding * 2) / TAB_ITEMS.length;
+    const currentTabW = (containerBreadth.value - horizontalPadding * 2) / allowedTabItems.length;
     return {
       transform: [
         { translateX: activeTabRatio.value * currentTabW },
@@ -382,7 +394,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   });
 
   const androidSlidingPillStyle = useAnimatedStyle(() => {
-    const androidTabWidth = (SCREEN_WIDTH - 8) / TAB_ITEMS.length;
+    const androidTabWidth = (SCREEN_WIDTH - 8) / allowedTabItems.length;
     return {
       transform: [{ translateX: activeTabRatio.value * androidTabWidth }],
     };
@@ -410,29 +422,29 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
       return;
     }
 
-    // Debounce rapid successive taps to prevent queued transitions
+    // Debounce rapid successive taps to prevent queued transitions while remaining snappy
     const now = Date.now();
-    if (now - lastNavTimeRef.current < 350) {
+    if (now - lastNavTimeRef.current < 120) {
       return;
     }
     lastNavTimeRef.current = now;
 
-    const targetIdx = TAB_ITEMS.findIndex((t) => t.key === item.key);
+    const targetIdx = allowedTabItems.findIndex((t) => t.key === item.key);
     if (targetIdx >= 0) {
       activeTabRatio.value = withTiming(targetIdx, { duration: 60 });
     }
 
     setSelectedTabKey(item.key);
     navigateToTab(item);
-  }, [isDraggingShared, pathname, activeTabRatio, navigateToTab]);
+  }, [isDraggingShared, pathname, activeTabRatio, navigateToTab, allowedTabItems]);
 
   const onDragEnd = useCallback((targetIndex: number) => {
-    const item = TAB_ITEMS[targetIndex];
+    const item = allowedTabItems[targetIndex];
     if (item && item.key !== selectedTabKey) {
       setSelectedTabKey(item.key);
       navigateToTab(item);
     }
-  }, [navigateToTab, selectedTabKey]);
+  }, [navigateToTab, selectedTabKey, allowedTabItems]);
 
   const panGesture = useMemo(() => {
     return Gesture.Pan()
@@ -446,10 +458,10 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
       })
       .onUpdate((event) => {
         'worklet';
-        const activeTabW = (containerBreadth.value - horizontalPadding * 2) / TAB_ITEMS.length;
+        const activeTabW = (containerBreadth.value - horizontalPadding * 2) / allowedTabItems.length;
         if (activeTabW <= 0) return;
         const deltaRatio = event.translationX / activeTabW;
-        const nextRatio = Math.min(Math.max(dragStartRatio.value + deltaRatio, 0), TAB_ITEMS.length - 1);
+        const nextRatio = Math.min(Math.max(dragStartRatio.value + deltaRatio, 0), allowedTabItems.length - 1);
         activeTabRatio.value = nextRatio;
       })
       .onEnd(() => {
@@ -458,12 +470,12 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
         pillScaleX.value = withTiming(1, { duration: 50 });
         const targetIndex = Math.min(
           Math.max(Math.round(activeTabRatio.value), 0),
-          TAB_ITEMS.length - 1
+          allowedTabItems.length - 1
         );
         activeTabRatio.value = withTiming(targetIndex, { duration: 60 });
         runOnJS(onDragEnd)(targetIndex);
       });
-  }, [activeTabRatio, pillScaleX, containerBreadth, dragStartRatio, isDraggingShared, onDragEnd]);
+  }, [activeTabRatio, pillScaleX, containerBreadth, dragStartRatio, isDraggingShared, onDragEnd, allowedTabItems]);
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const w = e.nativeEvent.layout.width;
@@ -571,7 +583,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
             )}
 
             {/* Tab Navigation Items */}
-            {TAB_ITEMS.map((item) => (
+            {allowedTabItems.map((item) => (
               <InsetTabButton
                 key={item.key}
                 item={item}

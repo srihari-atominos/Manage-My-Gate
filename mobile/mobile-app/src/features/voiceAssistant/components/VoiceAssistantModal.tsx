@@ -28,8 +28,9 @@ import { VoiceStateBadge } from './VoiceStateBadge';
 import { VoiceWaveform } from './VoiceWaveform';
 import { VoiceAssistantChatBubble } from './VoiceAssistantChatBubble';
 import { VoicePersonalitySelectorSheet } from './VoicePersonalitySelectorSheet';
+import { AIThinkingIndicator } from './AIThinkingIndicator';
 
-export const VoiceAssistantModal: React.FC = () => {
+const VoiceAssistantModalContent: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth?.user);
   const isAdmin = checkIsAdmin(user);
   const {
@@ -261,9 +262,25 @@ export const VoiceAssistantModal: React.FC = () => {
             {isVoiceMode ? (
               <VoiceStateBadge status={status} testID="voice-status-badge" />
             ) : (
-              <View className="flex-row items-center gap-1 bg-emerald-500/10 px-2 py-1 rounded-full border border-emerald-500/20">
-                <View className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <Text className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <View
+                className={`flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border ${
+                  isGeneratingText
+                    ? 'bg-primary/10 border-primary/30'
+                    : 'bg-emerald-500/10 border-emerald-500/20'
+                }`}
+              >
+                <View
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isGeneratingText ? 'bg-primary' : 'bg-emerald-500'
+                  }`}
+                />
+                <Text
+                  className={`text-[11px] font-semibold ${
+                    isGeneratingText
+                      ? 'text-primary'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
                   {isGeneratingText ? 'Thinking...' : 'Ready'}
                 </Text>
               </View>
@@ -334,20 +351,13 @@ export const VoiceAssistantModal: React.FC = () => {
             />
           ))}
 
-          {/* Thinking / Transcribing / Generating Bubble */}
+          {/* Modern Animated AI Thinking Indicator */}
           {(status === 'thinking' || status === 'processing' || status === 'transcribing' || isGeneratingText) && (
-            <View className="w-full items-start my-2 px-2">
-              <View className="flex-row items-center bg-secondary/60 border border-border/80 px-3.5 py-2 rounded-2xl rounded-tl-xs shadow-2xs">
-                <Loader2 size={14} className="text-primary animate-spin me-2" />
-                <Text className="text-xs font-medium text-foreground">
-                  {status === 'transcribing'
-                    ? 'Transcribing speech...'
-                    : status === 'processing' || isGeneratingText
-                    ? 'NAHOM is processing your request...'
-                    : 'NAHOM is thinking...'}
-                </Text>
-              </View>
-            </View>
+            <AIThinkingIndicator
+              status={status}
+              isGeneratingText={isGeneratingText}
+              testID="ai-thinking-indicator"
+            />
           )}
         </ScrollView>
 
@@ -591,6 +601,12 @@ export const VoiceAssistantModal: React.FC = () => {
       />
     </BottomSheet>
   );
+};
+
+export const VoiceAssistantModal: React.FC = () => {
+  const isModalOpen = useSelector((state: RootState) => Boolean(state.voiceAssistant?.isModalOpen));
+  if (!isModalOpen) return null;
+  return <VoiceAssistantModalContent />;
 };
 
 export default VoiceAssistantModal;

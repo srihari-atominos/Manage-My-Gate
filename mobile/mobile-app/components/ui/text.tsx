@@ -168,22 +168,15 @@ function Text({
       className={cn(
         textVariants({ variant }),
         isNonLatin && 'tracking-normal',
-        className,
-        // A Button/FAB provides the semantic foreground for its surface. Keep
-        // that contract last so a nested `text-foreground` cannot make text
-        // disappear on a navy, orange, or destructive mobile action.
-        textClass
+        textClass,
+        className
       )}
       role={variant ? ROLE[variant] : undefined}
       aria-level={variant ? ARIA_LEVEL[variant] : undefined}
       style={resolvedStyle}
       numberOfLines={numberOfLines}
-      adjustsFontSizeToFit={
-        shouldAdaptToAvailableLines ? adjustsFontSizeToFit ?? true : adjustsFontSizeToFit
-      }
-      minimumFontScale={
-        shouldAdaptToAvailableLines ? minimumFontScale ?? 0.65 : minimumFontScale
-      }
+      adjustsFontSizeToFit={adjustsFontSizeToFit ?? false}
+      minimumFontScale={minimumFontScale ?? 0.85}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
       {...(props as any)}
     >

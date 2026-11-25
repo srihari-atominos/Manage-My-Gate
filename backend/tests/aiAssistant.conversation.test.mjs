@@ -1041,3 +1041,73 @@ test('47. Voice Assistant: Natural resident voice requests & conversational prea
   assert.equal(detectDirectIntent('what are the clubhouse rules'), INTENTS.AMENITY_INQUIRY);
   assert.equal(detectDirectIntent('can I bring guests to the pool'), INTENTS.AMENITY_INQUIRY);
 });
+
+test('48. Universal Visitor Pass: Compulsory fields & custom date/time across all 5 archetypes', () => {
+  // 1. GUEST Pass: Compulsory visitorName
+  const bareGuest = analyzeConversationTurn('Guest pass for tomorrow at 5 PM', null, [], FIXED_REF_DATE);
+  assert.equal(bareGuest.workflow, WORKFLOWS.VISITOR_PASS_INTAKE);
+  assert.ok(bareGuest.missingFields.includes('visitorName'));
+  assert.ok(/visitor name is compulsory/i.test(bareGuest.nextQuestion));
+  assert.ok(bareGuest.visitorTemplate);
+  assert.equal(bareGuest.visitorTemplate.passType, 'GUEST');
+
+  // Complete Guest Pass with custom date YYYY-MM-DD and 12-hr time
+  const fullGuest = analyzeConversationTurn('Invite Suresh on 2026-11-15 at 04:30 PM', null, [], FIXED_REF_DATE);
+  assert.equal(fullGuest.workflow, WORKFLOWS.VISITOR_PASS_READY);
+  assert.equal(fullGuest.collectedDetails.visitorName, 'Suresh');
+  assert.equal(fullGuest.collectedDetails.date, '2026-11-15');
+  assert.equal(fullGuest.collectedDetails.slotTime, '16:30');
+
+  // 2. CAB Pass: Compulsory vendor
+  const bareCab = analyzeConversationTurn('Pre-approve cab tomorrow at 10 AM', null, [], FIXED_REF_DATE);
+  assert.equal(bareCab.workflow, WORKFLOWS.VISITOR_PASS_INTAKE);
+  assert.ok(bareCab.missingFields.includes('vendor'));
+  assert.ok(/cab provider/i.test(bareCab.nextQuestion));
+  assert.equal(bareCab.visitorTemplate.passType, 'CAB');
+
+  // Complete Cab Pass: Uber tomorrow at 10 AM -> vendor: 'Uber', visitorName: 'Uber Driver'
+  const fullCab = analyzeConversationTurn('Pre-approve Uber tomorrow at 10 AM', null, [], FIXED_REF_DATE);
+  assert.equal(fullCab.workflow, WORKFLOWS.VISITOR_PASS_READY);
+  assert.equal(fullCab.collectedDetails.vendor, 'Uber');
+  assert.equal(fullCab.collectedDetails.visitorName, 'Uber Driver');
+  assert.equal(fullCab.collectedDetails.slotTime, '10:00');
+
+  // 3. DELIVERY Pass: Compulsory deliveryPartner
+  const bareDel = analyzeConversationTurn('Delivery pass today at 2 PM', null, [], FIXED_REF_DATE);
+  assert.equal(bareDel.workflow, WORKFLOWS.VISITOR_PASS_INTAKE);
+  assert.ok(bareDel.missingFields.includes('deliveryPartner'));
+  assert.ok(/delivery partner/i.test(bareDel.nextQuestion));
+  assert.equal(bareDel.visitorTemplate.passType, 'DELIVERY');
+
+  // Complete Delivery Pass: Swiggy in 20 mins -> deliveryPartner: 'Swiggy'
+  const fullDel = analyzeConversationTurn('Swiggy delivery in 20 mins', null, [], FIXED_REF_DATE);
+  assert.equal(fullDel.workflow, WORKFLOWS.VISITOR_PASS_READY);
+  assert.equal(fullDel.collectedDetails.deliveryPartner, 'Swiggy');
+  assert.equal(fullDel.collectedDetails.visitorName, 'Swiggy Delivery');
+
+  // 4. SERVICE Pass: Compulsory serviceCategory AND visitorName
+  const bareService = analyzeConversationTurn('Service pass tomorrow at 11 AM', null, [], FIXED_REF_DATE);
+  assert.equal(bareService.workflow, WORKFLOWS.VISITOR_PASS_INTAKE);
+  assert.ok(bareService.missingFields.includes('serviceCategory') || bareService.missingFields.includes('visitorName'));
+  assert.equal(bareService.visitorTemplate.passType, 'SERVICE');
+
+  // Complete Service Pass: Service pass for Electrician Ramesh tomorrow at 11 AM
+  const fullService = analyzeConversationTurn('Service pass for Electrician Ramesh tomorrow at 11 AM', null, [], FIXED_REF_DATE);
+  assert.equal(fullService.workflow, WORKFLOWS.VISITOR_PASS_READY);
+  assert.equal(fullService.collectedDetails.serviceCategory, 'Electrician');
+  assert.equal(fullService.collectedDetails.visitorName, 'Ramesh');
+  assert.equal(fullService.collectedDetails.slotTime, '11:00');
+
+  // 5. GROUP Pass: Compulsory visitorName (group title) and visitorCount >= 2
+  const bareGroup = analyzeConversationTurn('Group pass on Saturday at 7 PM', null, [], FIXED_REF_DATE);
+  assert.equal(bareGroup.workflow, WORKFLOWS.VISITOR_PASS_INTAKE);
+  assert.ok(bareGroup.missingFields.includes('visitorName') || bareGroup.missingFields.includes('visitorCount'));
+  assert.equal(bareGroup.visitorTemplate.passType, 'GROUP');
+
+  // Complete Group Pass: Group pass for Birthday Party with 10 guests on Saturday at 7 PM
+  const fullGroup = analyzeConversationTurn('Group pass for Birthday Party with 10 guests on Saturday at 7 PM', null, [], FIXED_REF_DATE);
+  assert.equal(fullGroup.workflow, WORKFLOWS.VISITOR_PASS_READY);
+  assert.equal(fullGroup.collectedDetails.visitorCount, 10);
+  assert.ok(fullGroup.collectedDetails.visitorName);
+  assert.equal(fullGroup.collectedDetails.slotTime, '19:00');
+});

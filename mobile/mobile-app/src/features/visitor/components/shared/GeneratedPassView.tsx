@@ -57,10 +57,26 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
   const rawType = (passData.passType || 'GUEST').toUpperCase();
   const barcodePayload = encodeAppBarcode(rawType, passData.code, passData.id, passData.visitorName || 'Guest');
 
-  const handleShareBarcodeImage = async () => {
+  const handleSharePass = async () => {
     if (sharingImage) return;
     setSharingImage(true);
     try {
+      const shareMessage = buildVisitorPassShareMessage({
+        passCode: passData.code,
+        visitorName: passData.visitorName || 'Guest',
+        passTypeLabel: PASS_TYPE_NAMES[passData.passType] || rawType,
+        validUntil: passData.validUntil,
+        barcodePayload,
+      });
+
+      // Automatically copy pass details to clipboard for convenience
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        try { await navigator.clipboard.writeText(shareMessage); } catch {}
+      } else if (Clipboard && typeof Clipboard.setString === 'function') {
+        try { Clipboard.setString(shareMessage); } catch {}
+      }
+
+      // Generate the scannable QR ticket card (Image 2) and trigger OS system share sheet
       const shared = await shareQrImage(
         barcodePayload,
         passData.code,
@@ -73,60 +89,27 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
           'PRESENT CODE OR SCAN AT COMMUNITY GATE',
         ],
       );
+
+      // Fallback if file sharing not available (e.g. web browser)
       if (!shared) {
-        // Fallback to WhatsApp text message with embedded visual QR code
-        await handleSharePassMessage();
-      }
-    } finally {
-      setSharingImage(false);
-    }
-  };
-
-  const handleSharePassMessage = async () => {
-    if (onShare) {
-      onShare();
-      return;
-    }
-
-    const shareMessage = buildVisitorPassShareMessage({
-      passCode: passData.code,
-      visitorName: passData.visitorName || 'Guest',
-      passTypeLabel: PASS_TYPE_NAMES[passData.passType] || rawType,
-      validUntil: passData.validUntil,
-      barcodePayload,
-    });
-
-    const cleanPhone = passData.phone ? passData.phone.replace(/[^0-9]/g, '') : '';
-    const nativeWhatsappUrl = cleanPhone
-      ? `whatsapp://send?phone=${cleanPhone}&text=${encodeURIComponent(shareMessage)}`
-      : `whatsapp://send?text=${encodeURIComponent(shareMessage)}`;
-
-    if (Platform.OS !== 'web') {
-      try {
-        await Linking.openURL(nativeWhatsappUrl);
-        return;
-      } catch (err) {
-        // WhatsApp not installed: fallback to native share sheet
-      }
-
-      try {
+        if (typeof navigator !== 'undefined' && (navigator as any).share) {
+          try {
+            await (navigator as any).share({
+              title: `Nahom Visitor Pass (${passData.code})`,
+              text: shareMessage,
+            });
+            return;
+          } catch {}
+        }
         await Share.share({
           title: `Nahom Visitor Pass (${passData.code})`,
           message: shareMessage,
         });
-        return;
-      } catch (shareErr) {
-        console.log('Error opening native share sheet:', shareErr);
       }
-    }
-
-    try {
-      await Share.share({
-        title: `Nahom Visitor Pass (${passData.code})`,
-        message: shareMessage,
-      });
     } catch (err) {
-      console.log('Error sharing pass', err);
+      console.log('Error sharing visitor pass:', err);
+    } finally {
+      setSharingImage(false);
     }
   };
 
@@ -244,42 +227,31 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
 
       {/* Primary Action Controls */}
       <View className="gap-2.5 pt-2">
-        {/* WhatsApp QR Image Share Button */}
+        {/* Universal Pass Share Button */}
         <Button
-          onPress={handleShareBarcodeImage}
+          onPress={handleSharePass}
           disabled={sharingImage}
-          className="w-full h-12 rounded-xl bg-[#25D366] active:bg-[#1EBE5D] flex-row items-center justify-center gap-2.5 shadow-sm"
-          accessibilityLabel="Share QR Code Image to WhatsApp"
+          className="w-full h-12 rounded-xl bg-primary active:opacity-90 flex-row items-center justify-center gap-2.5 shadow-sm"
+          accessibilityLabel="Share Visitor Pass"
         >
           {sharingImage ? (
             <ActivityIndicator size="small" color="#FFFFFF" />
           ) : (
             <>
-              <MessageCircle size={19} color="#FFFFFF" strokeWidth={2.5} />
-              <Text className="font-bold text-white text-sm">
-                Share QR Image to WhatsApp
+              <Share2 size={18} color="#FFFFFF" />
+              <Text className="font-bold text-primary-foreground text-sm">
+                Share Visitor Pass
               </Text>
             </>
           )}
         </Button>
 
-        {/* Action Row: Share Pass Text/QR & Copy Code */}
+        {/* Secondary Action Row: Copy Code & Back to Dashboard */}
         <View className="flex-row gap-2">
-          <Button
-            variant="default"
-            onPress={handleSharePassMessage}
-            className="flex-1 h-11 rounded-xl bg-primary flex-row items-center justify-center gap-2"
-          >
-            <Share2 size={16} color="#fff" />
-            <Text className="font-bold text-primary-foreground text-xs">
-              Share Pass Message
-            </Text>
-          </Button>
-
           <Button
             variant="outline"
             onPress={handleCopyCode}
-            className="h-11 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+            className="flex-1 h-11 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
           >
             {copied ? (
               <>
@@ -293,19 +265,18 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
               </>
             )}
           </Button>
-        </View>
 
-        {/* Back to Dashboard */}
-        <Button
-          variant="outline"
-          onPress={onDone}
-          className="h-11 rounded-xl border-border flex-row items-center justify-center gap-2"
-        >
-          <Home size={16} className="text-foreground" />
-          <Text className="font-semibold text-foreground text-sm">
-            Back to Visitors Dashboard
-          </Text>
-        </Button>
+          <Button
+            variant="outline"
+            onPress={onDone}
+            className="flex-1 h-11 rounded-xl border-border flex-row items-center justify-center gap-2"
+          >
+            <Home size={16} className="text-foreground" />
+            <Text className="font-semibold text-foreground text-xs">
+              Back to Dashboard
+            </Text>
+          </Button>
+        </View>
       </View>
     </ScrollView>
   );

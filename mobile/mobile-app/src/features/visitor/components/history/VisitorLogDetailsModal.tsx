@@ -76,6 +76,13 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
     if (!shortKey || sharingImage) return;
     setSharingImage(true);
     try {
+      const text = buildPassText();
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        try { await navigator.clipboard.writeText(text); } catch {}
+      } else if (Clipboard && typeof Clipboard.setString === 'function') {
+        try { Clipboard.setString(text); } catch {}
+      }
+
       const targetCode = String(shortKey);
       const barcodePayload = encodeAppBarcode(passType, targetCode, pass._id || rawPass._id, visitorName);
       const shared = await shareQrImage(
@@ -236,31 +243,31 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
 
             {/* Share Pass & QR Code Action Controls */}
             <View className="gap-2.5">
-              {/* Primary Action: Send Barcode & Pass Code to WhatsApp */}
+              {/* Primary Action: Share Visitor Pass */}
               <Button
                 onPress={handleShareBarcodeToWhatsApp}
                 disabled={sharingImage}
-                className="w-full h-12 rounded-xl bg-[#25D366] active:bg-[#1EBE5D] flex-row items-center justify-center gap-2.5 shadow-sm"
-                accessibilityLabel="Share Visitor Pass Barcode and Code on WhatsApp"
+                className="w-full h-12 rounded-xl bg-primary active:opacity-90 flex-row items-center justify-center gap-2.5 shadow-sm"
+                accessibilityLabel="Share Visitor Pass"
               >
                 {sharingImage ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <>
-                    <MessageCircle size={19} color="#FFFFFF" strokeWidth={2.5} />
-                    <Text className="font-bold text-white text-sm">
-                      Share Barcode & Pass to WhatsApp
+                    <Share2 size={18} color="#FFFFFF" />
+                    <Text className="font-bold text-primary-foreground text-sm">
+                      Share Visitor Pass
                     </Text>
                   </>
                 )}
               </Button>
 
-              {/* Secondary Action Row: Copy Code, Share Pass, Toggle QR */}
+              {/* Secondary Action Row: Copy Code & Toggle QR */}
               <View className="flex-row gap-2">
                 <Button
                   variant="outline"
                   onPress={handleCopyCode}
-                  className="flex-1 h-10 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+                  className="flex-1 h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
                 >
                   {copied ? (
                     <>
@@ -277,24 +284,12 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
 
                 <Button
                   variant="outline"
-                  onPress={handleSharePassText}
-                  className="flex-1 h-10 rounded-xl border-blue-500/30 bg-blue-500/10 active:bg-blue-500/20 flex-row items-center justify-center gap-1.5"
-                  accessibilityLabel="Share Visitor Pass"
-                >
-                  <Share2 size={15} className="text-blue-600 dark:text-blue-400" />
-                  <Text className="font-bold text-blue-600 dark:text-blue-400 text-xs">
-                    Share Pass
-                  </Text>
-                </Button>
-
-                <Button
-                  variant="outline"
                   onPress={() => setShowQR(!showQR)}
-                  className="h-10 px-3.5 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+                  className="flex-1 h-10 px-3.5 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
                 >
                   <QrCode size={15} className="text-foreground" />
                   <Text className="font-bold text-foreground text-xs">
-                    {showQR ? 'Hide' : 'QR View'}
+                    {showQR ? 'Hide QR' : 'View QR'}
                   </Text>
                 </Button>
               </View>

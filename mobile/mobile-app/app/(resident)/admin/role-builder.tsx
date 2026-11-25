@@ -327,7 +327,7 @@ export default function RoleBuilderScreen() {
       />
 
       {/* Quick Jump To Page Modal (matching User Management exactly) */}
-      <Modal visible={showPageJumpModal} transparent statusBarTranslucent={true} animationType="fade" onRequestClose={() => setShowPageJumpModal(false)}>
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={showPageJumpModal} transparent statusBarTranslucent={true} animationType="fade" onRequestClose={() => setShowPageJumpModal(false)}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={{ flex: 1 }}

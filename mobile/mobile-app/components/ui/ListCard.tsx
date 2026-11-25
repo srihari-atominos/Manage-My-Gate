@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { View, Pressable, Platform, Image } from 'react-native';
-import * as LucideIcons from 'lucide-react-native';
 import { ChevronRight } from 'lucide-react-native';
+import { getLucideIcon } from './iconRegistry';
 import { cva } from 'class-variance-authority';
 import { Text } from './text';
 import { Icon } from './icon';
@@ -106,7 +106,7 @@ const ListCard = React.forwardRef<View, ListCardProps>(
       disableRelativeTime = false,
       rightContent,
       titleLines = 1,
-      subtitleLines = 1,
+      subtitleLines = 2,
       children,
       onPress,
       onLongPress,
@@ -117,7 +117,7 @@ const ListCard = React.forwardRef<View, ListCardProps>(
     ref
   ) => {
     const { translateText, t } = useTranslation();
-    const DynamicIcon = typeof leftIcon === 'string' ? (LucideIcons as Record<string, any>)[leftIcon] : leftIcon;
+    const DynamicIcon = getLucideIcon(leftIcon);
     const showDefaultChevron = showChevron && rightContent === undefined;
 
     const renderHeaderMainContent = () => (
@@ -154,7 +154,7 @@ const ListCard = React.forwardRef<View, ListCardProps>(
             {translateText(title)}
           </Text>
           {subtitle ? (
-            <Text variant="muted" numberOfLines={subtitleLines} className={cn("mt-1 text-[13px] font-sans font-normal shrink", backgroundImage ? "text-white/80" : "text-muted-foreground")}>
+            <Text variant="muted" numberOfLines={subtitleLines} className={cn("mt-1 text-[13px] sm:text-[13.5px] font-medium leading-snug shrink", backgroundImage ? "text-white/80" : "text-muted-foreground")}>
               {translateText(subtitle)}
             </Text>
           ) : null}
@@ -313,4 +313,6 @@ const ListCard = React.forwardRef<View, ListCardProps>(
 
 ListCard.displayName = 'ListCard';
 
-export { ListCard, listCardVariants };
+const MemoizedListCard = React.memo(ListCard);
+
+export { MemoizedListCard as ListCard, listCardVariants };

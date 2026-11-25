@@ -61,7 +61,7 @@ const ContactSupportPage = () => {
       canonical.rel = 'canonical'
       document.head.appendChild(canonical)
     }
-    canonical.href = 'https://managemygate.e3esg.com/support'
+    canonical.href = 'https://nahom.e3esg.com/support'
   }, [])
 
   const handleSubmitInquiry = async (e) => {

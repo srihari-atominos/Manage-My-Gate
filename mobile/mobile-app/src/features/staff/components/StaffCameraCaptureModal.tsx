@@ -102,7 +102,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
           <View className="h-14 w-14 rounded-full bg-white/10 items-center justify-center">
             <CameraOff size={28} color="#ffffff" />
           </View>
-          <Text className="text-white font-bold text-center">{t('camera_access_required', 'Camera Access Required')}</Text>
+          <Text className="text-white font-bold text-center">{t('camera_access_required', 'Camera Access Needed')}</Text>
           <Text className="text-white/60 text-xs text-center">
             {t('staff_photo_camera_hint', 'Allow camera access to take a photo of the staff member.')}
           </Text>
@@ -150,7 +150,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
   };
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1 bg-black">
         {/* Top bar */}
         <View className="flex-row items-center justify-between px-4 pt-12 pb-3 z-10">

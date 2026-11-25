@@ -1,8 +1,8 @@
 import { Text } from './text';
 import { cn } from '../../lib/utils';
 import { cva } from 'class-variance-authority';
-import * as LucideIcons from 'lucide-react-native';
 import { TrendingDown, TrendingUp } from 'lucide-react-native';
+import { getLucideIcon } from './iconRegistry';
 import * as React from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useTranslation } from '../../src/utils/i18n';
@@ -108,12 +108,7 @@ const KPICard = React.forwardRef<View, KPICardProps>(
     // Safe Dynamic Lucide icon lookup
     const IconComponent = React.useMemo(() => {
       if (!iconName) return null;
-      const icons = LucideIcons as Record<string, any>;
-      return (
-        icons[iconName] ||
-        icons[iconName.replace('BarChart3', 'ChartColumn').replace('BarChart', 'ChartBar').replace('Sliders', 'SlidersHorizontal')] ||
-        null
-      );
+      return getLucideIcon(iconName);
     }, [iconName]);
 
     const activeStyle = variantStyles[variant] || variantStyles.default;
@@ -174,17 +169,17 @@ const KPICard = React.forwardRef<View, KPICardProps>(
             className="text-base phone-md:text-lg font-bold text-foreground tracking-tight"
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.65}
+            minimumFontScale={0.8}
           >
             {value}
           </Text>
 
           {/* Metric Title (fitted cleanly on 1 line without breaking) */}
           <Text
-            className="text-2xs phone-md:text-xs text-muted-foreground mt-0.5 font-medium leading-[14px]"
+            className="text-xs font-semibold text-muted-foreground mt-0.5 leading-snug"
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.7}
+            minimumFontScale={0.82}
             style={Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as any) : undefined}
           >
             {translateText(title)}
@@ -193,10 +188,10 @@ const KPICard = React.forwardRef<View, KPICardProps>(
           {/* Subtitle Line (fitted cleanly on 1 line without breaking) */}
           {subtitle ? (
             <Text
-              className="text-micro text-muted-foreground/80 mt-0.5"
+              className="text-[11px] phone-md:text-xs text-muted-foreground/80 mt-0.5 font-medium leading-normal"
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.7}
+              minimumFontScale={0.85}
               style={Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as any) : undefined}
             >
               {translateText(subtitle)}
@@ -212,5 +207,7 @@ const KPICard = React.forwardRef<View, KPICardProps>(
 
 KPICard.displayName = 'KPICard';
 
-export { KPICard, kpiCardVariants };
-export default KPICard;
+const MemoizedKPICard = React.memo(KPICard);
+
+export { MemoizedKPICard as KPICard, kpiCardVariants };
+export default MemoizedKPICard;

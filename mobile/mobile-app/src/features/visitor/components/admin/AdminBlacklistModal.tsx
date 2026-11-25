@@ -29,7 +29,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
   const [idProofNumber, setIdProofNumber] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const formScrollRef = useRef<ScrollView>(null);
+  const formScrollRef = useRef<any>(null);
 
   // Keep the active field above the keyboard while the action bar remains
   // reachable. This is especially important for the lower ID and reason fields.
@@ -68,7 +68,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} animationType="fade" transparent statusBarTranslucent={true} onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="fade" transparent statusBarTranslucent={true} onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={0}

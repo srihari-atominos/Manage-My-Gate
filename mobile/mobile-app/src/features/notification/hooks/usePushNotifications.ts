@@ -61,8 +61,8 @@ export function usePushNotifications() {
             platform: Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web',
             deviceId: Device.osBuildId || Device.osInternalBuildId || undefined,
             deviceModel: Device.modelName || undefined,
-            appVersion: Constants.expoConfig?.version || '1.0.8',
-            versionCode: Constants.expoConfig?.android?.versionCode || 30,
+            appVersion: Constants.expoConfig?.version || '1.0.10',
+            versionCode: Constants.expoConfig?.android?.versionCode || 33,
           },
           userId
         );

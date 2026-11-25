@@ -33,7 +33,11 @@ export const GroupPassReviewStep: React.FC<GroupPassReviewStepProps> = ({
         <DetailRow
           label="Expected Arrival Window"
           value={
-            details.startTime && details.endTime
+            details.timePreset === 'FULL_DAY'
+              ? 'Full Day (All-day pass)'
+              : details.timePreset === 'NOW'
+              ? 'Arriving Now (Immediate entry)'
+              : details.startTime && details.endTime
               ? `${details.startTime} - ${details.endTime}`
               : details.startTime || details.endTime || 'Full Day'
           }

@@ -51,7 +51,11 @@ export const GuestPassReviewStep: React.FC<GuestPassReviewStepProps> = ({
           label="Time Slot"
           value={
             schedule.timeSlot === 'CUSTOM'
-              ? `${schedule.customStartTime || '02:00 PM'} - ${schedule.customEndTime || '06:00 PM'}`
+              ? `Custom (${schedule.customStartTime || '02:00 PM'} - ${schedule.customEndTime || '06:00 PM'})`
+              : schedule.timeSlot === 'NOW'
+              ? 'Arriving Now (Valid 4 Hours)'
+              : schedule.timeSlot === 'FULL_DAY'
+              ? 'Full Day Pass'
               : schedule.timeSlot
           }
           iconName="Clock"

@@ -46,6 +46,31 @@ describe('ActionTile press feedback', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('omits top-right small circle by default across all parts', async () => {
+    const { queryByTestId } = await render(
+      <ActionTile icon={<RNText>i</RNText>} label="Visitors" onPress={jest.fn()} />,
+    );
+    expect(queryByTestId('action-tile-hanger-hole')).toBeNull();
+  });
+
+  it('renders top-right countersunk hole with transparent background only when hasHangerHole is explicitly enabled', async () => {
+    const { getByTestId, rerender, queryByTestId } = await render(
+      <ActionTile icon={<RNText>i</RNText>} label="Visitors" onPress={jest.fn()} hasHangerHole={true} />,
+    );
+    const hole = getByTestId('action-tile-hanger-hole');
+    expect(hole).toBeTruthy();
+    expect(hole.props.style).toEqual(
+      expect.objectContaining({
+        backgroundColor: 'transparent',
+      }),
+    );
+
+    await rerender(
+      <ActionTile icon={<RNText>i</RNText>} label="Visitors" onPress={jest.fn()} hasHangerHole={true} variant="default" />,
+    );
+    expect(queryByTestId('action-tile-hanger-hole')).toBeNull();
+  });
+
   afterEach(() => {
     (useReducedMotion as jest.Mock).mockReturnValue(false);
   });

@@ -8,14 +8,19 @@ import config from '../../../config/config.js'
  * Listens for booking and payment events and triggers a refresh callback.
  * Per architecture rules: no Redux dispatch here – caller provides onRefresh callback.
  */
-export const useResidentBookingSocket = (onRefresh) => {
+export const useResidentBookingSocket = (onRefresh, onDecision) => {
   const { user, token } = useSelector((state) => state.auth || {})
   const refreshRef = useRef(onRefresh)
+  const decisionRef = useRef(onDecision)
 
   // Keep the ref in sync without re-triggering the effect
   useEffect(() => {
     refreshRef.current = onRefresh
   }, [onRefresh])
+
+  useEffect(() => {
+    decisionRef.current = onDecision
+  }, [onDecision])
 
   const userId = user?._id || user?.id
   const orgId = user?.orgId
@@ -46,6 +51,20 @@ export const useResidentBookingSocket = (onRefresh) => {
     const handleRefresh = () => {
       if (refreshRef.current) refreshRef.current()
     }
+
+    const handleApproval = (payload) => {
+      if (refreshRef.current) refreshRef.current()
+      if (decisionRef.current) decisionRef.current({ ...payload, action: 'APPROVED' })
+    }
+
+    const handleRejection = (payload) => {
+      if (refreshRef.current) refreshRef.current()
+      if (decisionRef.current) decisionRef.current({ ...payload, action: 'REJECTED' })
+    }
+
+    // Direct Approval / Rejection notifications for resident pop-ups
+    socket.on('AMENITY_BOOKING_APPROVED', handleApproval)
+    socket.on('AMENITY_BOOKING_REJECTED', handleRejection)
 
     // Booking lifecycle events
     socket.on('amenity_booking_created', handleRefresh)
@@ -96,6 +115,8 @@ export const useResidentBookingSocket = (onRefresh) => {
       socket.off('PAYMENT_SUCCESS', handleRefresh)
       socket.off('payment:success', handleRefresh)
       socket.off('payment:failed', handleRefresh)
+      socket.off('AMENITY_BOOKING_APPROVED', handleApproval)
+      socket.off('AMENITY_BOOKING_REJECTED', handleRejection)
       socket.disconnect()
     }
   }, [userId, orgId, token])

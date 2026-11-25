@@ -11,6 +11,7 @@ import {
   CRow,
   CFormLabel,
   CFormInput,
+  CFormCheck,
   CButton,
   CAlert,
   CSpinner,
@@ -191,6 +192,7 @@ const ProfileView = () => {
       phone: '',
       email: '',
       avatar: null,
+      hidePhoneInDirectory: false,
     },
   })
 
@@ -214,6 +216,7 @@ const ProfileView = () => {
         phone: currentUser.phone || '',
         email: currentUser.email || '',
         avatar: null,
+        hidePhoneInDirectory: currentUser.showPhoneInDirectory === false,
       })
       clearStatus()
       setPreviewUrl(null)
@@ -226,6 +229,7 @@ const ProfileView = () => {
     if (data.phone !== undefined) {
       formData.append('phone', data.phone)
     }
+    formData.append('showPhoneInDirectory', data.hidePhoneInDirectory ? 'false' : 'true')
     if (data.avatar && data.avatar.length > 0) {
       formData.append('avatar', data.avatar[0])
     }
@@ -845,6 +849,23 @@ const ProfileView = () => {
                   {errors.phone && (
                     <div className="text-danger small mt-1">{errors.phone.message}</div>
                   )}
+                </div>
+
+                {/* Directory Privacy */}
+                <div className="mb-4 p-3 bg-light rounded-3 border">
+                  <CFormCheck
+                    type="switch"
+                    id="page-profile-hide-phone-switch"
+                    label={
+                      <div>
+                        <div className="fw-semibold small">Hide phone number in Community Directory</div>
+                        <div className="text-muted small">
+                          Keep your phone number private so other community residents cannot view or call it from the directory.
+                        </div>
+                      </div>
+                    }
+                    {...register('hidePhoneInDirectory')}
+                  />
                 </div>
 
                 <div className="d-flex justify-content-end">

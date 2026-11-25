@@ -322,15 +322,30 @@ export class OrganizationRepository {
 
   async findOrgUserDetails(orgId, userId) {
     const orgObjectId = new mongoose.Types.ObjectId(orgId);
-    const userObjectId = new mongoose.Types.ObjectId(userId);
+    let userObjectId;
+    try {
+      userObjectId = new mongoose.Types.ObjectId(userId);
+    } catch {
+      return null;
+    }
 
     const OrgMembership = (await import('../orgMembership/orgMembership.model.js')).default;
-    const membership = await OrgMembership.findOne({ orgId: orgObjectId, userId: userObjectId })
+    let membership = await OrgMembership.findOne({ orgId: orgObjectId, userId: userObjectId })
       .populate('userId', 'name username email phone avatar status createdAt updatedAt')
       .populate('roleIds', 'name description')
       .populate('roleId', 'name description')
       .populate('villaId', 'unitNumber blockOrBuilding status type')
       .lean();
+
+    if (!membership) {
+      // Fallback: check if id passed was actually the membership _id
+      membership = await OrgMembership.findOne({ orgId: orgObjectId, _id: userObjectId })
+        .populate('userId', 'name username email phone avatar status createdAt updatedAt')
+        .populate('roleIds', 'name description')
+        .populate('roleId', 'name description')
+        .populate('villaId', 'unitNumber blockOrBuilding status type')
+        .lean();
+    }
 
     if (!membership) return null;
 

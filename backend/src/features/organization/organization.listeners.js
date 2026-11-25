@@ -66,7 +66,7 @@ ${getEmailLogoHtml()}
       
       const isLocalhost = (url) => !url || /localhost|127\.0\.0\.1|::1/i.test(url);
       const rawUrl = process.env.WEB_APP_URL || process.env.CLIENT_URL || process.env.APP_CLIENT_URL;
-      const clientUrl = (rawUrl && !isLocalhost(rawUrl)) ? rawUrl.trim().replace(/\/+$/, '') : 'https://managemygate.e3esg.com';
+      const clientUrl = (rawUrl && !isLocalhost(rawUrl)) ? rawUrl.trim().replace(/\/+$/, '') : 'https://nahom.e3esg.com';
       
       const emailSubject = `Welcome to ${safeCommunityName}`;
       const emailBody = `

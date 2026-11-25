@@ -29,7 +29,7 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
   if (!visible || !facility) return null;
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       transparent
       animationType="fade"

@@ -556,9 +556,20 @@ export default function GateConsoleScreen() {
     residentName?: string;
     idProofNumber?: string;
     vehicleNumber?: string;
+    photo?: any;
   }) => {
     setWalkInLoading(true);
     try {
+      let photoUrl: string | undefined = undefined;
+      if (data.photo) {
+        try {
+          const uploadRes = await visitorService.uploadVisitorPhoto(data.photo);
+          photoUrl = uploadRes?.photoUrl || uploadRes?.data?.photoUrl;
+        } catch (uploadErr) {
+          console.warn('[GateConsole] Failed to upload visitor photo, proceeding with walk-in:', uploadErr);
+        }
+      }
+
       const targetResidentUser = data.residentId;
       await submitWalkIn({
         orgId: activeOrgId,
@@ -570,6 +581,7 @@ export default function GateConsoleScreen() {
           phone: data.phone?.replace(/\D/g, ''),
           idProofNumber: data.idProofNumber,
           vehicleNumber: data.vehicleNumber,
+          photoUrl,
         },
       });
       setStatusMessage(`Walk-in gate approval request sent to ${data.residentName || data.villaName || 'Resident'}`);
@@ -719,7 +731,7 @@ export default function GateConsoleScreen() {
                   <View className="h-44 w-full rounded-xl bg-black/90 items-center justify-center p-4 border border-border/40 gap-2">
                     <Camera size={28} color="#94a3b8" />
                     <Text className="text-xs text-white/80 font-semibold text-center">
-                      {t('camera_access_required_to_scan_barcodes', 'Camera access required to scan barcodes')}
+                      {t('camera_access_required_to_scan_barcodes', 'Camera access needed to scan barcodes')}
                     </Text>
                     <Button
                       size="sm"

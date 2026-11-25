@@ -147,7 +147,7 @@ export const EventSpaceConfigStep: React.FC<EventSpaceConfigStepProps> = ({
       <View className="bg-card p-4 rounded-3xl border border-border gap-2">
         <ToggleSwitch
           label="Require Admin Review & Approval"
-          description="Holds remain in 'PENDING_APPROVAL' until verified by estate management"
+          description="Holds remain in 'PENDING_APPROVAL' until verified by community management"
           value={data.requiresApproval ?? true}
           onValueChange={(val) => onChange({ ...data, requiresApproval: val })}
         />

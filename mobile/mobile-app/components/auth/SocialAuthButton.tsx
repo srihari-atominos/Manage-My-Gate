@@ -191,7 +191,7 @@ export const SocialAuthButton = ({
       </Animated.View>
 
       {/* Themed Notice Popup Modal */}
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={modalVisible}
         transparent
         animationType="fade"
@@ -218,10 +218,10 @@ export const SocialAuthButton = ({
             {/* Description */}
             <Text className="text-xs text-muted-foreground text-center leading-relaxed font-sans px-1">
               {isGoogle
-                ? 'Google OAuth is not integrated yet. Please sign in using your Email/Password or Phone OTP.'
+                ? 'Google Sign-In is temporarily unavailable on this device. Please sign in using your Email/Password or Phone OTP.'
                 : isApple
-                ? 'Apple Sign-In is not integrated yet. Please sign in using your Email/Password or Phone OTP.'
-                : 'Microsoft Sign-In is not integrated yet. Please sign in using your Email/Password or Phone OTP.'}
+                ? 'Sign in with Apple is temporarily unavailable on this device. Please sign in using your Email/Password or Phone OTP.'
+                : 'Microsoft Sign-In is temporarily unavailable on this device. Please sign in using your Email/Password or Phone OTP.'}
             </Text>
 
             {/* Dismiss CTA Button */}

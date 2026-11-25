@@ -4,6 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { CameraOff, Check, RefreshCcw, SwitchCamera, X } from 'lucide-react-native';
 import { Button } from '@/components/common/Button';
 import { Text } from '@/components/ui/text';
+import { useTranslation } from '@/src/utils/i18n';
 
 export type ReceiptCaptureFile = {
   uri: string;
@@ -26,6 +27,7 @@ export function ReceiptCameraCaptureModal({
   onClose,
   onCaptured,
 }: ReceiptCameraCaptureModalProps) {
+  const { t } = useTranslation();
   const cameraRef = useRef<any>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<'front' | 'back'>('back');
@@ -76,9 +78,11 @@ export function ReceiptCameraCaptureModal({
       return (
         <View className="flex-1 items-center justify-center gap-3 px-8">
           <View className="h-14 w-14 rounded-full bg-white/10 items-center justify-center"><CameraOff size={28} color="#ffffff" /></View>
-          <Text className="text-white text-center font-bold">Camera Access Required</Text>
-          <Text className="text-white/70 text-center text-xs">Allow camera access to capture a receipt photo.</Text>
-          <Button variant="outline" onPress={requestPermission} className="mt-2"><Text className="text-white font-bold">Allow Camera</Text></Button>
+          <Text className="text-white text-center font-bold">{t('camera_access_required', 'Camera Access Needed')}</Text>
+          <Text className="text-white/70 text-center text-xs">{t('allow_camera_receipt_hint', 'Camera access is needed to capture a receipt photo.')}</Text>
+          <Button variant="default" size="sm" onPress={requestPermission} className="mt-2" accessibilityRole="button" accessibilityLabel={t('continue', 'Continue')}>
+            <Text className="text-white font-bold text-xs">{t('continue', 'Continue')}</Text>
+          </Button>
         </View>
       );
     }
@@ -98,7 +102,7 @@ export function ReceiptCameraCaptureModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1 bg-black">
         <View className="flex-row items-center justify-between px-4 pt-12 pb-3">
           <Pressable onPress={onClose} className="h-10 w-10 rounded-full bg-white/15 items-center justify-center" accessibilityRole="button" accessibilityLabel="Close receipt camera">

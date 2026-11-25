@@ -46,7 +46,7 @@ const TermsPage = () => {
       canonical.rel = 'canonical'
       document.head.appendChild(canonical)
     }
-    canonical.href = 'https://managemygate.e3esg.com/terms'
+    canonical.href = 'https://nahom.e3esg.com/terms'
   }, [])
 
   return (
@@ -112,12 +112,12 @@ const TermsPage = () => {
                       Google Play Store and iOS via the Apple App Store) and the{' '}
                       <strong>Nahom</strong> web application located at{' '}
                       <a
-                        href="https://managemygate.e3esg.com"
+                        href="https://nahom.e3esg.com"
                         target="_blank"
                         rel="noreferrer"
                         className="fw-semibold text-decoration-underline"
                       >
-                        https://managemygate.e3esg.com
+                        https://nahom.e3esg.com
                       </a>
                       , operated by <strong>Atominos Consulting Private Limited</strong>{' '}
                       (&quot;Company&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;). By
@@ -293,8 +293,8 @@ const TermsPage = () => {
                     <p>
                       By creating an account, installing or accessing the <strong>Nahom</strong>{' '}
                       mobile application, accessing the <strong>Nahom</strong> web application (
-                      <a href="https://managemygate.e3esg.com" target="_blank" rel="noreferrer">
-                        https://managemygate.e3esg.com
+                      <a href="https://nahom.e3esg.com" target="_blank" rel="noreferrer">
+                        https://nahom.e3esg.com
                       </a>
                       ), or utilizing any community management services enabled through Nahom, you
                       expressly acknowledge that you have read, understood, and agreed to be legally
@@ -304,11 +304,11 @@ const TermsPage = () => {
                       </Link>{' '}
                       (
                       <a
-                        href="https://managemygate.e3esg.com/privacy-policy"
+                        href="https://nahom.e3esg.com/privacy-policy"
                         target="_blank"
                         rel="noreferrer"
                       >
-                        https://managemygate.e3esg.com/privacy-policy
+                        https://nahom.e3esg.com/privacy-policy
                       </a>
                       ), as may be updated from time to time subject to applicable law.
                     </p>
@@ -993,12 +993,12 @@ const TermsPage = () => {
                       </Link>{' '}
                       accessible at{' '}
                       <a
-                        href="https://managemygate.e3esg.com/privacy-policy"
+                        href="https://nahom.e3esg.com/privacy-policy"
                         target="_blank"
                         rel="noreferrer"
                         className="fw-semibold"
                       >
-                        https://managemygate.e3esg.com/privacy-policy
+                        https://nahom.e3esg.com/privacy-policy
                       </a>
                       .
                     </p>
@@ -1046,7 +1046,7 @@ const TermsPage = () => {
                         individuals requesting deletion may submit a verified request via our public
                         deletion portal at{' '}
                         <Link to="/delete-account" className="fw-semibold text-decoration-none">
-                          https://managemygate.e3esg.com/delete-account
+                          https://nahom.e3esg.com/delete-account
                         </Link>
                         .
                       </li>
@@ -1164,8 +1164,8 @@ const TermsPage = () => {
                       <h6 className="fw-bold mb-2">Atominos Consulting Private Limited</h6>
                       <p className="mb-1 text-body-secondary small">
                         <strong>Official Website:</strong>{' '}
-                        <a href="https://managemygate.e3esg.com" target="_blank" rel="noreferrer">
-                          https://managemygate.e3esg.com
+                        <a href="https://nahom.e3esg.com" target="_blank" rel="noreferrer">
+                          https://nahom.e3esg.com
                         </a>
                       </p>
                       <p className="mb-1 text-body-secondary small">
@@ -1177,21 +1177,21 @@ const TermsPage = () => {
                       <p className="mb-1 text-body-secondary small">
                         <strong>Legal &amp; Privacy Policy URL:</strong>{' '}
                         <a
-                          href="https://managemygate.e3esg.com/privacy-policy"
+                          href="https://nahom.e3esg.com/privacy-policy"
                           target="_blank"
                           rel="noreferrer"
                         >
-                          https://managemygate.e3esg.com/privacy-policy
+                          https://nahom.e3esg.com/privacy-policy
                         </a>
                       </p>
                       <p className="mb-1 text-body-secondary small">
                         <strong>Account Deletion URL:</strong>{' '}
                         <a
-                          href="https://managemygate.e3esg.com/delete-account"
+                          href="https://nahom.e3esg.com/delete-account"
                           target="_blank"
                           rel="noreferrer"
                         >
-                          https://managemygate.e3esg.com/delete-account
+                          https://nahom.e3esg.com/delete-account
                         </a>
                       </p>
                     </div>

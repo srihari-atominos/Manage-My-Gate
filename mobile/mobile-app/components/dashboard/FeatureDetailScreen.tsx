@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '../ui/text';
 import { useRouter } from 'expo-router';
@@ -35,6 +36,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
   actionButton,
   noticeBadge,
 }) => {
+  const { fullWidthStyle } = useTabletLayout();
   const router = useRouter();
   const { t } = useTranslation();
 
@@ -51,7 +53,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
       showBackButton={true}
     >
       <ScrollView className="flex-1 px-4 pt-4">
-        <View className="gap-4 pb-12 max-w-md mx-auto w-full">
+        <View className="gap-4 pb-12 max-w-3xl mx-auto w-full" style={fullWidthStyle}>
           {/* Main Feature Header Card */}
           <View className="bg-card border border-border rounded-2xl p-4 shadow-xs">
             <View className="flex-row items-start gap-3">
@@ -65,7 +67,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
                     <Text className="text-[10px] font-bold text-emerald-600">{badgeLabel}</Text>
                   </View>
                 </View>
-                <Text className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                <Text className="text-xs sm:text-sm text-muted-foreground font-medium mt-1 leading-relaxed">
                   {translatedDesc}
                 </Text>
               </View>

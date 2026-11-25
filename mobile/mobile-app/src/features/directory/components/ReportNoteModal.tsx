@@ -13,7 +13,13 @@ export interface ReportNoteModalProps {
   authorUserId: string;
   noteContent: string;
   onClose: () => void;
-  onReportSubmitted: (reason: string, blockAuthor: boolean) => void;
+  /**
+   * Called when the user confirms the report. May be async; return `false` (or throw) to keep
+   * the sheet open so the user can retry when the report could not be delivered.
+   */
+  onReportSubmitted: (reason: string, blockAuthor: boolean) => void | boolean | Promise<void | boolean>;
+  /** Singular noun for the reported item, e.g. "note" or "comment". */
+  contentNoun?: string;
 }
 
 const REPORT_CATEGORIES = [
@@ -33,19 +39,23 @@ export function ReportNoteModal({
   noteContent,
   onClose,
   onReportSubmitted,
+  contentNoun = 'note',
 }: ReportNoteModalProps) {
   const { t } = useTranslation();
   const [selectedReason, setSelectedReason] = useState<string>('harassment');
   const [blockAuthorChecked, setBlockAuthorChecked] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (isSubmitting) return;
     setIsSubmitting(true);
     try {
       const reasonObj = REPORT_CATEGORIES.find((c) => c.id === selectedReason);
       const reasonLabel = reasonObj?.label || selectedReason;
-      onReportSubmitted(reasonLabel, blockAuthorChecked);
-      onClose();
+      const result = await onReportSubmitted(reasonLabel, blockAuthorChecked);
+      if (result !== false) onClose();
+    } catch {
+      // Parent surfaces the failure; keep the sheet open so the report can be retried.
     } finally {
       setIsSubmitting(false);
     }
@@ -55,7 +65,7 @@ export function ReportNoteModal({
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title={t('report_note_title', 'Report Community Note')}
+      title={t('report_note_title', `Report Community ${contentNoun.charAt(0).toUpperCase()}${contentNoun.slice(1)}`)}
     >
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -80,7 +90,7 @@ export function ReportNoteModal({
         {/* Note Preview Quote */}
         <View className="bg-secondary/40 border border-border rounded-xl p-3">
           <Text className="text-[11px] font-semibold text-muted-foreground mb-1">
-            {t('reported_note_by', 'Reported Note by')} {authorName}:
+            {t('reported_note_by', `Reported ${contentNoun.charAt(0).toUpperCase()}${contentNoun.slice(1)} by`)} {authorName}:
           </Text>
           <Text className="text-xs italic text-foreground" numberOfLines={2}>
             "{noteContent}"
@@ -90,7 +100,7 @@ export function ReportNoteModal({
         {/* Category List */}
         <View className="gap-2">
           <Text className="text-xs font-bold text-foreground">
-            {t('select_report_reason', 'Why are you reporting this note?')}
+            {t('select_report_reason', `Why are you reporting this ${contentNoun}?`)}
           </Text>
 
           <View className="gap-1.5">
@@ -156,10 +166,10 @@ export function ReportNoteModal({
           </View>
           <View className="flex-1">
             <Text className="text-xs font-semibold text-foreground">
-              {t('also_block_resident', 'Also block notes from this neighbor')}
+              {t('also_block_resident', 'Also block this neighbor')}
             </Text>
             <Text className="text-[10.5px] text-muted-foreground">
-              {t('block_resident_help', 'Their notes will no longer be visible in your feed.')}
+              {t('block_resident_help', 'Their notes and comments will no longer be visible to you.')}
             </Text>
           </View>
         </TouchableOpacity>

@@ -28,10 +28,10 @@ export const AmenityBookingStepIndicator: React.FC<AmenityBookingStepIndicatorPr
   return (
     <View className="bg-card px-4 py-2.5 border-b border-border gap-2">
       <View className="flex-row items-center justify-between">
-        <Text variant="small" className="text-foreground font-semibold">
+        <Text variant="small" className="text-foreground font-semibold text-xs sm:text-sm flex-1" numberOfLines={1}>
           Step {currentStepIndex + 1} of {totalSteps}: {currentStep.title}
         </Text>
-        <Text variant="muted" className="text-xs font-mono">
+        <Text variant="muted" className="text-xs font-mono ms-2">
           {progressPercent}%
         </Text>
       </View>

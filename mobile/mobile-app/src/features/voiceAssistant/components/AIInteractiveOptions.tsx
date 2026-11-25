@@ -51,6 +51,20 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
       return;
     }
 
+    // Amenity Booking auto-navigation: if the option represents an amenity, navigate directly to that facility's booking page
+    if (onNavigate && (opt.id?.startsWith('amenity_') || (opt as any).amenityId || (opt as any).route)) {
+      const explicitRoute = opt.route || (opt as any).route;
+      if (explicitRoute) {
+        onNavigate(explicitRoute);
+        return;
+      }
+      const rawAmenityId = (opt as any).amenityId || opt.id?.replace(/^amenity_/, '');
+      if (rawAmenityId && rawAmenityId !== 'undefined' && !rawAmenityId.match(/^\d+$/)) {
+        onNavigate(`/(resident)/amenities/booking/${rawAmenityId}`);
+        return;
+      }
+    }
+
     // Archetype auto-navigation: when user selects any of the 5 archetypes, automatically move directly to that 5-step wizard page
     const ARCHETYPES_ROUTE_MAP: Record<string, string> = {
       SHARED_CAPACITY: 'SHARED_CAPACITY',

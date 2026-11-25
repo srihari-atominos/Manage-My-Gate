@@ -46,8 +46,11 @@ export const TRANSLATIONS: Record<string, Record<string, string>> = {
 
 // Global bidirectional reverse-index (phrase -> canonical key)
 const reverseLookupMap = new Map<string, string>();
+let reverseMapBuilt = false;
 
 function buildReverseMap() {
+  if (reverseMapBuilt) return;
+  reverseMapBuilt = true;
   reverseLookupMap.clear();
   for (const [langCode, dict] of Object.entries(TRANSLATIONS)) {
     if (!dict) continue;
@@ -81,8 +84,8 @@ function buildReverseMap() {
   }
 }
 
-// Build index on module load
-buildReverseMap();
+// Reverse index is built lazily on demand when reverse translation is queried,
+// completely eliminating startup JS-thread blocking on launch.
 
 let currentLanguageCode: LanguageCode = 'en';
 const listeners = new Set<(lang: LanguageCode) => void>();
@@ -98,7 +101,7 @@ export const registerLanguage = (
   if (!LANGUAGE_OPTIONS.some((opt) => opt.code === code)) {
     LANGUAGE_OPTIONS.push({ code, label, nativeName });
   }
-  buildReverseMap();
+  reverseMapBuilt = false;
   listeners.forEach((fn) => fn(currentLanguageCode));
 };
 
@@ -185,16 +188,6 @@ export const i18n = {
           document.body.style.direction = 'ltr';
         }
       } catch (e) {}
-    }
-    if (typeof __DEV__ !== 'undefined' && __DEV__) {
-      const enKeys = Object.keys(en);
-      const targetLanguages: LanguageCode[] = ['ar', 'ta', 'hi', 'ml', 'te', 'kn'];
-      targetLanguages.forEach((l) => {
-        const missing = enKeys.filter((k) => !TRANSLATIONS[l][k]);
-        if (missing.length > 0) {
-          console.warn(`[i18n Parity Warning] Language "${l}" missing ${missing.length} keys:`, missing.slice(0, 5));
-        }
-      });
     }
     return currentLanguageCode;
   },
@@ -409,6 +402,7 @@ export const i18n = {
     }
 
     // 3. Bidirectional multi-way match across ALL languages (English, Arabic, Tamil, Hindi, etc.)
+    buildReverseMap();
     const resolvedKey =
       reverseLookupMap.get(cleanLower) ||
       reverseLookupMap.get(cleanLower.replace(/[.?]+$/, ''));

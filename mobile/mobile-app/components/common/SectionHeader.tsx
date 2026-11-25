@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Pressable, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { ChevronRight, ArrowRight, Sparkles } from 'lucide-react-native';
-import * as LucideIcons from 'lucide-react-native';
+import { getLucideIcon } from '@/components/ui/iconRegistry';
 import { useColorScheme } from 'nativewind';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
@@ -110,7 +110,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   // Resolve dynamic icon component
   let IconComponent: React.ComponentType<any> | null = null;
   if (typeof icon === 'string') {
-    IconComponent = (LucideIcons as Record<string, any>)[icon] || null;
+    IconComponent = getLucideIcon(icon) || null;
   } else if (icon) {
     IconComponent = icon;
   }
@@ -194,7 +194,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             <Text
               numberOfLines={1}
               minimumFontScale={0.65}
-              className="text-2xs phone-md:text-xs font-normal text-muted-foreground mt-0.5 tracking-normal"
+              className="text-xs phone-md:text-sm font-medium text-muted-foreground mt-0.5 tracking-normal leading-relaxed"
             >
               {localizedSubtitle}
             </Text>
@@ -206,25 +206,25 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       {actionLabel && onAction && (
         <Pressable
           onPress={onAction}
-          className="flex-row min-h-11 items-center gap-1.5 bg-white dark:bg-white border border-gray-200 dark:border-gray-200 px-3 py-1.5 rounded-full active:scale-95 transition-transform shrink-0 shadow-2xs"
+          className="flex-row min-h-9 items-center gap-1.5 bg-card border border-border/80 px-3.5 py-1 rounded-full active:scale-95 transition-transform shrink-0 shadow-2xs"
           accessibilityRole="button"
           accessibilityLabel={localizedActionLabel}
         >
-          <Text numberOfLines={1} minimumFontScale={0.7} className="text-[11px] font-extrabold text-black">
+          <Text numberOfLines={1} minimumFontScale={0.85} className="text-xs phone-md:text-[13px] font-bold text-foreground">
             {localizedActionLabel}
           </Text>
           {isExpanded !== undefined ? (
             <ChevronRight
-              size={12}
-              className="text-black"
-              color="#111827"
+              size={13}
+              className="text-foreground"
+              color={isDark ? '#F3F4F6' : '#111827'}
               strokeWidth={2.4}
               style={{
                 transform: [{ rotate: isExpanded ? '90deg' : '0deg' }],
               }}
             />
           ) : (
-            <ArrowRight size={11} className="text-black" color="#111827" strokeWidth={2.4} />
+            <ArrowRight size={12} className="text-foreground" color={isDark ? '#F3F4F6' : '#111827'} strokeWidth={2.4} />
           )}
         </Pressable>
       )}

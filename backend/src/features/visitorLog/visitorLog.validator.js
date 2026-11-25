@@ -75,7 +75,13 @@ export const walkInRequestRules = [
     .isString()
     .withMessage('Vehicle number must be a string')
     .trim()
-    .toUpperCase()
+    .toUpperCase(),
+
+  body('snapshot.photoUrl')
+    .optional()
+    .isString()
+    .withMessage('Photo URL must be a string')
+    .trim()
 ];
 
 export const resolveWalkInRules = [

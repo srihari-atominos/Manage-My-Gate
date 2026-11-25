@@ -138,6 +138,7 @@ const AdminCalendarView = () => {
           onClose={() => setDrawerVisible(false)}
           event={selectedEvent}
           onCancelClick={handleCancelClick}
+          onReviewSuccess={refreshAll}
         />
 
         <CancelBookingModal

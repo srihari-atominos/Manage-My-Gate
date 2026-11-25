@@ -14,7 +14,6 @@ import { DirectoryMember } from '@/src/features/directory/types/directoryTypes';
 export interface ResidentDirectoryModalProps {
   visible: boolean;
   onClose: () => void;
-  pulses?: any[];
 }
 
 export interface ResidentProfileItem {
@@ -82,7 +81,6 @@ const SAMPLE_NEIGHBORS: ResidentProfileItem[] = [
 export const ResidentDirectoryModal = ({
   visible,
   onClose,
-  pulses,
 }: ResidentDirectoryModalProps) => {
   const insets = useSafeAreaInsets();
   const { members, searchQuery, setSearchQuery, activeTab, setActiveTab } = useDirectory();
@@ -144,7 +142,7 @@ export const ResidentDirectoryModal = ({
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -163,7 +161,7 @@ export const ResidentDirectoryModal = ({
               <View className="flex-1">
                 <Text className="text-base font-bold text-foreground">Community Directory</Text>
                 <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
-                  Neighbors, pulses & shared interests
+                  Neighbors in your community
                 </Text>
               </View>
             </View>
@@ -307,7 +305,8 @@ export const ResidentDirectoryModal = ({
                         {connectNeighbor.name}
                       </Text>
                       <Text className="text-xs text-muted-foreground">
-                        {connectNeighbor.villa} • {connectNeighbor.phone}
+                        {connectNeighbor.villa}
+                        {connectNeighbor.phone ? ` • ${connectNeighbor.phone}` : ''}
                       </Text>
                     </View>
                   </View>

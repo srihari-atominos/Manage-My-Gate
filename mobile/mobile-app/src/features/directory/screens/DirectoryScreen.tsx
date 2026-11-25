@@ -5,6 +5,7 @@ import { PaginatedList } from '@/components/ui/PaginatedList';
 import { DirectorySearch } from '../components/DirectorySearch';
 import { DirectoryCategoryTabs } from '../components/DirectoryCategoryTabs';
 import { DirectoryContactCard } from '../components/DirectoryContactCard';
+import { DirectoryBannerCard } from '../components/DirectoryBannerCard';
 import { useDirectory } from '../hooks/useDirectory';
 import { useDirectorySocket } from '../hooks/useDirectorySocket';
 import { useTranslation } from '@/src/utils/i18n';
@@ -33,6 +34,9 @@ export function DirectoryScreen() {
 
   const renderHeader = (
     <View className="gap-3 pb-3">
+      {/* Resident Directory High-Resolution Feature Banner */}
+      <DirectoryBannerCard showQuickPills={false} />
+
       {/* Search Bar */}
       <DirectorySearch
         value={searchQuery}

@@ -249,10 +249,14 @@ export const resolveNotificationRoute = (payload?: StructuredNotificationPayload
   // 3. Semantic Type + Entity ID matching
   switch (normalizedType) {
     case 'VISITOR_REQUEST':
+    case 'GATE_APPROVAL':
       return '/(resident)/visitor/walk-ins';
 
     case 'VISITOR':
     case 'VISITOR_LOG':
+    case 'VISITOR_PASS':
+    case 'VISITOR_PASS_CREATED':
+    case 'VISITOR_PASS_REVOKED':
     case 'VISITOR_CHECKED_IN':
     case 'VISITOR_CHECKED_OUT':
       return '/(resident)/visitor/resident-passes';

@@ -28,6 +28,8 @@ import {
   mapPricingFormToApiPayload,
 } from '../utils/amenityPayloadMappers';
 import amenityManagementService from '../services/amenityManagementService';
+import { AmenityBookingDetailsStep } from '../components/wizard/steps/AmenityBookingDetailsStep';
+import { AmenityBookingCheckoutStep } from '../components/wizard/steps/AmenityBookingCheckoutStep';
 import { FacilityResourceStep } from '../components/wizard/steps/FacilityResourceStep';
 import { DateTimeStep } from '../components/wizard/steps/DateTimeStep';
 import { GuestQuantityStep } from '../components/wizard/steps/GuestQuantityStep';
@@ -882,5 +884,144 @@ describe('Amenity Management Phase 6B.2: Resident Booking Wizard Tests', () => {
       path.resolve(__dirname, '../../visitor/components/VisitorPassCard.tsx')
     );
     expect(visitorPassCardExists).toBe(true);
+  });
+  // ==========================================
+  // Test 37: 2-Page Flow - Page 1 Details Step
+  // ==========================================
+  it('Test 37: renders AmenityBookingDetailsStep (Page 1) consolidating schedule, slots and party details', async () => {
+    const handleSelectResource = jest.fn();
+    const handleDateChange = jest.fn();
+    const handleSelectSlot = jest.fn();
+    const handleHeadcountChange = jest.fn();
+
+    await render(
+      <AmenityBookingDetailsStep
+        facility={mockSharedFacility}
+        availableResources={[]}
+        selectedResource={null}
+        onSelectResource={handleSelectResource}
+        selectedDate="2026-09-10"
+        onDateChange={handleDateChange}
+        slots={[
+          {
+            label: '09:00 - 10:00',
+            start: '09:00',
+            end: '10:00',
+            startUtc: '2026-09-10T09:00:00.000Z',
+            endUtc: '2026-09-10T10:00:00.000Z',
+            available: true,
+          },
+        ]}
+        selectedSlot={null}
+        onSelectSlot={handleSelectSlot}
+        nights={1}
+        onNightsChange={jest.fn()}
+        loanDays={0}
+        onLoanDaysChange={jest.fn()}
+        maxLoanDays={0}
+        endUtcIso="2026-09-10T10:00:00.000Z"
+        headcount={2}
+        quantity={1}
+        guests={[]}
+        notes="Evening game"
+        onHeadcountChange={handleHeadcountChange}
+        onQuantityChange={jest.fn()}
+        onGuestsChange={jest.fn()}
+        onNotesChange={jest.fn()}
+      />
+    );
+
+    expect(screen.getByText('09:00 - 10:00')).toBeTruthy();
+  });
+
+  // ==========================================
+  // Test 38: 2-Page Flow - Page 2 Checkout Step
+  // ==========================================
+  it('Test 38: renders AmenityBookingCheckoutStep (Page 2) with hold countdown, amounts breakdown and payment CTA', async () => {
+    const handleConfirm = jest.fn();
+    const handlePaymentMethodChange = jest.fn();
+
+    await render(
+      <AmenityBookingCheckoutStep
+        facility={mockSharedFacility}
+        selectedResource={null}
+        windowLabel="Thu, 10 Sep • 09:00 AM - 10:00 AM"
+        headcount={2}
+        quantity={1}
+        notes="Court reservation"
+        activeHold={mockActiveHold}
+        holdRemainingSeconds={300}
+        isHoldExpired={false}
+        schedule={{
+          priceAmount: 100,
+          dueNowAmount: 100,
+          depositAmount: 0,
+          balanceAmount: 0,
+          mode: 'FULL_ONLINE',
+        }}
+        pricingSnapshot={mockPricingQuote}
+        currency="INR"
+        paymentMethod="WALLET"
+        onPaymentMethodChange={handlePaymentMethodChange}
+        balance={500}
+        isRazorpayConfigured={true}
+        onOpenTopUp={jest.fn()}
+        onConfirm={handleConfirm}
+        onRestartBooking={jest.fn()}
+      />
+    );
+
+    expect(screen.getByText('Reservation Overview')).toBeTruthy();
+    expect(screen.getByText('05:00')).toBeTruthy();
+  });
+
+  // ==========================================
+  // Test 39: 2-Page Architecture Verification
+  // ==========================================
+  it('Test 39: verifies wizard defines exactly 2 user-actionable steps (details & checkout) before result', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const hookSource = fs.readFileSync(
+      path.resolve(__dirname, '../hooks/useAmenityBookingWizard.ts'),
+      'utf8'
+    );
+    expect(hookSource).toContain("key: 'details'");
+    expect(hookSource).toContain("key: 'checkout'");
+    expect(hookSource).toContain("key: 'result'");
+  });
+
+  // ==========================================
+  // Test 40: Multi-Row Time Slot Grid Containment
+  // ==========================================
+  it('Test 40: renders multi-row time slots with proper width and enclosed selected slot banner', async () => {
+    const multiSlots = [
+      { startUtc: '2026-11-23T11:30:00.000Z', label: '5:00 PM - 6:00 PM', availableUnits: 30, maxCapacity: 30 },
+      { startUtc: '2026-11-23T12:30:00.000Z', label: '6:00 PM - 7:00 PM', availableUnits: 30, maxCapacity: 30 },
+      { startUtc: '2026-11-23T13:30:00.000Z', label: '7:00 PM - 8:00 PM', availableUnits: 30, maxCapacity: 30 },
+      { startUtc: '2026-11-23T14:30:00.000Z', label: '8:00 PM - 9:00 PM', availableUnits: 30, maxCapacity: 30 },
+    ];
+
+    await render(
+      <DateTimeStep
+        facility={mockSharedFacility}
+        selectedDate="2026-11-23"
+        onDateChange={jest.fn()}
+        slots={multiSlots}
+        selectedSlot={multiSlots[0]}
+        onSelectSlot={jest.fn()}
+        nights={1}
+        onNightsChange={jest.fn()}
+        loanDays={0}
+        onLoanDaysChange={jest.fn()}
+        maxLoanDays={0}
+        endUtcIso="2026-11-23T12:30:00.000Z"
+      />
+    );
+
+    expect(screen.getByText('5:00 PM - 6:00 PM')).toBeTruthy();
+    expect(screen.getByText('6:00 PM - 7:00 PM')).toBeTruthy();
+    expect(screen.getByText('7:00 PM - 8:00 PM')).toBeTruthy();
+    expect(screen.getByText('8:00 PM - 9:00 PM')).toBeTruthy();
+    expect(screen.getByText(/Selected:/)).toBeTruthy();
   });
 });

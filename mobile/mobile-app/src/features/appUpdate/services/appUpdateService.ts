@@ -1,5 +1,6 @@
 import apiClient from '../../../services/apiClient';
 import Constants from 'expo-constants';
+import * as Application from 'expo-application';
 import { Platform } from 'react-native';
 
 export interface AppReleasePolicy {
@@ -23,17 +24,21 @@ export interface AppReleasePolicy {
 export const DEFAULT_PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom';
 
+export const DEFAULT_APP_STORE_URL =
+  'https://apps.apple.com/app/id6809765747';
+
 /**
  * Fetch current application release policy from the backend
  */
 export const fetchAppUpdatePolicy = async (): Promise<AppReleasePolicy> => {
   const platform = Platform.OS === 'ios' ? 'ios' : 'android';
-  const applicationId = 'com.atominosconsulting.nahom';
-  const version = Constants.expoConfig?.version || '1.0.9';
+  const applicationId = Application.applicationId || 'com.atominosconsulting.nahom';
+  const version = Application.nativeApplicationVersion || Constants.expoConfig?.version || '1.0.10';
+  const nativeBuild = Application.nativeBuildVersion;
   const versionCode =
     Platform.OS === 'ios'
-      ? Number(Constants.expoConfig?.ios?.buildNumber || 25)
-      : (Constants.expoConfig?.android?.versionCode || 31);
+      ? Number(nativeBuild || Constants.expoConfig?.ios?.buildNumber || 27)
+      : Number(nativeBuild || Constants.expoConfig?.android?.versionCode || 33);
 
   const response = await apiClient.get('/app-updates/policy', {
     params: {
@@ -51,4 +56,5 @@ export const fetchAppUpdatePolicy = async (): Promise<AppReleasePolicy> => {
 export default {
   fetchAppUpdatePolicy,
   DEFAULT_PLAY_STORE_URL,
+  DEFAULT_APP_STORE_URL,
 };

@@ -103,7 +103,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 bg-black/60 justify-end">
         <View className="bg-card border-t border-border rounded-t-3xl max-h-[85%] min-h-[50%] shadow-2xl overflow-hidden flex-col">
           {/* Header Bar */}

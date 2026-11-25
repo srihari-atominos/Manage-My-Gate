@@ -15,6 +15,7 @@ const ADMINISTRATION_SECURITY_FEATURES = Object.freeze([
   "technician",
   "staffAttendance",
   "staffUnitAssociation",
+  "directory",
 ]);
 
 export const hasOrganizationFeature = (allowedFeatures = [], feature) =>
@@ -391,7 +392,7 @@ export const authorizePermission = (feature, action) => {
           // Note: Some core modules like 'users', 'roles', 'workspaces' might be implicitly allowed
           // but if it's a domain feature like 'visitor', 'amenities', it must be explicitly allowed.
           const isCoreFeature = features.some((f) =>
-            ["users", "roles", "workspaces", "dashboard", "billing"].includes(f),
+            ["users", "roles", "workspaces", "dashboard", "billing", "directory"].includes(f),
           );
 
           if (!isCoreFeature) {

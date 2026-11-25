@@ -9,8 +9,8 @@ import Animated, {
   runOnJS,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as LucideIcons from 'lucide-react-native';
 import { Plus } from 'lucide-react-native';
+import { getLucideIcon } from './iconRegistry';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Text, TextClassContext } from './text';
 import { Icon } from './icon';
@@ -177,7 +177,7 @@ export const FAB = React.forwardRef<View, FABProps>(
       };
     });
 
-    const CustomIcon = (LucideIcons as Record<string, any>)[iconName];
+    const CustomIcon = iconName ? getLucideIcon(iconName) : undefined;
     const IconComponent = CustomIcon || Plus;
 
     if (!draggable) {

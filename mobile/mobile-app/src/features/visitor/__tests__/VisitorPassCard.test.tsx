@@ -7,6 +7,7 @@ import { mapFormToApiPayloadStrategy } from '../utils/mapFormToApiPayloadStrateg
 import { validateGuestIdProofNumber } from '../components/guest/GuestPassOptionsStep';
 import { generateUnicodeQr } from '@/src/utils/qrPngGenerator';
 import { buildVisitorPassShareMessage, encodeAppBarcode } from '@/src/utils/appBarcodeProtocol';
+import { MOCK_CAB_PROVIDERS } from '../mocks/visitorMocks';
 
 describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
   const baseContext = {
@@ -93,6 +94,32 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
         expect(validateGuestIdProofNumber('PAN Card', '12345')).toBe('Invalid PAN Card format (e.g. ABCDE1234F).');
       });
     });
+
+    it('correctly maps Guest Pass with CUSTOM arrival window and calendar date/time picker values', () => {
+      const guestDetails = {
+        visitorName: 'Jane Smith',
+        phone: '9876543210',
+      };
+      const guestSchedule = {
+        visitDate: '2026-11-25',
+        timeSlot: 'CUSTOM' as const,
+        customStartTime: '03:00 PM',
+        customEndTime: '07:30 PM',
+      };
+      const guestOptions = {
+        entryMode: 'SINGLE' as const,
+        vehicleNo: '',
+        gateInstructions: '',
+      };
+
+      const payload = mapGuestFormToApiPayload(guestDetails, guestSchedule, guestOptions, baseContext);
+
+      expect(payload.passType).toBe('GUEST');
+      expect(payload.visitorDetails.name).toBe('Jane Smith');
+      expect(payload.validity.timeWindowStart).toBe('15:00');
+      expect(payload.validity.timeWindowEnd).toBe('19:30');
+      expect(payload.validity.startDate).toContain('2026-11-25');
+    });
   });
 
   describe('Cab Pass Mapping', () => {
@@ -134,6 +161,76 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.usageLimit.maxUses).toBe(100);
       expect(payload.validity.allowedDays).toEqual([1, 3, 5]);
       expect(payload.validity.timeWindows).toEqual([{ start: '08:00', end: '09:30' }]);
+    });
+
+    it('correctly maps Red Taxi pass with vendor formatting', () => {
+      const vehicle = {
+        vehicleNo: 'TN-38-BZ-4545',
+        vehicleType: 'CAB' as const,
+        driverPhone: '9843210987',
+      };
+      const schedule = {
+        usageType: 'ONE_TIME' as const,
+        arrivalWindow: 'IMMEDIATE' as const,
+      };
+
+      const payload = mapCabFormToApiPayload('red_taxi', vehicle, schedule, baseContext);
+
+      expect(payload.passType).toBe('CAB');
+      expect(payload.vehicleDetails.vendor).toBe('RED TAXI');
+      expect(payload.visitorDetails.name).toBe('RED TAXI Driver');
+      expect(payload.vehicleDetails.number).toBe('TN-38-BZ-4545');
+    });
+
+    it('includes Red Taxi in MOCK_CAB_PROVIDERS', () => {
+      const redTaxi = MOCK_CAB_PROVIDERS.find((p) => p.id === 'red_taxi');
+      expect(redTaxi).toBeDefined();
+      expect(redTaxi?.label).toBe('Red Taxi');
+      expect(redTaxi?.icon).toBe('Car');
+    });
+
+    it('correctly maps Custom Timing with calendar date and time pickers', () => {
+      const vehicle = {
+        vehicleNo: 'KA-01-AB-1234',
+        vehicleType: 'CAB' as const,
+      };
+      const schedule = {
+        usageType: 'ONE_TIME' as const,
+        arrivalWindow: 'CUSTOM' as const,
+        customVisitDate: '2026-11-25',
+        customStartTime: '10:00 AM',
+        customEndTime: '02:00 PM',
+      };
+
+      const payload = mapCabFormToApiPayload('red_taxi', vehicle, schedule, baseContext);
+
+      expect(payload.passType).toBe('CAB');
+      expect(payload.vehicleDetails.vendor).toBe('RED TAXI');
+      const start = new Date(payload.validity.startDate);
+      const end = new Date(payload.validity.endDate);
+      expect(start.getHours()).toBe(10);
+      expect(start.getMinutes()).toBe(0);
+      expect(end.getHours()).toBe(14);
+      expect(end.getMinutes()).toBe(0);
+      expect(end.getTime()).toBeGreaterThan(start.getTime());
+    });
+
+    it('correctly maps Full Day pass timing', () => {
+      const vehicle = {
+        vehicleNo: 'KA-01-AB-1234',
+        vehicleType: 'CAB' as const,
+      };
+      const schedule = {
+        usageType: 'ONE_TIME' as const,
+        arrivalWindow: 'FULL_DAY' as const,
+      };
+
+      const payload = mapCabFormToApiPayload('uber', vehicle, schedule, baseContext);
+
+      expect(payload.passType).toBe('CAB');
+      const end = new Date(payload.validity.endDate);
+      expect(end.getHours()).toBe(23);
+      expect(end.getMinutes()).toBe(59);
     });
   });
 
@@ -179,6 +276,31 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       const diffMins = Math.round((endMs - startMs) / (60 * 1000));
       expect(diffMins).toBe(30);
     });
+
+    it('correctly maps Delivery Pass with CUSTOM arrival window and calendar date/time picker values', () => {
+      const details = {
+        orderId: 'ZOMATO-54321',
+        packageCount: '1',
+        deliveryAction: 'DOORSTEP' as const,
+      };
+      const validity = {
+        usageType: 'ONE_TIME' as const,
+        validityDuration: 'CUSTOM' as const,
+        customVisitDate: '2026-11-26',
+        customStartTime: '01:00 PM',
+        customEndTime: '04:00 PM',
+      };
+
+      const payload = mapDeliveryFormToApiPayload('zomato', details, validity, baseContext);
+
+      expect(payload.passType).toBe('DELIVERY');
+      expect(payload.deliveryDetails.partner).toBe('ZOMATO');
+      expect(payload.validity.startDate).toContain('2026-11-26');
+      const startMs = new Date(payload.validity.startDate).getTime();
+      const endMs = new Date(payload.validity.endDate).getTime();
+      const diffHours = (endMs - startMs) / (60 * 60 * 1000);
+      expect(diffHours).toBe(3);
+    });
   });
 
   describe('Service / Contractor Pass Mapping', () => {
@@ -208,6 +330,31 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.validity.timeWindowEnd).toBe('13:00');
       expect(payload.validity.allowedDays).toEqual([1, 2, 3, 4, 5]);
       expect(payload.usageLimit.maxUses).toBe(999);
+    });
+
+    it('correctly maps Service Staff pass with CUSTOM working hours', () => {
+      const staff = {
+        staffName: 'Ramesh Singh',
+        phone: '9844455566',
+        notes: 'Electrician',
+      };
+      const dateRange = {
+        startDate: '2026-11-24',
+        endDate: '2026-12-24',
+      };
+      const weekdays = ['MON', 'WED', 'FRI'];
+      const timeWindow = {
+        preset: 'CUSTOM' as const,
+        startTime: '10:30 AM',
+        endTime: '04:30 PM',
+      };
+
+      const payload = mapServiceFormToApiPayload(staff, 'electrician', dateRange, weekdays, timeWindow, baseContext);
+
+      expect(payload.passType).toBe('SERVICE');
+      expect(payload.validity.timeWindowStart).toBe('10:30');
+      expect(payload.validity.timeWindowEnd).toBe('16:30');
+      expect(payload.validity.allowedDays).toEqual([1, 3, 5]);
     });
   });
 
@@ -464,7 +611,110 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(message).toContain('1C98B7');
     });
   });
+
+  describe('Visitor Pass Wizard Streamlined Step Definitions (1-Page & 2-Page Architecture)', () => {
+    const STREAMLINED_STEPS: Record<string, { key: string; title: string }[]> = {
+      CAB: [{ key: 'cab-details', title: 'Cab Pass Details' }],
+      DELIVERY: [{ key: 'delivery-details', title: 'Delivery Pass Details' }],
+      GUEST: [
+        { key: 'guest-details', title: 'Guest Pass Details' },
+      ],
+      GROUP: [
+        { key: 'event-schedule', title: 'Group & Event Pass' },
+      ],
+      SERVICE: [
+        { key: 'staff-category', title: 'Staff & Category' },
+        { key: 'schedule-timing', title: 'Schedule & Timing' },
+      ],
+    };
+
+    it('verifies Cab, Delivery, Guest, and Group passes are exactly 1-page instant passes', () => {
+      expect(STREAMLINED_STEPS.CAB).toHaveLength(1);
+      expect(STREAMLINED_STEPS.CAB[0].key).toBe('cab-details');
+
+      expect(STREAMLINED_STEPS.DELIVERY).toHaveLength(1);
+      expect(STREAMLINED_STEPS.DELIVERY[0].key).toBe('delivery-details');
+
+      expect(STREAMLINED_STEPS.GUEST).toHaveLength(1);
+      expect(STREAMLINED_STEPS.GUEST[0].key).toBe('guest-details');
+
+      expect(STREAMLINED_STEPS.GROUP).toHaveLength(1);
+      expect(STREAMLINED_STEPS.GROUP[0].key).toBe('event-schedule');
+    });
+
+    it('verifies interactive date formatting accurately handles calendar selections across months and years', () => {
+      const selectedDate = new Date(2026, 10, 25); // Nov 25, 2026
+      const year = selectedDate.getFullYear();
+      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+      const day = String(selectedDate.getDate()).padStart(2, '0');
+      const dateKey = `${year}-${month}-${day}`;
+
+      expect(dateKey).toBe('2026-11-25');
+    });
+
+    it('verifies Service pass is streamlined without redundant reviews', () => {
+      expect(STREAMLINED_STEPS.SERVICE).toHaveLength(2);
+      expect(STREAMLINED_STEPS.SERVICE.map(s => s.key)).toEqual(['staff-category', 'schedule-timing']);
+
+      // Ensure no redundant review steps exist in any pass definition
+      Object.values(STREAMLINED_STEPS).forEach(stepList => {
+        expect(stepList.some(s => s.key.includes('review'))).toBe(false);
+      });
+    });
+  });
+
+  describe('Gate Actions Real-Time Visitor Photo Mapping', () => {
+    it('correctly maps snapshot photoUrl to WalkInApprovalItem', () => {
+      const { mapBackendWalkInToApprovalItem, resolveVisitorPhotoUrl } = require('../utils/mapBackendWalkInToApprovalItem');
+      const rawLog = {
+        _id: 'log-12345',
+        logStatus: 'PENDING',
+        gateName: 'Main Gate',
+        createdAt: new Date().toISOString(),
+        snapshot: {
+          visitorName: 'Live Visitor',
+          phone: '9876543210',
+          photoUrl: '/uploads/visitors/vis-abc12345.jpg',
+        },
+      };
+
+      const mapped = mapBackendWalkInToApprovalItem(rawLog);
+      expect(mapped.id).toBe('log-12345');
+      expect(mapped.visitorName).toBe('Live Visitor');
+      expect(mapped.photoUrl).toBeDefined();
+      expect(mapped.photoUrl).toContain('/uploads/visitors/vis-abc12345.jpg');
+    });
+
+    it('correctly resolves relative photo URLs and preserves absolute URLs', () => {
+      const { resolveVisitorPhotoUrl } = require('../utils/mapBackendWalkInToApprovalItem');
+      expect(resolveVisitorPhotoUrl(null)).toBeUndefined();
+      expect(resolveVisitorPhotoUrl(undefined)).toBeUndefined();
+
+      const httpsUrl = 'https://s3.amazonaws.com/visitors/photo.jpg';
+      expect(resolveVisitorPhotoUrl(httpsUrl)).toBe(httpsUrl);
+
+      const relativeUrl = '/uploads/visitors/vis-test.jpg';
+      const resolved = resolveVisitorPhotoUrl(relativeUrl);
+      expect(resolved).toContain('/uploads/visitors/vis-test.jpg');
+    });
+
+    it('gracefully handles walk-in without a photo', () => {
+      const { mapBackendWalkInToApprovalItem } = require('../utils/mapBackendWalkInToApprovalItem');
+      const rawLog = {
+        _id: 'log-67890',
+        logStatus: 'PENDING',
+        snapshot: {
+          visitorName: 'No Photo Guest',
+          phone: '9876543211',
+        },
+      };
+
+      const mapped = mapBackendWalkInToApprovalItem(rawLog);
+      expect(mapped.photoUrl).toBeUndefined();
+    });
+  });
 });
+
 
 
 

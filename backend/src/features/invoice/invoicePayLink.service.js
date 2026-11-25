@@ -42,7 +42,7 @@ export const publicBaseUrl = () =>
   if (clientUrl && !isLocalhost(clientUrl)) {
     return clientUrl.trim().replace(/\/+$/, '');
   }
-  return 'https://managemygate.e3esg.com';
+  return 'https://nahom.e3esg.com';
 };
 
 export const signPayToken = (invoice) =>

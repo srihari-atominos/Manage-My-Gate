@@ -3343,6 +3343,7 @@ export const hi: Record<string, string> = {
   'ola': 'ओला',
   'rapido': 'रैपिडो',
   'namma_yatri': 'नम्मा यात्री',
+  'red_taxi': 'रेड टैक्सी',
   'other_taxi': 'अन्य टैक्सी',
   'amazon': 'अमेज़न',
   'flipkart': 'फ्लिपकार्ट',

@@ -113,4 +113,5 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   );
 };
 
-export default QuickActionsGrid;
+export const MemoizedQuickActionsGrid = React.memo(QuickActionsGrid);
+export default MemoizedQuickActionsGrid;

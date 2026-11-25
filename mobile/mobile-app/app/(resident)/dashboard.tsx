@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { View, ScrollView, BackHandler, Platform } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Stack, useRouter } from 'expo-router';
@@ -18,6 +19,7 @@ import { useDoubleBackToExit } from '@/src/hooks/useDoubleBackToExit';
 import { useTranslation } from '@/src/utils/i18n';
 
 export default function DashboardScreen() {
+  const { fullWidthStyle } = useTabletLayout();
   const router = useRouter();
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
@@ -115,18 +117,34 @@ export default function DashboardScreen() {
   };
 
   const handleBannerPress = (banner: any) => {
+    if (banner?.resolvedRoute) {
+      router.push(banner.resolvedRoute as any);
+      return;
+    }
     switch (banner.id) {
       case '1':
-        router.navigate('/(resident)/all-features' as any);
+        router.push('/(resident)/all-features' as any);
         break;
       case '2':
-        router.navigate('/(resident)/visitor' as any);
+        router.push('/(resident)/visitor' as any);
         break;
       case '3':
-        router.navigate('/(resident)/amenities/discover' as any);
+        router.push('/(resident)/amenities/discover' as any);
         break;
       case '4':
-        router.navigate('/(resident)/billing' as any);
+        router.push('/(resident)/billing' as any);
+        break;
+      case '5':
+        router.push('/(resident)/complaints' as any);
+        break;
+      case '6':
+        router.push('/(resident)/community-engagement' as any);
+        break;
+      case '7':
+        router.push('/(resident)/admin/staff/directory' as any);
+        break;
+      case '8':
+        router.push('/(resident)/directory' as any);
         break;
       default:
         break;
@@ -154,9 +172,10 @@ export default function DashboardScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        nestedScrollEnabled={true}
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 110 }}
       >
-        <View className="gap-3.5 max-w-md mx-auto w-full">
+        <View className="gap-3.5 max-w-md sm:max-w-xl md:max-w-2xl mx-auto w-full" style={fullWidthStyle}>
           {/* Dynamic Role-Based Greeting */}
           <RoleBasedGreeting />
 

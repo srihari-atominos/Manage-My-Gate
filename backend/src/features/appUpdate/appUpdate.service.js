@@ -39,7 +39,12 @@ export class AppUpdateService {
     installedVersion = null,
     installedVersionCode = null,
   }) {
-    const latestRelease = await appUpdateRepository.getLatestAvailableRelease(platform, applicationId);
+    let latestRelease = await appUpdateRepository.getLatestAvailableRelease(platform, applicationId);
+
+    // If querying on iOS and no iOS-specific release exists in DB, check general application release
+    if (!latestRelease && platform === 'ios') {
+      latestRelease = await appUpdateRepository.getLatestAvailableRelease('android', applicationId);
+    }
 
     if (!latestRelease) {
       return {
@@ -57,7 +62,9 @@ export class AppUpdateService {
         daysRemaining: null,
         minSupportedVersion: null,
         minSupportedVersionCode: null,
-        storeUrl: 'https://play.google.com/store/apps/details?id=' + applicationId,
+        storeUrl: platform === 'ios'
+          ? 'https://apps.apple.com/app/id6809765747'
+          : 'https://play.google.com/store/apps/details?id=' + applicationId,
       };
     }
 
@@ -65,17 +72,34 @@ export class AppUpdateService {
     const installedSemver = installedVersion ? String(installedVersion).trim() : null;
 
     // Check if build ordering says an update exists
-    const hasBuildUpdate = numericInstalledCode > 0
-      ? numericInstalledCode < latestRelease.versionCode
-      : (installedSemver ? compareVersions(installedSemver, latestRelease.version) < 0 : false);
+    // On iOS, prioritize semantic versioning (1.0.9 vs 1.1.0) because Apple buildNumbers (CFBundleVersion)
+    // differ from Android integer versionCodes (e.g. iOS build 26 vs Android code 31).
+    let hasBuildUpdate = false;
+    if (installedSemver && latestRelease.version) {
+      const semverDiff = compareVersions(installedSemver, latestRelease.version);
+      if (semverDiff < 0) {
+        hasBuildUpdate = true;
+      } else if (semverDiff === 0 && platform === latestRelease.platform && numericInstalledCode > 0) {
+        hasBuildUpdate = numericInstalledCode < latestRelease.versionCode;
+      }
+    } else if (numericInstalledCode > 0) {
+      hasBuildUpdate = numericInstalledCode < latestRelease.versionCode;
+    }
 
     // Minimum supported version enforcement
     let isBelowMinSupported = false;
-    if (latestRelease.minSupportedVersionCode && numericInstalledCode > 0) {
-      isBelowMinSupported = numericInstalledCode < latestRelease.minSupportedVersionCode;
-    } else if (latestRelease.minSupportedVersion && installedSemver) {
+    if (latestRelease.minSupportedVersion && installedSemver) {
       isBelowMinSupported = compareVersions(installedSemver, latestRelease.minSupportedVersion) < 0;
+    } else if (latestRelease.minSupportedVersionCode && numericInstalledCode > 0) {
+      isBelowMinSupported = numericInstalledCode < latestRelease.minSupportedVersionCode;
     }
+
+    // App Store review safety: a release published before Apple approves the build must never lock a
+    // reviewer (or a user on the approved build) out of the app. On iOS a build is therefore only ever
+    // blocked when the admin explicitly sets a minimum supported version; CRITICAL / expired-IMPORTANT
+    // releases otherwise show the dismissible update prompt. Other platforms are unchanged.
+    const releasePlatform = latestRelease.platform || platform;
+    const canBlock = releasePlatform !== 'ios' || isBelowMinSupported;
 
     const now = new Date();
     let action = 'NONE';
@@ -83,7 +107,7 @@ export class AppUpdateService {
     let daysRemaining = null;
 
     if (hasBuildUpdate || isBelowMinSupported) {
-      if (isBelowMinSupported || latestRelease.releaseType === RELEASE_TYPES.CRITICAL) {
+      if (isBelowMinSupported || (latestRelease.releaseType === RELEASE_TYPES.CRITICAL && canBlock)) {
         // Critical updates or builds below minimum supported version are mandatory immediately
         action = 'MANDATORY';
         isSupported = false;
@@ -93,7 +117,7 @@ export class AppUpdateService {
           ? new Date(latestRelease.gracePeriodDeadline)
           : null;
 
-        if (deadline && now > deadline) {
+        if (deadline && now > deadline && canBlock) {
           // Grace period expired
           action = 'MANDATORY';
           isSupported = false;

@@ -120,7 +120,7 @@ export const getAppLogoUrl = () => {
 
   const baseUrl = (rawUrl && !isLocalhost(rawUrl))
     ? rawUrl.trim().replace(/\/+$/, '')
-    : 'https://managemygate.e3esg.com';
+    : 'https://nahom.e3esg.com';
 
   return `${baseUrl}/nahom_full_logo.png`;
 };

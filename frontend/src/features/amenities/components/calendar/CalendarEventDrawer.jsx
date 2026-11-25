@@ -11,10 +11,13 @@ import {
   CButton,
 } from '@coreui/react'
 import AmenityStatusBadge from '../AmenityStatusBadge.jsx'
+import amenityManagementApi from '../../services/amenityManagementApi.js'
+import toast from 'react-hot-toast'
 
-const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick }) => {
+const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onReviewSuccess }) => {
   const { user } = useSelector((state) => state.auth || {})
   const [selectedSubEvent, setSelectedSubEvent] = useState(null)
+  const [isReviewing, setIsReviewing] = useState(false)
 
   useEffect(() => {
     setSelectedSubEvent(null)
@@ -32,6 +35,34 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick }) =>
   const isOwner = Boolean(
     currentUserId && bookingUserId && String(currentUserId) === String(bookingUserId),
   )
+
+  const handleReview = async (action) => {
+    const reservationId = activeEvent.id || activeEvent._id || activeEvent.bookingId
+    let notes = ''
+    if (action === 'REJECT') {
+      const reason = window.prompt('Please provide a reason for declining this booking request:')
+      if (reason === null) return
+      notes = reason || 'Declined by Administrator'
+    } else {
+      notes = 'Approved by Administrator'
+    }
+
+    setIsReviewing(true)
+    try {
+      await amenityManagementApi.reviewReservation(reservationId, { action, notes })
+      toast.success(action === 'APPROVE' ? 'Booking approved successfully!' : 'Booking request declined.')
+      if (onReviewSuccess) onReviewSuccess()
+      onClose()
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err.message || 'Failed to update review status')
+    } finally {
+      setIsReviewing(false)
+    }
+  }
+
+  const isPendingReview =
+    String(activeEvent.status || '').toLowerCase() === 'pending' ||
+    activeEvent.approvalStatus === 'PENDING_REVIEW'
 
   if (activeEvent?.isGroup && activeEvent.subEvents?.length > 1) {
     return (
@@ -349,6 +380,28 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick }) =>
             </div>
 
             <div className="d-grid gap-2 mt-auto pt-4">
+              {isPendingReview && (
+                <div className="d-flex gap-2">
+                  <CButton
+                    color="success"
+                    className="flex-grow-1 fw-bold text-white shadow-sm"
+                    disabled={isReviewing}
+                    onClick={() => handleReview('APPROVE')}
+                  >
+                    <i className="fa-solid fa-check me-2"></i> Approve
+                  </CButton>
+                  <CButton
+                    color="danger"
+                    variant="outline"
+                    className="flex-grow-1 fw-bold"
+                    disabled={isReviewing}
+                    onClick={() => handleReview('REJECT')}
+                  >
+                    <i className="fa-solid fa-xmark me-2"></i> Reject
+                  </CButton>
+                </div>
+              )}
+
               {String(activeEvent.status).toUpperCase() === 'CONFIRMED' && (
                 <CButton
                   color="danger"

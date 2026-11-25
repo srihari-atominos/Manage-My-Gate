@@ -71,7 +71,7 @@ describe('ContactPickerButton', () => {
     expect(onPick).toHaveBeenCalledWith({ name: 'Sam', phone: '+14155552671', email: undefined });
   });
 
-  it('requests iOS Contacts permission before opening the picker', async () => {
+  it('opens the iOS system picker without requesting full Contacts access (Guideline 5.1.1(iii))', async () => {
     Object.defineProperty(Platform, 'OS', { get: () => 'ios', configurable: true });
     mockGetPerms.mockResolvedValue({ granted: false, canAskAgain: true });
     mockRequestPerms.mockResolvedValue({ granted: true, canAskAgain: true });
@@ -81,8 +81,8 @@ describe('ContactPickerButton', () => {
     await render(<ContactPickerButton onPick={onPick} />);
     fireEvent.press(screen.getByTestId('contact-picker-button'));
 
-    await waitFor(() => expect(mockRequestPerms).toHaveBeenCalled());
     await waitFor(() => expect(mockPicker).toHaveBeenCalled());
+    expect(mockRequestPerms).not.toHaveBeenCalled();
     expect(onPick).toHaveBeenCalledWith({ name: 'Aisha Khan', phone: '+971501234567', email: undefined });
   });
 

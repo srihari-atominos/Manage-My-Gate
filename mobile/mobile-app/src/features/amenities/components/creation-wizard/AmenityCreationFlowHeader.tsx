@@ -60,7 +60,7 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
             >
               {isEditing ? 'Edit Amenity' : 'Create Amenity'}
             </Text>
-            <Text variant="muted" className="text-xs">
+            <Text variant="muted" className="text-xs sm:text-sm font-medium mt-0.5">
               Step {stepIndex + 1} of {totalSteps}
             </Text>
           </View>
@@ -92,12 +92,12 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
       </View>
 
       {/* Step title & subtitle */}
-      <View className="pt-0.5">
-        <Text className="text-lg font-bold text-foreground">
+      <View className="mt-1">
+        <Text className="text-lg sm:text-xl font-bold text-foreground tracking-tight" numberOfLines={1}>
           {stepTitle}
         </Text>
         {stepSubtitle ? (
-          <Text variant="muted" className="text-xs mt-0.5">
+          <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed" numberOfLines={2}>
             {stepSubtitle}
           </Text>
         ) : null}

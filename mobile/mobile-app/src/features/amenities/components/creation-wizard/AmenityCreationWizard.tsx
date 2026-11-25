@@ -395,7 +395,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         {/* Step Header */}
         <AmenityCreationFlowHeader

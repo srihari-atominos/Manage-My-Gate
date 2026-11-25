@@ -32,6 +32,7 @@ visitorLogEvents.on('walk_in_pending', (log) => {
         phone: log.snapshot?.phone || '',
         vehicleNumber: log.snapshot?.vehicleNumber || '',
         idProofNumber: log.snapshot?.idProofNumber || '',
+        photoUrl: log.snapshot?.photoUrl || '',
         gateName: log.gateName || 'Main gate',
         entryType: 'WALK_IN',
         waitingSince: log.createdAt || new Date().toISOString(),
@@ -94,14 +95,24 @@ visitorLogEvents.on('log_created', (log) => {
   logger.info(`Visitor log event bus triggered: log_created for log ID ${log._id}`);
   dispatchVisitorLogChanged(log, 'checked_in');
   if (log.residentId) {
+    const logIdStr = log._id ? log._id.toString() : '';
+    const visitorName = log.snapshot?.visitorName || 'Guest';
     notificationService.createNotification({
       recipientId: log.residentId,
       orgId: log.orgId || null,
       senderId: log.guardId,
       title: 'Visitor Checked In',
-      body: `Visitor "${log.snapshot?.visitorName || 'Guest'}" has checked in and entered the premises.`,
-      actionUrl: '#/visitor-management?tab=logs',
-      type: 'SUCCESS'
+      body: `Visitor "${visitorName}" has checked in and entered the premises.`,
+      actionUrl: '/(resident)/visitor/resident-passes',
+      type: 'INFO',
+      metadata: {
+        logId: logIdStr,
+        visitorLogId: logIdStr,
+        entityId: logIdStr,
+        type: 'VISITOR_CHECKED_IN',
+        channelId: 'visitors',
+        visitorName,
+      },
     }).catch((err) => {
       logger.error(`Failed to create VMS check-in notification for resident ${log.residentId}:`, err);
     });
@@ -112,14 +123,24 @@ visitorLogEvents.on('log_checked_out', (log) => {
   logger.info(`Visitor log event bus triggered: log_checked_out for log ID ${log._id}`);
   dispatchVisitorLogChanged(log, 'checked_out');
   if (log.residentId) {
+    const logIdStr = log._id ? log._id.toString() : '';
+    const visitorName = log.snapshot?.visitorName || 'Guest';
     notificationService.createNotification({
       recipientId: log.residentId,
       orgId: log.orgId || null,
       senderId: log.guardId,
       title: 'Visitor Checked Out',
-      body: `Visitor "${log.snapshot?.visitorName || 'Guest'}" has checked out and departed.`,
-      actionUrl: '#/visitor-management?tab=logs',
-      type: 'INFO'
+      body: `Visitor "${visitorName}" has checked out and departed.`,
+      actionUrl: '/(resident)/visitor/resident-passes',
+      type: 'INFO',
+      metadata: {
+        logId: logIdStr,
+        visitorLogId: logIdStr,
+        entityId: logIdStr,
+        type: 'VISITOR_CHECKED_OUT',
+        channelId: 'visitors',
+        visitorName,
+      },
     }).catch((err) => {
       logger.error(`Failed to create VMS checkout notification for resident ${log.residentId}:`, err);
     });

@@ -101,6 +101,8 @@ export function useAppleAuthSession(options: UseAppleAuthSessionOptions = {}) {
       const payload = {
         token: credential.identityToken,
         nonce,
+        // Lets the backend keep an Apple refresh token so it can be revoked on account deletion.
+        ...(credential.authorizationCode ? { authorizationCode: credential.authorizationCode } : {}),
         ...(fullName ? { fullName } : {}),
       };
 

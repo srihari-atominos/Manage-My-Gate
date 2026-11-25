@@ -49,7 +49,9 @@ export const mapGuestFormToApiPayload = (
   
   let startDateObj = now;
   if (schedule.visitDate && schedule.visitDate.trim() !== '') {
-    const parsedDate = new Date(schedule.visitDate);
+    const raw = schedule.visitDate.trim();
+    const baseDateStr = raw.includes('T') ? raw : `${raw}T00:00:00`;
+    const parsedDate = new Date(baseDateStr);
     if (!isNaN(parsedDate.getTime())) {
       startDateObj = parsedDate;
     }
@@ -94,6 +96,10 @@ export const mapGuestFormToApiPayload = (
   } else if (schedule.timeSlot === 'CUSTOM') {
     timeWindowStart = convertTo24(schedule.customStartTime, '14:00');
     timeWindowEnd = convertTo24(schedule.customEndTime, '18:00');
+    const [sH, sM] = timeWindowStart.split(':').map(Number);
+    const [eH, eM] = timeWindowEnd.split(':').map(Number);
+    startDate.setHours(isNaN(sH) ? 0 : sH, isNaN(sM) ? 0 : sM, 0, 0);
+    endDate.setHours(isNaN(eH) ? 23 : eH, isNaN(eM) ? 59 : eM, 0, 0);
   }
 
   // Combine purpose and gate instructions into single string if present

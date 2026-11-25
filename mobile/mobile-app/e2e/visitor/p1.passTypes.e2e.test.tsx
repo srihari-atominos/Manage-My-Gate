@@ -48,12 +48,9 @@ describe('P1 other pass types — resident wizards → backend', () => {
 
     await typeInto(view, 'e.g. Housewarming Party, Team Lunch', 'Housewarming');
     await typeInto(view, 'e.g. 20', '5');
-    await tap(view, 'Continue'); // → schedule (full day)
-    await tap(view, 'Continue'); // → guests
     await typeInto(view, 'e.g. Ananya Roy', 'Ananya Roy');
     await typePhone(view, 'group-guest-phone', '9876500001');
     await tap(view, 'Add Guest to List');
-    await tap(view, 'Continue'); // → review
 
     const { pass } = await generateAndLoadPass(view, residentA);
     expect(pass).toMatchObject({
@@ -70,9 +67,7 @@ describe('P1 other pass types — resident wizards → backend', () => {
     const view = await renderScreen(<InviteVisitorScreen />);
 
     await typeInto(view, 'e.g. Housewarming Party, Team Lunch', 'Empty Party');
-    await tap(view, 'Continue');
-    await tap(view, 'Continue');
-    await tap(view, 'Continue');
+    await tap(view, 'Generate Pass');
 
     expect(await view.findByText('Please add at least one guest to the group list.')).toBeOnTheScreen();
     expect(findCalls('POST', '/visitor-pass')).toHaveLength(0);
@@ -82,10 +77,7 @@ describe('P1 other pass types — resident wizards → backend', () => {
     const residentA = await signInAs('residentA');
     const view = await renderScreen(<CabPassScreen />);
 
-    await tap(view, 'Continue'); // provider (default) → vehicle
     await typeInto(view, 'e.g. KA-01-MJ-4920', 'ka-01-mj-4920');
-    await tap(view, 'Continue'); // → schedule (arriving now)
-    await tap(view, 'Continue'); // → review
 
     const startedAt = Date.now();
     const { pass } = await generateAndLoadPass(view, residentA);
@@ -99,10 +91,7 @@ describe('P1 other pass types — resident wizards → backend', () => {
     const residentA = await signInAs('residentA');
     const view = await renderScreen(<DeliveryPassScreen />);
 
-    await tap(view, 'Continue'); // partner (default) → details
     await typeInto(view, 'e.g. #ORD-992014', 'ORD-1001');
-    await tap(view, 'Continue'); // → validity (1 hour)
-    await tap(view, 'Continue'); // → review
 
     const startedAt = Date.now();
     const { pass } = await generateAndLoadPass(view, residentA);
@@ -122,11 +111,7 @@ describe('P1 other pass types — resident wizards → backend', () => {
 
     await typeInto(view, 'e.g. Sunita Devi, Ramesh Plumber', 'Sunita Devi');
     await typePhone(view, 'staff-phone', '9876500002');
-    await tap(view, 'Continue'); // → category
-    await tap(view, 'Continue'); // → date range (30 days)
-    await tap(view, 'Continue'); // → weekdays (Mon–Sat)
-    await tap(view, 'Continue'); // → daily slot (full day)
-    await tap(view, 'Continue'); // → review
+    await tap(view, 'Continue'); // page 1 → page 2
 
     const { pass } = await generateAndLoadPass(view, residentA);
     expect(pass).toMatchObject({

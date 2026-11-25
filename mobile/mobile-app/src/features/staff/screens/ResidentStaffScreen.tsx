@@ -12,6 +12,7 @@ import { UnitStaffCard } from '../components/UnitStaffCard';
 import { StaffInsideNowCard } from '../components/StaffInsideNowCard';
 import { useStaffInsideNow } from '../hooks/useStaffInsideNow';
 import { AssociateStaffModal } from '../components/AssociateStaffModal';
+import { StaffBannerCard } from '../components/StaffBannerCard';
 import { UsersRound, Search, Plus, Home } from 'lucide-react-native';
 
 interface ResidentStaffScreenProps {
@@ -70,6 +71,11 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
             </Pressable>
           </View>
         )}
+
+        {/* Staff Management High-Resolution Feature Banner */}
+        <View className="px-4 pt-3 pb-0">
+          <StaffBannerCard showQuickPills={false} />
+        </View>
 
         {/* Search & Unit Filters Header */}
         <View className="p-4 pb-2 border-b border-border/50 bg-card/50">

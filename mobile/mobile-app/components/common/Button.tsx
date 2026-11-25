@@ -33,6 +33,9 @@ export interface ButtonProps extends PressableProps {
   disabled?: boolean;
   className?: string;
   textClassName?: string;
+  numberOfLines?: number;
+  minimumFontScale?: number;
+  adjustsFontSizeToFit?: boolean;
 }
 
 export const Button = forwardRef<View, ButtonProps>(
@@ -48,6 +51,9 @@ export const Button = forwardRef<View, ButtonProps>(
       disabled = false,
       className,
       textClassName,
+      numberOfLines,
+      minimumFontScale,
+      adjustsFontSizeToFit: customAdjustsFontSizeToFit,
       ...props
     },
     ref
@@ -98,10 +104,10 @@ export const Button = forwardRef<View, ButtonProps>(
     const sizeClasses = {
       // Every mobile action keeps the 44pt minimum touch target. Visual density
       // is preserved through padding and typography, not undersized press areas.
-      default: 'h-11 px-4 py-2 rounded-xl',
-      sm: 'h-11 rounded-lg px-3',
-      lg: 'h-12 rounded-xl px-6',
-      icon: 'h-11 w-11 rounded-xl',
+      default: 'min-h-11 px-4 py-2 rounded-xl',
+      sm: 'min-h-11 rounded-lg px-3 py-1.5',
+      lg: 'min-h-12 rounded-xl px-6 py-2.5',
+      icon: 'h-11 w-11 rounded-xl shrink-0',
     };
 
     const isDisabled = disabled || loading;
@@ -112,7 +118,7 @@ export const Button = forwardRef<View, ButtonProps>(
         : 'min-h-11';
 
     const foregroundClass = cn(
-      'text-center leading-tight flex-shrink',
+      'text-center leading-tight',
       textClasses[variant],
       textClassName
     );
@@ -144,10 +150,8 @@ export const Button = forwardRef<View, ButtonProps>(
               if (loading) {
                 return (
                   <Text
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
                     numberOfLines={1}
-                    className={cn('text-center leading-tight shrink min-w-0 text-sm font-semibold', foregroundClass)}
+                    className={cn('text-center leading-tight text-sm font-semibold', foregroundClass)}
                   >
                     Loading...
                   </Text>
@@ -157,6 +161,10 @@ export const Button = forwardRef<View, ButtonProps>(
               if (typeof children === 'function') {
                 return (children as any)({ pressed });
               }
+
+              const effectiveNumberOfLines = numberOfLines ?? 1;
+              const effectiveFontScale = minimumFontScale ?? 0.85;
+              const shouldAdjustFont = customAdjustsFontSizeToFit ?? false;
 
               if (
                 typeof children === 'string' ||
@@ -168,10 +176,10 @@ export const Button = forwardRef<View, ButtonProps>(
               ) {
                 return (
                   <Text
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
-                    numberOfLines={1}
-                    className={cn('text-center leading-tight shrink min-w-0 text-sm font-semibold', foregroundClass)}
+                    adjustsFontSizeToFit={shouldAdjustFont}
+                    minimumFontScale={effectiveFontScale}
+                    numberOfLines={effectiveNumberOfLines}
+                    className={cn('text-center leading-tight text-sm font-semibold', foregroundClass)}
                   >
                     {children}
                   </Text>
@@ -183,16 +191,33 @@ export const Button = forwardRef<View, ButtonProps>(
                   if (typeof child === 'string' || typeof child === 'number') {
                     return (
                       <Text
-                        adjustsFontSizeToFit
-                        minimumFontScale={0.7}
-                        numberOfLines={1}
-                        className={cn('text-center leading-tight shrink min-w-0 text-sm font-semibold', foregroundClass)}
+                        adjustsFontSizeToFit={shouldAdjustFont}
+                        minimumFontScale={effectiveFontScale}
+                        numberOfLines={effectiveNumberOfLines}
+                        className={cn('text-center leading-tight text-sm font-semibold', foregroundClass)}
                       >
                         {child}
                       </Text>
                     );
                   }
+                  if (React.isValidElement(child) && (child.type === Text || (child.type as any)?.displayName === 'Text')) {
+                    return React.cloneElement(child as React.ReactElement<any>, {
+                      adjustsFontSizeToFit: (child.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
+                      minimumFontScale: (child.props as any).minimumFontScale ?? effectiveFontScale,
+                      numberOfLines: (child.props as any).numberOfLines ?? effectiveNumberOfLines,
+                      className: cn('text-center', (child.props as any).className),
+                    });
+                  }
                   return child;
+                });
+              }
+
+              if (React.isValidElement(children) && (children.type === Text || (children.type as any)?.displayName === 'Text')) {
+                return React.cloneElement(children as React.ReactElement<any>, {
+                  adjustsFontSizeToFit: (children.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
+                  minimumFontScale: (children.props as any).minimumFontScale ?? effectiveFontScale,
+                  numberOfLines: (children.props as any).numberOfLines ?? effectiveNumberOfLines,
+                  className: cn('text-center', (children.props as any).className),
                 });
               }
 

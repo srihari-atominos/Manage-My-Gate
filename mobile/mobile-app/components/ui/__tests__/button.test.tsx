@@ -4,6 +4,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { Button } from '../button';
+import { Text } from '../text';
 
 describe('Button', () => {
   it('exposes a button role and invokes its callback when enabled', async () => {
@@ -30,6 +31,40 @@ describe('Button', () => {
 
     fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('supports custom numberOfLines and minimumFontScale on plain text child', async () => {
+    const { getByText } = await render(
+      <Button numberOfLines={2} minimumFontScale={0.6}>
+        Multi-line Action Label
+      </Button>
+    );
+    const textElement = getByText('Multi-line Action Label');
+    expect(textElement.props.numberOfLines).toBe(2);
+    expect(textElement.props.minimumFontScale).toBe(0.6);
+  });
+
+  it('preserves natural text dimensions on nested Text children without forcing shrink or auto-fit', async () => {
+    const { getByText } = await render(
+      <Button numberOfLines={2}>
+        <Text>Nested Custom Text Label</Text>
+      </Button>
+    );
+    const textElement = getByText('Nested Custom Text Label');
+    expect(textElement.props.adjustsFontSizeToFit).toBe(false);
+    expect(textElement.props.numberOfLines).toBe(2);
+    expect(textElement.props.className).not.toContain('shrink min-w-0');
+    expect(textElement.props.className).toContain('text-center');
+  });
+
+  it('honors adjustsFontSizeToFit when explicitly requested on button', async () => {
+    const { getByText } = await render(
+      <Button adjustsFontSizeToFit>
+        <Text>Scaled Label</Text>
+      </Button>
+    );
+    const textElement = getByText('Scaled Label');
+    expect(textElement.props.adjustsFontSizeToFit).toBe(true);
   });
 });
 

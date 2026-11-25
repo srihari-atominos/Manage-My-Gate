@@ -972,7 +972,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
       />
 
       {/* FULLSCREEN PHOTO PREVIEW MODAL */}
-      <Modal visible={!!previewImageUrl} transparent animationType="fade">
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewImageUrl} transparent animationType="fade">
         <View className="flex-1 bg-black/90 items-center justify-center p-4">
           <TouchableOpacity
             onPress={() => setPreviewImageUrl(null)}

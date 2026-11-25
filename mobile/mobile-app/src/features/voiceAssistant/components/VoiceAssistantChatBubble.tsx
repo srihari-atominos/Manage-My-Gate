@@ -28,6 +28,7 @@ import { AIInteractiveOptions } from './AIInteractiveOptions';
 import { AIAmenityBookingTemplateCard } from './AIAmenityBookingTemplateCard';
 import { AIAmenityCreationTemplateCard } from './AIAmenityCreationTemplateCard';
 import { AIComplaintCreationTemplateCard } from './AIComplaintCreationTemplateCard';
+import { AIVisitorPassTemplateCard } from './AIVisitorPassTemplateCard';
 
 interface VoiceAssistantChatBubbleProps {
   message: AssistantMessage;
@@ -294,6 +295,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
   const bookingTemplate = message.metadata?.bookingTemplate || structuredData?.bookingTemplate;
   const creationTemplate = message.metadata?.creationTemplate || structuredData?.creationTemplate;
   const complaintTemplate = message.metadata?.complaintTemplate || structuredData?.complaintTemplate;
+  const visitorTemplate = message.metadata?.visitorTemplate || structuredData?.visitorTemplate;
   const topExpenseCategories = Array.isArray(structuredData?.topExpenseCategories)
     ? structuredData.topExpenseCategories
     : [];
@@ -334,6 +336,19 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
     maxPhotos: 5,
   } : null);
 
+  const effectiveVisitorTemplate = visitorTemplate || (isModifyingDetails && actionCard?.actionType?.includes('VISITOR') ? {
+    passType: actionCard.details?.['Pass Type'] || 'GUEST',
+    visitorName: actionCard.details?.['Visitor Name'] || actionCard.title || '',
+    phone: actionCard.details?.['Phone'] || '',
+    purpose: actionCard.details?.['Purpose'] || '',
+    vendor: actionCard.details?.['Cab Provider'] || actionCard.details?.['Vendor'] || '',
+    deliveryPartner: actionCard.details?.['Delivery Partner'] || '',
+    serviceCategory: actionCard.details?.['Service Category'] || '',
+    visitorCount: parseInt(actionCard.details?.['Guest Count'] || '2', 10) || 2,
+    date: actionCard.details?.['Date'] || '',
+    slotTime: actionCard.details?.['Time'] || '',
+  } : null);
+
   if (!message) {
     return null;
   }
@@ -344,7 +359,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
   }
 
   // Assistant bubble
-  const hasFullWidthTemplate = Boolean(bookingTemplate || effectiveCreationTemplate || effectiveComplaintTemplate);
+  const hasFullWidthTemplate = Boolean(bookingTemplate || effectiveCreationTemplate || effectiveComplaintTemplate || effectiveVisitorTemplate);
 
   return (
     <View className="w-full items-start my-1.5 px-0.5">
@@ -391,8 +406,21 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
               />
             )}
 
+            {/* Unified Visitor Pass Template Card with All Archetypes, Compulsory Name & Custom Date/Time */}
+            {effectiveVisitorTemplate && (
+              <AIVisitorPassTemplateCard
+                template={effectiveVisitorTemplate}
+                disabled={isActionExecuting}
+                onNavigate={onNavigate}
+                onCreatedSuccess={(result) => {
+                  onSelectOption?.(`Security pass issued successfully with code ${result?.passCode || result?.code || 'PASS'}`);
+                }}
+                onCancel={() => setIsModifyingDetails(false)}
+              />
+            )}
+
             {/* Universal Interactive Options (Cards & Chips) */}
-            {options.length > 0 && !bookingTemplate && !effectiveCreationTemplate && !effectiveComplaintTemplate && (
+            {options.length > 0 && !bookingTemplate && !effectiveCreationTemplate && !effectiveComplaintTemplate && !effectiveVisitorTemplate && (
               <AIInteractiveOptions
                 messageId={message.id}
                 options={options}
@@ -507,12 +535,12 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 
                 {/* Action CTA Row: Dual Payment Options OR Standard Pair */}
                 {Array.isArray(actionCard.paymentOptions) && actionCard.paymentOptions.length > 0 ? (
-                  <View className="gap-2 pt-2 border-t border-border/40">
-                    <Text className="text-[11px] font-semibold text-muted-foreground mb-0.5">
+                  <View className="gap-2 pt-2.5 border-t border-border/40 w-full">
+                    <Text className="text-[11px] font-semibold text-muted-foreground mb-0.5 text-start">
                       Choose Payment Method:
                     </Text>
 
-                    <View className="gap-1.5">
+                    <View className="gap-2 w-full">
                       {actionCard.paymentOptions.map((opt: any) => {
                         const isWallet = opt.id === 'WALLET';
                         const isSufficient = opt.isSufficient !== false;
@@ -529,27 +557,38 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                                 onConfirmAction?.(actionCard.actionId, actionCard.confirmationToken);
                               }
                             }}
-                            className={`p-2.5 rounded-lg border flex-row items-center justify-between active:opacity-80 ${
+                            className={`p-3 rounded-xl border w-full active:opacity-85 ${
                               isWallet
                                 ? isSufficient
                                   ? 'bg-emerald-500/10 border-emerald-500/30'
                                   : 'bg-amber-500/10 border-amber-500/30'
-                                : 'bg-primary/10 border-primary/30'
+                                : 'bg-primary/5 border-primary/30'
                             }`}
                             accessibilityRole="button"
                             accessibilityLabel={opt.actionLabel || opt.label}
                           >
-                            <View className="flex-row items-center gap-2 flex-1 me-2">
-                              {isWallet ? (
-                                <Wallet size={16} className={isSufficient ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'} />
-                              ) : (
-                                <CreditCard size={16} className="text-primary" />
-                              )}
-                              <View className="flex-1">
-                                <Text className="text-xs font-bold text-foreground">
+                            {/* Top Tier: Icon + Title & Subtitle across full card width */}
+                            <View className="flex-row items-start gap-2.5 w-full">
+                              <View className="w-8 h-8 rounded-lg bg-card border border-border/80 items-center justify-center shrink-0 mt-0.5">
+                                {isWallet ? (
+                                  <Wallet
+                                    size={16}
+                                    className={
+                                      isSufficient
+                                        ? 'text-emerald-600 dark:text-emerald-400'
+                                        : 'text-amber-600 dark:text-amber-400'
+                                    }
+                                  />
+                                ) : (
+                                  <CreditCard size={16} className="text-primary" />
+                                )}
+                              </View>
+
+                              <View className="flex-1 min-w-0">
+                                <Text className="text-xs font-bold text-foreground text-start" numberOfLines={2}>
                                   {opt.label}
                                 </Text>
-                                <Text className="text-[10px] text-muted-foreground mt-0.5">
+                                <Text className="text-[11px] text-muted-foreground mt-0.5 leading-snug text-start">
                                   {isWallet
                                     ? isSufficient
                                       ? `Balance: ₹${opt.balance} available`
@@ -559,15 +598,30 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                               </View>
                             </View>
 
-                            <View className="flex-row items-center gap-1 bg-card/80 px-2 py-1 rounded border border-border/80">
-                              <Text className={`text-[11px] font-bold ${
-                                isWallet
-                                  ? isSufficient ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
-                                  : 'text-primary'
-                              }`}>
-                                {opt.actionLabel || (isWallet && !isSufficient ? 'Top Up' : 'Pay')}
+                            {/* Bottom Tier: Helper status + Clean CTA Button */}
+                            <View className="flex-row items-center justify-between pt-2.5 mt-2.5 border-t border-border/30 w-full">
+                              <Text className="text-[10px] text-muted-foreground font-medium text-start">
+                                {isWallet
+                                  ? isSufficient
+                                    ? 'Instant Settlement'
+                                    : 'Top-up Required'
+                                  : 'Zero Convenience Fee'}
                               </Text>
-                              <ArrowRight size={11} className="text-muted-foreground" />
+
+                              <View
+                                className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg border shadow-2xs ${
+                                  isWallet
+                                    ? isSufficient
+                                      ? 'bg-emerald-600 border-emerald-700'
+                                      : 'bg-amber-600 border-amber-700'
+                                    : 'bg-primary border-primary'
+                                }`}
+                              >
+                                <Text className="text-xs font-bold text-primary-foreground">
+                                  {opt.actionLabel || (isWallet && !isSufficient ? 'Top Up' : 'Pay')}
+                                </Text>
+                                <ArrowRight size={12} color="white" />
+                              </View>
                             </View>
                           </Pressable>
                         );
@@ -577,7 +631,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     <Pressable
                       disabled={isActionExecuting}
                       onPress={() => onCancelAction?.(actionCard.actionId)}
-                      className="py-1.5 px-3 rounded-lg border border-border bg-card active:bg-secondary items-center justify-center mt-1"
+                      className="py-2.5 px-3 rounded-xl border border-border bg-card active:bg-secondary items-center justify-center mt-1"
                       accessibilityRole="button"
                       accessibilityLabel={actionCard.cancelLabel || 'Cancel'}
                     >

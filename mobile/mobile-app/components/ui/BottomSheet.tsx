@@ -105,7 +105,7 @@ function BottomSheet({
   };
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       transparent
       statusBarTranslucent={false}

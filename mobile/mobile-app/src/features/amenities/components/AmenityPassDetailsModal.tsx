@@ -327,7 +327,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
             <Button
               variant="outline"
               onPress={handleCopyCode}
-              className="flex-1 h-10 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+              className="flex-1 h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
             >
               {copied ? (
                 <>
@@ -345,7 +345,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
             <Button
               variant="outline"
               onPress={handleSharePassText}
-              className="flex-1 h-10 rounded-xl border-blue-500/30 bg-blue-500/10 active:bg-blue-500/20 flex-row items-center justify-center gap-1.5"
+              className="flex-1 h-10 px-2 rounded-xl border-blue-500/30 bg-blue-500/10 active:bg-blue-500/20 flex-row items-center justify-center gap-1"
               accessibilityLabel="Share Amenity Pass"
             >
               <Share2 size={15} className="text-blue-600 dark:text-blue-400" />

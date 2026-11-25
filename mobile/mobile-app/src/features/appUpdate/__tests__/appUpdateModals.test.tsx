@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { UpdatePromptModal } from '../components/UpdatePromptModal';
 import { MandatoryUpdateModal } from '../components/MandatoryUpdateModal';
@@ -159,7 +160,7 @@ describe('MandatoryUpdateModal — Component Behavior', () => {
     fireEvent.press(updateNowBtn);
     expect(onUpdateNow).toHaveBeenCalled();
 
-    const storeBtn = await view.findByText('Open Google Play Store');
+    const storeBtn = await view.findByText(Platform.OS === 'ios' ? 'Open App Store' : 'Open Google Play Store');
     fireEvent.press(storeBtn);
     expect(onOpenStore).toHaveBeenCalled();
 

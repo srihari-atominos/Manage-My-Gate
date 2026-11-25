@@ -54,7 +54,7 @@ const TARGET_BACKEND_URL =
     process.env.EXPO_PUBLIC_API_URL.includes('127.0.0.1') ||
     process.env.EXPO_PUBLIC_API_URL.includes(':5006')))
     ? LOCAL_BACKEND_URL
-    : (process.env.EXPO_PUBLIC_SOCKET_URL || 'https://managemygate.e3esg.com'));
+    : (process.env.EXPO_PUBLIC_SOCKET_URL || 'https://nahom.e3esg.com'));
 
 const localBackend = new URL(LOCAL_BACKEND_URL);
 const targetBackend = new URL(TARGET_BACKEND_URL);
@@ -169,6 +169,19 @@ config.server = {
 
       return middleware(req, res, next);
     };
+  },
+};
+
+// Production bundles: strip noisy console.log/info/debug calls (console.warn/error are kept for diagnostics).
+// Logging on the JS thread is a measurable cost on hot paths; this has no effect on dev builds.
+config.transformer = {
+  ...config.transformer,
+  minifierConfig: {
+    ...(config.transformer && config.transformer.minifierConfig),
+    compress: {
+      ...((config.transformer && config.transformer.minifierConfig && config.transformer.minifierConfig.compress) || {}),
+      pure_funcs: ['console.log', 'console.info', 'console.debug'],
+    },
   },
 };
 

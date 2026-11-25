@@ -38,6 +38,12 @@ const formatPermissionLabel = (permissionString) => {
   if (str === 'staff:portal' || str === 'staff:view_own' || str === 'view_own') {
     return 'Staff Portal & Pass';
   }
+  if (str === 'directory:read' || str === 'directory.read' || str === 'community_directory' || str === 'directory') {
+    return 'Community Directory';
+  }
+  if (str === 'directory:notes' || str === 'directory.notes' || str === 'community_notes' || str === 'notes') {
+    return 'Community Notes';
+  }
 
   // Billing & Invoices (Canonical 6 Items & Wallet)
   const billingLabels = {
@@ -108,6 +114,7 @@ const getCategoryDisplayName = (category) => {
     integrations: 'Integrations Hub',
     complaints: 'Complaints & Maintenance',
     roles: 'Role Builder',
+    directory: 'Community Directory',
     workspaces: 'Workspaces',
   };
   const key = category.toLowerCase();
@@ -120,6 +127,7 @@ const CATEGORY_ORDER = {
   amenities: 3,
   complaints: 4,
   notices: 5,
+  directory: 6,
   digital_wallet: 6,
   billing: 7,
   villas: 8,
@@ -209,8 +217,27 @@ const PermissionMatrix = ({ groupedPermissions, selectedIds, onSelectAllGroup, o
         }
         return;
       }
+      if (lowerKey === 'directory') {
+        result.directory = perms || [];
+        return;
+      }
       result[lowerKey] = perms || [];
     });
+
+    if (!result.directory || result.directory.length === 0) {
+      result.directory = [
+        {
+          _id: 'directory:read',
+          name: 'directory:read',
+          description: 'Access resident, villa, and neighbor directory',
+        },
+        {
+          _id: 'directory:notes',
+          name: 'directory:notes',
+          description: 'Community public notes feed and announcements',
+        },
+      ];
+    }
 
     return result;
   }, [groupedPermissions]);
@@ -303,6 +330,21 @@ const PermissionMatrix = ({ groupedPermissions, selectedIds, onSelectAllGroup, o
           });
         }
         
+        if (catKey === 'directory') {
+          perms = [
+            {
+              _id: 'directory:read',
+              name: 'directory:read',
+              description: 'Access resident, villa, and neighbor directory',
+            },
+            {
+              _id: 'directory:notes',
+              name: 'directory:notes',
+              description: 'Community public notes feed and announcements',
+            },
+          ];
+        }
+
         const groupCodes = perms.map((p) => p.name || p.code || p._id);
         const isAllGroupSelected = groupCodes.length > 0 && perms.every((p) => isPermissionSelected(p, selectedIds));
 

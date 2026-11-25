@@ -132,7 +132,7 @@ export default function AdminCommunityPassesScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Villa Filter Trigger Pill in All Estate Mode */}
+      {/* Villa Filter Trigger Pill in All Community Mode */}
       {adminViewScope === 'ALL' && (
         <Button
           variant="outline"

@@ -40,6 +40,7 @@ export interface WalkInApprovalItem {
 }
 
 export const MOCK_CAB_PROVIDERS = [
+  { id: 'red_taxi', label: 'Red Taxi', icon: 'Car' },
   { id: 'uber', label: 'Uber', icon: 'Car' },
   { id: 'ola', label: 'Ola', icon: 'Car' },
   { id: 'rapido', label: 'Rapido', icon: 'Bike' },

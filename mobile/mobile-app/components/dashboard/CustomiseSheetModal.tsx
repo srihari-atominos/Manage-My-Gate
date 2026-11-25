@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Modal, TouchableOpacity, Pressable, ScrollView, Dimensions } from 'react-native';
+import { View, Modal, TouchableOpacity, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { Text } from '../ui/text';
 import Animated, {
   useSharedValue,
@@ -24,8 +24,6 @@ import {
 
 export { ALL_AVAILABLE_FEATURES, REAL_APP_FEATURES, AppFeatureItem };
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-const SHEET_HEIGHT = Math.round(SCREEN_HEIGHT * 0.85);
 const MAX_QUICK_ACTIONS = 7;
 
 interface CustomiseSheetModalProps {
@@ -45,6 +43,9 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
   onToggleFeature,
   onSave,
 }) => {
+  // Recomputed on every size change so the sheet stays on-screen after an iPad rotation.
+  const { height: windowHeight } = useWindowDimensions();
+  const SHEET_HEIGHT = Math.round(windowHeight * 0.85);
   const { user } = useAuth();
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
@@ -141,7 +142,7 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
   }));
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <View className="flex-1 bg-black/60 justify-end">
           {/* Backdrop dismiss touchable */}

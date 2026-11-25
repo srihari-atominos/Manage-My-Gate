@@ -80,7 +80,8 @@ router.get('/invoice/:id', async (req, res) => {
   const payUrl = token ? `/api/billing-links/${encodeURIComponent(token)}/pay` : '#';
   const customSchemeUrl = `managemygate://billing/invoice/${encodeURIComponent(invoiceId)}`;
   const androidIntentUrl = `intent://billing/invoice/${encodeURIComponent(invoiceId)}#Intent;scheme=managemygate;package=com.atominosconsulting.nahom;end`;
-  const universalUrl = `https://managemygate.e3esg.com/billing/invoice/${encodeURIComponent(invoiceId)}${token ? `?t=${encodeURIComponent(token)}` : ''}`;
+  const universalDomain = config.mobile?.universalLinkDomain || 'nahom.e3esg.com';
+  const universalUrl = `https://${universalDomain}/billing/invoice/${encodeURIComponent(invoiceId)}${token ? `?t=${encodeURIComponent(token)}` : ''}`;
   const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom';
   const appStoreUrl = 'https://apps.apple.com/app/manage-my-gate/id6746501635';
 

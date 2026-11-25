@@ -15,6 +15,8 @@ import authEvents from './auth.events.js';
 import userEvents from '../user/user.events.js';
 import { normalizePhone } from '../../utils/phone.utils.js';
 import { sendOtpNotification } from './auth.listeners.js';
+import { UserIdentity } from '../userIdentity/userIdentity.model.js';
+import { exchangeAuthorizationCode } from '../userIdentity/providerAdapters/apple.revocation.js';
 
 // Same wording whether or not an account exists, so code requests can't reveal accounts
 const OTP_SENT_PHONE_MESSAGE = 'If an account exists for this phone number, a verification code has been sent.';
@@ -668,6 +670,7 @@ emitInvitationAccepted(user._id, orgId);
       work: user.work || '',
       hometown: user.hometown || '',
       allowIntercomCalls: Boolean(user.allowIntercomCalls),
+      showPhoneInDirectory: user.showPhoneInDirectory !== false,
       interests: Array.isArray(user.interests) ? user.interests : [],
       role: tokenPayload.role,
       roleId: tokenPayload.roleId,
@@ -1427,6 +1430,7 @@ emitInvitationAccepted(user._id, orgId);
       work: user.work || '',
       hometown: user.hometown || '',
       allowIntercomCalls: Boolean(user.allowIntercomCalls),
+      showPhoneInDirectory: user.showPhoneInDirectory !== false,
       interests: Array.isArray(user.interests) ? user.interests : [],
       role: tokenPayload.role,
       roleId: tokenPayload.roleId,
@@ -2106,7 +2110,26 @@ emitInvitationAccepted(user._id, orgId);
       identityData.inviteToken = inviteToken;
     }
 
-    return await this._handleSsoAuthentication(identityData);
+    const result = await this._handleSsoAuthentication(identityData);
+
+    // Keep an Apple refresh token so it can be revoked if the account is deleted (Guideline 5.1.1(v)).
+    const authorizationCode =
+      typeof appleTokenOrPayload === 'object' ? appleTokenOrPayload?.authorizationCode : undefined;
+    if (authorizationCode && identityData?.providerId) {
+      try {
+        const refreshToken = await exchangeAuthorizationCode(authorizationCode);
+        if (refreshToken) {
+          await UserIdentity.updateOne(
+            { provider: 'apple', providerId: identityData.providerId },
+            { $set: { 'profileData.appleRefreshToken': refreshToken } }
+          );
+        }
+      } catch (error) {
+        logger.warn(`Could not store Apple refresh token: ${error.message}`);
+      }
+    }
+
+    return result;
   }
 
 

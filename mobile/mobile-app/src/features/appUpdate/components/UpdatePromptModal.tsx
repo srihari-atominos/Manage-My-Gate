@@ -31,7 +31,7 @@ export const UpdatePromptModal: React.FC<UpdatePromptModalProps> = ({
   const downloadPercentLabel = `${downloadProgress}%`;
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       animationType="fade"
       transparent

@@ -6,6 +6,25 @@ import OrgMembership from '../features/orgMembership/orgMembership.model.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+const AUTH_CACHE_TTL_MS = 15000; // 15-second high-speed cache for consecutive API requests
+const authUserCache = new Map();
+const orgMembershipCache = new Map();
+
+export const clearAuthUserCache = (userId) => {
+  if (userId) {
+    const uId = String(userId);
+    authUserCache.delete(uId);
+    for (const key of orgMembershipCache.keys()) {
+      if (key.startsWith(`${uId}:`)) {
+        orgMembershipCache.delete(key);
+      }
+    }
+  } else {
+    authUserCache.clear();
+    orgMembershipCache.clear();
+  }
+};
+
 /**
  * Cookie-borne sessions are sent automatically by browsers, so state-changing requests that rely on
  * the cookie must come from a trusted origin (CSRF defence). Bearer-header requests are unaffected.
@@ -35,9 +54,23 @@ const assertOrgHeaderAllowed = async (req, decoded) => {
   if (!/^[a-f\d]{24}$/i.test(requested)) {
     throw new HttpError(400, 'Invalid community identifier.');
   }
+
+  const cacheKey = `${decoded.id}:${requested}`;
+  const now = Date.now();
+  const cachedMembership = orgMembershipCache.get(cacheKey);
+  if (cachedMembership && cachedMembership.expiresAt > now) {
+    if (!cachedMembership.allowed) {
+      throw new HttpError(403, 'Forbidden. You are not a member of the requested community.');
+    }
+    return;
+  }
+
   const membership = await OrgMembership.findOne({ userId: decoded.id, orgId: requested, status: 'Active' })
     .select('_id')
     .lean();
+  if (membership) {
+    orgMembershipCache.set(cacheKey, { allowed: true, expiresAt: now + AUTH_CACHE_TTL_MS });
+  }
   if (!membership) {
     // Personal self-service endpoints should never be blocked by a stale, mismatched, or deleted community context
     const url = req.originalUrl || req.url || '';
@@ -109,15 +142,27 @@ export const isAuthenticated = async (req, res, next) => {
       }
     }
     
-    // Verify that the user still exists in the database and is Active
+    // Verify that the user still exists in the database and is Active (cached with 15s TTL)
+    const now = Date.now();
     let user = null;
     if (decoded.id) {
-      user = await userService.getUserById(decoded.id).catch(() => null);
+      const cached = authUserCache.get(String(decoded.id));
+      if (cached && cached.expiresAt > now) {
+        user = cached.user;
+      } else {
+        user = await userService.getUserById(decoded.id).catch(() => null);
+        if (user && user.status === 'Active') {
+          authUserCache.set(String(decoded.id), { user, expiresAt: now + AUTH_CACHE_TTL_MS });
+        }
+      }
     }
     if (!user && decoded.email) {
       user = await userService.getUserByEmail(decoded.email).catch(() => null);
       if (user) {
         decoded.id = user._id.toString();
+        if (user.status === 'Active') {
+          authUserCache.set(String(decoded.id), { user, expiresAt: now + AUTH_CACHE_TTL_MS });
+        }
       }
     }
 

@@ -14,6 +14,7 @@ import { ListItem } from '@/components/common/ListItem';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
+import { FinancialSuiteBannerCard } from '../components/FinancialSuiteBannerCard';
 import { Clock, ShieldAlert, Target, FileText, CreditCard } from 'lucide-react-native';
 import { useBilling } from '../hooks/useBilling';
 import { useBillingSocket } from '../hooks/useBillingSocket';
@@ -234,6 +235,9 @@ export function AdminBillingDashboardScreen() {
           }>
           {/* Error Banner */}
           {error ? <ErrorBanner message={error} onDismiss={resetBillingError} /> : null}
+
+          {/* Financial Suite High-Resolution Feature Banner */}
+          <FinancialSuiteBannerCard showQuickPills={false} />
 
           {/* 1. Universal Top KPI Metrics Strip */}
           <KPIDashboardStrip

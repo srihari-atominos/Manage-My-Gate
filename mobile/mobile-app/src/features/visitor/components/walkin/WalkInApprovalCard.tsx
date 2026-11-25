@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
-import { ShieldAlert, Clock, Check, X, Car, User, PackageCheck } from 'lucide-react-native';
+import { ShieldAlert, Clock, Check, X, Car, User, PackageCheck, Camera } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
 export interface WalkInApprovalCardProps {
@@ -57,9 +57,22 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
 
         {/* Visitor Info */}
         <View className="flex-row items-center gap-3">
-          <View className="w-12 h-12 rounded-xl bg-primary/10 items-center justify-center border border-primary/10">
-            <User size={22} className="text-primary" />
-          </View>
+          {item.photoUrl ? (
+            <View className="relative">
+              <Image
+                source={{ uri: item.photoUrl }}
+                className="w-12 h-12 rounded-xl bg-muted border border-border"
+                resizeMode="cover"
+              />
+              <View className="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-primary items-center justify-center border border-card">
+                <Camera size={9} color="#ffffff" />
+              </View>
+            </View>
+          ) : (
+            <View className="w-12 h-12 rounded-xl bg-primary/10 items-center justify-center border border-primary/10">
+              <User size={22} className="text-primary" />
+            </View>
+          )}
 
           <View className="flex-1 gap-1">
             <Text className="text-[16px] font-bold font-sans text-foreground">
@@ -87,7 +100,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
         <Button
           variant="destructive"
           onPress={() => onReject(item)}
-          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1"
+          className="flex-1 min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1"
         >
           <X size={16} color="#fff" />
           <Text>{t('deny', 'Deny')}</Text>
@@ -97,7 +110,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
           <Button
             variant="secondary"
             onPress={() => onLeaveAtGate(item)}
-            className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1 bg-amber-500/15 border border-amber-500/30 active:bg-amber-500/25"
+            className="flex-1 min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1 bg-amber-500/15 border border-amber-500/30 active:bg-amber-500/25"
           >
             <PackageCheck size={16} className="text-amber-600 dark:text-amber-400" />
             <Text className="text-amber-700 dark:text-amber-300 font-bold text-[13px]">{t('at_gate', 'At Gate')}</Text>

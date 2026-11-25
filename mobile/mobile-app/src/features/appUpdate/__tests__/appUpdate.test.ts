@@ -42,20 +42,22 @@ describe('AppUpdate — Version Utilities', () => {
   });
 });
 
+const initialSliceState: AppUpdateState = {
+  policy: null,
+  isLoading: false,
+  error: null,
+  promptDismissed: false,
+  lastCheckedAt: null,
+  downloadProgress: 0,
+  isDownloading: false,
+  isDownloaded: false,
+  isOptionalModalVisible: false,
+  isMandatoryModalVisible: false,
+  playStoreUpdateAvailable: false,
+  storeUpdateAvailable: false,
+};
+
 describe('AppUpdate — Redux Slice & State Transitions', () => {
-  const initialSliceState: AppUpdateState = {
-    policy: null,
-    isLoading: false,
-    error: null,
-    promptDismissed: false,
-    lastCheckedAt: null,
-    downloadProgress: 0,
-    isDownloading: false,
-    isDownloaded: false,
-    isOptionalModalVisible: false,
-    isMandatoryModalVisible: false,
-    playStoreUpdateAvailable: false,
-  };
 
   it('handles optional prompt dismissal', () => {
     const activeState: AppUpdateState = {
@@ -191,5 +193,73 @@ describe('AppUpdate — InAppUpdateManager Fallbacks', () => {
     const opened = await inAppUpdateManager.openPlayStoreListing('https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom');
     expect(opened).toBe(true);
     expect(openUrlSpy).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom');
+  });
+
+  it('triggers optional update modal when storeAvailable is true on iOS even if policy hasUpdate is false', () => {
+    const mockStoreOnlyPayload = {
+      policy: {
+        platform: 'ios',
+        applicationId: 'com.atominosconsulting.nahom',
+        hasUpdate: false, // Backend has no release registered yet
+        action: 'NONE' as const,
+        isSupported: true,
+        latestVersion: null,
+        latestVersionCode: null,
+        releaseType: null,
+        releaseNotes: [],
+        gracePeriodDays: 0,
+        gracePeriodDeadline: null,
+        daysRemaining: null,
+        minSupportedVersion: null,
+        minSupportedVersionCode: null,
+        storeUrl: 'https://apps.apple.com/app/id6809765747',
+      },
+      storeAvailable: true, // Apple App Store has approved version 1.1.0!
+    };
+
+    const action = {
+      type: checkAppUpdateThunk.fulfilled.type,
+      payload: mockStoreOnlyPayload,
+    };
+
+    const nextState = appUpdateReducer(initialSliceState, action);
+    expect(nextState.isOptionalModalVisible).toBe(true);
+    expect(nextState.storeUpdateAvailable).toBe(true);
+  });
+
+  it('checkAppStoreDirectly compares version against iTunes Search API response correctly', async () => {
+    const originalFetch = global.fetch;
+    try {
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          results: [{ version: '1.2.0' }],
+        }),
+      } as any);
+
+      const res = await inAppUpdateManager.checkAppStoreDirectly('1.0.9', 'com.atominosconsulting.nahom');
+      expect(res.isAvailable).toBe(true);
+      expect(res.storeVersion).toBe('1.2.0');
+
+      const resUpToDate = await inAppUpdateManager.checkAppStoreDirectly('1.2.0', 'com.atominosconsulting.nahom');
+      expect(resUpToDate.isAvailable).toBe(false);
+    } finally {
+      global.fetch = originalFetch;
+    }
+  });
+
+  it('opens Apple App Store URL on iOS', async () => {
+    const origPlatform = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { get: () => 'ios' });
+    const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as any);
+    jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true as any);
+
+    try {
+      const opened = await inAppUpdateManager.openStoreListing();
+      expect(opened).toBe(true);
+      expect(openUrlSpy).toHaveBeenCalledWith('itms-apps://apps.apple.com/app/id6809765747');
+    } finally {
+      Object.defineProperty(Platform, 'OS', { get: () => origPlatform });
+    }
   });
 });

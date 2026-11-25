@@ -208,7 +208,7 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
   if (!visible) return null;
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"

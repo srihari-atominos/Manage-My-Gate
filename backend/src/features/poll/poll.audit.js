@@ -35,13 +35,3 @@ pollEvents.on('poll_finalized', (poll) => {
     winningOption: poll.winningOption
   });
 });
-pollEvents.on('poll_vote_added', (data) => {
-  logPollEvent('POLL_VOTE_ADDED', { _id: data.pollId, orgId: data.orgId, question: 'Vote Added' }, data.residentId, {
-    selectedOptions: data.selectedOptions
-  });
-});
-pollEvents.on('poll_vote_removed', (data) => {
-  logPollEvent('POLL_VOTE_REMOVED', { _id: data.pollId, orgId: data.orgId, question: 'Vote Removed' }, data.residentId, {
-    selectedOptions: data.selectedOptions
-  });
-});

@@ -177,7 +177,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
             {template.archetype && (
               <StatusBadge
                 label={template.archetype.replace(/_/g, ' ')}
-                status="neutral"
+                variant="neutral"
                 size="sm"
               />
             )}

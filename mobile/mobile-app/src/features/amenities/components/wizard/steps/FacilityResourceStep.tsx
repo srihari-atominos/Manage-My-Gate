@@ -44,7 +44,7 @@ export function FacilityResourceStep({
         <Text variant="large" className="font-bold text-foreground">
           {isTool ? 'Select Equipment Asset' : 'Select Room or Suite'}
         </Text>
-        <Text variant="muted" className="text-xs text-muted-foreground mt-0.5">
+        <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed">
           {isTool
             ? 'Choose a specific serialized tool or bulk item from community inventory.'
             : 'Choose from available guest rooms, conference halls, or suites.'}

@@ -20,6 +20,8 @@ import useAmenityPayment from '../hooks/useAmenityPayment.js'
 import { fetchMyWallet } from '../services/walletApi.js'
 import WalletRechargeModal from '../components/wallet/WalletRechargeModal.jsx'
 import ResidentBookingModal from '../components/residentCalendar/ResidentBookingModal.jsx'
+import BookingApprovalModal from '../components/booking/BookingApprovalModal.jsx'
+import { formatCurrency } from '../utils/amenityUtils.js'
 import '../styles/_amenities.scss'
 
 const ResidentCalendarView = () => {
@@ -61,6 +63,8 @@ const ResidentCalendarView = () => {
   const [selectedPersons, setSelectedPersons] = useState(1)
   const [walletBalance, setWalletBalance] = useState(0)
   const [showTopUpModal, setShowTopUpModal] = useState(false)
+  const [approvalModalData, setApprovalModalData] = useState(null)
+  const [approvalModalVisible, setApprovalModalVisible] = useState(false)
 
   const { processPayment } = useAmenityPayment()
   const user = useSelector((state) => state.auth?.user)
@@ -136,7 +140,12 @@ const ResidentCalendarView = () => {
     }
   }, [autoOpenQRBookingId, rawEvents])
 
-  useResidentBookingSocket(refreshAll)
+  const handleApprovalDecision = useCallback((decision) => {
+    setApprovalModalData(decision)
+    setApprovalModalVisible(true)
+  }, [])
+
+  useResidentBookingSocket(refreshAll, handleApprovalDecision)
 
   const handleEventClick = (event) => {
     setSelectedEvent(event)
@@ -243,15 +252,25 @@ const ResidentCalendarView = () => {
   }
 
   const handlePayNowClick = (event) => {
+    const bookingId = event._id || event.id || event.bookingId
+    const amount = Number(
+      event.balanceAmount !== undefined
+        ? event.balanceAmount
+        : event.amountDue !== undefined
+          ? event.amountDue
+          : event.price || event.pricingDetails?.totalAmount || 0,
+    )
+    const paymentId = event.metadata?.paymentId || event.paymentId || bookingId
     const intent = {
-      paymentId: event.metadata.paymentId,
-      amount: event.price,
+      paymentId,
+      amount,
       currency: 'INR',
       status: 'pending',
     }
     setPaymentIntent(intent)
-    setPendingBookingId(event.id)
+    setPendingBookingId(bookingId)
     setDrawerVisible(false)
+    setApprovalModalVisible(false)
   }
 
   const dateBookings = selectedCalendarDate
@@ -314,6 +333,50 @@ const ResidentCalendarView = () => {
             {error}
           </div>
         )}
+
+        {/* Action Required: Approved Bookings Awaiting Payment Banner */}
+        {(() => {
+          const pendingPaymentBookings = (rawEvents || []).filter((e) => {
+            const isApprovedStatus = e.approvalStatus === 'APPROVED' || e.status === 'approved'
+            const isUnpaid = e.paymentStatus !== 'paid' && e.paymentStatus !== 'PAID'
+            const notCompletedOrCancelled = !['completed', 'cancelled', 'rejected'].includes(e.status)
+            return isApprovedStatus && isUnpaid && notCompletedOrCancelled
+          })
+
+          if (pendingPaymentBookings.length === 0) return null
+
+          const target = pendingPaymentBookings[0]
+          const due = Number(target.balanceAmount || target.price || target.pricingDetails?.totalAmount || 0)
+
+          return (
+            <div className="alert alert-warning border-warning border-opacity-25 d-flex flex-wrap align-items-center justify-content-between p-3 rounded-3 shadow-sm mb-4">
+              <div className="d-flex align-items-center gap-3">
+                <div
+                  className="rounded-circle bg-warning bg-opacity-25 text-dark p-2 d-flex align-items-center justify-content-center"
+                  style={{ width: '42px', height: '42px', flexShrink: 0 }}
+                >
+                  <i className="fa-solid fa-bell fs-5 text-warning"></i>
+                </div>
+                <div>
+                  <strong className="d-block text-dark">
+                    Action Required: Booking Request Approved!
+                  </strong>
+                  <span className="small text-muted">
+                    Your booking for <strong>{target.amenityName || target.title}</strong> on{' '}
+                    <strong>{target.date}</strong> was approved by the administrator. Pay now to instantly activate your gate pass.
+                  </span>
+                </div>
+              </div>
+              <button
+                className="btn btn-success fw-bold text-white px-4 py-2 mt-2 mt-md-0 shadow-sm"
+                onClick={() => handlePayNowClick(target)}
+              >
+                <i className="fa-solid fa-credit-card me-2"></i>
+                Pay Now ({formatCurrency(due)})
+              </button>
+            </div>
+          )
+        })()}
 
         {/* Calendar + Sidebar */}
         <div
@@ -431,6 +494,15 @@ const ResidentCalendarView = () => {
             loadWallet()
           }}
           user={user}
+        />
+
+        {/* Real-Time Booking Approval / Rejection Pop-up Modal */}
+        <BookingApprovalModal
+          visible={approvalModalVisible}
+          onClose={() => setApprovalModalVisible(false)}
+          data={approvalModalData}
+          onPayNow={handlePayNowClick}
+          onViewBookings={() => setApprovalModalVisible(false)}
         />
       </div>
     </div>

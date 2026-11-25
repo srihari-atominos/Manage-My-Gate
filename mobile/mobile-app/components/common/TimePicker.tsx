@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { View, Pressable, Platform, Modal, TouchableOpacity } from 'react-native';
+import { View, Pressable, Platform, Modal, TouchableOpacity, TextInput } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Clock, X } from 'lucide-react-native';
+import { Clock, X, Minus, Plus } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 
 export interface TimePickerProps {
@@ -14,7 +14,7 @@ export interface TimePickerProps {
 }
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
-const MINUTES = ['00', '15', '30', '45'];
+const PRESET_MINUTES = ['00', '15', '30', '45'];
 
 export const TimePicker = ({
   label,
@@ -44,6 +44,7 @@ export const TimePicker = ({
           <Clock size={20} className="me-2 text-slate-400" />
           <input
             type="time"
+            step="60"
             className="flex-1 bg-transparent border-0 text-base font-semibold text-slate-900 dark:text-slate-100 focus:outline-none cursor-pointer py-1 font-sans"
             value={formattedWebValue}
             onChange={(e) => {
@@ -63,20 +64,58 @@ export const TimePicker = ({
 
   // Native Mobile Time Selector Modal
   const currentHour = isValidDate ? (value.getHours() % 12 || 12) : 9;
-  const currentMinuteStr = isValidDate ? String(Math.floor(value.getMinutes() / 15) * 15).padStart(2, '0') : '00';
+  const currentMinuteStr = isValidDate ? String(value.getMinutes()).padStart(2, '0') : '00';
   const currentAmPm = isValidDate ? (value.getHours() >= 12 ? 'PM' : 'AM') : 'AM';
 
   const [selectedHour, setSelectedHour] = useState(currentHour);
   const [selectedMinute, setSelectedMinute] = useState(currentMinuteStr);
   const [selectedAmPm, setSelectedAmPm] = useState(currentAmPm);
 
+  const handleOpenModal = () => {
+    if (isValidDate) {
+      setSelectedHour(value.getHours() % 12 || 12);
+      setSelectedMinute(String(value.getMinutes()).padStart(2, '0'));
+      setSelectedAmPm(value.getHours() >= 12 ? 'PM' : 'AM');
+    }
+    setModalVisible(true);
+  };
+
+  const handleMinuteStep = (delta: number) => {
+    setSelectedMinute((prev) => {
+      const current = parseInt(prev || '0', 10);
+      const next = (current + delta + 60) % 60;
+      return String(next).padStart(2, '0');
+    });
+  };
+
+  const handleCustomMinuteChange = (text: string) => {
+    const cleaned = text.replace(/[^0-9]/g, '');
+    if (!cleaned) {
+      setSelectedMinute('');
+      return;
+    }
+    const num = parseInt(cleaned, 10);
+    if (num >= 0 && num <= 59) {
+      setSelectedMinute(cleaned.length === 1 ? cleaned : String(num).padStart(2, '0'));
+    }
+  };
+
+  const handleCustomMinuteBlur = () => {
+    const num = parseInt(selectedMinute || '0', 10);
+    const clamped = Math.min(59, Math.max(0, isNaN(num) ? 0 : num));
+    setSelectedMinute(String(clamped).padStart(2, '0'));
+  };
+
   const handleConfirmTime = () => {
     let hour24 = selectedHour;
     if (selectedAmPm === 'PM' && hour24 < 12) hour24 += 12;
     if (selectedAmPm === 'AM' && hour24 === 12) hour24 = 0;
 
+    const minuteNum = parseInt(selectedMinute || '0', 10);
+    const clampedMinute = Math.min(59, Math.max(0, isNaN(minuteNum) ? 0 : minuteNum));
+
     const newDate = isValidDate ? new Date(value) : new Date();
-    newDate.setHours(hour24, Number(selectedMinute), 0, 0);
+    newDate.setHours(hour24, clampedMinute, 0, 0);
     onChange(newDate);
     setModalVisible(false);
   };
@@ -90,11 +129,12 @@ export const TimePicker = ({
       )}
 
       <Pressable
+        testID="time-picker-pressable"
         className={cn(
           'flex-row items-center rounded-xl border border-border bg-card px-3.5 py-3',
           Boolean(error) && 'border-destructive bg-destructive/5'
         )}
-        onPress={() => setModalVisible(true)}
+        onPress={handleOpenModal}
       >
         <Clock size={18} className="me-2.5 text-muted-foreground" />
         <Text
@@ -113,6 +153,7 @@ export const TimePicker = ({
 
       {/* Interactive Mobile Time Selection Modal */}
       <Modal
+        supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={modalVisible}
         transparent
         animationType="fade"
@@ -130,9 +171,20 @@ export const TimePicker = ({
               </TouchableOpacity>
             </View>
 
+            {/* Live Time Display */}
+            <View className="bg-primary/10 border border-primary/25 rounded-2xl py-3 px-4 flex-row items-center justify-center gap-2">
+              <Clock size={18} className="text-primary me-1" />
+              <Text className="text-2xl font-black font-mono text-primary">
+                {String(selectedHour).padStart(2, '0')}:{String(selectedMinute || '00').padStart(2, '0')}
+              </Text>
+              <Text className="text-base font-extrabold font-sans text-primary ms-1">
+                {selectedAmPm}
+              </Text>
+            </View>
+
             {/* Hour Picker */}
             <View className="gap-1.5">
-              <Text className="text-xs font-bold font-sans text-muted-foreground">Hour:</Text>
+              <Text className="text-xs font-bold font-sans text-muted-foreground">Hour (1 – 12):</Text>
               <View className="flex-row flex-wrap gap-1.5 justify-start">
                 {HOURS.map((h) => {
                   const isSelected = selectedHour === h;
@@ -157,10 +209,15 @@ export const TimePicker = ({
             </View>
 
             {/* Minute Picker */}
-            <View className="gap-1.5">
-              <Text className="text-xs font-bold font-sans text-muted-foreground">Minute:</Text>
+            <View className="gap-2">
+              <View className="flex-row items-center justify-between">
+                <Text className="text-xs font-bold font-sans text-muted-foreground">Minute (00 – 59):</Text>
+                <Text className="text-[11px] text-muted-foreground font-medium">Pick or type custom</Text>
+              </View>
+
+              {/* Quick Presets */}
               <View className="flex-row gap-2">
-                {MINUTES.map((m) => {
+                {PRESET_MINUTES.map((m) => {
                   const isSelected = selectedMinute === m;
                   return (
                     <TouchableOpacity
@@ -179,6 +236,46 @@ export const TimePicker = ({
                     </TouchableOpacity>
                   );
                 })}
+              </View>
+
+              {/* Custom Minute Stepper & Input */}
+              <View className="flex-row items-center justify-between bg-muted/30 border border-border rounded-xl p-2 px-3 gap-2">
+                <Text className="text-xs font-semibold text-foreground flex-1">
+                  Custom Minute:
+                </Text>
+
+                <View className="flex-row items-center gap-1.5">
+                  <TouchableOpacity
+                    onPress={() => handleMinuteStep(-1)}
+                    activeOpacity={0.7}
+                    className="w-8 h-8 rounded-lg bg-card border border-border items-center justify-center active:bg-muted"
+                    accessibilityRole="button"
+                    accessibilityLabel="Decrease minute"
+                  >
+                    <Minus size={14} className="text-foreground" />
+                  </TouchableOpacity>
+
+                  <TextInput
+                    value={selectedMinute}
+                    onChangeText={handleCustomMinuteChange}
+                    onBlur={handleCustomMinuteBlur}
+                    keyboardType="number-pad"
+                    maxLength={2}
+                    placeholder="00"
+                    placeholderTextColor="#94a3b8"
+                    className="w-14 h-8 bg-card border border-border rounded-lg text-center font-mono font-bold text-sm text-foreground p-0"
+                  />
+
+                  <TouchableOpacity
+                    onPress={() => handleMinuteStep(1)}
+                    activeOpacity={0.7}
+                    className="w-8 h-8 rounded-lg bg-card border border-border items-center justify-center active:bg-muted"
+                    accessibilityRole="button"
+                    accessibilityLabel="Increase minute"
+                  >
+                    <Plus size={14} className="text-foreground" />
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
 
@@ -208,7 +305,7 @@ export const TimePicker = ({
             {/* Confirm CTA */}
             <TouchableOpacity
               onPress={handleConfirmTime}
-              className="bg-primary rounded-xl py-3 items-center mt-2 active:opacity-90"
+              className="bg-primary rounded-xl py-3 items-center mt-1 active:opacity-90"
             >
               <Text className="text-primary-foreground font-bold font-sans text-sm">Set Time</Text>
             </TouchableOpacity>

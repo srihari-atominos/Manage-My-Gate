@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Pressable, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as LucideIcons from 'lucide-react-native';
+import { Circle } from 'lucide-react-native';
+import { getLucideIcon } from './iconRegistry';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
 import i18n from '../../src/utils/i18n';
@@ -65,9 +66,7 @@ export function ActionGrid({
       {filteredItems.length > 0 ? (
         <View className="flex-row flex-wrap justify-start gap-x-[2.9%] gap-y-3">
           {filteredItems.map((item) => {
-            const IconComp = item.iconName
-              ? (LucideIcons as Record<string, any>)[item.iconName] || LucideIcons.Circle
-              : LucideIcons.Circle;
+            const IconComp = item.iconName ? getLucideIcon(item.iconName) : Circle;
 
             const handlePress = () => {
               if (item.disabled) return;
@@ -137,7 +136,7 @@ export function ActionGrid({
                   <Text
                     numberOfLines={1}
                     adjustsFontSizeToFit={true}
-                    minimumFontScale={0.5}
+                    minimumFontScale={0.78}
                     style={[
                       {
                         fontSize: singleLineFontSize,

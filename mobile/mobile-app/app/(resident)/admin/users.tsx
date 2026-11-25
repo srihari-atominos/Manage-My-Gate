@@ -285,10 +285,10 @@ export default function UserManagementScreen() {
         )}
       </View>
 
-      {/* Physics-based Draggable Speed Dial FAB */}
+      {/* Anchored Speed Dial FAB */}
       <DraggableSpeedDial
         actions={speedDialActions}
-        initialBottom={96}
+        initialBottom={112}
         initialRight={20}
         accessibilityLabel={t('user_actions', 'User Actions')}
       />

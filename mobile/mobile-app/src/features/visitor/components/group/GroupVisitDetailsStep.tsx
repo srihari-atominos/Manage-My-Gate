@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { PartyPopper, Tag, Ticket } from 'lucide-react-native';
 
-export type TimePresetType = 'FULL_DAY' | 'EVENING' | 'LUNCH' | 'CUSTOM';
+export type TimePresetType = 'NOW' | 'FULL_DAY' | 'CUSTOM' | 'EVENING' | 'LUNCH';
 
 export interface GroupVisitDetailsData {
   eventTitle: string;

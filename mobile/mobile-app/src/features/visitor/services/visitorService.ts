@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import apiClient from '../../../services/apiClient';
 
 export const visitorService = {
@@ -27,6 +28,23 @@ export const visitorService = {
 
   initiateWalkIn: async (payload: any) => {
     return await apiClient.post('/visitor-log/walk-in', payload);
+  },
+
+  uploadVisitorPhoto: async (photoFile: any) => {
+    const formData = new FormData();
+    if (Platform.OS === 'web' && photoFile.file) {
+      formData.append('photo', photoFile.file);
+    } else {
+      formData.append('photo', {
+        uri: photoFile.uri,
+        name: photoFile.name || 'visitor.jpg',
+        type: photoFile.type || 'image/jpeg',
+      } as any);
+    }
+    const res: any = await apiClient.post('/visitor-log/photo', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res?.data?.data || res?.data || res;
   },
 
   resolveWalkIn: async (id: string, status: string) => {

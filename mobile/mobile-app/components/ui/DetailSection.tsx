@@ -2,8 +2,8 @@ import { Icon } from './icon';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
 import { cva } from 'class-variance-authority';
-import * as LucideIcons from 'lucide-react-native';
 import { ChevronDown } from 'lucide-react-native';
+import { getLucideIcon } from './iconRegistry';
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
@@ -69,7 +69,7 @@ const DetailSection = React.forwardRef<View, DetailSectionProps>(
     }));
 
     const IconComponent = iconName
-      ? (LucideIcons as Record<string, any>)[iconName]
+      ? getLucideIcon(iconName)
       : undefined;
 
     return (

@@ -1,3 +1,4 @@
+import path from 'path';
 import visitorLogService from './visitorLog.service.js';
 import visitorPassTokenService from '../visitorPassToken/visitorPassToken.service.js';
 import HttpError from '../../utils/httpError.utils.js';
@@ -6,6 +7,23 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 import { assertVisitorPermission } from '../visitorPass/visitorPass.policy.js';
 
 export class VisitorLogController {
+  /**
+   * Upload real-time visitor photo taken at the gate.
+   */
+  async uploadVisitorPhoto(req, res, next) {
+    try {
+      assertVisitorPermission(['gate', 'manager'], req.user);
+      if (!req.file) {
+        throw new HttpError(400, 'Visitor photo is required (field name: photo).');
+      }
+      const filename = path.basename(req.file.path || req.file.filename);
+      const photoUrl = `/uploads/visitors/${filename}`;
+      res.success({ photoUrl, filename }, 'Visitor photo uploaded successfully', 201);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   /**
    * Log entry for a pre-approved visitor pass.
    */

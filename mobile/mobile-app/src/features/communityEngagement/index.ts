@@ -12,6 +12,7 @@ export * from './components/CommunityEngagementFilterDrawer';
 export * from './components/EngagementCard';
 export * from './components/EngagementGroupingToggle';
 export * from './components/EngagementActionsBottomSheet';
+export * from './components/NoticeBoardBannerCard';
 export { default as CommunityEngagementWizardScreen } from './screens/CommunityEngagementWizardScreen';
 export { default as CommunityEngagementDashboardScreen } from './screens/CommunityEngagementDashboardScreen';
 export { default as CommunityEngagementLedgerScreen } from './screens/CommunityEngagementLedgerScreen';

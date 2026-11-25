@@ -11,6 +11,7 @@ import { useCommunityNote, formatExpirationCountdown } from '../hooks/useCommuni
 import { DirectoryQuickMessageSheet } from '../components/DirectoryQuickMessageSheet';
 import { ReportNoteModal } from '../components/ReportNoteModal';
 import { getBlockedResidentIds, blockResident } from '../utils/blockStorage';
+import { submitContentReport } from '../services/contentReportService';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTranslation } from '@/src/utils/i18n';
 import { Sparkles, Send, Trash2, ThumbsUp, Phone, Clock, Flag, ShieldAlert, UserX } from 'lucide-react-native';
@@ -78,11 +79,31 @@ export function AllNotesScreen() {
     if (dialNumber) Linking.openURL(`tel:${dialNumber}`).catch(() => {});
   };
 
-  const handleReportSubmitted = async (_reason: string, shouldBlockAuthor: boolean) => {
-    if (!reportingNote) return;
+  const handleReportSubmitted = async (reason: string, shouldBlockAuthor: boolean): Promise<boolean> => {
+    if (!reportingNote) return false;
     const authorId = typeof reportingNote.userId === 'string'
       ? reportingNote.userId
-      : (reportingNote.userId as any)?._id || reportingNote._id;
+      : (reportingNote.userId as any)?._id || '';
+    const authorName = reportingNote.userName;
+
+    // Guideline 1.2: the report must actually reach the operator. Do not claim success otherwise.
+    try {
+      await submitContentReport({
+        contentType: 'COMMUNITY_NOTE',
+        contentId: String(reportingNote._id || reportingNote.id),
+        authorId: authorId ? String(authorId) : undefined,
+        authorName,
+        excerpt: reportingNote.text,
+        reason,
+      });
+    } catch {
+      Alert.alert(
+        t('report_failed_title', 'Report Not Sent'),
+        t('report_failed_desc', 'We could not send your report. Please check your connection and try again.'),
+        [{ text: t('ok', 'OK') }]
+      );
+      return false;
+    }
 
     if (shouldBlockAuthor && authorId) {
       const updated = await blockResident(String(authorId));
@@ -93,11 +114,12 @@ export function AllNotesScreen() {
       t('report_submitted_title', 'Report Submitted'),
       t(
         'report_submitted_desc',
-        'Thank you. This note has been reported to community administrators for review. We enforce a strict zero-tolerance policy for objectionable or abusive content.'
+        'Thank you. This note has been reported to the Nahom moderation team for review. We enforce a strict zero-tolerance policy for objectionable or abusive content.'
       ),
       [{ text: t('ok', 'OK') }]
     );
     setReportingNote(null);
+    return true;
   };
 
   const handleDirectBlock = (authorName: string, authorId: string) => {

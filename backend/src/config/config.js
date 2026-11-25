@@ -104,6 +104,7 @@ export const config = {
       if (process.env.CLIENT_URL) {
         rawOrigins.push(process.env.CLIENT_URL.trim().replace(/\/+$/, ''));
       }
+      rawOrigins.push('https://nahom.e3esg.com', 'https://managemygate.e3esg.com');
       if (!isProd) {
         rawOrigins = [...rawOrigins, ...defaultOrigins];
         const host = process.env.HOST || 'localhost';
@@ -137,10 +138,15 @@ export const config = {
     appleNativeClientId: process.env.APPLE_NATIVE_CLIENT_ID || 'com.atominosconsulting.nahom',
     appleClientId: process.env.APPLE_CLIENT_ID || 'com.atominosconsulting.nahom',
     appleServiceId: process.env.APPLE_SERVICE_ID || '',
+    // Sign in with Apple token revocation on account deletion (Guideline 5.1.1(v)).
+    // Optional: revocation is skipped until all three are set. APPLE_PRIVATE_KEY is the .p8 contents.
+    appleTeamId: process.env.APPLE_TEAM_ID || '',
+    appleKeyId: process.env.APPLE_KEY_ID || '',
+    applePrivateKey: (process.env.APPLE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
   },
   mobile: {
     scheme: process.env.MOBILE_APP_SCHEME || 'managemygate',
-    universalLinkDomain: process.env.MOBILE_UNIVERSAL_LINK_DOMAIN || 'managemygate.e3esg.com',
+    universalLinkDomain: process.env.MOBILE_UNIVERSAL_LINK_DOMAIN || 'nahom.e3esg.com',
     androidPackageName: process.env.MOBILE_ANDROID_PACKAGE_NAME || 'com.atominosconsulting.nahom',
     iosAppStoreId: process.env.MOBILE_IOS_APP_STORE_ID || '6746501635',
   },

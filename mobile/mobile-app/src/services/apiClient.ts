@@ -15,8 +15,8 @@ const generateUUID = (): string => {
 
 export const IOS_PRODUCTION_API_URL = process.env.EXPO_PUBLIC_IOS_API_URL || 'https://nahom.e3esg.com/api/v1';
 export const IOS_PRODUCTION_SOCKET_URL = process.env.EXPO_PUBLIC_IOS_SOCKET_URL || 'https://nahom.e3esg.com';
-export const ANDROID_PRODUCTION_API_URL = 'https://managemygate.e3esg.com/api/v1';
-export const ANDROID_PRODUCTION_SOCKET_URL = 'https://managemygate.e3esg.com';
+export const ANDROID_PRODUCTION_API_URL = process.env.EXPO_PUBLIC_ANDROID_API_URL || 'https://nahom.e3esg.com/api/v1';
+export const ANDROID_PRODUCTION_SOCKET_URL = process.env.EXPO_PUBLIC_ANDROID_SOCKET_URL || 'https://nahom.e3esg.com';
 
 export const PRODUCTION_API_URL = Platform.OS === 'ios' ? IOS_PRODUCTION_API_URL : ANDROID_PRODUCTION_API_URL;
 export const PRODUCTION_SOCKET_URL = Platform.OS === 'ios' ? IOS_PRODUCTION_SOCKET_URL : ANDROID_PRODUCTION_SOCKET_URL;
@@ -30,6 +30,13 @@ export const getApiBaseUrl = () => {
     if (process.env.EXPO_PUBLIC_IOS_API_URL) return process.env.EXPO_PUBLIC_IOS_API_URL;
     if (url && url.includes('nahom.e3esg.com')) return url;
     if (!__DEV__) return IOS_PRODUCTION_API_URL;
+  }
+
+  // On Android, direct to the live Android backend server
+  if (Platform.OS === 'android') {
+    if (process.env.EXPO_PUBLIC_ANDROID_API_URL) return process.env.EXPO_PUBLIC_ANDROID_API_URL;
+    if (url && url.includes('nahom.e3esg.com')) return url;
+    if (!__DEV__) return ANDROID_PRODUCTION_API_URL;
   }
 
   // In production builds, never allow local/LAN or emulator fallback IPs
@@ -137,6 +144,13 @@ export const getSocketBaseUrl = () => {
     if (!__DEV__) return IOS_PRODUCTION_SOCKET_URL;
   }
 
+  // On Android, direct to the live Android socket server
+  if (Platform.OS === 'android') {
+    if (process.env.EXPO_PUBLIC_ANDROID_SOCKET_URL) return process.env.EXPO_PUBLIC_ANDROID_SOCKET_URL;
+    if (socketUrl && socketUrl.includes('nahom.e3esg.com')) return socketUrl;
+    if (!__DEV__) return ANDROID_PRODUCTION_SOCKET_URL;
+  }
+
   // 0. Explicit local backend override during development (matches getApiBaseUrl)
   if (process.env.EXPO_PUBLIC_USE_LOCAL_BACKEND === 'true') {
     if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
@@ -224,14 +238,46 @@ let failedQueue: Array<{
 let store: any;
 
 const inFlightRequests = new Map<string, AbortController>();
+const inFlightGets = new Map<string, Promise<any>>();
+
+interface CacheEntry {
+  data: any;
+  expiresAt: number;
+}
+const apiGetCache = new Map<string, CacheEntry>();
+
+export const clearApiGetCache = (prefix?: string) => {
+  if (!prefix) {
+    apiGetCache.clear();
+    return;
+  }
+  for (const key of apiGetCache.keys()) {
+    if (key.includes(prefix)) {
+      apiGetCache.delete(key);
+    }
+  }
+};
+
+const CACHEABLE_GET_ROUTES = [
+  '/workspace/current/modules',
+  '/workspace/current',
+  '/dashboard/quick-actions',
+];
+
+const isCacheableGet = (url?: string): boolean => {
+  if (!url) return false;
+  return CACHEABLE_GET_ROUTES.some((route) => url.includes(route));
+};
 
 export const cancelInFlightRequests = (reason = 'Tenant switch or session termination') => {
+  clearApiGetCache();
   inFlightRequests.forEach((controller) => {
     try {
       controller.abort(reason);
     } catch (e) {}
   });
   inFlightRequests.clear();
+  inFlightGets.clear();
 };
 
 export const injectStore = (_store: any) => {
@@ -452,8 +498,50 @@ apiClient.interceptors.request.use(
       delete config.headers['Content-Type'];
     }
 
-    config.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
-    config.headers['Pragma'] = 'no-cache';
+    // Check in-memory fast cache for repeated static reads
+    if (config.method?.toLowerCase() === 'get' && isCacheableGet(config.url)) {
+      const orgId = (config.headers as any)?.['x-organization-id'] || 'default';
+      const cacheKey = `${orgId}:${config.url}`;
+      const cached = apiGetCache.get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        config.adapter = async () => ({
+          data: cached.data,
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+        });
+      }
+    }
+
+    // De-duplicate identical concurrent GETs (several components mounting at once, rapid
+    // taps) so they share one network round trip instead of each paying full latency.
+    if (
+      config.method?.toLowerCase() === 'get' &&
+      !config.adapter &&
+      !(config as any).rawResponse &&
+      !(config as any).noDedupe &&
+      !config.responseType
+    ) {
+      const dedupeKey = [
+        config.baseURL,
+        config.url,
+        JSON.stringify(config.params || {}),
+        config.headers['x-organization-id'] || '',
+        config.headers.Authorization || '',
+      ].join('|');
+      const defaults: any = apiClient.defaults.adapter;
+      const baseAdapter = axios.getAdapter(defaults || ['xhr', 'http', 'fetch']);
+      config.adapter = (cfg: any) => {
+        const existing = inFlightGets.get(dedupeKey);
+        if (existing) return existing;
+        const p = Promise.resolve(baseAdapter(cfg)).finally(() => {
+          inFlightGets.delete(dedupeKey);
+        });
+        inFlightGets.set(dedupeKey, p);
+        return p;
+      };
+    }
 
     return config;
   },
@@ -491,6 +579,15 @@ apiClient.interceptors.response.use(
       return { success: true, message: 'Not Modified', data: null, notModified: true };
     }
     reportApiSuccess();
+    const method = response.config?.method?.toLowerCase();
+    const url = response.config?.url;
+    if (method === 'get' && isCacheableGet(url) && response.data) {
+      const orgId = (response.config.headers as any)?.['x-organization-id'] || 'default';
+      const cacheKey = `${orgId}:${url}`;
+      apiGetCache.set(cacheKey, { data: response.data, expiresAt: Date.now() + 25000 });
+    } else if (method && method !== 'get' && (url?.includes('quick-actions') || url?.includes('workspace'))) {
+      clearApiGetCache();
+    }
     // Opt-in for binary downloads that need response headers (filename, row counts)
     if ((response.config as any)?.rawResponse) return response as any;
     // Return the backend's standard { success, message, data } envelope

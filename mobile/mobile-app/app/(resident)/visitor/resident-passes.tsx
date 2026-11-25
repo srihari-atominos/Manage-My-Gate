@@ -191,7 +191,7 @@ export default function ResidentPassesScreen() {
         </View>
       )}
 
-      {/* Admin Villa Filter Trigger in All Estate Mode */}
+      {/* Admin Villa Filter Trigger in All Community Mode */}
       {isAdmin && adminViewScope === 'ALL' && (
         <Button
           variant="outline"
@@ -261,7 +261,7 @@ export default function ResidentPassesScreen() {
       title="Visitor Passes"
       subtitle={
         isAdmin && adminViewScope === 'COMMUNITY'
-          ? 'All-estate pass registry & security oversight'
+          ? 'All-community pass registry & security oversight'
           : 'Manage guest invitations & QR passes'
       }
       iconName="TicketCheck"

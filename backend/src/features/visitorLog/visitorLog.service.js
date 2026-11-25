@@ -107,7 +107,8 @@ export class VisitorLogService {
         visitorName: walkInData.snapshot?.visitorName,
         phone: walkInData.snapshot?.phone,
         idProofNumber: walkInData.snapshot?.idProofNumber,
-        vehicleNumber: walkInData.snapshot?.vehicleNumber
+        vehicleNumber: walkInData.snapshot?.vehicleNumber,
+        photoUrl: walkInData.snapshot?.photoUrl || walkInData.photoUrl || undefined
       }
     };
     if (walkInData.gateName) logData.gateName = walkInData.gateName;

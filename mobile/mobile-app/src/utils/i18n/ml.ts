@@ -3311,6 +3311,7 @@ export const ml: Record<string, string> = {
   'ola': 'ഓല',
   'rapido': 'റാപ്പിഡോ',
   'namma_yatri': 'നമ്മ യാത്രി',
+  'red_taxi': 'റെഡ് ടാക്സി',
   'other_taxi': 'മറ്റ് ടാക്സി',
   'amazon': 'ആമസോൺ',
   'flipkart': 'ഫ്ലിപ്കാർട്ട്',

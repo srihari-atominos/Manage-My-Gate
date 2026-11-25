@@ -142,7 +142,7 @@ export const GuardVillaDirectoryView: React.FC = () => {
         ListHeaderComponent={renderHeader()}
         emptyIcon="Building2"
         emptyTitle="No Villas Found"
-        emptySubtitle="No estate units match your search query."
+        emptySubtitle={t('no_estate_units_match_your_search_query', 'No community units match your search query.')}
         contentContainerClassName="px-4 pt-3 pb-28 gap-3"
         renderItem={(villa) => {
           if (!villa) return null;

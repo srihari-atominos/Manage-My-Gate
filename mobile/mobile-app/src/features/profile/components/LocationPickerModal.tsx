@@ -211,7 +211,7 @@ export function LocationPickerModal({
   };
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       transparent={true}
       animationType="slide"

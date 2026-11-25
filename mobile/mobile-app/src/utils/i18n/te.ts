@@ -3311,6 +3311,7 @@ export const te: Record<string, string> = {
   'ola': 'ఓలా',
   'rapido': 'రాపిడో',
   'namma_yatri': 'నమ్మ యాత్రి',
+  'red_taxi': 'రెడ్ టాక్సీ',
   'other_taxi': 'ఇతర టాక్సీ',
   'amazon': 'అమెజాన్',
   'flipkart': 'ఫ్లిప్‌కార్ట్',

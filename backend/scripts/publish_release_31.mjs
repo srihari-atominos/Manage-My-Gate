@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = process.env.API_BASE_URL || 'https://managemygate.e3esg.com/api/v1';
+const API_BASE = process.env.API_BASE_URL || 'https://nahom.e3esg.com/api/v1';
 
 async function main() {
   const args = process.argv.slice(2);

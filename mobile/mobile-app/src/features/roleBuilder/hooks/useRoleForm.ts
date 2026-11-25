@@ -195,6 +195,12 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }: 
       if (code === 'staff:portal') {
         return ['staff:view_own', 'staff:portal'];
       }
+      if (code === 'directory:read') {
+        return ['directory:read', 'community_directory'];
+      }
+      if (code === 'directory:notes') {
+        return ['directory:notes', 'community_notes'];
+      }
       if (code === 'notices:active_board') return ['notices:active_board', 'notices:read'];
       if (code === 'notices:polls') return ['notices:polls', 'polls:read', 'polls:vote'];
       if (code === 'notices:manage_notices') {
@@ -298,6 +304,22 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }: 
       }
     } else if (permValue === 'staff:portal') {
       const targetCodes = ['staff:view_own', 'staff:portal'];
+      if (checked) {
+        newValue = Array.from(new Set([...currentPermissions, ...targetCodes]));
+      } else {
+        const toRemove = new Set(targetCodes);
+        newValue = currentPermissions.filter((p) => !toRemove.has(p));
+      }
+    } else if (permValue === 'directory:read') {
+      const targetCodes = ['directory:read', 'community_directory'];
+      if (checked) {
+        newValue = Array.from(new Set([...currentPermissions, ...targetCodes]));
+      } else {
+        const toRemove = new Set(targetCodes);
+        newValue = currentPermissions.filter((p) => !toRemove.has(p));
+      }
+    } else if (permValue === 'directory:notes') {
+      const targetCodes = ['directory:notes', 'community_notes'];
       if (checked) {
         newValue = Array.from(new Set([...currentPermissions, ...targetCodes]));
       } else {

@@ -169,7 +169,7 @@ export function CommunityIssueReportDetailSheet({
 
       {/* FULL SCREEN IMAGE PREVIEW MODAL */}
       {previewImage ? (
-        <Modal visible={true} transparent animationType="fade" onRequestClose={() => setPreviewImage(null)}>
+        <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={true} transparent animationType="fade" onRequestClose={() => setPreviewImage(null)}>
           <View className="flex-1 bg-black/90 items-center justify-center relative p-4">
             <TouchableOpacity
               onPress={() => setPreviewImage(null)}

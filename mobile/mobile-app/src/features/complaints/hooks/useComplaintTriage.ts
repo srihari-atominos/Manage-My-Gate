@@ -23,86 +23,8 @@ export interface TriageTicket {
   description?: string;
 }
 
-const DEMO_TRIAGE_TICKETS: TriageTicket[] = [
-  {
-    _id: 'tr-1',
-    complaintNumber: 'CMP-2026-0051',
-    title: 'Main Water Supply Valve Leakage in Utility Shaft',
-    category: 'Plumbing',
-    priority: 'Critical',
-    status: 'Open',
-    residentName: 'Sarah Jenkins',
-    residentMobile: '+1 555 111 2233',
-    location: { building: 'Tower A', flat: 'Floor 4 Common Shaft' },
-    department: 'Plumbing & Hydraulic',
-    slaDueDate: new Date(Date.now() + 1 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
-    description: 'High pressure water leaking into electrical conduit trunking.',
-  },
-  {
-    _id: 'tr-2',
-    complaintNumber: 'CMP-2026-0048',
-    title: 'Lift #2 Emergency Intercom & Display Failure',
-    category: 'HVAC',
-    priority: 'Critical',
-    status: 'Open',
-    residentName: 'Building Management',
-    residentMobile: '+1 555 999 0000',
-    location: { building: 'Tower B', flat: 'Passenger Elevator #2' },
-    department: 'Elevator Maintenance',
-    slaDueDate: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(),
-    description: 'Car floor indicator displays error E-40. Alarm button operational but speaker silent.',
-  },
-  {
-    _id: 'tr-3',
-    complaintNumber: 'CMP-2026-0042',
-    title: 'Water Pipe Leakage Under Kitchen Sink',
-    category: 'Plumbing',
-    priority: 'High',
-    status: 'In Progress',
-    residentName: 'Alexander Wright',
-    residentMobile: '+1 555 234 5678',
-    location: { building: 'Tower A', flat: 'Villa 104' },
-    assignedTechnicianName: 'Suresh Kumar (Plumber)',
-    assignedTechnicianId: 'tech-1',
-    department: 'Plumbing',
-    slaDueDate: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    _id: 'tr-4',
-    complaintNumber: 'CMP-2026-0036',
-    title: 'Community Gym Treadmill #1 Belt Slipping',
-    category: 'Civil',
-    priority: 'Medium',
-    status: 'Assigned',
-    residentName: 'Gym Supervisor',
-    residentMobile: '+1 555 333 4444',
-    location: { building: 'Clubhouse', flat: 'Ground Floor Gym' },
-    assignedTechnicianName: 'Mike Johnson (Technician)',
-    assignedTechnicianId: 'tech-2',
-    department: 'General Maintenance',
-    slaDueDate: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(),
-  },
-  {
-    _id: 'tr-5',
-    complaintNumber: 'CMP-2026-0029',
-    title: 'Swimming Pool Filter Pump Pressure High',
-    category: 'HVAC',
-    priority: 'Low',
-    status: 'Resolved',
-    residentName: 'Clubhouse Lead',
-    location: { building: 'Clubhouse', flat: 'Pool Pump Room' },
-    assignedTechnicianName: 'Pool Care Vendor',
-    slaDueDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 28 * 60 * 60 * 1000).toISOString(),
-  },
-];
-
 export function useComplaintTriage() {
-  const [tickets, setTickets] = useState<TriageTicket[]>(DEMO_TRIAGE_TICKETS);
+  const [tickets, setTickets] = useState<TriageTicket[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,13 +41,10 @@ export function useComplaintTriage() {
       const res = await complaintService.getAll({ limit: 50 });
       const body = res && (res as any).success !== undefined ? res : (res as any)?.data;
       const list = Array.isArray(body?.data || body?.complaints || body) ? body?.data || body?.complaints || body : [];
-      if (list.length > 0) {
-        setTickets(list);
-      } else {
-        setTickets(DEMO_TRIAGE_TICKETS);
-      }
-    } catch {
-      setTickets(DEMO_TRIAGE_TICKETS);
+      setTickets(list);
+    } catch (err: any) {
+      setTickets([]);
+      setError(err?.message || 'Unable to load tickets. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -138,8 +57,10 @@ export function useComplaintTriage() {
   const updateTicketStatus = useCallback(async (id: string, newStatus: string, remarks?: string) => {
     try {
       await complaintService.updateStatus(id, { status: newStatus, remarks });
-    } catch {
-      // Optimistic
+    } catch (err: any) {
+      // Do not pretend the action succeeded: surface the failure and leave state untouched.
+      setError(err?.message || 'Action failed. Please try again.');
+      return;
     }
     setTickets((prev) =>
       prev.map((t) => (t._id === id ? { ...t, status: newStatus as any } : t))
@@ -149,8 +70,10 @@ export function useComplaintTriage() {
   const escalateTicket = useCallback(async (id: string, reason: string, priority: string = 'Critical') => {
     try {
       await complaintService.updateStatus(id, { status: 'Escalated', priority, escalationReason: reason });
-    } catch {
-      // Optimistic
+    } catch (err: any) {
+      // Do not pretend the action succeeded: surface the failure and leave state untouched.
+      setError(err?.message || 'Action failed. Please try again.');
+      return;
     }
     setTickets((prev) =>
       prev.map((t) => (t._id === id ? { ...t, status: 'Escalated', priority: 'Critical' } : t))
@@ -160,8 +83,10 @@ export function useComplaintTriage() {
   const assignTicket = useCallback(async (id: string, technicianId: string, technicianName?: string) => {
     try {
       await complaintService.assignTechnician(id, { technicianId });
-    } catch {
-      // Optimistic
+    } catch (err: any) {
+      // Do not pretend the action succeeded: surface the failure and leave state untouched.
+      setError(err?.message || 'Action failed. Please try again.');
+      return;
     }
     setTickets((prev) =>
       prev.map((t) =>

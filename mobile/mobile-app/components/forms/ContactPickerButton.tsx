@@ -55,7 +55,7 @@ export const ContactPickerButton: React.FC<ContactPickerButtonProps> = ({ onPick
         </TouchableOpacity>
       </View>
 
-      <Modal visible={!!pending} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setPending(null)}>
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!pending} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setPending(null)}>
         <Pressable className="flex-1 bg-black/50 justify-center items-center p-4" onPress={() => setPending(null)}>
           <Pressable className="w-full max-w-sm bg-card border border-border rounded-2xl p-4" onPress={(e) => e.stopPropagation()}>
             <Text className="text-base font-bold text-foreground">{pending?.name || 'Choose a number'}</Text>

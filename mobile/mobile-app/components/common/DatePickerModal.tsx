@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, ChevronDown, Calendar as CalendarIcon } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 
 export interface DatePickerModalProps {
@@ -117,11 +117,14 @@ export function DatePickerModal({
           <Pressable
             onPress={() => setShowMonthSelector(!showMonthSelector)}
             className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary/10 border border-primary/20 active:bg-primary/20"
+            accessibilityRole="button"
+            accessibilityLabel="Select Month and Year"
           >
             <Icon as={CalendarIcon} size={16} className="text-primary" />
             <Text className="text-sm font-bold text-primary">
               {MONTHS[viewMonth]} {viewYear}
             </Text>
+            <Icon as={ChevronDown} size={14} className="text-primary" />
           </Pressable>
 
           <Pressable

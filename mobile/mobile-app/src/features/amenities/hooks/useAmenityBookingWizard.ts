@@ -55,7 +55,15 @@ import { RazorpayCheckoutOptions } from '../../billing/components/RazorpayChecko
 import { createOperationId, buildWalletOrderKey, buildWalletVerifyKey } from '../../../utils/idempotency';
 import { useTranslation } from '@/src/utils/i18n';
 
-export type WizardStepKey = 'resource' | 'datetime' | 'quantity' | 'review' | 'payment' | 'result';
+export type WizardStepKey =
+  | 'details'
+  | 'checkout'
+  | 'result'
+  | 'resource'
+  | 'datetime'
+  | 'quantity'
+  | 'review'
+  | 'payment';
 
 export interface WizardStepDefinition {
   key: WizardStepKey;
@@ -103,39 +111,28 @@ export function useAmenityBookingWizard(
 
   // ─── Steps ──────────────────────────────────────────────────────────────
   const steps: WizardStepDefinition[] = useMemo(() => {
-    const list: WizardStepDefinition[] = [];
-    if (isResourceDriven) {
-      list.push({
-        key: 'resource',
-        title: partyIsQuantity
-          ? t('amenity_booking_step_equipment', 'Select Equipment')
-          : t('amenity_booking_step_room', 'Select Room/Suite'),
-        subtitle: t('amenity_booking_step_resource_sub', 'Choose what you want to book'),
-      });
-    }
-    list.push(
+    return [
       {
-        key: 'datetime',
-        title: t('amenity_booking_step_schedule', 'Schedule'),
+        key: 'details',
+        title: t('amenity_booking_step_details', 'Booking Details'),
         subtitle: isOvernightFacility(facility)
           ? t('amenity_booking_step_schedule_stay', 'Check-in date and nights')
           : isLoanFacility(facility)
             ? t('amenity_booking_step_schedule_loan', 'Pickup and return')
-            : t('amenity_booking_step_schedule_sub', 'Select date and time'),
+            : t('amenity_booking_step_schedule_sub', 'Select date, time & party size'),
       },
       {
-        key: 'quantity',
-        title: partyIsQuantity
-          ? t('amenity_booking_step_quantity', 'Quantity')
-          : t('amenity_booking_step_guests', 'Guests & Headcount'),
-        subtitle: t('amenity_booking_step_quantity_sub', 'Specify booking details'),
+        key: 'checkout',
+        title: t('amenity_booking_step_checkout', 'Review & Pay'),
+        subtitle: t('amenity_booking_step_checkout_sub', 'Hold slot & confirm reservation'),
       },
-      { key: 'review', title: t('amenity_booking_step_review', 'Review & Price'), subtitle: t('amenity_booking_step_review_sub', 'Price confirmed by the community') },
-      { key: 'payment', title: t('amenity_booking_step_payment', 'Hold & Payment'), subtitle: t('amenity_booking_step_payment_sub', 'Your slot is held while you pay') },
-      { key: 'result', title: t('amenity_booking_step_result', 'Booking Result'), subtitle: t('amenity_booking_step_result_sub', 'Status and access pass') }
-    );
-    return list;
-  }, [facility, isResourceDriven, partyIsQuantity, t]);
+      {
+        key: 'result',
+        title: t('amenity_booking_step_result', 'Booking Result'),
+        subtitle: t('amenity_booking_step_result_sub', 'Status and access pass'),
+      },
+    ];
+  }, [facility, t]);
 
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const currentStep = steps[currentStepIndex] || steps[0];
@@ -336,6 +333,22 @@ export function useAmenityBookingWizard(
   // ─── Step progression ───────────────────────────────────────────────────
   const validateCurrentStep = useCallback(async (): Promise<boolean> => {
     switch (currentStep.key) {
+      case 'details': {
+        if (isResourceDriven && !selectedResource) {
+          setStepError(t('amenity_booking_err_pick_resource', 'Please select an item or room to continue.'));
+          return false;
+        }
+        if (!selectedSlot) {
+          setStepError(t('amenity_booking_err_pick_window', 'Please choose a time to continue.'));
+          return false;
+        }
+        const n = partyIsQuantity ? quantity : headcount;
+        if (n < 1) {
+          setStepError(t('amenity_booking_err_min_one', 'Enter at least 1.'));
+          return false;
+        }
+        return handleEvaluateAvailability();
+      }
       case 'resource':
         if (!selectedResource) {
           setStepError(t('amenity_booking_err_pick_resource', 'Please select an item or room to continue.'));
@@ -354,13 +367,12 @@ export function useAmenityBookingWizard(
           setStepError(t('amenity_booking_err_min_one', 'Enter at least 1.'));
           return false;
         }
-        // Capacity is re-checked for the final party size (shared pools, stock).
         return handleEvaluateAvailability();
       }
       default:
         return true;
     }
-  }, [currentStep.key, selectedResource, selectedSlot, handleEvaluateAvailability, partyIsQuantity, quantity, headcount, t]);
+  }, [currentStep.key, isResourceDriven, selectedResource, selectedSlot, partyIsQuantity, quantity, headcount, handleEvaluateAvailability, t]);
 
   const handleCreateHold = useCallback(async () => {
     setStepError(null);
@@ -391,10 +403,10 @@ export function useAmenityBookingWizard(
   // ─── Auto-Advance to Hold & Payment if deep-linked with payOnline / payment step ───
   const autoNavigatedRef = useRef<boolean>(false);
   useEffect(() => {
-    const isPaymentRequested = options.initialStep === 'payment' || options.payOnline;
+    const isPaymentRequested = options.initialStep === 'payment' || options.initialStep === 'checkout' || options.payOnline;
     if (!isPaymentRequested) return;
 
-    const pIdx = steps.findIndex((s) => s.key === 'payment');
+    const pIdx = steps.findIndex((s) => s.key === 'checkout' || s.key === 'payment');
     if (pIdx === -1) return;
 
     if (activeHold) {
@@ -423,8 +435,23 @@ export function useAmenityBookingWizard(
     const nextIndex = currentStepIndex + 1;
     if (nextIndex >= steps.length) return;
     const nextKey = steps[nextIndex].key;
-    if (nextKey === 'review' && !(await handleFetchAuthoritativePricing())) return;
-    if (currentStep.key === 'review' && nextKey === 'payment' && !activeHold) {
+
+    if (nextKey === 'checkout') {
+      try {
+        await handleFetchAuthoritativePricing();
+      } catch (e) {
+        console.warn('[handleNext] pricing warning:', e);
+      }
+      if (!activeHold) {
+        try {
+          await handleCreateHold();
+        } catch (err: any) {
+          console.warn('[handleNext] hold creation warning:', err);
+        }
+      }
+    } else if (nextKey === 'review') {
+      if (!(await handleFetchAuthoritativePricing())) return;
+    } else if (currentStep.key === 'review' && nextKey === 'payment' && !activeHold) {
       try {
         await handleCreateHold();
       } catch {
@@ -439,7 +466,7 @@ export function useAmenityBookingWizard(
       router.back();
       return;
     }
-    if (currentStep.key === 'payment' && activeHold && !isHoldExpired) {
+    if ((currentStep.key === 'payment' || currentStep.key === 'checkout') && activeHold && !isHoldExpired) {
       setIsCancelModalOpen(true);
       return;
     }

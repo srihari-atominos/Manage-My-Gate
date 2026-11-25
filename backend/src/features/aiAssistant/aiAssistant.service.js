@@ -1367,15 +1367,19 @@ class AIAssistantService {
       const catalogRes = await executeAssistantTool(user, tenant, 'get_amenities_catalog', {}, authorizedFeatures);
       const amenities = (catalogRes?.data?.amenities || []);
       conversationState.presentedAmenities = amenities.map((a) => a.name);
-      conversationState.presentedAmenityObjects = amenities.map((a) => ({
-        id: String(a.id || a._id),
-        name: a.name,
-        archetype: a.archetype,
-        category: a.category || a.type || 'Facility',
-        pricing: a.pricing || (a.pricing?.rate ? `₹${a.pricing.rate}/hr` : 'Free'),
-        operationalHours: a.operationalHours || (a.operatingHours ? `${a.operatingHours.open} - ${a.operatingHours.close}` : '06:00 - 22:00'),
-        capacity: a.capacity || 10,
-      }));
+      conversationState.presentedAmenityObjects = amenities.map((a) => {
+        const aId = String(a.id || a._id);
+        return {
+          id: aId,
+          name: a.name,
+          archetype: a.archetype,
+          category: a.category || a.type || 'Facility',
+          pricing: a.pricing || (a.pricing?.rate ? `₹${a.pricing.rate}/hr` : 'Free'),
+          operationalHours: a.operationalHours || (a.operatingHours ? `${a.operatingHours.open} - ${a.operatingHours.close}` : '06:00 - 22:00'),
+          capacity: a.capacity || 10,
+          route: `/(resident)/amenities/booking/${aId}`,
+        };
+      });
 
       conversationState = attachUniversalInteractiveOptions(conversationState, { user, tenant, authorizedFeatures });
 
@@ -1452,11 +1456,13 @@ class AIAssistantService {
           ...(conversationState.creationTemplate ? { creationTemplate: conversationState.creationTemplate } : {}),
           ...(conversationState.complaintTemplate ? { complaintTemplate: conversationState.complaintTemplate } : {}),
           ...(conversationState.bookingTemplate ? { bookingTemplate: conversationState.bookingTemplate } : {}),
+          ...(conversationState.visitorTemplate ? { visitorTemplate: conversationState.visitorTemplate } : {}),
           interactionType: 'clarification',
         },
         creationTemplate: conversationState.creationTemplate,
         complaintTemplate: conversationState.complaintTemplate,
         bookingTemplate: conversationState.bookingTemplate,
+        visitorTemplate: conversationState.visitorTemplate,
         options: conversationState.options,
         interactiveConfig: conversationState.interactiveConfig,
         status: 'clarification',
@@ -1682,7 +1688,19 @@ class AIAssistantService {
             const catalogRes = await executeAssistantTool(user, tenant, 'get_amenities_catalog', {}, authorizedFeatures);
             const amenities = (catalogRes?.data?.amenities || []).map(a => a.name);
             conversationState.presentedAmenities = amenities;
-            conversationState.presentedAmenityObjects = (catalogRes?.data?.amenities || []);
+            conversationState.presentedAmenityObjects = (catalogRes?.data?.amenities || []).map((a) => {
+              const aId = String(a.id || a._id);
+              return {
+                id: aId,
+                name: a.name,
+                archetype: a.archetype,
+                category: a.category || a.type || 'Facility',
+                pricing: a.pricing || 'Free',
+                operationalHours: a.operationalHours || '06:00 - 22:00',
+                capacity: a.capacity || 10,
+                route: `/(resident)/amenities/booking/${aId}`,
+              };
+            });
             conversationState = attachUniversalInteractiveOptions(conversationState, { user, tenant, authorizedFeatures });
 
       let reply = '';
@@ -1761,11 +1779,13 @@ class AIAssistantService {
             ...(conversationState?.creationTemplate ? { creationTemplate: conversationState.creationTemplate } : {}),
             ...(conversationState?.complaintTemplate ? { complaintTemplate: conversationState.complaintTemplate } : {}),
             ...(conversationState?.bookingTemplate ? { bookingTemplate: conversationState.bookingTemplate } : {}),
+            ...(conversationState?.visitorTemplate ? { visitorTemplate: conversationState.visitorTemplate } : {}),
             interactionType: conversationState?.interactionType,
           },
           creationTemplate: conversationState?.creationTemplate,
           complaintTemplate: conversationState?.complaintTemplate,
           bookingTemplate: conversationState?.bookingTemplate,
+          visitorTemplate: conversationState?.visitorTemplate,
           options: conversationState?.options,
           interactiveConfig: conversationState?.interactiveConfig,
           status: conversationState?.interactionType === 'clarification' ? 'clarification' : 'success',
@@ -2393,11 +2413,13 @@ class AIAssistantService {
           ...(conversationState.creationTemplate ? { creationTemplate: conversationState.creationTemplate } : {}),
           ...(conversationState.complaintTemplate ? { complaintTemplate: conversationState.complaintTemplate } : {}),
           ...(conversationState.bookingTemplate ? { bookingTemplate: conversationState.bookingTemplate } : {}),
+          ...(conversationState.visitorTemplate ? { visitorTemplate: conversationState.visitorTemplate } : {}),
           interactionType: 'clarification',
         },
         creationTemplate: conversationState.creationTemplate,
         complaintTemplate: conversationState.complaintTemplate,
         bookingTemplate: conversationState.bookingTemplate,
+        visitorTemplate: conversationState.visitorTemplate,
         options: conversationState.options,
         interactiveConfig: conversationState.interactiveConfig,
         status: 'clarification',
@@ -3331,15 +3353,19 @@ class AIAssistantService {
         if (catalogPermDenied) return catalogPermDenied;
         const amenities = (catalogRes?.data?.amenities || []);
         conversationState.presentedAmenities = amenities.map(a => a.name);
-        conversationState.presentedAmenityObjects = amenities.map(a => ({
-          id: String(a.id || a._id),
-          name: a.name,
-          archetype: a.archetype,
-          category: a.category || a.type || 'Facility',
-          pricing: a.pricing || 'Free',
-          operationalHours: a.operationalHours || '06:00 - 22:00',
-          capacity: a.capacity || 10,
-        }));
+        conversationState.presentedAmenityObjects = amenities.map(a => {
+          const aId = String(a.id || a._id);
+          return {
+            id: aId,
+            name: a.name,
+            archetype: a.archetype,
+            category: a.category || a.type || 'Facility',
+            pricing: a.pricing || 'Free',
+            operationalHours: a.operationalHours || '06:00 - 22:00',
+            capacity: a.capacity || 10,
+            route: `/(resident)/amenities/booking/${aId}`,
+          };
+        });
 
         conversationState = attachUniversalInteractiveOptions(conversationState, { user, tenant, authorizedFeatures });
 

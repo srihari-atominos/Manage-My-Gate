@@ -70,7 +70,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
   };
 
   return (
-    <Modal
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       transparent={true}
       statusBarTranslucent={true}

@@ -4,6 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { AdminVillaFilterSheet } from './AdminVillaFilterSheet';
 import { Building2, Home, CheckCircle2, ChevronRight, Users, ShieldCheck } from 'lucide-react-native';
+import { useTranslation } from '@/src/utils/i18n';
 
 export interface AdminPassSetupData {
   scope: 'COMMUNITY' | 'VILLA';
@@ -22,6 +23,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
   data,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const [villaSheetOpen, setVillaSheetOpen] = useState(false);
 
   const handleSelectScope = (scope: 'COMMUNITY' | 'VILLA') => {
@@ -64,7 +66,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
         <View className="flex-1">
           <Text className="text-xs font-bold text-foreground">Admin Pass Setup</Text>
           <Text className="text-[11px] text-muted-foreground">
-            Choose whether this pass is for estate common areas or a specific resident villa.
+            {t('choose_whether_this_pass_is_for_estate_common', 'Choose whether this pass is for community common areas or a specific resident villa.')}
           </Text>
         </View>
       </View>
@@ -96,7 +98,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
                 Community / Event Pass
               </Text>
               <Text className="text-xs text-muted-foreground">
-                Common Areas & Estate Premises
+                {t('common_areas_estate_premises', 'Common Areas & Community Premises')}
               </Text>
             </View>
           </View>
@@ -105,7 +107,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
           )}
         </View>
         <Text className="text-xs text-muted-foreground ms-11">
-          Valid for Clubhouse gatherings, Society Events, Estate Landscaping, and Common Contractors.
+          {t('valid_for_clubhouse_gatherings_society_events', 'Valid for Clubhouse gatherings, Society Events, Community Landscaping, and Common Contractors.')}
         </Text>
       </TouchableOpacity>
 

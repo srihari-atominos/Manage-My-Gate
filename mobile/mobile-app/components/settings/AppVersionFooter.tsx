@@ -27,6 +27,14 @@ export const AppVersionFooter = ({
       : Constants.expoConfig?.android?.versionCode?.toString() || '22';
 
   const handleCopyPushToken = async () => {
+    if (!__DEV__) {
+      Alert.alert(
+        t('app_version', 'App Version'),
+        `Nahom v${version} (${t('build', 'Build')} ${buildNumber})\n${t('smart_gate_os', 'Smart Gate OS')}`
+      );
+      return;
+    }
+
     try {
       const token = await storage.getItem('device_push_token');
       if (token) {
@@ -36,13 +44,13 @@ export const AppVersionFooter = ({
           Clipboard.setString(token);
         }
         Alert.alert(
-          'Expo Push Token Copied',
-          `${token}\n\nCopied to clipboard! You can paste it into expo.dev/notifications.`
+          'Push Token Copied',
+          `${token}\n\nCopied to clipboard (Debug Mode).`
         );
       } else {
         Alert.alert(
           'Push Token Not Found',
-          'No push token found in local storage. Ensure notifications are enabled and launch the app on a physical device.'
+          'No push token found in local storage.'
         );
       }
     } catch (err: any) {
@@ -93,7 +101,7 @@ export const AppVersionFooter = ({
         onLongPress={handleCopyPushToken}
         hitSlop={8}
         className="active:opacity-60"
-        accessibilityLabel="Copy Device Push Token"
+        accessibilityLabel={`Version ${version} Build ${buildNumber}`}
         accessibilityRole="button"
       >
         <Text className="text-[11px] text-muted-foreground/70 font-mono">

@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
 import noticeCommentRepository from './noticeComment.repository.js';
 import audienceService from '../audience/audience.service.js';
-import auditLogService from '../auditLog/auditLog.services.js';
 import HttpError from '../../utils/httpError.utils.js';
 import logger, { loggerStorage } from '../../utils/logger.utils.js';
 
@@ -119,22 +118,6 @@ export class NoticeCommentService {
     };
 
     const created = await noticeCommentRepository.create(commentData, session);
-
-    // Record governance audit event
-    try {
-      await auditLogService.logEvent({
-        actorId: userId,
-        action: 'NOTICE_COMMENTED',
-        targetId: orgId,
-        metadata: {
-          noticeId: noticeId.toString(),
-          commentId: created._id.toString(),
-          isReply: !!parentCommentId,
-        },
-      });
-    } catch (auditErr) {
-      logger.error('Failed to log audit event for notice comment:', auditErr);
-    }
 
     const createdObj = created.toObject ? created.toObject() : { ...created };
     createdObj.authorName = displayName;

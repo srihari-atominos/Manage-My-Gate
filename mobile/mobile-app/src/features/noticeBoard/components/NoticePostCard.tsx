@@ -61,7 +61,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
     notice.author?.fullName ||
     notice.createdBy?.name ||
     notice.createdByName ||
-    'Estate Management';
+    'Community Management';
   const authorRole = tRole(notice.author?.role || 'Office', 'Office');
 
   // Images
@@ -304,7 +304,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
                 </Text>
               </View>
               <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>
-                {t('official_notice_issued_to', 'Official estate notice issued to residents of {{audience}}.', { audience: audienceLabel })}
+                {t('official_notice_issued_to', 'Official notice issued to residents of {{audience}}.', { audience: audienceLabel })}
               </Text>
             </View>
             <View className="w-16 h-16 rounded-2xl bg-card border border-border/60 items-center justify-center shadow-xs">

@@ -66,7 +66,7 @@ export const resolveInvitationSource = (req) => {
  * @returns {string} Canonical invitation URL
  */
 export const generateInviteLink = (invitationToken, invitationSource = 'WEB') => {
-  const defaultProductionBaseUrl = 'https://managemygate.e3esg.com';
+  const defaultProductionBaseUrl = 'https://nahom.e3esg.com';
   const isLocalhost = (url) => !url || /localhost|127\.0\.0\.1|::1/i.test(url);
 
   let rawUrl =
@@ -96,7 +96,7 @@ export const generateInviteLink = (invitationToken, invitationSource = 'WEB') =>
  * @returns {string} Legacy formatted URL (/invite/web/:token or /invite/app/:token)
  */
 export const generateLegacyInviteLink = (invitationToken, invitationSource = 'WEB') => {
-  const defaultProductionBaseUrl = 'https://managemygate.e3esg.com';
+  const defaultProductionBaseUrl = 'https://nahom.e3esg.com';
   const isLocalhost = (url) => !url || /localhost|127\.0\.0\.1|::1/i.test(url);
   const source = String(invitationSource || 'WEB').toUpperCase();
 

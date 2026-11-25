@@ -13,7 +13,7 @@ interface CommunityFinanceHeaderProps {
 export const CommunityFinanceHeader: React.FC<CommunityFinanceHeaderProps> = ({ onPressTransactions, runwayMonths = 0 }) => (
   <View className="mb-5 overflow-hidden rounded-2xl border shadow-sm" style={{ backgroundColor: '#0C2035', borderColor: '#1D3A56', elevation: 2 }}>
     <View className="h-40 w-full">
-      <Image source={require('../../../../assets/images/banners/community_finance_header.png')} className="h-full w-full opacity-40" resizeMode="cover" accessibilityLabel="Community estate architecture" />
+      <Image source={require('../../../../assets/images/banners/community_finance_header.png')} className="h-full w-full opacity-40" resizeMode="cover" accessibilityLabel="Community architecture" />
       <View className="absolute inset-0" style={{ backgroundColor: 'rgba(6, 19, 33, 0.68)' }} />
       <View className="absolute inset-0 justify-between px-5 pb-4 pt-4">
         <View className="flex-row items-center justify-between">

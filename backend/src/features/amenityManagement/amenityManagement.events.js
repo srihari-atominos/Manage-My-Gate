@@ -21,6 +21,8 @@ export const AMENITY_EVENTS = {
   FACILITY_DEACTIVATED: 'amenity:facility:deactivated',
   RESERVATION_CANCELLED_BY_ADMIN: 'amenity:reservation:cancelled_by_admin',
   REFUND_REQUESTED: 'amenity:refund:requested',
+  AMENITY_BOOKING_APPROVED: 'amenity:booking:approved',
+  AMENITY_BOOKING_REJECTED: 'amenity:booking:rejected',
 };
 
 class AmenityManagementEvents extends EventEmitter {}
@@ -46,6 +48,14 @@ amenityManagementEvents.on(AMENITY_EVENTS.RESERVATION_CANCELLED, (payload) => {
 
 amenityManagementEvents.on(AMENITY_EVENTS.RESERVATION_UPDATED, (payload) => {
   amenityManagementSocket.dispatchReservationEvent('RESERVATION_UPDATED', payload);
+});
+
+amenityManagementEvents.on(AMENITY_EVENTS.AMENITY_BOOKING_APPROVED, (payload) => {
+  amenityManagementSocket.dispatchReservationEvent('AMENITY_BOOKING_APPROVED', payload);
+});
+
+amenityManagementEvents.on(AMENITY_EVENTS.AMENITY_BOOKING_REJECTED, (payload) => {
+  amenityManagementSocket.dispatchReservationEvent('AMENITY_BOOKING_REJECTED', payload);
 });
 
 amenityManagementEvents.on(AMENITY_EVENTS.APPROVAL_REQUESTED, (payload) => {

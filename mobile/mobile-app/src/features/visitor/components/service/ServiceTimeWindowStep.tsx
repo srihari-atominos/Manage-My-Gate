@@ -1,8 +1,27 @@
 import React from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Input } from '@/components/ui/input';
+import { TimePicker } from '@/components/common/TimePicker';
 import { Clock, Sun, Sunset, Moon } from 'lucide-react-native';
+
+const formatTimeToAmPm = (d: Date): string => {
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+};
+
+const parseTimeToDate = (timeStr?: string): Date => {
+  const d = new Date();
+  if (!timeStr) return d;
+  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+  if (match) {
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    const ampm = match[3]?.toUpperCase();
+    if (ampm === 'PM' && hours < 12) hours += 12;
+    if (ampm === 'AM' && hours === 12) hours = 0;
+    d.setHours(hours, minutes, 0, 0);
+  }
+  return d;
+};
 
 export interface ServiceTimeWindowData {
   startTime: string;
@@ -93,19 +112,15 @@ export const ServiceTimeWindowStep: React.FC<ServiceTimeWindowStepProps> = ({
 
       {data.preset === 'CUSTOM' ? (
         <View className="bg-card border border-border rounded-2xl p-4 gap-3">
-          <Input
+          <TimePicker
             label="Allowed Start Time"
-            placeholder="09:00 AM"
-            leftIcon={<Clock size={18} className="text-muted-foreground" />}
-            value={data.startTime}
-            onChangeText={(val) => onChange({ ...data, startTime: val })}
+            value={parseTimeToDate(data.startTime || '09:00 AM')}
+            onChange={(val) => onChange({ ...data, startTime: formatTimeToAmPm(val) })}
           />
-          <Input
+          <TimePicker
             label="Allowed End Time"
-            placeholder="06:00 PM"
-            leftIcon={<Clock size={18} className="text-muted-foreground" />}
-            value={data.endTime}
-            onChangeText={(val) => onChange({ ...data, endTime: val })}
+            value={parseTimeToDate(data.endTime || '06:00 PM')}
+            onChange={(val) => onChange({ ...data, endTime: formatTimeToAmPm(val) })}
           />
         </View>
       ) : null}

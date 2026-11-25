@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import '../organization/organization.model.js';
+import '../user/user.model.js';
 import '../role/role.model.js';
 import '../villa/villa.model.js';
 

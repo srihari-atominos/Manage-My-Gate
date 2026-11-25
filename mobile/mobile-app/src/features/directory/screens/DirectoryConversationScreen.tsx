@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   FlatList,
@@ -13,7 +13,11 @@ import { useDirectoryMessaging } from '../hooks/useDirectoryMessaging';
 import { useDirectorySocket } from '../hooks/useDirectorySocket';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { Message } from '../types/messagingTypes';
-import { Send, Check, CheckCheck } from 'lucide-react-native';
+import { Send, Check, CheckCheck, Flag, UserX } from 'lucide-react-native';
+import { Alert } from 'react-native';
+import { ReportNoteModal } from '../components/ReportNoteModal';
+import { getBlockedResidentIds, blockResident, unblockResident } from '../utils/blockStorage';
+import { submitContentReport } from '../services/contentReportService';
 
 export interface DirectoryConversationScreenProps {
   conversationId: string;
@@ -35,6 +39,19 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
   } = useDirectoryMessaging();
 
   const [inputMessage, setInputMessage] = useState('');
+  // Guideline 1.2: users can report objectionable messages and block abusive users.
+  const [blockedIds, setBlockedIds] = useState<string[]>([]);
+  const [reportOpen, setReportOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getBlockedResidentIds().then((ids) => {
+      if (active) setBlockedIds(ids);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (conversationId) {
@@ -47,7 +64,57 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
     (p: any) => (p._id || p.id) !== currentUserId
   );
 
+  const participantId = participant ? String(participant._id || participant.id || '') : '';
+  const isBlocked = Boolean(participantId) && blockedIds.includes(participantId);
+  const lastIncoming = [...(messages || [])]
+    .reverse()
+    .find((m: any) => (m.senderId?._id || m.senderId || m.sender) !== currentUserId);
+
+  const handleBlock = useCallback(() => {
+    if (!participantId) return;
+    Alert.alert(
+      'Block this resident?',
+      `${participant?.name || 'This resident'} will no longer be able to appear in your chats, and their messages will be hidden.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Block',
+          style: 'destructive',
+          onPress: async () => setBlockedIds(await blockResident(participantId)),
+        },
+      ]
+    );
+  }, [participantId, participant?.name]);
+
+  const handleUnblock = useCallback(async () => {
+    if (participantId) setBlockedIds(await unblockResident(participantId));
+  }, [participantId]);
+
+  const handleReportSubmitted = async (reason: string, shouldBlock: boolean): Promise<boolean> => {
+    try {
+      await submitContentReport({
+        contentType: 'DIRECT_MESSAGE',
+        contentId: String(conversationId),
+        authorId: participantId || undefined,
+        authorName: participant?.name,
+        excerpt: lastIncoming?.text,
+        reason,
+        feature: 'COMMUNITY_DIRECTORY',
+      });
+    } catch {
+      Alert.alert('Report Not Sent', 'We could not send your report. Please check your connection and try again.');
+      return false;
+    }
+    if (shouldBlock && participantId) setBlockedIds(await blockResident(participantId));
+    Alert.alert(
+      'Report Submitted',
+      'Thank you. This conversation has been reported to the Nahom moderation team for review. We enforce a strict zero-tolerance policy for objectionable or abusive content.'
+    );
+    return true;
+  };
+
   const handleSend = async () => {
+    if (isBlocked) return;
     if (!inputMessage.trim()) return;
     const textToSend = inputMessage.trim();
     setInputMessage('');
@@ -72,11 +139,37 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
       iconName="MessageSquare"
       showBackButton={true}
       hideBottomNav={true}
+      headerRight={
+        participantId ? (
+          <View className="flex-row items-center gap-1">
+            <TouchableOpacity
+              onPress={() => setReportOpen(true)}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              className="p-2"
+              accessibilityRole="button"
+              accessibilityLabel="Report conversation"
+            >
+              <Flag size={18} className="text-muted-foreground" />
+            </TouchableOpacity>
+            {!isBlocked ? (
+              <TouchableOpacity
+                onPress={handleBlock}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                className="p-2"
+                accessibilityRole="button"
+                accessibilityLabel="Block resident"
+              >
+                <UserX size={18} className="text-muted-foreground" />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : undefined
+      }
     >
       <View className="flex-1 bg-background">
         {/* Messages List */}
         <FlatList
-          data={messages}
+          data={isBlocked ? [] : messages}
           keyExtractor={(item) => item._id || item.id || Math.random().toString()}
           renderItem={({ item }) => {
             const isMe = (item.senderId?._id || item.senderId || (item as any).sender) === currentUserId;
@@ -114,7 +207,17 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
           inverted={false}
         />
 
-        {/* Keyboard Safe Input Bar */}
+        {isBlocked ? (
+          <View className="p-3 border-t border-border/40 bg-card flex-row items-center justify-between gap-2">
+            <Text className="flex-1 text-xs text-muted-foreground">
+              You have blocked this resident. Their messages are hidden.
+            </Text>
+            <Button variant="outline" size="sm" onPress={handleUnblock}>
+              Unblock
+            </Button>
+          </View>
+        ) : (
+        /* Keyboard Safe Input Bar */
         <View className="p-3 border-t border-border/40 bg-card flex-row items-center gap-2">
           <Input
             value={inputMessage}
@@ -134,7 +237,21 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
             Send
           </Button>
         </View>
+        )}
       </View>
+
+      {reportOpen ? (
+        <ReportNoteModal
+          visible
+          noteId={String(conversationId)}
+          authorName={participant?.name || 'Resident'}
+          authorUserId={participantId}
+          noteContent={lastIncoming?.text || ''}
+          contentNoun="conversation"
+          onClose={() => setReportOpen(false)}
+          onReportSubmitted={handleReportSubmitted}
+        />
+      ) : null}
     </ScreenShell>
   );
 }

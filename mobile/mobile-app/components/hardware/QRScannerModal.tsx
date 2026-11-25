@@ -58,7 +58,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} animationType="fade" transparent={false} statusBarTranslucent={true} onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="fade" transparent={false} statusBarTranslucent={true} onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -94,9 +94,9 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
                 <View className="w-14 h-14 rounded-full bg-white/10 items-center justify-center mb-1">
                   <CameraOff size={28} color="#ffffff" />
                 </View>
-                <Text className="text-white font-bold text-center">Camera Access Required</Text>
+                <Text className="text-white font-bold text-center">Camera Access Needed</Text>
                 <Text className="text-white/60 text-xs text-center px-4">
-                  Camera access is required to scan and verify QR codes or barcodes.
+                  Camera access is needed to scan and verify QR codes or barcodes.
                 </Text>
                 <Button variant="default" size="sm" onPress={requestPermission} className="mt-2">
                   <Text className="text-white font-bold text-xs">Continue</Text>

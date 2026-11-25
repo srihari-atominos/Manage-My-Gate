@@ -57,7 +57,7 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
       </TouchableOpacity>
 
       {/* Dropdown Modal */}
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={isOpen}
         transparent
         animationType="fade"

@@ -3311,6 +3311,7 @@ export const kn: Record<string, string> = {
   'ola': 'ಓಲಾ',
   'rapido': 'ರಾಪಿಡೋ',
   'namma_yatri': 'ನಮ್ಮ ಯಾತ್ರಿ',
+  'red_taxi': 'ರೆಡ್ ಟ್ಯಾಕ್ಸಿ',
   'other_taxi': 'ಇತರ ಟ್ಯಾಕ್ಸಿ',
   'amazon': 'ಅಮೆಜಾನ್',
   'flipkart': 'ಫ್ಲಿಪ್‌ಕಾರ್ಟ್',

@@ -14,7 +14,7 @@ import { useRoleForm } from '../hooks/useRoleForm';
 import PermissionMatrixGrid from './PermissionMatrixGrid';
 import RoleIntegrationConfigurator from './RoleIntegrationConfigurator';
 import { AppLoader } from '@/components/ui/AppLoader';
-import { ROLE_SCOPE_OPTIONS } from '../roleScopes';
+import { ROLE_SCOPE_OPTIONS, COMMUNITY_DEFAULT_ROLE_PRESETS, CommunityRolePreset } from '../roleScopes';
 
 interface RoleFormSheetModalProps {
   visible: boolean;
@@ -62,6 +62,27 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
 
   const mappedCount = Object.keys(integrationMappings || {}).length;
 
+  const applyPreset = (preset: CommunityRolePreset) => {
+    setValue('name', preset.name, { shouldValidate: true, shouldDirty: true });
+    setValue('description', preset.description, { shouldValidate: true, shouldDirty: true });
+    handleSelectScope(preset.roleScope);
+    setValue('isTenantRole', preset.isTenantRole, { shouldValidate: true, shouldDirty: true });
+    if (preset.allPermissions) {
+      const allPerms: string[] = [];
+      Object.values(permissionsList || {}).forEach((group: any) => {
+        if (Array.isArray(group)) {
+          group.forEach((p: any) => {
+            const code = p.name || p.code || p._id;
+            if (code) allPerms.push(code);
+          });
+        }
+      });
+      setValue('permissions', allPerms, { shouldValidate: true, shouldDirty: true });
+    } else if (preset.permissions) {
+      setValue('permissions', preset.permissions, { shouldValidate: true, shouldDirty: true });
+    }
+  };
+
   return (
     <BottomSheet
       visible={visible}
@@ -95,6 +116,27 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
       }
     >
       <View className="gap-3.5 pb-6">
+        {/* Preset Archetypes (when creating new role) */}
+        {!role && (
+          <View className="bg-card border border-border/80 rounded-2xl p-3 shadow-xs gap-2">
+            <Text className="text-xs font-bold text-foreground">Community Default Templates</Text>
+            <Text className="text-[11px] text-muted-foreground">
+              Tap a preset to load its recommended baseline permissions, then customize freely:
+            </Text>
+            <View className="flex-row flex-wrap gap-1.5">
+              {COMMUNITY_DEFAULT_ROLE_PRESETS.map((preset) => (
+                <TouchableOpacity
+                  key={preset.name}
+                  onPress={() => applyPreset(preset)}
+                  className="px-2.5 py-1 rounded-lg border border-primary/25 bg-primary/10 active:opacity-70"
+                >
+                  <Text className="text-xs font-semibold text-primary">{preset.name}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        )}
+
         {/* Role Name */}
           <TextInput
             label="Role Name"

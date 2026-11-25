@@ -1058,6 +1058,7 @@ export class UserService {
     work,
     hometown,
     allowIntercomCalls,
+    showPhoneInDirectory,
     interests,
     notificationPreferences,
     avatarFilename,
@@ -1093,6 +1094,7 @@ export class UserService {
       if (work !== undefined) payload.$set.work = String(work).trim();
       if (hometown !== undefined) payload.$set.hometown = String(hometown).trim();
       if (allowIntercomCalls !== undefined) payload.$set.allowIntercomCalls = Boolean(allowIntercomCalls);
+      if (showPhoneInDirectory !== undefined) payload.$set.showPhoneInDirectory = Boolean(showPhoneInDirectory);
       if (interests !== undefined) {
         payload.$set.interests = interests
           .map((interest) => String(interest).trim())
@@ -1692,7 +1694,12 @@ export class UserService {
         await CommunityNote.deleteMany({ userId }).session(session);
       }
 
-      // 4. Remove linked SSO identities
+      // 4. Remove linked SSO identities (collect Apple refresh tokens first, revoke after commit)
+      const { UserIdentity } = await import('../userIdentity/userIdentity.model.js');
+      const appleIdentities = await UserIdentity.find({ userId, provider: 'apple' }).session(session).lean();
+      const appleRefreshTokens = appleIdentities
+        .map((identity) => identity?.profileData?.appleRefreshToken)
+        .filter(Boolean);
       const userIdentityService = (await import('../userIdentity/userIdentity.services.js')).default;
       if (userIdentityService && typeof userIdentityService.deleteIdentitiesByUserId === 'function') {
         await userIdentityService.deleteIdentitiesByUserId(userId, session);
@@ -1753,6 +1760,12 @@ export class UserService {
       }
 
       await session.commitTransaction();
+
+      // Post-commit: revoke Sign in with Apple tokens (Guideline 5.1.1(v)); best-effort, never blocks deletion.
+      if (appleRefreshTokens.length > 0) {
+        const { revokeRefreshToken } = await import('../userIdentity/providerAdapters/apple.revocation.js');
+        await Promise.all(appleRefreshTokens.map((token) => revokeRefreshToken(token)));
+      }
 
       // Post-commit: Clean up physical uploaded files from disk (non-transactional, best-effort)
       for (const filePath of filesToClean) {

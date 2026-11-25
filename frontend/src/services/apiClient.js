@@ -23,7 +23,18 @@ let refreshPromise = null
 
 const inFlightAbortControllers = new Map()
 
+const webApiGetCache = new Map()
+
+export const clearWebApiGetCache = () => {
+  webApiGetCache.clear()
+}
+
+const isCacheableGet = (url = '') => {
+  return url.includes('/workspace/current') || url.includes('/workspace/modules')
+}
+
 export const cancelInFlightRequests = (reason = 'Tenant switch or session termination') => {
+  clearWebApiGetCache()
   inFlightAbortControllers.forEach((controller) => {
     try {
       controller.abort(reason)
@@ -179,6 +190,22 @@ apiClient.interceptors.request.use(
       console.error('Failed to inject headers in request interceptor:', err)
     }
 
+    // Check fast in-memory cache for static reads
+    if (config.method?.toLowerCase() === 'get' && isCacheableGet(config.url)) {
+      const orgId = config.headers['x-organization-id'] || 'default'
+      const cacheKey = `${orgId}:${config.url}`
+      const cached = webApiGetCache.get(cacheKey)
+      if (cached && cached.expiresAt > Date.now()) {
+        config.adapter = async () => ({
+          data: cached.data,
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+        })
+      }
+    }
+
     return config
   },
   (error) => Promise.reject(error),
@@ -209,6 +236,16 @@ apiClient.interceptors.response.use(
         )
         return Promise.reject(staleError)
       }
+    }
+
+    const method = response.config?.method?.toLowerCase()
+    const url = response.config?.url
+    if (method === 'get' && isCacheableGet(url) && response.data) {
+      const orgId = response.config.headers?.['x-organization-id'] || 'default'
+      const cacheKey = `${orgId}:${url}`
+      webApiGetCache.set(cacheKey, { data: response.data, expiresAt: Date.now() + 30000 })
+    } else if (method && method !== 'get' && url?.includes('workspace')) {
+      clearWebApiGetCache()
     }
 
     return response.data

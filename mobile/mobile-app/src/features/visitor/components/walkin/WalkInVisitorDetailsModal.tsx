@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View, ScrollView, Image } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -10,7 +10,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
-import { Check, X, ShieldAlert } from 'lucide-react-native';
+import { Check, X, ShieldAlert, Camera } from 'lucide-react-native';
 
 export interface WalkInVisitorDetailsModalProps {
   visible: boolean;
@@ -67,6 +67,29 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
                 Guard at {item.gateName} initiated entry verification for your villa.
               </Text>
             </View>
+
+            {/* Live Captured Gate Photo */}
+            {item.photoUrl ? (
+              <View className="bg-card border border-primary/20 rounded-2xl p-3.5 gap-2.5 shadow-2xs">
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center gap-1.5">
+                    <Camera size={15} className="text-primary" />
+                    <Text className="text-xs font-bold text-foreground">
+                      Live Gate Photo
+                    </Text>
+                  </View>
+                  <StatusBadge label="Gate Capture" variant="success" size="sm" dot />
+                </View>
+
+                <View className="w-full h-52 rounded-xl overflow-hidden bg-muted border border-border items-center justify-center">
+                  <Image
+                    source={{ uri: item.photoUrl }}
+                    className="w-full h-full"
+                    resizeMode="cover"
+                  />
+                </View>
+              </View>
+            ) : null}
 
             {/* Canonical Visitor Details Section */}
             <DetailSection title="Visitor Information" iconName="User">

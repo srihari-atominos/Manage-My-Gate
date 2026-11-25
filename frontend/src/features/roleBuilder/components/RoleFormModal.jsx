@@ -20,7 +20,7 @@ import useRoles from '../hooks/useRoles'
 import useRoleForm from '../hooks/useRoleForm'
 import RoleIntegrationConfigurator from './RoleIntegrationConfigurator'
 import PermissionMatrix from './PermissionMatrix'
-import { ROLE_SCOPE_OPTIONS, getRoleScopeOption, isTenantScope } from '../roleScopes'
+import { ROLE_SCOPE_OPTIONS, getRoleScopeOption, isTenantScope, COMMUNITY_DEFAULT_ROLE_TEMPLATES } from '../roleScopes'
 import '../styles/_roleBuilder.scss'
 
 /**
@@ -58,6 +58,27 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
     }
   }
 
+  const handleApplyTemplate = (template) => {
+    setValue('name', template.name, { shouldValidate: true, shouldDirty: true })
+    setValue('description', template.description, { shouldValidate: true, shouldDirty: true })
+    handleSelectScope(template.roleScope)
+    setValue('isTenantRole', template.isTenantRole, { shouldValidate: true, shouldDirty: true })
+    if (template.allPermissions) {
+      const allPerms = []
+      Object.values(permissionsList || {}).forEach((group) => {
+        if (Array.isArray(group)) {
+          group.forEach((p) => {
+            const val = p.name || p.code || p._id
+            if (val) allPerms.push(val)
+          })
+        }
+      })
+      setValue('permissions', allPerms, { shouldValidate: true, shouldDirty: true })
+    } else if (template.permissions) {
+      setValue('permissions', template.permissions, { shouldValidate: true, shouldDirty: true })
+    }
+  }
+
   // Load available permissions when modal opens
   useEffect(() => {
     if (visible) {
@@ -74,6 +95,28 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
       </CModalHeader>
       <CModalBody>
         <form id="role-form" onSubmit={handleSubmit}>
+          {!role && (
+            <div className="mb-3 p-3 bg-light border rounded">
+              <div className="fw-bold small mb-1">Community Default Templates</div>
+              <div className="text-body-secondary small mb-2">
+                Click a preset to quickly prefill recommended permissions, then customize as needed:
+              </div>
+              <div className="d-flex flex-wrap gap-1">
+                {COMMUNITY_DEFAULT_ROLE_TEMPLATES.map((tmpl) => (
+                  <CButton
+                    key={tmpl.name}
+                    color="primary"
+                    variant="outline"
+                    size="sm"
+                    className="py-1 px-2"
+                    onClick={() => handleApplyTemplate(tmpl)}
+                  >
+                    {tmpl.name}
+                  </CButton>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="mb-3">
             <CFormLabel htmlFor="role-name-input" className="form-label-custom">
               Role Name

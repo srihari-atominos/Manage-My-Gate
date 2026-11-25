@@ -1,11 +1,20 @@
-import React, { useState } from 'react';
-import { View, ActivityIndicator, TouchableOpacity } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/common/Button';
 import { Avatar } from '@/components/common/Avatar';
 import { TextInput } from '@/components/forms/TextInput';
-import { Send, Trash2, MessageSquare, ChevronDown, ChevronUp } from 'lucide-react-native';
+import { Send, Trash2, MessageSquare, ChevronDown, ChevronUp, Flag, UserX } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { ReportNoteModal } from '@/src/features/directory/components/ReportNoteModal';
+import { getBlockedResidentIds, blockResident } from '@/src/features/directory/utils/blockStorage';
+import { submitContentReport } from '@/src/features/directory/services/contentReportService';
+
+const getCommentAuthorId = (comment) => {
+  const author = comment?.createdBy || {};
+  const id = author._id || author.id || comment?.userId?._id || comment?.userId;
+  return id ? String(id) : '';
+};
 
 /**
  * NoticeCommentsSection
@@ -26,6 +35,76 @@ export function NoticeCommentsSection({
   const { t } = useTranslation();
   const [commentText, setCommentText] = useState('');
   const [isExpanded, setIsExpanded] = useState(false);
+  // Guideline 1.2: users can report objectionable comments and block abusive users.
+  const [blockedUserIds, setBlockedUserIds] = useState([]);
+  const [reportingComment, setReportingComment] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getBlockedResidentIds().then((ids) => {
+      if (active) setBlockedUserIds(ids);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleComments = comments.filter((c) => !blockedUserIds.includes(getCommentAuthorId(c)));
+
+  const handleReportSubmitted = useCallback(
+    async (reason, shouldBlockAuthor) => {
+      if (!reportingComment) return false;
+      const authorId = getCommentAuthorId(reportingComment);
+      try {
+        await submitContentReport({
+          contentType: 'NOTICE_COMMENT',
+          contentId: String(reportingComment._id || reportingComment.id),
+          authorId,
+          authorName: reportingComment.createdBy?.name || reportingComment.authorName,
+          excerpt: reportingComment.content,
+          reason,
+          feature: 'OTHER',
+        });
+      } catch {
+        Alert.alert(
+          t('report_failed_title', 'Report Not Sent'),
+          t('report_failed_desc', 'We could not send your report. Please check your connection and try again.')
+        );
+        return false;
+      }
+      if (shouldBlockAuthor && authorId) {
+        setBlockedUserIds(await blockResident(authorId));
+      }
+      Alert.alert(
+        t('report_submitted_title', 'Report Submitted'),
+        t(
+          'report_submitted_desc',
+          'Thank you. This comment has been reported to the Nahom moderation team for review. We enforce a strict zero-tolerance policy for objectionable or abusive content.'
+        )
+      );
+      setReportingComment(null);
+      return true;
+    },
+    [reportingComment, t]
+  );
+
+  const handleBlock = (authorId, authorName) => {
+    Alert.alert(
+      t('block_neighbor_title', 'Block Neighbor?'),
+      `${t('block_neighbor_confirm_prefix', 'Are you sure you want to block')} ${authorName}? ${t(
+        'block_neighbor_confirm_suffix',
+        'You will no longer see their comments or notes.'
+      )}`,
+      [
+        { text: t('cancel', 'Cancel'), style: 'cancel' },
+        {
+          text: t('block', 'Block'),
+          style: 'destructive',
+          onPress: async () => setBlockedUserIds(await blockResident(authorId)),
+        },
+      ]
+    );
+  };
 
   const handlePost = async () => {
     if (!allowComments) return;
@@ -53,7 +132,7 @@ export function NoticeCommentsSection({
         <View className="flex-row items-center flex-1 min-w-0 me-2">
           <MessageSquare size={18} color="#737373" className="me-2 shrink-0" />
           <Text className="text-foreground font-bold text-base flex-1" numberOfLines={1}>
-            {t('comments', 'Comments')} ({comments.length})
+            {t('comments', 'Comments')} ({visibleComments.length})
           </Text>
           {!allowComments && (
             <View className="bg-muted px-2 py-0.5 rounded-md ms-2 shrink-0">
@@ -115,7 +194,7 @@ export function NoticeCommentsSection({
           )}
 
           {/* Comments List */}
-          {comments.length === 0 && !loading ? (
+          {visibleComments.length === 0 && !loading ? (
             <View className="bg-muted/40 rounded-xl p-6 items-center justify-center border border-dashed border-border my-2">
               <Text className="text-muted-foreground text-sm font-medium text-center">
                 No comments yet. Be the first to start the conversation!
@@ -123,7 +202,7 @@ export function NoticeCommentsSection({
             </View>
           ) : (
         <View className="gap-3">
-          {comments.map((comment) => {
+          {visibleComments.map((comment) => {
             const author = comment.createdBy || {};
             const isAuthor =
               currentUserId &&
@@ -148,6 +227,8 @@ export function NoticeCommentsSection({
               .slice(0, 2);
 
             const canDelete = isAdmin || isAuthor;
+            const commentAuthorId = getCommentAuthorId(comment);
+            const canModerate = !isAuthor && !isAdminComment;
 
             const timeFormatted = comment.createdAt
               ? new Date(comment.createdAt).toLocaleDateString(undefined, {
@@ -198,6 +279,31 @@ export function NoticeCommentsSection({
                     </View>
                   </View>
 
+                  {canModerate && (
+                    <View className="flex-row items-center gap-1">
+                      <TouchableOpacity
+                        onPress={() => setReportingComment(comment)}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        className="p-1"
+                        accessibilityLabel="Report comment"
+                        accessibilityRole="button"
+                      >
+                        <Flag size={14} color="#737373" />
+                      </TouchableOpacity>
+                      {commentAuthorId ? (
+                        <TouchableOpacity
+                          onPress={() => handleBlock(commentAuthorId, authorDisplayName)}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          className="p-1"
+                          accessibilityLabel="Block user"
+                          accessibilityRole="button"
+                        >
+                          <UserX size={14} color="#737373" />
+                        </TouchableOpacity>
+                      ) : null}
+                    </View>
+                  )}
+
                   {canDelete && (
                     <TouchableOpacity
                       onPress={() => onDeleteComment && onDeleteComment(comment._id || comment.id)}
@@ -222,6 +328,19 @@ export function NoticeCommentsSection({
       )}
         </View>
       )}
+
+      {reportingComment ? (
+        <ReportNoteModal
+          visible
+          noteId={String(reportingComment._id || reportingComment.id)}
+          authorName={reportingComment.createdBy?.name || reportingComment.authorName || 'Resident'}
+          authorUserId={getCommentAuthorId(reportingComment)}
+          noteContent={reportingComment.content || ''}
+          contentNoun="comment"
+          onClose={() => setReportingComment(null)}
+          onReportSubmitted={handleReportSubmitted}
+        />
+      ) : null}
     </View>
   );
 }

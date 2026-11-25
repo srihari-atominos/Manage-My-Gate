@@ -3,6 +3,8 @@ import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import { useAdminLedgers } from '../hooks/useAdminLedgers.js'
+import amenityManagementApi from '../services/amenityManagementApi.js'
+import toast from 'react-hot-toast'
 import {
   CModal,
   CModalHeader,
@@ -43,6 +45,27 @@ const AdminLedgersView = () => {
   } = useAdminLedgers()
 
   const [showAmenityBreakdown, setShowAmenityBreakdown] = useState(true)
+
+  const handleReviewBooking = async (booking, action) => {
+    const reservationId = booking._id || booking.id || booking.bookingId
+    let notes = ''
+    if (action === 'REJECT') {
+      const reason = window.prompt('Please provide a reason for declining this booking request:')
+      if (reason === null) return
+      notes = reason || 'Declined by Administrator'
+    } else {
+      notes = 'Approved by Administrator'
+    }
+
+    try {
+      await amenityManagementApi.reviewReservation(reservationId, { action, notes })
+      toast.success(action === 'APPROVE' ? 'Booking approved successfully!' : 'Booking request declined.')
+      setSelectedLedgerDetail(null)
+      handlePageChange(pagination.currentPage || 1)
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err.message || 'Failed to update review status')
+    }
+  }
 
   const handleExportCSV = () => {
     if (!bookings || bookings.length === 0) {
@@ -536,12 +559,32 @@ const AdminLedgersView = () => {
                           <td>{getPaymentBadge(b.paymentStatus, b.status)}</td>
                           <td>{getStatusBadge(b.status)}</td>
                           <td className="text-end">
-                            <button
-                              className="btn btn-sm btn-outline-primary py-1 px-3 rounded-pill"
-                              onClick={() => setSelectedLedgerDetail(b)}
-                            >
-                              Details
-                            </button>
+                            <div className="d-flex align-items-center justify-content-end gap-1">
+                              {b.status === 'pending' && (
+                                <>
+                                  <button
+                                    className="btn btn-sm btn-success text-white py-1 px-2 rounded-pill shadow-sm"
+                                    title="Approve Booking"
+                                    onClick={() => handleReviewBooking(b, 'APPROVE')}
+                                  >
+                                    <i className="fa-solid fa-check me-1"></i> Approve
+                                  </button>
+                                  <button
+                                    className="btn btn-sm btn-outline-danger py-1 px-2 rounded-pill"
+                                    title="Reject Booking"
+                                    onClick={() => handleReviewBooking(b, 'REJECT')}
+                                  >
+                                    <i className="fa-solid fa-xmark me-1"></i> Reject
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                className="btn btn-sm btn-outline-primary py-1 px-3 rounded-pill"
+                                onClick={() => setSelectedLedgerDetail(b)}
+                              >
+                                Details
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       )
@@ -761,10 +804,29 @@ const AdminLedgersView = () => {
             </div>
           )}
         </CModalBody>
-        <CModalFooter>
+        <CModalFooter className="d-flex justify-content-between">
           <CButton color="secondary" variant="ghost" onClick={() => setSelectedLedgerDetail(null)}>
             Close
           </CButton>
+          {selectedLedgerDetail?.status === 'pending' && (
+            <div className="d-flex gap-2">
+              <CButton
+                color="success"
+                className="text-white fw-bold shadow-sm"
+                onClick={() => handleReviewBooking(selectedLedgerDetail, 'APPROVE')}
+              >
+                <i className="fa-solid fa-check me-1"></i> Approve Booking
+              </CButton>
+              <CButton
+                color="danger"
+                variant="outline"
+                className="fw-bold"
+                onClick={() => handleReviewBooking(selectedLedgerDetail, 'REJECT')}
+              >
+                <i className="fa-solid fa-xmark me-1"></i> Reject
+              </CButton>
+            </div>
+          )}
         </CModalFooter>
       </CModal>
     </div>

@@ -717,7 +717,7 @@ export default function ExpenseDetailsScreen() {
       ) : null}
 
       {/* Modal: Record Manual Payment */}
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={showPayment}
         animationType="slide"
         onRequestClose={() => setShowPayment(false)}
@@ -799,7 +799,7 @@ export default function ExpenseDetailsScreen() {
       </Modal>
 
       {/* Modal: Pay Online via UPI */}
-      <Modal
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={showOnline}
         animationType="slide"
         onRequestClose={() => setShowOnline(false)}
@@ -888,7 +888,7 @@ export default function ExpenseDetailsScreen() {
       </Modal>
 
       {/* Modal: Outcome Feedback */}
-      <Modal visible={Boolean(attempt)} transparent animationType="fade">
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={Boolean(attempt)} transparent animationType="fade">
         <View className="flex-1 justify-end bg-black/40">
           <View className="bg-background p-5 rounded-t-3xl gap-3.5 border-t border-border">
             <Text className="text-lg font-extrabold text-foreground">

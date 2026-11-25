@@ -879,26 +879,31 @@
 .org-user-drawer {
   width: 420px !important;
   max-width: 90vw;
-  position: fixed !important;
-  top: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  z-index: 1050 !important;
+  background-color: #ffffff !important;
+  color: #2b303a !important;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.12) !important;
+  z-index: 1055 !important;
 
   .offcanvas-header {
-    background: #f5f7fb;
-    border-bottom: 1px solid #e4e7ea;
-    padding: 20px 24px;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: #f5f7fb !important;
+    border-bottom: 1px solid #e4e7ea !important;
+    padding: 18px 24px !important;
+    min-height: 64px !important;
 
     .offcanvas-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #2b303a;
+      font-size: 18px !important;
+      font-weight: 700 !important;
+      color: #2b303a !important;
+      margin: 0 !important;
     }
   }
 
   .offcanvas-body {
-    padding: 24px;
+    padding: 24px !important;
+    overflow-y: auto !important;
   }
 
   .drawer-profile-header {

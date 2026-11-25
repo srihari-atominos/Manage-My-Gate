@@ -27,7 +27,7 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
 }) => {
   const insets = useSafeAreaInsets();
   const { t, translateText } = useTranslation();
-  const defaultNextLabel = isLastStep ? t('generate_visitor_pass', 'Generate Visitor Pass') : t('continue', 'Continue');
+  const defaultNextLabel = isLastStep ? t('generate_visitor_pass', 'Generate Pass') : t('continue', 'Continue');
   const labelText = nextLabel ? translateText(nextLabel) : defaultNextLabel;
 
   return (
@@ -44,8 +44,6 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
         >
           <ArrowLeft size={16} className="text-foreground shrink-0" />
           <Text
-            adjustsFontSizeToFit
-            minimumFontScale={0.75}
             numberOfLines={1}
             className="font-semibold text-foreground text-sm"
           >
@@ -62,8 +60,6 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
         className="flex-1 h-11 sm:h-12 rounded-xl flex-row items-center justify-center gap-1.5 px-3"
       >
         <Text
-          adjustsFontSizeToFit
-          minimumFontScale={0.75}
           numberOfLines={1}
           className={`font-extrabold text-sm sm:text-base flex-1 text-center ${isLastStep ? 'text-primary-foreground' : 'text-foreground'}`}
         >

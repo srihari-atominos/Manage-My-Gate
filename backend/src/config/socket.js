@@ -41,7 +41,8 @@ export const initSocket = async (httpServer) => {
   const envOrigins = process.env.ALLOWED_ORIGINS || process.env.CLIENT_URL || '';
   const parsedEnvOrigins = envOrigins.split(',').map((url) => url.trim().replace(/\/+$/, '')).filter(Boolean);
   const defaultOrigins = ['http://localhost:5173', 'http://localhost:3000', 'http://localhost:3004', 'http://localhost:8081', 'http://localhost:8082', 'http://127.0.0.1:8081'];
-  const allowedOrigins = [...new Set(isProd ? parsedEnvOrigins : [...parsedEnvOrigins, ...defaultOrigins])];
+  const prodOrigins = ['https://nahom.e3esg.com', 'https://managemygate.e3esg.com'];
+  const allowedOrigins = [...new Set(isProd ? [...parsedEnvOrigins, ...prodOrigins] : [...parsedEnvOrigins, ...prodOrigins, ...defaultOrigins])];
 
   logger.info(`Initializing Socket.io with allowed origins: ${allowedOrigins.join(', ')}`);
 

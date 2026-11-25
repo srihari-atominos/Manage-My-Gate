@@ -393,9 +393,9 @@ export function CommunityEngagementLedgerScreen() {
       headerRight={
         <HeaderActionButton
           icon={Plus}
-          label={t('create_engagement', 'Create Engagement')}
+          label={t('create', 'Create')}
           onPress={() => setTypeSheetVisible(true)}
-          accessibilityLabel={t('create_engagement')}
+          accessibilityLabel={t('create_engagement', 'Create Engagement')}
         />
       }
     >

@@ -42,12 +42,15 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
   if (!notification) return null;
 
   const getIcon = (type?: string) => {
-    switch (type?.toUpperCase()) {
+    const normalized = type?.toUpperCase() || '';
+    if (normalized.startsWith('VISITOR') || normalized.includes('PASS') || normalized.includes('GATE')) {
+      return <QrCode size={18} color="#03A9F4" />;
+    }
+    switch (normalized) {
       case 'INVITATION':
       case 'INVITE':
+      case 'COMMUNITY_INVITATION':
         return <UserPlus size={18} color="#2563EB" />;
-      case 'VISITOR':
-        return <QrCode size={18} color="#03A9F4" />;
       case 'BILLING':
       case 'FINANCIAL':
         return <CreditCard size={18} color="#10b981" />;

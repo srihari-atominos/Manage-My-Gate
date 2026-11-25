@@ -18,8 +18,8 @@ import Animated, {
 import { useRouter, usePathname, useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
-import * as LucideIcons from 'lucide-react-native';
-import { ChevronLeft, AlertCircle, Compass, Mail } from 'lucide-react-native';
+import { ChevronLeft, AlertCircle, Compass, Mail, Layers } from 'lucide-react-native';
+import { getLucideIcon } from './iconRegistry';
 import { Text } from './text';
 import { Icon } from './icon';
 import { Skeleton } from './Skeleton';
@@ -31,6 +31,7 @@ import { BottomNavigationBar } from '../navigation/BottomNavigationBar';
 import { useBottomNavScroll } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
 import { AppBackground } from './AppBackground';
+import { useTabletLayout } from '../../src/hooks/useTabletLayout';
 
 // Overlays are only needed on demand; keep them out of the initial screen render path.
 const RoleSwitchModal = lazyComponent(
@@ -96,6 +97,7 @@ export function ScreenShell({
   loaderVariant = 'skeleton',
   disableInteractionDeferral = false,
 }: ScreenShellProps) {
+  const { fullWidthStyle } = useTabletLayout();
   const router = useRouter();
   const pathname = usePathname() || '';
   const insets = useSafeAreaInsets();
@@ -116,21 +118,6 @@ export function ScreenShell({
       transform: [{ translateY: headerTranslateY ? headerTranslateY.value : 0 }],
     };
   });
-
-  // Paint the shell (header, background, nav) first and mount the content on the next frame.
-  // Waiting for InteractionManager here added a fixed delay to every page open.
-  const [interactionsComplete, setInteractionsComplete] = React.useState(disableInteractionDeferral);
-
-  React.useEffect(() => {
-    if (disableInteractionDeferral) {
-      setInteractionsComplete(true);
-      return;
-    }
-    const id = requestAnimationFrame(() => setInteractionsComplete(true));
-    return () => cancelAnimationFrame(id);
-  }, [disableInteractionDeferral]);
-
-  const effectiveLoading = loading || !interactionsComplete;
 
   // Reset scroll compact state on route change so every screen begins fully expanded
   React.useEffect(() => {
@@ -235,12 +222,7 @@ export function ScreenShell({
 
   const DynamicIcon = React.useMemo(() => {
     if (!iconName) return undefined;
-    const icons = LucideIcons as Record<string, any>;
-    return (
-      icons[iconName] ||
-      icons[iconName.replace('BarChart3', 'ChartColumn').replace('BarChart', 'ChartBar').replace('Sliders', 'SlidersHorizontal')] ||
-      icons.Layers
-    );
+    return getLucideIcon(iconName) || Layers;
   }, [iconName]);
 
   const hasChildren = React.Children.toArray(children).filter(Boolean).length > 0;
@@ -266,76 +248,78 @@ export function ScreenShell({
           style={headerAnimatedStyle}
           className="bg-transparent px-4 pt-1 pb-2.5 z-30"
         >
-          <View className="flex-row items-center justify-between gap-2 min-h-[48px]">
-            <View className={`flex-row items-center flex-1 min-w-0 ${(headerRight || showGlobalNavButton) ? 'me-1' : ''}`}>
-              {showBackButton && (
+          <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
+            {/* Main Action & Title Row: Back button, Icon, Title and Action slot perfectly aligned */}
+            <View className="flex-row items-center justify-between gap-2 min-h-[44px]">
+              <View className="flex-row items-center flex-1 min-w-0 me-1">
+                {showBackButton && (
+                  <Pressable
+                    onPress={executeBackNavigation}
+                    className="me-2.5 p-2 rounded-xl bg-secondary/80 active:bg-secondary shrink-0 border border-border/60 shadow-2xs"
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Go back"
+                  >
+                    <Icon as={ChevronLeft} size={20} className="text-foreground" />
+                  </Pressable>
+                )}
+
+                {DynamicIcon && (!showBackButton || showIconWithBackButton) ? (
+                  <View className="me-2.5 size-9 rounded-xl bg-primary/10 items-center justify-center border border-primary/20 shrink-0">
+                    <Icon as={DynamicIcon} size={18} className="text-primary" />
+                  </View>
+                ) : null}
+
+                {/* Double Tap Gesture Header Area with Unified Title & Subtitle */}
                 <Pressable
-                  onPress={executeBackNavigation}
-                  className="me-2.5 p-2 rounded-xl bg-secondary/80 active:bg-secondary shrink-0 border border-border/60 shadow-2xs"
-                  hitSlop={8}
-                  accessibilityRole="button"
-                  accessibilityLabel="Go back"
+                  onPress={handleHeaderPress}
+                  className="flex-1 justify-center active:opacity-80 min-w-0"
+                  accessibilityHint="Double tap header title to switch active Role or Villa Unit"
                 >
-                  <Icon as={ChevronLeft} size={20} className="text-foreground" />
-                </Pressable>
-              )}
-
-              {DynamicIcon && (!showBackButton || showIconWithBackButton) ? (
-                <View className="me-2.5 size-9 rounded-xl bg-primary/10 items-center justify-center border border-primary/20 shrink-0">
-                  <Icon as={DynamicIcon} size={18} className="text-primary" />
-                </View>
-              ) : null}
-
-              {/* Double Tap Gesture Header Area */}
-              <Pressable
-                onPress={handleHeaderPress}
-                className="flex-1 justify-center active:opacity-80 min-w-0 me-1"
-                accessibilityHint="Double tap header title to switch active Role or Villa Unit"
-              >
-                <Text
-                  numberOfLines={1}
-                  minimumFontScale={0.65}
-                  className="text-foreground text-[22px] sm:text-[24px] font-extrabold tracking-tight leading-tight shrink"
-                  style={{ fontWeight: '800' }}
-                >
-                  {translateText(title)}
-                </Text>
-                {subtitle ? (
                   <Text
                     numberOfLines={1}
-                    minimumFontScale={0.65}
-                    className="text-[13px] sm:text-[14px] text-muted-foreground mt-1 font-medium leading-snug shrink"
+                    minimumFontScale={0.75}
+                    className="text-foreground text-[19px] sm:text-[23px] font-extrabold tracking-tight leading-tight"
+                    style={{ fontWeight: '800' }}
                   >
-                    {translateText(subtitle)}
+                    {translateText(title)}
                   </Text>
-                ) : null}
-              </Pressable>
-            </View>
-
-            {/* Header Right Action Slots + Global Navigation Trigger Button */}
-            {(headerRight || showGlobalNavButton) ? (
-              <View className="flex-row items-center gap-1.5 shrink-0">
-                {headerRight ? headerRight : null}
-
-                {showGlobalNavButton ? (
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={() => setShowGlobalNavModal(true)}
-                    className="p-2 rounded-xl bg-secondary/80 border border-border/80 items-center justify-center shadow-2xs"
-                    accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
-                  >
-                    <Icon as={Compass} size={18} className="text-foreground" />
-                  </TouchableOpacity>
-                ) : null}
+                  {subtitle ? (
+                    <Text
+                      numberOfLines={1}
+                      className="text-xs sm:text-sm text-muted-foreground font-medium leading-snug mt-0.5"
+                    >
+                      {translateText(subtitle)}
+                    </Text>
+                  ) : null}
+                </Pressable>
               </View>
-            ) : null}
+
+              {/* Header Right Action Slots + Global Navigation Trigger Button */}
+              {(headerRight || showGlobalNavButton) ? (
+                <View className="flex-row items-center gap-1.5 shrink-0">
+                  {headerRight ? headerRight : null}
+
+                  {showGlobalNavButton ? (
+                    <TouchableOpacity
+                      activeOpacity={0.8}
+                      onPress={() => setShowGlobalNavModal(true)}
+                      className="p-2 rounded-xl bg-secondary/80 border border-border/80 items-center justify-center shadow-2xs"
+                      accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
+                    >
+                      <Icon as={Compass} size={18} className="text-foreground" />
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
           </View>
         </Animated.View>
       )}
 
       {/* Error banner */}
       {error ? (
-        <View className="bg-destructive/10 border-b border-destructive/20 px-3.5 py-2.5 flex-row items-center justify-between">
+        <View className="bg-destructive/10 border-b border-destructive/20 px-3.5 py-2.5 flex-row items-center justify-between max-w-4xl mx-auto w-full" style={fullWidthStyle}>
           <View className="flex-row items-center flex-1 me-2">
             <Icon as={AlertCircle} size={18} className="text-destructive me-2 shrink-0" />
             <Text className="text-destructive text-xs font-medium flex-1" numberOfLines={2}>
@@ -376,7 +360,7 @@ Time: ${new Date().toISOString()}`
 
       {/* Main content area */}
       {loading && !hasChildren ? (
-        <View className="flex-1 bg-transparent px-4 py-2">
+        <View className="flex-1 bg-transparent px-4 py-2 max-w-4xl mx-auto w-full" style={fullWidthStyle}>
           <Skeleton variant="listItem" count={5} />
         </View>
       ) : scrollable ? (
@@ -394,7 +378,9 @@ Time: ${new Date().toISOString()}`
             paddingBottom: shouldShowBottomNav ? Math.max(insets.bottom + 70, 84) : Math.max(insets.bottom, 24),
           }}
         >
-          {children}
+          <View className="flex-1 max-w-4xl mx-auto w-full" style={fullWidthStyle}>
+            {children}
+          </View>
         </KeyboardAwareScrollView>
       ) : (
         <KeyboardAvoidingView
@@ -402,7 +388,7 @@ Time: ${new Date().toISOString()}`
           keyboardVerticalOffset={0}
           className="flex-1 bg-transparent"
         >
-          <View className="flex-1 bg-transparent">
+          <View className="flex-1 bg-transparent max-w-4xl mx-auto w-full" style={fullWidthStyle}>
             {children}
           </View>
         </KeyboardAvoidingView>

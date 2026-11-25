@@ -151,6 +151,8 @@ const PERMISSION_SYNONYMS: Record<string, string[]> = {
   'staff:attendance': ['staff:attendance', 'staff.attendance', 'staff:manage', 'staff.manage', 'admin_staff_attendance'],
   'staff:assign_unit': ['staff:assign_unit', 'staff.assign_unit', 'staff:manage', 'staff.manage', 'resident_staff_associations', 'admin_staff_allocations'],
   'staff:view_own': ['staff:view_own', 'staff.view_own', 'staff_dashboard', 'admin_staff_portal', 'staff:portal'],
+  'directory:read': ['directory:read', 'directory.read', 'directory:view', 'directory', 'community_directory'],
+  'directory:notes': ['directory:notes', 'directory.notes', 'community_notes', 'notes', 'notes:read'],
 };
 
 /**
@@ -251,7 +253,8 @@ const FALLBACK_SECURITY_FEATURE_IDS = new Set([
   'community_engagement',
   'complaints_track_requests',
   'complaints_raise_ticket',
-  'admin_villas',
+  'community_directory',
+  'community_notes',
 ]);
 
 // visitor:admin is deliberately absent: it would unlock admin consoles (blacklist, community passes) for guards.
@@ -264,7 +267,8 @@ const FALLBACK_SECURITY_PERMISSIONS = new Set([
   'notices:read',
   'complaints:track_requests',
   'complaints:raise_ticket',
-  'villas:read',
+  'directory:read',
+  'directory:notes',
 ]);
 
 const FALLBACK_RESIDENT_FEATURE_IDS = new Set([
@@ -282,6 +286,9 @@ const FALLBACK_RESIDENT_FEATURE_IDS = new Set([
   'community_engagement',
   'notices_active_board',
   'admin_villas',
+  'community_directory',
+  'community_notes',
+  'admin_staff_allocations',
 ]);
 
 const FALLBACK_RESIDENT_PERMISSIONS = new Set([
@@ -297,6 +304,9 @@ const FALLBACK_RESIDENT_PERMISSIONS = new Set([
   'notices:polls',
   'notices:read',
   'villas:read',
+  'staff:assign_unit',
+  'directory:read',
+  'directory:notes',
 ]);
 
 /**
@@ -431,8 +441,9 @@ export const isFeatureAllowedForUser = (
       'complaints_track_requests',
       'complaints_raise_ticket',
       'community_engagement',
+      'admin_staff_portal',
     ];
-    return staffAllowed.includes(item.id);
+    return staffAllowed.includes(item.id) || item.permission === 'staff:view_own';
   }
 
   // 4b. Facility / Community Manager persona

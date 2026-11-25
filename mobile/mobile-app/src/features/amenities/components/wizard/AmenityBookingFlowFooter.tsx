@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -20,6 +21,7 @@ export interface AmenityBookingFlowFooterProps {
   currency?: string;
   loading?: boolean;
   disabled?: boolean;
+  disabledHint?: string;
 }
 
 export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> = ({
@@ -33,7 +35,9 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
   currency = 'INR',
   loading = false,
   disabled = false,
+  disabledHint,
 }) => {
+  const insets = useSafeAreaInsets();
   const defaultLabel = isLastStep
     ? 'Done'
     : isHoldStep
@@ -42,7 +46,8 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
   const labelText = nextLabel || defaultLabel;
 
   return (
-    <View className="bg-card border-t border-border p-4 pb-6 gap-3">
+    <View className="bg-card border-t border-border p-4 gap-3"
+      style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
       {/* Optional Price Preview Row */}
       {priceTotal !== undefined && !isLastStep ? (
         <View className="flex-row items-center justify-between pb-1">
@@ -53,6 +58,12 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
             {priceTotal === 0 ? 'Free Access' : `${priceTotal} ${currency}`}
           </Text>
         </View>
+      ) : null}
+
+      {disabled && disabledHint ? (
+        <Text className="text-[11px] text-amber-600 dark:text-amber-400 text-center font-medium">
+          {disabledHint}
+        </Text>
       ) : null}
 
       <View className="flex-row items-center gap-3">
@@ -70,22 +81,22 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
         ) : null}
 
         <Button
-          variant={labelText === 'Continue' ? "continue" : "default"}
+          variant="default"
           onPress={onNext}
           disabled={disabled || loading}
           loading={loading}
           className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-2"
           accessibilityLabel={labelText}
         >
-          <Text className={`font-extrabold text-base ${labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'}`}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-extrabold text-sm sm:text-base shrink min-w-0 text-center text-primary-foreground">
             {labelText}
           </Text>
           {isHoldStep ? (
-            <Lock size={16} className={labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'} />
+            <Lock size={16} className="text-primary-foreground" />
           ) : isLastStep ? (
-            <CheckCircle2 size={18} className={labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'} />
+            <CheckCircle2 size={18} className="text-primary-foreground" />
           ) : (
-            <ArrowRight size={18} className={labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'} />
+            <ArrowRight size={18} className="text-primary-foreground" />
           )}
         </Button>
       </View>

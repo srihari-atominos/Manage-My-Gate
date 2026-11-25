@@ -382,5 +382,61 @@ describe('Voice Assistant Universal Hybrid Input Experience', () => {
         '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY'
       );
     });
+
+    it('renders community amenities when user asks to book an amenity and navigates to the booking page on selection', async () => {
+      const msg: any = {
+        id: 'asst_amenity_book',
+        sender: 'assistant',
+        text: 'Here are the available community amenities you can book:\n1. Tennis Court (Sports)\n2. Swimming Pool (Aquatics)\n\nWhich amenity would you like to book?',
+        timestamp: Date.now(),
+        metadata: {
+          options: [
+            {
+              id: 'amenity_fac_tennis_01',
+              value: 'Tennis Court',
+              label: 'Tennis Court',
+              badge: 'Exclusive Hourly',
+              description: '₹500/hourly • 06:00 - 22:00 • Capacity: 4',
+              route: '/(resident)/amenities/booking/fac_tennis_01',
+            },
+            {
+              id: 'amenity_fac_pool_02',
+              value: 'Swimming Pool',
+              label: 'Swimming Pool',
+              badge: 'Shared Capacity',
+              description: 'Free • 06:00 - 20:00 • Capacity: 30',
+              route: '/(resident)/amenities/booking/fac_pool_02',
+            },
+          ],
+          interactiveConfig: {
+            mode: 'single',
+            targetField: 'amenityName',
+            allowDeselect: true,
+            allowCustomText: true,
+            title: 'Select Amenity to Book:',
+          },
+        },
+      };
+
+      const onNavigate = jest.fn();
+      const { getByTestId, getByText } = await render(
+        <VoiceAssistantChatBubble
+          message={msg}
+          onNavigate={onNavigate}
+        />
+      );
+
+      expect(getByText('Select Amenity to Book:')).toBeTruthy();
+      expect(getByText('Tennis Court')).toBeTruthy();
+      expect(getByText('Swimming Pool')).toBeTruthy();
+      expect(getByText('₹500/hourly • 06:00 - 22:00 • Capacity: 4')).toBeTruthy();
+
+      // Tapping Tennis Court immediately navigates to its booking page
+      await act(async () => {
+        fireEvent.press(getByTestId('ai-option-card-amenity_fac_tennis_01'));
+      });
+
+      expect(onNavigate).toHaveBeenCalledWith('/(resident)/amenities/booking/fac_tennis_01');
+    });
   });
 });

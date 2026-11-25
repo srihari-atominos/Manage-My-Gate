@@ -2,8 +2,8 @@ import { Icon } from './icon';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
 import { cva } from 'class-variance-authority';
-import * as LucideIcons from 'lucide-react-native';
 import { Check, Copy } from 'lucide-react-native';
+import { getLucideIcon } from './iconRegistry';
 import * as React from 'react';
 import { Clipboard, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from '../../src/utils/i18n';
@@ -67,7 +67,7 @@ const DetailRow = React.forwardRef<View, DetailRowProps>(
     }, [value]);
 
     const IconComponent = iconName
-      ? (LucideIcons as Record<string, any>)[iconName]
+      ? getLucideIcon(iconName)
       : undefined;
 
     const isPrimitiveValue =

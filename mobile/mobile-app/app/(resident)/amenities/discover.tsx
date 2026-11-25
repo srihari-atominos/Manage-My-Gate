@@ -198,7 +198,7 @@ export default function DiscoverAmenitiesScreen() {
           emptySubtitle={
             searchQuery
               ? t('adjust_search_filter', 'Try adjusting your search query or filter category.')
-              : t('no_facilities_registered', 'There are currently no community facilities registered in this estate.')
+              : t('no_facilities_registered', 'There are currently no community facilities registered in this community.')
           }
           contentContainerClassName="px-4 pt-3 pb-28"
           contentContainerStyle={{ paddingBottom: 110 }}

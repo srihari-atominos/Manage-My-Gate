@@ -14,7 +14,7 @@
 | **Option A (Phone OTP)** | **Phone:** `9999999999` (Country: India `+91 9999999999`) <br> **OTP Code:** `1234` *(4-digit OTP)* |
 | **Option B (Community Admin Email)** | **Email:** `naveenpv5886@gmail.com` <br> **Password:** `123456` *(or `1234`)* <br> **Community:** Nexus Community (Role: Community Admin) |
 | **Option C (Resident Email)** | **Email:** `naveen@atominosconsulting.com` <br> **Password:** `123456` *(or `1234`)* |
-| **iOS Build Number** | `24` |
+| **iOS Build Number** | `27` |
 | **Backend Environment** | `https://nahom.e3esg.com` |
 | **Notes / Instructions** | *See the "Review Notes for Apple Review Team" section below.* |
 
@@ -52,8 +52,7 @@ OPTION 3 — RESIDENT DEMO ACCOUNT:
 Backend Server Environment: https://nahom.e3esg.com (Dedicated live Nahom backend)
 
 DEVICE COMPATIBILITY NOTE:
-This app is designed and targeted as an iPhone-only application (supportsTablet: false). 
-If evaluating on an iPad, please review under standard iPhone Compatibility (1x/2x letterboxed) mode.
+Nahom is a native Universal iOS Application (supportsTablet: true). It runs natively full-screen on iPad in portrait and landscape; on large screens the content is centred at a readable maximum width on the app background.
 
 STEP-BY-STEP REVIEW WALKTHROUGH:
 
@@ -74,13 +73,16 @@ STEP-BY-STEP REVIEW WALKTHROUGH:
    - Tap the Flag icon on any neighbor's note to test the in-app "Report Note" modal (provides clear categorization of violations).
    - Tap the UserX icon to test "Block Neighbor", which immediately filters out and hides all content from that resident.
    - Switch to "+ Publish Note" to view our prominent zero-tolerance Community Conduct & EULA standards notice.
+   - Reports are delivered to the Nahom moderation team (support report queue) with the content ID, author, excerpt and reason; the user sees a failure message if delivery fails.
+   - Direct messages: open any resident chat from the Directory. The header has a Flag (Report conversation) and a UserX (Block resident) button; a blocked resident's messages are hidden and the composer is replaced by an Unblock bar.
+   - Notice Board: open any notice -> Comments. Each comment from another resident has a Flag (Report) and a UserX (Block) button; blocked users' comments are hidden immediately.
 
 4. REAL-WORLD SERVICES & BILLING (Guideline 3.1.3(e) Compliance):
    - Navigate to "Billing" -> "Community Maintenance Wallet".
    - In accordance with App Store Review Guideline 3.1.3(e) (Goods and Services Outside of the App), all payments within Nahom (such as maintenance assessments, utility dues, clubhouse rental deposits, and society maintenance wallet recharges) are strictly for physical property services consumed in the real world outside of the app. The app sells NO digital goods, digital tokens, or virtual unlocking of features.
 
 5. AI VOICE ASSISTANT:
-   - Tap the Floating Microphone button or Voice Assistant icon on the dashboard.
+   - Tap the sparkle (AI Assistant) icon in the header. On first use a consent sheet discloses that requests are sent to Google Gemini (a third-party AI service) and asks for explicit permission ("Agree & Continue" / "Not Now"). The rest of the app works without it.
    - Say: "How do I book the tennis court?" or "Show my maintenance bills".
    - The assistant transcribes in real-time via iOS speech recognition and responds with community recommendations.
 
@@ -101,17 +103,26 @@ Thank you for your assistance.
 
 ### Guideline 1.2 — User-Generated Content (Safety)
 - **Content Filtering & EULA**: Published community guidelines state zero tolerance for harassment, hate speech, vulgarity, or defamation.
-- **Reporting Mechanism**: Real-time `<ReportNoteModal>` allows residents to flag notes with categorized reasons directly into the administration review queue.
-- **Blocking Mechanism**: The `blockResident` storage utility allows users to block abusive authors, removing their notes immediately from local feeds.
+- **Reporting Mechanism**: `<ReportNoteModal>` (community notes and notice comments) submits categorized reports through `submitContentReport` to the `/support/reports` queue monitored by the Nahom team. Delivery failures are surfaced to the user and the sheet stays open for retry.
+- **Blocking Mechanism**: The `blockResident` storage utility lets users block abusive authors; their notes and notice comments are hidden immediately from the user's feeds.
+- **Published contact**: support@managemygate.com.
 
 ### Guideline 2.1 — App Completeness
 - **Zero Placeholder Data**: All placeholder texts ("Lorem Ipsum", "Coming Soon") have been audited and eliminated.
 - **Full ATS Compliance**: All production network traffic is routed via strict TLS 1.2+ HTTPS (`https://nahom.e3esg.com`).
 - **Gated Access Resolution**: Pre-configured demo Community Admin and Resident accounts provided in App Review Information.
 
+### Guideline 2.3.10 — Accurate Metadata & Platform Neutrality
+- No mentions of competing mobile platforms (Android, Google Play) inside iOS UI.
+- Update dialogs dynamically render "Open App Store" on iOS and route directly to the official Apple App Store ID (`https://apps.apple.com/app/id6809765747`).
+
 ### Guideline 3.1.3(e) — Goods and Services Outside of the App
 - All payments collected through Razorpay/UPI in Nahom are strictly for real-world physical property services (common area electricity, landscaping, security personnel fees, physical facility reservations).
 - No digital content, in-app features, or virtual consumable coins are sold.
+
+### Guideline 4.0 — Design & Device Layout (iPad & Compact Viewport)
+- Continuous scrolling enabled across all form factors (`scrollEnabled={true}`).
+- Adaptive layout scaling based on screen height (`useWindowDimensions`) ensures all controls, buttons, and legal links remain visible and accessible on both iPhone and iPad in compatibility mode.
 
 ### Guideline 4.8 — Sign in with Apple
 - Native `AppleAuthentication.AppleAuthenticationButton` is displayed with equal prominence alongside Google Sign-In on the iOS authentication screen.
@@ -119,10 +130,14 @@ Thank you for your assistance.
 ### Guideline 5.1.1 — Privacy & Info.plist
 - All permissions requested (`NSCameraUsageDescription`, `NSLocationWhenInUseUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`, `NSContactsUsageDescription`) feature specific, contextual purpose explanations.
 - Permissions are requested only when the user taps corresponding features (contextual prompt timing).
+- All custom pre-permission dialogs strictly use neutral wording ("Continue" or "Next"), completely avoiding coercive terms ("Allow Camera" or "Enable Camera").
 
 ### Guideline 5.1.1(v) — Account Deletion
 - In-app Account Deletion is provided on `AccountScreen`, `SettingsScreen`, and `NoCommunityScreen`.
 - Triggers immediate backend permanent purge via `DELETE /api/v1/users/me`.
+
+### Guideline 5.1.2(i) — Third-Party AI Data Sharing
+- `AiDataConsentModal` is shown before first use of the AI Assistant. It names Google Gemini, lists what is shared (voice/text requests and the community context needed to answer), states the purpose, links the Privacy Policy, and requires explicit agreement. Declining leaves all other app features available.
 
 ### Guideline 5.1.2 — Privacy Manifest
 - `privacyManifests` in `app.json` declares required reason APIs (`UserDefaults`: `CA92.1`, `FileTimestamp`: `C617.1`, `SystemBootTime`: `35F9.1`, `DiskSpace`: `E174.1`).

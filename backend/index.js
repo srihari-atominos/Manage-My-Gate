@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -30,6 +31,15 @@ app.set('etag', false);
 // Set up Correlation ID tracking and HTTP logging first
 app.use(correlationIdMiddleware);
 app.use(httpLoggerMiddleware);
+
+// Gzip/deflate compression for all API payloads over 1KB
+app.use(compression({
+  threshold: 1024,
+  filter: (req, res) => {
+    if (req.headers['x-no-compression']) return false;
+    return compression.filter(req, res);
+  },
+}));
 
 const defaultAllowedHeaders = [
   'Content-Type',
@@ -199,6 +209,11 @@ app.use(['/api', '/api/v1', '/api/v2'], pageNotFound);
 // Privacy policy public route
 app.get('/privacy-policy', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'privacy-policy.html'));
+});
+
+// Terms of service public route (Apple App Store Guideline 1.2 & 2.1)
+app.get('/terms', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'terms.html'));
 });
 
 // Refund & cancellation policy public route

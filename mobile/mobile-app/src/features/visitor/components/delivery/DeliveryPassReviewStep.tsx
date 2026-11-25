@@ -89,19 +89,23 @@ export const DeliveryPassReviewStep: React.FC<DeliveryPassReviewStepProps> = ({
             value={
               validity.validityDuration === 'CUSTOM' ? (
                 <StatusBadge
-                  label={`Custom (${validity.customStartTime || '02:00 PM'} - ${validity.customEndTime || '06:00 PM'})`}
+                  label={`Custom (${validity.customVisitDate ? `${validity.customVisitDate} ` : ''}${validity.customStartTime || '02:00 PM'} - ${validity.customEndTime || '06:00 PM'})`}
                   variant="info"
                 />
               ) : (
                 <StatusBadge
                   label={
-                    validity.validityDuration === 'THIRTY_MINS'
+                    validity.validityDuration === 'IMMEDIATE'
+                      ? 'Arriving Now (15 Mins)'
+                      : validity.validityDuration === 'FULL_DAY' || validity.validityDuration === 'END_OF_DAY' || validity.validityDuration === 'TODAY'
+                      ? 'Full Day Pass'
+                      : validity.validityDuration === 'THIRTY_MINS'
                       ? '30 Minutes Quick Pass'
                       : validity.validityDuration === 'ONE_HOUR'
                       ? '1 Hour Pass'
                       : validity.validityDuration === 'TWO_HOURS'
                       ? '2 Hours Pass'
-                      : 'Valid Until Midnight Today'
+                      : 'Valid Until Midnight'
                   }
                   variant="info"
                 />

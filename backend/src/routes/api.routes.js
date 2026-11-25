@@ -8,6 +8,8 @@ import deviceTokenRouter from '../features/deviceToken/deviceToken.routes.js';
 import integrationHubRouter from '../features/integrationHub/integrationHub.router.js';
 import organizationRouter from '../features/organization/organization.router.js';
 import auditLogRouter from '../features/auditLog/auditLog.router.js';
+import auditLogSettingRouter from '../features/auditLogSetting/auditLogSetting.router.js';
+import dockerLogRouter from '../features/dockerLog/dockerLog.router.js';
 import workspaceRouter from '../features/workspace/workspace.router.js';
 
 import messageTemplateRouter from '../features/messageTemplate/messageTemplate.router.js';
@@ -79,6 +81,8 @@ router.use('/directory-messages', directoryMessageRouter);
 router.use('/integrations', integrationHubRouter);
 router.use('/organizations', organizationRouter);
 router.use('/audit-logs', auditLogRouter);
+router.use('/audit-log-settings', auditLogSettingRouter);
+router.use('/docker-logs', dockerLogRouter);
 router.use('/workspaces', workspaceRouter);
 router.use('/notices', noticeBoardRouter);
 router.use('/polls', pollRouter);

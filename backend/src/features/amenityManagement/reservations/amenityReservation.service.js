@@ -961,6 +961,10 @@ export class AmenityReservationService {
       throw new HttpError(404, 'Reservation not found');
     }
 
+    const facility = reservation.facilityId
+      ? await amenityFacilityRepository.findById(reservation.facilityId, orgId, session)
+      : null;
+
     if (reservation.approvalStatus !== 'PENDING_REVIEW') {
       throw new HttpError(
         409,
@@ -1050,6 +1054,31 @@ export class AmenityReservationService {
 
         amenityManagementEvents.emit(AMENITY_EVENTS.RESERVATION_CONFIRMED, updatedReservation);
       }
+
+      const resObj = updatedReservation?.toObject ? updatedReservation.toObject() : updatedReservation;
+      const approvalPayload = {
+        ...resObj,
+        facility: facility
+          ? {
+              _id: facility._id,
+              name: facility.name,
+              images: facility.images,
+              location: facility.location,
+              pricingConfig: facility.pricingConfig,
+            }
+          : null,
+        pass: pass
+          ? {
+              _id: pass._id,
+              qrCode: pass.qrCode,
+              passType: pass.passType,
+              validUntil: pass.validUntil,
+            }
+          : null,
+        rawToken: rawToken || null,
+        action: 'APPROVED',
+      };
+      amenityManagementEvents.emit(AMENITY_EVENTS.AMENITY_BOOKING_APPROVED, approvalPayload);
 
       return { reservation: updatedReservation, pass, rawToken };
     }
@@ -1187,6 +1216,24 @@ export class AmenityReservationService {
       }
 
       amenityManagementEvents.emit(AMENITY_EVENTS.RESERVATION_CANCELLED, updatedReservation);
+
+      const resObj = updatedReservation?.toObject ? updatedReservation.toObject() : updatedReservation;
+      const rejectionPayload = {
+        ...resObj,
+        facility: facility
+          ? {
+              _id: facility._id,
+              name: facility.name,
+              images: facility.images,
+              location: facility.location,
+            }
+          : null,
+        rejectionReason: notes || 'Rejected by administrator',
+        refundAmount,
+        refundMethod: isWalletPayment ? 'WALLET' : null,
+        action: 'REJECTED',
+      };
+      amenityManagementEvents.emit(AMENITY_EVENTS.AMENITY_BOOKING_REJECTED, rejectionPayload);
 
       return { reservation: updatedReservation };
     }

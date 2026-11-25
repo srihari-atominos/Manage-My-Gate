@@ -30,6 +30,14 @@ describe('Notification Deep-Linking & Route Resolution', () => {
       expect(resolveNotificationRoute(payload)).toBe('/(resident)/visitor/resident-passes');
     });
 
+    it('routes VISITOR_PASS_CREATED and VISITOR_PASS_REVOKED to resident passes screen', () => {
+      expect(resolveNotificationRoute({ type: 'VISITOR_PASS_CREATED' })).toBe('/(resident)/visitor/resident-passes');
+      expect(resolveNotificationRoute({ type: 'VISITOR_PASS_REVOKED' })).toBe('/(resident)/visitor/resident-passes');
+      expect(resolveNotificationRoute({ type: 'VISITOR_CHECKED_IN' })).toBe('/(resident)/visitor/resident-passes');
+      expect(resolveNotificationRoute({ type: 'VISITOR_CHECKED_OUT' })).toBe('/(resident)/visitor/resident-passes');
+      expect(resolveNotificationRoute({ type: 'GATE_APPROVAL' })).toBe('/(resident)/visitor/walk-ins');
+    });
+
     it('routes COMPLAINT with entityId to tickets screen with query param', () => {
       const payload = {
         notificationId: 'notif-3',

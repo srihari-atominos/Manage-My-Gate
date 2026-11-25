@@ -30,3 +30,5 @@ export * from './GlobalFilterPanel';
 export * from './RowsPerPageDropdown';
 
 export * from './DraggableSpeedDial';
+export * from './iconRegistry';
+

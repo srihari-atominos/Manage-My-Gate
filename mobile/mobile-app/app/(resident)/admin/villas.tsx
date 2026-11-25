@@ -240,12 +240,12 @@ export default function VillaManagementScreen() {
         )}
       </View>
 
-      {/* Physics-based Draggable Speed Dial FAB */}
+      {/* Anchored Speed Dial FAB */}
       <DraggableSpeedDial
         actions={speedDialActions}
-        initialBottom={24}
+        initialBottom={112}
         initialRight={20}
-        accessibilityLabel={t('villa_actions', 'Villa Actions')}
+        accessibilityLabel={t('villa_actions', 'Unit Actions')}
       />
 
       {/* Details Dialog */}

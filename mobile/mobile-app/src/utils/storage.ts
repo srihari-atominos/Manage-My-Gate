@@ -4,6 +4,15 @@ import * as SecureStore from 'expo-secure-store';
 const memoryCache: Record<string, string | null> = {};
 const sessionMemoryCache: Record<string, string> = {};
 
+let isSecureStoreAvailablePromise: Promise<boolean> | null = null;
+const checkSecureStoreAvailable = (): Promise<boolean> => {
+  if (Platform.OS === 'web') return Promise.resolve(false);
+  if (!isSecureStoreAvailablePromise) {
+    isSecureStoreAvailablePromise = SecureStore.isAvailableAsync().catch(() => false);
+  }
+  return isSecureStoreAvailablePromise;
+};
+
 export const storage = {
   getItem: async (key: string): Promise<string | null> => {
     if (key in memoryCache) {
@@ -22,7 +31,7 @@ export const storage = {
       return null;
     }
     try {
-      const isAvailable = await SecureStore.isAvailableAsync();
+      const isAvailable = await checkSecureStoreAvailable();
       if (isAvailable) {
         const val = await SecureStore.getItemAsync(key);
         memoryCache[key] = val;
@@ -48,7 +57,7 @@ export const storage = {
       return;
     }
     try {
-      const isAvailable = await SecureStore.isAvailableAsync();
+      const isAvailable = await checkSecureStoreAvailable();
       if (isAvailable) {
         await SecureStore.setItemAsync(key, value);
         return;
@@ -72,7 +81,7 @@ export const storage = {
       return;
     }
     try {
-      const isAvailable = await SecureStore.isAvailableAsync();
+      const isAvailable = await checkSecureStoreAvailable();
       if (isAvailable) {
         await SecureStore.deleteItemAsync(key);
         return;

@@ -60,7 +60,7 @@ const DeleteAccountPage = () => {
       canonical.rel = 'canonical'
       document.head.appendChild(canonical)
     }
-    canonical.href = 'https://managemygate.e3esg.com/delete-account'
+    canonical.href = 'https://nahom.e3esg.com/delete-account'
   }, [])
 
   // Handle Unauthenticated Public Request Submission
