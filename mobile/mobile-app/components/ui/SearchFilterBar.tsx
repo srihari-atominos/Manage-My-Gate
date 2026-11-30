@@ -66,7 +66,7 @@ export interface SearchFilterBarProps
   className?: string;
 }
 
-export const SearchFilterBar = React.forwardRef<View, SearchFilterBarProps>(
+export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>, SearchFilterBarProps>(
   (
     {
       searchValue,

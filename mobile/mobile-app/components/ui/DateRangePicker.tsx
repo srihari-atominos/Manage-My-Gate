@@ -106,7 +106,7 @@ export interface DateRangePickerProps
   className?: string;
 }
 
-export const DateRangePicker = React.forwardRef<View, DateRangePickerProps>(
+export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>, DateRangePickerProps>(
   (
     {
       startDate,

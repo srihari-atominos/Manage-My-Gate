@@ -46,13 +46,13 @@ jest.mock('react-native-worklets', () => ({
   serializableMappingCache: new Map(),
   makeMutable: jest.fn((val) => ({ value: val })),
 }));
+// Reanimated 4 is loaded through `./jest.resolver.js`, which forces its web (plain JS)
+// implementations under Jest. That is what makes `react-native-reanimated/mock` loadable
+// here: previously it pulled in `initializers.native.ts` and threw
+// "[Reanimated] `setCSSEventHandler` is not available in JSReanimated.".
+// The overrides below keep animation callbacks synchronous so tests can assert on
+// post-animation state without timers.
 jest.mock('react-native-reanimated', () => {
-  try {
-    const { JSReanimated } = require('react-native-reanimated/src/ReanimatedModule/js-reanimated/JSReanimated');
-    if (JSReanimated && JSReanimated.prototype) {
-      JSReanimated.prototype.setCSSEventHandler = () => {};
-    }
-  } catch (e) {}
   const Reanimated = require('react-native-reanimated/mock');
   return {
     ...Reanimated,

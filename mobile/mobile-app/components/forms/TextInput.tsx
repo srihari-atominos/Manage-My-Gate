@@ -39,7 +39,7 @@ export interface TextInputProps extends RNTextInputProps {
   wrapperStyle?: any;
 }
 
-export const TextInput = forwardRef<RNTextInput, TextInputProps>(
+export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, TextInputProps>(
   (
     {
       label,

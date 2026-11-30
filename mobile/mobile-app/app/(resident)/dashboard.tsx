@@ -24,7 +24,7 @@ export default function DashboardScreen() {
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
   const [customiseOpen, setCustomiseOpen] = React.useState(false);
-  const scrollViewRef = React.useRef<ScrollView>(null);
+  const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { scrollHandlerProps, headerTranslateY, registerScrollRef } = useBottomNavScroll();
   const insets = useSafeAreaInsets();
 

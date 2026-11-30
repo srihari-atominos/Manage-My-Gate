@@ -76,7 +76,7 @@ const confirmationModalVariants = cva(
   }
 );
 
-const ConfirmationModal = React.forwardRef<View, ConfirmationModalProps>(
+const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, ConfirmationModalProps>(
   (
     {
       visible,

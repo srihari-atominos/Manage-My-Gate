@@ -180,7 +180,7 @@ function PulsingDot({ color, size }: { color: string; size: 'sm' | 'md' }) {
   );
 }
 
-const StatusBadge = React.forwardRef<View, StatusBadgeProps>(
+const StatusBadge = React.forwardRef<React.ComponentRef<typeof View>, StatusBadgeProps>(
   ({ label, variant = 'neutral', size = 'md', dot = false, className, style, ...props }, ref) => {
     const { colorScheme } = useColorScheme();
     const isDark = colorScheme === 'dark';

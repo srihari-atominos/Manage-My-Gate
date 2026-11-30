@@ -96,7 +96,7 @@ export interface TabBarProps extends VariantProps<typeof tabBarVariants> {
   className?: string;
 }
 
-export const TabBar = React.forwardRef<View, TabBarProps>(
+export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarProps>(
   (
     {
       tabs,

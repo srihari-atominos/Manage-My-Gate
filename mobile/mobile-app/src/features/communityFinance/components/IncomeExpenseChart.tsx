@@ -161,7 +161,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   );
 
   // Horizontal ScrollView ref for auto-positioning at the latest date
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const isInitialScrollDone = useRef(false);
 
   // Smooth 3D Extrusion Entrance Animation

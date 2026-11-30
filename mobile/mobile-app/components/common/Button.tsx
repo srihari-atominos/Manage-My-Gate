@@ -38,7 +38,7 @@ export interface ButtonProps extends PressableProps {
   adjustsFontSizeToFit?: boolean;
 }
 
-export const Button = forwardRef<View, ButtonProps>(
+export const Button = forwardRef<React.ComponentRef<typeof View>, ButtonProps>(
   (
     {
       children,

@@ -10,8 +10,13 @@
     "ios": "node --max-old-space-size=8192 node_modules/expo/bin/cli start --go -c --ios",
     "web": "node --max-old-space-size=8192 node_modules/expo/bin/cli start -c --web",
     "clean": "rm -rf .expo node_modules",
-    "test": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js",
-    "test:coverage": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app components src --max-warnings=-1",
+    "lint:errors": "eslint app components src --quiet",
+    "lint:fix": "eslint app components src --fix",
+    "test": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js --forceExit --maxWorkers=4",
+    "test:coverage": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js --coverage --forceExit --maxWorkers=4",
+    "test:openhandles": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js --detectOpenHandles --runInBand",
     "test:e2e:visitor": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js -c e2e/jest.e2e.config.js --runInBand --forceExit",
     "test:e2e:amenity": "node --max-old-space-size=4096 node_modules/jest/bin/jest.js -c e2e/jest.amenity.config.js --runInBand --forceExit",
     "postinstall": "node scripts/patch-css-interop.js",
@@ -24,7 +29,6 @@
   },
   "dependencies": {
     "@expo-google-fonts/hanken-grotesk": "^0.4.3",
-    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@gorhom/bottom-sheet": "^5.2.14",
     "@hookform/resolvers": "^5.4.0",
     "@react-native-community/netinfo": "^12.0.1",
@@ -110,6 +114,8 @@
     "@types/node": "^22.10.1",
     "@types/react": "~19.3.0",
     "babel-jest": "^29.7.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "^58.0.4",
     "jest": "~30.5.2",
     "jest-environment-jsdom": "^29.7.0",
     "jest-expo": "~58.0.13",
@@ -124,9 +130,11 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "resolver": "./jest.resolver.js",
     "setupFilesAfterEnv": [
       "./jest.setup.js"
     ],
+    "testTimeout": 15000,
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|lucide-react-native|@testing-library/.*|@rn-primitives/.*|immer|react-redux|@reduxjs/toolkit|expo-router|standard-navigation)"
     ],

@@ -188,7 +188,7 @@ export function AnimatedSplash() {
       pointerEvents={exiting.current ? 'none' : 'auto'}
       style={[StyleSheet.absoluteFill, overlayStyle, styles.container]}
     >
-      <StatusBar barStyle="light-content" backgroundColor="#0D1015" />
+      <StatusBar barStyle="light-content" />
 
       {/* Ambient Radial Orange Glow */}
       <Animated.View style={[ambientStyle, styles.ambientGlow]} />

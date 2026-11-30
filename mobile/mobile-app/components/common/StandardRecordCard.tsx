@@ -28,7 +28,7 @@ export const formatCardTimestamp = formatRelativeTime;
  * @deprecated StandardRecordCard is deprecated in favor of `ListCard` (`@/components/ui/ListCard`).
  * This component is maintained as a temporary backwards-compatibility wrapper and will be removed in a future release.
  */
-export const StandardRecordCard = React.forwardRef<View, StandardRecordCardProps>(
+export const StandardRecordCard = React.forwardRef<React.ComponentRef<typeof View>, StandardRecordCardProps>(
   ({ statusBadge, rightContent, ...props }, ref) => {
     const combinedRightContent = statusBadge ? (
       <>

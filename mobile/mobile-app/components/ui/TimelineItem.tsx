@@ -50,7 +50,7 @@ const timelineItemVariants = cva(
   }
 );
 
-const TimelineItem = React.forwardRef<View, TimelineItemProps>(
+const TimelineItem = React.forwardRef<React.ComponentRef<typeof View>, TimelineItemProps>(
   (
     {
       senderName,

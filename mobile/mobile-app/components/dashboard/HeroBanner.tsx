@@ -183,7 +183,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const isInteractingRef = useRef(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const dragStartXRef = useRef<number | null>(null);

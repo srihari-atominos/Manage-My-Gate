@@ -89,6 +89,7 @@ export const syncPermissions = async () => {
     const adminEmail = (process.env.SUPER_ADMIN_EMAIL || 'admin@enterprise.com').trim().toLowerCase();
     const adminUsername = (process.env.SUPER_ADMIN_USERNAME || 'superadmin').trim();
     const adminPassword = process.env.SUPER_ADMIN_PASSWORD || 'SuperAdminPwd@123!';
+    const adminPhone = (process.env.SUPER_ADMIN_PHONE || '+919999999999').trim();
 
     const { hashPassword } = await import('./crypto.utils.js');
     const User = (await import('../features/user/user.model.js')).default;
@@ -109,10 +110,12 @@ export const syncPermissions = async () => {
         email: adminEmail,
         username: adminUsername,
         password: adminPassword,
+        phone: adminPhone,
+        phoneVerified: true,
         status: 'Active',
         roles: [superAdminRole._id],
       });
-      logger.info(`Successfully bootstrapped default Super Admin user: email="${adminEmail}", username="${adminUsername}"`);
+      logger.info(`Successfully bootstrapped default Super Admin user: email="${adminEmail}", username="${adminUsername}", phone="${adminPhone}"`);
     } else {
       const hashedPassword = await hashPassword(adminPassword);
       await User.updateOne(
@@ -121,12 +124,16 @@ export const syncPermissions = async () => {
           email: adminEmail,
           username: adminUsername,
           password: hashedPassword, 
+          phone: adminPhone,
+          phoneVerified: true,
           status: 'Active', 
           $addToSet: { roles: superAdminRole._id }
         }
       );
       targetUser.status = 'Active';
-      logger.info(`Updated existing Super Admin user credentials: email="${adminEmail}", username="${adminUsername}"`);
+      targetUser.phone = adminPhone;
+      targetUser.phoneVerified = true;
+      logger.info(`Updated existing Super Admin user credentials: email="${adminEmail}", username="${adminUsername}", phone="${adminPhone}"`);
     }
 
     // 7. Link Super Admin user to the Platform organization

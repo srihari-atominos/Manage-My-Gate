@@ -161,7 +161,7 @@ export const ManualBookingModal: React.FC<ManualBookingModalProps> = ({
           <Button
             variant="default"
             disabled={loading}
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => void handleSubmit(onSubmit)()}
             className="mt-3 bg-primary py-3.5"
             accessibilityLabel="Create Admin Reservation"
           >

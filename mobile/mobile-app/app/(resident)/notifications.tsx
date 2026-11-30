@@ -23,7 +23,10 @@ import {
 } from 'lucide-react-native';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
-import { mapActionUrlToMobileRoute } from '@/src/features/notification/utils/notificationNavigation';
+import {
+  mapActionUrlToMobileRoute,
+  resolveNotificationRoute,
+} from '@/src/features/notification/utils/notificationNavigation';
 import {
   InvitationDetailModal,
   extractInvitationToken,

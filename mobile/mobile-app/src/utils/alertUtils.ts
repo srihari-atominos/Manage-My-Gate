@@ -42,7 +42,7 @@ export const installLocalizedAlertTranslation = () => {
       text: state.translate(button.text),
     }));
     state.originalAlert(
-      (state.translate(title) || '') as string,
+      (state.translate(title ?? undefined) || '') as string,
       message ? ((state.translate(message) || undefined) as string | undefined) : undefined,
       localizedButtons,
       options

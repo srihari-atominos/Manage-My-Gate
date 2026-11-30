@@ -87,7 +87,7 @@ const kpiCardVariants = cva(
   }
 );
 
-const KPICard = React.forwardRef<View, KPICardProps>(
+const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
   (
     {
       title,

@@ -1,0 +1,2344 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) size "default" keeps its touch-target tokens: size-default 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      size default
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) size "icon" keeps its touch-target tokens: size-icon 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 h-11 w-11 sm:h-10 sm:w-10 rounded-xl shadow-2xs shrink-0 min-h-11 min-w-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      size icon
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) size "lg" keeps its touch-target tokens: size-lg 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs rounded-2xl px-6 sm:px-7 sm:min-h-12 min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base tracking-tight font-sans text-primary-foreground font-bold text-[17px] text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      size lg
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) size "sm" keeps its touch-target tokens: size-sm 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center bg-primary active:opacity-90 shadow-2xs gap-1.5 rounded-xl px-3 sm:px-4 sm:min-h-9.5 min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base tracking-tight font-sans text-primary-foreground font-bold text-[14px] text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      size sm
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "default" is unchanged in both schemes: default-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      default action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "default" is unchanged in both schemes: default-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      default action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "destructive" is unchanged in both schemes: destructive-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-rose-600 active:bg-rose-700 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-white font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      Destructive Action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "destructive" is unchanged in both schemes: destructive-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-rose-600 active:bg-rose-700 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-white font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      Destructive Action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "ghost" is unchanged in both schemes: ghost-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-primary/10 active:text-primary px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary dark:text-foreground font-semibold group-active:text-primary text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      ghost action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "ghost" is unchanged in both schemes: ghost-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-primary/10 active:text-primary px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary dark:text-foreground font-semibold group-active:text-primary text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      ghost action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "info" is unchanged in both schemes: info-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 border border-blue-500/30 bg-blue-50/80 dark:bg-blue-950/40 active:bg-blue-100 dark:active:bg-blue-900/60 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-blue-700 dark:text-blue-400 font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      info action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "info" is unchanged in both schemes: info-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 border border-blue-500/30 bg-blue-50/80 dark:bg-blue-950/40 active:bg-blue-100 dark:active:bg-blue-900/60 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-blue-700 dark:text-blue-400 font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      info action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "link" is unchanged in both schemes: link-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 shadow-none min-h-12 px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary font-bold group-active:underline text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      link action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "link" is unchanged in both schemes: link-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 shadow-none min-h-12 px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary font-bold group-active:underline text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      link action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "outline" is unchanged in both schemes: outline-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 border border-primary/30 dark:border-border/80 bg-card active:bg-secondary/70 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary dark:text-foreground font-semibold group-active:text-primary text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      outline action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "outline" is unchanged in both schemes: outline-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 border border-primary/30 dark:border-border/80 bg-card active:bg-secondary/70 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary dark:text-foreground font-semibold group-active:text-primary text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      outline action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "primary" is unchanged in both schemes: primary-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      primary action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "primary" is unchanged in both schemes: primary-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      primary action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "secondary" is unchanged in both schemes: secondary-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-secondary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-secondary-foreground font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      Secondary Action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "secondary" is unchanged in both schemes: secondary-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-secondary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-secondary-foreground font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      Secondary Action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "success" is unchanged in both schemes: success-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-white font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      success action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "success" is unchanged in both schemes: success-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-white font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      success action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "warning" is unchanged in both schemes: warning-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 border border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-900/60 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-amber-700 dark:text-amber-400 font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      warning action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Button (canonical: components/ui/button.tsx, 181 importers) variant "warning" is unchanged in both schemes: warning-light 1`] = `
+<View>
+  <View
+    accessibilityRole="button"
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": false,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="group flex-row items-center justify-center gap-2 border border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-900/60 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    role="button"
+    style={
+      [
+        undefined,
+        null,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="phone-md:text-base text-[16px] tracking-tight font-sans text-amber-700 dark:text-amber-400 font-bold text-center"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      numberOfLines={1}
+    >
+      warning action
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots KPICard renders unchanged in dark scheme: dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": true,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="w-[150px] rounded-2xl p-3 phone-md:p-3.5 border justify-between active:bg-secondary/70 min-h-[118px] phone-md:min-h-[124px] bg-card border-border/70 shadow-2xs"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+  >
+    <View
+      className="flex-row items-center justify-between mb-1"
+    >
+      <View />
+    </View>
+    <View
+      className="justify-end min-h-[58px]"
+    >
+      <Text
+        adjustsFontSizeToFit={true}
+        className="text-left text-base phone-md:text-lg font-bold text-foreground tracking-tight"
+        dir="ltr"
+        maxFontSizeMultiplier={1.35}
+        minimumFontScale={0.8}
+        numberOfLines={1}
+      >
+        ₹12,400
+      </Text>
+      <Text
+        adjustsFontSizeToFit={true}
+        className="phone-md:text-base text-left text-xs font-semibold text-muted-foreground mt-0.5 leading-snug"
+        dir="ltr"
+        maxFontSizeMultiplier={1.35}
+        minimumFontScale={0.82}
+        numberOfLines={1}
+      />
+      <View
+        className="h-3"
+      />
+    </View>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots KPICard renders unchanged in light scheme: light 1`] = `
+<View>
+  <View
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": true,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    className="w-[150px] rounded-2xl p-3 phone-md:p-3.5 border justify-between active:bg-secondary/70 min-h-[118px] phone-md:min-h-[124px] bg-card border-border/70 shadow-2xs"
+    collapsable={false}
+    focusable={true}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+  >
+    <View
+      className="flex-row items-center justify-between mb-1"
+    >
+      <View />
+    </View>
+    <View
+      className="justify-end min-h-[58px]"
+    >
+      <Text
+        adjustsFontSizeToFit={true}
+        className="text-left text-base phone-md:text-lg font-bold text-foreground tracking-tight"
+        dir="ltr"
+        maxFontSizeMultiplier={1.35}
+        minimumFontScale={0.8}
+        numberOfLines={1}
+      >
+        ₹12,400
+      </Text>
+      <Text
+        adjustsFontSizeToFit={true}
+        className="phone-md:text-base text-left text-xs font-semibold text-muted-foreground mt-0.5 leading-snug"
+        dir="ltr"
+        maxFontSizeMultiplier={1.35}
+        minimumFontScale={0.82}
+        numberOfLines={1}
+      />
+      <View
+        className="h-3"
+      />
+    </View>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Skeleton (loading state) renders unchanged in dark scheme: dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    className="w-full flex-col"
+  >
+    <View
+      className="h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card"
+      style={
+        [
+          {
+            "opacity": 1,
+          },
+          {},
+          undefined,
+        ]
+      }
+    >
+      <View
+        className="h-10 w-10 rounded-full bg-muted shrink-0"
+      />
+      <View
+        className="flex-1 justify-center gap-2"
+      >
+        <View
+          className="h-4 w-[60%] rounded-sm bg-muted"
+        />
+        <View
+          className="h-3 w-[40%] rounded-sm bg-muted"
+        />
+      </View>
+    </View>
+    <View
+      className="h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card"
+      style={
+        [
+          {
+            "opacity": 1,
+          },
+          {},
+          undefined,
+        ]
+      }
+    >
+      <View
+        className="h-10 w-10 rounded-full bg-muted shrink-0"
+      />
+      <View
+        className="flex-1 justify-center gap-2"
+      >
+        <View
+          className="h-4 w-[60%] rounded-sm bg-muted"
+        />
+        <View
+          className="h-3 w-[40%] rounded-sm bg-muted"
+        />
+      </View>
+    </View>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots Skeleton (loading state) renders unchanged in light scheme: light 1`] = `
+<View>
+  <View
+    className="w-full flex-col"
+  >
+    <View
+      className="h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card"
+      style={
+        [
+          {
+            "opacity": 1,
+          },
+          {},
+          undefined,
+        ]
+      }
+    >
+      <View
+        className="h-10 w-10 rounded-full bg-muted shrink-0"
+      />
+      <View
+        className="flex-1 justify-center gap-2"
+      >
+        <View
+          className="h-4 w-[60%] rounded-sm bg-muted"
+        />
+        <View
+          className="h-3 w-[40%] rounded-sm bg-muted"
+        />
+      </View>
+    </View>
+    <View
+      className="h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card"
+      style={
+        [
+          {
+            "opacity": 1,
+          },
+          {},
+          undefined,
+        ]
+      }
+    >
+      <View
+        className="h-10 w-10 rounded-full bg-muted shrink-0"
+      />
+      <View
+        className="flex-1 justify-center gap-2"
+      >
+        <View
+          className="h-4 w-[60%] rounded-sm bg-muted"
+        />
+        <View
+          className="h-3 w-[40%] rounded-sm bg-muted"
+        />
+      </View>
+    </View>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "critical" is unchanged in both schemes: critical-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityLabel="Status: CRITICAL"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#f3e8ff",
+          "borderColor": "#e9d5ff",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#7e22ce",
+        }
+      }
+    >
+      CRITICAL
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "critical" is unchanged in both schemes: critical-light 1`] = `
+<View>
+  <View
+    accessibilityLabel="Status: CRITICAL"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#f3e8ff",
+          "borderColor": "#e9d5ff",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#7e22ce",
+        }
+      }
+    >
+      CRITICAL
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "danger" is unchanged in both schemes: danger-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityLabel="Status: danger"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#fee2e2",
+          "borderColor": "#fecaca",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#b91c1c",
+        }
+      }
+    >
+      danger
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "danger" is unchanged in both schemes: danger-light 1`] = `
+<View>
+  <View
+    accessibilityLabel="Status: danger"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#fee2e2",
+          "borderColor": "#fecaca",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#b91c1c",
+        }
+      }
+    >
+      danger
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "gold" is unchanged in both schemes: gold-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityLabel="Status: gold"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#fbf7ee",
+          "borderColor": "#f0e3c5",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#997328",
+        }
+      }
+    >
+      gold
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "gold" is unchanged in both schemes: gold-light 1`] = `
+<View>
+  <View
+    accessibilityLabel="Status: gold"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#fbf7ee",
+          "borderColor": "#f0e3c5",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#997328",
+        }
+      }
+    >
+      gold
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "info" is unchanged in both schemes: info-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityLabel="Status: info"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#dbeafe",
+          "borderColor": "#bfdbfe",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#1d4ed8",
+        }
+      }
+    >
+      info
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "info" is unchanged in both schemes: info-light 1`] = `
+<View>
+  <View
+    accessibilityLabel="Status: info"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#dbeafe",
+          "borderColor": "#bfdbfe",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#1d4ed8",
+        }
+      }
+    >
+      info
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "neutral" is unchanged in both schemes: neutral-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityLabel="Status: neutral"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#f3f4f6",
+          "borderColor": "#e5e7eb",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#374151",
+        }
+      }
+    >
+      neutral
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "neutral" is unchanged in both schemes: neutral-light 1`] = `
+<View>
+  <View
+    accessibilityLabel="Status: neutral"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#f3f4f6",
+          "borderColor": "#e5e7eb",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#374151",
+        }
+      }
+    >
+      neutral
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "success" is unchanged in both schemes: success-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityLabel="Status: Success"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#dcfce7",
+          "borderColor": "#bbf7d0",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#15803d",
+        }
+      }
+    >
+      Success
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "success" is unchanged in both schemes: success-light 1`] = `
+<View>
+  <View
+    accessibilityLabel="Status: Success"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#dcfce7",
+          "borderColor": "#bbf7d0",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#15803d",
+        }
+      }
+    >
+      Success
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "warning" is unchanged in both schemes: warning-dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    accessibilityLabel="Status: warning"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#fef3c7",
+          "borderColor": "#fde68a",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#b45309",
+        }
+      }
+    >
+      warning
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots StatusBadge (the live status palette, 145 *-status-* usages) variant "warning" is unchanged in both schemes: warning-light 1`] = `
+<View>
+  <View
+    accessibilityLabel="Status: warning"
+    accessibilityRole="text"
+    accessible={true}
+    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    style={
+      [
+        {
+          "backgroundColor": "#fef3c7",
+          "borderColor": "#fde68a",
+          "borderWidth": 1,
+        },
+        undefined,
+      ]
+    }
+  >
+    <Text
+      adjustsFontSizeToFit={false}
+      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      dir="ltr"
+      maxFontSizeMultiplier={1.35}
+      minimumFontScale={0.85}
+      style={
+        {
+          "color": "#b45309",
+        }
+      }
+    >
+      warning
+    </Text>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots TextInput (canonical: components/forms/TextInput.tsx, 91 importers) error state is unchanged: error 1`] = `
+<View>
+  <View
+    className="w-full"
+  >
+    <View
+      className="flex-row items-center justify-between gap-2 mb-1.5"
+    >
+      <Text
+        adjustsFontSizeToFit={true}
+        className="flex-1 min-w-0 text-xs font-bold text-foreground"
+        minimumFontScale={0.75}
+        numberOfLines={2}
+        style={
+          {
+            "fontWeight": "bold",
+          }
+        }
+      >
+        Flat number
+      </Text>
+    </View>
+    <View
+      className="flex-row rounded-2xl border dark:bg-[#1C1C20] px-3.5 py-3 transition-colors items-center dark:border-border/50 border-destructive bg-destructive/5 shadow-sm"
+    >
+      <TextInput
+        accessibilityLabel="Flat number"
+        accessibilityState={
+          {
+            "disabled": false,
+          }
+        }
+        className="min-w-0 flex-1 text-[13.5px] text-foreground self-stretch outline-none focus:outline-none focus-visible:outline-none font-sans py-1.5 min-h-[38px]"
+        maxFontSizeMultiplier={1.35}
+        onBlur={[Function]}
+        onChangeText={[Function]}
+        onFocus={[Function]}
+        placeholderTextColor="#5F6B7A"
+        style={
+          [
+            {
+              "backgroundColor": "transparent",
+              "includeFontPadding": false,
+              "outline": "none",
+              "outlineColor": "transparent",
+              "outlineStyle": "none",
+              "outlineWidth": 0,
+              "paddingHorizontal": 4,
+              "paddingVertical": 4,
+              "textAlign": "left",
+              "textAlignVertical": "center",
+            },
+            undefined,
+          ]
+        }
+        value="??"
+      />
+    </View>
+    <View
+      className="flex-row items-center gap-1 mt-1 ms-1"
+    >
+      <Text
+        className="flex-1 min-w-0 text-xs text-destructive font-semibold"
+      >
+        Enter a valid flat number
+      </Text>
+    </View>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots TextInput (canonical: components/forms/TextInput.tsx, 91 importers) renders unchanged in dark scheme: dark 1`] = `
+<View
+  className="dark"
+>
+  <View
+    className="w-full"
+  >
+    <View
+      className="flex-row items-center justify-between gap-2 mb-1.5"
+    >
+      <Text
+        adjustsFontSizeToFit={true}
+        className="flex-1 min-w-0 text-xs font-bold text-foreground"
+        minimumFontScale={0.75}
+        numberOfLines={2}
+        style={
+          {
+            "fontWeight": "bold",
+          }
+        }
+      >
+        Flat number
+      </Text>
+    </View>
+    <View
+      className="flex-row rounded-2xl border bg-card dark:bg-[#1C1C20] px-3.5 py-3 shadow-2xs transition-colors items-center border-border/80 dark:border-border/50"
+    >
+      <TextInput
+        accessibilityLabel="Flat number"
+        accessibilityState={
+          {
+            "disabled": false,
+          }
+        }
+        className="min-w-0 flex-1 text-[13.5px] text-foreground self-stretch outline-none focus:outline-none focus-visible:outline-none font-sans py-1.5 min-h-[38px]"
+        maxFontSizeMultiplier={1.35}
+        onBlur={[Function]}
+        onChangeText={[Function]}
+        onFocus={[Function]}
+        placeholder="e.g. A-204"
+        placeholderTextColor="#5F6B7A"
+        style={
+          [
+            {
+              "backgroundColor": "transparent",
+              "includeFontPadding": false,
+              "outline": "none",
+              "outlineColor": "transparent",
+              "outlineStyle": "none",
+              "outlineWidth": 0,
+              "paddingHorizontal": 4,
+              "paddingVertical": 4,
+              "textAlign": "left",
+              "textAlignVertical": "center",
+            },
+            undefined,
+          ]
+        }
+        value=""
+      />
+    </View>
+  </View>
+</View>
+`;
+
+exports[`design system — token & structure snapshots TextInput (canonical: components/forms/TextInput.tsx, 91 importers) renders unchanged in light scheme: light 1`] = `
+<View>
+  <View
+    className="w-full"
+  >
+    <View
+      className="flex-row items-center justify-between gap-2 mb-1.5"
+    >
+      <Text
+        adjustsFontSizeToFit={true}
+        className="flex-1 min-w-0 text-xs font-bold text-foreground"
+        minimumFontScale={0.75}
+        numberOfLines={2}
+        style={
+          {
+            "fontWeight": "bold",
+          }
+        }
+      >
+        Flat number
+      </Text>
+    </View>
+    <View
+      className="flex-row rounded-2xl border bg-card dark:bg-[#1C1C20] px-3.5 py-3 shadow-2xs transition-colors items-center border-border/80 dark:border-border/50"
+    >
+      <TextInput
+        accessibilityLabel="Flat number"
+        accessibilityState={
+          {
+            "disabled": false,
+          }
+        }
+        className="min-w-0 flex-1 text-[13.5px] text-foreground self-stretch outline-none focus:outline-none focus-visible:outline-none font-sans py-1.5 min-h-[38px]"
+        maxFontSizeMultiplier={1.35}
+        onBlur={[Function]}
+        onChangeText={[Function]}
+        onFocus={[Function]}
+        placeholder="e.g. A-204"
+        placeholderTextColor="#5F6B7A"
+        style={
+          [
+            {
+              "backgroundColor": "transparent",
+              "includeFontPadding": false,
+              "outline": "none",
+              "outlineColor": "transparent",
+              "outlineStyle": "none",
+              "outlineWidth": 0,
+              "paddingHorizontal": 4,
+              "paddingVertical": 4,
+              "textAlign": "left",
+              "textAlignVertical": "center",
+            },
+            undefined,
+          ]
+        }
+        value=""
+      />
+    </View>
+  </View>
+</View>
+`;

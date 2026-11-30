@@ -47,7 +47,7 @@ function isImageFile(type?: string, name?: string): boolean {
 
 import { getImageUrl as getAbsoluteUrl } from '../../src/utils/imageUrl';
 
-export const AttachmentPicker = React.forwardRef<View, AttachmentPickerProps>(
+export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>, AttachmentPickerProps>(
   (
     {
       attachments = [],

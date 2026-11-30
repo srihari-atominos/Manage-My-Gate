@@ -20,7 +20,7 @@ export interface KeyboardAwareScrollViewProps extends ScrollViewProps {
   enableResetScrollToCoords?: boolean;
 }
 
-export const KeyboardAwareScrollView = forwardRef<ScrollView, KeyboardAwareScrollViewProps>(
+export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof ScrollView>, KeyboardAwareScrollViewProps>(
   (
     {
       children,
@@ -35,11 +35,14 @@ export const KeyboardAwareScrollView = forwardRef<ScrollView, KeyboardAwareScrol
     },
     ref
   ) => {
-    const scrollViewRef = useRef<ScrollView>(null);
-    const containerRef = useRef<View>(null);
+    const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+    const containerRef = useRef<React.ComponentRef<typeof View>>(null);
     const { keyboardShown, keyboardHeight } = useKeyboard();
 
-    useImperativeHandle(ref, () => scrollViewRef.current as ScrollView);
+    useImperativeHandle(
+      ref,
+      () => scrollViewRef.current as React.ComponentRef<typeof ScrollView>
+    );
 
     // Keep the keyboard fixed and scroll only the focused field into view.
     // This avoids the whole page jumping when a lower form field receives focus.

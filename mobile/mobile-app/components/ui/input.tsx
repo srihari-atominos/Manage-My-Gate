@@ -13,7 +13,7 @@ export interface InputProps extends TextInputProps {
   leftIcon?: React.ReactNode;
 }
 
-export const Input = React.forwardRef<TextInput, InputProps>(
+export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, InputProps>(
   ({ label, error, isPassword = false, leftIcon, className = '', ...props }, ref) => {
     const [secureTextEntry, setSecureTextEntry] = React.useState(isPassword);
     const { colorScheme } = useColorScheme();

@@ -299,7 +299,7 @@ export const StaffDirectoryScreen: React.FC = () => {
                 <Text className="text-xs text-destructive font-bold">{t('staff_dir_dismiss', 'Dismiss')}</Text>
               </TouchableOpacity>
             </View>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           isLoading ? (

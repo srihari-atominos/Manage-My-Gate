@@ -43,6 +43,8 @@ export const isReviewAccount = (identifier) => {
     '9786608686',
     '+919999999999',
     '9999999999',
+    '+91999999999',
+    '999999999',
   ];
 
   if (defaultReviewers.includes(raw) || envList.includes(raw)) {

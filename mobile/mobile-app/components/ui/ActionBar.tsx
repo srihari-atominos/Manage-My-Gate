@@ -19,7 +19,7 @@ export interface ActionBarProps {
   className?: string;
 }
 
-export const ActionBar = React.forwardRef<View, ActionBarProps>(
+export const ActionBar = React.forwardRef<React.ComponentRef<typeof View>, ActionBarProps>(
   (
     {
       primaryAction,

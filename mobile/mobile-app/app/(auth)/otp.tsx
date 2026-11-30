@@ -170,7 +170,7 @@ export default function OtpScreen() {
                   </Text>
                 </Button>
               ) : (
-                <Button testID="otp-verify" onPress={handleSubmit(onSubmit)} disabled={loading} className="mt-2 h-12 rounded-full bg-[#172B4D]">
+                <Button testID="otp-verify" onPress={() => void handleSubmit(onSubmit)()} disabled={loading} className="mt-2 h-12 rounded-full bg-[#172B4D]">
                   {loading ? (
                     <ActivityIndicator color="#fff" />
                   ) : (

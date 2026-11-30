@@ -236,8 +236,16 @@ export function useAmenityBookingWizard(
         });
         const slots: ApiDailySlot[] = (res?.data as any)?.slots || (res as any)?.slots || [];
         setAvailableDailySlots(slots);
-        const matchingSlot = options.initialSlot
-          ? slots.find((s) => s.start === options.initialSlot || s.startUtc === options.initialSlot || `${s.start} - ${s.end}`.includes(options.initialSlot) || s.start.startsWith(options.initialSlot) || (s.label && s.label.toLowerCase().includes(options.initialSlot.toLowerCase())))
+        const initialSlot = options.initialSlot;
+        const matchingSlot = initialSlot
+          ? slots.find(
+              (s) =>
+                s.start === initialSlot ||
+                s.startUtc === initialSlot ||
+                `${s.start} - ${s.end}`.includes(initialSlot) ||
+                s.start.startsWith(initialSlot) ||
+                (s.label && s.label.toLowerCase().includes(initialSlot.toLowerCase()))
+            )
           : null;
         setSelectedSlot((prev) => (matchingSlot || (prev && slots.some((s) => s.startUtc === prev.startUtc) ? prev : slots[0] || null)));
       } catch {

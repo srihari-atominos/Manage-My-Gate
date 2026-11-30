@@ -564,7 +564,9 @@ export function AssessmentManagementScreen() {
         visible={showRunConfirmModal}
         transparent
         animationType="fade"
-        onRequestClose={() => !isExecutingRun && setShowRunConfirmModal(false)}>
+        onRequestClose={() => {
+          if (!isExecutingRun) setShowRunConfirmModal(false);
+        }}>
         <Pressable
           className="flex-1 items-center justify-center bg-black/60 p-4"
           onPress={() => !isExecutingRun && setShowRunConfirmModal(false)}>

@@ -70,14 +70,11 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        brand: {
-          navy: '#172B70',
-          royal: '#245FA8',
-          indigo: '#51418F',
-          magenta: '#A51B73',
-          orange: '#C2410C',
-          orangeBright: '#FF6A00',
-        },
+        // NOTE: the former `brand.*` palette was removed in Phase 1. It had zero
+        // `*-brand-*` class usages and hardcoded the stale Theme-1 navy (#172B70),
+        // which made it look like a live brand source when nothing consumed it.
+        // Brand colour lives in global.css (`--primary`) and is reached via
+        // `bg-primary` / `text-primary` / `border-primary`.
         status: {
           success: { DEFAULT: '#10b981', light: '#dcfce7', foreground: '#059669', dark: '#34d399' }, /* Emerald */
           warning: { DEFAULT: '#f59e0b', light: '#fef3c7', foreground: '#d97706', dark: '#fbbf24' }, /* Amber */

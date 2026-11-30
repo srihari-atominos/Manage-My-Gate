@@ -196,7 +196,7 @@ export const CreateVisitorPassSheet: React.FC<CreateVisitorPassSheetProps> = ({
 
         {/* Submit Action */}
         <Button
-          onPress={handleSubmit(handleFormSubmit)}
+          onPress={() => void handleSubmit(handleFormSubmit)()}
           loading={loading}
           className="mt-2 h-12 rounded-xl"
         >

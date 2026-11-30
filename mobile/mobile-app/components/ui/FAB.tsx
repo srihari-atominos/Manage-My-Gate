@@ -71,7 +71,7 @@ export interface FABProps extends VariantProps<typeof fabVariants> {
   draggable?: boolean;
 }
 
-export const FAB = React.forwardRef<View, FABProps>(
+export const FAB = React.forwardRef<React.ComponentRef<typeof View>, FABProps>(
   (
     {
       iconName = 'Plus',

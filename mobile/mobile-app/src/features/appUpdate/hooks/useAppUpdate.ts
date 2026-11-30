@@ -17,7 +17,12 @@ const FOREGROUND_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
 export const useAppUpdate = () => {
   const dispatch = useDispatch<AppDispatch>();
   const appUpdateState = useSelector((state: RootState) => state.appUpdate);
-  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  const appStateRef = useRef<AppStateStatus>(
+    // RN 0.88 types `AppState.currentState` loosely (string | null | undefined).
+    // 'unknown' is a valid AppStateStatus and does not match /inactive|background/,
+    // so the resume-detection behaviour below is unchanged.
+    (AppState.currentState as AppStateStatus | null | undefined) ?? 'unknown'
+  );
   const initialCheckPerformedRef = useRef(false);
 
   const {

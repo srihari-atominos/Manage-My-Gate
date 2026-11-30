@@ -11,9 +11,12 @@ export function normalizePhone(rawPhone, defaultCountry = 'IN') {
   const trimmed = rawPhone.trim();
   if (!trimmed) return null;
 
-  // Development Fallback for local testing numbers (e.g., 9999999999, 9876543210, 1234567890)
+  // Development Fallback for local testing numbers (e.g., 9999999999, 999999999, 9876543210, 1234567890)
   if (process.env.NODE_ENV !== 'production') {
     const digits = trimmed.replace(/\D/g, '');
+    if (digits === '999999999' || digits === '9999999999') {
+      return '+919999999999';
+    }
     if (digits.length >= 10) {
       const last10 = digits.slice(-10);
       return `+91${last10}`;

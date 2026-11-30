@@ -32,7 +32,7 @@ const detailRowVariants = cva(
   }
 );
 
-const DetailRow = React.forwardRef<View, DetailRowProps>(
+const DetailRow = React.forwardRef<React.ComponentRef<typeof View>, DetailRowProps>(
   (
     {
       label,

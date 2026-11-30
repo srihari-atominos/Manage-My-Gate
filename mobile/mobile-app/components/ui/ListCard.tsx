@@ -87,7 +87,7 @@ const listCardVariants = cva(
   }
 );
 
-const ListCard = React.forwardRef<View, ListCardProps>(
+const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps>(
   (
     {
       title,

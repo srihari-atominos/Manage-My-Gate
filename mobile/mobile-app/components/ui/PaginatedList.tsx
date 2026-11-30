@@ -235,8 +235,8 @@ export function PaginatedList<T>({
       ListFooterComponent={renderFooter}
       ListEmptyComponent={
         (ListEmptyComponent !== undefined
-          ? (ListEmptyComponent as React.ReactElement | null)
-          : renderEmptyOrSkeleton())
+          ? (ListEmptyComponent as React.ReactElement | undefined)
+          : renderEmptyOrSkeleton()) ?? undefined
       }
       contentContainerStyle={[{ flexGrow: 1 }, contentContainerStyle]}
       contentContainerClassName={cn(

@@ -543,7 +543,7 @@ export default function StaffManagementScreen() {
                     Retry
                   </Button>
                 </View>
-              ) : null
+              ) : undefined
             }
             ListEmptyComponent={
               isLoading ? (

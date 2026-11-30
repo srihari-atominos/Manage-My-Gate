@@ -175,7 +175,7 @@ export default function LoginScreen() {
 
   // Keyboard state & scroll ref
   const { keyboardShown } = useKeyboard();
-  const scrollRef = React.useRef<ScrollView>(null);
+  const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
 
 
 

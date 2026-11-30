@@ -23,7 +23,6 @@ export {
   SectionHeader,
   SegmentedControl,
   StandardRecordCard,
-  SwipeableRow,
   Tabs,
   TimePicker,
 } from './common';

@@ -359,7 +359,7 @@ export function RaiseTicketForm() {
         <Button
           variant="default"
           className="flex-1 ms-2"
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => void handleSubmit(onSubmit)()}
           loading={isSubmitting}
           disabled={isSubmitting}
         >

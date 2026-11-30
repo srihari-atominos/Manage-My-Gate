@@ -362,7 +362,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                     </Text>
                   </View>
                 </View>
-              ) : null
+              ) : undefined
             }
             refreshControl={
               <RefreshControl
@@ -383,7 +383,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                   actionLabel="Reset Filters"
                   onAction={clearFilters}
                 />
-              ) : null
+              ) : undefined
             }
             ListFooterComponent={
               loadingMore ? (
@@ -401,7 +401,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                     End of transactions list ({pagination.totalRecords} total)
                   </Text>
                 </View>
-              ) : null
+              ) : undefined
             }
           />
 

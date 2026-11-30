@@ -985,7 +985,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
         <Button
           variant="default"
           disabled={loading}
-          onPress={handleSubmit(handleFormSubmit)}
+          onPress={() => void handleSubmit(handleFormSubmit)()}
           className="mt-3 mb-2 bg-primary h-12 rounded-xl justify-center items-center"
           accessibilityLabel={
             initialData
