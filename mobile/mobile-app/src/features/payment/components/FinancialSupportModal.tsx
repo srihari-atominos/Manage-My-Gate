@@ -152,7 +152,7 @@ export function FinancialSupportModal({
               <Text className="text-xs text-destructive">
                 {t('rejection_reason', 'Rejection Reason')}
               </Text>
-              <Text className="text-xs font-semibold text-destructive max-w-[65%] text-right">
+              <Text className="text-xs font-semibold text-destructive max-w-[65%] text-end">
                 {supportInfo.rejectionReason}
               </Text>
             </View>

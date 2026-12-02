@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, Pressable, Platform } from 'react-native';
+import { View, Pressable, Platform, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Circle } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
 import i18n from '../../src/utils/i18n';
+import { getTileGrid } from '../../src/hooks/useTabletLayout';
 
 export interface ActionGridItem {
   id: string;
@@ -37,6 +38,8 @@ export function ActionGrid({
   headerRight,
 }: ActionGridProps) {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const grid = getTileGrid(width);
 
   const filteredItems = React.useMemo(() => {
     if (!searchQuery.trim()) return items;
@@ -62,9 +65,9 @@ export function ActionGrid({
         </View>
       ) : null}
 
-      {/* Universal 3-Column Wrap Grid with Adaptive Layout */}
+      {/* Wrap grid: 3 columns on phones, 4-5 on tablets */}
       {filteredItems.length > 0 ? (
-        <View className="flex-row flex-wrap justify-start gap-x-[2.9%] gap-y-3">
+        <View className={cn('flex-row flex-wrap justify-start', grid.gridGapClassName)}>
           {filteredItems.map((item) => {
             const IconComp = item.iconName ? getLucideIcon(item.iconName) : Circle;
 
@@ -95,7 +98,8 @@ export function ActionGrid({
                 accessibilityRole="button"
                 accessibilityLabel={displayName}
                 className={cn(
-                  'w-[31.4%] bg-card px-1 py-3 rounded-2xl border border-border/80 items-center justify-center active:opacity-75 shadow-xs relative min-h-[88px] phone-md:min-h-[92px]',
+                  grid.tileClassName,
+                  'bg-card px-1 py-3 rounded-2xl border border-border/80 items-center justify-center active:opacity-75 shadow-xs relative min-h-[88px] phone-md:min-h-[92px]',
                   item.disabled && 'opacity-50'
                 )}
               >

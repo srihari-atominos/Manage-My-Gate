@@ -126,12 +126,12 @@ export function getStatusVariant(status: string): StatusVariant {
 }
 
 const statusBadgeVariants = cva(
-  'inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs',
+  'inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs max-w-full shrink',
   {
     variants: {
       size: {
-        sm: 'h-[22px] px-2 gap-1',
-        md: 'h-[26px] px-2.5 gap-1.5',
+        sm: 'min-h-[22px] py-0.5 px-2 gap-1',
+        md: 'min-h-[26px] py-0.5 px-2.5 gap-1.5',
       },
     },
     defaultVariants: {
@@ -180,7 +180,7 @@ function PulsingDot({ color, size }: { color: string; size: 'sm' | 'md' }) {
   );
 }
 
-const StatusBadge = React.forwardRef<View, StatusBadgeProps>(
+const StatusBadge = React.forwardRef<React.ComponentRef<typeof View>, StatusBadgeProps>(
   ({ label, variant = 'neutral', size = 'md', dot = false, className, style, ...props }, ref) => {
     const { colorScheme } = useColorScheme();
     const isDark = colorScheme === 'dark';
@@ -214,7 +214,7 @@ const StatusBadge = React.forwardRef<View, StatusBadgeProps>(
       >
         {dot && <PulsingDot color={colorConfig.dot} size={size} />}
         <Text
-          className={cn(statusBadgeTextVariants({ size }))}
+          className={cn(statusBadgeTextVariants({ size }), 'shrink text-center')}
           style={{ color: colorConfig.text }}
         >
           {displayLabel}

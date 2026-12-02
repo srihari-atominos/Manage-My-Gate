@@ -157,6 +157,9 @@ export default function ResidentPassesScreen() {
               className={adminViewScope === 'ALL' ? 'text-primary' : 'text-muted-foreground'}
             />
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
               className={`text-xs font-bold ${
                 adminViewScope === 'ALL' ? 'text-primary' : 'text-muted-foreground'
               }`}
@@ -181,6 +184,9 @@ export default function ResidentPassesScreen() {
               className={adminViewScope === 'COMMUNITY' ? 'text-primary' : 'text-muted-foreground'}
             />
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
               className={`text-xs font-bold ${
                 adminViewScope === 'COMMUNITY' ? 'text-primary' : 'text-muted-foreground'
               }`}

@@ -55,10 +55,21 @@ function Test-Port($port, $hostName = '127.0.0.1') {
   } catch { return $false } finally { $client.Close() }
 }
 
-function Wait-Port($port, $label, $seconds = 60) {
+function Wait-Port($port, $label, $seconds = 60, $dockerService = $null, $containerName = $null) {
   $deadline = (Get-Date).AddSeconds($seconds)
+  $recreated = $false
   while ((Get-Date) -lt $deadline) {
     if (Test-Port $port) { Ok "$label is accepting connections on :$port"; return $true }
+    if ($dockerService -and $containerName -and -not $recreated -and ((Get-Date).AddSeconds($seconds - 10) -gt $deadline)) {
+      $cStatus = docker inspect $containerName -f '{{.State.Health.Status}}' 2>$null
+      if ($cStatus -eq 'healthy') {
+        Warn "$label is healthy in Docker but :$port is not forwarded to host; recreating $containerName..."
+        Push-Location $Root
+        docker compose --env-file $EnvFile up -d --force-recreate $dockerService | Out-Null
+        Pop-Location
+        $recreated = $true
+      }
+    }
     Start-Sleep -Seconds 2
   }
   Bad "$label did not come up on :$port within ${seconds}s"
@@ -269,7 +280,7 @@ if (-not $SkipDocker) {
   Pop-Location
   if ($code -ne 0) { Abort 'docker compose failed to start the containers.' }
   [void](Wait-Mongo 'MongoDB' 90)
-  [void](Wait-Port $RedisPort 'Redis' 30)
+  [void](Wait-Port $RedisPort 'Redis' 30 'redis' 'mmg-redis')
   if ($script:Problems.Count -gt 0) { Abort 'Containers are not healthy; see above. Try: docker compose logs mongodb' }
 }
 

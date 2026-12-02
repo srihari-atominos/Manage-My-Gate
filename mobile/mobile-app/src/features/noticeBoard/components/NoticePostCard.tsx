@@ -430,12 +430,12 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
                 onPress(notice);
               }
             }}
-            className="w-full h-11 rounded-2xl flex-row items-center justify-center gap-2 bg-amber-600 active:bg-amber-700"
+            className="w-full min-h-11 py-2 rounded-2xl flex-row items-center justify-center gap-2 bg-amber-600 active:bg-amber-700"
             accessibilityRole="button"
             accessibilityLabel="Acknowledge notice"
           >
             <AlertTriangle size={15} color="#ffffff" />
-            <Text className="text-xs font-bold text-white">
+            <Text numberOfLines={2} className="text-xs font-bold text-white">
               {t('acknowledge_and_discuss', 'Acknowledge Notice & Open Discussion')}
             </Text>
           </Button>
@@ -444,11 +444,11 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
             variant="default"
             size="default"
             onPress={() => onPress(notice)}
-            className="w-full h-11 rounded-2xl flex-row items-center justify-center gap-2"
+            className="w-full min-h-11 py-2 rounded-2xl flex-row items-center justify-center gap-2"
             accessibilityRole="button"
             accessibilityLabel="View full announcement"
           >
-            <Text className="text-xs font-bold text-primary-foreground">
+            <Text numberOfLines={2} className="text-xs font-bold text-primary-foreground">
               {t('view_full_announcement_discussion', 'View Full Announcement & Discussion')}
             </Text>
             <ArrowRight size={14} className="text-primary-foreground" />

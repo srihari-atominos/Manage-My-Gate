@@ -9,6 +9,7 @@ import { Platform, useWindowDimensions } from 'react-native';
  */
 export const TABLET_MIN_SHORT_SIDE = 600;
 export const TABLET_FORM_MAX_WIDTH = 520;
+export const TABLET_SHEET_MAX_WIDTH = 640;
 
 export interface TabletLayout {
   isTablet: boolean;
@@ -55,10 +56,10 @@ export interface TileGrid {
  */
 export function getTileGrid(contentWidth: number): TileGrid {
   if (contentWidth >= 760) {
-    return { columns: 5, tileClassName: 'w-[18.4%]', gridGapClassName: 'gap-x-[2%] gap-y-3' };
+    return { columns: 5, tileClassName: 'w-[18.3%]', gridGapClassName: 'gap-x-[2%] gap-y-3' };
   }
   if (contentWidth >= 520) {
-    return { columns: 4, tileClassName: 'w-[23.2%]', gridGapClassName: 'gap-x-[2.4%] gap-y-3' };
+    return { columns: 4, tileClassName: 'w-[23.1%]', gridGapClassName: 'gap-x-[2.4%] gap-y-3' };
   }
-  return { columns: 3, tileClassName: 'w-[31.6%]', gridGapClassName: 'gap-x-[2.6%] gap-y-3' };
+  return { columns: 3, tileClassName: 'w-[31.4%]', gridGapClassName: 'gap-x-[2.6%] gap-y-3' };
 }

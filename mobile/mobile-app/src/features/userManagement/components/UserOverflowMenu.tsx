@@ -2,7 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import {
   Key,
-  Eye,
+  Edit2,
   Send,
   Power,
   Trash2,
@@ -107,6 +107,36 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
           </View>
         </View>
 
+        {/* Assigned units */}
+        {user.assignedUnits && user.assignedUnits.length > 0 ? (
+          <View className="gap-1.5">
+            {user.assignedUnits.map((unit, idx) => {
+              const number = String(unit.villaNumber || '').trim();
+              const unitName = number.toLowerCase().startsWith('unit')
+                ? number
+                : `${t('unit_label', 'Unit')} ${number}`;
+              const unitRole = unit.role || (unit.residentType !== 'None' ? unit.residentType : '');
+              return (
+                <View
+                  key={idx}
+                  className="flex-row items-center gap-2.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
+                >
+                  <Home size={14} color="#10b981" />
+                  <View className="flex-1 min-w-0">
+                    <Text className="text-xs font-bold text-foreground font-sans">
+                      {unitName}
+                      {unit.villaBlock ? ` (${unit.villaBlock})` : ''}
+                    </Text>
+                    {unitRole ? (
+                      <Text className="text-[11px] text-muted-foreground font-sans">{i18n.tRole(unitRole)}</Text>
+                    ) : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
+
         {/* Menu Options List */}
         <View className="gap-1.5">
           {/* 1. Manage Roles */}
@@ -135,25 +165,25 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
             </View>
           </TouchableOpacity>
 
-          {/* 2. View Details / Summary */}
+          {/* 2. Edit Profile */}
           {onViewDetails ? (
             <TouchableOpacity
               onPress={() => handleAction(() => onViewDetails(user))}
               activeOpacity={0.7}
               className="flex-row items-center justify-between p-3.5 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
               accessibilityRole="button"
-              accessibilityLabel={t('view_details', 'View Details')}
+              accessibilityLabel={t('edit_profile', 'Edit Profile')}
             >
               <View className="flex-row items-center gap-3">
                 <View className="w-8 h-8 rounded-lg bg-slate-500/10 items-center justify-center">
-                  <Eye size={16} color="#64748b" />
+                  <Edit2 size={16} color="#64748b" />
                 </View>
                 <View>
                   <Text className="text-xs font-bold text-foreground font-sans">
-                    {t('view_details', 'View Details')}
+                    {t('edit_profile', 'Edit Profile')}
                   </Text>
                   <Text className="text-[11px] text-muted-foreground font-sans">
-                    {t('view_user_account_info', 'View full user and unit information')}
+                    {t('update_user_profile', "Update this user's profile")}
                   </Text>
                 </View>
               </View>

@@ -50,7 +50,7 @@ const timelineItemVariants = cva(
   }
 );
 
-const TimelineItem = React.forwardRef<View, TimelineItemProps>(
+const TimelineItem = React.forwardRef<React.ComponentRef<typeof View>, TimelineItemProps>(
   (
     {
       senderName,
@@ -82,7 +82,7 @@ const TimelineItem = React.forwardRef<View, TimelineItemProps>(
         </View>
 
         {/* Right Side Content */}
-        <View className="ml-3 flex-1 pb-4">
+        <View className="ms-3 flex-1 pb-4">
           <Text variant="default" className="font-semibold text-sm">
             {senderName}
           </Text>

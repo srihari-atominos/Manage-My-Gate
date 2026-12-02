@@ -6,9 +6,11 @@ import Complaint from '../features/complaint/complaint.model.js';
 import User from '../features/user/user.model.js';
 import VisitorLog from '../features/visitorLog/visitorLog.model.js';
 import OrgMembership from '../features/orgMembership/orgMembership.model.js';
-import { isPlatformAdministrator } from './rbac.middleware.js';
 
 const notFound = () => new HttpError(404, 'Upload not found.');
+
+const isPlatformAdministrator = (user, role) =>
+  user?.isPlatform === true && ['super admin', 'platform super admin'].includes(String(role || '').toLowerCase());
 
 const urlsFor = (kind, filename) => [
   `/uploads/${kind}/${filename}`,

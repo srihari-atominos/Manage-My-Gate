@@ -21,6 +21,21 @@ import { ApiDailySlot } from '../../../services/amenityManagementService';
 import { formatBookingWindow } from '../../../utils/amenityStateHelpers';
 import { isLoanFacility, isOvernightFacility, maxStayNights } from '../../../utils/amenityBookingWindow';
 
+function formatCompactSlotRange(label?: string): string {
+  if (!label) return '';
+  const match = label.match(
+    /^(\d{1,2}):(\d{2})\s*(AM|PM)\s*[-–]\s*(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+  );
+  if (!match) return label;
+  const [, h1, m1, p1, h2, m2, p2] = match;
+  const t1 = m1 === '00' ? h1 : `${h1}:${m1}`;
+  const t2 = m2 === '00' ? h2 : `${h2}:${m2}`;
+  const samePeriod = p1.toUpperCase() === p2.toUpperCase();
+  return samePeriod
+    ? `${t1}–${t2} ${p2.toUpperCase()}`
+    : `${t1} ${p1.toUpperCase()}–${t2} ${p2.toUpperCase()}`;
+}
+
 export interface DateTimeStepProps {
   facility: AmenityFacility;
   selectedDate: string;
@@ -128,15 +143,18 @@ export function DateTimeStep({
             <Skeleton className="h-9 w-2/3 rounded-xl" />
           </View>
         ) : slots && slots.length > 0 ? (
-          <View className="gap-2.5">
-            <View className="flex-row flex-wrap justify-between gap-y-2.5">
+          <View className="gap-2">
+            <View className="flex-row flex-wrap justify-between gap-y-2">
               {slots.map((slot) => {
                 const isSelected = selectedSlot?.startUtc === slot.startUtc;
                 const hasCapacity =
                   facility.archetype === 'SHARED_CAPACITY' && slot.maxCapacity && slot.maxCapacity > 1;
+                const availableUnits = slot.availableUnits ?? 0;
+                const isLowCapacity = hasCapacity && availableUnits > 0 && availableUnits <= 10;
                 const placesLeft = hasCapacity
-                  ? t('amenity_booking_places_left', '{n} left', { n: slot.availableUnits ?? 0 })
+                  ? t('amenity_booking_places_left', '{n} left', { n: availableUnits })
                   : null;
+                const compactRange = formatCompactSlotRange(slot.label);
 
                 return (
                   <TouchableOpacity
@@ -147,32 +165,68 @@ export function DateTimeStep({
                     accessibilityState={{ selected: isSelected }}
                     accessibilityLabel={`${t('amenity_booking_select_window', 'Select')} ${slot.label}`}
                     className={cn(
-                      'w-[48.5%] min-h-[64px] rounded-xl border p-2.5 items-center justify-center gap-1',
+                      'w-[48.8%] overflow-hidden rounded-xl border py-2.5 pe-2.5 relative',
                       isSelected
-                        ? 'bg-primary/10 border-primary shadow-2xs'
-                        : 'bg-card border-border/80'
+                        ? 'bg-primary/10 border-primary shadow-2xs ps-3.5'
+                        : 'bg-card border-border/80 ps-2.5'
                     )}
                   >
-                    <Clock size={13} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
-                    <Text
-                      numberOfLines={1}
-                      className={cn(
-                        'text-xs font-semibold text-center',
-                        isSelected ? 'text-primary font-bold' : 'text-foreground'
-                      )}
-                    >
-                      {slot.label}
-                    </Text>
-                    {placesLeft ? (
+                    {isSelected ? (
+                      <View className="absolute start-0 top-0 bottom-0 w-1 bg-primary" />
+                    ) : null}
+
+                    <View className="flex-row items-center justify-between gap-1.5">
                       <Text
                         numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
                         className={cn(
-                          'text-[10px] text-center font-medium',
-                          isSelected ? 'text-primary/90' : 'text-muted-foreground'
+                          'text-xs font-bold flex-1 min-w-0',
+                          isSelected ? 'text-primary' : 'text-foreground'
                         )}
                       >
-                        {placesLeft}
+                        {compactRange}
                       </Text>
+
+                      {placesLeft ? (
+                        <View
+                          className={cn(
+                            'px-1.5 py-0.5 rounded-md shrink-0',
+                            isLowCapacity
+                              ? 'bg-amber-500/15'
+                              : 'bg-emerald-500/15'
+                          )}
+                        >
+                          <Text
+                            numberOfLines={1}
+                            className={cn(
+                              'text-[10px] font-bold',
+                              isLowCapacity
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : 'text-emerald-700 dark:text-emerald-400'
+                            )}
+                          >
+                            {placesLeft}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+
+                    {compactRange !== slot.label ? (
+                      <View className="mt-1 flex-row items-center gap-1 min-w-0">
+                        <Clock size={10} className={cn('shrink-0', isSelected ? 'text-primary/80' : 'text-muted-foreground')} />
+                        <Text
+                          numberOfLines={1}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.78}
+                          className={cn(
+                            'text-[10.5px] font-medium flex-1 min-w-0',
+                            isSelected ? 'text-primary/90' : 'text-muted-foreground'
+                          )}
+                        >
+                          {slot.label}
+                        </Text>
+                      </View>
                     ) : null}
                   </TouchableOpacity>
                 );

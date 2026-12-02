@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Modal, TouchableOpacity, Pressable, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Modal, TouchableOpacity, Pressable, ScrollView, useWindowDimensions, KeyboardAvoidingView, Platform } from 'react-native';
 import { Text } from '../ui/text';
 import Animated, {
   useSharedValue,
@@ -144,7 +144,10 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className="flex-1 bg-black/60 justify-end">
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          className="flex-1 bg-black/60 justify-end"
+        >
           {/* Backdrop dismiss touchable */}
           <TouchableOpacity
             style={{ flex: 1 }}
@@ -202,6 +205,8 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
               style={{ flex: 1, backgroundColor: isDark ? '#1C1917' : '#F5F3EF' }}
               contentContainerStyle={{ paddingBottom: 18, backgroundColor: isDark ? '#1C1917' : '#F5F3EF' }}
               showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
             >
               <CustomiseAvailableZone
                 features={availableFeaturesForUser}
@@ -229,7 +234,7 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
               </TouchableOpacity>
             </View>
           </Animated.View>
-        </View>
+        </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>
   );

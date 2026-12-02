@@ -7,12 +7,11 @@ import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { Button } from '@/components/ui/button';
 import { DatePickerModal } from '@/components/common/DatePickerModal';
 import { DatePicker } from '@/components/common/DatePicker';
-import { TimePicker } from '@/components/common/TimePicker';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { toLocalDateKey } from '../../utils/localDate';
 import { GroupVisitDetailsData } from './GroupVisitDetailsStep';
 import { GroupGuestItem } from './AddGroupGuestsStep';
-import { Users, Calendar, Clock, Sparkles, UserPlus, Trash2, Check, User } from 'lucide-react-native';
+import { Users, Calendar, Sparkles, UserPlus, Trash2, User } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { validatePhone } from '@/src/utils/validation';
 
@@ -24,31 +23,6 @@ export interface GroupEventScheduleStepProps {
   onRemoveGuest?: (id: string) => void;
   error?: string;
 }
-
-const EVENT_TIME_PRESETS = [
-  { id: 'NOW', label: 'Arriving Now', desc: 'Immediate entry' },
-  { id: 'FULL_DAY', label: 'Full Day', desc: 'All-day pass' },
-  { id: 'CUSTOM', label: 'Custom Timing', desc: 'Pick date & hours' },
-];
-
-const formatTimeToAmPm = (d: Date): string => {
-  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-};
-
-const parseTimeToDate = (timeStr?: string, baseDateKey?: string): Date => {
-  const d = baseDateKey ? new Date(baseDateKey + 'T00:00:00') : new Date();
-  if (!timeStr) return d;
-  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
-  if (match) {
-    let hours = parseInt(match[1], 10);
-    const minutes = parseInt(match[2], 10);
-    const ampm = match[3]?.toUpperCase();
-    if (ampm === 'PM' && hours < 12) hours += 12;
-    if (ampm === 'AM' && hours === 12) hours = 0;
-    d.setHours(hours, minutes, 0, 0);
-  }
-  return d;
-};
 
 export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
   data,
@@ -143,16 +117,16 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
         />
       </View>
 
-      {/* Card 2: Event Timing (3-Column Side-by-Side Grid with Generous Spacing) */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-3.5 shadow-2xs">
-        <View className="flex-row items-center justify-between mb-1">
+      {/* Card 2: Event Date (Full-Day Validity) */}
+      <View className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 gap-3.5 shadow-2xs">
+        <View className="flex-row flex-wrap items-center justify-between gap-2 mb-1">
           <Text className="text-sm font-bold text-foreground">
-            {t('event_schedule', '2. Event Schedule')}
+            {t('event_date_label', '2. Event Date')}
           </Text>
           <TouchableOpacity
             onPress={() => setDatePickerOpen(true)}
             activeOpacity={0.7}
-            className="flex-row items-center gap-1.5 bg-primary/10 border border-primary/25 px-3 py-1.5 rounded-xl active:bg-primary/20"
+            className="flex-row items-center gap-1.5 bg-primary/10 border border-primary/25 px-3 py-1.5 rounded-xl active:bg-primary/20 shrink-0"
             accessibilityRole="button"
             accessibilityLabel={t('select_event_date', 'Select event date')}
           >
@@ -163,92 +137,90 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           </TouchableOpacity>
         </View>
 
-        {/* Responsive 3-Column Grid */}
-        <View className="flex-row flex-wrap gap-2 justify-between">
-          {EVENT_TIME_PRESETS.map((preset) => {
-            const isSelected = timePreset === preset.id;
-            return (
-              <TouchableOpacity
-                key={preset.id}
-                onPress={() => {
-                  if (preset.id === 'NOW' || preset.id === 'FULL_DAY') {
-                    onChange({
-                      ...data,
-                      timePreset: preset.id as any,
-                      startTime: '07:00 AM',
-                      endTime: '11:59 PM',
-                    });
-                  } else {
-                    onChange({
-                      ...data,
-                      timePreset: 'CUSTOM',
-                      startTime: data.startTime || '02:00 PM',
-                      endTime: data.endTime || '06:00 PM',
-                    });
-                  }
-                }}
-                activeOpacity={0.7}
-                className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
-                  isSelected
-                    ? 'bg-primary/10 border-primary'
-                    : 'bg-muted/20 border-border active:bg-muted/40'
-                }`}
-              >
-                <Clock size={15} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
-                <Text
-                  numberOfLines={2}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.85}
-                  className={`text-[11px] sm:text-[11.5px] font-semibold text-center leading-tight ${
-                    isSelected ? 'text-primary font-bold' : 'text-foreground'
-                  }`}
-                >
-                  {preset.label}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  variant="muted"
-                  className="text-[10px] text-center leading-3"
-                >
-                  {preset.desc}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        {(() => {
+          const todayKey = toLocalDateKey(new Date());
+          const tomorrowKey = toLocalDateKey(new Date(Date.now() + 86400000));
+          const activeDate = data.visitDate || todayKey;
+          const activePreset =
+            timePreset === 'CUSTOM' && activeDate !== todayKey && activeDate !== tomorrowKey
+              ? 'PICK_DATE'
+              : activeDate === tomorrowKey
+              ? 'TOMORROW'
+              : timePreset === 'CUSTOM'
+              ? 'PICK_DATE'
+              : 'TODAY';
 
-        {timePreset === 'CUSTOM' ? (
-          <View className="mt-2.5 p-3.5 bg-muted/40 border border-border rounded-xl gap-3">
-            <Text className="text-xs font-semibold text-foreground">Custom Arrival Window</Text>
-            <DatePicker
-              label="Visit Date"
-              value={data.visitDate ? new Date(data.visitDate + 'T00:00:00') : new Date()}
-              onChange={(date) => onChange({ ...data, visitDate: toLocalDateKey(date) })}
-              minDate={new Date()}
-            />
-            <View className="flex-row gap-2">
-              <View className="flex-1">
-                <TimePicker
-                  label="Start Time"
-                  value={parseTimeToDate(data.startTime || '02:00 PM', data.visitDate)}
-                  onChange={(time) => onChange({ ...data, startTime: formatTimeToAmPm(time) })}
-                />
+          return (
+            <View className="gap-3">
+              <View className="flex-row flex-wrap gap-2">
+                {[
+                  { id: 'TODAY', label: t('today', 'Today'), desc: t('valid_all_day', 'Valid all day'), dateKey: todayKey, preset: 'FULL_DAY' },
+                  { id: 'TOMORROW', label: t('tomorrow', 'Tomorrow'), desc: t('valid_all_day', 'Valid all day'), dateKey: tomorrowKey, preset: 'FULL_DAY' },
+                  { id: 'PICK_DATE', label: t('pick_date', 'Pick Date'), desc: t('calendar', 'Calendar'), dateKey: activeDate, preset: 'CUSTOM' },
+                ].map((preset) => {
+                  const isSelected = activePreset === preset.id;
+                  return (
+                    <TouchableOpacity
+                      key={preset.id}
+                      onPress={() =>
+                        onChange({
+                          ...data,
+                          timePreset: preset.preset as any,
+                          visitDate: preset.dateKey,
+                        })
+                      }
+                      activeOpacity={0.7}
+                      className={`flex-1 min-w-[92px] min-h-[68px] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
+                        isSelected
+                          ? 'bg-primary/10 border-primary'
+                          : 'bg-muted/20 border-border active:bg-muted/40'
+                      }`}
+                    >
+                      <Calendar size={15} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.85}
+                        className={`text-xs font-semibold text-center ${
+                          isSelected ? 'text-primary font-bold' : 'text-foreground'
+                        }`}
+                      >
+                        {preset.label}
+                      </Text>
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
+                        variant="muted"
+                        className="text-[10px] text-center"
+                      >
+                        {preset.desc}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
-              <View className="flex-1">
-                <TimePicker
-                  label="End Time"
-                  value={parseTimeToDate(data.endTime || '06:00 PM', data.visitDate)}
-                  onChange={(time) => onChange({ ...data, endTime: formatTimeToAmPm(time) })}
-                />
-              </View>
+
+              <DatePicker
+                label={t('selected_event_date', 'Selected Event Date')}
+                value={activeDate ? new Date(activeDate + 'T00:00:00') : new Date()}
+                onChange={(date) =>
+                  onChange({
+                    ...data,
+                    timePreset: 'CUSTOM',
+                    visitDate: toLocalDateKey(date),
+                  })
+                }
+                minDate={new Date()}
+              />
             </View>
-          </View>
-        ) : null}
+          );
+        })()}
       </View>
 
       {/* Card 3: Guest List (Inline 1-Step Addition with Clean Spacing) */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
-        <View className="flex-row items-center justify-between mb-0.5">
+      <View className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 gap-4 shadow-2xs">
+        <View className="flex-row flex-wrap items-center justify-between gap-2 mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             3. Guest List ({guests.length} Added)
           </Text>

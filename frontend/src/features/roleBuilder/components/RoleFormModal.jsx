@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
-import { useSelector } from 'react-redux'
 import {
   CModal,
   CModalHeader,
@@ -15,8 +14,8 @@ import {
   CRow,
   CCol,
   CSpinner,
+  CAlert,
 } from '@coreui/react'
-import useRoles from '../hooks/useRoles'
 import useRoleForm from '../hooks/useRoleForm'
 import RoleIntegrationConfigurator from './RoleIntegrationConfigurator'
 import PermissionMatrix from './PermissionMatrix'
@@ -29,15 +28,23 @@ import '../styles/_roleBuilder.scss'
  * Form modal for creating or editing roles.
  * Displays role details and a visual checkbox grid grouped by permissions category.
  */
-const RoleFormModal = ({ visible, role, onClose, onSave }) => {
-  const { permissionsList, isPermissionsLoading, loadPermissions } = useRoles()
-  const allowedPermissions = useSelector((state) => state.auth.user?.permissions || [])
+const RoleFormModal = ({
+  visible,
+  role,
+  permissionsList,
+  isPermissionsLoading,
+  onLoadPermissions,
+  onClose,
+  onSave,
+}) => {
   const [isConfiguratorOpen, setIsConfiguratorOpen] = useState(false)
 
   const {
     register,
     handleSubmit,
     errors,
+    isSubmitting,
+    saveError,
     selectedPermissions,
     isTenantRole,
     roleScope,
@@ -46,7 +53,7 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
     setValue,
     handleSelectAllGroup,
     handleTogglePermission,
-  } = useRoleForm({ role, visible, onSave, allowedPermissions })
+  } = useRoleForm({ role, visible, onSave })
 
   const handleSelectScope = (scope) => {
     setValue('roleScope', scope, { shouldValidate: true, shouldDirty: true })
@@ -81,10 +88,10 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
 
   // Load available permissions when modal opens
   useEffect(() => {
-    if (visible) {
-      loadPermissions()
+    if (visible && onLoadPermissions) {
+      onLoadPermissions()
     }
-  }, [visible, loadPermissions])
+  }, [visible, onLoadPermissions])
 
   return (
     <CModal visible={visible} onClose={onClose} id="role-form-modal" alignment="center" size="lg">
@@ -94,6 +101,11 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
         </CModalTitle>
       </CModalHeader>
       <CModalBody>
+        {saveError && (
+          <CAlert color="danger" className="mb-3" id="role-form-save-error">
+            {saveError}
+          </CAlert>
+        )}
         <form id="role-form" onSubmit={handleSubmit}>
           {!role && (
             <div className="mb-3 p-3 bg-light border rounded">
@@ -247,7 +259,13 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
         </form>
       </CModalBody>
       <CModalFooter className="border-0 pt-0">
-        <CButton id="close-role-form-btn" color="light" size="sm" onClick={onClose}>
+        <CButton
+          id="close-role-form-btn"
+          color="light"
+          size="sm"
+          onClick={onClose}
+          disabled={isSubmitting}
+        >
           Cancel
         </CButton>
         <CButton
@@ -257,8 +275,18 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
           color="primary"
           size="sm"
           className="fw-semibold"
+          disabled={isSubmitting}
         >
-          {role ? 'Save Changes' : 'Create Role'}
+          {isSubmitting ? (
+            <>
+              <CSpinner size="sm" className="me-1" />
+              Saving...
+            </>
+          ) : role ? (
+            'Save Changes'
+          ) : (
+            'Create Role'
+          )}
         </CButton>
       </CModalFooter>
     </CModal>
@@ -268,6 +296,9 @@ const RoleFormModal = ({ visible, role, onClose, onSave }) => {
 RoleFormModal.propTypes = {
   visible: PropTypes.bool.isRequired,
   role: PropTypes.object,
+  permissionsList: PropTypes.object,
+  isPermissionsLoading: PropTypes.bool,
+  onLoadPermissions: PropTypes.func,
   onClose: PropTypes.func.isRequired,
   onSave: PropTypes.func.isRequired,
 }

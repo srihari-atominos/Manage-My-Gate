@@ -615,6 +615,21 @@ export class UnifiedPaymentService {
       }
       if (event === 'refund.failed') {
         if (refundRecord.status !== 'success') {
+          // A wallet-to-card refund takes the money from the wallet up front: put it back.
+          if (refundRecord.metadata?.walletAlreadyDebited) {
+            const walletService = (await import('../wallet/wallet.service.js')).default;
+            await walletService.creditWallet({
+              userId: refundRecord.userId,
+              orgId: refundRecord.orgId,
+              amount: Math.abs(Number(refundRecord.amount)),
+              referenceType: 'Refund',
+              referenceId: refundRecord._id,
+              idempotencyKey: `FAILED-CARD-REFUND-${refundRecord._id}`,
+              paymentMethod: 'WALLET',
+              description: 'Returned to wallet: the refund to your card or UPI account failed',
+              skipLedger: true,
+            });
+          }
           refundRecord.status = 'failed';
           refundRecord.errorReason = refundEntity.error_description || 'Refund failed on gateway';
           await refundRecord.save();
@@ -644,8 +659,9 @@ export class UnifiedPaymentService {
    */
   async processRefund(param1, param2, param3, param4) {
     let paymentId, amount, notes, orgId, isPlatform;
+    let walletAlreadyDebited = false;
     if (typeof param1 === 'object' && param1 !== null && !param1._bsontype) {
-      ({ paymentId, amount = null, notes = {}, orgId, isPlatform = false } = param1);
+      ({ paymentId, amount = null, notes = {}, orgId, isPlatform = false, walletAlreadyDebited = false } = param1);
     } else {
       paymentId = param1;
       amount = param2 !== undefined ? param2 : null;
@@ -677,8 +693,10 @@ export class UnifiedPaymentService {
       throw new HttpError(400, 'Only successful payments can be refunded.');
     }
 
-    const refundAmount = amount ? Number(amount) : originalPayment.amount;
-    if (refundAmount <= 0 || refundAmount > originalPayment.amount) {
+    // Only an omitted amount means "refund everything"; 0 or text must never become a full refund.
+    const isFullRefundRequest = amount === null || amount === undefined || amount === '';
+    const refundAmount = isFullRefundRequest ? originalPayment.amount : Number(amount);
+    if (!Number.isFinite(refundAmount) || refundAmount <= 0 || refundAmount > originalPayment.amount) {
       throw new HttpError(400, `Refund amount ₹${refundAmount} is invalid or exceeds original payment of ₹${originalPayment.amount}.`);
     }
 
@@ -738,11 +756,20 @@ export class UnifiedPaymentService {
       gateway: activeGateway,
       gatewayTransactionId: gatewayRefund.refundId || gatewayRefund.id,
       paymentMethod: originalPayment.paymentMethod,
+      metadata: walletAlreadyDebited ? { walletAlreadyDebited: true } : {},
     });
 
     // Execute Domain Refund Settlement
     let result = null;
-    if (isGatewayProcessed) result = await paymentSettlementService.settleRefund({ originalPayment, refundRecord });
+    if (isGatewayProcessed) {
+      try {
+        result = await paymentSettlementService.settleRefund({ originalPayment, refundRecord });
+      } catch (err) {
+        // The money has already left through the gateway. Throwing would make callers treat the refund
+        // as failed and pay it out a second time, so leave it "processing" for the webhook to settle.
+        logger.error('payment.refund.settlement_deferred', { refundId: refundRecord._id, error: err.message });
+      }
+    }
 
     logger.info('payment.refund.success', {
       originalPaymentId: originalPayment._id,

@@ -70,7 +70,7 @@ const variantStyles: Record<string, { card: string; iconContainer: string; iconC
 
 const kpiCardVariants = cva(
   cn(
-    'w-[150px] rounded-2xl p-3 phone-md:p-3.5 border justify-between active:bg-secondary/70 shadow-2xs min-h-[118px] phone-md:min-h-[124px]',
+    'w-[150px] overflow-hidden rounded-2xl p-3 phone-md:p-3.5 border justify-between active:bg-secondary/70 shadow-2xs min-h-[118px] phone-md:min-h-[124px]',
     Platform.select({
       web: 'transition-all duration-200 hover:border-border cursor-pointer select-none',
     })
@@ -87,7 +87,7 @@ const kpiCardVariants = cva(
   }
 );
 
-const KPICard = React.forwardRef<View, KPICardProps>(
+const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
   (
     {
       title,
@@ -127,11 +127,11 @@ const KPICard = React.forwardRef<View, KPICardProps>(
         )}
       >
         {/* Top Section: Icon Circle & Trend Indicator */}
-        <View className="flex-row items-center justify-between mb-1">
+        <View className="flex-row items-center justify-between gap-1.5 mb-1">
           {IconComponent ? (
             <View
               className={cn(
-                'w-7 h-7 rounded-full items-center justify-center',
+                'w-7 h-7 rounded-full items-center justify-center shrink-0',
                 activeStyle.iconContainer
               )}
             >
@@ -142,15 +142,18 @@ const KPICard = React.forwardRef<View, KPICardProps>(
           )}
 
           {trend ? (
-            <View className="flex-row items-center gap-0.5">
+            <View className="flex-row items-center justify-end gap-0.5 flex-1 min-w-0">
               {trend.direction === 'up' ? (
-                <TrendingUp size={13} color="#16a34a" />
+                <TrendingUp size={12} color="#16a34a" />
               ) : (
-                <TrendingDown size={13} color="#dc2626" />
+                <TrendingDown size={12} color="#dc2626" />
               )}
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.72}
                 className={cn(
-                  'text-micro font-semibold',
+                  'text-micro font-semibold shrink text-end',
                   trend.direction === 'up'
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-red-600 dark:text-red-400'
@@ -177,7 +180,7 @@ const KPICard = React.forwardRef<View, KPICardProps>(
           {/* Metric Title (fitted cleanly on 1 line without breaking) */}
           <Text
             className="text-xs font-semibold text-muted-foreground mt-0.5 leading-snug"
-            numberOfLines={1}
+            numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.82}
             style={Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as any) : undefined}
@@ -189,7 +192,7 @@ const KPICard = React.forwardRef<View, KPICardProps>(
           {subtitle ? (
             <Text
               className="text-[11px] phone-md:text-xs text-muted-foreground/80 mt-0.5 font-medium leading-normal"
-              numberOfLines={1}
+              numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.85}
               style={Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as any) : undefined}

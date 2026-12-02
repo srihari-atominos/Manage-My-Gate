@@ -1,11 +1,14 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Platform } from 'react-native';
+import Constants from 'expo-constants';
+import * as Application from 'expo-application';
 import appUpdateService, {
   AppReleasePolicy,
   DEFAULT_APP_STORE_URL,
   DEFAULT_PLAY_STORE_URL,
 } from '../services/appUpdateService';
 import inAppUpdateManager from '../services/inAppUpdateManager';
+import { compareVersions } from '../utils/versionUtils';
 
 export interface AppUpdateState {
   policy: AppReleasePolicy | null;
@@ -93,6 +96,7 @@ export const appUpdateSlice = createSlice({
     dismissOptionalPrompt(state) {
       state.promptDismissed = true;
       state.isOptionalModalVisible = false;
+      state.isDownloading = false;
     },
     showOptionalPrompt(state) {
       if (state.policy && (state.policy.hasUpdate || state.storeUpdateAvailable)) {
@@ -128,9 +132,17 @@ export const appUpdateSlice = createSlice({
         state.playStoreUpdateAvailable = action.payload.storeAvailable;
 
         const policy = action.payload.policy;
-        const hasUpdate = Boolean(policy?.hasUpdate || action.payload.storeAvailable);
+        const installedVersion =
+          Application.nativeApplicationVersion || Constants.expoConfig?.version || null;
+        const isAlreadyUpToDate =
+          Boolean(installedVersion && policy?.latestVersion) &&
+          compareVersions(installedVersion!, policy!.latestVersion!) > 0;
 
-        if (policy?.action === 'MANDATORY') {
+        const hasUpdate =
+          !isAlreadyUpToDate &&
+          Boolean(policy?.hasUpdate || action.payload.storeAvailable);
+
+        if (policy?.action === 'MANDATORY' && !isAlreadyUpToDate) {
           state.isMandatoryModalVisible = true;
           state.isOptionalModalVisible = false;
         } else if (hasUpdate && !state.promptDismissed) {

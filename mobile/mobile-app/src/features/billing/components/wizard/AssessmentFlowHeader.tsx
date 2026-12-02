@@ -24,7 +24,7 @@ export const AssessmentFlowHeader: React.FC<AssessmentFlowHeaderProps> = ({
 
   return (
     <View className="flex-row items-center justify-between px-5 py-4 border-b border-border bg-card">
-      <View className="flex-row items-center">
+      <View className="flex-1 min-w-0 flex-row items-center me-3">
         {currentStep > 0 ? (
           <TouchableOpacity
             onPress={onBack}
@@ -41,7 +41,7 @@ export const AssessmentFlowHeader: React.FC<AssessmentFlowHeaderProps> = ({
           </View>
         )}
 
-        <View>
+        <View className="flex-1 min-w-0">
           <Text className="text-base font-extrabold text-foreground">{stepTitle}</Text>
           <Text className="text-xs font-semibold text-muted-foreground">
             Step {currentStep + 1} of {totalSteps}

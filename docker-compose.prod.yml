@@ -135,11 +135,42 @@ services:
       - APP_CLIENT_URL=${APP_CLIENT_URL:-https://nahom.e3esg.com}
       - WEB_CLIENT_URL=${WEB_CLIENT_URL:-https://nahom.e3esg.com}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://nahom.e3esg.com,https://managemygate.e3esg.com}
+      - FACE_SERVICE_URL=${FACE_SERVICE_URL:-http://face-service:8000}
+      - FACE_SERVICE_SECRET=${FACE_SERVICE_SECRET}
+      - FACE_TOKEN_SECRET=${FACE_TOKEN_SECRET:-${JWT_SECRET}}
+      - FACE_ENCRYPTION_KEY=${FACE_ENCRYPTION_KEY:-${ENCRYPTION_KEY}}
+      - FACE_MATCH_THRESHOLD=${FACE_MATCH_THRESHOLD:-0.40}
+      - FACE_AMBIGUITY_MARGIN=${FACE_AMBIGUITY_MARGIN:-0.06}
     depends_on:
       mongodb:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - mmg-network
+
+  # ----------------------------------------------------------------------------
+  # 4b. Internal Face Recognition AI Service (YuNet + SFace, No Public Port)
+  # ----------------------------------------------------------------------------
+  face-service:
+    image: ${FACE_SERVICE_IMAGE:-atocash/manage-my-gate-face-service:prd1.0}
+    build:
+      context: ./face-service
+      dockerfile: Dockerfile
+    container_name: ${FACE_SERVICE_CONTAINER_NAME:-nahom-face-service}
+    restart: always
+    logging: *default-logging
+    environment:
+      - NODE_ENV=production
+      - FACE_SERVICE_SECRET=${FACE_SERVICE_SECRET}
+      - LOG_LEVEL=${FACE_SERVICE_LOG_LEVEL:-info}
+      - TZ=${TZ:-Asia/Kolkata}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     networks:
       - mmg-network
 

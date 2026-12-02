@@ -6,6 +6,8 @@ import HttpError from '../../utils/httpError.utils.js';
 import blacklistService from '../blacklist/blacklist.service.js';
 import visitorPassTokenService from '../visitorPassToken/visitorPassToken.service.js';
 import orgMembershipService from '../orgMembership/orgMembership.services.js';
+import { verifyVisitorFaceToken } from '../../utils/visitorFaceToken.utils.js';
+import { withSingleUseFaceNonce } from '../../utils/faceNonce.utils.js';
 import {
   assertVisitorPermission,
   assertWalkInResolutionAccess,
@@ -26,6 +28,28 @@ export class VisitorLogService {
   async logPreApprovedEntry(passId, actor, context = {}, session = null) {
     assertVisitorPermission(['gate', 'manager'], actor);
     const guardId = getActorId(actor);
+    const admit = () => this._admitPreApproved(passId, guardId, context, session);
+    if (!context.faceVerificationToken) return admit();
+
+    const verified = verifyVisitorFaceToken(context.faceVerificationToken, {
+      orgId: context.orgId,
+      passId,
+      guardId,
+    });
+    return withSingleUseFaceNonce(
+      {
+        key: `vface:nonce:${verified.nonce}`,
+        expiresAtMs: verified.expiresAtMs,
+        usedMessage: 'Visitor face verification token has already been used. Please scan again.',
+      },
+      admit
+    );
+  }
+
+  /**
+   * Consumes the pass and records the check-in for an already-authorized gate actor.
+   */
+  async _admitPreApproved(passId, guardId, context, session) {
     // 1. Verify pass status, dates, times, allowed days, usage limits
     const pass = await visitorPassService.verifyPassForEntry(passId, context.orgId, session);
     if (String(pass.orgId) !== String(context.orgId)) {
@@ -256,6 +280,17 @@ export class VisitorLogService {
     assertVisitorPermission(['resident', 'gate', 'manager'], actor);
     const residentId = isGateOperator(actor) || isVisitorManager(actor) ? null : getActorId(actor);
     return visitorLogRepository.findActiveLogsInside(orgId, residentId, session);
+  }
+
+  /**
+   * Look up an open INSIDE log for a specific visitor pass within an organization.
+   */
+  async findActiveLogForPass(orgId, passId, session = null) {
+    const log = await visitorLogRepository.findActiveLogByPassId(passId, session);
+    if (!log || String(log.orgId) !== String(orgId) || log.logStatus !== 'INSIDE') {
+      return null;
+    }
+    return log;
   }
 
   /**

@@ -5,6 +5,7 @@ import { View, ScrollView, Modal, Pressable, TouchableOpacity, Alert, Platform, 
 import { useRouter } from 'expo-router';
 import { useDispatch } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { ListCard } from '@/components/ui/ListCard';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
@@ -13,6 +14,7 @@ import { SuccessToast } from '@/components/feedback/SuccessToast';
 import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { ProfileHeaderCard, ContactChangeWizardModal, LocationPickerModal } from '@/src/features/profile/components';
 import { RoleSwitchModal, OrgSwitchModal, AssignmentSwitchModal, VillaSwitchModal } from '@/components/navigation';
+import { MyUnitDetailsModal } from '@/src/features/villa/components/MyUnitDetailsModal';
 import { useProfile } from '@/src/features/profile/hooks/useProfile';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import authService from '@/src/features/auth/services/authService';
@@ -85,6 +87,7 @@ export default function ProfileScreen() {
     setAssignmentModalOpen,
   } = useProfile();
   const { scrollHandlerProps } = useBottomNavScroll();
+  const [myUnitDetailsOpen, setMyUnitDetailsOpen] = useState(false);
 
   // Profile editable fields
   const [name, setName] = useState('');
@@ -710,14 +713,26 @@ export default function ProfileScreen() {
           onUnitPress={isResidentRole ? () => setVillaModalOpen(true) : undefined}
         />
 
-        {/* Section: Organisation, Role & Villa Switching */}
+        {/* Quick Access: Single SOS Emergency Button */}
+        <View className="gap-2">
+          <ListCard
+            title={t('sos_screen_title', 'SOS Emergency')}
+            subtitle={t('sos_profile_subtitle', 'Trigger alert & configure neighbor contacts')}
+            leftIcon="ShieldAlert"
+            status={{ label: t('sos_badge', 'SOS'), variant: 'danger' }}
+            showChevron
+            onPress={() => router.push('/(resident)/sos')}
+          />
+        </View>
+
+        {/* Section: Community, Role & Villa Switching */}
         <View className="gap-2.5">
           <Text className="text-base font-extrabold font-sans text-foreground px-1 tracking-tight">
-            {t('workspace_context', 'Organisation, Role & Villa')}
+            {t('workspace_context', 'Community, Role & Villa')}
           </Text>
 
           <View className="bg-card border border-border/70 rounded-3xl p-5 shadow-2xs gap-4">
-            {/* Current Organisation */}
+            {/* Current Community */}
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-row items-center gap-3 flex-1">
                 <View className="size-10 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 items-center justify-center">
@@ -725,7 +740,7 @@ export default function ProfileScreen() {
                 </View>
                 <View className="flex-1">
                   <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    {t('current_organisation', 'Current Organisation')}
+                    {t('current_organisation', 'Current Community')}
                   </Text>
                   <Text className="text-base font-bold text-foreground mt-0.5" numberOfLines={1}>
                     {dynamicCommunity}
@@ -751,36 +766,58 @@ export default function ProfileScreen() {
               </View>
             </View>
 
-            {/* Current Property Unit (Resident roles only) */}
-            {isResidentRole ? (
-              <Pressable
-                onPress={() => setVillaModalOpen(true)}
-                className="flex-row items-center justify-between gap-3 p-2 -m-2 rounded-2xl active:bg-secondary/60"
-                accessibilityRole="button"
-                accessibilityLabel={t('switch_unit', 'Switch Villa Unit')}
-              >
-                <View className="flex-row items-center gap-3 flex-1">
-                  <View className="size-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 items-center justify-center">
-                    <Home size={18} color="#10b981" />
+            {/* Current Property Unit (Resident or any user associated with a unit) */}
+            {(isResidentRole || Boolean(dynamicUnit) || ((user as any)?.assignedUnits?.length ?? 0) > 0) ? (
+              <View className="gap-2">
+                <Pressable
+                  onPress={() => setMyUnitDetailsOpen(true)}
+                  className="flex-row items-center justify-between gap-3 p-2 -m-2 rounded-2xl active:bg-secondary/60"
+                  accessibilityRole="button"
+                  accessibilityLabel={t('unit_details_and_members', 'Unit Details & Members')}
+                >
+                  <View className="flex-row items-center gap-3 flex-1 min-w-0">
+                    <View className="size-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 items-center justify-center shrink-0">
+                      <Home size={18} color="#10b981" />
+                    </View>
+                    <View className="flex-1 min-w-0">
+                      <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        {t('current_unit', 'Current Property Unit')}
+                      </Text>
+                      <Text className="text-base font-bold text-foreground mt-0.5" numberOfLines={1}>
+                        {dynamicUnit
+                          ? String(dynamicUnit).trim().toLowerCase().startsWith('unit')
+                            ? dynamicUnit
+                            : `${t('unit_label', 'Unit')} ${dynamicUnit}`
+                          : t('no_unit_assigned', 'No Unit Assigned')}
+                      </Text>
+                    </View>
                   </View>
-                  <View className="flex-1">
-                    <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      {t('current_unit', 'Current Property Unit')}
-                    </Text>
-                    <Text className="text-base font-bold text-foreground mt-0.5" numberOfLines={1}>
-                      {dynamicUnit ? `Unit ${dynamicUnit}` : t('no_unit_assigned', 'No Unit Assigned')}
-                    </Text>
-                  </View>
-                </View>
 
-                {/* Explicit Switch Unit trigger button */}
-                <View className="flex-row items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    {t('switch', 'Switch')}
-                  </Text>
-                  <ChevronRight size={14} color="#10b981" />
-                </View>
-              </Pressable>
+                  <View className="flex-row items-center gap-1.5 shrink-0">
+                    {hasMultipleUnits ? (
+                      <Pressable
+                        onPress={(e) => {
+                          e?.stopPropagation?.();
+                          setVillaModalOpen(true);
+                        }}
+                        className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
+                        accessibilityRole="button"
+                        accessibilityLabel={t('switch_unit', 'Switch Villa Unit')}
+                      >
+                        <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                          {t('switch', 'Switch')}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                    <View className="flex-row items-center gap-1 px-2.5 py-1.5 rounded-xl bg-primary/10 border border-primary/20">
+                      <Text className="text-xs font-bold text-primary">
+                        {t('view_unit', 'Details')}
+                      </Text>
+                      <ChevronRight size={14} color="#EA580C" />
+                    </View>
+                  </View>
+                </Pressable>
+              </View>
             ) : null}
 
             {/* Current Assignment (Security / Facility roles only) */}
@@ -815,7 +852,7 @@ export default function ProfileScreen() {
                     <View className="flex-row items-center justify-center gap-2">
                       <Building2 size={15} color="#6366f1" />
                       <Text className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                        {t('switch_organisation', 'Switch Organisation')}
+                        {t('switch_organisation', 'Switch Community')}
                       </Text>
                     </View>
                   </Button>
@@ -1140,7 +1177,7 @@ export default function ProfileScreen() {
       >
         <View className="flex-1 justify-end bg-black/50">
           <Pressable className="absolute inset-0" onPress={() => setShowPhotoOptions(false)} />
-          <View className="bg-card rounded-t-3xl overflow-hidden border-t border-border">
+          <View className="w-full max-w-[640px] self-center bg-card rounded-t-3xl overflow-hidden border-t border-border">
             <SheetGrabHandle onClose={() => setShowPhotoOptions(false)} />
             <Text className="text-lg font-extrabold text-foreground text-center py-2">
               {t('profile_photo_options', 'Update Profile Photo')}
@@ -1279,6 +1316,13 @@ export default function ProfileScreen() {
         onClose={() => setVillaModalOpen(false)}
         activeVilla={dynamicUnit}
         onSelectVilla={() => {}}
+      />
+
+      {/* Self-Service Read-Only Unit Details & Members Modal */}
+      <MyUnitDetailsModal
+        visible={myUnitDetailsOpen}
+        onClose={() => setMyUnitDetailsOpen(false)}
+        activeUnitNumber={dynamicUnit}
       />
 
       {/* Assignment Switch Modal */}

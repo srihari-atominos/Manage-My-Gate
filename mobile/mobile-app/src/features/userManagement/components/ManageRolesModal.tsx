@@ -69,12 +69,12 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
       >
         <View className="flex-1 justify-end bg-black/50">
           <Pressable className="flex-1" onPress={onClose} />
-          <View className="bg-card rounded-t-3xl p-5 border-t border-border max-h-[85%]">
+          <View className="w-full max-w-[640px] self-center bg-card rounded-t-3xl p-5 border-t border-border max-h-[85%]">
             {/* Header */}
             <View className="flex-row items-center justify-between pb-3 border-b border-border mb-4">
-              <View className="flex-row items-center">
+              <View className="flex-1 min-w-0 flex-row items-center me-3">
                 <Key size={20} color="#6366f1" className="me-2" />
-                <View>
+                <View className="flex-1 min-w-0">
                   <Text className="text-base font-bold text-foreground text-start">
                     Manage Access Roles
                   </Text>

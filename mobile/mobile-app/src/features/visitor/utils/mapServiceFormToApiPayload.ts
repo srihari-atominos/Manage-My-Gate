@@ -24,8 +24,8 @@ export interface ApiServiceVisitorPassPayload {
   validity: {
     startDate: string;
     endDate: string;
-    timeWindowStart: string;
-    timeWindowEnd: string;
+    timeWindowStart?: string;
+    timeWindowEnd?: string;
     allowedDays: number[];
   };
   usageLimit: {
@@ -79,32 +79,29 @@ export const mapServiceFormToApiPayload = (
 ): ApiServiceVisitorPassPayload => {
   let startDateObj = new Date();
   if (dateRange.startDate && dateRange.startDate.trim() !== '') {
-    const parsed = new Date(dateRange.startDate);
+    const raw = dateRange.startDate.trim();
+    const parsed = new Date(raw.includes('T') ? raw : `${raw}T00:00:00`);
     if (!isNaN(parsed.getTime())) startDateObj = parsed;
   }
-  const startDate = new Date(startDateObj);
-  startDate.setHours(0, 0, 0, 0);
+  const startDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 0, 0, 0, 0);
 
   let endDateObj = new Date(startDateObj.getTime() + 30 * 24 * 60 * 60 * 1000); // 30 days fallback
   if (dateRange.endDate && dateRange.endDate.trim() !== '') {
-    const parsed = new Date(dateRange.endDate);
+    const raw = dateRange.endDate.trim();
+    const parsed = new Date(raw.includes('T') ? raw : `${raw}T00:00:00`);
     if (!isNaN(parsed.getTime())) endDateObj = parsed;
   }
-  const endDate = new Date(endDateObj);
-  endDate.setHours(23, 59, 59, 999);
+  const endDate = new Date(endDateObj.getFullYear(), endDateObj.getMonth(), endDateObj.getDate(), 23, 59, 59, 999);
 
   const allowedDays = weekdays
     .map((d) => WEEKDAY_MAP[d.toUpperCase()])
     .filter((n) => n !== undefined)
     .sort((a, b) => a - b);
 
-  const timeWindowStart = convert12To24Time(timeWindow.startTime);
-  const timeWindowEnd = convert12To24Time(timeWindow.endTime);
-
   const serviceCategoryLabel = (category || 'Staff').toUpperCase();
   const staffName = staff.staffName.trim();
   const isIdProofPass = !!staff.isIdProofPass;
-  const purpose = `${serviceCategoryLabel} - ${staffName} (${allowedDays.length} Days/wk | ${timeWindowStart}-${timeWindowEnd})`;
+  const purpose = `${serviceCategoryLabel} - ${staffName} (${allowedDays.length} Days/wk | Full Day)`;
 
   const payload: ApiServiceVisitorPassPayload = {
     passType: 'SERVICE',
@@ -123,8 +120,6 @@ export const mapServiceFormToApiPayload = (
     validity: {
       startDate: startDate.toISOString(),
       endDate: endDate.toISOString(),
-      timeWindowStart,
-      timeWindowEnd,
       allowedDays: allowedDays.length > 0 ? allowedDays : [1, 2, 3, 4, 5],
     },
     usageLimit: {

@@ -36,14 +36,14 @@ interface MobileHeaderProps {
 
 const EMPTY_ARRAY: any[] = [];
 
-export const MobileHeader: React.FC<MobileHeaderProps> = ({
+export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
   unitName,
   communityName,
   unreadNotificationCount,
   onNotificationPress,
   transparent,
 }) => {
-  const { user } = useAuth();
+  const user = useSelector((state: any) => state.auth?.user ?? null);
   const { startSession } = useVoiceAssistant();
   // Guideline 5.1.2(i): explicit consent before any data is shared with the third-party AI provider.
   const [aiConsentVisible, setAiConsentVisible] = useState(false);
@@ -466,13 +466,15 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
       )}
       {/* Real-Time AI Voice Assistant Modal */}
       <VoiceAssistantModal />
-      <AiDataConsentModal
-        visible={aiConsentVisible}
-        onAgree={handleAiConsentAgree}
-        onDecline={() => setAiConsentVisible(false)}
-      />
+      {aiConsentVisible && (
+        <AiDataConsentModal
+          visible={aiConsentVisible}
+          onAgree={handleAiConsentAgree}
+          onDecline={() => setAiConsentVisible(false)}
+        />
+      )}
     </>
   );
-};
+});
 
 export default MobileHeader;

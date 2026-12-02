@@ -109,6 +109,9 @@ class InAppUpdateManager {
             bundleId,
           });
           if (result?.shouldUpdate) {
+            if (result?.storeVersion && compareVersions(curVersion, String(result.storeVersion)) >= 0) {
+              return { isAvailable: false, storeVersion: result.storeVersion };
+            }
             return {
               isAvailable: true,
               storeVersion: result?.storeVersion,
@@ -125,8 +128,15 @@ class InAppUpdateManager {
     if (this.isAvailableOnPlatform && this.inAppUpdatesInstance) {
       try {
         const result = await this.inAppUpdatesInstance.checkNeedsUpdate({ curVersion });
+        const shouldUpdate = Boolean(result?.shouldUpdate);
+        if (shouldUpdate && result?.storeVersion && compareVersions(curVersion, String(result.storeVersion)) >= 0) {
+          return {
+            isAvailable: false,
+            storeVersion: result.storeVersion,
+          };
+        }
         return {
-          isAvailable: Boolean(result?.shouldUpdate),
+          isAvailable: shouldUpdate,
           storeVersion: result?.storeVersion,
         };
       } catch (err: any) {
@@ -147,74 +157,15 @@ class InAppUpdateManager {
 
   /**
    * Start store update flow:
-   * On Android: Google Play In-App Updates (Flexible or Immediate)
-   * On iOS: Directs user to the Apple App Store listing
+   * Redirects directly to Google Play Store on Android and Apple App Store on iOS.
    */
   async startUpdate(
-    kind: InAppUpdateKind = 'FLEXIBLE',
-    onStatusChange?: (status: InAppUpdateStatus) => void
+    _kind: InAppUpdateKind = 'FLEXIBLE',
+    onStatusChange?: (status: InAppUpdateStatus) => void,
+    customUrl?: string
   ): Promise<boolean> {
     this.statusListener = onStatusChange || null;
-
-    // On iOS, immediate redirect to App Store
-    if (Platform.OS === 'ios') {
-      return await this.openStoreListing();
-    }
-
-    if (!this.isAvailableOnPlatform || !this.inAppUpdatesInstance) {
-      return await this.openStoreListing();
-    }
-
-    try {
-      const { IAUUpdateKind, IAUInstallStatus } = require('sp-react-native-in-app-updates');
-      const updateType =
-        kind === 'IMMEDIATE' ? IAUUpdateKind.IMMEDIATE : IAUUpdateKind.FLEXIBLE;
-
-      if (kind === 'FLEXIBLE') {
-        this.inAppUpdatesInstance.addStatusUpdateListener((event: any) => {
-          const { status, bytesDownloaded, totalBytesToDownload } = event || {};
-          let progressPercent = 0;
-          if (totalBytesToDownload && totalBytesToDownload > 0) {
-            progressPercent = Math.min(100, Math.round((bytesDownloaded / totalBytesToDownload) * 100));
-          }
-
-          if (status === IAUInstallStatus.DOWNLOADING) {
-            this.statusListener?.({
-              status: 'DOWNLOADING',
-              bytesDownloaded,
-              totalBytesToDownload,
-              progressPercent,
-            });
-          } else if (status === IAUInstallStatus.DOWNLOADED) {
-            this.statusListener?.({
-              status: 'DOWNLOADED',
-              bytesDownloaded,
-              totalBytesToDownload,
-              progressPercent: 100,
-            });
-          } else if (status === IAUInstallStatus.FAILED) {
-            this.statusListener?.({
-              status: 'FAILED',
-              error: 'Download failed from Google Play.',
-            });
-          } else if (status === IAUInstallStatus.CANCELED) {
-            this.statusListener?.({
-              status: 'CANCELED',
-            });
-          }
-        });
-      }
-
-      await this.inAppUpdatesInstance.startUpdate({ updateType });
-      return true;
-    } catch (err: any) {
-      console.warn('[InAppUpdateManager] Native startUpdate failed, falling back to Store URL:', err);
-      this.statusListener?.({
-        status: 'FAILED',
-        error: err?.message || 'Update could not start',
-      });
-      return await this.openStoreListing();
-    }
+    return await this.openStoreListing(customUrl);
   }
 
   /**
@@ -240,13 +191,23 @@ class InAppUpdateManager {
   async openStoreListing(customUrl?: string): Promise<boolean> {
     const isIOS = Platform.OS === 'ios';
     const defaultUrl = isIOS ? DEFAULT_APP_STORE_URL : DEFAULT_PLAY_STORE_URL;
-    const targetUrl = customUrl || defaultUrl;
+    const isPlatformUrlValid =
+      customUrl &&
+      (isIOS
+        ? customUrl.includes('apps.apple.com') || customUrl.startsWith('itms-apps://')
+        : customUrl.includes('play.google.com') || customUrl.startsWith('market://'));
+    const targetUrl = isPlatformUrlValid ? customUrl : defaultUrl;
     const marketUrl = isIOS
       ? 'itms-apps://apps.apple.com/app/id6809765747'
       : 'market://details?id=com.atominosconsulting.nahom';
 
     try {
-      const canOpenMarket = await Linking.canOpenURL(marketUrl);
+      let canOpenMarket = false;
+      try {
+        canOpenMarket = await Linking.canOpenURL(marketUrl);
+      } catch {
+        canOpenMarket = false;
+      }
       if (canOpenMarket) {
         await Linking.openURL(marketUrl);
         return true;

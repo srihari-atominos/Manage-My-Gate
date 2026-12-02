@@ -56,8 +56,8 @@ export const VisitorPassFlowHeader: React.FC<VisitorPassFlowHeaderProps> = ({
             </View>
           )}
 
-          <View className="bg-secondary px-2.5 py-1 rounded-full border border-border shrink max-w-[200px]">
-            <Text numberOfLines={1} className="text-xs font-bold text-secondary-foreground">
+          <View className="bg-secondary px-2.5 py-1 rounded-full border border-border shrink">
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="text-xs font-bold text-secondary-foreground">
               {translateText(PASS_TYPE_LABELS[passType] || 'Visitor Pass')}
             </Text>
           </View>

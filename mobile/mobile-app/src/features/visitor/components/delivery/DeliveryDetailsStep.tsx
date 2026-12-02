@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Package, Hash, ShieldCheck, DoorOpen } from 'lucide-react-native';
@@ -21,7 +22,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
   onChange,
 }) => {
   return (
-    <ScrollView
+    <KeyboardAwareScrollView extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4"
       keyboardShouldPersistTaps="handled"
@@ -117,6 +118,6 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
           onChangeText={(val) => onChange({ ...data, instructions: val })}
         />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

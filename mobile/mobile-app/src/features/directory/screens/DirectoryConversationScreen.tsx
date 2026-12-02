@@ -205,6 +205,7 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
           }}
           contentContainerClassName="px-4 pt-4 pb-4"
           inverted={false}
+          keyboardShouldPersistTaps="handled"
         />
 
         {isBlocked ? (

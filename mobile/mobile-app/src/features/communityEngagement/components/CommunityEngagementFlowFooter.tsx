@@ -52,7 +52,7 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
           accessibilityLabel="Back to previous step"
         >
           <ArrowLeft size={16} className="text-foreground" />
-          <Text className="font-bold text-foreground text-xs" numberOfLines={1}>{t('previous', 'Previous')}</Text>
+          <Text className="shrink text-center font-bold text-foreground text-xs" numberOfLines={2}>{t('previous', 'Previous')}</Text>
         </Button>
       )}
 
@@ -67,7 +67,7 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
           accessibilityLabel="Save as Draft"
         >
           <Bookmark size={15} className="text-primary" />
-          <Text className="font-bold text-primary text-xs" numberOfLines={1}>
+          <Text className="shrink text-center font-bold text-primary text-xs" numberOfLines={2}>
             {savingDraft ? t('saving', 'Saving...') : t('save_draft', 'Save Draft')}
           </Text>
         </Button>
@@ -93,7 +93,7 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
         {isLastStep ? (
           <>
             {!isCompactWidth && <CheckCircle2 size={17} className="text-primary-foreground shrink-0" />}
-            <Text numberOfLines={1} className="font-bold text-primary-foreground text-xs">
+            <Text numberOfLines={2} className="shrink text-center font-bold text-primary-foreground text-xs">
               {loading
                 ? t('saving', 'Saving...')
                 : isEditMode

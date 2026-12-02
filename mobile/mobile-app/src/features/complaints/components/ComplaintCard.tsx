@@ -163,7 +163,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
       {/* 2. Main Title & Meta info */}
       <View className="flex-row items-start justify-between mb-1.5">
         <View className="flex-1 me-2">
-          <Text className="text-sm phone-md:text-base font-bold text-foreground mb-1 text-start" numberOfLines={1}>
+          <Text className="text-sm phone-md:text-base font-bold text-foreground mb-1 text-start" numberOfLines={2}>
             {complaint.title}
           </Text>
 

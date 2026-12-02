@@ -308,7 +308,7 @@ export const EditProfileModal = ({
                     onChangeText={setEmail}
                     keyboardType="email-address"
                     autoCapitalize="none"
-                    placeholder="e.g. naveen@atominosconsulting.com"
+                    placeholder="e.g. nahom@gmail.com"
                     className="h-10 bg-transparent border-0 text-foreground px-0 text-sm"
                   />
                 </View>

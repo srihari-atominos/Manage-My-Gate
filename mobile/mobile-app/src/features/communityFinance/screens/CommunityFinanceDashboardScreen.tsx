@@ -3,6 +3,7 @@ import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ import { communityFinanceService } from '../services/communityFinanceService';
 import { downloadExportFile } from '../utils/exportTransactionsHelper';
 
 export const CommunityFinanceDashboardScreen: React.FC = () => {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [isRunwaySheetOpen, setIsRunwaySheetOpen] = useState(false);
@@ -151,6 +153,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
       ) : (
         <>
           <ScrollView
+          {...scrollHandlerProps}
             className="flex-1 bg-background"
             contentContainerClassName="px-5 pt-2"
             contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}

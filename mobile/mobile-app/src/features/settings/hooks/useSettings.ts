@@ -25,9 +25,18 @@ export interface AppPreferences {
 
 let globalThemeMode: ThemeMode = 'light';
 const themeListeners = new Set<(mode: ThemeMode) => void>();
+let settingsRestorePromise: Promise<void> | null = null;
+let cachedPreferences: AppPreferences = {
+  gateAlerts: true,
+  maintenanceNotices: true,
+  communityPolls: true,
+  emergencyBroadcasts: true,
+  biometricUnlock: true,
+  requireGateApprovalPin: false,
+};
 
 export const useSettings = () => {
-  const { user } = useAuth();
+  const user = useAuth().user;
   const userId = user?.id || (user as any)?._id;
   const systemRNTheme = useRNColorScheme();
   const { colorScheme, setColorScheme } = useColorScheme();
@@ -47,67 +56,70 @@ export const useSettings = () => {
     };
   }, []);
 
-  const [preferences, setPreferences] = useState<AppPreferences>({
-    gateAlerts: true,
-    maintenanceNotices: true,
-    communityPolls: true,
-    emergencyBroadcasts: true,
-    biometricUnlock: true,
-    requireGateApprovalPin: false,
-  });
+  const [preferences, setPreferences] = useState<AppPreferences>(cachedPreferences);
 
-  // Restore saved theme mode, language & preferences on mount
+  // Restore saved theme mode, language & preferences once across the app
   useEffect(() => {
+    let mounted = true;
     const restoreSettings = async () => {
-      try {
-        const savedTheme = await storage.getItem('theme_preference');
-        if (savedTheme === 'dark' || savedTheme === 'light') {
-          globalThemeMode = savedTheme as ThemeMode;
-          setThemeModeState(savedTheme as ThemeMode);
-          setColorScheme(savedTheme as 'light' | 'dark');
-        } else if (savedTheme === 'system') {
-          globalThemeMode = 'system';
-          setThemeModeState('system');
-          setColorScheme('system');
-        } else {
-          // Default to system theme on fresh install
-          globalThemeMode = 'system';
-          setThemeModeState('system');
-          setColorScheme('system');
-          await storage.setItem('theme_preference', 'system');
-        }
+      if (!settingsRestorePromise) {
+        settingsRestorePromise = (async () => {
+          try {
+            const preferenceKeys: (keyof AppPreferences)[] = [
+              'gateAlerts',
+              'maintenanceNotices',
+              'communityPolls',
+              'emergencyBroadcasts',
+              'biometricUnlock',
+              'requireGateApprovalPin',
+            ];
 
-        const preferenceKeys: (keyof AppPreferences)[] = [
-          'gateAlerts',
-          'maintenanceNotices',
-          'communityPolls',
-          'emergencyBroadcasts',
-          'biometricUnlock',
-          'requireGateApprovalPin',
-        ];
+            const [savedTheme, ...prefValues] = await Promise.all([
+              storage.getItem('theme_preference'),
+              ...preferenceKeys.map((key) => storage.getItem(`setting_${key}`)),
+            ]);
 
-        const restoredPrefs: Partial<AppPreferences> = {};
-        for (const key of preferenceKeys) {
-          const val = await storage.getItem(`setting_${key}`);
-          if (val !== null && val !== undefined) {
-            try {
-              restoredPrefs[key] = JSON.parse(val);
-            } catch {
-              restoredPrefs[key] = val === 'true';
+            if (savedTheme === 'dark' || savedTheme === 'light' || savedTheme === 'system') {
+              globalThemeMode = savedTheme as ThemeMode;
+            } else {
+              globalThemeMode = 'light';
+              await storage.setItem('theme_preference', 'light');
             }
+            themeListeners.forEach((fn) => fn(globalThemeMode));
+            setColorScheme(globalThemeMode);
+
+            const restoredPrefs: Partial<AppPreferences> = {};
+            preferenceKeys.forEach((key, idx) => {
+              const val = prefValues[idx];
+              if (val !== null && val !== undefined) {
+                try {
+                  restoredPrefs[key] = JSON.parse(val);
+                } catch {
+                  restoredPrefs[key] = val === 'true';
+                }
+              }
+            });
+
+            if (Object.keys(restoredPrefs).length > 0) {
+              cachedPreferences = { ...cachedPreferences, ...restoredPrefs };
+            }
+
+            await i18n.initLanguage();
+          } catch (err) {
+            console.warn('Failed to restore settings:', err);
           }
-        }
-
-        if (Object.keys(restoredPrefs).length > 0) {
-          setPreferences((prev) => ({ ...prev, ...restoredPrefs }));
-        }
-
-        await i18n.initLanguage();
-      } catch (err) {
-        console.warn('Failed to restore settings:', err);
+        })();
+      }
+      await settingsRestorePromise;
+      if (mounted) {
+        setThemeModeState(globalThemeMode);
+        setPreferences(cachedPreferences);
       }
     };
     restoreSettings();
+    return () => {
+      mounted = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

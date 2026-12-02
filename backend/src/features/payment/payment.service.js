@@ -159,6 +159,9 @@ export class PaymentService {
       paymentId,
       amount,
       notes,
+      orgId: context.orgId?._id || context.orgId || null,
+      isPlatform: Boolean(context.isPlatform),
+      walletAlreadyDebited: Boolean(context.walletAlreadyDebited),
     });
   }
 

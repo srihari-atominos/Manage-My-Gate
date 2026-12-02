@@ -10,9 +10,11 @@ const resolveTargetUserAndOrg = async (req, requestedUserId = null) => {
     throw new HttpError(400, 'Workspace context is required.');
   }
 
-  const roleUpper = (req.tenantRole || req.user?.role || '').toUpperCase();
+  // Exact role names only: matching any role containing "admin" or "super" let custom roles such as
+  // "Gym Admin" credit any resident's wallet.
+  const roleUpper = (req.tenantRole || req.user?.role || '').toUpperCase().replace(/[_-]+/g, ' ').trim();
   const isFullAdmin = ['SUPER ADMIN', 'PLATFORM SUPER ADMIN', 'COMMUNITY ADMIN', 'ADMIN', 'SUPERADMIN'].includes(roleUpper) ||
-    roleUpper.includes('ADMIN') || roleUpper.includes('SUPER') || req.tenant?.isPlatform || req.user?.isPlatform;
+    req.tenant?.isPlatform || req.user?.isPlatform;
 
   const currentUserId = req.user.id || req.user._id;
   let targetUserId = currentUserId;

@@ -3,6 +3,7 @@ import { View, FlatList, RefreshControl, ScrollView, TouchableOpacity, Alert, Mo
 import { useRouter } from 'expo-router';
 import { Filter, Users, Mail, Users2, Plus, UserPlus, X } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
@@ -37,6 +38,7 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 
 
 export default function UserManagementScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -250,6 +252,7 @@ export default function UserManagementScreen() {
           />
         ) : (
           <FlatList
+            {...scrollHandlerProps}
             style={{ flex: 1 }}
             data={users}
             keyExtractor={(item) => item.id || item._id || item.email}

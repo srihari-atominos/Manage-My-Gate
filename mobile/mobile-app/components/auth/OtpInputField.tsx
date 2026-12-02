@@ -22,7 +22,7 @@ export const OtpInputField = ({
   variant = 'card',
 }: OtpInputFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   const handlePress = () => {
     inputRef.current?.focus();

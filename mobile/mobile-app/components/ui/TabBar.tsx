@@ -96,7 +96,7 @@ export interface TabBarProps extends VariantProps<typeof tabBarVariants> {
   className?: string;
 }
 
-export const TabBar = React.forwardRef<View, TabBarProps>(
+export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarProps>(
   (
     {
       tabs,
@@ -159,6 +159,7 @@ export const TabBar = React.forwardRef<View, TabBarProps>(
                 numberOfLines={1}
                 className={cn(
                   tabTextVariants({ variant, isActive }),
+                  'shrink',
                   isScrollable && 'text-xs',
                   Platform.select({ web: 'whitespace-nowrap' }),
                   isStatusTab && isActive && statusStyle?.textClass

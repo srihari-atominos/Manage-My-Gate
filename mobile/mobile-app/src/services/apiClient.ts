@@ -22,7 +22,16 @@ export const PRODUCTION_API_URL = Platform.OS === 'ios' ? IOS_PRODUCTION_API_URL
 export const PRODUCTION_SOCKET_URL = Platform.OS === 'ios' ? IOS_PRODUCTION_SOCKET_URL : ANDROID_PRODUCTION_SOCKET_URL;
 
 
+let cachedApiBaseUrl: string | null = null;
+
 export const getApiBaseUrl = () => {
+  if (cachedApiBaseUrl) return cachedApiBaseUrl;
+  const resolved = resolveApiBaseUrl();
+  cachedApiBaseUrl = resolved;
+  return resolved;
+};
+
+const resolveApiBaseUrl = () => {
   let url = process.env.EXPO_PUBLIC_API_URL;
 
   // On iOS, direct to the live iOS backend server
@@ -109,8 +118,13 @@ export const getDefaultBaseUrl = getApiBaseUrl;
 // rather than being replaced with the misleading "Session expired" message.
 const AUTHENTICATION_ENDPOINTS = new Set([
   '/auth/login',
+  '/auth/login/email-otp',
+  '/auth/login/email-otp/verify',
+  '/auth/login/phone',
+  '/auth/login/phone/verify',
   '/auth/refresh-token',
   '/auth/register',
+  '/auth/register/verify',
   '/auth/forgot-password',
   '/auth/reset-password',
   '/auth/google',
@@ -119,6 +133,7 @@ const AUTHENTICATION_ENDPOINTS = new Set([
   '/auth/logout',
   '/auth/invitations/accept',
   '/auth/accept-invite',
+  '/auth/accept-invite/sso',
 ]);
 
 export const isAuthenticationRequest = (url?: string): boolean => {
@@ -219,8 +234,6 @@ const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
     'X-Client-Type': 'APP',
-    'Cache-Control': 'no-cache, no-store, must-revalidate',
-    'Pragma': 'no-cache',
   },
   timeout: 15000,
   withCredentials: true,
@@ -262,6 +275,8 @@ const CACHEABLE_GET_ROUTES = [
   '/workspace/current/modules',
   '/workspace/current',
   '/dashboard/quick-actions',
+  '/users/preferences',
+  '/notifications',
 ];
 
 const isCacheableGet = (url?: string): boolean => {
@@ -463,12 +478,16 @@ apiClient.interceptors.request.use(
         state?.auth?.user?._id ||
         state?.auth?.user?.userId;
 
+      if (!rawUserId && storedUser) {
+        rawUserId = storedUser?.id || storedUser?._id || storedUser?.userId;
+      }
+
       if (!rawUserId) {
         const userStr = await storage.getItem('user');
         if (userStr) {
           try {
-            const parsedUser = JSON.parse(userStr);
-            rawUserId = parsedUser?.id || parsedUser?._id || parsedUser?.userId;
+            storedUser = JSON.parse(userStr);
+            rawUserId = storedUser?.id || storedUser?._id || storedUser?.userId;
           } catch (e) {}
         }
       }
@@ -501,7 +520,8 @@ apiClient.interceptors.request.use(
     // Check in-memory fast cache for repeated static reads
     if (config.method?.toLowerCase() === 'get' && isCacheableGet(config.url)) {
       const orgId = (config.headers as any)?.['x-organization-id'] || 'default';
-      const cacheKey = `${orgId}:${config.url}`;
+      const paramsKey = config.params ? `:${JSON.stringify(config.params)}` : '';
+      const cacheKey = `${orgId}:${config.url}${paramsKey}`;
       const cached = apiGetCache.get(cacheKey);
       if (cached && cached.expiresAt > Date.now()) {
         config.adapter = async () => ({
@@ -583,10 +603,15 @@ apiClient.interceptors.response.use(
     const url = response.config?.url;
     if (method === 'get' && isCacheableGet(url) && response.data) {
       const orgId = (response.config.headers as any)?.['x-organization-id'] || 'default';
-      const cacheKey = `${orgId}:${url}`;
+      const paramsKey = response.config.params ? `:${JSON.stringify(response.config.params)}` : '';
+      const cacheKey = `${orgId}:${url}${paramsKey}`;
       apiGetCache.set(cacheKey, { data: response.data, expiresAt: Date.now() + 25000 });
-    } else if (method && method !== 'get' && (url?.includes('quick-actions') || url?.includes('workspace'))) {
-      clearApiGetCache();
+    } else if (method && method !== 'get') {
+      if (url?.includes('quick-actions') || url?.includes('preferences') || url?.includes('workspace')) {
+        clearApiGetCache();
+      } else if (url?.includes('/notifications')) {
+        clearApiGetCache('/notifications');
+      }
     }
     // Opt-in for binary downloads that need response headers (filename, row counts)
     if ((response.config as any)?.rawResponse) return response as any;

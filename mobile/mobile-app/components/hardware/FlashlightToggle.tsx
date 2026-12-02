@@ -114,7 +114,7 @@ export const FlashlightToggle = ({
     >
       <View
         className={cn(
-          'mr-1.5 h-5 w-5 items-center justify-center rounded-full',
+          'me-1.5 h-5 w-5 items-center justify-center rounded-full',
           currentMode === 'on' ? 'bg-black/15' : 'bg-white/10'
         )}
       >

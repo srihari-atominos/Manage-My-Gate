@@ -187,8 +187,8 @@ export function AdminCalendarView({
                 key={`month-day-${dayNum}`}
                 className={cn(
                   'w-[14.28%] h-9 p-0.5 items-center justify-center',
-                  (isRangeStart || isInRange) && 'pr-0',
-                  (isRangeEnd || isInRange) && 'pl-0'
+                  (isRangeStart || isInRange) && 'pe-0',
+                  (isRangeEnd || isInRange) && 'ps-0'
                 )}
               >
                 <Pressable

@@ -211,7 +211,7 @@ export function PaginatedList<T>({
       initialNumToRender={8}
       maxToRenderPerBatch={6}
       windowSize={5}
-      removeClippedSubviews={Platform.OS !== 'web'} // Crucial for Android, avoid on web for layout issues
+      removeClippedSubviews={Platform.OS === 'android'} // iOS can leave blank cells; web breaks layout
       updateCellsBatchingPeriod={50}
       // ---------------------------------------
       
@@ -234,9 +234,9 @@ export function PaginatedList<T>({
       ListHeaderComponent={ListHeaderComponent as React.ReactElement | undefined}
       ListFooterComponent={renderFooter}
       ListEmptyComponent={
-        (ListEmptyComponent !== undefined
-          ? (ListEmptyComponent as React.ReactElement | null)
-          : renderEmptyOrSkeleton())
+        ((ListEmptyComponent !== undefined
+          ? ListEmptyComponent
+          : renderEmptyOrSkeleton()) ?? undefined) as React.ReactElement | undefined
       }
       contentContainerStyle={[{ flexGrow: 1 }, contentContainerStyle]}
       contentContainerClassName={cn(

@@ -32,7 +32,7 @@ export const ServiceTypeStep: React.FC<ServiceTypeStepProps> = ({
               key={service.id}
               onPress={() => onSelectService(service.id)}
               activeOpacity={0.7}
-              className={`w-[47%] p-4 rounded-2xl border items-center justify-center gap-2 ${
+              className={`flex-1 min-w-[44%] p-4 rounded-2xl border items-center justify-center gap-2 ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
                   : 'bg-card border-border'

@@ -10,8 +10,8 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { useSelector } from 'react-redux';
 import { useTranslation } from '../../src/utils/i18n';
-import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
 import {
   Building2,
@@ -175,7 +175,7 @@ interface HeroBannerProps {
 }
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
-  const { user } = useAuth();
+  const user = useSelector((state: any) => state.auth?.user ?? null);
   const { width: windowWidth } = useWindowDimensions();
   // Banner width fits phone screens (windowWidth - 32). Uses high-definition 1600x732 assets (2.185:1 ratio).
   const BANNER_WIDTH = Math.min(windowWidth - 32, 560);
@@ -183,7 +183,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const isInteractingRef = useRef(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const dragStartXRef = useRef<number | null>(null);
@@ -363,7 +363,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
           directionalLockEnabled={true}
           canCancelContentTouches={true}
           keyboardShouldPersistTaps="handled"
-          removeClippedSubviews={false}
+          removeClippedSubviews={Platform.OS !== 'web'}
           scrollEventThrottle={16}
         >
           {visibleBanners.map((banner) => {

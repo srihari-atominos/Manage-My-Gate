@@ -222,6 +222,7 @@ export function AmenityGateConsole() {
             contentContainerClassName="px-4 gap-4 pb-28 pt-2"
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} />}
+            keyboardShouldPersistTaps="handled"
           >
             {/* Verification Input Card */}
             <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">

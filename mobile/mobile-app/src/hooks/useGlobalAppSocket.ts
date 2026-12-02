@@ -201,7 +201,21 @@ export const useGlobalAppSocket = () => {
     const handleComplaintUpdate = (payload?: any) => {
       if (!isMatchingTenant(payload)) return;
       debounceDispatch('complaint', () => {
-        dispatch(fetchComplaints({})).catch(() => {});
+        const u = currentUserRef.current;
+        const permissions: string[] = Array.isArray(u?.permissions) ? u.permissions : [];
+        const allowedFeatures: string[] | null = Array.isArray(u?.allowedFeatures)
+          ? u.allowedFeatures
+          : Array.isArray(u?.org?.allowedFeatures)
+            ? u.org.allowedFeatures
+            : null;
+        if (allowedFeatures && !allowedFeatures.includes('complaints')) return;
+
+        const canReadComplaints =
+          permissions.includes('*') ||
+          permissions.some((p) => p.startsWith('complaints:'));
+        if (canReadComplaints) {
+          dispatch(fetchComplaints({})).catch(() => {});
+        }
       });
     };
 
@@ -209,7 +223,21 @@ export const useGlobalAppSocket = () => {
     const handleNoticeUpdate = (payload?: any) => {
       if (!isMatchingTenant(payload)) return;
       debounceDispatch('notice', () => {
-        dispatch(fetchNotices()).catch(() => {});
+        const u = currentUserRef.current;
+        const permissions: string[] = Array.isArray(u?.permissions) ? u.permissions : [];
+        const allowedFeatures: string[] | null = Array.isArray(u?.allowedFeatures)
+          ? u.allowedFeatures
+          : Array.isArray(u?.org?.allowedFeatures)
+            ? u.org.allowedFeatures
+            : null;
+        if (allowedFeatures && !allowedFeatures.includes('notices')) return;
+
+        const canReadNotices =
+          permissions.includes('*') ||
+          permissions.some((p) => p.startsWith('notices:'));
+        if (canReadNotices) {
+          dispatch(fetchNotices()).catch(() => {});
+        }
       });
     };
 

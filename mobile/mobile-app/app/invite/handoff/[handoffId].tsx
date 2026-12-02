@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { Text } from '@/components/ui/text';
 import authService from '@/src/features/auth/services/authService';
 import { updateTokenAndUser } from '@/src/features/auth/store/authSlice';
+import { resolveHomeRoute } from '@/src/features/auth/utils/landing';
 import storage from '@/src/utils/storage';
 import { AppLoader } from '@/components/ui/AppLoader';
 
@@ -52,7 +53,7 @@ export default function MobileHandoffScreen() {
 
           if (isMounted) {
             setStatus('success');
-            router.replace('/(resident)/dashboard');
+            router.replace(resolveHomeRoute(user) as any);
           }
         } else {
           throw new Error('Invalid handoff response from server.');

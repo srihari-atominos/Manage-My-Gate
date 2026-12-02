@@ -288,6 +288,7 @@ export default function InvitationsScreen() {
             onEndReached={handleLoadMore}
             onEndReachedThreshold={0.3}
             contentContainerStyle={{ paddingBottom: 40 }}
+            keyboardShouldPersistTaps="handled"
           />
         )}
       </View>

@@ -99,11 +99,9 @@ export const useAppSocket = () => {
       currentSocketToken = token || null;
 
       sharedSocket = io(socketUrl, {
-        // Browsers can emit noisy WebSocket errors while restoring a page from BFCache.
-        // Socket.IO polling remains live and avoids the failed web upgrade attempt.
-        ...(Platform.OS === 'web' && socketUrl.includes(':8081')
-          ? { transports: ['polling'], upgrade: false }
-          : { transports: ['websocket', 'polling'] }),
+        // On web, start with HTTP polling before upgrading to WebSocket so auth/CORS
+        // handshakes negotiate cleanly without noisy failed raw ws:// upgrade errors.
+        transports: Platform.OS === 'web' ? ['polling', 'websocket'] : ['websocket', 'polling'],
         timeout: 10000,
         // Keep trying for as long as the user is signed in; a phone that loses signal for a minute
         // must still get live updates again afterwards instead of giving up after a few attempts.

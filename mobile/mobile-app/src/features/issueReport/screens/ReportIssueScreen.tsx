@@ -180,7 +180,8 @@ export const ReportIssueScreen: React.FC = () => {
         />
 
         {/* 8. Submit CTA Button */}
-        <View className="pt-2">
+        {/* pb-24 keeps Submit above the floating bottom bar */}
+        <View className="pt-2 pb-24">
           <Button
             variant="default"
             size="lg"

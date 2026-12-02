@@ -129,7 +129,7 @@ export const TechnicianWorkOrderCard: React.FC<TechnicianWorkOrderCardProps> = (
                   variant="outline"
                   size="sm"
                   onPress={() => onPause(item._id)}
-                  className="flex-1 flex-row items-center justify-center gap-1.5 h-10 rounded-xl bg-amber-500/10 border-amber-500/20"
+                  className="flex-1 min-w-[120px] flex-row items-center justify-center gap-1.5 h-11 rounded-xl bg-amber-500/10 border-amber-500/20"
                   accessibilityLabel="Pause Job"
                 >
                   <Pause size={14} className="text-amber-600 dark:text-amber-400" />
@@ -141,7 +141,7 @@ export const TechnicianWorkOrderCard: React.FC<TechnicianWorkOrderCardProps> = (
                   variant="default"
                   size="sm"
                   onPress={() => onComplete(item._id)}
-                  className="flex-1 flex-row items-center justify-center gap-1.5 h-10 rounded-xl"
+                  className="flex-1 min-w-[170px] flex-row items-center justify-center gap-1.5 h-11 rounded-xl"
                   accessibilityLabel="Complete Job"
                 >
                   <CheckCircle2 size={14} className="text-primary-foreground" />

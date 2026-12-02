@@ -82,7 +82,7 @@ export default function MyBookingsScreen() {
   );
 
   const handleCardPress = (reservation: AmenityReservation) => {
-    router.navigate(`/(resident)/amenities/reservations/${reservation._id}` as any);
+    router.push(`/(resident)/amenities/reservations/${reservation._id}` as any);
   };
 
   const handleConfirmCancel = async (reason?: string) => {

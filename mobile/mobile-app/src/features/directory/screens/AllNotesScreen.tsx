@@ -166,7 +166,7 @@ export function AllNotesScreen() {
         />
 
         {currentTab === 'compose' ? (
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-4 pb-12">
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-4 pb-12" keyboardShouldPersistTaps="handled">
             {/* Active Note Banner */}
             {myActiveNote ? (
               <View className="bg-primary/10 border border-primary/20 rounded-2xl p-4 gap-2">
@@ -204,7 +204,7 @@ export function AllNotesScreen() {
                   {myActiveNote ? t('replace_note_idea_header', 'Replace Note with Idea') : t('quick_idea_presets_header', 'Quick Idea Presets')}
                 </Text>
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pe-4 gap-2" className="flex-row">
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pe-4 gap-2" className="flex-row" keyboardShouldPersistTaps="handled">
                 {localizedPresetOptions.map((preset) => (
                   <TouchableOpacity
                     key={preset.id}
@@ -283,7 +283,7 @@ export function AllNotesScreen() {
           </ScrollView>
         ) : (
           /* All Notes Feed */
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3.5 pb-12">
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3.5 pb-12" keyboardShouldPersistTaps="handled">
             {visibleNotes.length > 0 ? (
               visibleNotes.map((note) => {
                 const authorName = note.userName || t('logged_in_resident', 'Community Resident');

@@ -1,5 +1,4 @@
-import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
@@ -23,8 +22,8 @@ const schema = yup.object().shape({
   integrationMappings: yup.object().optional().default({}),
 })
 
-export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }) => {
-  const dispatch = useDispatch()
+export const useRoleForm = ({ role, visible, onSave }) => {
+  const [saveError, setSaveError] = useState(null)
 
   const {
     register,
@@ -34,7 +33,7 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }) 
     watch,
     setValue,
     getValues,
-    formState: { errors },
+    formState: { errors, isSubmitting },
     setError,
   } = useForm({
     resolver: yupResolver(schema),
@@ -55,6 +54,7 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }) 
   const activeMappingsCount = Object.keys(integrationMappings).length
 
   useEffect(() => {
+    setSaveError(null)
     register('permissions')
     register('integrationMappings')
     register('roleScope')
@@ -205,33 +205,20 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }) 
       integrationMappings: getValues('integrationMappings') || {},
     }
 
-    // The API correctly prevents a manager from granting a permission they do
-    // not hold. Stop that request in the form as well, so the user gets a
-    // useful message instead of a 403 after clicking Save.
-    const normalizePermission = (value) => String(value || '').trim().replace(':', '.').toLowerCase()
-    const held = new Set((allowedPermissions || []).map(normalizePermission))
-    const existing = new Set((role?.permissions || []).map(normalizePermission))
-    const isPlatformAdmin = held.has('*')
-    const unauthorized = finalData.permissions.filter((permission) => {
-      const normalized = normalizePermission(permission)
-      return !existing.has(normalized) && !isPlatformAdmin && !held.has(normalized)
-    })
-
-    if (unauthorized.length > 0) {
-      setError('permissions', {
-        type: 'manual',
-        message: `You can only grant permissions assigned to your account: ${unauthorized.join(', ')}`,
-      })
-      return
+    setSaveError(null)
+    try {
+      await onSave(finalData)
+    } catch (err) {
+      setSaveError(err?.message || (typeof err === 'string' ? err : 'Failed to save role'))
     }
-
-    await onSave(finalData)
   }
 
   return {
     register,
     handleSubmit: handleSubmit(onSubmit),
     errors,
+    isSubmitting,
+    saveError,
     control,
     selectedPermissions,
     isTenantRole,

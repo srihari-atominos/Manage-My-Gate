@@ -55,7 +55,7 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
                 </Text>
               </View>
             </View>
-            <Text className="text-[11px] text-muted-foreground mt-0.5" numberOfLines={1}>
+            <Text className="text-[11px] text-muted-foreground mt-0.5" numberOfLines={2}>
               {displayDesc}
             </Text>
           </View>

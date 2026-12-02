@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -26,6 +27,7 @@ import { StaffMember, CreateStaffPayload, UpdateStaffPayload } from '../services
 import { ShieldAlert, RotateCw, Plus } from 'lucide-react-native';
 
 export const StaffDirectoryScreen: React.FC = () => {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t } = useTranslation();
   const user = useSelector((state: RootState) => state.auth.user);
@@ -124,21 +126,15 @@ export const StaffDirectoryScreen: React.FC = () => {
   };
 
   const handleFormSubmit = async (data: CreateStaffPayload | UpdateStaffPayload) => {
-    try {
-      if (editingStaff) {
-        const updated = await updateStaff(editingStaff._id, data as UpdateStaffPayload);
-        showToast(t('staff_dir_toast_saved', 'Staff details saved'));
-        return updated;
-      } else {
-        const created = await createStaff(data as CreateStaffPayload);
-        showToast(t('staff_dir_toast_added', 'Staff member added'));
-        return created;
-      }
-      setShowFormModal(false);
+    if (editingStaff) {
+      const updated = await updateStaff(editingStaff._id, data as UpdateStaffPayload);
+      showToast(t('staff_dir_toast_saved', 'Staff details saved'));
       setEditingStaff(null);
-    } catch {
-      // Error handled by redux
+      return updated;
     }
+    const created = await createStaff(data as CreateStaffPayload);
+    showToast(t('staff_dir_toast_added', 'Staff member added'));
+    return created;
   };
 
   const handleRefresh = () => {
@@ -201,86 +197,18 @@ export const StaffDirectoryScreen: React.FC = () => {
     >
       {toastNode}
 
-      {/* Staff Management High-Resolution Feature Banner */}
-      <View className="px-4 pt-2 pb-0">
-        <StaffBannerCard showQuickPills={false} />
-      </View>
-
-      {/* Search & Filter Header */}
-      <SearchFilterBar
-        searchValue={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder={t('staff_dir_search', 'Search by name, phone, or code...')}
-        onFilterPress={() => setShowFilterSheet(true)}
-        activeFilterCount={activeFilterCount}
-      />
-
-      {/* Horizontal Quick Department Filter Chips */}
-      <View className="px-4 py-1.5">
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="flex-row items-center gap-2 pe-4"
-        >
-          <Chip
-            label={t('staff_dir_all', 'All Staff')}
-            selected={selectedDepartment === 'ALL'}
-            onPress={() => setSelectedDepartment('ALL')}
-          />
-          {DEPARTMENTS.map((dept) => (
-            <Chip
-              key={dept}
-              label={dept}
-              selected={selectedDepartment === dept}
-              onPress={() => setSelectedDepartment(dept)}
-            />
-          ))}
-        </ScrollView>
-      </View>
-
-      {/* Metrics Row: Total Staff, On-Site, Active, Vendors */}
-      <View className="flex-row gap-2 px-4 py-2">
-        <View className="flex-1 py-2 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
-          <Text className="text-[11px] font-medium text-muted-foreground text-center" numberOfLines={1}>
-            {t('staff_dir_total', 'Total Staff')}
-          </Text>
-          <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
-            {metrics.total}
-          </Text>
-        </View>
-        <View className="flex-1 py-2 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
-          <Text className="text-[11px] font-medium text-muted-foreground text-center" numberOfLines={1}>
-            {t('staff_dir_on_site', 'On-Site')}
-          </Text>
-          <Text className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5" numberOfLines={1}>
-            {onSiteCount}
-          </Text>
-        </View>
-        <View className="flex-1 py-2 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
-          <Text className="text-[11px] font-medium text-muted-foreground text-center" numberOfLines={1}>
-            {t('staff_dir_active', 'Active')}
-          </Text>
-          <Text className="text-sm font-bold text-blue-600 dark:text-blue-400 mt-0.5" numberOfLines={1}>
-            {metrics.active}
-          </Text>
-        </View>
-        <View className="flex-1 py-2 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
-          <Text className="text-[11px] font-medium text-muted-foreground text-center" numberOfLines={1}>
-            {t('staff_dir_vendors', 'Vendors')}
-          </Text>
-          <Text className="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5" numberOfLines={1}>
-            {metrics.vendor}
-          </Text>
-        </View>
-      </View>
-
-      {/* Main Staff Registry List */}
+      {/* Main Staff Registry List (Banner, Search, Filters & Metrics scroll with list for phone responsiveness) */}
       <FlatList
+        {...scrollHandlerProps}
         className="flex-1"
         data={staffList}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="p-4 pt-1 pb-24"
-        initialNumToRender={8}
+        contentContainerClassName="px-4 pt-2 pb-32"
+        contentContainerStyle={{ paddingBottom: 128 }}
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
         windowSize={7}
         removeClippedSubviews
         refreshControl={
@@ -292,14 +220,68 @@ export const StaffDirectoryScreen: React.FC = () => {
           />
         }
         ListHeaderComponent={
-          error ? (
-            <View className="mb-2 p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex-row items-center justify-between">
-              <Text className="text-xs text-destructive font-medium flex-1 mr-2">{error}</Text>
-              <TouchableOpacity onPress={clearError} accessibilityRole="button" accessibilityLabel="Dismiss error">
-                <Text className="text-xs text-destructive font-bold">{t('staff_dir_dismiss', 'Dismiss')}</Text>
-              </TouchableOpacity>
+          <View className="mb-2">
+            {/* Staff Management Feature Banner */}
+            <View className="mb-2">
+              <StaffBannerCard showQuickPills={false} />
             </View>
-          ) : null
+
+            {/* Search & Filter Header */}
+            <View className="-mx-4">
+              <SearchFilterBar
+                searchValue={searchQuery}
+                onSearchChange={setSearchQuery}
+                searchPlaceholder={t('staff_dir_search', 'Search by name, phone, or code...')}
+                onFilterPress={() => setShowFilterSheet(true)}
+                activeFilterCount={activeFilterCount}
+              />
+            </View>
+
+            {/* Metrics Row: Total, On-Site, Active, Vendors */}
+            <View className="flex-row gap-2 pt-1 pb-2">
+              <View className="flex-1 py-1.5 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
+                <Text className="text-[10px] font-medium text-muted-foreground text-center" numberOfLines={1}>
+                  {t('staff_dir_total_short', 'Total')}
+                </Text>
+                <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
+                  {metrics.total}
+                </Text>
+              </View>
+              <View className="flex-1 py-1.5 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
+                <Text className="text-[10px] font-medium text-muted-foreground text-center" numberOfLines={1}>
+                  {t('staff_dir_on_site', 'On-Site')}
+                </Text>
+                <Text className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5" numberOfLines={1}>
+                  {onSiteCount}
+                </Text>
+              </View>
+              <View className="flex-1 py-1.5 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
+                <Text className="text-[10px] font-medium text-muted-foreground text-center" numberOfLines={1}>
+                  {t('staff_dir_active', 'Active')}
+                </Text>
+                <Text className="text-sm font-bold text-blue-600 dark:text-blue-400 mt-0.5" numberOfLines={1}>
+                  {metrics.active}
+                </Text>
+              </View>
+              <View className="flex-1 py-1.5 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
+                <Text className="text-[10px] font-medium text-muted-foreground text-center" numberOfLines={1}>
+                  {t('staff_dir_vendors', 'Vendors')}
+                </Text>
+                <Text className="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5" numberOfLines={1}>
+                  {metrics.vendor}
+                </Text>
+              </View>
+            </View>
+
+            {error ? (
+              <View className="mt-1 p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex-row items-center justify-between">
+                <Text className="text-xs text-destructive font-medium flex-1 me-2">{error}</Text>
+                <TouchableOpacity onPress={clearError} accessibilityRole="button" accessibilityLabel="Dismiss error">
+                  <Text className="text-xs text-destructive font-bold">{t('staff_dir_dismiss', 'Dismiss')}</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+          </View>
         }
         ListEmptyComponent={
           isLoading ? (
@@ -333,7 +315,10 @@ export const StaffDirectoryScreen: React.FC = () => {
         visible={showFormModal}
         member={editingStaff}
         isSubmitting={isSubmitting}
-        onClose={() => setShowFormModal(false)}
+        onClose={() => {
+          setShowFormModal(false);
+          setEditingStaff(null);
+        }}
         onSubmit={handleFormSubmit}
         onSaved={loadStaff}
       />

@@ -6,7 +6,7 @@ export default function AmenityRouteRedirect() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <Redirect href={{ pathname: `/(resident)/amenities/booking/${id}`, params: rest }} />
+      <Redirect href={{ pathname: '/(resident)/amenities/booking/[id]', params: { id, ...rest } }} />
     </>
   );
 }

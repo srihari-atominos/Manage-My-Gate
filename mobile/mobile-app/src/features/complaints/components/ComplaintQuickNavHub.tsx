@@ -108,7 +108,7 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
               <Pressable
                 key={item.id}
                 onPress={() => router.navigate(item.route as any)}
-                className="w-[31%] bg-card p-3 rounded-2xl border border-border items-center justify-center active:opacity-75 shadow-xs relative"
+                className="w-[30.8%] bg-card p-3 rounded-2xl border border-border items-center justify-center active:opacity-75 shadow-xs relative"
               >
                 <View className={`w-11 h-11 rounded-2xl ${item.colorBg} items-center justify-center mb-2`}>
                   <IconComp size={20} color={item.colorIcon} />
@@ -127,7 +127,7 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
           {onFeedbackPress && (!searchQuery.trim() || 'feedback'.includes(searchQuery.toLowerCase())) ? (
             <Pressable
               onPress={onFeedbackPress}
-              className="w-[31%] bg-card p-3 rounded-2xl border border-border items-center justify-center active:opacity-75 shadow-xs relative"
+              className="w-[30.8%] bg-card p-3 rounded-2xl border border-border items-center justify-center active:opacity-75 shadow-xs relative"
             >
               <View className="w-11 h-11 rounded-2xl bg-rose-500/10 items-center justify-center mb-2">
                 <LucideIcons.MessageSquare size={20} color="#f43f5e" />

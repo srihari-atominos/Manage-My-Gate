@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { User, Phone, Tag } from 'lucide-react-native';
@@ -31,7 +32,7 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4"
       keyboardShouldPersistTaps="handled"
@@ -81,6 +82,6 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
           error={errors.purpose}
         />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

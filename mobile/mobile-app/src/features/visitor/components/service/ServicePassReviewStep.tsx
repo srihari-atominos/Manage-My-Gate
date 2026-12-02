@@ -81,8 +81,8 @@ export const ServicePassReviewStep: React.FC<ServicePassReviewStepProps> = ({
           iconName="CalendarCheck"
         />
         <DetailRow
-          label="Daily Entry Slot"
-          value={`${timeWindow?.startTime || '08:00'} - ${timeWindow?.endTime || '18:00'}`}
+          label="Daily Entry Validity"
+          value="Full Day (All-Day Access)"
           iconName="Clock"
           isLast
         />

@@ -75,7 +75,7 @@ export const WalkInApprovalsView: React.FC = () => {
         emptyIcon="ShieldCheck"
         emptyTitle="No Pending Walk-In Requests"
         emptySubtitle="All visitor gate requests have been reviewed."
-        contentContainerClassName="px-4 pt-3 pb-28 gap-3.5"
+        contentContainerClassName="px-4 pt-3 pb-28 gap-3.5 w-full max-w-3xl self-center"
         ListHeaderComponent={
           actionError ? (
             <ErrorBanner message={actionError} onDismiss={() => setActionError(null)} className="mb-3" />

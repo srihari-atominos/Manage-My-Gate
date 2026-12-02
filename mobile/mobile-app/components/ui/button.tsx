@@ -96,7 +96,7 @@ const buttonVariants = cva(
         default: cn('min-h-12 px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl', Platform.select({ web: 'has-[>svg]:px-4' })),
         // Keep every shared compact action at least 44pt on phones. Desktop
         // layouts retain the denser visual treatment at the Tailwind sm breakpoint.
-        sm: cn('min-h-11 gap-1.5 rounded-xl px-3 sm:px-4 sm:min-h-9.5', Platform.select({ web: 'has-[>svg]:px-3' })),
+        sm: cn('min-h-11 gap-1.5 rounded-xl px-3 sm:px-4', Platform.select({ web: 'has-[>svg]:px-3' })),
         lg: cn('min-h-14 rounded-2xl px-6 sm:px-7 sm:min-h-12', Platform.select({ web: 'has-[>svg]:px-5' })),
         icon: 'h-11 w-11 sm:h-10 sm:w-10 rounded-xl shadow-2xs shrink-0',
       },
@@ -299,7 +299,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                       adjustsFontSizeToFit={shouldAdjustFont}
                       minimumFontScale={effectiveFontScale}
                       numberOfLines={effectiveNumberOfLines}
-                      className="text-center"
+                      className="text-center shrink"
                     >
                       {children}
                     </Text>
@@ -314,7 +314,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                           adjustsFontSizeToFit={shouldAdjustFont}
                           minimumFontScale={effectiveFontScale}
                           numberOfLines={effectiveNumberOfLines}
-                          className="text-center"
+                          className="text-center shrink"
                         >
                           {child}
                         </Text>
@@ -325,7 +325,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                         adjustsFontSizeToFit: (child.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
                         minimumFontScale: (child.props as any).minimumFontScale ?? effectiveFontScale,
                         numberOfLines: (child.props as any).numberOfLines ?? effectiveNumberOfLines,
-                        className: cn('text-center', (child.props as any).className),
+                        className: cn('text-center shrink', (child.props as any).className),
                       });
                     }
                     return child;
@@ -337,7 +337,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                     adjustsFontSizeToFit: (children.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
                     minimumFontScale: (children.props as any).minimumFontScale ?? effectiveFontScale,
                     numberOfLines: (children.props as any).numberOfLines ?? effectiveNumberOfLines,
-                    className: cn('text-center', (children.props as any).className),
+                    className: cn('text-center shrink', (children.props as any).className),
                   });
                 }
 

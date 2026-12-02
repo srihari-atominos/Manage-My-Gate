@@ -93,7 +93,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Banking Vault & Payment Gateway">
-      <ScrollView className="max-h-[520px]" showsVerticalScrollIndicator={false}>
+      <ScrollView className="max-h-[520px]" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View className="gap-3.5 pb-6">
           {(error || validationError) && (
             <View className="bg-destructive/10 p-3 rounded-xl border border-destructive/20 mb-1">

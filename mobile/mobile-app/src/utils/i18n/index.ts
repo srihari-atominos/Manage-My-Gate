@@ -70,9 +70,10 @@ function buildReverseMap() {
       if (!reverseLookupMap.has(cleanKey)) {
         reverseLookupMap.set(cleanKey, key);
       }
+      // Never drop _sub/_desc here: that made a title like "Amenity Ledger" resolve to its description.
       const strippedKey = cleanKey
         .replace(/^(status|priority|cat|role|feature)_/, '')
-        .replace(/_name$|_sub$|_desc$/, '');
+        .replace(/_name$/, '');
       if (strippedKey && !reverseLookupMap.has(strippedKey)) {
         reverseLookupMap.set(strippedKey, key);
       }
@@ -370,6 +371,12 @@ export const i18n = {
     // 1. Exact direct key match
     if (dict[trimmed]) {
       return dict[trimmed];
+    }
+
+    // A piece of a composed label such as "Active (" (the count and ")" follow). Key matching ignores
+    // punctuation, so it would resolve to "Active" and silently drop the bracket.
+    if ((trimmed.match(/\(/g)?.length || 0) !== (trimmed.match(/\)/g)?.length || 0)) {
+      return rawText;
     }
 
     // 2. Normalized key match (e.g. "active_quick_actions")

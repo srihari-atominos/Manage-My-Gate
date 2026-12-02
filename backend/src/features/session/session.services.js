@@ -1,5 +1,5 @@
 import Session from './session.model.js';
-import { hashPassword, comparePassword } from '../../utils/crypto.utils.js';
+import { comparePassword } from '../../utils/crypto.utils.js';
 import HttpError from '../../utils/httpError.utils.js';
 import { signRefreshToken, verifyRefreshToken } from '../../utils/jwt.utils.js';
 import crypto from 'crypto';
@@ -8,6 +8,20 @@ import authEvents from '../auth/auth.events.js';
 
 /** How long a just-rotated refresh token is still honoured (concurrent refresh requests). */
 export const ROTATION_GRACE_SECONDS = 30;
+
+const SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
+
+const hashRefreshToken = (plainToken) =>
+  crypto.createHash('sha256').update(String(plainToken)).digest('hex');
+
+const matchesRefreshTokenHash = async (plainToken, storedHash) => {
+  if (!plainToken || !storedHash) return false;
+  if (SHA256_HEX_RE.test(storedHash)) {
+    const candidate = hashRefreshToken(plainToken);
+    return crypto.timingSafeEqual(Buffer.from(candidate, 'hex'), Buffer.from(storedHash, 'hex'));
+  }
+  return await comparePassword(plainToken, storedHash);
+};
 
 export class SessionService {
   /**
@@ -20,8 +34,8 @@ export class SessionService {
     // Sign it as a JWT refresh token
     const refreshToken = signRefreshToken({ id: userId, jti: plainToken });
     
-    // Hash the plain random part before saving to DB
-    const hashedToken = await hashPassword(plainToken);
+    // Hash the 320-bit random jti with SHA-256 (sub-ms) instead of 12-round bcrypt (~300ms)
+    const hashedToken = hashRefreshToken(plainToken);
 
     // Calculate expiry (e.g. 7 days from now) based on config
     const days = parseInt(config.jwt.refreshExpiresIn) || 7;
@@ -66,7 +80,7 @@ export class SessionService {
 
     let validSession = null;
     for (const sessionDoc of sessions) {
-      const isMatch = await comparePassword(plainToken, sessionDoc.refreshToken);
+      const isMatch = await matchesRefreshTokenHash(plainToken, sessionDoc.refreshToken);
       if (isMatch) {
         validSession = sessionDoc;
         break;
@@ -84,7 +98,7 @@ export class SessionService {
         ],
       });
       for (const invDoc of invalidSessions) {
-        const isMatch = await comparePassword(plainToken, invDoc.refreshToken);
+        const isMatch = await matchesRefreshTokenHash(plainToken, invDoc.refreshToken);
         if (isMatch) {
           await this.revokeAllUserSessions(userId);
           authEvents.emit('REFRESH_TOKEN_REUSE_DETECTED', { userId, compromisedSessionId: invDoc._id });
@@ -168,7 +182,7 @@ export class SessionService {
       const sessions = await Session.find({ userId, status: 'Active' }).session(session || null);
       
       for (const sessionDoc of sessions) {
-        if (await comparePassword(payload.jti, sessionDoc.refreshToken)) {
+        if (await matchesRefreshTokenHash(payload.jti, sessionDoc.refreshToken)) {
           sessionDoc.status = 'Revoked';
           await sessionDoc.save(session ? { session } : undefined);
           authEvents.emit('SESSION_REVOKED', { userId, sessionId: sessionDoc._id });

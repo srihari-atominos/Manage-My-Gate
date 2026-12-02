@@ -374,12 +374,12 @@ export function PersonalExpenseDashboardScreen() {
                   return (
                     <View key={c._id.categoryId} className={i ? 'mt-3.5' : ''}>
                       <View className="mb-1.5 flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-2">
+                        <View className="flex-1 min-w-0 flex-row items-center gap-2 me-2">
                           <View
                             style={{ backgroundColor: barColor }}
                             className="size-2.5 rounded-full"
                           />
-                          <Text className="font-bold text-sm text-foreground">
+                          <Text className="shrink font-bold text-sm text-foreground" numberOfLines={2}>
                             {c._id.categoryName}
                           </Text>
                         </View>

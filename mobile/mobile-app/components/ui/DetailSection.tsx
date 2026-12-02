@@ -39,7 +39,7 @@ const detailSectionVariants = cva(
   }
 );
 
-const DetailSection = React.forwardRef<View, DetailSectionProps>(
+const DetailSection = React.forwardRef<React.ComponentRef<typeof View>, DetailSectionProps>(
   (
     {
       title,

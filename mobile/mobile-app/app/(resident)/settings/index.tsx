@@ -490,7 +490,7 @@ export default function SettingsScreen() {
               className="absolute inset-0"
               onPress={() => setLanguageModalOpen(false)}
             />
-            <View className="bg-card rounded-t-3xl overflow-hidden">
+            <View className="w-full max-w-[640px] self-center bg-card rounded-t-3xl overflow-hidden">
               <SheetGrabHandle onClose={() => setLanguageModalOpen(false)} />
               <Text className="text-base font-bold text-foreground text-center py-2 font-sans">
                 {t('select_language', 'Select Language')}

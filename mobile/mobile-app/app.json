@@ -2,12 +2,12 @@
   "expo": {
     "name": "Nahom",
     "slug": "atominos",
-    "version": "1.0.10",
+    "version": "1.0.11",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": [
       "mobile-app",
-      "managemygate",
+      "nahom",
       "com.atominosconsulting.nahom",
       "com.googleusercontent.apps.512495714957-ppgtahfr70hmjclhmq7n3c7822aacd41"
     ],
@@ -23,10 +23,9 @@
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "bundleIdentifier": "com.atominosconsulting.nahom",
-      "buildNumber": "28",
+      "buildNumber": "29",
       "associatedDomains": [
-        "applinks:nahom.e3esg.com",
-        "applinks:managemygate.e3esg.com"
+        "applinks:nahom.e3esg.com"
       ],
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -63,7 +62,7 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "UIRequiresFullScreen": true,
+        "UIRequiresFullScreen": false,
         "UISupportedInterfaceOrientations": [
           "UIInterfaceOrientationPortrait",
           "UIInterfaceOrientationPortraitUpsideDown"
@@ -87,7 +86,8 @@
         "LSApplicationQueriesSchemes": [
           "tel",
           "whatsapp",
-          "upi"
+          "upi",
+          "itms-apps"
         ]
       }
     },
@@ -95,7 +95,7 @@
       "softwareKeyboardLayoutMode": "resize",
       "package": "com.atominosconsulting.nahom",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 33,
+      "versionCode": 34,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#0D1015"
@@ -121,33 +121,13 @@
             },
             {
               "scheme": "https",
-              "host": "managemygate.e3esg.com",
-              "pathPrefix": "/invite"
-            },
-            {
-              "scheme": "https",
               "host": "nahom.e3esg.com",
-              "pathPrefix": "/billing"
-            },
-            {
-              "scheme": "https",
-              "host": "managemygate.e3esg.com",
               "pathPrefix": "/billing"
             },
             {
               "scheme": "https",
               "host": "nahom.e3esg.com",
               "pathPrefix": "/invite/"
-            },
-            {
-              "scheme": "https",
-              "host": "managemygate.e3esg.com",
-              "pathPrefix": "/invite/"
-            },
-            {
-              "scheme": "https",
-              "host": "managemygate.e3esg.com",
-              "pathPrefix": "/"
             },
             {
               "scheme": "https",
@@ -164,12 +144,12 @@
           "action": "VIEW",
           "data": [
             {
-              "scheme": "managemygate",
+              "scheme": "nahom",
               "host": "invite",
               "pathPrefix": "/handoff"
             },
             {
-              "scheme": "managemygate",
+              "scheme": "nahom",
               "host": "accept-invite"
             }
           ],

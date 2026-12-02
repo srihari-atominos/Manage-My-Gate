@@ -15,6 +15,8 @@ export interface DetailRowProps {
   copyable?: boolean;               // show copy button
   isLast?: boolean;                 // optional flag to hide bottom border
   className?: string;
+  /** Max lines for a text value; 0 shows the full value. */
+  valueLines?: number;
 }
 
 const detailRowVariants = cva(
@@ -32,7 +34,7 @@ const detailRowVariants = cva(
   }
 );
 
-const DetailRow = React.forwardRef<View, DetailRowProps>(
+const DetailRow = React.forwardRef<React.ComponentRef<typeof View>, DetailRowProps>(
   (
     {
       label,
@@ -41,6 +43,7 @@ const DetailRow = React.forwardRef<View, DetailRowProps>(
       copyable = false,
       isLast = false,
       className,
+      valueLines = 2,
     },
     ref
   ) => {
@@ -85,7 +88,7 @@ const DetailRow = React.forwardRef<View, DetailRowProps>(
           <Icon
             as={IconComponent}
             size={16}
-            className="text-muted-foreground mr-2 shrink-0"
+            className="text-muted-foreground me-2 shrink-0"
           />
         ) : null}
 
@@ -99,8 +102,8 @@ const DetailRow = React.forwardRef<View, DetailRowProps>(
           {isPrimitiveValue ? (
             <Text
               variant="default"
-              className="text-sm font-medium text-right text-foreground shrink"
-              numberOfLines={2}
+              className="text-sm font-medium text-end text-foreground shrink"
+              numberOfLines={valueLines}
             >
               {renderedValue}
             </Text>

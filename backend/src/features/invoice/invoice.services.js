@@ -494,7 +494,8 @@ export class InvoiceService {
       // Attempt automated refund if possible
       if (paymentDetails.paymentId) {
          try {
-           paymentService.processRefund(paymentDetails.paymentId).catch(err => {
+           const refundOrgId = invoice.orgId?._id || invoice.orgId || invoice.communityId?._id || invoice.communityId;
+           paymentService.processRefund(paymentDetails.paymentId, null, { reason: 'Invoice overpayment' }, { orgId: refundOrgId }).catch(err => {
              logger.error('Failed to issue gateway refund for overpayment:', { error: err.message });
            });
          } catch (err) {}

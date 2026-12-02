@@ -21,19 +21,37 @@ const normalizePermission = (value) => String(value ?? '').trim().replace(':', '
 export const matchPermissions = (allPermissions, requested) => {
   const wanted = (Array.isArray(requested) ? requested : []).filter(Boolean).map((perm) => String(perm).trim());
   if (wanted.length === 0) return [];
-  const isMatch = (p, perm) => {
-    const pId = p._id ? p._id.toString() : '';
-    const pName = p.name ? p.name.trim() : '';
-    const pCode = p.code ? p.code.trim() : '';
-    return perm === pId || perm === pName || perm === pCode || normalizePermission(perm) === normalizePermission(pName);
-  };
   const catalog = allPermissions || [];
-  const unknown = wanted.filter((perm) => !catalog.some((p) => isMatch(p, perm)));
+
+  const byId = new Map();
+  const byName = new Map();
+  const byCode = new Map();
+  const byNorm = new Map();
+  for (const p of catalog) {
+    if (p._id) byId.set(p._id.toString(), p);
+    if (p.name) {
+      const pName = p.name.trim();
+      byName.set(pName, p);
+      byNorm.set(normalizePermission(pName), p);
+    }
+    if (p.code) byCode.set(p.code.trim(), p);
+  }
+
+  const unknown = [];
+  const matchedSet = new Set();
+  for (const perm of wanted) {
+    const hit = byId.get(perm) || byName.get(perm) || byCode.get(perm) || byNorm.get(normalizePermission(perm));
+    if (hit) {
+      matchedSet.add(hit);
+    } else {
+      unknown.push(perm);
+    }
+  }
   if (unknown.length > 0) {
     // Not saved: surface drift between client permission codes and the catalog instead of hiding it.
     logger.warn(`[RoleService] Ignoring permissions not in the catalog: ${unknown.join(', ')}`);
   }
-  return catalog.filter((p) => wanted.some((perm) => isMatch(p, perm)));
+  return catalog.filter((p) => matchedSet.has(p));
 };
 
 export class RoleService {
@@ -253,8 +271,6 @@ export class RoleService {
       }
       if (name && lower(name) !== lower(currentRole.name)) {
         this.assertRoleNotProtected(currentRole, { renameOrDelete: true });
-      }
-      if (name) {
         const trimmedName = name.trim();
         await this.assertRoleNameAllowed(trimmedName, currentRole.orgId || orgId, session);
         const existing = await roleRepository.findByOrgAndName(trimmedName, currentRole.orgId || orgId, session);
@@ -262,6 +278,8 @@ export class RoleService {
           throw new HttpError(400, `Role with name '${trimmedName}' already exists.`);
         }
         roleUpdates.name = trimmedName;
+      } else if (name && name.trim() !== currentRole.name) {
+        roleUpdates.name = name.trim();
       }
       const updatedRole = await roleRepository.update(id, roleUpdates, session);
 
@@ -269,10 +287,12 @@ export class RoleService {
       const rolePermissionService = (await import('../rolePermission/rolePermission.services.js')).default;
       if (permissions !== undefined) {
         const permissionService = (await import('../permission/permission.services.js')).default;
-        const allPermissions = await permissionService.getAllPermissions();
+        const [allPermissions, currentPerms] = await Promise.all([
+          permissionService.getAllPermissions(),
+          rolePermissionService.getPermissionsByRoleId(id, currentRole.orgId || orgId),
+        ]);
         const matchedPermissions = matchPermissions(allPermissions, permissions);
         // Only permissions the role does not already have count as newly granted.
-        const currentPerms = await rolePermissionService.getPermissionsByRoleId(id);
         const currentIds = new Set(currentPerms.map((p) => String(p._id)));
         await this.assertCanGrant(matchedPermissions.filter((p) => !currentIds.has(String(p._id))), actor);
         const permissionIds = matchedPermissions.map((p) => p._id);
@@ -288,16 +308,21 @@ export class RoleService {
       // A role is the source of truth for whether its Community Staff may serve residents.
       // Update every linked staff record so Staff Management and resident allocation use the same rule.
       const isCommunityStaffRole = updatedRole.roleScope === 'COMMUNITY_STAFF';
+      const scopeChanged =
+        updatedRole.roleScope !== currentRole.roleScope ||
+        Boolean(updatedRole.communityOnly) !== Boolean(currentRole.communityOnly);
       const technicianRepository = (await import('../technician/technician.repository.js')).default;
-      await technicianRepository.updateByRoleId(
-        currentRole.orgId || orgId,
-        updatedRole._id,
-        {
-          staffCategory: isCommunityStaffRole ? 'COMMUNITY' : 'UNIT',
-          communityOnly: isCommunityStaffRole && updatedRole.communityOnly === true,
-        },
-        session
-      );
+      if (scopeChanged) {
+        await technicianRepository.updateByRoleId(
+          currentRole.orgId || orgId,
+          updatedRole._id,
+          {
+            staffCategory: isCommunityStaffRole ? 'COMMUNITY' : 'UNIT',
+            communityOnly: isCommunityStaffRole && updatedRole.communityOnly === true,
+          },
+          session
+        );
+      }
       await session.commitTransaction();
       if (pendingEvent) {
         // Evict after commit so a concurrent read cannot re-cache the pre-update permissions.

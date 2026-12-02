@@ -16,8 +16,6 @@ import { Text, TextClassContext } from './text';
 import { Icon } from './icon';
 import { cn } from '../../lib/utils';
 import {
-  calculateSnapTarget,
-  calculateVerticalBounds,
   clamp,
 } from '../../src/utils/draggablePhysics';
 
@@ -91,22 +89,17 @@ export const FAB = React.forwardRef<View, FABProps>(
     const fabWidth = hasLabel ? 140 : 54;
     const fabHeight = 54;
 
-    const { minY, maxY } = React.useMemo(
-      () => calculateVerticalBounds(screenHeight, insets.top, insets.bottom, fabHeight, 56, 84),
-      [screenHeight, insets.top, insets.bottom, fabHeight]
-    );
+    // The button is anchored to the bottom-right of its container, and dragging stores an offset from
+    // there. Screen-based top coordinates pushed it under the bottom bar whenever the container
+    // started below a header, and long labels ran off the right edge.
+    const restBottom = insets.bottom + 96;
+    const minX = -Math.max(0, screenWidth - fabWidth - 32);
+    const minY = -Math.max(0, screenHeight - fabHeight - restBottom - insets.top - 200);
 
-    const minX = 16;
-    const maxX = screenWidth - fabWidth - 16;
-
-    // Initial resting coordinates (bottom-right)
-    const initialX = screenWidth - fabWidth - 16;
-    const initialY = clamp(screenHeight - fabHeight - 96, minY, maxY);
-
-    const translateX = useSharedValue(initialX);
-    const translateY = useSharedValue(initialY);
-    const startX = useSharedValue(initialX);
-    const startY = useSharedValue(initialY);
+    const translateX = useSharedValue(0);
+    const translateY = useSharedValue(0);
+    const startX = useSharedValue(0);
+    const startY = useSharedValue(0);
 
     const scale = useSharedValue(1);
 
@@ -133,13 +126,14 @@ export const FAB = React.forwardRef<View, FABProps>(
       })
       .onUpdate((event) => {
         'worklet';
-        translateX.value = clamp(startX.value + event.translationX, minX, maxX);
-        translateY.value = clamp(startY.value + event.translationY, minY, maxY);
+        translateX.value = clamp(startX.value + event.translationX, minX, 0);
+        translateY.value = clamp(startY.value + event.translationY, minY, 0);
       })
       .onEnd(() => {
         'worklet';
-        const snapX = calculateSnapTarget(translateX.value, screenWidth, fabWidth, 16);
-        const snapY = clamp(translateY.value, minY, maxY);
+        // Snap to whichever side is closer.
+        const snapX = translateX.value < minX / 2 ? minX : 0;
+        const snapY = clamp(translateY.value, minY, 0);
 
         translateX.value = withSpring(snapX, {
           damping: 18,
@@ -214,8 +208,8 @@ export const FAB = React.forwardRef<View, FABProps>(
           style={[
             {
               position: 'absolute',
-              top: 0,
-              left: 0,
+              right: 16,
+              bottom: restBottom,
               zIndex: 9998,
             },
             animatedStyle,

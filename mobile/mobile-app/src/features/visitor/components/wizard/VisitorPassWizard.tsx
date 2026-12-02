@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { View, ScrollView, Platform, KeyboardAvoidingView } from 'react-native';
+import { View, ScrollView, Platform, KeyboardAvoidingView, Pressable, useWindowDimensions } from 'react-native';
+import { useKeyboard } from '@/components/layout/useKeyboard';
 import { Text } from '@/components/ui/text';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { VisitorPassFlowHeader } from '../shared/VisitorPassFlowHeader';
 import { VisitorPassStepIndicator } from '../shared/VisitorPassStepIndicator';
 import { VisitorPassFlowFooter } from '../shared/VisitorPassFlowFooter';
@@ -9,7 +12,10 @@ import { GeneratedPassView, GeneratedPassData } from '../shared/GeneratedPassVie
 import { PassTypeKey } from '../../mocks/visitorMocks';
 import { mapFormToApiPayloadStrategy, PassPayloadContext } from '../../utils/mapFormToApiPayloadStrategy';
 import { AdminPassSetupStep, AdminPassSetupData } from '../admin/AdminPassSetupStep';
-import { AlertCircle } from 'lucide-react-native';
+import { useTabletLayout } from '@/src/hooks/useTabletLayout';
+import { AlertCircle, ScanFace } from 'lucide-react-native';
+import { VisitorPhotoCapture, type VisitorPhotoFile } from '../guard/VisitorPhotoCapture';
+import visitorFaceService from '../../services/visitorFaceService';
 
 // Step components (Streamlined 1-page & 2-page architecture)
 import { GuestDetailsTimingStep } from '../guest/GuestDetailsTimingStep';
@@ -91,8 +97,22 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [visitorFacePhoto, setVisitorFacePhoto] = useState<VisitorPhotoFile | null>(null);
+  const [faceSheetOpen, setFaceSheetOpen] = useState(false);
   const [generatedPass, setGeneratedPass] = useState<GeneratedPassData | null>(null);
   const isAdmin = roleContext.role === 'ADMIN';
+  const { formMaxWidth } = useTabletLayout();
+  const { height: windowHeight } = useWindowDimensions();
+  const { keyboardShown, keyboardHeight } = useKeyboard();
+  const [wizardHeight, setWizardHeight] = useState<number | null>(null);
+  const androidKeyboardPadding =
+    Platform.OS === 'android' &&
+    keyboardShown &&
+    keyboardHeight > 0 &&
+    wizardHeight !== null &&
+    wizardHeight >= windowHeight - 80
+      ? keyboardHeight
+      : 0;
 
   const steps = useMemo(() => {
     return STEP_DEFINITIONS[selectedPassType] || STEP_DEFINITIONS.GUEST;
@@ -274,6 +294,21 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         throw new Error('Pass was created but failed to retrieve pass entry code.');
       }
 
+      const createdPassId = createdPass?._id || createdPass?.id;
+      let faceEnrolled = false;
+      let faceEnrollError: string | null = null;
+      if (visitorFacePhoto && createdPassId) {
+        try {
+          await visitorFaceService.enrollPassFace(createdPassId, visitorFacePhoto);
+          faceEnrolled = true;
+        } catch (faceErr: any) {
+          faceEnrollError =
+            faceErr?.response?.data?.message ||
+            faceErr?.message ||
+            'Could not enroll visitor face photo.';
+        }
+      }
+
       setGeneratedPass({
         id: createdPass?._id || createdPass?.id || 'pass-' + Date.now(),
         code,
@@ -297,6 +332,8 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           createdPass?.validity?.startDate || new Date().toISOString(),
         validUntil:
           createdPass?.validity?.endDate || new Date(Date.now() + 86400000).toISOString(),
+        faceEnrolled,
+        faceEnrollError,
       });
     } catch (err: any) {
       setSubmitError(err?.message || 'Failed to create pass. Please try again.');
@@ -317,7 +354,15 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      onLayout={(e) => {
+        const h = e?.nativeEvent?.layout?.height;
+        if (h && h > 0) setWizardHeight(h);
+      }}
+      style={androidKeyboardPadding > 0 ? { paddingBottom: androidKeyboardPadding } : undefined}
+      className="flex-1 bg-background"
+    >
       <VisitorPassFlowHeader
         passType={selectedPassType}
         stepTitle={steps[currentStepIndex]?.title || ''}
@@ -344,7 +389,10 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       )}
 
       {/* Step Views (1-page for Cab & Delivery, 2-page for Guest, Group, Service) */}
-      <View className="flex-1">
+      <View
+        className="flex-1"
+        style={formMaxWidth ? { maxWidth: formMaxWidth, width: '100%', alignSelf: 'center' } : undefined}
+      >
         {selectedPassType === 'CAB' && (
           <CabUnifiedPassStep
             selectedProvider={cabProvider}
@@ -414,7 +462,52 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
             )}
           </>
         )}
+
+        {isLastStep ? (
+          <View className="px-4 pt-2 pb-1">
+            <Pressable
+              onPress={() => setFaceSheetOpen(true)}
+              disabled={loading}
+              accessibilityRole="button"
+              accessibilityLabel="Add optional visitor face photo"
+              className="flex-row items-center justify-between px-3.5 py-2.5 rounded-xl bg-card border border-border"
+            >
+              <View className="flex-row items-center gap-2 flex-1 min-w-0">
+                <ScanFace size={16} className="text-primary shrink-0" />
+                <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
+                  Visitor Face Photo
+                </Text>
+              </View>
+              <StatusBadge
+                label={visitorFacePhoto ? 'Photo Ready' : 'Optional • Add'}
+                variant={visitorFacePhoto ? 'success' : 'neutral'}
+                size="sm"
+              />
+            </Pressable>
+          </View>
+        ) : null}
       </View>
+
+      <BottomSheet
+        visible={faceSheetOpen}
+        onClose={() => setFaceSheetOpen(false)}
+        title="Visitor Face Photo (Optional)"
+      >
+        <View className="px-4 py-2 pb-6 gap-3">
+          <Text className="text-xs text-muted-foreground">
+            Add a photo so the guard can verify this visitor&apos;s face 1-to-1 for this pass. It automatically deletes after the pass expires.
+          </Text>
+          <VisitorPhotoCapture
+            photo={visitorFacePhoto}
+            validateFaceOnPick
+            onChange={(picked) => {
+              setVisitorFacePhoto(picked);
+              if (picked) setFaceSheetOpen(false);
+            }}
+            disabled={loading}
+          />
+        </View>
+      </BottomSheet>
 
       <VisitorPassFlowFooter
         onBack={handleBack}
@@ -432,7 +525,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           setTypeSheetOpen(false);
         }}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 

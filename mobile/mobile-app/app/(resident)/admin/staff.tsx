@@ -382,6 +382,7 @@ export default function StaffManagementScreen() {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerClassName="flex-row p-1 rounded-2xl bg-muted/60 border border-border gap-1"
+          keyboardShouldPersistTaps="handled"
         >
           {canAccessDirectory && (
             <TouchableOpacity
@@ -426,7 +427,7 @@ export default function StaffManagementScreen() {
                 </Text>
                 {attendanceStats && attendanceStats.missingCheckoutSessions > 0 ? (
                   <View className="ms-1.5 h-2 w-2 rounded-full bg-destructive" />
-                ) : null}
+                ) : undefined}
               </View>
             </TouchableOpacity>
           )}
@@ -543,7 +544,7 @@ export default function StaffManagementScreen() {
                     Retry
                   </Button>
                 </View>
-              ) : null
+              ) : undefined
             }
             ListEmptyComponent={
               isLoading ? (
@@ -583,6 +584,7 @@ export default function StaffManagementScreen() {
                 onDelete={setDeletingStaff}
               />
             )}
+            keyboardShouldPersistTaps="handled"
           />
 
           {/* Floating Action Button for Adding Staff */}
@@ -718,6 +720,7 @@ export default function StaffManagementScreen() {
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerClassName="px-4 gap-2 items-center"
+              keyboardShouldPersistTaps="handled"
             >
               {(['ALL', 'Open', 'Closed', 'Missing Checkout'] as const).map((status) => {
                 const isSelected = attendanceStatusFilter === status;
@@ -758,6 +761,7 @@ export default function StaffManagementScreen() {
                 tintColor="#2563EB"
               />
             }
+            keyboardShouldPersistTaps="handled"
           >
             {/* Error Banner */}
             {attendanceError ? (

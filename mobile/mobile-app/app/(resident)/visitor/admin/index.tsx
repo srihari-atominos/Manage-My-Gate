@@ -127,7 +127,7 @@ export default function AdminVisitorDashboardScreen() {
       onRetry={loadData}
       headerRight={
         <HeaderActionButton
-          onPress={() => router.navigate('/(resident)/visitor/admin/create-pass' as any)}
+          onPress={() => router.push('/(resident)/visitor/admin/create-pass' as any)}
           icon={Plus}
           label={t('create_pass', 'Create Pass')}
           accessibilityRole="button"

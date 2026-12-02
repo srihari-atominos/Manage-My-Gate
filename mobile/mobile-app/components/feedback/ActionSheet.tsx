@@ -66,7 +66,7 @@ export const ActionSheet = ({
                 <Icon
                   size={20}
                   className={cn(
-                    'mr-2',
+                    'me-2',
                     option.destructive ? 'text-red-500' : 'text-slate-700 dark:text-slate-300'
                   )}
                 />

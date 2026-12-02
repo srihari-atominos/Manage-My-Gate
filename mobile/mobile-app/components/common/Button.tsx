@@ -38,7 +38,7 @@ export interface ButtonProps extends PressableProps {
   adjustsFontSizeToFit?: boolean;
 }
 
-export const Button = forwardRef<View, ButtonProps>(
+export const Button = forwardRef<React.ComponentRef<typeof View>, ButtonProps>(
   (
     {
       children,
@@ -151,7 +151,7 @@ export const Button = forwardRef<View, ButtonProps>(
                 return (
                   <Text
                     numberOfLines={1}
-                    className={cn('text-center leading-tight text-sm font-semibold', foregroundClass)}
+                    className={cn('text-center leading-tight text-sm font-semibold shrink', foregroundClass)}
                   >
                     Loading...
                   </Text>
@@ -179,7 +179,7 @@ export const Button = forwardRef<View, ButtonProps>(
                     adjustsFontSizeToFit={shouldAdjustFont}
                     minimumFontScale={effectiveFontScale}
                     numberOfLines={effectiveNumberOfLines}
-                    className={cn('text-center leading-tight text-sm font-semibold', foregroundClass)}
+                    className={cn('text-center leading-tight text-sm font-semibold shrink', foregroundClass)}
                   >
                     {children}
                   </Text>
@@ -194,7 +194,7 @@ export const Button = forwardRef<View, ButtonProps>(
                         adjustsFontSizeToFit={shouldAdjustFont}
                         minimumFontScale={effectiveFontScale}
                         numberOfLines={effectiveNumberOfLines}
-                        className={cn('text-center leading-tight text-sm font-semibold', foregroundClass)}
+                        className={cn('text-center leading-tight text-sm font-semibold shrink', foregroundClass)}
                       >
                         {child}
                       </Text>
@@ -205,7 +205,7 @@ export const Button = forwardRef<View, ButtonProps>(
                       adjustsFontSizeToFit: (child.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
                       minimumFontScale: (child.props as any).minimumFontScale ?? effectiveFontScale,
                       numberOfLines: (child.props as any).numberOfLines ?? effectiveNumberOfLines,
-                      className: cn('text-center', (child.props as any).className),
+                      className: cn('text-center shrink', (child.props as any).className),
                     });
                   }
                   return child;
@@ -217,7 +217,7 @@ export const Button = forwardRef<View, ButtonProps>(
                   adjustsFontSizeToFit: (children.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
                   minimumFontScale: (children.props as any).minimumFontScale ?? effectiveFontScale,
                   numberOfLines: (children.props as any).numberOfLines ?? effectiveNumberOfLines,
-                  className: cn('text-center', (children.props as any).className),
+                  className: cn('text-center shrink', (children.props as any).className),
                 });
               }
 
@@ -225,7 +225,7 @@ export const Button = forwardRef<View, ButtonProps>(
             };
 
             return (
-              <View className={cn('flex-row items-center justify-center min-w-0 max-w-full overflow-hidden px-1', pressed && variant !== 'link' && 'opacity-80')}>
+              <View className={cn('flex-row items-center justify-center min-w-0 max-w-full shrink overflow-hidden px-1', pressed && variant !== 'link' && 'opacity-80')}>
                 {LeftIcon && !loading && (
                   <LeftIcon size={16} className={cn('me-1.5 shrink-0', textClasses[variant])} />
                 )}

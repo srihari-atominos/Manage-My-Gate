@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { TabBar } from '@/components/ui/TabBar';
 import { KPIRow } from '@/components/ui/KPIRow';
 import { WalkInApprovalsView } from '@/src/features/visitor/components/walkin/WalkInApprovalsView';
@@ -19,6 +20,7 @@ const ADMIN_WALK_IN_TABS = [
 ];
 
 export default function AdminWalkInConsoleScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const { t } = useTranslation();
   const activeOrgId = useSelector(selectActiveOrgId);
   const authUser = useSelector(selectAuthUser);
@@ -162,6 +164,7 @@ export default function AdminWalkInConsoleScreen() {
           <InsideVisitorsView />
         ) : (
           <ScrollView
+            {...scrollHandlerProps}
             className="flex-1"
             contentContainerClassName="px-4 gap-4 pb-28 pt-2"
             showsVerticalScrollIndicator={false}

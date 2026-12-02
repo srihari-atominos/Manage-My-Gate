@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Pressable, Platform, Modal, TouchableOpacity, TextInput } from 'react-native';
+import { View, Pressable, Platform, Modal, TouchableOpacity, TextInput, KeyboardAvoidingView, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Clock, X, Minus, Plus } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
@@ -159,8 +159,16 @@ export const TimePicker = ({
         animationType="fade"
         onRequestClose={() => setModalVisible(false)}
       >
-        <View className="flex-1 bg-black/60 justify-center items-center p-4">
-          <View className="bg-card rounded-3xl p-5 w-full max-w-sm border border-border shadow-2xl gap-4">
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          className="flex-1 bg-black/60"
+        >
+          <ScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 16 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View className="bg-card rounded-3xl p-5 w-full max-w-sm border border-border shadow-2xl gap-4">
             {/* Header */}
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-extrabold font-sans text-foreground">
@@ -310,7 +318,8 @@ export const TimePicker = ({
               <Text className="text-primary-foreground font-bold font-sans text-sm">Set Time</Text>
             </TouchableOpacity>
           </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

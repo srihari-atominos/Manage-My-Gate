@@ -106,7 +106,7 @@ export const TaskActionModal: React.FC<TaskActionModalProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={getTitle()}>
-      <ScrollView className="px-4 py-2" contentContainerStyle={{ paddingBottom: 60 }}>
+      <ScrollView className="px-4 py-2" contentContainerStyle={{ paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
         {/* Ticket Header Banner */}
         <View className="bg-muted/40 border border-border/50 rounded-xl p-3 mb-3 flex-row items-center justify-between">
           <View className="flex-1 me-2">

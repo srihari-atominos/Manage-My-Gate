@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import {
   View,
   Modal,
@@ -17,6 +18,7 @@ import { SheetGrabHandle } from './SheetGrabHandle';
 import { KeyboardAwareScrollView } from '../layout/KeyboardAwareScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboard } from '../layout/useKeyboard';
+import { getTabletLayout, TABLET_SHEET_MAX_WIDTH } from '../../src/hooks/useTabletLayout';
 
 export interface AppBottomSheetProps {
   visible: boolean;
@@ -52,16 +54,21 @@ function BottomSheet({
   testID,
   scrollable = true,
 }: AppBottomSheetProps) {
-  const { height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { isTablet } = getTabletLayout(windowWidth, windowHeight);
   const screenHeight = Dimensions.get('screen')?.height || windowHeight;
   const insets = useSafeAreaInsets();
   const { keyboardShown, keyboardHeight } = useKeyboard();
+  const [containerHeight, setContainerHeight] = useState<number | null>(null);
   if (!visible) return null;
 
-  // On Android with statusBarTranslucent={false}, windowHeight shrinks automatically on keyboard open (adjustResize).
-  // On iOS, windowHeight stays constant, and KeyboardAvoidingView behavior="padding" handles the keyboard offset.
+  const activeHeight = Platform.OS === 'android' && containerHeight ? containerHeight : windowHeight;
+
+  // On Android with statusBarTranslucent={false}, the <Modal> dialog resizes to end at the top of the keyboard.
+  // On iOS, KeyboardAvoidingView behavior="padding" handles the keyboard offset.
+  // On Web, we apply visualViewport keyboardHeight as paddingBottom.
   const topSafeMargin = Math.max(insets.top, Platform.OS === 'android' ? 8 : 44);
-  const maxAvailableHeight = windowHeight - topSafeMargin;
+  const maxAvailableHeight = activeHeight - topSafeMargin;
 
   // Parse snapPoints if supplied (e.g. ['75%'] or [500])
   let customSnapHeight: number | null = null;
@@ -71,30 +78,46 @@ function BottomSheet({
       customSnapHeight = firstSnap;
     } else if (typeof firstSnap === 'string' && firstSnap.endsWith('%')) {
       const pct = parseFloat(firstSnap) / 100;
-      if (!isNaN(pct)) customSnapHeight = Math.round(windowHeight * pct);
+      if (!isNaN(pct)) customSnapHeight = Math.round(activeHeight * pct);
     }
   }
 
   const defaultMaxHeight = customSnapHeight
     ? Math.min(customSnapHeight, maxAvailableHeight)
     : Platform.OS === 'web'
-    ? Math.min(Math.round(windowHeight * 0.85), 680)
-    : Math.min(Math.round(windowHeight * 0.88), maxAvailableHeight);
+    ? Math.min(Math.round(activeHeight * 0.85), 680)
+    : Math.min(Math.round(activeHeight * 0.88), maxAvailableHeight);
 
-  // When keyboard opens, dynamically constrain sheet height so top header never gets pushed off-screen
-  // on both Android and iOS without double-deduction.
-  const availableHeightAboveKeyboard = Math.min(
-    windowHeight,
-    screenHeight - (keyboardShown ? keyboardHeight : 0)
-  ) - topSafeMargin - 10;
+  const webKeyboardPadding =
+    Platform.OS === 'web' && keyboardShown && keyboardHeight > 0 ? keyboardHeight : 0;
+
+  // On Android edge-to-edge (SDK 58 / Android 15+), <Modal> may not shrink when the keyboard opens.
+  const androidUnresized =
+    Platform.OS === 'android' &&
+    keyboardShown &&
+    keyboardHeight > 0 &&
+    containerHeight !== null &&
+    containerHeight >= windowHeight - 40;
+  const androidKeyboardPadding = androidUnresized ? keyboardHeight : 0;
+
+  // On Android, activeHeight (from onLayout) reflects the resized area unless edge-to-edge keeps full height.
+  // On iOS/Web/unresized Android, subtract keyboardHeight so the sheet never clips under the status bar or keyboard.
+  const keyboardDeduction =
+    Platform.OS === 'ios'
+      ? (keyboardShown ? keyboardHeight : 0)
+      : Platform.OS === 'web'
+      ? webKeyboardPadding
+      : androidKeyboardPadding;
+  const availableHeightAboveKeyboard = activeHeight - keyboardDeduction - topSafeMargin - 8;
 
   const effectiveMaxHeight = keyboardShown
     ? Math.max(Math.min(defaultMaxHeight, availableHeightAboveKeyboard), 220)
     : defaultMaxHeight;
 
-  const resolvedHeight = customSnapHeight
-    ? Math.min(customSnapHeight, effectiveMaxHeight)
-    : effectiveMaxHeight;
+  const hasFixedSnap = customSnapHeight !== null;
+  const resolvedHeight = hasFixedSnap
+    ? Math.min(customSnapHeight!, effectiveMaxHeight)
+    : undefined;
 
   const handleClose = () => {
     if (Platform.OS === 'web' && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
@@ -115,11 +138,18 @@ function BottomSheet({
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        onLayout={(e) => {
+          const h = e?.nativeEvent?.layout?.height;
+          if (h && h > 0) {
+            setContainerHeight(h);
+          }
+        }}
         style={{
           flex: 1,
           width: '100%',
           justifyContent: 'flex-end',
           alignItems: 'center',
+          paddingBottom: Platform.OS === 'web' ? webKeyboardPadding : androidKeyboardPadding,
         }}
       >
         {/* Backdrop */}
@@ -133,14 +163,13 @@ function BottomSheet({
         <View
           style={[
             {
-              height: resolvedHeight,
+              ...(resolvedHeight !== undefined ? { height: resolvedHeight } : {}),
               maxHeight: effectiveMaxHeight,
-              minHeight: Math.min(280, effectiveMaxHeight),
-              maxWidth: '100%',
+              maxWidth: isTablet ? TABLET_SHEET_MAX_WIDTH : '100%',
+              alignSelf: 'center',
               zIndex: 10,
               elevation: 10,
             },
-            contentContainerStyle,
           ]}
           className="bg-card border-t border-border/80 rounded-t-3xl sm:rounded-3xl sm:border sm:mb-4 shadow-2xl overflow-hidden flex-col w-full max-w-md mx-auto"
         >
@@ -173,10 +202,15 @@ function BottomSheet({
           {/* Body Content */}
           {scrollable ? (
             <KeyboardAwareScrollView
-              style={{ flex: 1 }}
+              style={hasFixedSnap ? { flex: 1 } : { flexGrow: 0, flexShrink: 1 }}
               extraScrollHeight={48}
               contentContainerStyle={[
-                { paddingHorizontal: 16, paddingTop: 12, paddingBottom: Math.max(insets.bottom + 24, 48), flexGrow: 1 },
+                {
+                  paddingHorizontal: 16,
+                  paddingTop: 12,
+                  paddingBottom: footer ? 16 : Math.max(insets.bottom + 16, 24),
+                  ...(hasFixedSnap ? { flexGrow: 1 } : {}),
+                },
                 contentContainerStyle,
               ]}
               showsVerticalScrollIndicator={true}
@@ -191,8 +225,12 @@ function BottomSheet({
             </KeyboardAwareScrollView>
           ) : (
             <View
-              style={[{ flex: 1, paddingHorizontal: 12, paddingTop: 8 }, contentContainerStyle]}
-              className="flex-1 flex-col overflow-hidden w-full"
+              style={[
+                hasFixedSnap ? { flex: 1 } : { flexShrink: 1 },
+                { paddingHorizontal: 12, paddingTop: 8, paddingBottom: footer ? 12 : Math.max(insets.bottom + 12, 20) },
+                contentContainerStyle,
+              ]}
+              className="flex-col overflow-hidden w-full"
             >
               {children}
             </View>
@@ -200,7 +238,7 @@ function BottomSheet({
           {footer && (
             <View
               className="pt-3 px-4 border-t border-border/80 bg-card"
-              style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+              style={{ paddingBottom: keyboardShown ? 8 : Math.max(insets.bottom, 16) }}
             >
               {footer}
             </View>

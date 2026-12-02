@@ -248,6 +248,11 @@ export const resolveNotificationRoute = (payload?: StructuredNotificationPayload
 
   // 3. Semantic Type + Entity ID matching
   switch (normalizedType) {
+    case 'SOS_ALERT': {
+      const sosId = String((payload as any)?.sosAlertId || entityId || '').trim();
+      return sosId ? `/(resident)/sos/${encodeURIComponent(sosId)}` : '/(resident)/sos';
+    }
+
     case 'VISITOR_REQUEST':
     case 'GATE_APPROVAL':
       return '/(resident)/visitor/walk-ins';

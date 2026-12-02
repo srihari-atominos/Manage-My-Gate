@@ -118,6 +118,7 @@ export function CommunityIssueReportsScreen() {
           refreshControl={
             <RefreshControl refreshing={loading} onRefresh={loadData} tintColor="#6366f1" />
           }
+          keyboardShouldPersistTaps="handled"
         >
           {/* SEARCH & FILTER BAR */}
           <View className="px-4 pt-3 pb-1">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, Image } from 'react-native';
+import { View, TouchableOpacity, Image, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -23,6 +23,9 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
   onPressDetails,
 }) => {
   const { t, translateText } = useTranslation();
+  const { width } = useWindowDimensions();
+  const isWide = width >= 600;
+  const avatarSizeClass = isWide ? 'w-16 h-16' : 'w-12 h-12';
   return (
     <View className="bg-card border border-amber-500/30 rounded-2xl p-4 gap-3 shadow-sm shadow-black/5">
       {/* Clickable Header Banner & Visitor Info */}
@@ -32,24 +35,24 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
         className="gap-3"
       >
         {/* Header Banner */}
-        <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
-          <View className="flex-row items-center gap-2">
-            <View className="w-8 h-8 rounded-full bg-amber-500/15 items-center justify-center">
+        <View className="flex-row flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+          <View className="flex-1 min-w-0 flex-row items-center gap-2">
+            <View className="w-8 h-8 rounded-full bg-amber-500/15 items-center justify-center shrink-0">
               <ShieldAlert size={16} className="text-amber-600" />
             </View>
-            <View>
-              <Text className="text-[11px] font-bold font-sans text-amber-600 uppercase tracking-wider">
+            <View className="flex-1 min-w-0">
+              <Text numberOfLines={1} className="text-[11px] font-bold font-sans text-amber-600 uppercase tracking-wider">
                 {t('gate_walkin_request', 'Gate Walk-In Request')}
               </Text>
-              <Text variant="muted" className="text-[12px] font-sans">
+              <Text numberOfLines={1} variant="muted" className="text-[12px] font-sans">
                 {translateText(item.gateName)}
               </Text>
             </View>
           </View>
 
-          <View className="flex-row items-center gap-1.5 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
-            <Clock size={12} className="text-amber-600" />
-            <Text className="text-[11px] font-bold font-sans text-amber-600">
+          <View className="flex-row items-center gap-1.5 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20 shrink-0">
+            <Clock size={12} className="text-amber-600 shrink-0" />
+            <Text numberOfLines={1} className="text-[11px] font-bold font-sans text-amber-600">
               {t('waiting', 'Waiting')} {item.waitingDurationMinutes}{t('mins_unit', 'm')}
             </Text>
           </View>
@@ -61,7 +64,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
             <View className="relative">
               <Image
                 source={{ uri: item.photoUrl }}
-                className="w-12 h-12 rounded-xl bg-muted border border-border"
+                className={`${avatarSizeClass} rounded-xl bg-muted border border-border`}
                 resizeMode="cover"
               />
               <View className="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-primary items-center justify-center border border-card">
@@ -69,7 +72,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
               </View>
             </View>
           ) : (
-            <View className="w-12 h-12 rounded-xl bg-primary/10 items-center justify-center border border-primary/10">
+            <View className={`${avatarSizeClass} rounded-xl bg-primary/10 items-center justify-center border border-primary/10`}>
               <User size={22} className="text-primary" />
             </View>
           )}
@@ -96,34 +99,34 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
       </TouchableOpacity>
 
       {/* Quick Action Buttons */}
-      <View className="flex-row items-center gap-2 pt-2">
+      <View className="flex-row flex-wrap items-center gap-2 pt-2">
         <Button
           variant="destructive"
           onPress={() => onReject(item)}
-          className="flex-1 min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1"
+          className="flex-1 min-w-[92px] min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1"
         >
-          <X size={16} color="#fff" />
-          <Text>{t('deny', 'Deny')}</Text>
+          <X size={16} color="#fff" className="shrink-0" />
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{t('deny', 'Deny')}</Text>
         </Button>
 
         {onLeaveAtGate ? (
           <Button
             variant="secondary"
             onPress={() => onLeaveAtGate(item)}
-            className="flex-1 min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1 bg-amber-500/15 border border-amber-500/30 active:bg-amber-500/25"
+            className="flex-1 min-w-[92px] min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1 bg-amber-500/15 border border-amber-500/30 active:bg-amber-500/25"
           >
-            <PackageCheck size={16} className="text-amber-600 dark:text-amber-400" />
-            <Text className="text-amber-700 dark:text-amber-300 font-bold text-[13px]">{t('at_gate', 'At Gate')}</Text>
+            <PackageCheck size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="text-amber-700 dark:text-amber-300 font-bold text-[13px]">{t('at_gate', 'At Gate')}</Text>
           </Button>
         ) : null}
 
         <Button
           variant="success"
           onPress={() => onApprove(item)}
-          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1"
+          className="flex-1 min-w-[92px] min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1"
         >
-          <Check size={16} color="#fff" />
-          <Text>{t('approve', 'Approve')}</Text>
+          <Check size={16} color="#fff" className="shrink-0" />
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{t('approve', 'Approve')}</Text>
         </Button>
       </View>
     </View>

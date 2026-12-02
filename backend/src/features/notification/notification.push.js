@@ -27,6 +27,9 @@ export const resolveAndroidChannel = (payload) => {
 
   const str = `${type} ${title} ${actionUrl} ${data.type || ''}`.toLowerCase();
 
+  if (str.includes('sos') || str.includes('emergency')) {
+    return 'sos';
+  }
   if (str.includes('visitor') || str.includes('gate approval') || str.includes('walk-in') || str.includes('walkin')) {
     return 'visitors';
   }
@@ -56,6 +59,9 @@ export const resolveNotificationType = (payload) => {
 
   const str = `${title} ${actionUrl} ${type}`.toLowerCase();
 
+  if (str.includes('sos') || str.includes('emergency')) {
+    return 'SOS_ALERT';
+  }
   if (str.includes('gate approval') || str.includes('walk-in') || str.includes('walkin')) {
     return 'VISITOR_REQUEST';
   }

@@ -34,7 +34,7 @@ export const Tabs = ({
               key={tab.key}
               onPress={() => onChange(tab.key)}
               className={cn(
-                'mr-6 py-4 border-b-2',
+                'me-6 py-4 border-b-2',
                 statusStyle.borderClass,
                 tabClassName
               )}

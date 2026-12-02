@@ -165,6 +165,7 @@ export default function VillaManagementScreen() {
             horizontal 
             showsHorizontalScrollIndicator={false} 
             contentContainerClassName="px-4 gap-2.5"
+            keyboardShouldPersistTaps="handled"
           >
             {tabPills.map((tabStatus) => {
               const isActive = tabStatus === 'All' 
@@ -231,11 +232,12 @@ export default function VillaManagementScreen() {
             refreshControl={
               <RefreshControl
                 refreshing={loading && villas.length > 0}
-                onRefresh={() => fetchVillas({ page: 1 })}
+                onRefresh={() => { void fetchVillas({ page: 1 }); }}
                 colors={['#0d9488']}
                 tintColor="#0d9488"
               />
             }
+            keyboardShouldPersistTaps="handled"
           />
         )}
       </View>

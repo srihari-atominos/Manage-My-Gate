@@ -5,8 +5,8 @@ import { SlidersHorizontal } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import FeatureIcon from '../ui/FeatureIcon';
 import ActionTile from './ActionTile';
+import { useSelector } from 'react-redux';
 import { FeatureItem } from '../../src/features/dashboard/dashboardService';
-import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { ALL_AVAILABLE_FEATURES } from '../../src/features/dashboard/dashboardCatalog';
 import { isFeatureAllowedForUser, getDefaultQuickActionsForUser } from '../../src/utils/rbac';
 import { useTranslation } from '../../src/utils/i18n';
@@ -24,7 +24,7 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   onOpenCustomise,
   onTilePress,
 }) => {
-  const { user } = useAuth();
+  const user = useSelector((state: any) => state.auth?.user ?? null);
   const { t, tFeatureName, tFeatureSubtitle, language } = useTranslation();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';

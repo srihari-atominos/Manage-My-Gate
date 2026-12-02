@@ -28,6 +28,8 @@ export interface GeneratedPassData {
   allowedWeekdays?: string[];
   timeWindow?: { startTime: string; endTime: string };
   deliveryInstructions?: string;
+  faceEnrolled?: boolean;
+  faceEnrollError?: string | null;
 }
 
 export interface GeneratedPassViewProps {
@@ -141,16 +143,18 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
       {/* Main Pass Digital Ticket */}
       <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-sm">
         {/* Pass Header */}
-        <View className="flex-row items-center justify-between border-b border-border pb-3">
-          <View className="gap-0.5">
+        <View className="flex-row items-center justify-between gap-2 border-b border-border pb-3">
+          <View className="flex-1 min-w-0 gap-0.5">
             <Text variant="small" className="text-muted-foreground uppercase font-bold text-[10px]">
               {PASS_TYPE_NAMES[passData.passType]}
             </Text>
-            <Text variant="h3" className="font-extrabold text-foreground">
+            <Text variant="h3" numberOfLines={2} className="font-extrabold text-foreground">
               {passData.visitorName}
             </Text>
           </View>
-          <StatusBadge label="ACTIVE" variant="success" dot />
+          <View className="shrink-0">
+            <StatusBadge label="ACTIVE" variant="success" dot />
+          </View>
         </View>
 
         {/* QR Code Presentation */}
@@ -159,11 +163,23 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
           passId={passData.id}
           visitorName={passData.visitorName}
           type={passData.passType}
-          validityText={`Valid until ${new Date(passData.validUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+          validityText={`Valid on ${new Date(passData.validFrom).toLocaleDateString()} (Full Day)`}
         />
 
         {/* 6-Digit Pass Code */}
         <VisitorPassCode code={passData.code} />
+
+        {passData.faceEnrolled ? (
+          <View className="flex-row items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <StatusBadge label="Face Enrolled for Gate Verification" variant="success" size="sm" dot />
+          </View>
+        ) : passData.faceEnrollError ? (
+          <View className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
+            <Text className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+              Pass created, but visitor face was not saved: {passData.faceEnrollError} You can upload the face photo again from Pass Details.
+            </Text>
+          </View>
+        ) : null}
 
         {/* Pass Details breakdown */}
         <DetailSection title="Pass Details" iconName="FileText">
@@ -247,21 +263,21 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
         </Button>
 
         {/* Secondary Action Row: Copy Code & Back to Dashboard */}
-        <View className="flex-row gap-2">
+        <View className="flex-row flex-wrap gap-2">
           <Button
             variant="outline"
             onPress={handleCopyCode}
-            className="flex-1 h-11 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+            className="flex-1 min-w-[135px] h-11 px-3 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
           >
             {copied ? (
               <>
-                <Check size={15} className="text-emerald-600" />
-                <Text className="font-bold text-emerald-600 text-xs">Copied</Text>
+                <Check size={15} className="text-emerald-600 shrink-0" />
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-emerald-600 text-xs">Copied</Text>
               </>
             ) : (
               <>
-                <Copy size={15} className="text-foreground" />
-                <Text className="font-bold text-foreground text-xs">Copy Code</Text>
+                <Copy size={15} className="text-foreground shrink-0" />
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">Copy Code</Text>
               </>
             )}
           </Button>
@@ -269,10 +285,10 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
           <Button
             variant="outline"
             onPress={onDone}
-            className="flex-1 h-11 rounded-xl border-border flex-row items-center justify-center gap-2"
+            className="flex-1 min-w-[135px] h-11 px-3 rounded-xl border-border flex-row items-center justify-center gap-1.5"
           >
-            <Home size={16} className="text-foreground" />
-            <Text className="font-semibold text-foreground text-xs">
+            <Home size={16} className="text-foreground shrink-0" />
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-semibold text-foreground text-xs">
               Back to Dashboard
             </Text>
           </Button>

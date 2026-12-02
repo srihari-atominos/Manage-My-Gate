@@ -65,28 +65,28 @@ export function WalletHeroCard({
             <Button
               variant="success"
               size="lg"
-              className="flex-1 bg-emerald-600 active:bg-emerald-700"
+              className="flex-[1.2] px-2 sm:px-2 bg-emerald-600 active:bg-emerald-700"
               onPress={onTopUpPress}
               loading={loading}
               leftIcon={Plus}
               accessibilityRole="button"
               accessibilityLabel={topUpLabel}
             >
-              <Text className="font-extrabold text-base text-white">{topUpLabel}</Text>
+              <Text className="font-extrabold text-sm text-white">{topUpLabel}</Text>
             </Button>
           ) : null}
           {onRefundPress ? (
             <Button
               variant="destructive"
               size="lg"
-              className="flex-1 bg-red-600 active:bg-red-700"
+              className="flex-1 px-2 sm:px-2 bg-red-600 active:bg-red-700"
               onPress={onRefundPress}
               disabled={refundDisabled || loading}
               leftIcon={RotateCcw}
               accessibilityRole="button"
               accessibilityLabel={refundLabel}
             >
-              <Text className="font-extrabold text-base text-white">{refundLabel}</Text>
+              <Text className="font-extrabold text-sm text-white">{refundLabel}</Text>
             </Button>
           ) : null}
         </View>

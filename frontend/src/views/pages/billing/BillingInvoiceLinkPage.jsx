@@ -9,8 +9,8 @@ import config from '../../../config/config.js'
  * With the app installed, the OS opens the app directly and this page is never shown.
  * Otherwise it offers: open the app, install it, or pay online (token-scoped, current balance).
  */
-const APP_SCHEME = 'managemygate'
-const APP_STORE_URL = 'https://apps.apple.com/app/manage-my-gate/id6746501635'
+const APP_SCHEME = config.customScheme || 'nahom'
+const APP_STORE_URL = 'https://apps.apple.com/app/nahom/id6746501635'
 
 const BillingInvoiceLinkPage = () => {
   const { t } = useTranslation()

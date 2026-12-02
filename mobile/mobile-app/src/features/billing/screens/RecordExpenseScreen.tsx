@@ -62,7 +62,7 @@ const funding = (m: string) =>
 
 export default function RecordExpenseScreen() {
   const router = useRouter();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [currentSlide, setCurrentSlide] = useState<0 | 1>(0);
   const [saving, setSaving] = useState(false);
   const [scanning, setScanning] = useState(false);

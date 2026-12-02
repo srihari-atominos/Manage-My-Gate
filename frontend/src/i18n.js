@@ -111,7 +111,7 @@ const resources = {
           submit: 'Create Account',
           loginLink: 'Already have an account? Sign in',
           userExistsSignInPrompt:
-            'Already have an account? Sign in to create another organisation under your account',
+            'Already have an account? Sign in to create another community under your account',
         },
         login: {
           promoTitle: 'Enterprise Workspace Platform',
@@ -564,7 +564,7 @@ const resources = {
         colFeature: 'Feature',
         colTitle: 'Title',
         colReporter: 'Reporter',
-        colOrg: 'Organisation',
+        colOrg: 'Community',
         colCreated: 'Submitted',
         inspectTooltip: 'Inspect Report',
         viewBtn: 'View',

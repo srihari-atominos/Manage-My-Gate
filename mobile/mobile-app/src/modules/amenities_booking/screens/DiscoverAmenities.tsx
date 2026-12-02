@@ -149,6 +149,7 @@ export const DiscoverAmenities: React.FC<DiscoverAmenitiesProps> = ({
               className="py-12"
             />
           }
+          keyboardShouldPersistTaps="handled"
         />
       </View>
     </ScreenShell>

@@ -106,7 +106,7 @@ export interface DateRangePickerProps
   className?: string;
 }
 
-export const DateRangePicker = React.forwardRef<View, DateRangePickerProps>(
+export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>, DateRangePickerProps>(
   (
     {
       startDate,
@@ -253,7 +253,7 @@ export const DateRangePicker = React.forwardRef<View, DateRangePickerProps>(
             accessibilityRole="button"
             accessibilityLabel={label || 'Select date'}
           >
-            <Icon as={Calendar} size={18} className="text-muted-foreground mr-2.5 shrink-0" />
+            <Icon as={Calendar} size={18} className="text-muted-foreground me-2.5 shrink-0" />
             <Text
               className={cn(
                 'text-sm font-medium flex-1',
@@ -276,7 +276,7 @@ export const DateRangePicker = React.forwardRef<View, DateRangePickerProps>(
                 accessibilityRole="button"
                 accessibilityLabel="Select start date"
               >
-                <Icon as={Calendar} size={16} className="text-muted-foreground mr-2 shrink-0" />
+                <Icon as={Calendar} size={16} className="text-muted-foreground me-2 shrink-0" />
                 <Text
                   className={cn(
                     'text-sm font-medium flex-1',
@@ -300,7 +300,7 @@ export const DateRangePicker = React.forwardRef<View, DateRangePickerProps>(
                 accessibilityRole="button"
                 accessibilityLabel="Select end date"
               >
-                <Icon as={Calendar} size={16} className="text-muted-foreground mr-2 shrink-0" />
+                <Icon as={Calendar} size={16} className="text-muted-foreground me-2 shrink-0" />
                 <Text
                   className={cn(
                     'text-sm font-medium flex-1',

@@ -102,7 +102,7 @@ export default function DiscoverAmenitiesScreen() {
 
   const navigateToBooking = (facilityId: string) => {
     setPreviewFacility(null);
-    router.navigate({
+    router.push({
       pathname: '/(resident)/amenities/booking/[id]' as any,
       params: { id: facilityId },
     });

@@ -392,6 +392,7 @@ export default function ExpensesScreen() {
             showsHorizontalScrollIndicator={false}
             className="flex-row py-0.5"
             contentContainerClassName="gap-1.5 items-center pe-4"
+            keyboardShouldPersistTaps="handled"
           >
             {search ? (
               <Pressable
@@ -649,6 +650,7 @@ export default function ExpensesScreen() {
             </View>
           );
         }}
+        keyboardShouldPersistTaps="handled"
       />
 
       {/* Two-Pane Filter Drawer (Identical to Billing & Invoice LedgerFilterDrawer) */}

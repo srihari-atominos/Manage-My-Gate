@@ -44,7 +44,10 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
       transparent={false}
       onRequestClose={() => {}}
     >
-      <View className="flex-1 bg-background items-center justify-center p-6">
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingVertical: 56 }}
+      >
         <View className="w-full max-w-sm items-center">
           {/* Critical Icon Shield */}
           <View className="w-20 h-20 rounded-3xl bg-destructive/10 border border-destructive/20 items-center justify-center mb-4 shadow-sm">
@@ -134,7 +137,7 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
             </Button>
           </View>
         </View>
-      </View>
+      </ScrollView>
     </Modal>
   );
 };

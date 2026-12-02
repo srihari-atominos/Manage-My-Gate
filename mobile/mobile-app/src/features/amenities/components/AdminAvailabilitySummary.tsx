@@ -61,7 +61,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
         accessibilityRole="button"
         accessibilityLabel="Toggle availability breakdown"
       >
-        <View className="flex-row items-center gap-1.5 flex-1 pr-2">
+        <View className="flex-row items-center gap-1.5 flex-1 pe-2">
           <Text className="text-xs font-bold text-foreground">Availability</Text>
           <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
             • {items.length} {items.length === 1 ? 'facility' : 'facilities'}
@@ -86,7 +86,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
           horizontal
           showsHorizontalScrollIndicator={false}
           className="mt-2"
-          contentContainerClassName="gap-2 pr-1"
+          contentContainerClassName="gap-2 pe-1"
         >
           {items.map((item) => {
             const style = getStatusBadgeStyle(item.state);
@@ -123,7 +123,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
                 key={item.facilityId}
                 className="flex-row items-center justify-between py-1 px-1"
               >
-                <Text className="text-xs font-medium text-foreground flex-1 min-w-0 pr-2" numberOfLines={2}>
+                <Text className="text-xs font-medium text-foreground flex-1 min-w-0 pe-2" numberOfLines={2}>
                   {item.facilityName}
                 </Text>
                 <View

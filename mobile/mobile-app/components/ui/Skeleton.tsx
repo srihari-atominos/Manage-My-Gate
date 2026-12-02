@@ -35,7 +35,7 @@ export interface SkeletonProps extends ViewProps {
   className?: string;
 }
 
-const Skeleton = React.forwardRef<View, SkeletonProps>(
+const Skeleton = React.forwardRef<React.ComponentRef<typeof View>, SkeletonProps>(
   (
     {
       variant = 'text',
@@ -71,7 +71,7 @@ const Skeleton = React.forwardRef<View, SkeletonProps>(
       return result;
     }, [width, height]);
 
-    const renderItem = (index: number, itemRef?: React.Ref<View>) => {
+    const renderItem = (index: number, itemRef?: React.Ref<React.ComponentRef<typeof View>>) => {
       if (variant === 'listItem') {
         return (
           <Animated.View

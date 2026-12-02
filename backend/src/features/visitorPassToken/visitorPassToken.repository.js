@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import VisitorPassToken from './visitorPassToken.model.js';
 import { escapeRegex } from '../../utils/regex.utils.js';
 

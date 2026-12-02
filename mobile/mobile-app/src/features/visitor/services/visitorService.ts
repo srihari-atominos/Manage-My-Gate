@@ -32,15 +32,25 @@ export const visitorService = {
 
   uploadVisitorPhoto: async (photoFile: any) => {
     const formData = new FormData();
-    if (Platform.OS === 'web' && photoFile.file) {
-      formData.append('photo', photoFile.file);
+    const rawName = photoFile?.name || `visitor_${Date.now()}.jpg`;
+    const name = /\.(jpe?g|png|webp)$/i.test(rawName) ? rawName : `${rawName}.jpg`;
+    const type = photoFile?.type || 'image/jpeg';
+
+    if (Platform.OS === 'web') {
+      if (photoFile?.file) {
+        formData.append('photo', photoFile.file, name);
+      } else {
+        const blob = await (await fetch(photoFile.uri)).blob();
+        formData.append('photo', blob, name);
+      }
     } else {
       formData.append('photo', {
         uri: photoFile.uri,
-        name: photoFile.name || 'visitor.jpg',
-        type: photoFile.type || 'image/jpeg',
+        name,
+        type,
       } as any);
     }
+
     const res: any = await apiClient.post('/visitor-log/photo', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

@@ -318,7 +318,7 @@ export function PaymentCheckoutSheet({
                   : 'bg-card border-border'
               }`}
             >
-              <View className="flex-row items-center gap-3">
+              <View className="flex-1 min-w-0 flex-row items-center gap-3">
                 <View className={`w-5 h-5 rounded-full border items-center justify-center ${
                   paymentMode === 'FULL' ? 'border-primary bg-primary' : 'border-muted-foreground'
                 }`}>
@@ -372,11 +372,11 @@ export function PaymentCheckoutSheet({
             {/* Amount Breakdown Preview */}
             <View className="bg-muted/40 border border-border/60 rounded-xl p-3.5 flex-row items-center justify-between gap-2">
               <View className="flex-1 min-w-0">
-                <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">{t('amount_being_paid_now', 'Amount Being Paid Now')}</Text>
+                <Text numberOfLines={2} className="text-xs text-muted-foreground">{t('amount_being_paid_now', 'Amount Being Paid Now')}</Text>
                 <Text numberOfLines={1} className="text-base font-extrabold text-primary">₹{amountToPay.toLocaleString('en-IN')}</Text>
               </View>
-              <View className="items-end shrink-0">
-                <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">{t('remaining_after_payment', 'Remaining After Payment')}</Text>
+              <View className="flex-1 min-w-0 items-end">
+                <Text numberOfLines={2} className="text-xs text-end text-muted-foreground">{t('remaining_after_payment', 'Remaining After Payment')}</Text>
                 <Text numberOfLines={1} className="text-base font-bold text-foreground">₹{remainingAfterPayment.toLocaleString('en-IN')}</Text>
               </View>
             </View>
@@ -509,7 +509,7 @@ export function PaymentCheckoutSheet({
             accessibilityRole="button"
             accessibilityLabel={`Confirm and Pay ₹${amountToPay.toLocaleString('en-IN')}`}
           >
-            <Text className="font-bold text-base text-primary-foreground me-1">
+            <Text numberOfLines={2} className="font-bold text-base text-primary-foreground me-1">
               {selectedMethod === 'WALLET'
                 ? `Pay ₹${amountToPay.toLocaleString('en-IN')} via Wallet`
                 : selectedMethod === 'OFFLINE'

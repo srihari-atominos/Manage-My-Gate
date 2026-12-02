@@ -11,6 +11,7 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTranslation } from '@/src/utils/i18n';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { getPendingInviteToken, clearPendingInviteToken } from '@/src/features/auth/utils/inviteContext';
+import { resolveHomeRoute } from '@/src/features/auth/utils/landing';
 
 /** Matches the server's per-identifier resend cooldown. */
 export const RESEND_COOLDOWN_SECONDS = 25;
@@ -76,7 +77,7 @@ export default function OtpScreen() {
     }
 
     clearPendingInviteToken();
-    router.replace('/');
+    router.replace(resolveHomeRoute(payload?.user) as any);
   };
 
   const handleResend = async () => {
@@ -170,7 +171,7 @@ export default function OtpScreen() {
                   </Text>
                 </Button>
               ) : (
-                <Button testID="otp-verify" onPress={handleSubmit(onSubmit)} disabled={loading} className="mt-2 h-12 rounded-full bg-[#172B4D]">
+                <Button testID="otp-verify" onPress={() => handleSubmit(onSubmit)()} disabled={loading} className="mt-2 h-12 rounded-full bg-[#172B4D]">
                   {loading ? (
                     <ActivityIndicator color="#fff" />
                   ) : (

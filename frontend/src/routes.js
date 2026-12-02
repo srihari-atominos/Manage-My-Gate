@@ -48,6 +48,7 @@ const NoticeBoardManageView = React.lazy(
   () => import('./features/noticeBoard/views/NoticeBoardManageView'),
 )
 const PollDashboardView = React.lazy(() => import('./features/poll/views/PollDashboardView'))
+const SosIncidentList = React.lazy(() => import('./features/sos/views/SosIncidentList'))
 
 // Amenities Views (New)
 const AmenitiesRedirector = React.lazy(
@@ -153,6 +154,12 @@ export const routes = [
     requiredPermission: ['visitor:resident', 'visitor:guard', 'visitor:admin'],
   },
   {
+    path: '/sos',
+    name: 'SOS Emergency',
+    element: SosIncidentList,
+    requiredPermission: ['sos:respond', 'sos:manage', 'visitor:guard', 'visitor:admin'],
+  },
+  {
     path: '/visitor-management-resident',
     name: 'Visitor Passes',
     element: ResidentVisitorManagementView,
@@ -213,7 +220,7 @@ export const routes = [
   { path: '/workspace/settings', name: 'Workspace Settings', element: WorkspaceDetailsView },
   {
     path: '/super-admin/organizations',
-    name: 'Organization Manager',
+    name: 'Community Manager',
     element: OrganizationManager,
     requirePlatform: true,
   },
@@ -225,7 +232,7 @@ export const routes = [
   },
   {
     path: '/super-admin/organizations/:organizationId',
-    name: 'Organization Details',
+    name: 'Community Details',
     element: OrganizationDetails,
     requirePlatform: true,
   },

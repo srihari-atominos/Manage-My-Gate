@@ -1,4 +1,8 @@
+import React from 'react';
+import { renderHook, act } from '@testing-library/react-native';
 import {
+  BottomNavScrollProvider,
+  useBottomNavScroll,
   setGlobalBottomNavCompact,
   subscribeGlobalBottomNavCompact,
 } from '@/components/navigation/BottomNavScrollContext';
@@ -65,6 +69,84 @@ describe('BottomNavigationBar & Scroll Performance Hardening', () => {
       listener.mockClear();
       setGlobalBottomNavCompact(true);
       expect(listener).not.toHaveBeenCalled();
+      setGlobalBottomNavCompact(false);
+    });
+  });
+
+  describe('Scroll feedback-loop guards', () => {
+    async function mountHarness() {
+      const { result } = await renderHook(() => useBottomNavScroll(), {
+        wrapper: BottomNavScrollProvider,
+      });
+      return () => result.current;
+    }
+
+    const scrollEvent = (y: number, layoutHeight = 600, contentHeight = 1400) => ({
+      nativeEvent: {
+        contentOffset: { y },
+        layoutMeasurement: { height: layoutHeight },
+        contentSize: { height: contentHeight },
+      },
+    });
+
+    it('does not collapse on short lists where maxScroll < 140', async () => {
+      setGlobalBottomNavCompact(false);
+      const getApi = await mountHarness();
+      await act(async () => {
+        getApi().handleScroll(scrollEvent(90, 600, 700)); // maxScroll = 100 < 140
+      });
+      expect(getApi().isCompact).toBe(false);
+    });
+
+    it('ignores synthetic clamp deltas during the 280ms transition cooldown', async () => {
+      setGlobalBottomNavCompact(false);
+      const getApi = await mountHarness();
+      jest.useFakeTimers();
+
+      await act(async () => {
+        getApi().handleScroll(scrollEvent(100)); // triggers collapse
+      });
+      expect(getApi().isCompact).toBe(true);
+
+      // Immediate synthetic clamp (-40px) within 280ms must NOT flip back to false
+      await act(async () => {
+        jest.advanceTimersByTime(100);
+        getApi().handleScroll(scrollEvent(60));
+      });
+      expect(getApi().isCompact).toBe(true);
+
+      // After 280ms cooldown, genuine upward scroll reveals header
+      await act(async () => {
+        jest.advanceTimersByTime(250);
+        getApi().handleScroll(scrollEvent(200)); // establish anchor
+      });
+      await act(async () => {
+        getApi().handleScroll(scrollEvent(150));
+      });
+      expect(getApi().isCompact).toBe(false);
+      jest.useRealTimers();
+    });
+
+    it('ignores upward bounce deltas at the bottom edge', async () => {
+      setGlobalBottomNavCompact(false);
+      const getApi = await mountHarness();
+      jest.useFakeTimers();
+
+      await act(async () => {
+        getApi().handleScroll(scrollEvent(120, 600, 1400));
+      });
+      expect(getApi().isCompact).toBe(true);
+
+      await act(async () => {
+        jest.advanceTimersByTime(350);
+        getApi().handleScroll(scrollEvent(820, 600, 1400)); // overscroll past 800
+      });
+      await act(async () => {
+        // Bounce back to 796 (still within 8px of bottom edge 800)
+        getApi().handleScroll(scrollEvent(796, 600, 1400));
+      });
+      expect(getApi().isCompact).toBe(true);
+      jest.useRealTimers();
     });
   });
 });

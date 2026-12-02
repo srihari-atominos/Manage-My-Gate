@@ -177,7 +177,9 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerClassName="px-4 gap-2"
-        className="mb-2">
+        className="mb-2"
+        keyboardShouldPersistTaps="handled"
+      >
         {REPORTING_PERIODS.map((period) => {
           const isSelected = filters.period === period;
           return (
@@ -207,7 +209,9 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="px-4 gap-2">
+        contentContainerClassName="px-4 gap-2"
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Domain filters */}
         {TRANSACTION_DOMAINS.map((d) => {
           const isSelected = filters.domain === d.value;

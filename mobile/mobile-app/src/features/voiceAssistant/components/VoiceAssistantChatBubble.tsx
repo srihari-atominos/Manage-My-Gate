@@ -525,7 +525,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                         <Text className="text-[11px] text-muted-foreground font-medium flex-1 pe-2" numberOfLines={2}>
                           {key}
                         </Text>
-                        <Text className="text-[11px] text-foreground font-semibold text-end flex-1" numberOfLines={2}>
+                        <Text className="text-[11px] text-foreground font-semibold text-end flex-1">
                           {String(val)}
                         </Text>
                       </View>

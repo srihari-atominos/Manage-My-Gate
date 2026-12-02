@@ -288,7 +288,7 @@ function AuthRouteGuard() {
         }
       } else if (inAuthGroup && !isSignedInAuthRoute) {
           if (pendingRoute) dispatch(clearPendingRoute());
-          replaceOnce('/(resident)');
+          replaceOnce('/(resident)/dashboard');
         } else if (pendingRoute) {
           console.log('[AuthRouteGuard] Navigating to pending notification destination:', pendingRoute);
           dispatch(clearPendingRoute());

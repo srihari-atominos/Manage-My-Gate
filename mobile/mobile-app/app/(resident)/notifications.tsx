@@ -1,5 +1,7 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, TouchableOpacity, Alert, Platform } from 'react-native';
+import { stopGuardSosAlarm } from '@/src/features/sos/services/sosAlarmService';
+import { setAlarmMuted } from '@/src/features/sos/store/sosSlice';
 import { Text } from '@/components/ui/text';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { PaginatedList } from '@/components/ui/PaginatedList';
@@ -20,10 +22,12 @@ import {
   RotateCcw,
   Building2,
   Check,
+  Mail,
 } from 'lucide-react-native';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
-import { mapActionUrlToMobileRoute } from '@/src/features/notification/utils/notificationNavigation';
+import { mapActionUrlToMobileRoute, resolveNotificationRoute } from '@/src/features/notification/utils/notificationNavigation';
+import { NotificationCard } from '@/src/features/notification/components/NotificationCard';
 import {
   InvitationDetailModal,
   extractInvitationToken,
@@ -45,7 +49,18 @@ export default function NotificationsScreen() {
   // Bulk Delete State
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [successToastMessage, setSuccessToastMessage] = useState<string | null>(null);
+  const [toastState, setToastState] = useState<{ message: string; variant: 'success' | 'neutral' } | null>(null);
+  const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((message: string, variant: 'success' | 'neutral' = 'success') => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToastState({ message, variant });
+    toastTimerRef.current = setTimeout(() => {
+      setToastState(null);
+    }, 3000);
+  }, []);
 
   // Invitation Modal State
   const [selectedInviteNotification, setSelectedInviteNotification] = useState<NotificationItemData | null>(null);
@@ -58,18 +73,10 @@ export default function NotificationsScreen() {
     loading,
     fetchNotifications,
     markAsRead,
+    markAsUnread,
     markAllAsRead,
     deleteNotification,
   } = useNotifications();
-
-  useFocusEffect(
-    useCallback(() => {
-      // Auto-clear notification badge when the screen is focused
-      if (unreadCount > 0) {
-        markAllAsRead();
-      }
-    }, [unreadCount, markAllAsRead])
-  );
 
   const blurActiveElement = useCallback(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
@@ -167,11 +174,29 @@ export default function NotificationsScreen() {
     [router]
   );
 
+  useEffect(() => {
+    stopGuardSosAlarm();
+    dispatch(setAlarmMuted(true));
+  }, [dispatch]);
+
   const handleNotificationPress = (notification: NotificationItemData) => {
     blurActiveElement();
     const id = notification.id || notification._id;
     if (id && !notification.isRead) {
       markAsRead(id);
+    }
+
+    const meta: any = notification.metadata || {};
+    if (
+      meta.type === 'SOS_ALERT' ||
+      meta.sosAlertId ||
+      String(notification.actionUrl || '').includes('/sos')
+    ) {
+      stopGuardSosAlarm();
+      dispatch(setAlarmMuted(true));
+      const sosId = String(meta.sosAlertId || meta.entityId || '').trim();
+      router.push((sosId ? `/(resident)/sos/${encodeURIComponent(sosId)}` : '/(resident)/sos') as any);
+      return;
     }
 
     // Intercept invitation notifications to show community details and accept/reject modal
@@ -262,8 +287,16 @@ export default function NotificationsScreen() {
     const isSelected = selectedIds.has(notifId);
 
     return (
-      <TouchableOpacity
+      <NotificationCard
         key={notifId}
+        notification={notification}
+        notifId={notifId}
+        isSelectionMode={isSelectionMode}
+        isSelected={isSelected}
+        isInvite={isInvite}
+        isInviteAccepted={isInviteAccepted}
+        formattedTime={formatTimeAgo(notification.createdAt)}
+        icon={getNotificationIcon(notification.metadata?.type || notification.type)}
         onPress={() => {
           if (isSelectionMode) {
             const newSet = new Set(selectedIds);
@@ -274,161 +307,41 @@ export default function NotificationsScreen() {
             handleNotificationPress(notification);
           }
         }}
-        activeOpacity={0.8}
-        className={`p-4 rounded-2xl border flex-row items-start gap-3.5 mb-2.5 shadow-xs ${
-          isSelected 
-            ? 'bg-primary/5 border-primary' 
-            : isUnread
-            ? 'bg-primary/10 border-primary/30'
-            : 'bg-card border-border/80'
-        }`}
-      >
-        {/* Selection Checkbox */}
-        {isSelectionMode && (
-          <View className={`mt-2 size-5 rounded-md border items-center justify-center shrink-0 ${isSelected ? 'bg-primary border-primary' : 'bg-background border-border'}`}>
-            {isSelected && <Check size={12} color="white" strokeWidth={3} />}
-          </View>
-        )}
-
-        {/* Unread Amber/Gold Dot */}
-        {isUnread && !isSelectionMode && (
-          <View className="size-2 rounded-full bg-primary absolute top-3.5 end-3.5" />
-        )}
-
-        {/* Notification Type Icon Wrapper */}
-        <View className="p-3 rounded-2xl bg-secondary border border-border/60 shrink-0 mt-0.5">
-          {isInvite ? (
-            <Building2 size={20} color="#FF6A00" />
-          ) : (
-            getNotificationIcon(notification.metadata?.type || notification.type)
-          )}
-        </View>
-
-        {/* Content Section */}
-        <View className="flex-1 pe-2 justify-center">
-          <View className="flex-row items-center justify-between">
-            <Text
-              className={`text-[13px] tracking-tight ${
-                isUnread
-                  ? 'text-foreground font-black'
-                  : 'text-foreground/90 font-bold'
-              }`}
-              numberOfLines={1}
-            >
-              {notification.title || t('system_notification', 'System Notification')}
-            </Text>
-            <Text className="text-[10px] text-muted-foreground font-medium">
-              {formatTimeAgo(notification.createdAt)}
-            </Text>
-          </View>
-
-          {/* Invitation Badge */}
-          {isInvite ? (
-            <View className="flex-row items-center mt-1">
-              <StatusBadge
-                variant="info"
-                label={t('workspace_invitation', 'Workspace Invitation')}
-                size="sm"
-                dot={true}
-              />
-            </View>
-          ) : null}
-
-          <Text
-            className="text-[12px] text-muted-foreground mt-1 leading-[17px]"
-            numberOfLines={3}
-          >
-            {notification.body || ''}
-          </Text>
-
-          {/* Invitation Action Buttons & View Details */}
-          {isInvite ? (
-            <View className="flex-col gap-2 mt-3 pt-2.5 border-t border-border/50">
-              {isInviteAccepted ? (
-                <View className="flex-row items-center gap-2">
-                  <StatusBadge
-                    variant="success"
-                    label={t('accepted', 'Accepted')}
-                    size="sm"
-                    dot={true}
-                  />
-                </View>
-              ) : (
-                <View className="flex-row items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="default"
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      handleCardQuickAccept(notification);
-                    }}
-                    className="h-8 px-3 rounded-lg flex-1"
-                  >
-                    <View className="flex-row items-center justify-center gap-1">
-                      <Check size={13} color="#FFFFFF" />
-                      <Text className="text-white text-xs font-bold font-sans">
-                        {t('accept', 'Accept')}
-                      </Text>
-                    </View>
-                  </Button>
-                </View>
-              )}
-
-              <TouchableOpacity
-                onPress={() => handleNotificationPress(notification)}
-                className="flex-row items-center gap-1 py-1 self-start"
-              >
-                <Text className="text-[11px] font-bold text-primary">
-                  {t('view_details', 'View details')}
-                </Text>
-                <ChevronRight size={12} color="#FF6A00" />
-              </TouchableOpacity>
-            </View>
-          ) : notification.actionUrl ? (
-            <View className="flex-row items-center gap-1 mt-2.5">
-              <Text className="text-[11px] font-bold text-primary">
-                {t('view_details', 'View details')}
-              </Text>
-              <ChevronRight size={12} color="#FF6A00" />
-            </View>
-          ) : null}
-        </View>
-
-        {/* Delete Action Button */}
-        {!isSelectionMode && (
-          <TouchableOpacity
-            onPress={async (e) => {
-              e.stopPropagation();
-              blurActiveElement();
-              try {
-                await deleteNotification(notifId);
-                setSuccessToastMessage(t('notification_deleted', 'Notification deleted successfully.'));
-                setTimeout(() => setSuccessToastMessage(null), 3000);
-              } catch (error) {
-                console.error("Failed to delete notification", error);
-              }
-            }}
-            activeOpacity={0.7}
-            className="p-1.5 self-center shrink-0 rounded-full bg-secondary/80 border border-border/40"
-            accessibilityRole="button"
-            accessibilityLabel="Delete notification"
-          >
-            <Trash2 size={14} className="text-muted-foreground" />
-          </TouchableOpacity>
-        )}
-      </TouchableOpacity>
+        onQuickAccept={() => handleCardQuickAccept(notification)}
+        onToggleRead={(id, markRead) => {
+          blurActiveElement();
+          if (markRead) {
+            markAsRead(id);
+            showToast(t('notification_marked_read', 'Marked as read.'), 'success');
+          } else {
+            markAsUnread(id);
+            showToast(t('notification_marked_unread', 'Marked as unread.'), 'neutral');
+          }
+        }}
+        onDelete={async (id) => {
+          blurActiveElement();
+          try {
+            await deleteNotification(id);
+            showToast(t('notification_deleted', 'Notification deleted successfully.'), 'neutral');
+          } catch (error) {
+            console.error('Failed to delete notification', error);
+            throw error;
+          }
+        }}
+      />
     );
   };
 
   return (
     <>
-      {/* Success Toast - positioned absolutely above bottom navigation */}
-      {successToastMessage && (
+      {/* Feedback Toast - positioned absolutely above bottom navigation */}
+      {toastState && (
         <View className="absolute bottom-24 left-4 right-4 z-[999] elevation-5">
           <SuccessToast
-            message={successToastMessage}
-            visible={!!successToastMessage}
-            onDismiss={() => setSuccessToastMessage(null)}
+            message={toastState.message}
+            variant={toastState.variant}
+            visible={!!toastState}
+            onDismiss={() => setToastState(null)}
             duration={3000}
           />
         </View>
@@ -445,7 +358,6 @@ export default function NotificationsScreen() {
         }
         iconName="Bell"
         showBackButton={true}
-        collapsibleHeader={false}
         headerRight={
           <TouchableOpacity
             onPress={() => {
@@ -505,10 +417,10 @@ export default function NotificationsScreen() {
                     if (selectedIds.size === 0) return;
                     const ids = Array.from(selectedIds);
                     ids.forEach(id => markAsRead(id));
-                    setSuccessToastMessage(
-                      t('notifications_marked_read', '{count} marked as read.', { count: ids.length })
+                    showToast(
+                      t('notifications_marked_read', '{count} marked as read.', { count: ids.length }),
+                      'success'
                     );
-                    setTimeout(() => setSuccessToastMessage(null), 3000);
                     setIsSelectionMode(false);
                     setSelectedIds(new Set());
                   }}
@@ -527,6 +439,32 @@ export default function NotificationsScreen() {
                 </TouchableOpacity>
 
                 <TouchableOpacity
+                  onPress={() => {
+                    if (selectedIds.size === 0) return;
+                    const ids = Array.from(selectedIds);
+                    ids.forEach(id => markAsUnread(id));
+                    showToast(
+                      t('notifications_marked_unread', '{count} marked as unread.', { count: ids.length }),
+                      'neutral'
+                    );
+                    setIsSelectionMode(false);
+                    setSelectedIds(new Set());
+                  }}
+                  activeOpacity={0.7}
+                  disabled={selectedIds.size === 0}
+                  className={`flex-row items-center gap-1 border px-2.5 py-1.5 rounded-full ${
+                    selectedIds.size > 0
+                      ? 'bg-secondary border-border'
+                      : 'bg-muted border-border/40 opacity-40'
+                  }`}
+                >
+                  <Mail size={12} color={selectedIds.size > 0 ? "#64748B" : "#888"} />
+                  <Text className={`text-[10px] font-bold font-sans ${selectedIds.size > 0 ? 'text-foreground' : 'text-muted-foreground'}`}>
+                    {t('mark_unread', 'Unread')}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
                   onPress={async () => {
                     if (selectedIds.size === 0) return;
                     const ids = Array.from(selectedIds);
@@ -540,10 +478,10 @@ export default function NotificationsScreen() {
                       }
                     }
                     if (successCount > 0) {
-                      setSuccessToastMessage(
-                        t('notifications_deleted', '{count} notifications deleted.', { count: successCount })
+                      showToast(
+                        t('notifications_deleted', '{count} notifications deleted.', { count: successCount }),
+                        'neutral'
                       );
-                      setTimeout(() => setSuccessToastMessage(null), 3000);
                     }
                     setIsSelectionMode(false);
                     setSelectedIds(new Set());

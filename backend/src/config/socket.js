@@ -15,6 +15,7 @@ import { initOrganizationSocket } from '../features/organization/organization.so
 import { initStaffUnitAssociationSocket } from '../features/staffUnitAssociation/staffUnitAssociation.socket.js';
 import { initTechnicianSocket } from '../features/technician/technician.socket.js';
 import { initStaffAttendanceSocket } from '../features/staffAttendance/staffAttendance.socket.js';
+import { initStaffFaceProfileSocket } from '../features/staffFaceProfile/staffFaceProfile.socket.js';
 import { initExpenseSockets } from '../features/expense/expense.socket.js';
 import { setupInvoiceSocketListeners } from '../features/invoice/invoice.socket.js';
 
@@ -228,6 +229,7 @@ export const initSocket = async (httpServer) => {
   initStaffUnitAssociationSocket();
   initTechnicianSocket();
   initStaffAttendanceSocket();
+  initStaffFaceProfileSocket();
   initExpenseSockets();
   setupPaymentSocketListeners().catch((err) => logger.error('Failed to init payment socket listeners', err));
   setupWalletSocketListeners().catch((err) => logger.error('Failed to init wallet socket listeners', err));

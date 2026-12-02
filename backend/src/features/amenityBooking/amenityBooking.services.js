@@ -128,7 +128,17 @@ export class AmenityBookingService {
       const amenityService = (await import('../amenity/amenity.services.js')).default;
       const amenity = await amenityService.getAmenityById(amenityId, orgId);
       if (!amenity) throw new HttpError(404, 'Amenity not found');
-      
+
+      // Take a write lock on the amenity before checking for conflicts. Two transactions can't both
+      // write this document, so two requests can't both see the same slot as free and both book it.
+      if (sessionOpt) {
+        await mongoose.connection.collection('amenities').updateOne(
+          { _id: new mongoose.Types.ObjectId(String(amenityId)) },
+          { $inc: { bookingLockVersion: 1 } },
+          { session: sessionOpt }
+        );
+      }
+
       // 4. Amenity Status Validation
       if (amenity.status !== 'active') {
         throw new HttpError(400, `Cannot book this amenity as its status is ${amenity.status}`);
@@ -555,6 +565,9 @@ export class AmenityBookingService {
       if (session && session.inTransaction()) {
         await session.abortTransaction();
         session.endSession();
+      }
+      if (error?.code === 112 || error?.errorLabels?.includes('TransientTransactionError')) {
+        throw new HttpError(409, 'This amenity is being booked by someone else right now. Please try again.');
       }
       throw error;
     }
@@ -1290,7 +1303,6 @@ export class AmenityBookingService {
     return await amenityBookingRepository.findActiveBookingsByAmenity(amenityId, orgId);
   }
 
-  async getBookingById(bookingId, orgId) { return await amenityBookingRepository.findById(bookingId, orgId); }
   async getKpiStats(orgId) { return await amenityBookingRepository.getKpiStats(orgId); }
   async getRevenueStats(orgId) { return await amenityBookingRepository.getRevenueStats(orgId); }
   async getOccupancyStats(orgId) { return await amenityBookingRepository.getOccupancyStats(orgId); }

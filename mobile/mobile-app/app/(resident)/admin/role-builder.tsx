@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, FlatList, RefreshControl, TouchableOpacity, Alert, Modal, KeyboardAvoidingView, Platform } from 'react-native';
 import { ChevronLeft, ChevronRight, Plus, Hash, X, ShieldCheck } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { FAB } from '@/components/ui/FAB';
@@ -20,6 +21,7 @@ import { RoleCard } from '@/src/features/roleBuilder/components/RoleCard';
 import { RoleFormSheetModal } from '@/src/features/roleBuilder/components/RoleFormSheetModal';
 
 export default function RoleBuilderScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   useRoleSocket();
   const { t } = useTranslation();
 
@@ -269,6 +271,7 @@ export default function RoleBuilderScreen() {
           />
         ) : (
           <FlatList
+            {...scrollHandlerProps}
             style={{ flex: 1 }}
             data={roles}
             keyExtractor={(item, index) => item.id || item._id || `${item.name}-${index}`}

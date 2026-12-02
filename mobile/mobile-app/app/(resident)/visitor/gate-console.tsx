@@ -16,6 +16,9 @@ import { ScanResultSheet, ScanResultData } from '@/components/hardware/ScanResul
 import { VisitorPassDetailsModal } from '@/src/features/visitor/components/VisitorPassDetailsModal';
 import { GuardInitiateWalkInModal } from '@/src/features/visitor/components/guard/GuardInitiateWalkInModal';
 import { GuardQRScannerModal } from '@/src/features/visitor/components/guard/GuardQRScannerModal';
+import { StaffFaceScanModal } from '@/src/features/staff/components/StaffFaceScanModal';
+import { VisitorFaceVerifyModal } from '@/src/features/visitor/components/guard/VisitorFaceVerifyModal';
+import { GateFaceScanModal } from '@/src/features/visitor/components/guard/GateFaceScanModal';
 import { InsideVisitorsView } from '@/src/features/visitor/components/guard/InsideVisitorsView';
 import { GuardWalkInStatusView } from '@/src/features/visitor/components/guard/GuardWalkInStatusView';
 import { GuardVillaDirectoryView } from '@/src/features/visitor/components/guard/GuardVillaDirectoryView';
@@ -38,6 +41,7 @@ import {
   Maximize2,
   Minimize2,
   Camera,
+  ScanFace,
 } from 'lucide-react-native';
 import { parseAndValidateAppBarcode } from '@/src/utils/appBarcodeProtocol';
 import { useTranslation } from '@/src/utils/i18n';
@@ -59,6 +63,7 @@ export default function GateConsoleScreen() {
   }
   const {
     passes,
+    fetchPasses,
     activePass,
     setActivePass,
     activeVisitors,
@@ -87,6 +92,15 @@ export default function GateConsoleScreen() {
   const [groupAdmitAllowed, setGroupAdmitAllowed] = useState(true);
   const [walkInModalOpen, setWalkInModalOpen] = useState(false);
   const [qrScannerOpen, setQrScannerOpen] = useState(false);
+  const [faceScannerOpen, setFaceScannerOpen] = useState(false);
+  const [visitorFaceVerifyOpen, setVisitorFaceVerifyOpen] = useState(false);
+  const [visitorFacePickerOpen, setVisitorFacePickerOpen] = useState(false);
+  const [visitorFaceFilter, setVisitorFaceFilter] = useState('');
+  const [selectedFacePass, setSelectedFacePass] = useState<{
+    passId: string;
+    code?: string;
+    visitorName?: string;
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<'CONSOLE' | 'WALK_INS' | 'INSIDE' | 'DIRECTORY'>('CONSOLE');
   const [walkInLoading, setWalkInLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -122,6 +136,12 @@ export default function GateConsoleScreen() {
       loadData();
     }
   }, [loadData, activeOrgId]);
+
+  // The face-check picker lists passes from the store, which this screen doesn't otherwise load.
+  useEffect(() => {
+    if (!visitorFacePickerOpen || !activeOrgId) return;
+    fetchPasses({ orgId: activeOrgId, limit: 100, statuses: 'PENDING,ACTIVE' });
+  }, [visitorFacePickerOpen, activeOrgId, fetchPasses]);
 
   const extractCodeFromRaw = (raw: string): string => {
     let text = (raw || '').trim();
@@ -677,14 +697,14 @@ export default function GateConsoleScreen() {
             )}
             {/* Verification Card with Integrated Minimized Barcode Scanner */}
             <View className="bg-card border border-border rounded-2xl p-4 gap-3 overflow-hidden shadow-sm">
-              <View className="flex-row items-center justify-between border-b border-border/40 pb-2.5">
-                <View className="flex-row items-center gap-2">
-                  <Barcode size={18} className="text-emerald-500" />
-                  <Text className="text-sm font-bold text-foreground">{t('barcode_qr_gate_scanner', 'Barcode & QR Gate Scanner')}</Text>
+              <View className="flex-row flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-2.5">
+                <View className="flex-1 min-w-0 flex-row items-center gap-2">
+                  <Barcode size={18} className="text-emerald-500 shrink-0" />
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="text-sm font-bold text-foreground">{t('barcode_qr_gate_scanner', 'Barcode & QR Gate Scanner')}</Text>
                 </View>
 
                 {/* Top Controls: Light / Torch, Minimize/Expand, Fullscreen */}
-                <View className="flex-row items-center gap-1.5">
+                <View className="flex-row items-center gap-1.5 shrink-0">
                   {cameraPermission?.granted && !isScannerMinimized && (
                     <TouchableOpacity
                       onPress={() => setInlineTorchOn((prev) => !prev)}
@@ -798,18 +818,32 @@ export default function GateConsoleScreen() {
                 </Button>
               </View>
 
-              {/* Fullscreen Modal Option */}
-              <Button
-                variant="outline"
-                className="flex-row items-center justify-center gap-2 h-11 rounded-xl border-emerald-500/30 bg-emerald-500/10 active:bg-emerald-500/20"
-                onPress={() => setQrScannerOpen(true)}
-                accessibilityLabel={t('open_fullscreen_barcode_scanner', 'Open Fullscreen Barcode Scanner')}
-              >
-                <Barcode size={18} className="text-emerald-600 dark:text-emerald-400" />
-                <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  {t('open_fullscreen_scanner', 'Open Fullscreen Scanner')}
-                </Text>
-              </Button>
+              {/* Fullscreen 2-Part Gate Scanner: QR Scan & Unified Face Scan */}
+              <View className="flex-row gap-2.5">
+                <Button
+                  variant="outline"
+                  className="flex-1 flex-row items-center justify-center gap-2 h-11 rounded-xl border-emerald-500/30 bg-emerald-500/10 active:bg-emerald-500/20"
+                  onPress={() => setQrScannerOpen(true)}
+                  accessibilityLabel={t('open_fullscreen_barcode_scanner', 'Open Fullscreen Barcode Scanner')}
+                >
+                  <Barcode size={18} className="text-emerald-600 dark:text-emerald-400" />
+                  <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    {t('qr_scan_short', 'QR Scan')}
+                  </Text>
+                </Button>
+
+                <Button
+                  variant="default"
+                  className="flex-1 flex-row items-center justify-center gap-2 h-11 rounded-xl"
+                  onPress={() => setFaceScannerOpen(true)}
+                  accessibilityLabel={t('gate_face_scan', 'Face Scan')}
+                >
+                  <ScanFace size={18} className="text-primary-foreground" />
+                  <Text className="text-xs font-bold text-primary-foreground">
+                    {t('gate_face_scan', 'Face Scan')}
+                  </Text>
+                </Button>
+              </View>
             </View>
 
             
@@ -845,6 +879,8 @@ export default function GateConsoleScreen() {
             ? t('staff_check_out', 'Check Out')
             : groupCheckoutLogId
             ? t('gate_check_out', 'Gate Check-Out')
+            : !isInsideAction && scanResult?.metadata?.passId
+            ? t('verify_visitor_face', 'Verify Visitor Face')
             : undefined
         }
         onExtraAction={
@@ -852,6 +888,11 @@ export default function GateConsoleScreen() {
             ? () => handleStaffAttendanceAction('EXIT')
             : groupCheckoutLogId
             ? handleCheckOutFromConsole
+            : !isInsideAction && scanResult?.metadata?.passId
+            ? () => {
+                setScanResultSheetOpen(false);
+                setVisitorFaceVerifyOpen(true);
+              }
             : undefined
         }
         extraActionDisabled={isStaffResult && !staffScan?.lookup.canCheckOut}
@@ -881,6 +922,109 @@ export default function GateConsoleScreen() {
         onScanCode={(code) => {
           setPassCode(code);
           handleVerifyPass(code);
+        }}
+      />
+
+      {/* Unified Gate Face Scan Modal (Visitors + Staff) */}
+      <GateFaceScanModal
+        visible={faceScannerOpen}
+        onClose={() => setFaceScannerOpen(false)}
+        onAdmitVisitor={async ({ passId, code, faceVerificationToken }) => {
+          await processPreApproved({
+            passId,
+            code,
+            orgId: activeOrgId,
+            gateName: t('default_gate_name', 'Main gate'),
+            faceVerificationToken,
+          });
+          loadData();
+        }}
+        onCheckoutVisitor={async (logId) => {
+          await checkoutVisitor(logId);
+          loadData();
+        }}
+        onStaffAttendanceRecorded={() => loadData()}
+        onFallbackToQr={() => {
+          setFaceScannerOpen(false);
+          setQrScannerOpen(true);
+        }}
+      />
+
+      {/* 1-to-1 Visitor Pass Face Verification Picker */}
+      <BottomSheet
+        visible={visitorFacePickerOpen}
+        onClose={() => setVisitorFacePickerOpen(false)}
+        title={t('select_visitor_pass_face', 'Select Visitor Pass for Face Check')}
+      >
+        <View className="px-4 pb-6 gap-3">
+          <TextInput
+            value={visitorFaceFilter}
+            onChangeText={setVisitorFaceFilter}
+            placeholder={t('search_pass_or_visitor', 'Search visitor name or pass code...')}
+          />
+          <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
+            <View className="gap-2">
+              {(Array.isArray(passes) ? passes : [])
+                .filter((p: any) => ['ACTIVE', 'PENDING'].includes(String(p?.status || '').toUpperCase()))
+                .filter((p: any) => {
+                  const q = visitorFaceFilter.trim().toLowerCase();
+                  if (!q) return true;
+                  const name = String(p?.visitorDetails?.name || p?.visitorName || '').toLowerCase();
+                  const code = String(p?.shortKey || p?.code || '').toLowerCase();
+                  return name.includes(q) || code.includes(q);
+                })
+                .slice(0, 15)
+                .map((p: any) => {
+                  const pid = p?._id || p?.id;
+                  const pName = p?.visitorDetails?.name || p?.visitorName || 'Guest Visitor';
+                  const pCode = p?.shortKey || p?.code || String(pid).slice(-6).toUpperCase();
+                  return (
+                    <TouchableOpacity
+                      key={pid}
+                      onPress={() => {
+                        setSelectedFacePass({ passId: pid, code: pCode, visitorName: pName });
+                        setVisitorFacePickerOpen(false);
+                        setVisitorFaceVerifyOpen(true);
+                      }}
+                      className="p-3 rounded-xl bg-card border border-border flex-row items-center justify-between active:bg-secondary/60"
+                    >
+                      <View className="flex-1 min-w-0">
+                        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+                          {pName}
+                        </Text>
+                        <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+                          {p?.passType || 'GUEST'} • {pCode}
+                        </Text>
+                      </View>
+                      <ScanFace size={18} className="text-primary shrink-0 ms-2" />
+                    </TouchableOpacity>
+                  );
+                })}
+            </View>
+          </ScrollView>
+        </View>
+      </BottomSheet>
+
+      {/* 1-to-1 Visitor Pass Face Verification Modal */}
+      <VisitorFaceVerifyModal
+        visible={visitorFaceVerifyOpen}
+        passId={selectedFacePass?.passId || scanResult?.metadata?.passId || null}
+        visitorName={selectedFacePass?.visitorName || scanResult?.visitorName}
+        onClose={() => {
+          setVisitorFaceVerifyOpen(false);
+          setSelectedFacePass(null);
+        }}
+        onVerifiedAdmit={async (faceVerificationToken) => {
+          const targetPassId = selectedFacePass?.passId || scanResult?.metadata?.passId;
+          const targetCode = selectedFacePass?.code || scanResult?.metadata?.code || scanResult?.bookingReference;
+          await processPreApproved({
+            passId: targetPassId,
+            code: targetCode,
+            orgId: activeOrgId,
+            gateName: t('default_gate_name', 'Main gate'),
+            faceVerificationToken,
+          });
+          loadData();
         }}
       />
 

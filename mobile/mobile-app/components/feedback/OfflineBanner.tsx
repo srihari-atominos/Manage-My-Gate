@@ -23,7 +23,7 @@ export const OfflineBanner = ({ isVisible, className }: OfflineBannerProps) => {
         className
       )}
     >
-      <WifiOff size={16} className="text-white mr-2" />
+      <WifiOff size={16} className="text-white me-2" />
       <Text className="text-sm font-semibold text-white">
         No Internet Connection
       </Text>

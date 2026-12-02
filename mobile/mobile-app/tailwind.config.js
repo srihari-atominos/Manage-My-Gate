@@ -7,6 +7,13 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      spacing: {
+        '0.2': '0.05rem',
+        '4.5': '1.125rem',
+        '7.5': '1.875rem',
+        '9.5': '2.375rem',
+        '18': '4.5rem',
+      },
       screens: {
         'phone-xs': '340px',
         'phone-sm': '360px',

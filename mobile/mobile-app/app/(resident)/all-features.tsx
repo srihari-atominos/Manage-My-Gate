@@ -217,7 +217,7 @@ export default function AllFeaturesScreen() {
             >
               <TouchableOpacity
                 onPress={() => setSelectedCategoryKey(null)}
-                className={`px-4 py-1.5 min-h-9 items-center justify-center rounded-full mr-2.5 ${!selectedCategoryKey ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
+                className={`px-4 py-1.5 min-h-9 items-center justify-center rounded-full me-2.5 ${!selectedCategoryKey ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
               >
                 <Text className={`text-xs phone-md:text-[13px] font-bold tracking-tight ${!selectedCategoryKey ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                   {t('all', 'All')}
@@ -234,7 +234,7 @@ export default function AllFeaturesScreen() {
                   <TouchableOpacity
                     key={cat.categoryKey}
                     onPress={() => setSelectedCategoryKey(cat.categoryKey)}
-                    className={`px-4 py-1.5 min-h-9 items-center justify-center rounded-full mr-2.5 ${isSelected ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
+                    className={`px-4 py-1.5 min-h-9 items-center justify-center rounded-full me-2.5 ${isSelected ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
                   >
                     <Text className={`text-xs phone-md:text-[13px] font-bold tracking-tight ${isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                       {shortName}

@@ -139,7 +139,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
     >
       <View className="flex-1 justify-end bg-black/50">
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View className="bg-card rounded-t-3xl pt-2 pb-8 px-6 shadow-xl max-h-[90%] min-h-[50%]">
+          <View className="w-full max-w-[640px] self-center bg-card rounded-t-3xl pt-2 pb-8 px-6 shadow-xl max-h-[90%] min-h-[50%]">
             <SheetGrabHandle onClose={handleClose} />
             
             <View className="flex-row items-center justify-between mt-4 mb-2">

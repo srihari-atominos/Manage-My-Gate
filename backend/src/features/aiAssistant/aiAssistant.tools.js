@@ -27,6 +27,7 @@ import {
   formatAmenityBookingSummary,
   formatAmenityCancellationSummary,
   isArchetypeKeyword,
+  calculateSlotEnd,
 } from './aiAssistant.conversation.js';
 import { canAttemptOperation, getOperation } from './aiAssistant.registry.js';
 

@@ -48,10 +48,11 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
     <BottomSheet
       visible={visible}
       onClose={onClose}
+      snapPoints={['80%']}
       scrollable={false}
       title="Select Villa & Resident Host"
     >
-      <View className="gap-3 pb-4">
+      <View style={{ flex: 1, minHeight: 0 }} className="gap-3 pb-4">
         {/* Search */}
         <SearchFilterBar
           searchValue={search}
@@ -61,7 +62,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
         />
 
         {/* Options */}
-        <ScrollView className="max-h-[55vh]" contentContainerClassName="gap-2 pb-2" showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1, minHeight: 0 }} contentContainerClassName="gap-2 pb-2" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <TouchableOpacity
             onPress={() => {
               onSelectVilla(undefined, 'All Villas', undefined, undefined);

@@ -36,9 +36,9 @@ export const MetricCard = ({
 
   const getTrendIcon = () => {
     switch (direction) {
-      case 'up': return <TrendingUp size={16} className="text-emerald-500 mr-1" />;
-      case 'down': return <TrendingDown size={16} className="text-red-500 mr-1" />;
-      case 'neutral': return <Minus size={16} className="text-slate-400 mr-1" />;
+      case 'up': return <TrendingUp size={16} className="text-emerald-500 me-1" />;
+      case 'down': return <TrendingDown size={16} className="text-red-500 me-1" />;
+      case 'neutral': return <Minus size={16} className="text-slate-400 me-1" />;
     }
   };
 

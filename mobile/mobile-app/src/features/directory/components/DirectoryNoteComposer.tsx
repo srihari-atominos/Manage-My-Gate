@@ -127,7 +127,7 @@ export const DirectoryNoteComposer = ({
                   {myActiveNote ? t('change_note', 'Change Note') : t('quick_ideas', 'Quick Ideas')}
                 </Text>
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pe-4 gap-2" className="flex-row">
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pe-4 gap-2" className="flex-row" keyboardShouldPersistTaps="handled">
                 {localizedPresetOptions.map((preset) => (
                   <TouchableOpacity
                     key={preset.id}
@@ -193,7 +193,7 @@ export const DirectoryNoteComposer = ({
           </View>
         ) : (
           /* All Community Notes Feed Tab */
-          <ScrollView className="max-h-[450px]" showsVerticalScrollIndicator={false}>
+          <ScrollView className="max-h-[450px]" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {activeNotes.length > 0 ? (
               <View className="gap-3.5">
                 {activeNotes.map((note) => {

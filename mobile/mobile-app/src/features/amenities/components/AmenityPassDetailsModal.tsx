@@ -307,7 +307,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
           <Button
             onPress={handleShareBarcodeToWhatsApp}
             disabled={sharingImage || !hasIssuedPass}
-            className="w-full h-12 rounded-xl bg-[#25D366] active:bg-[#1EBE5D] flex-row items-center justify-center gap-2.5 shadow-sm"
+            className="w-full min-h-12 py-2 px-3 rounded-xl bg-[#25D366] active:bg-[#1EBE5D] flex-row items-center justify-center gap-2.5 shadow-sm"
             accessibilityLabel="Share Amenity Pass Barcode and Code on WhatsApp"
           >
             {sharingImage ? (
@@ -315,7 +315,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
             ) : (
               <>
                 <MessageCircle size={19} color="#FFFFFF" strokeWidth={2.5} />
-                <Text className="font-bold text-white text-sm">
+                <Text numberOfLines={2} className="shrink font-bold text-white text-sm">
                   {t('share_barcode_pass_to_whatsapp', 'Share Barcode & Pass to WhatsApp')}
                 </Text>
               </>
@@ -323,11 +323,11 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
           </Button>
 
           {/* Secondary Action Row: Copy Code, Share Pass, Toggle QR */}
-          <View className="flex-row gap-2">
+          <View className="flex-row flex-wrap gap-2">
             <Button
               variant="outline"
               onPress={handleCopyCode}
-              className="flex-1 h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
+              className="flex-1 min-w-[120px] h-11 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
             >
               {copied ? (
                 <>
@@ -345,7 +345,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
             <Button
               variant="outline"
               onPress={handleSharePassText}
-              className="flex-1 h-10 px-2 rounded-xl border-blue-500/30 bg-blue-500/10 active:bg-blue-500/20 flex-row items-center justify-center gap-1"
+              className="flex-1 min-w-[120px] h-11 px-2 rounded-xl border-blue-500/30 bg-blue-500/10 active:bg-blue-500/20 flex-row items-center justify-center gap-1"
               accessibilityLabel="Share Amenity Pass"
             >
               <Share2 size={15} className="text-blue-600 dark:text-blue-400" />
@@ -358,7 +358,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
               variant="outline"
               onPress={() => setShowQR(!showQR)}
               disabled={!hasIssuedPass}
-              className="h-10 px-3.5 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+              className="grow min-w-[96px] h-11 px-3.5 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
             >
               <QrCode size={15} className="text-foreground" />
               <Text className="font-bold text-foreground text-xs">

@@ -52,6 +52,10 @@ export const fetchVillas = async (params: FetchVillasParams = {}) => {
   return await apiClient.get(`/villas?${query.toString()}`);
 };
 
+export const fetchMyUnits = async () => {
+  return await apiClient.get('/villas/my-units');
+};
+
 export const fetchVillaBlocks = async () => {
   return await apiClient.get('/villas/blocks');
 };

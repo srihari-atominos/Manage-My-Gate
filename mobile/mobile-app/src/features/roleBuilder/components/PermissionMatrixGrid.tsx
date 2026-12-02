@@ -81,7 +81,12 @@ const getPermissionDescription = (permissionString: string) => {
       return '';
   }
 };
-export const isPermissionSelected = (perm: any, selectedIds: string[] = []) => {
+export const isPermissionSelected = (
+  perm: any,
+  selectedIds: string[] = [],
+  normalizedSelectedOverride?: Set<string>,
+  rawSelectedOverride?: Set<string>
+) => {
   if (!perm || !selectedIds || selectedIds.length === 0) return false;
   const permValue = String(perm?.name || perm?.code || perm?._id || perm);
 
@@ -90,23 +95,26 @@ export const isPermissionSelected = (perm: any, selectedIds: string[] = []) => {
     return selectedIds.some((p) => String(p).startsWith(`${category}:`));
   }
 
+  const normalizedSelected =
+    normalizedSelectedOverride ||
+    new Set(selectedIds.map((id) => String(id).toLowerCase().replace(/\./g, ':')));
+
   if (Array.isArray(perm?.permissionAliases)) {
-    const normalizedSelected = new Set(
-      selectedIds.map((id) => String(id).toLowerCase().replace(/\./g, ':'))
-    );
     if (perm.permissionAliases.some((alias: string) => normalizedSelected.has(alias.toLowerCase()))) {
       return true;
     }
   }
 
-  if (selectedIds.includes(permValue)) return true;
-  if (perm?._id && selectedIds.includes(String(perm._id))) return true;
+  if (rawSelectedOverride) {
+    if (rawSelectedOverride.has(permValue)) return true;
+    if (perm?._id && rawSelectedOverride.has(String(perm._id))) return true;
+  } else {
+    if (selectedIds.includes(permValue)) return true;
+    if (perm?._id && selectedIds.includes(String(perm._id))) return true;
+  }
 
   if (typeof permValue === 'string') {
     const normalizedPerm = permValue.toLowerCase().replace(/\./g, ':');
-    const normalizedSelected = new Set(
-      selectedIds.map((id) => String(id).toLowerCase().replace(/\./g, ':'))
-    );
     const noticeAliases: Record<string, string[]> = {
       'notices:active_board': ['notices:active_board', 'notices:read'],
       'notices:polls': ['notices:polls', 'polls:read', 'polls:vote'],
@@ -136,7 +144,11 @@ export const isPermissionSelected = (perm: any, selectedIds: string[] = []) => {
 
     const dot = permValue.replace(/:/g, '.');
     const colon = permValue.replace(/\./g, ':');
-    if (selectedIds.includes(dot) || selectedIds.includes(colon)) return true;
+    if (rawSelectedOverride) {
+      if (rawSelectedOverride.has(dot) || rawSelectedOverride.has(colon)) return true;
+    } else if (selectedIds.includes(dot) || selectedIds.includes(colon)) {
+      return true;
+    }
   }
   return false;
 };
@@ -207,6 +219,17 @@ const PermissionMatrixGrid = ({
   onSelectAllGroup,
   onTogglePermission,
 }: PermissionMatrixGridProps) => {
+  const { rawSelectedSet, normalizedSelectedSet } = React.useMemo(() => {
+    const raw = new Set<string>();
+    const norm = new Set<string>();
+    for (const id of selectedIds || []) {
+      const str = String(id);
+      raw.add(str);
+      norm.add(str.toLowerCase().replace(/\./g, ':'));
+    }
+    return { rawSelectedSet: raw, normalizedSelectedSet: norm };
+  }, [selectedIds]);
+
   const normalizedGroupedPermissions = React.useMemo(() => {
     if (!groupedPermissions) return {};
 
@@ -486,7 +509,9 @@ const PermissionMatrixGrid = ({
         }
 
         const groupCodes = perms.map((p) => p.name || p.code || p._id || '');
-        const selectedGroupCount = perms.filter((p) => isPermissionSelected(p, selectedIds)).length;
+        const selectedGroupCount = perms.filter((p) =>
+          isPermissionSelected(p, selectedIds, normalizedSelectedSet, rawSelectedSet)
+        ).length;
         const isAllGroupSelected =
           groupCodes.length > 0 && selectedGroupCount === groupCodes.length;
 
@@ -524,7 +549,12 @@ const PermissionMatrixGrid = ({
             <View className="flex-row flex-wrap gap-2">
               {perms.map((perm, idx) => {
                 const permValue = perm.name || perm.code || perm._id || '';
-                const isChecked = isPermissionSelected(perm, selectedIds);
+                const isChecked = isPermissionSelected(
+                  perm,
+                  selectedIds,
+                  normalizedSelectedSet,
+                  rawSelectedSet
+                );
                 const label = formatPermissionLabel(perm.name || String(permValue));
                 const description = getPermissionDescription(perm.name || String(permValue));
 

@@ -39,7 +39,7 @@ export interface TextInputProps extends RNTextInputProps {
   wrapperStyle?: any;
 }
 
-export const TextInput = forwardRef<RNTextInput, TextInputProps>(
+export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, TextInputProps>(
   (
     {
       label,
@@ -225,6 +225,7 @@ export const TextInput = forwardRef<RNTextInput, TextInputProps>(
               props.multiline ? 'py-0 min-h-[88px]' : 'py-1.5 min-h-[38px]',
               inputClassName
             )}
+            {...props}
             style={[
               {
                 outline: 'none',
@@ -240,13 +241,13 @@ export const TextInput = forwardRef<RNTextInput, TextInputProps>(
               } as any,
               props.style,
             ]}
-            placeholderTextColor={placeholderColor}
+            placeholderTextColor={props.placeholderTextColor ?? placeholderColor}
             maxFontSizeMultiplier={maxFontSizeMultiplier}
-            accessibilityLabel={translatedLabel || translatedPlaceholder}
+            accessibilityLabel={props.accessibilityLabel || translatedLabel || translatedPlaceholder}
             accessibilityState={{
+              ...props.accessibilityState,
               disabled: props.editable === false,
             }}
-            {...props}
             placeholder={translatedPlaceholder}
           />
 

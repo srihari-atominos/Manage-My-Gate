@@ -247,7 +247,8 @@ export function PaymentResultScreen() {
         </ScrollView>
 
         {/* Sticky Bottom Completion CTAs */}
-        <View className="gap-2.5 p-4 pt-2 pb-6 border-t border-border bg-background">
+        {/* pb-24 keeps these actions above the floating bottom bar */}
+        <View className="gap-2.5 p-4 pt-2 pb-24 border-t border-border bg-background">
           {isChecking ? (
             <Button
               variant="default"

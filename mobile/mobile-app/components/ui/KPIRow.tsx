@@ -34,7 +34,7 @@ export interface KPIRowProps extends VariantProps<typeof kpiRowVariants> {
   skeletonCount?: number;
 }
 
-const KPIRow = React.forwardRef<ScrollView, KPIRowProps>(
+const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowProps>(
   (
     {
       cards = [],

@@ -352,7 +352,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                 <Text className="text-xs font-bold text-muted-foreground uppercase mb-2 flex-row items-center text-start">
                   <Icon as={ImageIcon} size={13} className="me-1" /> Photo Evidence ({complaint.attachments.length})
                 </Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 py-1">
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 py-1" keyboardShouldPersistTaps="handled">
                   {complaint.attachments.map((imgUrl, idx) => (
                     <TouchableOpacity
                       key={idx}

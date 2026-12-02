@@ -805,7 +805,7 @@ export function ResidentRaiseTicketScreen() {
                     </View>
                     <View className="flex-row justify-between items-center">
                       <Text className="text-xs text-muted-foreground">Subject:</Text>
-                      <Text className="text-xs font-bold text-foreground flex-1 text-right ms-2" numberOfLines={1}>{title}</Text>
+                      <Text className="text-xs font-bold text-foreground flex-1 text-end ms-2" numberOfLines={1}>{title}</Text>
                     </View>
                     <View className="flex-row justify-between items-center">
                       <Text className="text-xs text-muted-foreground">Attachments:</Text>

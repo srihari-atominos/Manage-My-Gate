@@ -207,7 +207,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
           onRequestClose={() => setSelectedNotice(null)}
         >
           <View className="flex-1 bg-black/60 justify-center p-4">
-            <View className="bg-card border border-border rounded-3xl p-5 shadow-2xl gap-3">
+            <View className="w-full max-w-md self-center max-h-[85%] bg-card border border-border rounded-3xl p-5 shadow-2xl gap-3">
               <View className="flex-row items-center justify-between pb-3 border-b border-border">
                 <View className="flex-row items-center gap-2 flex-1 me-2">
                   <View className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
@@ -226,7 +226,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
                 </TouchableOpacity>
               </View>
 
-              <ScrollView className="max-h-[350px]" showsVerticalScrollIndicator={false}>
+              <ScrollView className="max-h-[350px] shrink" showsVerticalScrollIndicator={false}>
                 <View className="gap-3 py-1">
                   <Text className="text-base font-extrabold text-foreground leading-snug">
                     {selectedNotice.title}

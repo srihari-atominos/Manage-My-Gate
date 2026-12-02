@@ -120,22 +120,21 @@ export default function NoticeDashboardScreen() {
               setFilters({});
               router.navigate('/(resident)/notices/manage');
             }}
-            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full"
+            className="w-11 px-0 flex-row items-center justify-center rounded-full"
             accessibilityRole="button"
             accessibilityLabel="Manage Notices"
           >
-            <ListChecks size={13} className="text-foreground" />
-            <Text className="text-xs font-semibold text-foreground">Manage</Text>
+            <ListChecks size={16} className="text-foreground" />
           </Button>
           <Button
             size="sm"
-            onPress={() => router.navigate('/(resident)/notices/create')}
+            onPress={() => router.push('/(resident)/notices/create')}
             className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 active:bg-emerald-700"
             accessibilityRole="button"
             accessibilityLabel="Create New Notice"
           >
             <Plus size={14} color="#ffffff" />
-            <Text className="text-xs font-bold text-white">New Notice</Text>
+            <Text className="text-xs font-bold text-white">New</Text>
           </Button>
         </View>
       }
@@ -172,7 +171,7 @@ export default function NoticeDashboardScreen() {
                   status={activity.status || 'Active'}
                   createdAt={activity.createdAt || activity.date}
                   variant="card"
-                  onPress={() => router.navigate({
+                  onPress={() => router.push({
                     pathname: '/(resident)/notices/[id]',
                     params: { id: activity.id || activity._id }
                   })}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { View, TouchableOpacity, Platform } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -51,7 +52,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-44 gap-4"
       keyboardShouldPersistTaps="handled"
@@ -144,6 +145,6 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
           ))}
         </View>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

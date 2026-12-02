@@ -6,9 +6,8 @@ import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScroll
 import { MOCK_DELIVERY_PARTNERS } from '../../mocks/visitorMocks';
 import { DeliveryDetailsData } from './DeliveryDetailsStep';
 import { DeliveryValidityData } from './DeliveryValidityStep';
-import { Package, Clock, ShieldCheck, DoorOpen, Shield, Check, Calendar } from 'lucide-react-native';
+import { Package, DoorOpen, Shield, Check, Calendar } from 'lucide-react-native';
 import { DatePicker } from '@/components/common/DatePicker';
-import { TimePicker } from '@/components/common/TimePicker';
 import { toLocalDateKey } from '../../utils/localDate';
 import { useTranslation } from '@/src/utils/i18n';
 
@@ -22,31 +21,6 @@ export interface DeliveryUnifiedPassStepProps {
   validityData: DeliveryValidityData;
   onValidityChange: (data: DeliveryValidityData) => void;
 }
-
-const DELIVERY_VALIDITY_PRESETS = [
-  { id: 'IMMEDIATE', label: 'Arriving Now', subtitle: 'Next 15 mins' },
-  { id: 'FULL_DAY', label: 'Full Day', subtitle: 'All-day pass' },
-  { id: 'CUSTOM', label: 'Custom Timing', subtitle: 'Pick date & hours' },
-];
-
-const formatTimeToAmPm = (d: Date): string => {
-  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-};
-
-const parseTimeToDate = (timeStr?: string, baseDateKey?: string): Date => {
-  const d = baseDateKey ? new Date(baseDateKey + 'T00:00:00') : new Date();
-  if (!timeStr) return d;
-  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
-  if (match) {
-    let hours = parseInt(match[1], 10);
-    const minutes = parseInt(match[2], 10);
-    const ampm = match[3]?.toUpperCase();
-    if (ampm === 'PM' && hours < 12) hours += 12;
-    if (ampm === 'AM' && hours === 12) hours = 0;
-    d.setHours(hours, minutes, 0, 0);
-  }
-  return d;
-};
 
 export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = ({
   selectedPartner,
@@ -146,13 +120,13 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
       </View>
 
       {/* Card 2: Drop-Off Preference & Order Info */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+      <View className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 gap-4 shadow-2xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('dropoff_details', '2. Delivery & Drop-off Instructions')}
         </Text>
 
         {/* Dropoff Preference Chips */}
-        <View className="flex-row gap-2">
+        <View className="flex-row flex-wrap gap-2">
           {[
             {
               id: 'DOORSTEP',
@@ -179,7 +153,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                   })
                 }
                 activeOpacity={0.7}
-                className={`flex-1 min-h-[60px] p-2.5 sm:p-3 rounded-xl border gap-1 justify-center ${
+                className={`flex-1 min-w-[140px] min-h-[64px] p-3 rounded-xl border gap-1 justify-center ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -191,9 +165,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                     className={`shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`}
                   />
                   <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.8}
+                    numberOfLines={2}
                     className={`text-xs font-bold flex-1 ${
                       isSelected ? 'text-primary' : 'text-foreground'
                     }`}
@@ -201,7 +173,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                     {action.label}
                   </Text>
                 </View>
-                <Text numberOfLines={1} variant="muted" className="text-[10px]">
+                <Text numberOfLines={2} variant="muted" className="text-[10px]">
                   {action.desc}
                 </Text>
               </TouchableOpacity>
@@ -234,103 +206,94 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
         />
       </View>
 
-      {/* Card 3: Pass Validity Window */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-3.5 shadow-2xs">
+      {/* Card 3: Delivery Date (Full-Day Validity) */}
+      <View className="bg-card border border-border/80 rounded-2xl p-4 sm:p-5 gap-3.5 shadow-2xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
-          {t('pass_validity', '3. Pass Validity')}
+          {t('delivery_date_label', '3. Delivery Date')}
         </Text>
 
-        <View className="gap-2">
-          <View className="flex-row flex-wrap gap-2 justify-between">
-            {DELIVERY_VALIDITY_PRESETS.map((preset) => {
-              const isSelected = validityDuration === preset.id;
-              return (
-                <TouchableOpacity
-                  key={preset.id}
-                  onPress={() =>
-                    onValidityChange({
-                      ...validityData,
-                      validityDuration: preset.id as any,
-                    })
-                  }
-                  activeOpacity={0.7}
-                  className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
-                    isSelected
-                      ? 'bg-primary/10 border-primary'
-                      : 'bg-muted/20 border-border active:bg-muted/40'
-                  }`}
-                >
-                  <Clock
-                    size={15}
-                    className={isSelected ? 'text-primary' : 'text-muted-foreground'}
-                  />
-                  <Text
-                    numberOfLines={2}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.85}
-                    className={`text-[11px] sm:text-[11.5px] font-semibold text-center leading-tight ${
-                      isSelected ? 'text-primary font-bold' : 'text-foreground'
-                    }`}
-                  >
-                    {preset.label}
-                  </Text>
-                  <Text
-                    numberOfLines={1}
-                    variant="muted"
-                    className="text-[10px] text-center leading-3"
-                  >
-                    {preset.subtitle}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+        {(() => {
+          const todayKey = toLocalDateKey(new Date());
+          const tomorrowKey = toLocalDateKey(new Date(Date.now() + 86400000));
+          const activeDate = validityData.customVisitDate || todayKey;
+          const activePreset =
+            validityDuration === 'CUSTOM' && activeDate !== todayKey && activeDate !== tomorrowKey
+              ? 'PICK_DATE'
+              : activeDate === tomorrowKey
+              ? 'TOMORROW'
+              : validityDuration === 'CUSTOM'
+              ? 'PICK_DATE'
+              : 'TODAY';
 
-          {validityDuration === 'CUSTOM' ? (
-            <View className="mt-2.5 p-3.5 bg-muted/40 border border-border rounded-xl gap-3">
-              <Text className="text-xs font-semibold text-foreground">
-                Custom Arrival Window
-              </Text>
+          return (
+            <View className="gap-3">
+              <View className="flex-row flex-wrap gap-2">
+                {[
+                  { id: 'TODAY', label: t('today', 'Today'), subtitle: t('valid_all_day', 'Valid all day'), dateKey: todayKey, dur: 'FULL_DAY' },
+                  { id: 'TOMORROW', label: t('tomorrow', 'Tomorrow'), subtitle: t('valid_all_day', 'Valid all day'), dateKey: tomorrowKey, dur: 'FULL_DAY' },
+                  { id: 'PICK_DATE', label: t('pick_date', 'Pick Date'), subtitle: t('calendar', 'Calendar'), dateKey: activeDate, dur: 'CUSTOM' },
+                ].map((preset) => {
+                  const isSelected = activePreset === preset.id;
+                  return (
+                    <TouchableOpacity
+                      key={preset.id}
+                      onPress={() =>
+                        onValidityChange({
+                          ...validityData,
+                          validityDuration: preset.dur as any,
+                          customVisitDate: preset.dateKey,
+                        })
+                      }
+                      activeOpacity={0.7}
+                      className={`flex-1 min-w-[92px] min-h-[68px] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
+                        isSelected
+                          ? 'bg-primary/10 border-primary'
+                          : 'bg-muted/20 border-border active:bg-muted/40'
+                      }`}
+                    >
+                      <Calendar
+                        size={15}
+                        className={isSelected ? 'text-primary' : 'text-muted-foreground'}
+                      />
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.85}
+                        className={`text-xs font-semibold text-center ${
+                          isSelected ? 'text-primary font-bold' : 'text-foreground'
+                        }`}
+                      >
+                        {preset.label}
+                      </Text>
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
+                        variant="muted"
+                        className="text-[10px] text-center"
+                      >
+                        {preset.subtitle}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
               <DatePicker
-                label="Visit Date"
-                value={validityData.customVisitDate ? new Date(validityData.customVisitDate + 'T00:00:00') : new Date()}
+                label={t('selected_delivery_date', 'Selected Delivery Date')}
+                value={activeDate ? new Date(activeDate + 'T00:00:00') : new Date()}
                 onChange={(date) =>
                   onValidityChange({
                     ...validityData,
+                    validityDuration: 'CUSTOM',
                     customVisitDate: toLocalDateKey(date),
                   })
                 }
                 minDate={new Date()}
               />
-              <View className="flex-row gap-2">
-                <View className="flex-1">
-                  <TimePicker
-                    label="Start Time"
-                    value={parseTimeToDate(validityData.customStartTime || '02:00 PM', validityData.customVisitDate)}
-                    onChange={(time) =>
-                      onValidityChange({
-                        ...validityData,
-                        customStartTime: formatTimeToAmPm(time),
-                      })
-                    }
-                  />
-                </View>
-                <View className="flex-1">
-                  <TimePicker
-                    label="End Time"
-                    value={parseTimeToDate(validityData.customEndTime || '06:00 PM', validityData.customVisitDate)}
-                    onChange={(time) =>
-                      onValidityChange({
-                        ...validityData,
-                        customEndTime: formatTimeToAmPm(time),
-                      })
-                    }
-                  />
-                </View>
-              </View>
             </View>
-          ) : null}
-        </View>
+          );
+        })()}
       </View>
     </KeyboardAwareScrollView>
   );

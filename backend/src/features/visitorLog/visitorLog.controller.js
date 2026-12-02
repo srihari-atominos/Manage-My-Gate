@@ -36,6 +36,7 @@ export class VisitorLogController {
       const data = await visitorLogService.logPreApprovedEntry(passId, req.user, {
         orgId: req.tenant.orgId,
         gateName: req.body.gateName,
+        faceVerificationToken: req.body.faceVerificationToken,
       });
       res.success(data, 'Pre-approved visitor check-in logged successfully', 201);
     } catch (error) {

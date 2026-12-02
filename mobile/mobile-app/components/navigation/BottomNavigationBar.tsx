@@ -7,7 +7,7 @@ import {
   LayoutChangeEvent,
   Keyboard,
   AppState,
-  Dimensions,
+  useWindowDimensions,
   StyleSheet,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
@@ -105,7 +105,8 @@ const AndroidTabButton = React.memo(function AndroidTabButton({
   const iconColor = isActive ? activeColor : (isDark ? '#94A3B8' : '#64748B');
   const labelColor = isActive ? activeColor : (isDark ? '#94A3B8' : '#64748B');
   const isArabic = language === 'ar';
-  const isNarrowScreen = Dimensions.get('window').width <= 350;
+  const { width: windowWidth } = useWindowDimensions();
+  const isNarrowScreen = windowWidth <= 350;
   const tabFontSize = isNarrowScreen ? 12 : isArabic ? 14.5 : 13.5;
   const tabLineHeight = isNarrowScreen ? 16 : isArabic ? 19 : 17;
   const translatedLabel = item.key === 'directory' ? t('directory', 'Directory') : t(item.key === 'dashboard' ? 'home' : item.key, item.label);
@@ -189,7 +190,8 @@ const InsetTabButton = React.memo(function InsetTabButton({
   const IconComponent = item.icon;
   const pressScale = useSharedValue(1.0);
   const isArabic = language === 'ar';
-  const isNarrowScreen = Dimensions.get('window').width <= 350;
+  const { width: windowWidth } = useWindowDimensions();
+  const isNarrowScreen = windowWidth <= 350;
   const tabFontSize = isNarrowScreen ? 12 : isArabic ? 14.5 : 13.5;
   const tabLineHeight = isNarrowScreen ? 16 : isArabic ? 19 : 17;
   const animatedIconStyle = useAnimatedStyle(() => ({
@@ -259,7 +261,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   scrollY,
 }) => {
   const router = useRouter();
-  const { width: SCREEN_WIDTH } = Dimensions.get('window');
+  const { width: SCREEN_WIDTH } = useWindowDimensions();
   const pathname = usePathname() || '';
   const insets = useSafeAreaInsets();
   const { colorScheme } = useColorScheme();

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Dimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { ScanLine, Barcode, QrCode } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import Animated, {
@@ -26,11 +26,12 @@ export const QRScannerOverlay: React.FC<QRScannerOverlayProps> = ({
   frameHeight: customHeight,
   className,
 }) => {
-  const { width: screenWidth } = Dimensions.get('window');
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
   // Barcode dimensions fit wide 1D barcodes and 2D QR passes cleanly
-  const frameWidth = customWidth || (mode === 'barcode' ? Math.min(screenWidth - 48, 320) : Math.min(screenWidth - 48, 300));
-  const frameHeight = customHeight || (mode === 'barcode' ? 160 : Math.min(screenWidth - 48, 300));
+  const maxSquare = Math.min(screenWidth - 48, screenHeight * 0.42, 300);
+  const frameWidth = customWidth || (mode === 'barcode' ? Math.min(screenWidth - 48, 320) : maxSquare);
+  const frameHeight = customHeight || (mode === 'barcode' ? 160 : maxSquare);
 
   const scanLineOffset = useSharedValue(0);
 

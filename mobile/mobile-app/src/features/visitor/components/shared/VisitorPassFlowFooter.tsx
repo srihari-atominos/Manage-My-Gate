@@ -45,6 +45,8 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
           <ArrowLeft size={16} className="text-foreground shrink-0" />
           <Text
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
             className="font-semibold text-foreground text-sm"
           >
             {t('back', 'Back')}
@@ -57,10 +59,12 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
         onPress={onNext}
         disabled={disabled || loading}
         loading={loading}
-        className="flex-1 h-11 sm:h-12 rounded-xl flex-row items-center justify-center gap-1.5 px-3"
+        className="flex-1 min-w-0 h-11 sm:h-12 rounded-xl flex-row items-center justify-center gap-1.5 px-3"
       >
         <Text
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
           className={`font-extrabold text-sm sm:text-base flex-1 text-center ${isLastStep ? 'text-primary-foreground' : 'text-foreground'}`}
         >
           {labelText}

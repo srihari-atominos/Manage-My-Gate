@@ -3,6 +3,7 @@ import { View, ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
 import { type KPICardProps } from '@/components/ui/KPICard';
 import { ActionGrid, type ActionGridItem } from '@/components/ui/ActionGrid';
@@ -23,6 +24,7 @@ import { checkIsAdmin } from '@/src/utils/rbac';
 const formatCurrency = (value: number | string | null | undefined) => String.fromCharCode(0x20b9) + Number(value || 0).toLocaleString('en-IN');
 
 export function AdminBillingDashboardScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const {
     kpis,
@@ -222,6 +224,7 @@ export function AdminBillingDashboardScreen() {
         </View>
       ) : (
         <ScrollView
+        {...scrollHandlerProps}
           className="flex-1 bg-background"
           showsVerticalScrollIndicator={false}
           contentContainerClassName="gap-5 px-4 pb-40 pt-4"

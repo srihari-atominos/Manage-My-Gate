@@ -3,6 +3,7 @@ import { View, FlatList, ActivityIndicator, RefreshControl, ScrollView, Touchabl
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
@@ -47,6 +48,7 @@ const TYPE_TABS: { id: TransactionTypeFilter; label: string }[] = [
 ];
 
 export const CommunityFinanceTransactionsScreen: React.FC = () => {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const searchParams = useLocalSearchParams<{ period?: string; type?: string }>();
@@ -218,7 +220,9 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerClassName="px-4 gap-2.5">
+              contentContainerClassName="px-4 gap-2.5"
+              keyboardShouldPersistTaps="handled"
+            >
               {TYPE_TABS.map((tab) => {
                 const isActive = filters.type === tab.id;
                 return (
@@ -315,6 +319,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
 
           {/* Paginated Transactions FlatList */}
           <FlatList<NormalizedTransaction>
+            {...scrollHandlerProps}
             data={transactions}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
@@ -362,7 +367,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                     </Text>
                   </View>
                 </View>
-              ) : null
+              ) : undefined
             }
             refreshControl={
               <RefreshControl
@@ -383,7 +388,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                   actionLabel="Reset Filters"
                   onAction={clearFilters}
                 />
-              ) : null
+              ) : undefined
             }
             ListFooterComponent={
               loadingMore ? (
@@ -401,7 +406,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                     End of transactions list ({pagination.totalRecords} total)
                   </Text>
                 </View>
-              ) : null
+              ) : undefined
             }
           />
 

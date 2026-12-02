@@ -117,18 +117,17 @@ export const UpdatePromptModal: React.FC<UpdatePromptModalProps> = ({
               </Button>
             )}
 
-            {!isDownloading && (
-              <TouchableOpacity
-                onPress={onLater}
-                accessibilityRole="button"
-                accessibilityLabel="Not now"
-                className="py-1.5 items-center justify-center"
-              >
-                <Text className="text-xs font-medium text-muted-foreground hover:text-foreground">
-                  Not now
-                </Text>
-              </TouchableOpacity>
-            )}
+            <Button
+              variant="ghost"
+              onPress={onLater}
+              accessibilityRole="button"
+              accessibilityLabel="Not now"
+              className="w-full h-11 rounded-2xl"
+            >
+              <Text className="text-xs font-medium text-muted-foreground">
+                Not now
+              </Text>
+            </Button>
           </View>
 
         </View>

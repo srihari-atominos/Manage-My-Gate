@@ -99,10 +99,10 @@ export const LoginForm = () => {
 
   const [loginMethod, setLoginMethod] = useState('phone') // 'phone', 'email', 'NONE' (password)
   const [phoneNumber, setPhoneNumber] = useState('')
-  const [emailValue, setEmailValue] = useState(emailParam || localStorage.getItem('rememberedEmail') || '')
+  const [emailValue, setEmailValue] = useState(emailParam || '')
   const [passwordValue, setPasswordValue] = useState(passwordParam || '')
   const [showPassword, setShowPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(localStorage.getItem('rememberedEmail') !== null)
+  const [rememberMe, setRememberMe] = useState(false)
   const [otpCode, setOtpCode] = useState('')
   const [otpTimer, setOtpTimer] = useState(0)
   const [isDarkMode, setIsDarkMode] = useState(false)
@@ -116,7 +116,7 @@ export const LoginForm = () => {
   } = useForm({
     defaultValues: {
       phone: '',
-      login: emailParam || localStorage.getItem('rememberedEmail') || '',
+      login: emailParam || '',
       password: passwordParam || '',
     },
   })
@@ -206,11 +206,7 @@ export const LoginForm = () => {
 
   const onSubmit = async (data) => {
     if (loginMethod === 'NONE') {
-      if (rememberMe) {
-        localStorage.setItem('rememberedEmail', (data.login || emailValue).trim())
-      } else {
-        localStorage.removeItem('rememberedEmail')
-      }
+      localStorage.removeItem('rememberedEmail')
 
       try {
         const res = await login({
@@ -505,7 +501,7 @@ export const LoginForm = () => {
                   id="login"
                   name="login"
                   type="email"
-                  placeholder="Enter your email address"
+                  placeholder="nahom@gmail.com"
                   value={emailValue}
                   onChange={(e) => {
                     setEmailValue(e.target.value)

@@ -19,7 +19,7 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
   onCustomProviderChange,
 }) => {
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" keyboardShouldPersistTaps="handled">
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Select Cab / Auto Provider
@@ -37,7 +37,7 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
               key={provider.id}
               onPress={() => onSelectProvider(provider.id)}
               activeOpacity={0.7}
-              className={`w-[47%] p-4 rounded-2xl border items-center justify-center gap-2 ${
+              className={`flex-1 min-w-[44%] p-4 rounded-2xl border items-center justify-center gap-2 ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
                   : 'bg-card border-border'

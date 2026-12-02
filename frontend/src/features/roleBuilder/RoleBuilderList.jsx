@@ -20,6 +20,9 @@ const RoleBuilderList = () => {
     roles,
     isLoading,
     error,
+    permissionsList,
+    isPermissionsLoading,
+    loadPermissions,
     isModalOpen,
     selectedRoleForEdit,
     openCreateModal,
@@ -238,6 +241,9 @@ const RoleBuilderList = () => {
       <RoleFormModal
         visible={isModalOpen}
         role={selectedRoleForEdit}
+        permissionsList={permissionsList}
+        isPermissionsLoading={isPermissionsLoading}
+        onLoadPermissions={loadPermissions}
         onClose={closeModal}
         onSave={handleSaveRole}
       />

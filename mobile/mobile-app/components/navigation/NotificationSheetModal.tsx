@@ -18,6 +18,7 @@ import {
 } from 'lucide-react-native';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
+import { NotificationCard } from '@/src/features/notification/components/NotificationCard';
 import { mapActionUrlToMobileRoute } from '@/src/features/notification/utils/notificationNavigation';
 import { getStatusTabStyle } from '@/components/ui/statusTabColors';
 import { useTranslation } from '@/src/utils/i18n';
@@ -177,74 +178,19 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
                 <Text className="text-xs text-muted-foreground mt-2">{t('loading_notifications', 'Loading notifications...')}</Text>
               </View>
             ) : filteredItems.length > 0 ? (
-              <View className="gap-2.5 pb-8">
+              <View className="pb-8 pt-1">
                 {filteredItems.map((notification) => {
                   const notifId = notification.id || notification._id || Math.random().toString();
                   return (
-                    <TouchableOpacity
+                    <NotificationCard
                       key={notifId}
+                      notification={notification}
+                      notifId={notifId}
+                      formattedTime={formatTimeAgo(notification.createdAt)}
+                      icon={getNotificationIcon(notification.type)}
                       onPress={() => handleNotificationPress(notification)}
-                      activeOpacity={0.8}
-                      className={`p-3.5 rounded-2xl border flex-row items-start gap-3 shadow-xs ${
-                        !notification.isRead
-                          ? 'bg-primary/10 border-primary/30'
-                          : 'bg-card border-border/80'
-                      }`}
-                    >
-                      {/* Unread Indicator Dot */}
-                      {!notification.isRead && (
-                        <View className="size-2 rounded-full bg-primary absolute top-3 right-3" />
-                      )}
-
-                      {/* Notification Type Icon Wrapper */}
-                      <View className="p-2.5 rounded-xl bg-secondary border border-border/60 mt-0.5">
-                        {getNotificationIcon(notification.type)}
-                      </View>
-
-                      {/* Content Section */}
-                      <View className="flex-1 pr-4">
-                        <View className="flex-row items-center justify-between">
-                          <Text
-                            className={`text-xs font-extrabold ${
-                              !notification.isRead ? 'text-foreground font-black' : 'text-foreground/80'
-                            }`}
-                            numberOfLines={1}
-                          >
-                            {notification.title || t('system_notification', 'System Notification')}
-                          </Text>
-                          <Text className="text-[10px] text-muted-foreground font-medium">
-                            {formatTimeAgo(notification.createdAt)}
-                          </Text>
-                        </View>
-
-                        <Text
-                          className="text-[11px] text-muted-foreground mt-1 leading-snug"
-                          numberOfLines={2}
-                        >
-                          {notification.body || ''}
-                        </Text>
-
-                        {/* Direct Link Tag if actionUrl exists */}
-                        {notification.actionUrl && (
-                          <View className="flex-row items-center gap-0.5 mt-2">
-                            <Text className="text-[10px] font-bold text-primary">{t('view_details', 'View details')}</Text>
-                            <ChevronRight size={10} className="text-primary" />
-                          </View>
-                        )}
-                      </View>
-
-                      {/* Delete Action Button */}
-                      <TouchableOpacity
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          deleteNotification(notifId);
-                        }}
-                        activeOpacity={0.7}
-                        className="p-1 self-center"
-                      >
-                        <Trash2 size={14} className="text-muted-foreground" />
-                      </TouchableOpacity>
-                    </TouchableOpacity>
+                      onDelete={deleteNotification}
+                    />
                   );
                 })}
               </View>

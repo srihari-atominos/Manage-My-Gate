@@ -7,6 +7,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, FlatList, RefreshControl } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
@@ -22,6 +23,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { Layers, CreditCard, Receipt, Calendar, Wallet, RotateCcw, AlertCircle, Search } from 'lucide-react-native';
 
 export function FinancialHistoryScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const { t } = useTranslation();
   const {
     filteredItems,
@@ -192,6 +194,8 @@ export function FinancialHistoryScreen() {
     >
       <View className="flex-1 bg-background">
         <FlatList<FinancialHistoryItem>
+          keyboardShouldPersistTaps="handled"
+          {...scrollHandlerProps}
           data={filteredItems}
           keyExtractor={(item) => `${item.type}-${item.id}`}
           renderItem={({ item }) => (

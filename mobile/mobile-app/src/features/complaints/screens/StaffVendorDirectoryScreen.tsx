@@ -205,6 +205,7 @@ export function StaffVendorDirectoryScreen() {
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 60 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor="#6366f1" />}
+          keyboardShouldPersistTaps="handled"
         >
           {/* TOP SEARCH BAR & CANONICAL TYPE FILTER PILLS */}
           <View className="px-4 pt-3 pb-1">
@@ -226,7 +227,7 @@ export function StaffVendorDirectoryScreen() {
 
           {/* HORIZONTAL DEPARTMENT FILTER CHIPS */}
           <View className="px-4 py-1.5">
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 py-1">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 py-1" keyboardShouldPersistTaps="handled">
               {departmentTabs.map((dept) => {
                 const isActive = selectedDepartment === dept;
                 const statusStyle = getStatusTabStyle(dept, isActive);

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Car, Bike } from 'lucide-react-native';
@@ -24,7 +25,7 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
   error,
 }) => {
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <KeyboardAwareScrollView extraScrollHeight={70} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" keyboardShouldPersistTaps="handled">
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Vehicle Registration Details
@@ -95,6 +96,6 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
           }
         />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

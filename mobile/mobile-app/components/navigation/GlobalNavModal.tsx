@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Modal, TouchableOpacity, ScrollView, Pressable } from 'react-native';
+import { View, Modal, TouchableOpacity, ScrollView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -172,17 +172,20 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/60 justify-end">
-        <View className="bg-card border-t border-border rounded-t-3xl h-[85%] p-4 shadow-2xl gap-3">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        className="flex-1 bg-black/60 justify-end"
+      >
+        <View className="bg-card border-t border-border rounded-t-3xl h-[85%] max-h-[85%] p-4 shadow-2xl gap-3">
           {/* Header Bar */}
           <View className="flex-row items-center justify-between pb-3 border-b border-border/80">
-            <View className="flex-row items-center gap-2">
-              <View className="bg-primary/15 p-2 rounded-xl border border-primary/25">
+            <View className="flex-row items-center gap-2 flex-1 min-w-0 me-2">
+              <View className="bg-primary/15 p-2 rounded-xl border border-primary/25 shrink-0">
                 <Icon as={Compass} size={20} className="text-primary" />
               </View>
-              <View>
-                <Text className="text-base font-bold text-foreground">{t('global_navigation', 'Global Easy Navigation')}</Text>
-                <Text className="text-xs text-muted-foreground">{t('jump_to_feature', 'Jump to any module or feature instantly')}</Text>
+              <View className="flex-1 min-w-0">
+                <Text className="text-base font-bold text-foreground" numberOfLines={1}>{t('global_navigation', 'Global Easy Navigation')}</Text>
+                <Text className="text-xs text-muted-foreground" numberOfLines={1}>{t('jump_to_feature', 'Jump to any module or feature instantly')}</Text>
               </View>
             </View>
 
@@ -207,7 +210,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
           </View>
 
           {/* Categorized Navigation List */}
-          <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+          <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
             {filteredCategories.length > 0 ? (
               filteredCategories.map((category, catIdx) => (
                 <View key={catIdx} className="mb-5">
@@ -244,7 +247,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
             )}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

@@ -129,6 +129,7 @@ export function AdminComplaintManagementScreen() {
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 40 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor="#6366f1" />}
+          keyboardShouldPersistTaps="handled"
         >
           {/* CANONICAL SEARCH FILTER BAR WITH FILTER DRAWER TRIGGER */}
           <View className="px-4 pt-3 pb-1">

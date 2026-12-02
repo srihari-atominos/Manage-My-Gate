@@ -223,7 +223,7 @@ export function LocationPickerModal({
       >
         <Pressable className="absolute inset-0" onPress={onClose} />
 
-        <View className="bg-card rounded-t-3xl border-t border-border overflow-hidden max-h-[90%] shrink shadow-2xl">
+        <View className="w-full max-w-[640px] self-center bg-card rounded-t-3xl border-t border-border overflow-hidden max-h-[90%] shrink shadow-2xl">
           <SheetGrabHandle onClose={onClose} />
 
           {/* Modal Header */}
@@ -269,7 +269,8 @@ export function LocationPickerModal({
           </View>
 
           {/* Breadcrumb Steps Navigation */}
-          <View className="flex-row items-center px-5 py-2 bg-muted/20 border-b border-border/40 gap-1.5">
+          <View className="bg-muted/20 border-b border-border/40">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerClassName="flex-row items-center px-5 py-2 gap-1.5">
             <Pressable
               onPress={() => setStep('country')}
               className={`px-2.5 py-1 rounded-lg ${step === 'country' ? 'bg-primary/15 border border-primary/30' : 'bg-transparent'}`}
@@ -298,6 +299,7 @@ export function LocationPickerModal({
                 3. {selectedCity ? selectedCity : t('city', 'City')}
               </Text>
             </View>
+          </ScrollView>
           </View>
 
           {/* 1-Tap "Use Current Location" Action Button */}

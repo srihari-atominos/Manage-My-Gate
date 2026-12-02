@@ -113,6 +113,30 @@ const roleSlice = createSlice({
     clearRoleError: (state) => {
       state.error = null;
     },
+    applySocketRoleUpdate: (
+      state,
+      action: PayloadAction<{
+        roleId?: string;
+        roleName?: string;
+        permissions?: string[];
+        isTenantRole?: boolean;
+        roleScope?: any;
+      }>
+    ) => {
+      const { roleId, roleName, permissions, isTenantRole, roleScope } = action.payload || {};
+      if (!roleId) return;
+      state.roles = state.roles.map((r) => {
+        const rId = r.id || r._id;
+        if (String(rId) !== String(roleId)) return r;
+        return {
+          ...r,
+          ...(roleName ? { name: roleName } : {}),
+          ...(Array.isArray(permissions) ? { permissions } : {}),
+          ...(typeof isTenantRole === 'boolean' ? { isTenantRole } : {}),
+          ...(roleScope ? { roleScope } : {}),
+        };
+      });
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -226,7 +250,11 @@ const roleSlice = createSlice({
         const updated = action.payload;
         if (updated) {
           const targetId = updated.id || updated._id;
-          state.roles = state.roles.map((r) => ((r.id || r._id) === targetId ? updated : r));
+          state.roles = state.roles.map((r) =>
+            (r.id || r._id) === targetId
+              ? { ...updated, memberCount: r.memberCount ?? updated.memberCount }
+              : r
+          );
         }
       })
       .addCase(updateRoleAsync.rejected, (state, action: any) => {
@@ -250,6 +278,6 @@ const roleSlice = createSlice({
   },
 });
 
-export const { setCurrentPage, setRowsPerPage, clearRoleError } = roleSlice.actions;
+export const { setCurrentPage, setRowsPerPage, clearRoleError, applySocketRoleUpdate } = roleSlice.actions;
 
 export default roleSlice.reducer;

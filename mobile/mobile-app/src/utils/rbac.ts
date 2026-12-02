@@ -30,6 +30,21 @@ export const getUserRoleName = (user: UserLike | null | undefined): string => {
   return '';
 };
 
+export const hasPermission = (user: UserLike | null | undefined, permission: string): boolean => {
+  if (!user || !permission) return false;
+  if (user.isPlatform === true) return true;
+  const perms = Array.isArray(user.permissions) ? user.permissions : [];
+  if (perms.includes('*') || perms.includes('all') || perms.includes('platform:super_admin')) {
+    return true;
+  }
+  const target = permission.trim().toLowerCase();
+  const targetDot = target.replace(':', '.');
+  return perms.some((p) => {
+    const norm = String(p || '').trim().toLowerCase();
+    return norm === target || norm === targetDot;
+  });
+};
+
 /**
  * Determines whether user holds administrative privileges (SuperAdmin or Community Admin)
  */

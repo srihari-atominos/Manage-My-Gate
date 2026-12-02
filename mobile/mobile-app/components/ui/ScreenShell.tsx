@@ -28,7 +28,7 @@ import { KeyboardAwareScrollView } from '../layout/KeyboardAwareScrollView';
 import { cn } from '../../lib/utils';
 import { lazyComponent } from '../../src/utils/lazyComponent';
 import { BottomNavigationBar } from '../navigation/BottomNavigationBar';
-import { useBottomNavScroll } from '../navigation/BottomNavScrollContext';
+import { useBottomNavScroll, YOUTUBE_PHYSICS } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
 import { AppBackground } from './AppBackground';
 import { useTabletLayout } from '../../src/hooks/useTabletLayout';
@@ -105,6 +105,9 @@ export function ScreenShell({
   const { t, translateText, language } = useTranslation();
   const { isCompact, setIsCompact, scrollHandlerProps, headerTranslateY, registerScrollRef } = useBottomNavScroll();
   const scrollableRef = React.useRef<any>(null);
+  const headerHeightSV = useSharedValue(0);
+  const topInsetExpanded = Math.max(insets.top, 12);
+  const topInsetCollapsed = insets.top;
 
   React.useEffect(() => {
     if (scrollable && scrollableRef.current && typeof registerScrollRef === 'function') {
@@ -112,12 +115,32 @@ export function ScreenShell({
     }
   }, [scrollable, registerScrollRef]);
 
-  const headerAnimatedStyle = useAnimatedStyle(() => {
-    if (!collapsibleHeader) return { transform: [{ translateY: 0 }] };
+  const topInsetAnimatedStyle = useAnimatedStyle(() => {
+    if (!collapsibleHeader) return { height: topInsetExpanded };
+    const collapseDistance = YOUTUBE_PHYSICS?.HEADER_HEIGHT ?? 56;
+    const rawProgress =
+      1 + (headerTranslateY ? headerTranslateY.value : 0) / collapseDistance;
+    const progress = Math.max(0, Math.min(1, rawProgress));
     return {
-      transform: [{ translateY: headerTranslateY ? headerTranslateY.value : 0 }],
+      height: topInsetCollapsed + (topInsetExpanded - topInsetCollapsed) * progress,
     };
-  });
+  }, [collapsibleHeader, topInsetExpanded, topInsetCollapsed]);
+
+  const headerAnimatedStyle = useAnimatedStyle(() => {
+    if (!collapsibleHeader) return { opacity: 1 };
+    const collapseDistance = YOUTUBE_PHYSICS?.HEADER_HEIGHT ?? 56;
+    const rawProgress =
+      1 + (headerTranslateY ? headerTranslateY.value : 0) / collapseDistance;
+    const progress = Math.max(0, Math.min(1, rawProgress));
+    if (headerHeightSV.value <= 0) {
+      return { opacity: progress };
+    }
+    return {
+      height: headerHeightSV.value * progress,
+      opacity: progress,
+      overflow: 'hidden',
+    };
+  }, [collapsibleHeader]);
 
   // Reset scroll compact state on route change so every screen begins fully expanded
   React.useEffect(() => {
@@ -236,8 +259,8 @@ export function ScreenShell({
       {/* Standard screens own this inset. Full-screen flows render a custom
           header which already includes the device safe area. */}
       {!hideHeader && (
-        <View
-          style={{ height: topInsetPadding }}
+        <Animated.View
+          style={topInsetAnimatedStyle}
           className="bg-transparent z-30"
         />
       )}
@@ -246,9 +269,18 @@ export function ScreenShell({
       {!hideHeader && (
         <Animated.View
           style={headerAnimatedStyle}
-          className="bg-transparent px-4 pt-1 pb-2.5 z-30"
+          className="bg-transparent overflow-hidden z-30"
         >
-          <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
+          <View
+            onLayout={(e) => {
+              const h = Math.ceil(e.nativeEvent.layout.height);
+              if (h > 0 && !isCompact && Math.abs(h - headerHeightSV.value) > 1) {
+                headerHeightSV.value = h;
+              }
+            }}
+            className="px-4 pt-1 pb-2.5"
+          >
+            <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
             {/* Main Action & Title Row: Back button, Icon, Title and Action slot perfectly aligned */}
             <View className="flex-row items-center justify-between gap-2 min-h-[44px]">
               <View className="flex-row items-center flex-1 min-w-0 me-1">
@@ -277,7 +309,7 @@ export function ScreenShell({
                   accessibilityHint="Double tap header title to switch active Role or Villa Unit"
                 >
                   <Text
-                    numberOfLines={1}
+                    numberOfLines={2}
                     minimumFontScale={0.75}
                     className="text-foreground text-[19px] sm:text-[23px] font-extrabold tracking-tight leading-tight"
                     style={{ fontWeight: '800' }}
@@ -286,8 +318,8 @@ export function ScreenShell({
                   </Text>
                   {subtitle ? (
                     <Text
-                      numberOfLines={1}
-                      className="text-xs sm:text-sm text-muted-foreground font-medium leading-snug mt-0.5"
+                      numberOfLines={3}
+                      className="text-xs sm:text-sm text-muted-foreground font-medium leading-tight mt-0.5"
                     >
                       {translateText(subtitle)}
                     </Text>
@@ -304,7 +336,9 @@ export function ScreenShell({
                     <TouchableOpacity
                       activeOpacity={0.8}
                       onPress={() => setShowGlobalNavModal(true)}
-                      className="p-2 rounded-xl bg-secondary/80 border border-border/80 items-center justify-center shadow-2xs"
+                      hitSlop={4}
+                      className="min-h-11 min-w-11 p-2 rounded-xl bg-secondary/80 border border-border/80 items-center justify-center shadow-2xs"
+                      accessibilityRole="button"
                       accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
                     >
                       <Icon as={Compass} size={18} className="text-foreground" />
@@ -313,6 +347,7 @@ export function ScreenShell({
                 </View>
               ) : null}
             </View>
+          </View>
           </View>
         </Animated.View>
       )}
@@ -375,7 +410,10 @@ Time: ${new Date().toISOString()}`
           {...scrollHandlerProps}
           contentContainerStyle={{
             flexGrow: 1,
-            paddingBottom: shouldShowBottomNav ? Math.max(insets.bottom + 70, 84) : Math.max(insets.bottom, 24),
+            paddingBottom:
+              shouldShowBottomNav && !isCompact
+                ? Math.max(insets.bottom + 70, 84)
+                : Math.max(insets.bottom + 16, 20),
           }}
         >
           <View className="flex-1 max-w-4xl mx-auto w-full" style={fullWidthStyle}>

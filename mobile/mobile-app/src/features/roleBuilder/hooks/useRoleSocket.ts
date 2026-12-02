@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../../../store/store';
-import { fetchRolesAsync } from '../store/roleSlice';
+import { fetchRolesAsync, applySocketRoleUpdate } from '../store/roleSlice';
 import { updateTokenAndUser } from '../../auth/store/authSlice';
 import { getUserRoleName } from '../../../utils/rbac';
 import { useAppSocket } from '../../../hooks/useAppSocket';
@@ -18,6 +18,9 @@ export const useRoleSocket = () => {
   const authState = useSelector((state: RootState) => (state as any).auth);
   const currentUser = authState?.user;
   const { socket } = useAppSocket();
+  const roles = useSelector((state: RootState) => state.roleBuilder.roles);
+  const rolesRef = useRef(roles);
+  rolesRef.current = roles;
   const lastQuery = useSelector((state: RootState) => state.roleBuilder.lastQuery);
   const lastQueryRef = useRef(lastQuery);
   lastQueryRef.current = lastQuery;
@@ -39,17 +42,35 @@ export const useRoleSocket = () => {
     };
 
     const handleRoleUpdate = (payload: any) => {
-      // 1. Refresh the Role Builder list, keeping the visible page, search and scope filter
+      const updatedRoleName = payload?.roleName || payload?.data?.roleName;
+      const updatedRoleId = payload?.roleId || payload?.data?.roleId;
+      const updatedPermissions = payload?.permissions || payload?.data?.permissions;
+      const updatedScope = payload?.roleScope || payload?.data?.roleScope;
+      const updatedIsTenantRole = payload?.isTenantRole ?? payload?.data?.isTenantRole;
+
+      // 1. Patch the Role Builder list in-place if this role is already loaded; only refetch for unknown roles
       if (hasRolePermission(currentUser, 'read')) {
-        dispatch(fetchRolesAsync(lastQueryRef.current));
+        const isKnownRole =
+          Boolean(updatedRoleId) &&
+          rolesRef.current.some((r) => String(r.id || r._id) === String(updatedRoleId));
+        if (isKnownRole) {
+          dispatch(
+            applySocketRoleUpdate({
+              roleId: String(updatedRoleId),
+              roleName: updatedRoleName,
+              permissions: Array.isArray(updatedPermissions) ? updatedPermissions : undefined,
+              isTenantRole: updatedIsTenantRole,
+              roleScope: updatedScope,
+            })
+          );
+        } else {
+          dispatch(fetchRolesAsync(lastQueryRef.current));
+        }
       }
 
       // 2. Real-time live update for active user permissions if their role was updated
       if (payload && currentUser) {
         const userRole = getUserRoleName(currentUser);
-        const updatedRoleName = payload.roleName || payload.data?.roleName;
-        const updatedRoleId = payload.roleId || payload.data?.roleId;
-        const updatedPermissions = payload.permissions || payload.data?.permissions;
 
         const isUserRoleMatch =
           (updatedRoleName && userRole.toLowerCase() === String(updatedRoleName).toLowerCase()) ||

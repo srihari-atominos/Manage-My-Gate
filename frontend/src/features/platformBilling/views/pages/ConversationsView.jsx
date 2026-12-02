@@ -37,8 +37,8 @@ const ConversationsView = () => {
         {
           _id: '67ad00112233445566778899',
           organizationName: 'Hallan Illam',
-          contactName: 'Naveen Vijayakumar',
-          email: 'naveenpv5886@gmail.com',
+          contactName: 'Nahom Demo',
+          email: 'nahom@gmail.com',
           phone: '+91 9876543210',
           status: 'PROVISIONED',
         },
@@ -73,7 +73,7 @@ const ConversationsView = () => {
           _id: 'm1',
           senderType: 'SUPERADMIN',
           channel: 'GMAIL',
-          recipientContact: selectedInquiry?.email || 'naveenpv5886@gmail.com',
+          recipientContact: selectedInquiry?.email || 'nahom@gmail.com',
           content: 'Hello! Welcome to Nahom. Your account details have been initialized.',
           status: 'SENT',
           timestamp: new Date(Date.now() - 3600000).toISOString(),
@@ -96,7 +96,7 @@ const ConversationsView = () => {
     const inquiryId = selectedInquiry._id || selectedInquiry.id
     const recipientContact =
       selectedChannel === 'GMAIL'
-        ? selectedInquiry.email || 'naveenpv5886@gmail.com'
+        ? selectedInquiry.email || 'nahom@gmail.com'
         : selectedInquiry.phone || '+91 9876543210'
 
     try {
@@ -303,7 +303,7 @@ const ConversationsView = () => {
                     {selectedInquiry.contactName}
                   </h2>
                   <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>
-                    Email: <strong>{selectedInquiry.email || 'naveenpv5886@gmail.com'}</strong>{' '}
+                    Email: <strong>{selectedInquiry.email || 'nahom@gmail.com'}</strong>{' '}
                     &bull; Phone: <strong>{selectedInquiry.phone || '+91 9876543210'}</strong>
                   </div>
                 </div>
@@ -514,7 +514,7 @@ const ConversationsView = () => {
                   </span>{' '}
                   to{' '}
                   {selectedChannel === 'GMAIL'
-                    ? selectedInquiry.email || 'naveenpv5886@gmail.com'
+                    ? selectedInquiry.email || 'nahom@gmail.com'
                     : selectedInquiry.phone || '+91 9876543210'}
                 </div>
 

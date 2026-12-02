@@ -152,7 +152,12 @@ const roleSlice = createSlice({
       .addCase(updateRoleAsync.fulfilled, (state, action) => {
         state.isLoading = false
         const updatedRole = action.payload
-        state.roles = state.roles.map((r) => (r.id === updatedRole.id ? updatedRole : r))
+        const targetId = updatedRole?.id || updatedRole?._id
+        state.roles = state.roles.map((r) =>
+          (r.id || r._id) === targetId
+            ? { ...updatedRole, memberCount: updatedRole.memberCount ?? r.memberCount }
+            : r,
+        )
       })
       .addCase(updateRoleAsync.rejected, (state, action) => {
         state.isLoading = false

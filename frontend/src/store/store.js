@@ -32,6 +32,7 @@ import platformBillingReducer from '../features/platformBilling/store/platformBi
 import pricingReducer from '../features/pricing/store/pricingSlice.js'
 import platformQuoteReducer from '../features/platformQuote/store/platformQuoteSlice.js'
 import platformSubscriptionReducer from '../features/platformSubscription/store/platformSubscriptionSlice.js'
+import sosReducer from '../features/sos/store/sosSlice.js'
 import config from '../config/config.js'
 import { cancelInFlightRequests } from '../services/apiClient.js'
 
@@ -102,6 +103,7 @@ const appReducer = combineReducers({
   pricing: pricingReducer,
   platformQuote: platformQuoteReducer,
   platformSubscription: platformSubscriptionReducer,
+  sos: sosReducer,
 })
 
 // Root reducer to handle global resets for tenant isolation

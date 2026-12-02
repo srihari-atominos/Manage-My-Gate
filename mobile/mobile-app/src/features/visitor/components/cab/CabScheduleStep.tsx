@@ -101,7 +101,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
   };
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4" keyboardShouldPersistTaps="handled">
       {/* Usage Type Segmented Toggle */}
       <View className="flex-row bg-muted/30 p-1 rounded-2xl border border-border">
         <TouchableOpacity

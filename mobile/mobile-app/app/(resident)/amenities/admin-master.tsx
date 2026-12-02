@@ -17,7 +17,7 @@ import {
 } from '@/src/features/amenities/components/creation-wizard';
 import { AmenityDetailSheet } from '@/src/features/amenities/components/AmenityDetailSheet';
 import { AmenityFacility } from '@/src/features/amenities/types/amenityDomain.types';
-import { getAmenityTemplateById } from '@/src/features/amenities/constants/amenityCatalogPresets';
+// removed getAmenityTemplateById
 import { Plus } from 'lucide-react-native';
 
 export default function AdminAmenityMasterScreen() {
@@ -66,7 +66,7 @@ export default function AdminAmenityMasterScreen() {
     loadData,
     handleOpenCreateModal,
     handleSelectArchetypeForCreation,
-    handleSelectTemplateForCreation,
+    // removed handleSelectTemplateForCreation
     handleCloseArchetypeSheet,
     handleOpenEditModal,
     handleCloseFormModal,
@@ -77,16 +77,9 @@ export default function AdminAmenityMasterScreen() {
     handleConfirmDelete,
   } = useAmenityMaster();
 
-  // Auto-launch creation wizard if navigated with openCreate=1, templateId, or archetype
+  // Auto-launch creation wizard if navigated with openCreate=1 or archetype
   React.useEffect(() => {
     if (openCreate === '1') {
-      if (templateId) {
-        const preset = getAmenityTemplateById(templateId);
-        if (preset) {
-          handleSelectTemplateForCreation(preset);
-          return;
-        }
-      }
       if (archetype) {
         const validArchetypes = ['SHARED_CAPACITY', 'EXCLUSIVE_HOURLY', 'EVENT_SPACE', 'ROOM_RESOURCE', 'INVENTORY_TOOLS'];
         const normalized = archetype.toUpperCase().replace(/\s+/g, '_');
@@ -150,7 +143,7 @@ export default function AdminAmenityMasterScreen() {
         />
       }
     >
-      <View className="flex-1 bg-background">
+      <View className="flex-1 bg-transparent">
         {/* Master Amenity List */}
         <PaginatedList<AmenityFacility>
           data={filteredAmenities}
@@ -193,7 +186,7 @@ export default function AdminAmenityMasterScreen() {
         selectedArchetype={creationArchetype}
         onClose={handleCloseArchetypeSheet}
         onSelectArchetype={handleSelectArchetypeForCreation}
-        onSelectTemplate={handleSelectTemplateForCreation}
+
       />
 
       {/* 2. Amenity Create / Edit Flow Wizard */}

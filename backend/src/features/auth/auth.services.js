@@ -29,7 +29,16 @@ const devCodeField = (identifier, plainCode) => {
   return { devCode: plainCode };
 };
 
-export class AuthService {
+export const DISABLED_ACCOUNT_STATUSES = ['Suspended', 'Blocked', 'Deleted'];
+
+/** Proving who you are (OTP, invite link, setup code) must never re-enable an account an admin disabled. */
+function assertAccountEnabled(user) {
+  if (DISABLED_ACCOUNT_STATUSES.includes(user.status)) {
+    throw new HttpError(403, `Your account has been ${user.status.toLowerCase()}. Please contact support.`);
+  }
+}
+
+class AuthService {
 async getScopedTokenPayload(user, targetOrgId = null, targetRole = null, targetVillaId = null, targetAssignment = null) {
     // If targetVillaId was passed as an assignment object, normalize arguments
     if (typeof targetVillaId === 'object' && targetVillaId !== null && !targetVillaId._bsontype && (targetVillaId.id || targetVillaId.targetAssignmentId || targetVillaId.name)) {
@@ -102,6 +111,7 @@ async getScopedTokenPayload(user, targetOrgId = null, targetRole = null, targetV
         orgMembershipService.updateStatus(user._id, selectedMembership.orgId._id, 'Active').catch(() => {});
         selectedMembership.status = 'Active';
       }
+      userEvents.emit('USER_ACTIVATED', { userId: user._id, orgId: selectedMembership.orgId._id });
       orgId = selectedMembership.orgId._id.toString();
       isPlatform = selectedMembership.orgId.isPlatform || false;
 
@@ -524,14 +534,15 @@ async getScopedTokenPayload(user, targetOrgId = null, targetRole = null, targetV
    * code, phone code, SSO, invitation acceptance). Creates the session.
    */
   async _buildLoginResult(user, { targetOrgId = null, deviceInfo = {}, method = 'unknown' } = {}) {
-    const { tokenPayload, permissions, availableWorkspaces } = await this.getScopedTokenPayload(user, targetOrgId);
+    const [{ tokenPayload, permissions, availableWorkspaces }, refreshToken, pendingInvitations] = await Promise.all([
+      this.getScopedTokenPayload(user, targetOrgId),
+      sessionService.createSession(user._id, deviceInfo || {}),
+      import('./invitationAcceptance.js').then(({ listPendingInvitationsForUser }) => listPendingInvitationsForUser(user._id)),
+    ]);
     if (tokenPayload.isPlatform && tokenPayload.role === 'Super Admin' && !permissions.includes('*')) {
       permissions.push('*');
     }
     const token = signToken(tokenPayload);
-    const refreshToken = await sessionService.createSession(user._id, deviceInfo || {});
-    const { listPendingInvitationsForUser } = await import('./invitationAcceptance.js');
-    const pendingInvitations = await listPendingInvitationsForUser(user._id);
 
     authEvents.emit('LOGIN_SUCCESS', { userId: user._id, method });
 
@@ -840,7 +851,7 @@ emitInvitationAccepted(user._id, orgId);
    * @param {string} code - OTP verification code
    * @param {object} deviceInfo - Client device meta
    */
-  async verifyRegistrationOtp(email, code, deviceInfo) {
+  async verifyRegistrationOtp(email, code, deviceInfo, inviteToken = null) {
     const mongoose = (await import('mongoose')).default;
     const session = await mongoose.startSession();
     
@@ -959,7 +970,7 @@ emitInvitationAccepted(user._id, orgId);
       }
       if (!selectedMembership) {
         if (user.isPlatform === true) {
-          const orgData = await import('../org/org.model.js').then(m => m.default.findById(targetOrgIdStr).lean());
+          const orgData = await import('../organization/organization.model.js').then(m => m.default.findById(targetOrgIdStr).lean());
           if (!orgData) throw new HttpError(404, 'Target community not found.');
           selectedMembership = {
             orgId: orgData,
@@ -1003,6 +1014,7 @@ emitInvitationAccepted(user._id, orgId);
         orgMembershipService.updateStatus(user._id, selectedMembership.orgId._id, 'Active').catch(() => {});
         selectedMembership.status = 'Active';
       }
+      userEvents.emit('USER_ACTIVATED', { userId: user._id, orgId: selectedMembership.orgId._id });
       orgId = selectedMembership.orgId._id.toString();
       isPlatform = selectedMembership.orgId.isPlatform || user.isPlatform || false;
 
@@ -1478,9 +1490,7 @@ emitInvitationAccepted(user._id, orgId);
       throw new HttpError(401, 'Invalid credentials. User not found.');
     }
 
-    if (user.status === 'Suspended' || user.status === 'Blocked') {
-      throw new HttpError(403, `Your account has been ${user.status.toLowerCase()}. Please contact support.`);
-    }
+    assertAccountEnabled(user);
 
     if ((user.status === 'Pending Verification' || user.emailVerified === false) && !inviteToken) {
       throw new HttpError(403, 'Email verification required. Please verify your email before logging in.');
@@ -1776,6 +1786,7 @@ emitInvitationAccepted(user._id, orgId);
 
       const tokenRes = await tokenService.validateInvitationToken(rawToken, session);
       const userId = tokenRes.userId;
+      const orgId = tokenRes.orgId;
       if (!orgId) {
         throw new HttpError(400, 'This invitation is not linked to a community. Please ask for a new invitation.');
       }
@@ -1807,6 +1818,7 @@ emitInvitationAccepted(user._id, orgId);
       if (email && user.email && user.email.toLowerCase() !== email.trim().toLowerCase()) {
         throw new HttpError(403, 'The provided email does not match the invitation identity.');
       }
+      assertAccountEnabled(user);
 
       // An account that is already set up can only accept while signed in as itself,
       // and accepting never changes its credentials. Otherwise anyone holding the
@@ -2487,11 +2499,7 @@ emitInvitationAccepted(user._id, orgId);
         await userService.updateUser(user._id, { status: 'Active', phoneVerified: true }, session);
       }
 
-      if (user.status !== 'Active' && !['Pending Verification', 'Pending'].includes(user.status)) {
-        const User = (await import('../user/user.model.js')).default;
-      await User.updateOne({ _id: user._id }, { $set: { status: 'Active' } }).session(session);
-      user.status = 'Active';
-      }
+      assertAccountEnabled(user);
 
       // Mark phone as verified if not already
       if (!user.phoneVerified) {
@@ -2533,10 +2541,12 @@ emitInvitationAccepted(user._id, orgId);
       return { message: OTP_SENT_EMAIL_MESSAGE };
     }
 
+    assertAccountEnabled(user);
+
     // Permit the normal email-OTP flow only for a user who is pending because
     // they hold a valid invitation. All other unverified accounts remain blocked.
     let isPendingInvitee = false;
-    if (user.status === 'Pending Verification' || user.emailVerified === false) {
+    if (['Pending Verification', 'Pending'].includes(user.status) || user.emailVerified === false) {
       const { listPendingInvitationsForUser } = await import('./invitationAcceptance.js');
       const invitations = await listPendingInvitationsForUser(user._id);
       const OrgMembership = (await import('../orgMembership/orgMembership.model.js')).default;
@@ -2546,12 +2556,6 @@ emitInvitationAccepted(user._id, orgId);
       if (!isPendingInvitee) {
         throw new HttpError(403, 'Email verification required. Please verify your email before logging in.');
       }
-    }
-
-    if (user.status !== 'Active' && !isPendingInvitee) {
-      const User = (await import('../user/user.model.js')).default;
-      await User.updateOne({ _id: user._id }, { $set: { status: 'Active' } }).session(session);
-      user.status = 'Active';
     }
 
     const plainCode = await otpService.createOTP(email, 'LOGIN');
@@ -2685,11 +2689,7 @@ emitInvitationAccepted(user._id, orgId);
         await userService.updateUser(user._id, { status: 'Active', emailVerified: true }, session);
       }
 
-      if (user.status !== 'Active' && !['Pending Verification', 'Pending'].includes(user.status)) {
-        const User = (await import('../user/user.model.js')).default;
-      await User.updateOne({ _id: user._id }, { $set: { status: 'Active' } }).session(session);
-      user.status = 'Active';
-      }
+      assertAccountEnabled(user);
 
       if (!user.emailVerified) {
         await userService.updateUser(user._id, { emailVerified: true }, session);
@@ -3505,6 +3505,7 @@ emitInvitationAccepted(user._id, orgId);
 
     const targetIdentifier = identifier.trim().includes('@') ? user.email : (user.phone || user.email);
     await otpService.verifyOTP(targetIdentifier, code, 'FIRST_TIME_ACCOUNT_SETUP', null, true);
+    assertAccountEnabled(user);
 
     const { hashPassword } = await import('../../utils/crypto.utils.js');
     const passHash = await hashPassword(password);
@@ -3562,7 +3563,7 @@ emitInvitationAccepted(user._id, orgId);
       throw new HttpError(404, 'User account not found.');
     }
 
-    if (user.status !== 'Active' && !(user.status === 'Pending Verification' && inviteToken)) {
+    if (user.status !== 'Active') {
       throw new HttpError(403, 'Account is not active. Complete invitation acceptance before mobile handoff.');
     }
 
@@ -3605,7 +3606,7 @@ emitInvitationAccepted(user._id, orgId);
       throw new HttpError(404, 'User account not found.');
     }
 
-    if (user.status !== 'Active' && !(user.status === 'Pending Verification' && inviteToken)) {
+    if (user.status !== 'Active') {
       throw new HttpError(403, 'User account is not active or has been suspended.');
     }
 

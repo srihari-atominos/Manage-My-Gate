@@ -19,7 +19,7 @@ export interface ActionBarProps {
   className?: string;
 }
 
-export const ActionBar = React.forwardRef<View, ActionBarProps>(
+export const ActionBar = React.forwardRef<React.ComponentRef<typeof View>, ActionBarProps>(
   (
     {
       primaryAction,
@@ -54,7 +54,7 @@ export const ActionBar = React.forwardRef<View, ActionBarProps>(
             onPress={destructiveAction.onPress}
             className="active:bg-destructive/10"
           >
-            <Text className="text-destructive font-semibold font-sans text-[15px]">
+            <Text numberOfLines={1} className="text-destructive font-semibold font-sans text-[15px] text-center">
               {destructiveAction.label}
             </Text>
           </Button>
@@ -66,7 +66,7 @@ export const ActionBar = React.forwardRef<View, ActionBarProps>(
             onPress={secondaryAction.onPress}
             className="flex-1"
           >
-            <Text className="font-semibold font-sans text-[15px]">
+            <Text numberOfLines={1} className="font-semibold font-sans text-[15px] text-center">
               {secondaryAction.label}
             </Text>
           </Button>
@@ -83,10 +83,10 @@ export const ActionBar = React.forwardRef<View, ActionBarProps>(
               <ActivityIndicator
                 size="small"
                 color="#ffffff"
-                className="mr-1"
+                className="me-1"
               />
             ) : null}
-            <Text className="text-primary-foreground font-bold font-sans text-[15px]">
+            <Text numberOfLines={1} className="text-primary-foreground font-bold font-sans text-[15px] text-center">
               {primaryAction.label}
             </Text>
           </Button>

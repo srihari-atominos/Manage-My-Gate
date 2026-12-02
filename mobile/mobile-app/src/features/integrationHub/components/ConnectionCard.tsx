@@ -57,7 +57,7 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
         label: connection.status === 'disconnected' ? 'DISCONNECTED' : checkFailed ? 'NEEDS ATTENTION' : 'CONNECTED',
         variant: mapStatusVariant(),
       }}
-      rightContent={onPress ? <ChevronRight size={16} color="#9ca3af" /> : undefined}
+      showChevron={Boolean(onPress)}
       onPress={() => onPress && onPress(connection)}
       className="mb-2.5 p-3 bg-card border border-border/70 rounded-2xl shadow-xs"
     >

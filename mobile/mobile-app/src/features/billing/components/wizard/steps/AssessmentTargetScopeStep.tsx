@@ -374,7 +374,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
           {/* List Rows */}
           <View className="max-h-64 rounded-xl border border-border overflow-hidden">
-            <ScrollView nestedScrollEnabled showsVerticalScrollIndicator>
+            <ScrollView nestedScrollEnabled showsVerticalScrollIndicator keyboardShouldPersistTaps="handled">
               {scopeRows.length === 0 ? (
                 <View className="p-4 items-center">
                   <Text className="text-xs text-muted-foreground font-semibold">

@@ -157,6 +157,19 @@ export async function setupAndroidNotificationChannels() {
       enableVibrate: true,
     });
 
+    // 8. SOS Emergency Alerts (MAX importance + repeating vibration + sound)
+    await Notifications.setNotificationChannelAsync('sos', {
+      name: 'SOS Emergency Alerts',
+      description: 'Critical SOS emergency alerts for security guards and neighbor contacts',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 700, 250, 700, 250, 700],
+      lightColor: '#DC2626',
+      sound: 'default',
+      enableLights: true,
+      enableVibrate: true,
+      bypassDnd: true,
+    });
+
     channelsInitialized = true;
     console.log('[PushNotificationService] Android notification channels successfully configured');
   } catch (error) {
@@ -230,14 +243,14 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
 
     if (!Device.isDevice) {
       console.log('[PushNotificationService] Running on simulator/emulator; returning dev placeholder token.');
-      const devToken = 'ExponentPushToken[SIMULATOR_DEV_TOKEN_MANAGE_MY_GATE]';
+      const devToken = 'ExponentPushToken[SIMULATOR_DEV_TOKEN_NAHOM]';
       storage.setItem('device_push_token', devToken).catch(() => {});
       return devToken;
     }
 
     if (Platform.OS === 'android' && isExpoGo) {
       console.log('[PushNotificationService] Running in Expo Go on Android (SDK 53+ lacks native remote push in client); returning dev placeholder token.');
-      const devToken = 'ExponentPushToken[EXPO_GO_DEV_TOKEN_MANAGE_MY_GATE]';
+      const devToken = 'ExponentPushToken[EXPO_GO_DEV_TOKEN_NAHOM]';
       storage.setItem('device_push_token', devToken).catch(() => {});
       return devToken;
     }

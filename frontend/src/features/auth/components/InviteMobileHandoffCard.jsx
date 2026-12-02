@@ -20,7 +20,7 @@ export const InviteMobileHandoffCard = ({ handoffData, orgName }) => {
 
   const playStoreFallback =
     'https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom'
-  const appStoreFallback = 'https://apps.apple.com/app/manage-my-gate/id6746501635'
+  const appStoreFallback = 'https://apps.apple.com/app/nahom/id6746501635'
 
   const APP_IN_REVIEW_IOS = true // Set to false once the app is approved on the App Store
 

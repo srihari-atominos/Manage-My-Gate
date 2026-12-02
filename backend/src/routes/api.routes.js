@@ -52,6 +52,8 @@ import complaintSettingsRouter from '../features/complaintSettings/complaintSett
 import technicianRouter from '../features/technician/technician.router.js';
 import staffUnitAssociationRouter from '../features/staffUnitAssociation/staffUnitAssociation.router.js';
 import staffAttendanceRouter from '../features/staffAttendance/staffAttendance.router.js';
+import staffFaceProfileRouter from '../features/staffFaceProfile/staffFaceProfile.router.js';
+import visitorFaceProfileRouter from '../features/visitorFaceProfile/visitorFaceProfile.router.js';
 
 import directoryRouter from '../features/directory/directory.router.js';
 import communityNoteRouter from '../features/communityNote/communityNote.router.js';
@@ -113,6 +115,8 @@ router.use('/complaints', complaintRouter);
 router.use('/technicians', technicianRouter);
 router.use('/staff-associations', staffUnitAssociationRouter);
 router.use('/staff-attendance', staffAttendanceRouter);
+router.use('/staff-face', staffFaceProfileRouter);
+router.use('/visitor-face', visitorFaceProfileRouter);
 
 router.use(['/visitor-pass', '/visitor-passes'], visitorPassRouter);
 router.use(['/visitor-log', '/visitor-logs'], visitorLogRouter);
@@ -156,8 +160,14 @@ router.use('/platform/reports', platformReportRouter);
 router.use('/app-updates', appUpdateRouter);
 
 import aiAssistantRouter from '../features/aiAssistant/aiAssistant.routes.js';
+import sosContactRouter from '../features/sosContact/sosContact.router.js';
+import sosAlertRouter from '../features/sosAlert/sosAlert.router.js';
 
 // AI Voice Assistant feature routes
 router.use('/ai-assistant', aiAssistantRouter);
+
+// SOS Emergency Alert routes
+router.use('/sos-contacts', sosContactRouter);
+router.use('/sos-alerts', sosAlertRouter);
 
 export default router;

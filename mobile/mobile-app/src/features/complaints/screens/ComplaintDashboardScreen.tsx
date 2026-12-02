@@ -331,6 +331,7 @@ export function ComplaintDashboardScreen() {
         contentContainerClassName="p-4 pb-36 gap-4"
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
+        keyboardShouldPersistTaps="handled"
       >
         {error ? <ErrorBanner message={error} onDismiss={clearErrors} /> : null}
 

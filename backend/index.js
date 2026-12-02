@@ -148,8 +148,22 @@ const staticOptions = {
 app.use('/.well-known', express.static(path.join(__dirname, 'public', '.well-known')));
 // Issue report screenshots are private: never served statically. Community/platform admins fetch
 // them through the authenticated GET /api/v1/support/reports/attachments/:filename endpoint.
-app.use(['/uploads/issueReports', '/public/uploads/issueReports'], (req, res) => {
-  res.status(404).json({ success: false, message: 'Not found' });
+// Staff photos are served by signed URL (/technicians/:id/photo), expense files and issue report
+// screenshots by authenticated routes. Static access would bypass those checks.
+const PRIVATE_UPLOAD_FOLDERS = new Set(['issuereports', 'staff-photos', 'expenses']);
+app.use(['/uploads', '/public'], (req, res, next) => {
+  // Compare what express.static will actually open: it decodes the URL after route matching.
+  let requested = null;
+  try {
+    requested = decodeURIComponent(req.path);
+  } catch {
+    requested = null;
+  }
+  const isPrivate =
+    requested === null ||
+    requested.split(/[\\/]+/).some((segment) => PRIVATE_UPLOAD_FOLDERS.has(segment.toLowerCase().replace(/[. ]+$/, '')));
+  if (!isPrivate) return next();
+  return res.status(404).json({ success: false, message: 'Not found' });
 });
 app.use('/public/uploads', express.static(path.join(__dirname, 'uploads'), staticOptions));
 app.use('/public', express.static(path.join(__dirname, 'public'), staticOptions));

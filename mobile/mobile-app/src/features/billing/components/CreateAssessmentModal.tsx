@@ -157,21 +157,21 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
   };
 
   return (
-    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={handleModalClose}>
+    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={false} animationType="slide" onRequestClose={handleModalClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
         <View className="flex-1 bg-black/60 justify-end">
           <Pressable className="flex-1" onPress={handleModalClose} />
-          <View className="bg-card border-t border-border rounded-t-3xl max-h-[88%] shadow-2xl overflow-hidden flex-col">
+          <View className="w-full max-w-[640px] self-center bg-card border-t border-border rounded-t-3xl max-h-[88%] shadow-2xl overflow-hidden flex-col">
             {/* Modal Navigation Header */}
             <View className="flex-row items-center justify-between px-5 py-4 border-b border-border bg-card">
-              <View className="flex-row items-center">
+              <View className="flex-1 min-w-0 flex-row items-center me-3">
                 <View className="w-9 h-9 rounded-xl bg-primary/10 items-center justify-center me-3">
                   <Icon as={Landmark} size={20} className="text-primary" />
                 </View>
-                <View>
+                <View className="flex-1 min-w-0">
                   <Text className="text-base font-extrabold text-foreground">Create Assessment Rule</Text>
                   <Text className="text-xs text-muted-foreground">Define maintenance calculation formula</Text>
                 </View>

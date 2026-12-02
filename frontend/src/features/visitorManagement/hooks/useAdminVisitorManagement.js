@@ -77,7 +77,7 @@ export const useAdminVisitorManagement = () => {
   }
   const [localPasses, setLocalPasses] = useState(generateMockPasses())
 
-  const [localWalkins] = useState([])
+  const [localWalkins, setLocalWalkins] = useState([])
 
   const [localLogs] = useState([])
 

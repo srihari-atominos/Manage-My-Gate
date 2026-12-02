@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
+  KeyboardAvoidingView,
   Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   View,
@@ -732,6 +734,8 @@ export default function ExpenseDetailsScreen() {
           <ScrollView
             className="flex-1 px-4"
             contentContainerClassName="gap-3.5 pb-20 pt-2"
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             <View className="gap-3 rounded-2xl border border-border bg-card p-4">
               <TextInput
@@ -814,6 +818,8 @@ export default function ExpenseDetailsScreen() {
           <ScrollView
             className="flex-1 px-4"
             contentContainerClassName="gap-3.5 pb-20 pt-2"
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
           >
             <View className="gap-3 rounded-2xl border border-border bg-card p-4">
               <View className="rounded-xl bg-muted/40 p-3 gap-1">
@@ -889,8 +895,12 @@ export default function ExpenseDetailsScreen() {
 
       {/* Modal: Outcome Feedback */}
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={Boolean(attempt)} transparent animationType="fade">
-        <View className="flex-1 justify-end bg-black/40">
-          <View className="bg-background p-5 rounded-t-3xl gap-3.5 border-t border-border">
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          className="flex-1 justify-end bg-black/40"
+        >
+          <View className="w-full max-w-[640px] self-center bg-background p-5 rounded-t-3xl gap-3.5 border-t border-border max-h-[88%]">
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14 }}>
             <Text className="text-lg font-extrabold text-foreground">
               Verify UPI Payment Outcome
             </Text>
@@ -932,8 +942,9 @@ export default function ExpenseDetailsScreen() {
                 <Text className="font-semibold text-sm">Status Unknown (Verify Later)</Text>
               </Button>
             </View>
+            </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Modern Standardized Mark Expense Paid Sheet */}

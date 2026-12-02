@@ -20,7 +20,7 @@ export const ImageCarousel = ({
     <View className={cn(className)}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16 }}>
         {images.map((image, index) => (
-          <View key={image.id} className={cn('mr-4', index === images.length - 1 && 'mr-0')}>
+          <View key={image.id} className={cn('me-4', index === images.length - 1 && 'me-0')}>
             <ImagePreview
               source={image.source}
               altText={image.alt}

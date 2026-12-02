@@ -24,6 +24,7 @@ export class OrgMembershipRepository {
       .populate({ path: 'villaId' })
       .populate({ path: 'units.villaId' })
       .populate({ path: 'assignments.roleId', select: 'name' })
+      .lean()
       .session(session || null);
   }
 
@@ -214,18 +215,13 @@ export class OrgMembershipRepository {
     };
   }
 
-  async updateRoles(userId, orgId, roleIds, villaId = null, residentType = null, session = null) {
+  async updateRoles(userId, orgId, roleIds, villaId = null, residentType = null, session = null, options = {}) {
     const query = { userId, orgId };
     if (villaId) {
       query.$or = [{ villaId }, { 'units.villaId': villaId }];
     }
-    
+
     const cleanRoleIds = (Array.isArray(roleIds) ? roleIds : [roleIds]).filter(Boolean);
-    const updatePayload = { roleIds: cleanRoleIds, roleId: cleanRoleIds.length > 0 ? cleanRoleIds[0] : null };
-    if (residentType) {
-      updatePayload.residentType = residentType;
-    }
-    
     const membership = await OrgMembership.findOne(query).session(session || null);
     if (!membership) {
       return null;
@@ -233,6 +229,21 @@ export class OrgMembershipRepository {
 
     membership.roleIds = cleanRoleIds;
     membership.roleId = cleanRoleIds.length > 0 ? cleanRoleIds[0] : null;
+
+    if (options?.clearVillaAssociations) {
+      if (villaId) {
+        membership.units = (membership.units || []).filter(
+          (u) => String(u.villaId?._id || u.villaId) !== String(villaId)
+        );
+        if (membership.villaId && String(membership.villaId) === String(villaId)) {
+          membership.villaId = membership.units.length > 0 ? (membership.units[0].villaId?._id || membership.units[0].villaId) : null;
+        }
+      } else {
+        membership.villaId = null;
+        membership.units = [];
+      }
+    }
+
     if (residentType) {
       membership.residentType = residentType;
       if (membership.units && membership.units.length > 0) {

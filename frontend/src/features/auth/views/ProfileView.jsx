@@ -42,7 +42,7 @@ const ProfileView = () => {
     organizationName ||
     currentUser?.organizationName ||
     currentUser?.orgName ||
-    'Active Organisation'
+    'Active Community'
   const currentActiveRole = activeRole || currentUser?.role || 'User'
   const activeAssignment =
     useSelector((state) => state.workspace.activeAssignment) ||
@@ -275,7 +275,7 @@ const ProfileView = () => {
                   className="text-uppercase text-secondary fw-semibold small"
                   style={{ letterSpacing: '0.5px' }}
                 >
-                  Current Organisation
+                  Current Community
                 </div>
                 <div className="fw-bold fs-5 text-dark mt-1 d-flex align-items-center gap-2">
                   <svg
@@ -411,7 +411,7 @@ const ProfileView = () => {
                       >
                         <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
                       </svg>
-                      Switch Organisation
+                      Switch Community
                     </CButton>
                   )}
 
@@ -523,7 +523,7 @@ const ProfileView = () => {
                   </div>
                   {rolesInOrg.length === 0 ? (
                     <div className="small text-muted py-2 px-1">
-                      No other roles assigned to this account in this organisation.
+                      No other roles assigned to this account in this community.
                     </div>
                   ) : (
                     <div className="d-flex flex-column gap-1.5">
@@ -568,11 +568,11 @@ const ProfileView = () => {
               {showOrgPicker && (
                 <div className="mt-3 p-3 bg-light rounded-3 border">
                   <div className="small fw-semibold text-secondary mb-2 px-1">
-                    Select an organisation:
+                    Select a community:
                   </div>
                   {availableWorkspaces.length === 0 ? (
                     <div className="small text-muted py-2 px-1">
-                      No other organisations found for this account.
+                      No other communities found for this account.
                     </div>
                   ) : (
                     <div className="d-flex flex-column gap-1.5">

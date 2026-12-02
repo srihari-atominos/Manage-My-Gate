@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Modal, Platform, View } from 'react-native';
+import { Modal, Platform, ScrollView, View } from 'react-native';
 import { AlertTriangle, Info, CheckCircle2 } from 'lucide-react-native';
 import { cva } from 'class-variance-authority';
 import { Button } from './button';
@@ -56,7 +56,7 @@ export const CONFIRMATION_VARIANT_CONFIG = {
 
 const confirmationModalVariants = cva(
   cn(
-    'bg-card rounded-3xl p-6 mx-6 w-full max-w-sm shadow-2xl border border-border/80',
+    'bg-card rounded-3xl p-6 w-full max-w-sm max-h-[90%] shadow-2xl border border-border/80',
     Platform.select({
       web: 'transition-all duration-200',
     })
@@ -76,7 +76,7 @@ const confirmationModalVariants = cva(
   }
 );
 
-const ConfirmationModal = React.forwardRef<View, ConfirmationModalProps>(
+const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, ConfirmationModalProps>(
   (
     {
       visible,
@@ -123,9 +123,11 @@ const ConfirmationModal = React.forwardRef<View, ConfirmationModalProps>(
             </Text>
 
             {/* Message */}
-            <Text variant="muted" className="text-center mt-2 text-[14px] font-sans text-muted-foreground">
-              {translateText(message)}
-            </Text>
+            <ScrollView className="shrink grow-0 mt-2" showsVerticalScrollIndicator={false}>
+              <Text variant="muted" className="text-center text-[14px] font-sans text-muted-foreground">
+                {translateText(message)}
+              </Text>
+            </ScrollView>
 
             {/* Action buttons */}
             <View className="flex-row gap-3 mt-6 justify-end">
@@ -135,7 +137,7 @@ const ConfirmationModal = React.forwardRef<View, ConfirmationModalProps>(
                 onPress={onCancel}
                 className="flex-1 px-3 min-h-11 h-auto py-2 border-border active:bg-secondary/60"
               >
-                <Text className="text-foreground">{translateText(cancelLabel)}</Text>
+                <Text numberOfLines={2} className="text-foreground">{translateText(cancelLabel)}</Text>
               </Button>
               <Button
                 variant={
@@ -152,7 +154,7 @@ const ConfirmationModal = React.forwardRef<View, ConfirmationModalProps>(
                 onPress={onConfirm}
                 className="flex-1 px-3 min-h-11 h-auto py-2"
               >
-                <Text numberOfLines={1}>{translateText(confirmLabel)}</Text>
+                <Text numberOfLines={2}>{translateText(confirmLabel)}</Text>
               </Button>
             </View>
           </View>

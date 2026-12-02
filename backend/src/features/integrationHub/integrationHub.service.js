@@ -265,7 +265,7 @@ export class IntegrationHubService {
     if (!connectionId) {
       throw new HttpError(400, 'Connection ID is required.');
     }
-    const connection = await integrationHubRepository.getConnectionById(connectionId, orgId);
+    const connection = await integrationHubRepository.getConnectionById(connectionId);
     if (!connection) {
       throw new HttpError(404, `Connection with ID ${connectionId} not found.`);
     }

@@ -4,11 +4,12 @@ import { View } from 'react-native';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { setPendingInviteToken, clearPendingInviteToken } from '@/src/features/auth/utils/inviteContext';
+import { resolveHomeRoute } from '@/src/features/auth/utils/landing';
 
 export default function InviteRedirectScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const { isAuthenticated, acceptInvitation } = useAuth();
+  const { isAuthenticated, user, acceptInvitation } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -21,20 +22,24 @@ export default function InviteRedirectScreen() {
     if (isAuthenticated && rawToken && !isProcessing) {
       setIsProcessing(true);
       (async () => {
+        let resolvedUser = user;
         try {
           clearPendingInviteToken();
-          await acceptInvitation(rawToken);
+          const result: any = await acceptInvitation(rawToken);
+          if (result?.payload?.user) {
+            resolvedUser = result.payload.user;
+          }
         } catch (err) {
           console.warn('Failed to auto-accept invitation in invite redirect:', err);
         } finally {
-          router.replace('/(resident)');
+          router.replace(resolveHomeRoute(resolvedUser) as any);
         }
       })();
       return;
     }
 
     if (isAuthenticated) {
-      router.replace('/(resident)');
+      router.replace(resolveHomeRoute(user) as any);
       return;
     }
 
@@ -42,7 +47,7 @@ export default function InviteRedirectScreen() {
       pathname: '/(auth)/login',
       params: params,
     });
-  }, [params, router, isAuthenticated, acceptInvitation, isProcessing]);
+  }, [params, router, isAuthenticated, user, acceptInvitation, isProcessing]);
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFF8EF' }}>

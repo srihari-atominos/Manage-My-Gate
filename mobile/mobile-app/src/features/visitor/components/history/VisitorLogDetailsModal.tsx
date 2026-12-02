@@ -231,7 +231,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title={t('visitor_pass_details', 'Visitor Pass Details')}>
       <View className="gap-4 pb-6">
             {/* Status Header */}
-            <View className="flex-row items-center justify-between bg-card border border-border p-3.5 rounded-2xl">
+            <View className="flex-row flex-wrap items-center justify-between gap-3 bg-card border border-border p-3.5 rounded-2xl">
               <View className="gap-1">
                 <StatusBadge label={pass.status} variant={statusVariant} dot />
                 <View className="mt-0.5">
@@ -263,21 +263,21 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
               </Button>
 
               {/* Secondary Action Row: Copy Code & Toggle QR */}
-              <View className="flex-row gap-2">
+              <View className="flex-row flex-wrap gap-2">
                 <Button
                   variant="outline"
                   onPress={handleCopyCode}
-                  className="flex-1 h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
+                  className="flex-1 min-w-[120px] h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
                 >
                   {copied ? (
                     <>
-                      <Check size={15} className="text-emerald-600" />
-                      <Text className="font-bold text-emerald-600 text-xs">Copied</Text>
+                      <Check size={15} className="text-emerald-600 shrink-0" />
+                      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-emerald-600 text-xs">Copied</Text>
                     </>
                   ) : (
                     <>
-                      <Copy size={15} className="text-foreground" />
-                      <Text className="font-bold text-foreground text-xs">Copy Code</Text>
+                      <Copy size={15} className="text-foreground shrink-0" />
+                      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">Copy Code</Text>
                     </>
                   )}
                 </Button>
@@ -285,10 +285,10 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                 <Button
                   variant="outline"
                   onPress={() => setShowQR(!showQR)}
-                  className="flex-1 h-10 px-3.5 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+                  className="flex-1 min-w-[120px] h-10 px-3 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
                 >
-                  <QrCode size={15} className="text-foreground" />
-                  <Text className="font-bold text-foreground text-xs">
+                  <QrCode size={15} className="text-foreground shrink-0" />
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">
                     {showQR ? 'Hide QR' : 'View QR'}
                   </Text>
                 </Button>

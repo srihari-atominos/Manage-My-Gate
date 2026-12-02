@@ -168,7 +168,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
                       {String.fromCharCode(65 + index)}
                     </Text>
                   </View>
-                  <Text className="text-xs font-semibold text-foreground flex-1" numberOfLines={1}>
+                  <Text className="text-xs font-semibold text-foreground flex-1" numberOfLines={3}>
                     {translateText(optText)}
                   </Text>
                 </View>

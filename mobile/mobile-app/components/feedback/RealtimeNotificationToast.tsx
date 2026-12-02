@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Pressable, Image, useWindowDimensions } from 'react-native';
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import {
@@ -13,6 +13,7 @@ import {
   UserPlus,
 } from 'lucide-react-native';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
+import { resolveVisitorPhotoUrl } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 import { cn } from '@/lib/utils';
 
 export interface RealtimeNotificationToastProps {
@@ -30,6 +31,15 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
   autoDismissDuration = 5000,
   className,
 }) => {
+  const [imageError, setImageError] = useState(false);
+  const { width } = useWindowDimensions();
+  const isWide = width >= 600;
+  const photoUrl = resolveVisitorPhotoUrl(notification?.metadata?.photoUrl);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [notification?.id, notification?._id, photoUrl]);
+
   useEffect(() => {
     if (notification && autoDismissDuration > 0) {
       const timer = setTimeout(() => {
@@ -72,8 +82,11 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
     <Animated.View
       entering={FadeInDown.duration(350)}
       exiting={FadeOutUp.duration(250)}
+      style={isWide ? { maxWidth: 520, width: '100%', alignSelf: 'center' } : undefined}
       className={cn(
-        'mx-4 my-2 rounded-2xl bg-card border border-primary/40 shadow-xl overflow-hidden',
+        isWide
+          ? 'my-2 rounded-2xl bg-card border border-primary/40 shadow-xl overflow-hidden'
+          : 'mx-4 my-2 rounded-2xl bg-card border border-primary/40 shadow-xl overflow-hidden',
         className
       )}
     >
@@ -90,10 +103,20 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
           accessibilityLabel={notification.title || 'Notification'}
           className="flex-1 flex-row items-center gap-3 active:opacity-80"
         >
-          {/* Type Icon Badge Container */}
-          <View className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 items-center justify-center shrink-0">
-            {getIcon(notification.metadata?.type || notification.type)}
-          </View>
+          {/* Visitor Photo Thumbnail or Type Icon Badge */}
+          {photoUrl && !imageError ? (
+            <Image
+              source={{ uri: photoUrl }}
+              className="w-11 h-11 rounded-xl bg-muted border border-primary/25 shrink-0"
+              resizeMode="cover"
+              accessibilityLabel={notification.metadata?.visitorName || 'Visitor photo'}
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <View className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 items-center justify-center shrink-0">
+              {getIcon(notification.metadata?.type || notification.type)}
+            </View>
+          )}
 
           {/* Text Content */}
           <View className="flex-1 pe-2">

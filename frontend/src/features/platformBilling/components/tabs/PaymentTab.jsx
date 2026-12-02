@@ -41,7 +41,9 @@ const PaymentTab = ({
       const origin =
         typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3004'
       const calculatedLink =
-        !paymentLink || paymentLink.includes('pay.managemygate.com')
+        !paymentLink ||
+        paymentLink.includes('pay.managemygate.com') ||
+        paymentLink.includes('pay.nahom.com')
           ? `${origin}/#/pay/${inquiryId}`
           : paymentLink
 

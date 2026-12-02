@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Car, ShieldAlert, ShieldCheck, Check, CreditCard } from 'lucide-react-native';
@@ -63,7 +64,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
     : undefined;
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <KeyboardAwareScrollView extraScrollHeight={70} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" keyboardShouldPersistTaps="handled">
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Pass Entry Options
@@ -213,6 +214,6 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
           />
         </View>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

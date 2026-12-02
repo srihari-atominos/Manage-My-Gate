@@ -405,10 +405,10 @@ export function InvoiceDetailsScreen() {
                     <Icon as={Receipt} size={20} className="text-primary" />
                   </View>
                   <View className="flex-1 min-w-0">
-                    <Text className="text-foreground font-bold text-base truncate" numberOfLines={1}>
+                    <Text className="text-foreground font-bold text-base" numberOfLines={2}>
                       {snapshot.assessmentName || (invoice as any)?.assessmentName || 'Maintenance Assessment'}
                     </Text>
-                    <Text className="text-muted-foreground text-xs truncate" numberOfLines={1}>{unitStr} • {periodStr}</Text>
+                    <Text className="text-muted-foreground text-xs" numberOfLines={2}>{unitStr} • {periodStr}</Text>
                   </View>
                 </View>
 

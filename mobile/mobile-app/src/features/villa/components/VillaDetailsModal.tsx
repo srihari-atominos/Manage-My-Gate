@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, TouchableOpacity, ActivityIndicator, ScrollView } from 'react-native';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/src/store/store';
+import { hasPermission } from '@/src/utils/rbac';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { Text } from '@/components/ui/text';
@@ -33,6 +36,9 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
   onDelete,
 }) => {
   const { assignResident, setPrimary, updateResidency, unassignResident, actionLoading } = useVilla();
+  const currentUser = useSelector((state: RootState) => state.auth.user);
+  const canManageUnits =
+    hasPermission(currentUser, 'villas:update') || hasPermission(currentUser, 'villas:create');
 
   // Tab State: 1 = Assign Existing, 2 = Invite via Email
   const [activeTab, setActiveTab] = useState<1 | 2>(1);
@@ -66,14 +72,16 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
 
   useEffect(() => {
     if (visible) {
-      loadWorkspaceUsers();
+      if (canManageUnits) {
+        loadWorkspaceUsers();
+      }
       setAssignError(null);
       setAssignSuccess(null);
       setInviteError(null);
       setInviteSuccess(null);
       setEditingUserId(null);
     }
-  }, [visible]);
+  }, [visible, canManageUnits]);
 
   const loadWorkspaceUsers = async () => {
     setUsersLoading(true);
@@ -314,7 +322,9 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                       <View className="flex-1 me-2 space-y-1">
                         <View className="flex-row items-center gap-1.5 flex-wrap">
                           <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
-                            {resEmail || `Resident #${idx + 1}`}
+                            {userObj?.name
+                              ? `${userObj.name}${resEmail ? ` (${resEmail})` : ''}`
+                              : resEmail || `Resident #${idx + 1}`}
                           </Text>
                           {isPrimary && (
                             <View className="bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
@@ -327,23 +337,25 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                         </Text>
                       </View>
 
-                      <TouchableOpacity
-                        onPress={() =>
-                          setResidentToDelete({
-                            id: resId,
-                            nameOrEmail: resEmail || `Resident #${idx + 1}`,
-                          })
-                        }
-                        className="p-2 rounded-lg bg-destructive/10 border border-destructive/20 active:opacity-75"
-                        accessibilityRole="button"
-                        accessibilityLabel="Delete resident"
-                      >
-                        <Icon as={Trash2} size={15} className="text-destructive" />
-                      </TouchableOpacity>
+                      {canManageUnits && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            setResidentToDelete({
+                              id: resId,
+                              nameOrEmail: resEmail || `Resident #${idx + 1}`,
+                            })
+                          }
+                          className="p-2 rounded-lg bg-destructive/10 border border-destructive/20 active:opacity-75"
+                          accessibilityRole="button"
+                          accessibilityLabel="Delete resident"
+                        >
+                          <Icon as={Trash2} size={15} className="text-destructive" />
+                        </TouchableOpacity>
+                      )}
                     </View>
 
                     {/* Inline Resident Actions (Edit Type / Set Primary) */}
-                    {isEditing ? (
+                    {canManageUnits && (isEditing ? (
                       <View className="flex-row items-center gap-2 pt-2 border-t border-border/40">
                         <View className="flex-1">
                           <DropdownSelect
@@ -396,13 +408,14 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                           </Text>
                         </TouchableOpacity>
                       </View>
-                    )}
+                    ))}
                   </View>
                 );
               })
             )}
 
             {/* Assignment & Invite Tabs Header */}
+            {canManageUnits && (
             <View className="pt-3 border-t border-border">
               <View className="flex-row items-center p-1 bg-muted rounded-xl mb-3">
                 <TouchableOpacity
@@ -545,6 +558,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                 </View>
               )}
             </View>
+            )}
           </View>
         </View>
       </View>

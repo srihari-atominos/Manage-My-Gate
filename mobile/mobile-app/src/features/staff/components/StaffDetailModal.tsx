@@ -8,6 +8,9 @@ import { Text } from '@/components/ui/text';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { StaffAvatar } from './StaffAvatar';
 import { StaffPhotoPicker } from './StaffPhotoPicker';
+import { StaffFaceConsentSheet } from './StaffFaceConsentSheet';
+import { StaffCameraCaptureModal } from './StaffCameraCaptureModal';
+import { useStaffFace } from '../hooks/useStaffFace';
 import {
   StaffMember,
   StaffAttendanceRecord,
@@ -30,6 +33,8 @@ import {
   ShieldCheck,
   History,
   QrCode,
+  ScanFace,
+  Trash2,
 } from 'lucide-react-native';
 
 interface StaffDetailModalProps {
@@ -166,6 +171,55 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
   const [isRotateConfirmOpen, setIsRotateConfirmOpen] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
   const [rotateResult, setRotateResult] = useState<{ ok: boolean; message: string } | null>(null);
+
+  // Face recognition enrollment state
+  const {
+    status: faceStatus,
+    loadingStatus: loadingFaceStatus,
+    enrolling: enrollingFace,
+    revoking: revokingFace,
+    error: faceError,
+    fetchStatus: fetchFaceStatus,
+    enroll: enrollFace,
+    revoke: revokeFace,
+    setError: setFaceError,
+  } = useStaffFace();
+  const [showFaceConsent, setShowFaceConsent] = useState(false);
+  const [showFaceCamera, setShowFaceCamera] = useState(false);
+  const [isRevokeFaceConfirmOpen, setIsRevokeFaceConfirmOpen] = useState(false);
+  const [faceMessage, setFaceMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (visible && member?._id) {
+      setFaceMessage(null);
+      setFaceError(null);
+      fetchFaceStatus(member._id);
+    }
+  }, [visible, member?._id, fetchFaceStatus, setFaceError]);
+
+  const handleFaceCaptured = async (photo: any) => {
+    if (!member) return;
+    setFaceMessage(null);
+    try {
+      const res = await enrollFace(member._id, photo, 'ADMIN_ASSISTED_IN_APP');
+      setFaceMessage(`Face enrolled (${res.sampleCount}/${res.maxSamples} samples).`);
+    } catch {
+      // Error surfaced via useStaffFace.error
+    }
+  };
+
+  const handleRevokeFace = async () => {
+    if (!member) return;
+    setFaceMessage(null);
+    try {
+      await revokeFace(member._id);
+      setFaceMessage('Face recognition template removed.');
+    } catch {
+      // Error surfaced via useStaffFace.error
+    } finally {
+      setIsRevokeFaceConfirmOpen(false);
+    }
+  };
 
   const handleRotateQr = async () => {
     if (!member) return;
@@ -465,6 +519,80 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                   >
                     {rotateResult.message}
                   </Text>
+                ) : null}
+              </View>
+            ) : null}
+
+            {/* Face Recognition Enrollment */}
+            {canManage && member.status === 'Active' ? (
+              <View className="mb-3 p-3.5 rounded-2xl bg-card border border-border">
+                <View className="flex-row items-center justify-between mb-2">
+                  <View className="flex-row items-center">
+                    <ScanFace size={16} className="text-primary me-2" />
+                    <Text className="text-xs font-bold text-foreground uppercase tracking-wide">
+                      Face Recognition
+                    </Text>
+                  </View>
+                  {loadingFaceStatus ? (
+                    <ActivityIndicator size="small" />
+                  ) : (
+                    <StatusBadge
+                      label={
+                        faceStatus?.enrolled
+                          ? `Enrolled (${faceStatus.sampleCount}/${faceStatus.maxSamples})`
+                          : 'Not Enrolled'
+                      }
+                      variant={faceStatus?.enrolled ? 'success' : 'neutral'}
+                      size="sm"
+                    />
+                  )}
+                </View>
+
+                <View className="flex-row gap-2 mt-1">
+                  <Button
+                    variant="default"
+                    className="flex-1"
+                    disabled={
+                      enrollingFace ||
+                      revokingFace ||
+                      Boolean(faceStatus?.enrolled && (faceStatus.sampleCount || 0) >= (faceStatus.maxSamples || 3))
+                    }
+                    onPress={() => {
+                      setFaceMessage(null);
+                      setFaceError(null);
+                      setShowFaceConsent(true);
+                    }}
+                    accessibilityLabel="Enroll staff face"
+                  >
+                    <ScanFace size={15} className="text-primary-foreground me-1.5" />
+                    <Text className="text-xs font-semibold text-primary-foreground">
+                      {enrollingFace
+                        ? 'Enrolling...'
+                        : faceStatus?.enrolled && (faceStatus.sampleCount || 0) >= (faceStatus.maxSamples || 3)
+                          ? `Max ${faceStatus.maxSamples || 3} Samples Enrolled`
+                          : faceStatus?.enrolled
+                            ? 'Add Face Sample'
+                            : 'Enroll Face'}
+                    </Text>
+                  </Button>
+
+                  {faceStatus?.enrolled ? (
+                    <Button
+                      variant="outline"
+                      disabled={enrollingFace || revokingFace}
+                      onPress={() => setIsRevokeFaceConfirmOpen(true)}
+                      accessibilityLabel="Remove staff face profile"
+                    >
+                      <Trash2 size={15} className="text-destructive" />
+                    </Button>
+                  ) : null}
+                </View>
+
+                {faceMessage ? (
+                  <Text className="text-xs text-emerald-600 dark:text-emerald-400 mt-2">{faceMessage}</Text>
+                ) : null}
+                {faceError ? (
+                  <Text className="text-xs text-destructive mt-2">{faceError}</Text>
                 ) : null}
               </View>
             ) : null}
@@ -778,6 +906,36 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
         loading={isRotating}
         onConfirm={handleRotateQr}
         onCancel={() => setIsRotateConfirmOpen(false)}
+      />
+
+      <ConfirmationModal
+        visible={isRevokeFaceConfirmOpen}
+        title="Remove Face Profile"
+        message={`Delete ${member.name}'s encrypted face template? They can continue using their QR pass at the gate.`}
+        confirmLabel="Remove"
+        cancelLabel="Cancel"
+        variant="danger"
+        loading={revokingFace}
+        onConfirm={handleRevokeFace}
+        onCancel={() => setIsRevokeFaceConfirmOpen(false)}
+      />
+
+      <StaffFaceConsentSheet
+        visible={showFaceConsent}
+        staffName={member.name}
+        onClose={() => setShowFaceConsent(false)}
+        onConfirmConsent={() => {
+          setShowFaceConsent(false);
+          setShowFaceCamera(true);
+        }}
+      />
+
+      <StaffCameraCaptureModal
+        visible={showFaceCamera}
+        title="Enroll Staff Face"
+        hintText="Look straight at the camera in good light (1 person only)"
+        onClose={() => setShowFaceCamera(false)}
+        onCaptured={handleFaceCaptured}
       />
     </BottomSheet>
   );

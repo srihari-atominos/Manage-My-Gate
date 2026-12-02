@@ -55,10 +55,10 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
   } = useRoleForm({ role, visible, onSave, allowedPermissions });
 
   useEffect(() => {
-    if (visible) {
+    if (visible && (!permissionsList || Object.keys(permissionsList).length === 0) && !isPermissionsLoading) {
       onLoadPermissions();
     }
-  }, [visible, onLoadPermissions]);
+  }, [visible, permissionsList, isPermissionsLoading, onLoadPermissions]);
 
   const mappedCount = Object.keys(integrationMappings || {}).length;
 
@@ -104,7 +104,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
           </Button>
           <Button
             variant="default"
-            onPress={handleSubmit}
+            onPress={() => { void handleSubmit(); }}
             className="flex-1 h-12 rounded-xl bg-primary shadow-sm shadow-orange-500/20"
             disabled={isSubmitting}
             loading={isSubmitting}

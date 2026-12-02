@@ -174,7 +174,7 @@ export const IntegrationHubScreen: React.FC = () => {
 
         {/* Filter Chips */}
         <View className="px-3.5 py-1.5">
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <View className="flex-row items-center gap-2">
               {filterChips.map((chip) => {
                 const isActive = selectedProvider === chip.id;
@@ -221,6 +221,7 @@ export const IntegrationHubScreen: React.FC = () => {
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 14 }}
+              keyboardShouldPersistTaps="handled"
             >
               <View className="flex-row items-center">
                 {catalog.map((item) => {
@@ -291,6 +292,7 @@ export const IntegrationHubScreen: React.FC = () => {
                 tintColor="#0d9488"
               />
             }
+            keyboardShouldPersistTaps="handled"
           />
         )}
       </View>

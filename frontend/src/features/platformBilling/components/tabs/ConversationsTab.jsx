@@ -199,7 +199,7 @@ const ConversationsTab = ({ lead }) => {
   }
 
   const phone = lead?.phone || lead?.contactPhone || lead?.mobile || '9786608686'
-  const email = lead?.email || lead?.contactEmail || 'naveenpv5886@gmail.com'
+  const email = lead?.email || lead?.contactEmail || 'nahom@gmail.com'
 
   return (
     <div className="panel-body grid2" style={{ padding: 0 }}>

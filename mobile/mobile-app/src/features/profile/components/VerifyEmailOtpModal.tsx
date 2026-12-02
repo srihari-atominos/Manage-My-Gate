@@ -83,7 +83,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
       >
         <View className="flex-1 justify-end bg-black/60">
           <Pressable className="flex-1" onPress={onClose} />
-          <View className="bg-card rounded-t-3xl overflow-hidden border-t border-border px-5 pb-8 pt-2">
+          <View className="w-full max-w-[640px] self-center bg-card rounded-t-3xl overflow-hidden border-t border-border px-5 pb-8 pt-2">
             <SheetGrabHandle onClose={onClose} />
 
             {/* Header Icon & Title */}

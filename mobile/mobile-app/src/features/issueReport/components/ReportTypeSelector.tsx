@@ -85,7 +85,7 @@ export const ReportTypeSelector: React.FC<ReportTypeSelectorProps> = ({
                     ? 'text-primary font-bold'
                     : 'text-foreground'
                 )}
-                numberOfLines={1}
+                numberOfLines={2}
               >
                 {t(`report_type_${opt.value.toLowerCase()}`, opt.label)}
               </Text>

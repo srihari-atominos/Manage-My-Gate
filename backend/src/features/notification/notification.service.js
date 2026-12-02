@@ -103,12 +103,13 @@ export class NotificationService {
   }
 
   /**
-   * Mark a specific user notification as read.
+   * Update read/unread state of a specific user notification inside a transaction.
    * @param {string} id - Notification ID
    * @param {string} userId - Requesting user's ID
+   * @param {boolean} isRead - Target read status
    * @returns {Promise<object>} The updated notification
    */
-  async markAsRead(id, userId) {
+  async setReadStatus(id, userId, isRead) {
     const session = await mongoose.startSession();
     session.startTransaction();
     try {
@@ -117,20 +118,18 @@ export class NotificationService {
         throw new HttpError(404, `Notification with ID ${id} not found.`);
       }
 
-      // Enforce recipient ownership check
       if (notification.recipientId.toString() !== userId) {
         throw new HttpError(403, 'Access denied. You do not own this notification.');
       }
 
-      if (notification.isRead) {
-        // Already read, skip database write
+      if (Boolean(notification.isRead) === isRead) {
         await session.commitTransaction();
         return notification;
       }
 
       const updated = await notificationRepository.update(
         id,
-        { isRead: true, readAt: new Date() },
+        { isRead, readAt: isRead ? new Date() : null },
         session
       );
 
@@ -142,6 +141,26 @@ export class NotificationService {
     } finally {
       await session.endSession();
     }
+  }
+
+  /**
+   * Mark a specific user notification as read.
+   * @param {string} id - Notification ID
+   * @param {string} userId - Requesting user's ID
+   * @returns {Promise<object>} The updated notification
+   */
+  async markAsRead(id, userId) {
+    return this.setReadStatus(id, userId, true);
+  }
+
+  /**
+   * Mark a specific user notification as unread.
+   * @param {string} id - Notification ID
+   * @param {string} userId - Requesting user's ID
+   * @returns {Promise<object>} The updated notification
+   */
+  async markAsUnread(id, userId) {
+    return this.setReadStatus(id, userId, false);
   }
 
   /**

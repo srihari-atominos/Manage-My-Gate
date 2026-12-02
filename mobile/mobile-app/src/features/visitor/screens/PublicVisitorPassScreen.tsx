@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, ScrollView, RefreshControl, Share, TouchableOpacity } from 'react-native';
+import { View, RefreshControl, Share, TouchableOpacity } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
@@ -266,7 +267,7 @@ export function PublicVisitorPassScreen() {
             <SkeletonLoader count={3} />
           </View>
         ) : passData ? (
-          <ScrollView
+          <KeyboardAwareScrollView extraScrollHeight={70}
             className="flex-1 px-4 pt-2"
             contentContainerClassName="gap-4 pb-28"
             refreshControl={
@@ -275,6 +276,7 @@ export function PublicVisitorPassScreen() {
                 onRefresh={() => fetchPass(activeCode)}
               />
             }
+            keyboardShouldPersistTaps="handled"
           >
             {/* Hero Verified Pass Card */}
             <View className="bg-card border border-border rounded-3xl p-5 shadow-sm items-center">
@@ -385,7 +387,7 @@ export function PublicVisitorPassScreen() {
                 </Text>
               </View>
             </View>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         ) : (
           <View className="flex-1 items-center justify-center p-6">
             <EmptyState

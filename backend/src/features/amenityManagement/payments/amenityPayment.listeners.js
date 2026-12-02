@@ -34,6 +34,7 @@ paymentEventEmitter.on(PAYMENT_SUCCESS, async (payment, options = {}) => {
     const unifiedPaymentService = (await import('../../payment/unifiedPayment.service.js')).default;
     await unifiedPaymentService.processRefund({
       paymentId: payment._id,
+      orgId: payment.orgId,
       amount: payment.amount,
       notes: { reason: options.domainResult.reason || 'Amenity booking could not be completed' },
     });

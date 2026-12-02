@@ -281,10 +281,14 @@ export const bootstrapAuth = createAsyncThunk(
         return { token, refreshToken, user };
       }
 
-      // If token exists but user was missing, fetch fresh user context
+      // If token exists but user was missing, fetch fresh user context with a short timeout
+      // so app initialization never hangs on a slow/unreachable network.
       if (token) {
         try {
-          const response = await authService.switchContext({});
+          const response = await Promise.race([
+            authService.switchContext({}),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
+          ]);
           if (response) {
             const body = response && (response as any).success !== undefined ? response : (response as any)?.data;
             const innerData = body?.data || body;
@@ -543,9 +547,11 @@ const persistLoginResult = async (innerData: any) => {
     // Which first screen to open; decided by the server from permissions
     landing: innerData?.landing || rawUser?.landing || null,
   };
-  await storage.setItem('token', token);
-  if (refreshToken) await storage.setItem('refreshToken', refreshToken);
-  await storage.setItem('user', JSON.stringify(user));
+  await Promise.all([
+    storage.setItem('token', token),
+    refreshToken ? storage.setItem('refreshToken', refreshToken) : Promise.resolve(),
+    storage.setItem('user', JSON.stringify(user)),
+  ]);
   return { ...innerData, user };
 };
 
@@ -670,9 +676,11 @@ export const switchWorkspaceContextThunk = createAsyncThunk<
     const availableWorkspaces = innerData?.availableWorkspaces || rawUser?.availableWorkspaces || [];
     const user = rawUser ? { ...rawUser, availableWorkspaces } : null;
 
-    if (token) await storage.setItem('token', token);
-    if (refreshToken) await storage.setItem('refreshToken', refreshToken);
-    if (user) await storage.setItem('user', JSON.stringify(user));
+    await Promise.all([
+      token ? storage.setItem('token', token) : Promise.resolve(),
+      refreshToken ? storage.setItem('refreshToken', refreshToken) : Promise.resolve(),
+      user ? storage.setItem('user', JSON.stringify(user)) : Promise.resolve(),
+    ]);
 
     const { fetchQuickActionsThunk, resetQuickActionsForContext } = require('../../dashboard/dashboardSlice');
     dispatch(resetQuickActionsForContext());
@@ -747,27 +755,24 @@ export const deleteAccountThunk = createAsyncThunk(
   'auth/deleteAccount',
   async (_, { dispatch, rejectWithValue }) => {
     cancelInFlightRequests('User deleted account');
-    storage.clearMemoryCache();
     try {
-      const deletePromise = authService.deleteAccount();
-      // Fast path: clear local storage and state immediately
-      const clearStoragePromise = Promise.all([
-        storage.removeItem('token'),
-        storage.removeItem('refreshToken'),
-        storage.removeItem('user'),
-        storage.removeItem('availableWorkspaces'),
-      ]);
-      dispatch(logout());
-      await clearStoragePromise;
-      await Promise.race([
-        deletePromise,
-        new Promise((resolve) => setTimeout(resolve, 1500)),
-      ]);
-      return true;
-    } catch (error: any) {
-      // Even if API errors, local user requested deletion so local session is already wiped
-      return true;
+      // Guideline 5.1.1(v): the server must confirm deletion while the session token is still
+      // attached. Clearing the session first sends the request unauthenticated.
+      await authService.deleteAccount();
+    } catch (err: any) {
+      return rejectWithValue(
+        err?.response?.data?.message || err?.message || 'Failed to delete account. Please try again.'
+      );
     }
+    storage.clearMemoryCache();
+    await Promise.all([
+      storage.removeItem('token'),
+      storage.removeItem('refreshToken'),
+      storage.removeItem('user'),
+      storage.removeItem('availableWorkspaces'),
+    ]);
+    dispatch(logout());
+    return true;
   }
 );
 

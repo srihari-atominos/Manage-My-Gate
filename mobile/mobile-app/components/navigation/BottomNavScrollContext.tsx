@@ -90,12 +90,15 @@ export const YOUTUBE_PHYSICS = {
   SCROLL_DOWN_THRESHOLD: 15,
   SCROLL_UP_REVEAL_THRESHOLD: -12,
   TOP_ANCHOR_THRESHOLD: 60,
+  MIN_SCROLLABLE_RANGE: 140,
+  TRANSITION_LOCK_MS: 280,
 };
 
 export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isCompact, setIsCompactState] = useState<boolean>(globalIsCompact);
   const isCompactRef = useRef<boolean>(globalIsCompact);
   const lastScrollY = useRef<number>(0);
+  const transitionLockUntilRef = useRef<number>(0);
 
   const headerTranslateY = useSharedValue(0);
   const bottomNavTranslateY = useSharedValue(0);
@@ -104,6 +107,7 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
   const setIsCompact = useCallback((compact: boolean) => {
     if (isCompactRef.current === compact) return;
     isCompactRef.current = compact;
+    transitionLockUntilRef.current = Date.now() + YOUTUBE_PHYSICS.TRANSITION_LOCK_MS;
     setIsCompactState(compact);
     setGlobalBottomNavCompact(compact);
 
@@ -142,6 +146,26 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
       const currentY = extractScrollY(event);
       scrollY.value = currentY;
 
+      const layoutHeight = Number(event?.nativeEvent?.layoutMeasurement?.height ?? 0);
+      const contentHeight = Number(event?.nativeEvent?.contentSize?.height ?? 0);
+      const hasMetrics = layoutHeight > 0 && contentHeight > 0;
+      const maxScroll = hasMetrics ? contentHeight - layoutHeight : Infinity;
+
+      // Short-list guard: never collapse when total scrollable overflow is smaller than header+threshold
+      if (hasMetrics && maxScroll < YOUTUBE_PHYSICS.MIN_SCROLLABLE_RANGE) {
+        if (isCompactRef.current) {
+          setIsCompact(false);
+        }
+        lastScrollY.current = Math.max(0, currentY);
+        return;
+      }
+
+      // Transition cooldown: ignore synthetic onScroll clamps while header/nav resize animates
+      if (Date.now() < transitionLockUntilRef.current) {
+        lastScrollY.current = Math.max(0, currentY);
+        return;
+      }
+
       // Top of screen anchor: Always pin header & bottom bar at top with zero bounce distortion
       if (currentY <= 0) {
         if (isCompactRef.current) {
@@ -172,9 +196,10 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
         }
         lastScrollY.current = currentY;
       }
-      // YouTube Scroll Up: Immediate reverse reveal on upward scroll anywhere in feed
+      // YouTube Scroll Up: Immediate reverse reveal (guarded against bottom-edge overscroll bounce)
       else if (delta < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD) {
-        if (isCompactRef.current) {
+        const isAtBottomEdge = hasMetrics && currentY + layoutHeight >= contentHeight - 8;
+        if (!isAtBottomEdge && isCompactRef.current) {
           setIsCompact(false);
         }
         lastScrollY.current = currentY;

@@ -18,6 +18,8 @@ import { resolveWalkInRequest } from '@/src/features/visitor/store/visitorPassSl
 import { resolveNotificationRoute } from '@/src/features/notification/utils/notificationNavigation';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
 import { switchWorkspaceContextThunk } from '@/src/features/auth/store/authSlice';
+import { stopGuardSosAlarm } from '@/src/features/sos/services/sosAlarmService';
+import { setAlarmMuted } from '@/src/features/sos/store/sosSlice';
 import { useTranslation } from '@/src/utils/i18n';
 
 /**
@@ -106,6 +108,11 @@ export const GlobalNotificationPresenter: React.FC = () => {
         orgId: notification.orgId,
         ...(notification.metadata || {}),
       });
+
+      if (targetRoute.startsWith('/(resident)/sos')) {
+        stopGuardSosAlarm();
+        dispatch(setAlarmMuted(true));
+      }
 
       try {
         router.push(targetRoute as any);

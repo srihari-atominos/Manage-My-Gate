@@ -28,11 +28,11 @@ import { getTileGrid } from '../useTabletLayout';
 
 describe('getTileGrid', () => {
   it.each([
-    [360, 3, 'w-[31.6%]'],
-    [519, 3, 'w-[31.6%]'],
-    [520, 4, 'w-[23.2%]'],
-    [688, 4, 'w-[23.2%]'],
-    [760, 5, 'w-[18.4%]'],
+    [360, 3, 'w-[31.4%]'],
+    [519, 3, 'w-[31.4%]'],
+    [520, 4, 'w-[23.1%]'],
+    [688, 4, 'w-[23.1%]'],
+    [760, 5, 'w-[18.3%]'],
   ])('width %i -> %i columns', (width, columns, tile) => {
     const g = getTileGrid(width);
     expect(g.columns).toBe(columns);

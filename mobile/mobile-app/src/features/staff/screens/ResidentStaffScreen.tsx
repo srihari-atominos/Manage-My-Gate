@@ -154,6 +154,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerClassName="flex-row gap-2 py-1"
+              keyboardShouldPersistTaps="handled"
             >
               <Pressable
                 onPress={() => setSelectedVillaId('all')}
@@ -216,6 +217,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
               }}
             />
           }
+          keyboardShouldPersistTaps="handled"
         >
           <StaffInsideNowCard staff={staffInside} />
 

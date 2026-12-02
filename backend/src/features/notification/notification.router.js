@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import notificationController from './notification.controller.js';
 import { validate } from '../../middlewares/validator.middleware.js';
-import { getNotificationsRules, markAsReadRules, markAllAsReadRules, deleteNotificationRules } from './notification.validator.js';
+import { getNotificationsRules, markAsReadRules, markAsUnreadRules, markAllAsReadRules, deleteNotificationRules } from './notification.validator.js';
 import isAuthenticated from '../../middlewares/auth.middleware.js';
 import config from '../../config/config.js';
 
@@ -76,6 +76,24 @@ router.patch('/read-all', validate(markAllAsReadRules), notificationController.m
  *         description: Updated notification document.
  */
 router.patch('/:id/read', validate(markAsReadRules), notificationController.markAsRead);
+
+/**
+ * @swagger
+ * /notifications/{id}/unread:
+ *   patch:
+ *     summary: Mark a specific notification as unread
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Notification ID
+ *     responses:
+ *       200:
+ *         description: Updated notification document.
+ */
+router.patch('/:id/unread', validate(markAsUnreadRules), notificationController.markAsUnread);
 
 /**
  * @swagger

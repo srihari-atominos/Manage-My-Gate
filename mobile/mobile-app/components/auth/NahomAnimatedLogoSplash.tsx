@@ -138,7 +138,7 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
       ]}
       className="bg-[#0B1437] items-center justify-center"
     >
-      <StatusBar barStyle="light-content" backgroundColor="#0B1437" />
+      <StatusBar barStyle="light-content" />
 
       {/* Ambient Radial Luxury Glow */}
       <View className="absolute w-72 h-72 rounded-full bg-[#1E232E]/30 blur-3xl" />

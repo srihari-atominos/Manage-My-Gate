@@ -40,7 +40,7 @@ export const RadioGroup = ({
             key={option.value}
             className={cn(
               'flex-row items-center',
-              orientation === 'horizontal' && 'mr-2'
+              orientation === 'horizontal' && 'me-2'
             )}
             onPress={() => onValueChange(option.value)}
             accessibilityRole="radio"
@@ -58,7 +58,7 @@ export const RadioGroup = ({
                 <View className="h-2.5 w-2.5 rounded-full bg-primary" />
               )}
             </View>
-            <View className="ms-3">
+            <View className="ms-3 flex-1 min-w-0">
               <Text className="text-[15px] font-medium font-sans text-foreground">
                 {option.label}
               </Text>

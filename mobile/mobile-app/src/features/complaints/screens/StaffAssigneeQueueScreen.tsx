@@ -301,6 +301,7 @@ export function StaffAssigneeQueueScreen() {
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 60 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor="#6366f1" />}
+          keyboardShouldPersistTaps="handled"
         >
           {/* ALLOCATED WORK NOTIFICATION BANNER (MATCHES WEB Assignee.jsx) */}
           {metrics.pending > 0 && (

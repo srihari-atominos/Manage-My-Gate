@@ -55,7 +55,7 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end bg-black/60">
-          <View className="bg-card rounded-t-3xl border-t border-border/50 max-h-[90%] shadow-2xl">
+          <View className="w-full max-w-[640px] self-center bg-card rounded-t-3xl border-t border-border/50 max-h-[90%] shadow-2xl">
             {/* Header */}
             <View className="flex-row items-center justify-between p-5 border-b border-border/40">
               <View className="flex-row items-center">

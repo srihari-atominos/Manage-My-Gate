@@ -161,7 +161,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   );
 
   // Horizontal ScrollView ref for auto-positioning at the latest date
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const isInitialScrollDone = useRef(false);
 
   // Smooth 3D Extrusion Entrance Animation
@@ -280,8 +280,8 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
 
       {/* ── 3. Interactive 3D Inspection Banner ── */}
       {activePoint ? (
-        <View className="mb-3 px-3 py-2.5 rounded-xl bg-muted/30 border border-border/40 flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2">
+        <View className="mb-3 px-3 py-2.5 rounded-xl bg-muted/30 border border-border/40 flex-row flex-wrap items-center justify-between gap-2">
+          <View className="flex-row flex-wrap items-center gap-2 shrink">
             <Text className="text-xs font-bold text-foreground">
               {activePoint.label}
             </Text>
@@ -355,10 +355,10 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
             pointerEvents="none"
             style={{ height: CHART_HEIGHT }}
             className="absolute left-0 right-0 top-1 justify-between">
-            <View className="w-full border-b border-dashed border-border/25 flex-row justify-end pr-1">
+            <View className="w-full border-b border-dashed border-border/25 flex-row justify-end pe-1">
               <Text className="text-[9px] text-muted-foreground/50">{formatINR(maxVal)}</Text>
             </View>
-            <View className="w-full border-b border-dashed border-border/20 flex-row justify-end pr-1">
+            <View className="w-full border-b border-dashed border-border/20 flex-row justify-end pe-1">
               <Text className="text-[9px] text-muted-foreground/40">{formatINR(Math.round(maxVal / 2))}</Text>
             </View>
             <View className="w-full border-b border-border/40" />

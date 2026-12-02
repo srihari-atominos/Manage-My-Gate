@@ -87,7 +87,7 @@ const listCardVariants = cva(
   }
 );
 
-const ListCard = React.forwardRef<View, ListCardProps>(
+const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps>(
   (
     {
       title,
@@ -118,7 +118,9 @@ const ListCard = React.forwardRef<View, ListCardProps>(
   ) => {
     const { translateText, t } = useTranslation();
     const DynamicIcon = getLucideIcon(leftIcon);
-    const showDefaultChevron = showChevron && rightContent === undefined;
+    const hasBadges = Boolean(status || secondaryBadge);
+    const hasSplitFooter = hasBadges && rightContent !== undefined;
+    const showDefaultChevron = showChevron && (rightContent === undefined || hasSplitFooter);
 
     const renderHeaderMainContent = () => (
       <View className="flex-1 flex-row items-center shrink min-w-0">
@@ -173,8 +175,8 @@ const ListCard = React.forwardRef<View, ListCardProps>(
           ) : null}
         </View>
 
-        {/* Badges */}
-        {(status || secondaryBadge) && (
+        {/* Badges (inline only when not split into footer with rightContent) */}
+        {!hasSplitFooter && hasBadges && (
           <View className="items-end justify-center gap-1 ms-2 shrink-0">
             {status ? (
               <StatusBadge label={status.label} variant={status.variant} size="sm" />
@@ -199,6 +201,51 @@ const ListCard = React.forwardRef<View, ListCardProps>(
     );
 
     const renderCardHeaderRow = () => {
+      if (hasSplitFooter) {
+        return (
+          <View className="w-full">
+            {onPress ? (
+              <Pressable
+                onPress={onPress}
+                onLongPress={onLongPress}
+                className="flex-row items-center w-full active:opacity-75"
+                accessibilityRole="button"
+                accessibilityLabel={props.accessibilityLabel || title}
+              >
+                {renderHeaderMainContent()}
+                {showDefaultChevron ? (
+                  <View className="items-end justify-center ms-2 shrink-0">
+                    <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+                  </View>
+                ) : null}
+              </Pressable>
+            ) : (
+              <View className="flex-row items-center w-full">
+                {renderHeaderMainContent()}
+                {showDefaultChevron ? (
+                  <View className="items-end justify-center ms-2 shrink-0">
+                    <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+                  </View>
+                ) : null}
+              </View>
+            )}
+            <View className="mt-2.5 pt-2.5 border-t border-border/40 flex-row items-center justify-between gap-2">
+              <View className="flex-row items-center flex-wrap gap-1.5 flex-1 min-w-0">
+                {status ? (
+                  <StatusBadge label={status.label} variant={status.variant} size="sm" />
+                ) : null}
+                {secondaryBadge ? (
+                  <StatusBadge label={secondaryBadge.label} variant={secondaryBadge.variant} size="sm" />
+                ) : null}
+              </View>
+              <View className="items-end justify-center shrink-0">
+                {rightContent}
+              </View>
+            </View>
+          </View>
+        );
+      }
+
       if (rightContent !== undefined) {
         return (
           <View className="flex-row items-center w-full">

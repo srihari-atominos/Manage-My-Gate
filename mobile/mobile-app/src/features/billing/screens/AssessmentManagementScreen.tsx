@@ -7,6 +7,8 @@ import {
   Pressable,
   TouchableOpacity,
   Modal,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSelector } from 'react-redux';
@@ -460,7 +462,9 @@ export function AssessmentManagementScreen() {
                   onRefresh={fetchAssessments}
                   colors={['#6366f1']}
                 />
-              }>
+              }
+              keyboardShouldPersistTaps="handled"
+            >
               {/* Error Banner */}
               {error ? (
                 <View className="mb-4">
@@ -564,10 +568,9 @@ export function AssessmentManagementScreen() {
         visible={showRunConfirmModal}
         transparent
         animationType="fade"
-        onRequestClose={() => !isExecutingRun && setShowRunConfirmModal(false)}>
-        <Pressable
-          className="flex-1 items-center justify-center bg-black/60 p-4"
-          onPress={() => !isExecutingRun && setShowRunConfirmModal(false)}>
+        onRequestClose={() => { if (!isExecutingRun) setShowRunConfirmModal(false); }}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 bg-black/60">
+          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 16 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <Pressable
             className="w-full max-w-md gap-4 rounded-2xl border border-border bg-card p-5 shadow-xl"
             onPress={(e) => e.stopPropagation()}>
@@ -708,7 +711,8 @@ export function AssessmentManagementScreen() {
               </Button>
             </View>
           </Pressable>
-        </Pressable>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Confirmation Modal for Delete Assessment Rule */}

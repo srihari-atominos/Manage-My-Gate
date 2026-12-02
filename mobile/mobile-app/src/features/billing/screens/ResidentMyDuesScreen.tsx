@@ -3,6 +3,7 @@ import React, { useEffect, useCallback, useState } from 'react';
 import { View, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/common/Button';
@@ -24,6 +25,7 @@ import { InvoiceQRModal } from '../components/InvoiceQRModal';
 import FinancialSuiteBannerCard from '../components/FinancialSuiteBannerCard';
 
 export function ResidentMyDuesScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -141,6 +143,7 @@ export function ResidentMyDuesScreen() {
         ) : null}
 
         <ScrollView
+        {...scrollHandlerProps}
           className="flex-1"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: totalPortfolioDue > 0 ? 150 : 120 }}
@@ -161,7 +164,7 @@ export function ResidentMyDuesScreen() {
           <View className="p-4 pb-2">
             <View className="bg-card border border-border rounded-2xl p-5">
               <View className="flex-row items-center justify-between mb-2 gap-2">
-                <Text numberOfLines={1} className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex-1 min-w-0">
+                <Text numberOfLines={2} className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex-1 min-w-0">
                   {t('total_outstanding_dues', 'Total Outstanding Dues')}
                 </Text>
                 <View className="flex-row items-center bg-primary/10 px-2.5 py-1 rounded-full shrink-0">

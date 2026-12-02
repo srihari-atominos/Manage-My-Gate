@@ -72,7 +72,7 @@ export const IssueReportTable = ({ reports, loading, onViewDetails }) => {
               {t('issueReport.colReporter', { defaultValue: 'Reporter' })}
             </CTableHeaderCell>
             <CTableHeaderCell scope="col" className="col-org">
-              {t('issueReport.colOrg', { defaultValue: 'Organisation' })}
+              {t('issueReport.colOrg', { defaultValue: 'Community' })}
             </CTableHeaderCell>
             <CTableHeaderCell scope="col" className="col-created">
               {t('issueReport.colCreated', { defaultValue: 'Submitted' })}

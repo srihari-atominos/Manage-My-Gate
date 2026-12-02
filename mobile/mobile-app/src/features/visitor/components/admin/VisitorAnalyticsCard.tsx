@@ -56,11 +56,11 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
     <View className={cn('bg-card border border-border rounded-2xl p-4 gap-3.5 shadow-xs', className)}>
       {/* Header Row */}
       <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
-        <View className="flex-row items-center gap-2">
+        <View className="flex-1 min-w-0 flex-row items-center gap-2 me-2">
           <View className="size-8 rounded-full bg-primary/10 items-center justify-center border border-primary/20">
             <TrendingUp size={16} className="text-primary" />
           </View>
-          <Text className="text-sm font-bold text-foreground">Gate Entry Traffic Summary</Text>
+          <Text className="shrink text-sm font-bold text-foreground">Gate Entry Traffic Summary</Text>
         </View>
         <StatusBadge label="Today" variant="success" size="sm" dot />
       </View>

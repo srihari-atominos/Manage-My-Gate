@@ -50,8 +50,8 @@ export function PollOptionRow({
         />
       )}
 
-      <View className="relative z-10 flex-row items-center justify-between">
-        <View className="flex-1 flex-row items-center me-3">
+      <View className="relative z-10 flex-row flex-wrap items-center justify-between gap-y-1.5">
+        <View className="grow shrink basis-[160px] flex-row items-center me-3">
           {/* Radio / Selection Indicator */}
           {(!showResults || isSelected) && (
             <View className="me-2.5">
@@ -74,7 +74,7 @@ export function PollOptionRow({
 
         {/* Dynamic Vote Count & Percentage Badge */}
         {showResults ? (
-          <View className="flex-row items-center gap-1.5">
+          <View className="ms-auto flex-row items-center gap-1.5">
             {isSelected && (
               <View className="bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/30">
                 <Text className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">

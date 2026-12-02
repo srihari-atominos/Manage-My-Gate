@@ -307,7 +307,7 @@ export default function PollDashboardScreen() {
           <Button
             variant="default"
             size="sm"
-            onPress={() => router.navigate('/(resident)/community-engagement/create?type=POLL')}
+            onPress={() => router.push('/(resident)/community-engagement/create?type=POLL')}
             className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full"
             accessibilityRole="button"
             accessibilityLabel="Create Poll"

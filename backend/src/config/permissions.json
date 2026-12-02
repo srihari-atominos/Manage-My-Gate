@@ -50,6 +50,10 @@
   {
     "feature": "directory",
     "actions": ["read", "notes"]
+  },
+  {
+    "feature": "sos",
+    "actions": ["trigger", "respond", "manage"]
   }
 ]
 

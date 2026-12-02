@@ -134,33 +134,34 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             />
           </View>
 
-          {/* Facility Code Chip */}
-          {item.code ? (
-            <View className="absolute bottom-3 left-3 z-10">
-              <View className="bg-black/70 px-2.5 py-1 rounded-lg border border-white/15 shadow-xs">
-                <Text className="text-[10px] font-mono font-bold text-white tracking-widest">
-                  {item.code}
+          {/* Bottom Code & Price Row (flex-row prevents overlap on narrow screens) */}
+          {(item.code || pricingInfo.displayRate) ? (
+            <View className="absolute bottom-3 inset-x-3 flex-row items-center justify-between gap-2 z-10">
+              {item.code ? (
+                <View className="bg-black/70 px-2.5 py-1 rounded-lg border border-white/15 shadow-xs shrink min-w-0">
+                  <Text numberOfLines={1} className="text-[10px] font-mono font-bold text-white tracking-widest">
+                    {item.code}
+                  </Text>
+                </View>
+              ) : (
+                <View />
+              )}
+
+              <View className="bg-card/95 px-3 py-1.5 rounded-xl border border-border/70 shadow-sm flex-row items-center gap-1 shrink-0">
+                <Text className="text-[11px] font-semibold text-muted-foreground">{t('fee', 'Fee').replace(/:+$/, '')}:</Text>
+                <Text className="text-xs font-extrabold text-primary">
+                  {pricingInfo.displayRate}
                 </Text>
               </View>
             </View>
           ) : null}
-
-          {/* Bottom-Right Price Tag Pill on Image */}
-          <View className="absolute bottom-3 right-3 z-10">
-            <View className="bg-card/95 px-3 py-1.5 rounded-xl border border-border/70 shadow-sm flex-row items-center gap-1">
-              <Text className="text-[11px] font-semibold text-muted-foreground">{t('fee', 'Fee')}:</Text>
-              <Text className="text-xs font-extrabold text-primary">
-                {pricingInfo.displayRate}
-              </Text>
-            </View>
-          </View>
         </View>
 
         {/* Card Content & Metadata Body */}
         <View className="p-4 pb-3">
           {/* Title & Location */}
           <View className="mb-2">
-            <Text className="text-lg font-extrabold text-foreground tracking-tight shrink truncate" numberOfLines={1}>
+            <Text className="text-lg font-extrabold text-foreground tracking-tight shrink" numberOfLines={2}>
               {translateText(item.name)}
             </Text>
             <View className="flex-row items-center gap-1 mt-1">
@@ -184,7 +185,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
               <Users size={12} className="text-muted-foreground" />
               <Text className="text-[11px] font-semibold text-foreground">
-                {t('cap', 'Cap')}: {capacity} ({t('max', 'Max')}: {maxHeadcount})
+                {t('cap', 'Cap').replace(/:+$/, '')}: {capacity} ({t('max', 'Max').replace(/:+$/, '')}: {maxHeadcount})
               </Text>
             </View>
 
@@ -219,12 +220,12 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
       </Pressable>
 
       {/* 2. Admin Action Controls Row */}
-      <View className="flex-row items-center justify-between gap-2 px-4 pb-4 pt-3 border-t border-border/40">
+      <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-3 border-t border-border/40">
         <Button
           variant="edit"
           size="sm"
           onPress={() => onEdit(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
+          className="flex-1 min-w-[92px] flex-row items-center justify-center gap-1.5 h-11 px-2 rounded-xl"
           accessibilityLabel={`Edit ${item.name}`}
         >
           <Edit2 size={13} color="#059669" />
@@ -235,18 +236,20 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant={isActive ? 'warning' : 'info'}
           size="sm"
           onPress={() => onToggleStatus(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
+          adjustsFontSizeToFit
+          minimumFontScale={0.78}
+          className="flex-[1.25] min-w-[118px] flex-row items-center justify-center gap-1.5 h-11 px-2 rounded-xl"
           accessibilityLabel={isActive ? `Deactivate ${item.name}` : `Activate ${item.name}`}
         >
           <Power size={13} color={isActive ? '#d97706' : '#245fa8'} />
-          <Text>{isActive ? t('deactivate', 'Deactivate') : t('activate', 'Activate')}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{isActive ? t('deactivate', 'Deactivate') : t('activate', 'Activate')}</Text>
         </Button>
 
         <Button
           variant="destructive-outline"
           size="sm"
           onPress={() => onDelete(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
+          className="flex-1 min-w-[92px] flex-row items-center justify-center gap-1.5 h-11 px-2 rounded-xl"
           accessibilityLabel={`Delete ${item.name}`}
         >
           <Trash2 size={13} color="#e11d48" />

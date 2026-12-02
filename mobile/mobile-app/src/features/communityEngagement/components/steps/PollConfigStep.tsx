@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, TouchableOpacity, ScrollView, Switch, Platform } from 'react-native';
+import { View, TouchableOpacity, Switch, Platform } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import {
@@ -64,7 +65,8 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
+      extraScrollHeight={80}
       className="flex-1 px-4 py-3"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
@@ -375,7 +377,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
           </View>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 
