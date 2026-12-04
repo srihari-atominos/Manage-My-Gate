@@ -4,18 +4,15 @@ import {
   TouchableOpacity,
   Modal,
   FlatList,
-  Pressable,
   TextInput as RNTextInput,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
-import { ChevronDown, Check, CheckCircle2, AlertCircle, Search } from 'lucide-react-native';
+import { ChevronDown, Check, CheckCircle2, AlertCircle, Search, X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js';
 import { cn } from '../../lib/utils';
 import { Text } from '../ui/text';
 import { useTranslation } from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
-import { useResponsive } from '../../lib/theme/responsive';
 import {
   examplePhone,
   getDefaultPhoneCountry,
@@ -71,36 +68,6 @@ const buildFullNumber = (digits: string, country: PhoneCountry): string => {
   return parsed && parsed.isPossible() ? parsed.number : `${country.dialCode}${digits}`;
 };
 
-/**
- * Country marker shown beside the dial code: the ISO code in a small chip.
- * Flag emoji are not used because they do not render on every device and build.
- */
-const CountryBadge: React.FC<{ code: string; size?: 'sm' | 'lg'; onNavy?: boolean }> = ({
-  code,
-  size = 'sm',
-  onNavy = false,
-}) => (
-  <View
-    className={cn(
-      'items-center justify-center rounded-md',
-      size === 'lg' ? 'h-8 w-11' : 'h-6 w-8',
-      onNavy ? 'bg-navy-foreground/15' : 'bg-primary/10'
-    )}
-  >
-    <Text
-      skipTranslate
-      allowFontScaling={false}
-      className={cn(
-        'font-bold tracking-wide',
-        size === 'lg' ? 'text-xs' : 'text-2xs',
-        onNavy ? 'text-navy-foreground' : 'text-primary-ink'
-      )}
-    >
-      {code}
-    </Text>
-  </View>
-);
-
 export const PhoneInput: React.FC<PhoneInputProps> = ({
   label = 'Mobile Number',
   required = false,
@@ -134,7 +101,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
 }) => {
   const { translateText } = useTranslation();
   const { colors } = useTheme();
-  const { dialogMaxWidth } = useResponsive();
+  const insets = useSafeAreaInsets();
   const isGlass = variant === 'glass';
   const isNavy = variant === 'navy';
   const [selectedCountry, setSelectedCountry] = useState<PhoneCountry>(() =>
@@ -178,6 +145,11 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   }, [searchQuery]);
 
   const maxDigits = maxNationalDigits(selectedCountry.code);
+
+  const closePicker = () => {
+    setIsPickerVisible(false);
+    setSearchQuery('');
+  };
 
   const handleCountrySelect = (country: PhoneCountry) => {
     setSelectedCountry(country);
@@ -269,7 +241,6 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           accessibilityLabel={`Selected country ${selectedCountry.name}, dial code ${selectedCountry.dialCode}. Tap to change.`}
           testID={testID ? `${testID}-country` : undefined}
         >
-          <CountryBadge code={selectedCountry.code} onNavy={isNavy} />
           <Text className={cn('text-sm font-semibold', isNavy ? 'text-navy-foreground' : 'text-foreground', codeClassName)}>
             {selectedCountry.dialCode}
           </Text>
@@ -377,86 +348,80 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
         <Text className="mt-1.5 ms-0.5 text-xs font-medium text-muted-foreground">{helperText}</Text>
       )}
 
-      {/* Country Selection Modal */}
-      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
+      {/* Country Selection: full-screen list so every country is reachable on a phone */}
+      <Modal
+        supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
         visible={isPickerVisible}
-        transparent
-        statusBarTranslucent={true}
-        animationType="fade"
-        onRequestClose={() => {
-          setIsPickerVisible(false);
-          setSearchQuery('');
-        }}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        statusBarTranslucent
+        onRequestClose={closePicker}
         testID="country-picker-modal"
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={{ flex: 1 }}
+        <View
+          className="flex-1 bg-background"
+          style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom }}
         >
-          <Pressable
-            className="flex-1 items-center justify-center p-4"
-            style={{ backgroundColor: colors.overlay }}
-            onPress={() => {
-              setIsPickerVisible(false);
-              setSearchQuery('');
-            }}
-          >
-            <Pressable
-              className="max-h-[480px] w-full rounded-3xl bg-popover p-4 shadow-2xl"
-              style={{ maxWidth: Math.min(dialogMaxWidth, 400) }}
-              onPress={(e) => e.stopPropagation()}
+          <View className="flex-row items-center justify-between px-5 pb-3">
+            <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
+              {translateText('Select country code')}
+            </Text>
+            <TouchableOpacity
+              onPress={closePicker}
+              accessibilityRole="button"
+              accessibilityLabel={translateText('Close')}
+              hitSlop={10}
+              className="h-11 w-11 items-center justify-center rounded-full bg-muted"
             >
-              <Text className="mb-3 px-1 text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
-                Select Country
-              </Text>
+              <X size={20} color={colors.foreground} />
+            </TouchableOpacity>
+          </View>
 
-              <View className="mb-3 min-h-[48px] flex-row items-center gap-2.5 rounded-full bg-muted px-4">
-                <Search size={20} color={colors.mutedForeground} />
-                <RNTextInput
-                  className="h-full min-w-0 flex-1 p-0 text-sm font-medium text-foreground"
-                  style={{ outlineStyle: 'none', includeFontPadding: false, textAlignVertical: 'center' } as any}
-                  placeholder={translateText('Search country or code...')}
-                  placeholderTextColor={colors.subtle}
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                  autoCapitalize="none"
-                />
-              </View>
+          <View className="mx-5 mb-3 min-h-[48px] flex-row items-center gap-2.5 rounded-full bg-muted px-4">
+            <Search size={20} color={colors.mutedForeground} />
+            <RNTextInput
+              className="h-full min-w-0 flex-1 p-0 text-sm font-medium text-foreground"
+              style={{ outlineStyle: 'none', includeFontPadding: false, textAlignVertical: 'center' } as any}
+              placeholder={translateText('Search country or code...')}
+              placeholderTextColor={colors.subtle}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              autoCapitalize="none"
+            />
+          </View>
 
-              <FlatList
-                data={filteredCountries}
-                keyExtractor={(item) => item.code}
-                keyboardShouldPersistTaps="handled"
-                initialNumToRender={20}
-                windowSize={7}
-                renderItem={({ item }) => (
-                  <TouchableOpacity
-                    onPress={() => handleCountrySelect(item)}
-                    className={cn(
-                      'mb-1 min-h-[52px] flex-row items-center justify-between rounded-2xl px-3 py-2',
-                      selectedCountry.code === item.code ? 'bg-primary/10' : 'active:bg-muted'
-                    )}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: selectedCountry.code === item.code }}
-                  >
-                    <View className="min-w-0 flex-1 flex-row items-center">
-                      <View className="me-3">
-                        <CountryBadge code={item.code} size="lg" />
-                      </View>
-                      <View className="min-w-0 flex-1">
-                        <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{item.name}</Text>
-                        <Text className="text-xs text-muted-foreground">{item.dialCode}</Text>
-                      </View>
-                    </View>
-                    {selectedCountry.code === item.code && (
-                      <Check size={20} color={colors.primary} />
-                    )}
-                  </TouchableOpacity>
-                )}
-              />
-            </Pressable>
-          </Pressable>
-        </KeyboardAvoidingView>
+          <FlatList
+            data={filteredCountries}
+            keyExtractor={(item) => item.code}
+            keyboardShouldPersistTaps="handled"
+            initialNumToRender={30}
+            windowSize={9}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
+            renderItem={({ item }) => {
+              const isSelected = selectedCountry.code === item.code;
+              return (
+                <TouchableOpacity
+                  onPress={() => handleCountrySelect(item)}
+                  className={cn(
+                    'mb-1 min-h-[56px] flex-row items-center justify-between rounded-2xl px-4 py-3',
+                    isSelected ? 'bg-primary/10' : ''
+                  )}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.name} ${item.dialCode}`}
+                  accessibilityState={{ selected: isSelected }}
+                >
+                  <Text className="min-w-0 flex-1 pe-3 text-base font-semibold text-foreground" numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-base font-bold text-primary-ink">{item.dialCode}</Text>
+                    {isSelected ? <Check size={20} color={colors.primary} /> : null}
+                  </View>
+                </TouchableOpacity>
+              );
+            }}
+          />
+        </View>
       </Modal>
     </View>
   );
