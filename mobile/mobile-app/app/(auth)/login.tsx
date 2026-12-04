@@ -49,7 +49,6 @@ import {
   NahomHouseH,
   NahomThemedTitle,
 } from '@/components/auth/NahomBrandLogo';
-import { AuthMethodSelector } from '@/components/auth/AuthMethodSelector';
 import { AppleIcon, GoogleIcon } from '@/components/auth/SocialAuthButton';
 import { PressableScale } from '@/lib/theme/motion';
 import { TextInput } from '@/components/forms/TextInput';
@@ -993,7 +992,7 @@ export default function LoginScreen() {
       <Text accessibilityRole="header" className="text-center text-2xl font-extrabold tracking-tight text-foreground">
         {t('welcome_to_nahom', 'Welcome to NAHOM')}
       </Text>
-      <Text className="mb-3 text-center text-sm font-medium text-muted-foreground">
+      <Text className="text-center text-sm font-medium text-muted-foreground">
         {t('welcome_tagline', 'Your gated community, now in your hands')}
       </Text>
 
@@ -1010,7 +1009,7 @@ export default function LoginScreen() {
         disabled={anySubmitting}
       />
 
-      <View className="my-2 flex-row items-center gap-3">
+      <View className="flex-row items-center gap-3">
         <View className="h-px flex-1 bg-border" />
         <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
           {t('or_continue_with', 'Or Continue With')}
@@ -1114,17 +1113,6 @@ export default function LoginScreen() {
           </View>
         )}
 
-        {/* Email / Phone Toggle */}
-        <AuthMethodSelector
-          value={authMode}
-          onChange={(mode) => { Keyboard.dismiss(); setAuthMode(mode); }}
-          emailLabel={t('email_id', 'Email ID')}
-          otpLabel={t('phone_no', 'Phone No')}
-          reduceMotion={reduceMotion}
-          disabled={isSubmittingBasic || isSubmittingPhone || googleLoading}
-          tone="dark"
-        />
-
         {authMode === 'basic' ? (
           /* Email + OTP Form */
           <View className="gap-4">
@@ -1226,35 +1214,6 @@ export default function LoginScreen() {
           </View>
         )}
       </View>
-
-      {/* OR CONTINUE WITH Divider and social options; hidden while a code is entered so it stays on screen */}
-      {!otpSent && (
-        <>
-          <View className={isCompact ? 'flex-row items-center my-4 gap-3' : 'flex-row items-center my-5 gap-3'}>
-            <View className="flex-1 h-px bg-border" />
-            <Text className="text-micro font-bold tracking-widest uppercase text-muted-foreground">
-              {t('or_continue_with', 'Or Continue With')}
-            </Text>
-            <View className="flex-1 h-px bg-border" />
-          </View>
-          <View className="gap-3 w-full">
-            <AuthPillButton
-              label={t('continue_with_google', 'Continue with Google')}
-              icon={<GoogleIcon size={18} />}
-              onPress={() => { void handleGoogleSignIn(); }}
-              loading={googleLoading}
-              disabled={anySubmitting}
-            />
-            <AuthPillButton
-              label={t('continue_with_apple', 'Continue with Apple')}
-              icon={<AppleIcon size={18} color="#FFFFFF" />}
-              onPress={() => { void handleAppleSignIn(); }}
-              loading={appleLoading}
-              disabled={anySubmitting || googleLoading}
-            />
-          </View>
-        </>
-      )}
 
       {/* Legal Links: Privacy Policy & Terms of Service (App Store Review Guideline 5.1.1) */}
       <View className="flex-row items-center justify-center gap-2 mt-5">
@@ -1362,8 +1321,6 @@ export default function LoginScreen() {
   return (
     <View className="flex-1 overflow-hidden relative" style={[{ backgroundColor: brand.navy }, AUTH_DARK_VARS]}>
       {heroBackdrop}
-      {/* Keeps the area revealed by a bottom over-scroll the same colour as the sheet */}
-      <View className="absolute left-0 right-0 bottom-0 bg-background" style={{ height: '30%' }} pointerEvents="none" />
 
       <KeyboardAwareScrollView
         ref={scrollRef}
@@ -1396,7 +1353,10 @@ export default function LoginScreen() {
             backgroundColor: 'transparent',
           }}
         >
-          {entryStage === 'welcome' ? renderWelcome() : form}
+          {entryStage === 'welcome' ? (
+            // Options sit at the bottom, nearest the thumb; the photo hero carries the space above.
+            <View style={{ flex: 1, justifyContent: 'flex-end' }}>{renderWelcome()}</View>
+          ) : form}
         </Animated.View>
       </KeyboardAwareScrollView>
     </View>
