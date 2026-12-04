@@ -83,7 +83,7 @@ export function FinancialHistoryDetailModal({
         </View>
 
         {/* Domain-Specific Details Grid */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3 mb-4">
+        <View className="bg-card shadow-xs rounded-2xl p-4 gap-3 mb-4">
           {/* Common Date Row */}
           <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
             <Text className="text-xs text-muted-foreground shrink-0">{t('date_and_time', 'Date & Time')}</Text>

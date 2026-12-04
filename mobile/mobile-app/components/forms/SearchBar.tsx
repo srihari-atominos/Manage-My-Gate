@@ -53,8 +53,8 @@ export const SearchBar = ({
     <View className={cn('w-full', className)}>
       <View
         className={cn(
-          'min-h-[48px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5',
-          isFocused && 'border-[1.5px] border-primary',
+          'min-h-[48px] flex-row items-center gap-2.5 rounded-full border border-transparent bg-card px-4 shadow-xs',
+          isFocused && 'border-primary',
           containerClassName
         )}
       >

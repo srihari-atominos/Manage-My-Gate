@@ -37,14 +37,14 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
       <TouchableOpacity
         onPress={() => setIsOpen(true)}
         activeOpacity={0.7}
-        className="min-h-11 flex-row items-center gap-2 rounded-xl border border-input bg-card px-3 py-1.5"
+        className="min-h-11 flex-row items-center gap-2 rounded-full bg-card px-3.5 py-1.5 shadow-xs"
         accessibilityRole="button"
         accessibilityLabel={`${displayLabel}: ${value}`}
       >
         <Text className="text-2xs font-medium text-muted-foreground">
           {displayLabel}
         </Text>
-        <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-0.5">
+        <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-0.5">
           <Text className="text-xs font-bold text-foreground">
             {value}
           </Text>
@@ -94,7 +94,7 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
                     onPress={() => handleSelect(opt)}
                     activeOpacity={0.7}
                     className={cn(
-                      'min-h-11 flex-row items-center justify-between rounded-xl px-3 py-2',
+                      'min-h-11 flex-row items-center justify-between rounded-full px-4 py-2',
                       isSelected ? 'bg-primary/10' : 'active:bg-muted'
                     )}
                     accessibilityRole="checkbox"

@@ -71,7 +71,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
           {/* Camera-first header */}
           <View className="flex-row items-center justify-between gap-3 px-4 pb-4">
             <View className="min-w-0 flex-1 flex-row items-center gap-3">
-              <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary">
+              <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary">
                 <ScanLine size={20} color={brand.navy} />
               </View>
               <View className="min-w-0 flex-1">

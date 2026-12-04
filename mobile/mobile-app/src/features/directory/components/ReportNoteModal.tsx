@@ -5,6 +5,7 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { ShieldAlert, Check, Flag, AlertTriangle } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 export interface ReportNoteModalProps {
   visible: boolean;
@@ -42,6 +43,7 @@ export function ReportNoteModal({
   contentNoun = 'note',
 }: ReportNoteModalProps) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [selectedReason, setSelectedReason] = useState<string>('harassment');
   const [blockAuthorChecked, setBlockAuthorChecked] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -72,13 +74,13 @@ export function ReportNoteModal({
         contentContainerClassName="gap-4 pb-6"
       >
         {/* Banner with notice of policy */}
-        <View className="bg-destructive/10 border border-destructive/25 rounded-2xl p-3.5 flex-row items-start gap-3">
-          <ShieldAlert size={20} className="text-destructive shrink-0 mt-0.5" />
-          <View className="flex-1">
-            <Text className="text-xs font-bold text-destructive">
+        <View className="flex-row items-start gap-3 rounded-2xl bg-danger-soft p-3.5">
+          <ShieldAlert size={20} color={colors.danger} />
+          <View className="min-w-0 flex-1">
+            <Text className="text-xs font-bold text-danger">
               {t('safety_first_title', 'Zero Tolerance for Objectionable Content')}
             </Text>
-            <Text className="text-[11.5px] text-muted-foreground mt-0.5 leading-relaxed">
+            <Text className="mt-0.5 text-2xs font-medium leading-relaxed text-muted-foreground">
               {t(
                 'safety_first_desc',
                 'Nahom enforces strict community safety guidelines. Reports are logged and reviewed by administration immediately.'
@@ -88,8 +90,8 @@ export function ReportNoteModal({
         </View>
 
         {/* Note Preview Quote */}
-        <View className="bg-secondary/40 border border-border rounded-xl p-3">
-          <Text className="text-[11px] font-semibold text-muted-foreground mb-1">
+        <View className="rounded-2xl bg-muted p-3.5">
+          <Text className="mb-1 text-2xs font-semibold text-muted-foreground">
             {t('reported_note_by', `Reported ${contentNoun.charAt(0).toUpperCase()}${contentNoun.slice(1)} by`)} {authorName}:
           </Text>
           <Text className="text-xs italic text-foreground" numberOfLines={2}>
@@ -99,11 +101,11 @@ export function ReportNoteModal({
 
         {/* Category List */}
         <View className="gap-2">
-          <Text className="text-xs font-bold text-foreground">
+          <Text className="text-sm font-bold text-foreground">
             {t('select_report_reason', `Why are you reporting this ${contentNoun}?`)}
           </Text>
 
-          <View className="gap-1.5">
+          <View className="gap-2">
             {REPORT_CATEGORIES.map((category) => {
               const isSelected = selectedReason === category.id;
               return (
@@ -111,23 +113,23 @@ export function ReportNoteModal({
                   key={category.id}
                   activeOpacity={0.7}
                   onPress={() => setSelectedReason(category.id)}
-                  className={`p-3 rounded-xl border flex-row items-center justify-between transition-colors ${
+                  className={`min-h-touch flex-row items-center justify-between rounded-2xl border p-3.5 ${
                     isSelected
-                      ? 'bg-primary/10 border-primary/50'
-                      : 'bg-card border-border hover:bg-muted/40'
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border/60 bg-card'
                   }`}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: isSelected }}
                 >
-                  <View className="flex-1 pe-2">
+                  <View className="min-w-0 flex-1 pe-2">
                     <Text
-                      className={`text-xs font-semibold ${
-                        isSelected ? 'text-primary' : 'text-foreground'
+                      className={`text-xs text-foreground ${
+                        isSelected ? 'font-bold' : 'font-semibold'
                       }`}
                     >
                       {category.label}
                     </Text>
-                    <Text className="text-[10.5px] text-muted-foreground mt-0.5">
+                    <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
                       {category.desc}
                     </Text>
                   </View>
@@ -135,11 +137,11 @@ export function ReportNoteModal({
                   <View
                     className={`size-5 rounded-full border items-center justify-center shrink-0 ${
                       isSelected
-                        ? 'bg-primary border-primary'
-                        : 'border-muted-foreground/40 bg-transparent'
+                        ? 'border-primary bg-primary'
+                        : 'border-input bg-transparent'
                     }`}
                   >
-                    {isSelected && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
+                    {isSelected && <Check size={12} color={colors.onPrimary} strokeWidth={3} />}
                   </View>
                 </TouchableOpacity>
               );
@@ -151,34 +153,34 @@ export function ReportNoteModal({
         <TouchableOpacity
           activeOpacity={0.75}
           onPress={() => setBlockAuthorChecked(!blockAuthorChecked)}
-          className="flex-row items-center gap-2.5 p-3 rounded-xl bg-muted/40 border border-border"
+          className="min-h-touch flex-row items-center gap-3 rounded-2xl bg-muted p-3.5"
           accessibilityRole="checkbox"
           accessibilityState={{ checked: blockAuthorChecked }}
         >
           <View
             className={`size-5 rounded-md border items-center justify-center shrink-0 ${
               blockAuthorChecked
-                ? 'bg-destructive border-destructive'
-                : 'border-muted-foreground/40 bg-card'
+                ? 'border-destructive bg-destructive'
+                : 'border-input bg-card'
             }`}
           >
-            {blockAuthorChecked && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
+            {blockAuthorChecked && <Check size={12} color={colors.onDestructive} strokeWidth={3} />}
           </View>
-          <View className="flex-1">
+          <View className="min-w-0 flex-1">
             <Text className="text-xs font-semibold text-foreground">
               {t('also_block_resident', 'Also block this neighbor')}
             </Text>
-            <Text className="text-[10.5px] text-muted-foreground">
+            <Text className="text-2xs font-medium text-muted-foreground">
               {t('block_resident_help', 'Their notes and comments will no longer be visible to you.')}
             </Text>
           </View>
         </TouchableOpacity>
 
         {/* Action Buttons */}
-        <View className="flex-row gap-2.5 pt-2">
+        <View className="flex-row gap-3 pt-2">
           <Button
             variant="outline"
-            className="flex-1 rounded-xl h-11"
+            className="min-w-0 flex-1"
             onPress={onClose}
             disabled={isSubmitting}
           >
@@ -187,7 +189,7 @@ export function ReportNoteModal({
 
           <Button
             variant="destructive"
-            className="flex-1 rounded-xl h-11"
+            className="min-w-0 flex-1"
             onPress={handleSubmit}
             loading={isSubmitting}
             leftIcon={Flag}

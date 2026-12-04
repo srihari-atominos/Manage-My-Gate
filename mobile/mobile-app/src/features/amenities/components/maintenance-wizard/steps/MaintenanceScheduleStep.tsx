@@ -112,12 +112,12 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
         description="Repeat this upkeep on a scheduled cadence (e.g. every Monday or monthly)"
         value={isRecurring}
         onValueChange={onToggleRecurring}
-        className="p-3.5 bg-card border border-border rounded-2xl"
+        className="p-3.5 bg-card rounded-3xl shadow-sm"
       />
 
       {!isRecurring ? (
         /* ── One-Off Window Schedule ────────────────────────────── */
-        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
           <View className="flex-row items-center gap-2 pb-1 border-b border-border/50">
             <Calendar size={15} className="text-primary" />
             <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -202,7 +202,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
         </View>
       ) : (
         /* ── Recurring Series Configuration ─────────────────────── */
-        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
           <View className="flex-row items-center gap-2 pb-1 border-b border-border/50">
             <Repeat size={15} className="text-info" />
             <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -251,12 +251,12 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                       onPress={() => onToggleDay(d.value)}
                       activeOpacity={0.7}
                       className={`flex-1 py-2 rounded-xl border items-center justify-center ${
-                        isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                        isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
                       }`}
                     >
                       <Text
                         className={`text-xs font-bold ${
-                          isSelected ? 'text-background' : 'text-foreground'
+                          isSelected ? 'text-primary-foreground' : 'text-foreground'
                         }`}
                       >
                         {d.label}
@@ -334,7 +334,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
             </View>
 
             {isOngoing ? (
-              <View className="p-3 bg-muted/30 border border-border/70 rounded-xl flex-row items-center gap-2">
+              <View className="p-3 bg-muted rounded-xl flex-row items-center gap-2">
                 <Repeat size={15} className="text-primary shrink-0" />
                 <Text className="text-xs text-muted-foreground flex-1">
                   Repeats automatically on schedule until manually cancelled or paused.

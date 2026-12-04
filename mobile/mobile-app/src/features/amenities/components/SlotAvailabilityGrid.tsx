@@ -114,7 +114,7 @@ export function SlotAvailabilityGrid({
               className={cn(
                 'w-[48.5%] min-h-[96px] flex-col justify-between rounded-xl border p-3 active:opacity-80',
                 isSelected
-                  ? 'border-foreground bg-foreground'
+                  ? 'border-primary bg-primary'
                   : isAvailable
                   ? 'border-border bg-card'
                   : 'border-transparent bg-muted'
@@ -127,7 +127,7 @@ export function SlotAvailabilityGrid({
                     size={14}
                     color={
                       isSelected
-                        ? colors.background
+                        ? colors.onPrimary
                         : isAvailable
                         ? colors.foreground
                         : colors.mutedForeground
@@ -138,7 +138,7 @@ export function SlotAvailabilityGrid({
                     className={cn(
                       'min-w-0 flex-1 text-xs font-bold',
                       isSelected
-                        ? 'text-background'
+                        ? 'text-primary-foreground'
                         : isAvailable
                         ? 'text-foreground'
                         : 'text-muted-foreground'
@@ -149,8 +149,8 @@ export function SlotAvailabilityGrid({
                 </View>
 
                 {isSelected && (
-                  <View className="h-4 w-4 items-center justify-center rounded-full bg-primary">
-                    <Check size={10} color={colors.onPrimary} />
+                  <View className="h-4 w-4 items-center justify-center rounded-full bg-primary-foreground">
+                    <Check size={10} color={colors.primary} />
                   </View>
                 )}
               </View>
@@ -165,7 +165,7 @@ export function SlotAvailabilityGrid({
 
                 <Text
                   variant="muted"
-                  className={cn('text-2xs font-medium', isSelected ? 'text-background' : 'text-muted-foreground')}
+                  className={cn('text-2xs font-medium', isSelected ? 'text-primary-foreground' : 'text-muted-foreground')}
                 >
                   {isAvailable ? `${availableCount} Left` : 'Full'}
                 </Text>

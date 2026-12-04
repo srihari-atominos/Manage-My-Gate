@@ -8,6 +8,8 @@ import { DetailRow } from '@/components/ui/DetailRow';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
+import Animated from 'react-native-reanimated';
+import { enter } from '@/lib/theme/motion';
 import { CircleCheck, CircleX, CircleAlert, DoorOpen, RefreshCw, Clock } from 'lucide-react-native';
 
 export interface ScanResultData {
@@ -94,8 +96,9 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
       <View className="gap-4 pb-2">
         {/* Verification Status Header Banner */}
         <View className="items-center justify-center pt-2 pb-1 gap-2">
-          <View
-            className={`h-16 w-16 items-center justify-center rounded-full ${
+          <Animated.View
+            entering={enter.pop()}
+            className={`h-20 w-20 items-center justify-center rounded-full ${
               isSuccess
                 ? 'bg-success-soft'
                 : requiresServerDecision
@@ -118,7 +121,7 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
                   : 'text-danger'
               }
             />
-          </View>
+          </Animated.View>
 
           <StatusBadge label={statusLabel} variant={statusVariant} dot={isSuccess} size="md" />
 
@@ -134,7 +137,7 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
         </View>
 
         {/* Passholder Summary Card */}
-        <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-3.5">
+        <View className="flex-row items-center gap-3 rounded-3xl bg-muted p-4">
           <Avatar
             source={result.visitorPhoto ? { uri: result.visitorPhoto } : null}
             fallback={fallbackInitial}
@@ -143,7 +146,7 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
           />
 
           <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {result.visitorName || 'Pass Holder'}
             </Text>
             {Boolean(result.visitorPhone) && (

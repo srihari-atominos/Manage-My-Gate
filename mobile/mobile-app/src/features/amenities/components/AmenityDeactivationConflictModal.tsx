@@ -38,7 +38,7 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
       <View className="flex-1 justify-center items-center bg-navy/60 p-4">
         <View
           className={cn(
-            'bg-card rounded-3xl p-6 mx-4 w-full max-w-md shadow-2xl border border-border/60',
+            'bg-card rounded-3xl p-6 mx-4 w-full max-w-md shadow-2xl',
             Platform.select({
               web: 'transition-all duration-200',
             })

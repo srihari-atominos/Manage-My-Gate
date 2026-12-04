@@ -25,7 +25,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
       ) : null}
       <View
         className={cn(
-          'overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs',
+          'overflow-hidden rounded-3xl bg-card shadow-sm',
           className
         )}
       >

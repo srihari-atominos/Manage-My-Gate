@@ -9,6 +9,15 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useReducedMotion,
+  useScrollViewOffset,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import { useTranslation } from '../../src/utils/i18n';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
@@ -56,9 +65,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_welcome_sub',
     defaultSubTitle: 'Connected harmony & security around home.',
     icon: Building2,
-    roleRoutes: [
-      { id: 'all_features', route: '/(resident)/all-features' },
-    ],
+    roleRoutes: [{ id: 'all_features', route: '/(resident)/all-features' }],
   },
   {
     id: '2',
@@ -69,9 +76,17 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     defaultSubTitle: 'Create guest passes for touchless verification.',
     icon: ShieldCheck,
     roleRoutes: [
-      { id: 'visitor_gate_console', permission: 'visitor:guard', route: '/(resident)/visitor/gate-console' },
+      {
+        id: 'visitor_gate_console',
+        permission: 'visitor:guard',
+        route: '/(resident)/visitor/gate-console',
+      },
       { id: 'visitor_admin_dashboard', permission: 'visitor:admin', route: '/(resident)/visitor' },
-      { id: 'visitor_resident_passes', permission: 'visitor:resident', route: '/(resident)/visitor' },
+      {
+        id: 'visitor_resident_passes',
+        permission: 'visitor:resident',
+        route: '/(resident)/visitor',
+      },
     ],
   },
   {
@@ -83,9 +98,21 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     defaultSubTitle: 'Reserve community facilities & sports courts.',
     icon: Sparkles,
     roleRoutes: [
-      { id: 'amenities_scanner', permission: 'amenity:verify_pass', route: '/(resident)/amenities/scanner' },
-      { id: 'amenities_dashboard', permission: 'amenities:dashboard', route: '/(resident)/admin/amenities/dashboard' },
-      { id: 'amenities_discover', permission: 'amenities:discover', route: '/(resident)/amenities/discover' },
+      {
+        id: 'amenities_scanner',
+        permission: 'amenity:verify_pass',
+        route: '/(resident)/amenities/scanner',
+      },
+      {
+        id: 'amenities_dashboard',
+        permission: 'amenities:dashboard',
+        route: '/(resident)/admin/amenities/dashboard',
+      },
+      {
+        id: 'amenities_discover',
+        permission: 'amenities:discover',
+        route: '/(resident)/amenities/discover',
+      },
     ],
   },
   {
@@ -97,9 +124,21 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     defaultSubTitle: 'Pay maintenance dues & top up wallet.',
     icon: Wallet,
     roleRoutes: [
-      { id: 'billing_dashboard', permission: 'billing:billing_hub', route: '/(resident)/admin/billing' },
-      { id: 'billing_my_dues', permission: 'billing:my_dues', route: '/(resident)/billing/my-dues' },
-      { id: 'billing_my_invoices', permission: 'billing:my_invoices', route: '/(resident)/billing/my-dues' },
+      {
+        id: 'billing_dashboard',
+        permission: 'billing:billing_hub',
+        route: '/(resident)/admin/billing',
+      },
+      {
+        id: 'billing_my_dues',
+        permission: 'billing:my_dues',
+        route: '/(resident)/billing/my-dues',
+      },
+      {
+        id: 'billing_my_invoices',
+        permission: 'billing:my_invoices',
+        route: '/(resident)/billing/my-dues',
+      },
       { id: 'billing_wallet', permission: 'billing:action_center', route: '/(resident)/wallet' },
     ],
   },
@@ -112,10 +151,26 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     defaultSubTitle: 'Quick ticketing, live SLA & resolution.',
     icon: Wrench,
     roleRoutes: [
-      { id: 'complaints_assignee', permission: 'complaints:assignee', route: '/(resident)/complaints/assignee' },
-      { id: 'complaints_dashboard', permission: 'complaints:dashboard', route: '/(resident)/admin/complaints/dashboard' },
-      { id: 'complaints_track_requests', permission: 'complaints:track_requests', route: '/(resident)/complaints/my-tickets' },
-      { id: 'complaints_raise_ticket', permission: 'complaints:raise_ticket', route: '/(resident)/complaints/my-tickets' },
+      {
+        id: 'complaints_assignee',
+        permission: 'complaints:assignee',
+        route: '/(resident)/complaints/assignee',
+      },
+      {
+        id: 'complaints_dashboard',
+        permission: 'complaints:dashboard',
+        route: '/(resident)/admin/complaints/dashboard',
+      },
+      {
+        id: 'complaints_track_requests',
+        permission: 'complaints:track_requests',
+        route: '/(resident)/complaints/my-tickets',
+      },
+      {
+        id: 'complaints_raise_ticket',
+        permission: 'complaints:raise_ticket',
+        route: '/(resident)/complaints/my-tickets',
+      },
     ],
   },
   {
@@ -127,9 +182,21 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     defaultSubTitle: 'Official circulars, live voting & broadcasts.',
     icon: Megaphone,
     roleRoutes: [
-      { id: 'community_engagement_manage', permission: 'notices:admin', route: '/(resident)/admin/community-engagement/ledger' },
-      { id: 'community_engagement', permission: 'notices:read', route: '/(resident)/community-engagement' },
-      { id: 'notices_active_board', permission: 'notices:active_board', route: '/(resident)/community-engagement' },
+      {
+        id: 'community_engagement_manage',
+        permission: 'notices:admin',
+        route: '/(resident)/admin/community-engagement/ledger',
+      },
+      {
+        id: 'community_engagement',
+        permission: 'notices:read',
+        route: '/(resident)/community-engagement',
+      },
+      {
+        id: 'notices_active_board',
+        permission: 'notices:active_board',
+        route: '/(resident)/community-engagement',
+      },
     ],
   },
   {
@@ -141,10 +208,30 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     defaultSubTitle: 'Roster, attendance, household staff & duty passes.',
     icon: Users,
     roleRoutes: [
-      { id: 'admin_staff_directory', permission: 'staff:view', categoryKey: 'staff_management', route: '/(resident)/admin/staff/directory' },
-      { id: 'admin_staff_attendance', permission: 'staff:attendance', categoryKey: 'staff_management', route: '/(resident)/admin/staff/attendance' },
-      { id: 'admin_staff_allocations', permission: 'staff:assign_unit', categoryKey: 'staff_management', route: '/(resident)/staff/my-staff' },
-      { id: 'admin_staff_portal', permission: 'staff:view_own', categoryKey: 'staff_management', route: '/(resident)/staff/dashboard' },
+      {
+        id: 'admin_staff_directory',
+        permission: 'staff:view',
+        categoryKey: 'staff_management',
+        route: '/(resident)/admin/staff/directory',
+      },
+      {
+        id: 'admin_staff_attendance',
+        permission: 'staff:attendance',
+        categoryKey: 'staff_management',
+        route: '/(resident)/admin/staff/attendance',
+      },
+      {
+        id: 'admin_staff_allocations',
+        permission: 'staff:assign_unit',
+        categoryKey: 'staff_management',
+        route: '/(resident)/staff/my-staff',
+      },
+      {
+        id: 'admin_staff_portal',
+        permission: 'staff:view_own',
+        categoryKey: 'staff_management',
+        route: '/(resident)/staff/dashboard',
+      },
     ],
   },
   {
@@ -156,8 +243,18 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     defaultSubTitle: 'Connect with neighbors, emergency contacts & villas.',
     icon: ContactRound,
     roleRoutes: [
-      { id: 'community_directory', permission: 'directory:read', categoryKey: 'community_directory', route: '/(resident)/directory' },
-      { id: 'community_notes', permission: 'notes:read', categoryKey: 'community_directory', route: '/(resident)/notes' },
+      {
+        id: 'community_directory',
+        permission: 'directory:read',
+        categoryKey: 'community_directory',
+        route: '/(resident)/directory',
+      },
+      {
+        id: 'community_notes',
+        permission: 'notes:read',
+        categoryKey: 'community_directory',
+        route: '/(resident)/notes',
+      },
     ],
   },
 ];
@@ -172,6 +269,94 @@ interface HeroBannerProps {
 
 /** Space between slides while swiping. The card itself stays flush with the content edges. */
 const SLIDE_GAP = 12;
+
+interface SlideMotionProps {
+  index: number;
+  pageWidth: number;
+  scrollX: SharedValue<number>;
+  children: React.ReactNode;
+}
+
+/**
+ * Scroll-linked slide: the card settles to full size as it centres and eases
+ * back as it leaves, so swiping feels like turning through a deck.
+ */
+const BannerSlideMotion: React.FC<SlideMotionProps> = ({ index, pageWidth, scrollX, children }) => {
+  const reduceMotion = useReducedMotion();
+  const style = useAnimatedStyle(() => {
+    if (reduceMotion || pageWidth <= 0) return { opacity: 1, transform: [{ scale: 1 }] };
+    const position = scrollX.value / pageWidth - index;
+    return {
+      opacity: interpolate(position, [-1, 0, 1], [0.55, 1, 0.55], Extrapolation.CLAMP),
+      transform: [
+        { scale: interpolate(position, [-1, 0, 1], [0.92, 1, 0.92], Extrapolation.CLAMP) },
+      ],
+    };
+  });
+  return <Animated.View style={style}>{children}</Animated.View>;
+};
+
+/** Counter-moves the artwork a little against the swipe for a sense of depth. */
+const BannerParallax: React.FC<SlideMotionProps> = ({ index, pageWidth, scrollX, children }) => {
+  const reduceMotion = useReducedMotion();
+  const style = useAnimatedStyle(() => {
+    if (reduceMotion || pageWidth <= 0) return { transform: [{ translateX: 0 }, { scale: 1 }] };
+    const position = scrollX.value / pageWidth - index;
+    return {
+      transform: [
+        {
+          translateX: interpolate(
+            position,
+            [-1, 0, 1],
+            [-pageWidth * 0.08, 0, pageWidth * 0.08],
+            Extrapolation.CLAMP
+          ),
+        },
+        { scale: 1.08 },
+      ],
+    };
+  });
+  return (
+    <Animated.View style={[{ width: '100%', height: '100%' }, style]}>{children}</Animated.View>
+  );
+};
+
+const DOT_SIZE = 6;
+const DOT_ACTIVE_WIDTH = 24;
+
+/** Pager dot that stretches into a bar as its slide approaches. */
+const PagerDot: React.FC<Omit<SlideMotionProps, 'children'>> = ({ index, pageWidth, scrollX }) => {
+  const style = useAnimatedStyle(() => {
+    const position = pageWidth > 0 ? scrollX.value / pageWidth - index : -index;
+    return {
+      width: interpolate(
+        position,
+        [-1, 0, 1],
+        [DOT_SIZE, DOT_ACTIVE_WIDTH, DOT_SIZE],
+        Extrapolation.CLAMP
+      ),
+      opacity: interpolate(position, [-1, 0, 1], [0, 1, 0], Extrapolation.CLAMP),
+    };
+  });
+  const trackStyle = useAnimatedStyle(() => {
+    const position = pageWidth > 0 ? scrollX.value / pageWidth - index : -index;
+    return {
+      width: interpolate(
+        position,
+        [-1, 0, 1],
+        [DOT_SIZE, DOT_ACTIVE_WIDTH, DOT_SIZE],
+        Extrapolation.CLAMP
+      ),
+    };
+  });
+  return (
+    <Animated.View
+      style={[{ height: DOT_SIZE }, trackStyle]}
+      className="overflow-hidden rounded-full bg-muted-foreground/30">
+      <Animated.View style={[{ height: DOT_SIZE }, style]} className="rounded-full bg-primary" />
+    </Animated.View>
+  );
+};
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, availableWidth }) => {
   const { user } = useAuth();
@@ -189,7 +374,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollViewRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollX = useScrollViewOffset(scrollViewRef);
   const isInteractingRef = useRef(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const dragStartXRef = useRef<number | null>(null);
@@ -287,19 +473,22 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
   };
 
   // Direct dot or button navigation with smooth animation
-  const scrollToIndex = useCallback((index: number) => {
-    if (index < 0 || index >= visibleBanners.length) return;
-    setActiveIndex(index);
-    scrollViewRef.current?.scrollTo({
-      x: index * BANNER_WIDTH,
-      animated: true,
-    });
-    pauseAutoScroll();
-    // Allow user to view selected slide with full cooldown before auto-scroll resumes
-    setTimeout(() => {
-      resumeAutoScroll();
-    }, 1500);
-  }, [visibleBanners.length, BANNER_WIDTH, pauseAutoScroll, resumeAutoScroll]);
+  const scrollToIndex = useCallback(
+    (index: number) => {
+      if (index < 0 || index >= visibleBanners.length) return;
+      setActiveIndex(index);
+      scrollViewRef.current?.scrollTo({
+        x: index * BANNER_WIDTH,
+        animated: true,
+      });
+      pauseAutoScroll();
+      // Allow user to view selected slide with full cooldown before auto-scroll resumes
+      setTimeout(() => {
+        resumeAutoScroll();
+      }, 1500);
+    },
+    [visibleBanners.length, BANNER_WIDTH, pauseAutoScroll, resumeAutoScroll]
+  );
 
   // Mouse drag support for web and desktop simulators
   const handleMouseDown = (e: any) => {
@@ -330,7 +519,11 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
   };
 
   const handlePress = (banner: BannerItem & { resolvedRoute?: string }) => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+    if (
+      Platform.OS === 'web' &&
+      typeof document !== 'undefined' &&
+      document.activeElement instanceof HTMLElement
+    ) {
       document.activeElement.blur();
     }
     if (onBannerPress) {
@@ -342,18 +535,21 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
     return null;
   }
 
-  const webMouseHandlers = Platform.OS === 'web' ? {
-    onMouseDown: handleMouseDown,
-    onMouseUp: handleMouseUp,
-    onMouseEnter: pauseAutoScroll,
-    onMouseLeave: resumeAutoScroll,
-  } : {};
+  const webMouseHandlers =
+    Platform.OS === 'web'
+      ? {
+          onMouseDown: handleMouseDown,
+          onMouseUp: handleMouseUp,
+          onMouseEnter: pauseAutoScroll,
+          onMouseLeave: resumeAutoScroll,
+        }
+      : {};
 
   return (
     <View className="w-full" {...webMouseHandlers}>
       {/* The scroller is one gap wider than the card so the last gap sits in the gutter. */}
       <View style={{ width: CARD_WIDTH, alignSelf: 'center' }}>
-        <ScrollView
+        <Animated.ScrollView
           ref={scrollViewRef}
           horizontal
           pagingEnabled={Platform.OS !== 'web'}
@@ -372,9 +568,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
           keyboardShouldPersistTaps="handled"
           removeClippedSubviews={false}
           scrollEventThrottle={16}
-          style={{ width: BANNER_WIDTH, marginRight: -SLIDE_GAP }}
-        >
-          {visibleBanners.map((banner) => {
+          style={{ width: BANNER_WIDTH, marginRight: -SLIDE_GAP }}>
+          {visibleBanners.map((banner, slideIndex) => {
             const isFailed = failedImages[banner.id];
             const IconComponent = banner.icon;
 
@@ -386,54 +581,61 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                 onPress={() => handlePress(banner)}
                 style={{ width: BANNER_WIDTH, paddingRight: SLIDE_GAP }}
                 accessibilityRole="button"
-                accessibilityLabel={t(banner.titleKey, banner.defaultTitle)}
-              >
-                <View
-                  style={{ height: BANNER_HEIGHT }}
-                  className="w-full overflow-hidden rounded-3xl border border-border/60 bg-navy"
-                >
-                  {!isFailed ? (
-                    <Image
-                      source={banner.image}
-                      style={{ width: '100%', height: '100%' }}
-                      resizeMode="cover"
-                      fadeDuration={0}
-                      onError={() => handleImageError(banner.id)}
-                      accessibilityLabel={t(banner.titleKey, banner.defaultTitle)}
-                      {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
-                    />
-                  ) : (
-                    <View className="h-full w-full justify-between bg-navy p-4">
-                      <View className="flex-row items-center justify-between">
-                        <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary">
-                          {IconComponent ? (
-                            <Icon as={IconComponent} size={22} className="text-primary-foreground" />
+                accessibilityLabel={t(banner.titleKey, banner.defaultTitle)}>
+                <BannerSlideMotion index={slideIndex} pageWidth={BANNER_WIDTH} scrollX={scrollX}>
+                  <View
+                    style={{ height: BANNER_HEIGHT }}
+                    className="w-full overflow-hidden rounded-3xl bg-navy">
+                    {!isFailed ? (
+                      <BannerParallax index={slideIndex} pageWidth={BANNER_WIDTH} scrollX={scrollX}>
+                        <Image
+                          source={banner.image}
+                          style={{ width: '100%', height: '100%' }}
+                          resizeMode="cover"
+                          fadeDuration={0}
+                          onError={() => handleImageError(banner.id)}
+                          accessibilityLabel={t(banner.titleKey, banner.defaultTitle)}
+                          {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
+                        />
+                      </BannerParallax>
+                    ) : (
+                      <View className="h-full w-full justify-between bg-navy p-4">
+                        <View className="flex-row items-center justify-between">
+                          <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary">
+                            {IconComponent ? (
+                              <Icon
+                                as={IconComponent}
+                                size={22}
+                                className="text-primary-foreground"
+                              />
+                            ) : null}
+                          </View>
+                          <Text className="font-bold text-micro uppercase tracking-widest text-navy-foreground/70">
+                            NAHOM
+                          </Text>
+                        </View>
+                        <View className="gap-0.5">
+                          <Text
+                            numberOfLines={1}
+                            className="font-bold text-lg tracking-tight text-navy-foreground">
+                            {t(banner.titleKey, banner.defaultTitle)}
+                          </Text>
+                          {banner.subTitleKey ? (
+                            <Text
+                              className="font-medium text-xs text-navy-foreground/80"
+                              numberOfLines={1}>
+                              {t(banner.subTitleKey, banner.defaultSubTitle || '')}
+                            </Text>
                           ) : null}
                         </View>
-                        <Text className="text-micro font-bold uppercase tracking-widest text-navy-foreground/70">
-                          NAHOM
-                        </Text>
                       </View>
-                      <View className="gap-0.5">
-                        <Text
-                          numberOfLines={1}
-                          className="text-lg font-bold tracking-tight text-navy-foreground"
-                        >
-                          {t(banner.titleKey, banner.defaultTitle)}
-                        </Text>
-                        {banner.subTitleKey ? (
-                          <Text className="text-xs font-medium text-navy-foreground/80" numberOfLines={1}>
-                            {t(banner.subTitleKey, banner.defaultSubTitle || '')}
-                          </Text>
-                        ) : null}
-                      </View>
-                    </View>
-                  )}
-                </View>
+                    )}
+                  </View>
+                </BannerSlideMotion>
               </TouchableOpacity>
             );
           })}
-        </ScrollView>
+        </Animated.ScrollView>
       </View>
 
       {/* Interactive Pagination Dots (Tappable for Direct Jump) */}
@@ -447,13 +649,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
               accessibilityRole="button"
               accessibilityLabel={`Go to ${banner.defaultTitle} slide ${idx + 1}`}
               accessibilityState={{ selected: idx === activeIndex }}
-              activeOpacity={0.7}
-            >
-              <View
-                className={`h-1.5 rounded-full ${
-                  idx === activeIndex ? 'w-6 bg-primary' : 'w-1.5 bg-muted-foreground/30'
-                }`}
-              />
+              activeOpacity={0.7}>
+              <PagerDot index={idx} pageWidth={BANNER_WIDTH} scrollX={scrollX} />
             </TouchableOpacity>
           ))}
         </View>

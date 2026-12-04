@@ -9,7 +9,8 @@ import { SkeletonLoader } from '@/components/feedback/SkeletonLoader';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { sizes, useResponsive, useTheme } from '@/lib/theme';
+import { enter, EnterView, sizes, useResponsive, useTheme } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
 import useIntegrationHub from '../hooks/useIntegrationHub';
 import ProviderCard from '../components/ProviderCard';
 import ConnectionCard from '../components/ConnectionCard';
@@ -168,31 +169,32 @@ export const IntegrationHubScreen: React.FC = () => {
             contentContainerStyle={{ paddingHorizontal: gutter }}
           >
             <View className="flex-row items-center gap-2">
-              {filterChips.map((chip) => {
+              {filterChips.map((chip, chipIndex) => {
                 const isActive = selectedProvider === chip.id;
                 return (
-                  <TouchableOpacity
-                    key={chip.id}
-                    onPress={() => handleSelectProvider(chip.id)}
-                    activeOpacity={0.8}
-                    hitSlop={{ top: 4, bottom: 4 }}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isActive }}
-                    className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
-                      isActive
-                        ? 'bg-foreground border-foreground'
-                        : 'bg-card border-border'
-                    }`}
-                  >
-                    <Text className={`text-xs font-semibold ${isActive ? 'text-background' : 'text-foreground'}`}>
-                      {chip.label}
-                    </Text>
-                    <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-background/20' : 'bg-muted'}`}>
-                      <Text className={`text-2xs font-bold ${isActive ? 'text-background' : 'text-muted-foreground'}`}>
-                        {chip.count}
+                  <EnterView key={chip.id} variant="pop" index={Math.min(chipIndex, 8)}>
+                    <TouchableOpacity
+                      onPress={() => handleSelectProvider(chip.id)}
+                      activeOpacity={0.8}
+                      hitSlop={{ top: 4, bottom: 4 }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isActive }}
+                      className={`min-h-9 flex-row items-center gap-1.5 rounded-full px-4 shadow-xs ${
+                        isActive
+                          ? 'bg-primary'
+                          : 'bg-card'
+                      }`}
+                    >
+                      <Text className={`text-xs font-semibold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                        {chip.label}
                       </Text>
-                    </View>
-                  </TouchableOpacity>
+                      <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
+                        <Text className={`text-2xs font-bold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                          {chip.count}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  </EnterView>
                 );
               })}
             </View>
@@ -201,35 +203,40 @@ export const IntegrationHubScreen: React.FC = () => {
 
         {/* Provider Catalog Horizontal Carousel */}
         {catalog.length > 0 && (
-          <View className="pb-4 pt-3">
-            <View className="mb-3 flex-row items-center justify-between" style={{ paddingHorizontal: gutter }}>
-              <Text className="text-base font-bold tracking-tight text-foreground text-start">
-                Available Providers
-              </Text>
-              <Text className="text-2xs font-semibold text-muted-foreground">
-                {catalog.length} Available
-              </Text>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 4 }}
-            >
-              <View className="flex-row items-stretch">
-                {catalog.map((item) => {
-                  const activeCount = connections.filter((c) => c.provider === item.id).length;
-                  return (
-                    <ProviderCard
-                      key={item.id}
-                      provider={item}
-                      activeCount={activeCount}
-                      onConnect={openConnectModal}
-                    />
-                  );
-                })}
+          <EnterView index={1} className="pb-4 pt-2" style={{ paddingHorizontal: gutter }}>
+            <View className="rounded-3xl bg-secondary py-4 shadow-sm">
+              <View className="mb-3 flex-row items-center justify-between px-4">
+                <Text className="text-lg font-bold tracking-tight text-foreground text-start">
+                  Available Providers
+                </Text>
+                <View className="rounded-full bg-card px-2.5 py-1">
+                  <Text className="text-2xs font-bold text-muted-foreground">
+                    {catalog.length} Available
+                  </Text>
+                </View>
               </View>
-            </ScrollView>
-          </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 4 }}
+              >
+                <View className="flex-row items-stretch">
+                  {catalog.map((item, providerIndex) => {
+                    const activeCount = connections.filter((c) => c.provider === item.id).length;
+                    return (
+                      <EnterView key={item.id} variant="pop" index={Math.min(providerIndex, 8)}>
+                        <ProviderCard
+                          provider={item}
+                          activeCount={activeCount}
+                          onConnect={openConnectModal}
+                        />
+                      </EnterView>
+                    );
+                  })}
+                </View>
+              </ScrollView>
+            </View>
+          </EnterView>
         )}
 
         {/* List Content */}
@@ -267,15 +274,18 @@ export const IntegrationHubScreen: React.FC = () => {
                 </Text>
               </View>
             }
-            renderItem={({ item }) => (
-              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+            renderItem={({ item, index }) => (
+              <Animated.View
+                entering={index <= 8 ? enter.rise(index) : undefined}
+                style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}
+              >
                 <ConnectionCard
                   connection={item}
                   onPress={openDetailsModal}
                   onEdit={openEditModal}
                   onDisconnect={promptDelete}
                 />
-              </View>
+              </Animated.View>
             )}
             contentContainerStyle={{
               paddingHorizontal: gutter,

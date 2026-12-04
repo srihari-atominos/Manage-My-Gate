@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
-import { contentWidth, sizes, useResponsive, useTheme } from '@/lib/theme';
+import { contentWidth, enter, sizes, useResponsive, useTheme } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
 import { SuccessToast } from '@/components/feedback';
 import {
   CheckCheck,
@@ -295,7 +296,7 @@ export default function NotificationsScreen() {
     const showGroupHeader = !previous || getDayGroup(previous.createdAt) !== group;
 
     return (
-      <View key={notifId}>
+      <Animated.View key={notifId} entering={index <= 8 ? enter.rise(index) : undefined}>
         {showGroupHeader ? (
           <Text
             accessibilityRole="header"
@@ -321,12 +322,8 @@ export default function NotificationsScreen() {
           activeOpacity={0.8}
           accessibilityRole="button"
           className={cn(
-            'mb-2.5 flex-row items-start gap-3 rounded-2xl border p-4 shadow-xs',
-            isSelected
-              ? 'border-primary bg-primary/10'
-              : isUnread
-              ? 'border-primary/20 bg-secondary'
-              : 'border-border/60 bg-card'
+            'mb-2.5 flex-row items-start gap-3 rounded-2xl p-4 shadow-xs',
+            isSelected ? 'bg-primary/15' : isUnread ? 'bg-secondary' : 'bg-card'
           )}
         >
           {/* Selection Checkbox */}
@@ -342,7 +339,7 @@ export default function NotificationsScreen() {
           )}
 
           {/* Category icon tile */}
-          <View className={cn('h-11 w-11 shrink-0 items-center justify-center rounded-xl', category.tileClass)}>
+          <View className={cn('h-11 w-11 shrink-0 items-center justify-center rounded-full', category.tileClass)}>
             <Icon as={category.icon} size={20} className={category.iconClass} />
           </View>
 
@@ -609,13 +606,13 @@ export default function NotificationsScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: activeTab === 'all' }}
                     hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
-                      getStatusTabStyle('all', activeTab === 'all').containerClass
+                    className={`min-h-9 justify-center rounded-full px-4 shadow-xs ${
+                      activeTab === 'all' ? 'bg-primary' : 'bg-card'
                     }`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        getStatusTabStyle('all', activeTab === 'all').textClass
+                        activeTab === 'all' ? 'text-primary-foreground' : 'text-muted-foreground'
                       }`}
                     >
                       {t('all', 'All')} ({items.length})
@@ -627,13 +624,13 @@ export default function NotificationsScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: activeTab === 'unread' }}
                     hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
-                      getStatusTabStyle('warning', activeTab === 'unread').containerClass
+                    className={`min-h-9 justify-center rounded-full px-4 shadow-xs ${
+                      activeTab === 'unread' ? 'bg-primary' : 'bg-card'
                     }`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        getStatusTabStyle('warning', activeTab === 'unread').textClass
+                        activeTab === 'unread' ? 'text-primary-foreground' : 'text-muted-foreground'
                       }`}
                     >
                       {t('unread', 'Unread')} ({unreadCount})

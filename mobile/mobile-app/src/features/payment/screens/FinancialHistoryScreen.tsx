@@ -19,10 +19,13 @@ import { FinancialRecoveryBanner } from '../components/FinancialRecoveryBanner';
 import { FinancialSupportModal } from '../components/FinancialSupportModal';
 import { PaymentReceiptModal } from '../../billing/components/PaymentReceiptModal';
 import { useTranslation } from '@/src/utils/i18n';
+import Animated from 'react-native-reanimated';
+import { EnterView, enter, useTheme } from '@/lib/theme';
 import { Layers, CreditCard, Receipt, Calendar, Wallet, RotateCcw, AlertCircle, Search } from 'lucide-react-native';
 
 export function FinancialHistoryScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const {
     filteredItems,
     isLoading,
@@ -68,7 +71,7 @@ export function FinancialHistoryScreen() {
   };
 
   const renderHeader = () => (
-    <View className="gap-2.5 mb-3">
+    <EnterView index={0} className="gap-3 mb-3">
       {/* Canonical Search & Filter Bar */}
       <SearchFilterBar
         searchValue={searchQuery}
@@ -99,7 +102,7 @@ export function FinancialHistoryScreen() {
         onReconcileAll={reconcileAll}
         isReconciling={isReconciling}
       />
-    </View>
+    </EnterView>
   );
 
   const renderEmptyState = () => {
@@ -194,21 +197,24 @@ export function FinancialHistoryScreen() {
         <FlatList<FinancialHistoryItem>
           data={filteredItems}
           keyExtractor={(item) => `${item.type}-${item.id}`}
-          renderItem={({ item }) => (
-            <FinancialHistoryItemCard
-              item={item}
-              onPress={setSelectedItem}
-            />
-          )}
+          renderItem={({ item, index }) =>
+            index > 8 ? (
+              <FinancialHistoryItemCard item={item} onPress={setSelectedItem} />
+            ) : (
+              <Animated.View entering={enter.rise(index)}>
+                <FinancialHistoryItemCard item={item} onPress={setSelectedItem} />
+              </Animated.View>
+            )
+          }
           ListHeaderComponent={renderHeader}
           ListEmptyComponent={renderEmptyState}
-          contentContainerClassName="px-4 pt-3 pb-28"
+          contentContainerClassName="px-4 pt-3 pb-28 w-full max-w-[768px] self-center"
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
               onRefresh={refresh}
-              tintColor="#6366f1"
-              colors={['#6366f1']}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
             />
           }
         />

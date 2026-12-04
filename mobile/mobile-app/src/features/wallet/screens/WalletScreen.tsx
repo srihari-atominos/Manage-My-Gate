@@ -320,10 +320,10 @@ export function WalletScreen() {
                       key={preset}
                       variant="outline"
                       onPress={() => setSelectedPreset(preset)}
-                      className={`flex-1 px-1 ${isSelected ? 'bg-foreground border-foreground active:bg-foreground' : ''}`}
+                      className={`flex-1 px-1 ${isSelected ? 'bg-primary border-primary active:bg-primary-strong' : ''}`}
                       accessibilityState={{ selected: isSelected }}
                     >
-                      <Text className={`font-bold text-sm ${isSelected ? 'text-background' : 'text-foreground'}`} numberOfLines={1}>
+                      <Text className={`font-bold text-sm ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`} numberOfLines={1}>
                         + ₹{preset.toLocaleString('en-IN')}
                       </Text>
                     </Button>
@@ -336,10 +336,10 @@ export function WalletScreen() {
                 <Button
                   variant="outline"
                   onPress={() => setSelectedPreset('CUSTOM')}
-                  className={`w-full ${selectedPreset === 'CUSTOM' ? 'bg-foreground border-foreground active:bg-foreground' : ''}`}
+                  className={`w-full ${selectedPreset === 'CUSTOM' ? 'bg-primary border-primary active:bg-primary-strong' : ''}`}
                   accessibilityState={{ selected: selectedPreset === 'CUSTOM' }}
                 >
-                  <Text className={`font-bold text-sm ${selectedPreset === 'CUSTOM' ? 'text-background' : 'text-foreground'}`}>
+                  <Text className={`font-bold text-sm ${selectedPreset === 'CUSTOM' ? 'text-primary-foreground' : 'text-foreground'}`}>
                     Enter Custom Top-Up Amount
                   </Text>
                 </Button>
@@ -438,12 +438,12 @@ export function WalletScreen() {
                       variant="outline"
                       size="default"
                       onPress={() => setSelectedRefundPaymentId(source.paymentId)}
-                      className={`w-full h-auto min-h-14 px-4 ${isSelected ? 'bg-foreground border-foreground active:bg-foreground' : ''}`}
+                      className={`w-full h-auto min-h-14 px-4 ${isSelected ? 'bg-primary border-primary active:bg-primary-strong' : ''}`}
                       accessibilityState={{ selected: isSelected }}
                       accessibilityLabel={`Select wallet top-up of ₹${source.availableAmount.toLocaleString('en-IN')}`}
                     >
                       <View className="flex-1 items-start">
-                        <Text className={`font-semibold text-sm ${isSelected ? 'text-background' : 'text-foreground'}`} numberOfLines={1}>
+                        <Text className={`font-semibold text-sm ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`} numberOfLines={1}>
                           {t('wallet_top_up', 'Wallet top-up')} • ₹{source.availableAmount.toLocaleString('en-IN')}
                         </Text>
                         <Text className={`text-xs font-medium mt-0.5 ${isSelected ? 'text-background/75' : 'text-muted-foreground'}`} numberOfLines={1}>

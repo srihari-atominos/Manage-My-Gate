@@ -3,7 +3,9 @@ import { View, Pressable, Platform, Modal, TouchableOpacity, TextInput } from 'r
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Clock, X, Minus, Plus } from 'lucide-react-native';
+import Animated from 'react-native-reanimated';
 import { useTheme } from '@/lib/theme/useTheme';
+import { enter } from '@/lib/theme/motion';
 import { cn } from '../../lib/utils';
 
 export interface TimePickerProps {
@@ -127,7 +129,7 @@ export const TimePicker = ({
     ? value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : placeholder;
   const optionClass = (isSelected: boolean) =>
-    cn('items-center justify-center rounded-lg', isSelected ? 'bg-primary' : 'bg-muted');
+    cn('items-center justify-center rounded-full', isSelected ? 'bg-primary' : 'bg-muted');
   const optionTextClass = (isSelected: boolean) =>
     cn('text-xs font-bold', isSelected ? 'text-primary-foreground' : 'text-foreground');
 
@@ -175,7 +177,7 @@ export const TimePicker = ({
         onRequestClose={() => setModalVisible(false)}
       >
         <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
-          <View className="w-full max-w-[480px] gap-4 rounded-3xl bg-popover p-5 shadow-2xl">
+          <Animated.View entering={enter.pop()} className="w-full max-w-[480px] gap-4 rounded-3xl bg-popover p-5 shadow-2xl">
             {/* Header */}
             <View className="flex-row items-center justify-between">
               <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
@@ -256,7 +258,7 @@ export const TimePicker = ({
               </View>
 
               {/* Custom Minute Stepper & Input */}
-              <View className="flex-row items-center justify-between gap-2 rounded-xl bg-muted p-1.5 ps-3">
+              <View className="flex-row items-center justify-between gap-2 rounded-full bg-muted p-1.5 ps-4">
                 <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
                   Custom Minute:
                 </Text>
@@ -265,7 +267,7 @@ export const TimePicker = ({
                   <TouchableOpacity
                     onPress={() => handleMinuteStep(-1)}
                     activeOpacity={0.7}
-                    className="h-10 w-10 items-center justify-center rounded-lg bg-card"
+                    className="h-10 w-10 items-center justify-center rounded-full bg-card"
                     hitSlop={{ top: 2, bottom: 2, left: 2 }}
                     accessibilityRole="button"
                     accessibilityLabel="Decrease minute"
@@ -281,14 +283,14 @@ export const TimePicker = ({
                     maxLength={2}
                     placeholder="00"
                     placeholderTextColor={colors.subtle}
-                    className="h-10 w-14 rounded-lg border border-input bg-card p-0 text-center text-sm font-bold text-foreground"
+                    className="h-10 w-14 rounded-full bg-card p-0 text-center text-sm font-bold text-foreground"
                     style={{ fontVariant: ['tabular-nums'] }}
                   />
 
                   <TouchableOpacity
                     onPress={() => handleMinuteStep(1)}
                     activeOpacity={0.7}
-                    className="h-10 w-10 items-center justify-center rounded-lg bg-card"
+                    className="h-10 w-10 items-center justify-center rounded-full bg-card"
                     hitSlop={{ top: 2, bottom: 2, right: 2 }}
                     accessibilityRole="button"
                     accessibilityLabel="Increase minute"
@@ -323,7 +325,7 @@ export const TimePicker = ({
             <Button onPress={handleConfirmTime} className="mt-1">
               Set Time
             </Button>
-          </View>
+          </Animated.View>
         </View>
       </Modal>
     </View>

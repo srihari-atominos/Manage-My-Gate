@@ -430,9 +430,9 @@ export default function PayOnlineExpenseScreen() {
           {/* PAGE 1: Details (Expense Name & Type only) */}
           {page === 'details' && (
             <>
-              <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="gap-4 rounded-2xl bg-card p-4 shadow-xs">
                 <View className="flex-row items-center gap-3">
-                  <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+                  <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
                     <CreditCard size={20} className="text-primary" />
                   </View>
                   <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Expense Details</Text>
@@ -480,10 +480,10 @@ export default function PayOnlineExpenseScreen() {
           {page === 'receipt' && (
             <>
               {/* Summary Card with Expense Name & Category */}
-              <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
                 <View className="flex-row items-center justify-between gap-2">
                   <View className="flex-row items-center gap-3 flex-1 min-w-0">
-                    <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+                    <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
                       <CreditCard size={20} className="text-primary" />
                     </View>
                     <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Expense Details</Text>
@@ -504,10 +504,10 @@ export default function PayOnlineExpenseScreen() {
               </View>
 
               {/* Receipt Upload & Live Photo Capture Card */}
-              <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="gap-4 rounded-2xl bg-card p-4 shadow-xs">
                 <View className="flex-row items-center justify-between gap-2">
                   <View className="flex-row items-center gap-3 flex-1 min-w-0">
-                    <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+                    <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
                       <Scan size={20} className="text-primary" />
                     </View>
                     <Text
@@ -641,7 +641,7 @@ export default function PayOnlineExpenseScreen() {
 
               {/* Extracted Line Items Preview if available */}
               {items.length > 0 && (
-                <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+                <View className="rounded-2xl bg-card p-4 shadow-xs">
                   <View className="flex-row items-center gap-2 mb-1">
                     <List size={18} className="text-primary" />
                     <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Extracted Line Items ({items.length})</Text>
@@ -663,10 +663,10 @@ export default function PayOnlineExpenseScreen() {
                 <ErrorBanner message={saveError} onDismiss={() => setSaveError(null)} />
               )}
 
-              <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="gap-4 rounded-2xl bg-card p-4 shadow-xs">
                 <View className="flex-row items-center justify-between gap-2">
                   <View className="flex-row items-center gap-3 flex-1 min-w-0">
-                    <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+                    <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
                       <FileText size={20} className="text-primary" />
                     </View>
                     <Text

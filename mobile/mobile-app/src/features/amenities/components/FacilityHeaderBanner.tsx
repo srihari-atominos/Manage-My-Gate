@@ -35,7 +35,7 @@ export function FacilityHeaderBanner({
   return (
     <View
       className={cn(
-        'bg-card p-3.5 rounded-2xl border border-border flex-row items-center justify-between shadow-xs',
+        'bg-card p-3.5 rounded-3xl flex-row items-center justify-between shadow-sm',
         className
       )}
     >
@@ -46,7 +46,7 @@ export function FacilityHeaderBanner({
             {facilityName}
           </Text>
           {Boolean(category) && (
-            <View className="px-2 py-0.5 rounded-full bg-muted border border-border/60">
+            <View className="px-2 py-0.5 rounded-full bg-muted">
               <Text className="text-2xs font-semibold text-muted-foreground uppercase">
                 {category}
               </Text>

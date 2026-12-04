@@ -1,12 +1,13 @@
 import React from 'react';
-import { ListCard } from '@/components/ui/ListCard';
+import { View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { useTranslation } from '@/src/utils/i18n';
 import { VisitorPass } from '../store/visitorPassSlice';
 import { QrCode } from 'lucide-react-native';
-import { useTheme } from '@/lib/theme';
+import { useTheme, PressableScale } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 
 interface VisitorPassCardProps {
   pass: VisitorPass;
@@ -14,6 +15,9 @@ interface VisitorPassCardProps {
   onShowQR: (pass: VisitorPass) => void;
   villaBadge?: string;
   isInside?: boolean;
+  /** Render as a quiet well for use inside a white section panel. */
+  flat?: boolean;
+  className?: string;
 }
 
 const mapPassStatusVariant = (status: string, isInside?: boolean): StatusVariant => {
@@ -45,6 +49,8 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
   onShowQR,
   villaBadge,
   isInside,
+  flat = false,
+  className,
 }) => {
   const { t, translateText } = useTranslation();
   const { colors } = useTheme();
@@ -70,32 +76,49 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
   const initials = getInitials(visitorName);
 
   return (
-    <ListCard
-      title={visitorName}
-      subtitle={subtitle}
-      leftAvatarFallback={initials}
-      status={{
-        label: badgeLabel,
-        variant: badgeVariant,
-      }}
+    <PressableScale
       onPress={() => onPress(pass)}
-      rightContent={
+      accessibilityRole="button"
+      accessibilityLabel={translateText(visitorName)}
+      className={cn(
+        'gap-3',
+        flat ? 'rounded-2xl bg-muted p-3.5' : 'rounded-2xl bg-card p-4 shadow-xs',
+        className,
+      )}
+    >
+      <View className="flex-row items-center gap-3">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+          <Text className="text-sm font-bold text-primary-ink">{initials}</Text>
+        </View>
+
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} className="text-sm font-bold text-foreground">
+            {translateText(visitorName)}
+          </Text>
+          <Text numberOfLines={2} className="mt-0.5 text-xs font-medium text-muted-foreground">
+            {translateText(subtitle)}
+          </Text>
+        </View>
+
+        <StatusBadge label={badgeLabel} variant={badgeVariant} size="sm" />
+      </View>
+
+      <View className={cn('flex-row items-center justify-end border-t pt-3', flat ? 'border-border' : 'border-border/60')}>
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onPress={(e: any) => {
             e?.stopPropagation?.();
             onShowQR(pass);
           }}
-          hitSlop={8}
           accessibilityLabel={t('pass_code', 'Pass Code')}
-          className="min-h-[36px] px-3 py-1.5 rounded-full border-primary/25 bg-primary/10"
+          className="px-4"
         >
           <QrCode size={14} color={colors.primaryInk} />
-          <Text className="text-2xs font-bold text-primary-ink">{t('pass_code', 'Pass Code')}</Text>
+          <Text className="text-xs font-bold text-primary-ink">{t('pass_code', 'Pass Code')}</Text>
         </Button>
-      }
-    />
+      </View>
+    </PressableScale>
   );
 };
 

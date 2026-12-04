@@ -34,14 +34,14 @@ export const QuantitySelector = ({
   return (
     <View
       className={cn(
-        'h-touch flex-row items-center overflow-hidden rounded-xl border border-input bg-card shrink-0',
+        'h-touch flex-row items-center overflow-hidden rounded-full bg-muted shrink-0',
         className
       )}
     >
       <Pressable
         onPress={handleDecrement}
         disabled={value <= min}
-        className={cn('h-touch w-touch items-center justify-center active:bg-muted', value <= min && 'opacity-40')}
+        className={cn('h-touch w-touch items-center justify-center rounded-full active:bg-border', value <= min && 'opacity-40')}
         accessibilityRole="button"
         accessibilityLabel="Decrease count"
         accessibilityState={{ disabled: value <= min }}
@@ -58,7 +58,7 @@ export const QuantitySelector = ({
       <Pressable
         onPress={handleIncrement}
         disabled={value >= max}
-        className={cn('h-touch w-touch items-center justify-center active:bg-muted', value >= max && 'opacity-40')}
+        className={cn('h-touch w-touch items-center justify-center rounded-full active:bg-border', value >= max && 'opacity-40')}
         accessibilityRole="button"
         accessibilityLabel="Increase count"
         accessibilityState={{ disabled: value >= max }}

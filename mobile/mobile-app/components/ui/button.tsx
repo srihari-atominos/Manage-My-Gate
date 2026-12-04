@@ -23,7 +23,7 @@ import { motion } from '../../lib/theme/tokens';
  */
 const buttonVariants = cva(
   cn(
-    'group flex-row items-center justify-center gap-2 rounded-xl shadow-none',
+    'group flex-row items-center justify-center gap-2 rounded-full shadow-none',
     Platform.select({
       web: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive whitespace-nowrap outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     })
@@ -95,10 +95,10 @@ const buttonVariants = cva(
       size: {
         // Heights come from the control tokens (spacing.control*) and never
         // drop below the 44pt touch target.
-        default: cn('min-h-control px-5 py-2.5 rounded-xl', Platform.select({ web: 'has-[>svg]:px-4' })),
-        sm: cn('min-h-touch gap-1.5 rounded-lg px-3.5 py-2', Platform.select({ web: 'has-[>svg]:px-3' })),
-        lg: cn('min-h-control-lg rounded-2xl px-6 py-3', Platform.select({ web: 'has-[>svg]:px-5' })),
-        icon: 'h-touch w-touch rounded-xl shrink-0',
+        default: cn('min-h-control px-5 py-2.5 rounded-full', Platform.select({ web: 'has-[>svg]:px-4' })),
+        sm: cn('min-h-touch gap-1.5 rounded-full px-4 py-2', Platform.select({ web: 'has-[>svg]:px-3' })),
+        lg: cn('min-h-control-lg rounded-full px-6 py-3', Platform.select({ web: 'has-[>svg]:px-5' })),
+        icon: 'h-touch w-touch rounded-full shrink-0',
       },
     },
     defaultVariants: {

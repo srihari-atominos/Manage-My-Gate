@@ -130,7 +130,7 @@ export function BookingHoldPaymentStep({
 
       {isStaffBooking ? (
         <View testID="staff-booking-notice" className="bg-status-info/10 border border-status-info/30 p-4 rounded-2xl gap-1">
-          <Text className="font-semibold text-sm text-foreground">
+          <Text className="text-base font-bold text-foreground">
             {t('amenity_booking_staff_for', 'Booking for {name}', { name: staffBookingFor })}
           </Text>
           <Text variant="muted" className="text-xs">
@@ -139,7 +139,7 @@ export function BookingHoldPaymentStep({
         </View>
       ) : null}
 
-      <DetailSection title={t('amenity_booking_amounts', 'Amounts')} className="bg-card border border-border">
+      <DetailSection title={t('amenity_booking_amounts', 'Amounts')}>
         {schedule ? (
           <>
             <DetailRow label={t('amenity_booking_price', 'Booking price')} value={money(schedule.priceAmount, currency)} />
@@ -183,8 +183,8 @@ export function BookingHoldPaymentStep({
       ) : null}
 
       {mustPayNow && !isHoldExpired ? (
-        <View className="bg-card p-4 rounded-2xl border border-border gap-3">
-          <Text className="font-semibold text-sm text-foreground">{t('amenity_booking_pay_with', 'Pay with')}</Text>
+        <View className="bg-card p-4 rounded-3xl gap-3 shadow-sm">
+          <Text className="text-base font-bold text-foreground">{t('amenity_booking_pay_with', 'Pay with')}</Text>
           <RadioGroup
             options={methodOptions}
             value={paymentMethod}
@@ -192,7 +192,7 @@ export function BookingHoldPaymentStep({
           />
           {walletShort ? (
             <View className="pt-2 border-t border-border/50 gap-2">
-              <Text className="text-xs text-destructive font-medium">
+              <Text className="text-xs font-medium text-danger">
                 {t(
                   'amenity_booking_wallet_short',
                   'Wallet balance is insufficient. Switch to Online Payment (GPay, PhonePe, UPI) or Top Up.',
@@ -236,7 +236,7 @@ export function BookingHoldPaymentStep({
         onPress={onConfirm}
         disabled={isHoldExpired || confirming || walletShort}
         loading={confirming}
-        className="w-full h-12 rounded-xl"
+        className="w-full"
         accessibilityLabel={t('amenity_booking_confirm_button', 'Confirm booking')}
       >
         <Text className="font-bold text-base text-primary-foreground">{ctaLabel}</Text>

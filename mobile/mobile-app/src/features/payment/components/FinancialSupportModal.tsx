@@ -72,7 +72,7 @@ export function FinancialSupportModal({
         </View>
 
         {/* Diagnostic Metadata Grid */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="bg-card shadow-xs rounded-2xl p-4 gap-3">
           {/* Operation ID */}
           <View className="flex-row justify-between items-center pb-2 border-b border-border">
             <Text className="text-xs text-muted-foreground">

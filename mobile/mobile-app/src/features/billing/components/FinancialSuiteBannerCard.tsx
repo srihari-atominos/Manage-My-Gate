@@ -40,7 +40,7 @@ export const FinancialSuiteBannerCard: React.FC<FinancialSuiteBannerCardProps> =
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="rounded-3xl overflow-hidden border border-border/60 shadow-xs bg-card relative self-center"
+          className="rounded-3xl overflow-hidden shadow-xs bg-card relative self-center"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_financial.png')}

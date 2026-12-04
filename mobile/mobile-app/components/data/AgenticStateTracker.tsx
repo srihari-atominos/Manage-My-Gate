@@ -40,18 +40,18 @@ export const AgenticStateTracker = ({
   };
 
   return (
-    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+    <View className={cn('rounded-2xl bg-card p-4 shadow-xs', className)}>
       <View className="flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
-          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted">
             <StateIcon />
           </View>
           <View className="min-w-0 flex-1">
-            <Text numberOfLines={1} className="text-base font-semibold text-foreground">
+            <Text numberOfLines={1} className="text-sm font-bold text-foreground">
               {agentName}
             </Text>
             {lastActive && (
-              <Text numberOfLines={1} className="mt-0.5 text-2xs font-medium text-muted-foreground">
+              <Text numberOfLines={1} className="mt-0.5 text-xs font-medium text-muted-foreground">
                 Last active: {lastActive}
               </Text>
             )}
@@ -66,7 +66,7 @@ export const AgenticStateTracker = ({
       </View>
 
       {logs.length > 0 && (
-        <View className="mt-3 gap-1 rounded-xl bg-navy p-3">
+        <View className="mt-3 gap-1 rounded-2xl bg-navy p-3">
           {logs.map((log, index) => (
             <Text key={index} className="font-mono text-2xs text-navy-foreground">
               &gt; {log}

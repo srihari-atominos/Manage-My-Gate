@@ -18,7 +18,8 @@ import { useRoles } from '@/src/features/roleBuilder/hooks/useRoles';
 import { useRoleSocket } from '@/src/features/roleBuilder/hooks/useRoleSocket';
 import { RoleCard } from '@/src/features/roleBuilder/components/RoleCard';
 import { RoleFormSheetModal } from '@/src/features/roleBuilder/components/RoleFormSheetModal';
-import { sizes, useResponsive, useTheme } from '@/lib/theme';
+import { enter, EnterView, sizes, useResponsive, useTheme } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
 
 export default function RoleBuilderScreen() {
   useRoleSocket();
@@ -197,29 +198,30 @@ export default function RoleBuilderScreen() {
 
         {/* Scope Filter Chips (below search bar, outside list) */}
         <View className="flex-row flex-wrap items-center gap-2 px-4 py-2">
-          {scopeChips.map((tab) => {
+          {scopeChips.map((tab, chipIndex) => {
             const isActive = scopeFilter === tab.id;
             return (
-              <TouchableOpacity
-                key={tab.id}
-                onPress={() => setScopeFilter(tab.id as any)}
-                activeOpacity={0.8}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isActive }}
-                hitSlop={{ top: 4, bottom: 4 }}
-                className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
-                  isActive ? 'border-foreground bg-foreground' : 'border-border bg-card'
-                }`}
-              >
-                <Text className={`text-xs font-semibold ${isActive ? 'text-background' : 'text-foreground'}`}>
-                  {tab.label}
-                </Text>
-                <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-background/20' : 'bg-muted'}`}>
-                  <Text className={`text-2xs font-bold ${isActive ? 'text-background' : 'text-muted-foreground'}`}>
-                    {tab.count}
+              <EnterView key={tab.id} variant="pop" index={Math.min(chipIndex, 8)}>
+                <TouchableOpacity
+                  onPress={() => setScopeFilter(tab.id as any)}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isActive }}
+                  hitSlop={{ top: 4, bottom: 4 }}
+                  className={`min-h-9 flex-row items-center gap-1.5 rounded-full px-4 shadow-xs ${
+                    isActive ? 'bg-primary' : 'bg-card'
+                  }`}
+                >
+                  <Text className={`text-xs font-semibold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                    {tab.label}
                   </Text>
-                </View>
-              </TouchableOpacity>
+                  <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
+                    <Text className={`text-2xs font-bold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                      {tab.count}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </EnterView>
             );
           })}
         </View>
@@ -268,8 +270,11 @@ export default function RoleBuilderScreen() {
             numColumns={listColumns}
             columnWrapperStyle={listColumns > 1 ? { gap: responsive.gridGap } : undefined}
             keyExtractor={(item, index) => item.id || item._id || `${item.name}-${index}`}
-            renderItem={({ item }) => (
-              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+            renderItem={({ item, index }) => (
+              <Animated.View
+                entering={index <= 8 ? enter.rise(index) : undefined}
+                style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}
+              >
                 <RoleCard
                   role={item}
                   onEdit={openEditModal}
@@ -277,7 +282,7 @@ export default function RoleBuilderScreen() {
                   canEdit={canUpdateRoles && !item.isShared}
                   canDelete={canDeleteRoles && !item.isShared}
                 />
-              </View>
+              </Animated.View>
             )}
             contentContainerStyle={{
               flexGrow: 1,

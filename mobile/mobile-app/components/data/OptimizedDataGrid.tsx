@@ -40,7 +40,7 @@ const OptimizedDataGridComponent = <T extends any>({
 }: OptimizedDataGridProps<T>) => {
   const { colors } = useTheme();
   const renderHeader = () => (
-    <View className="flex-row border-b border-border bg-muted px-4 py-3">
+    <View className="flex-row border-b border-border/60 px-4 pb-2.5 pt-4">
       {columns.map((col) => (
         <View
           key={col.key}
@@ -79,7 +79,7 @@ const OptimizedDataGridComponent = <T extends any>({
 
   if (!scrollEnabled) {
     return (
-      <View className={cn('rounded-2xl overflow-hidden border border-border/60 bg-card shadow-xs', className)}>
+      <View className={cn('rounded-3xl overflow-hidden bg-card shadow-sm', className)}>
         {renderHeader()}
         {data.length === 0 ? (
           <EmptyState
@@ -95,7 +95,7 @@ const OptimizedDataGridComponent = <T extends any>({
   }
 
   return (
-    <View className={cn('flex-1 rounded-2xl overflow-hidden border border-border/60 bg-card shadow-xs', className)}>
+    <View className={cn('flex-1 rounded-3xl overflow-hidden bg-card shadow-sm', className)}>
       {renderHeader()}
       <FlatList
         data={data}

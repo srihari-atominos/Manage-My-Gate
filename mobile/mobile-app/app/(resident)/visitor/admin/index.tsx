@@ -1,26 +1,31 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, ScrollView, RefreshControl } from 'react-native';
+import { ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
-import { KPICard, type KPICardProps } from '@/components/ui/KPICard';
+import Animated from 'react-native-reanimated';
+import { Button } from '@/components/ui/button';
+import {
+  VisitorPanel,
+  VisitorStatTile,
+  VisitorIconGrid,
+  type VisitorStatTileProps,
+  type VisitorIconAction,
+} from '@/src/features/visitor/components/shared/VisitorPanels';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
-import { EnterView, useTheme } from '@/lib/theme';
-import { ActionGrid, type ActionGridItem } from '@/components/ui/ActionGrid';
-import { SectionHeader } from '@/components/common/SectionHeader';
+import { EnterView, enter } from '@/lib/theme';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { VisitorPassCard } from '@/src/features/visitor/components/VisitorPassCard';
 import { VisitorLogDetailsModal } from '@/src/features/visitor/components/history/VisitorLogDetailsModal';
 import { useAdminVisitor } from '@/src/features/visitor/hooks/useAdminVisitor';
 import { mapBackendPassToHistoryItem } from '@/src/features/visitor/utils/mapBackendPassToHistoryItem';
 import { ShieldCheck, Plus } from 'lucide-react-native';
-import { useTranslation } from '@/src/utils/i18n';
+import i18n, { useTranslation } from '@/src/utils/i18n';
 
 export default function AdminVisitorDashboardScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { t, translateText } = useTranslation();
   const [refreshing, setRefreshing] = useState(false);
   const [selectedPass, setSelectedPass] = useState<any | null>(null);
 
@@ -54,65 +59,47 @@ export default function AdminVisitorDashboardScreen() {
   const pendingCount = analytics?.pendingApprovalsCount ?? 0;
   const blacklistedCount = analytics?.totalBlacklistedCount ?? 0;
 
-  const adminKpis: KPICardProps[] = [
-    {
-      title: 'Visitors Today',
-      value: String(totalVisitorsToday),
-      iconName: 'Users',
-      variant: 'info',
-    },
-    {
-      title: 'Active Inside',
-      value: String(activeInsideCount),
-      iconName: 'ShieldCheck',
-      variant: 'success',
-    },
-    {
-      title: 'Pending',
-      value: String(pendingCount),
-      iconName: 'Clock',
-      variant: 'warning',
-    },
-    {
-      title: 'Blacklisted',
-      value: String(blacklistedCount),
-      iconName: 'ShieldX',
-      variant: 'destructive',
-    },
+  const adminStats: VisitorStatTileProps[] = [
+    { label: translateText('Visitors Today'), value: String(totalVisitorsToday), iconName: 'Users', tone: 'info' },
+    { label: translateText('Active Inside'), value: String(activeInsideCount), iconName: 'ShieldCheck', tone: 'success' },
+    { label: translateText('Pending'), value: String(pendingCount), iconName: 'Clock', tone: 'warning' },
+    { label: translateText('Blacklisted'), value: String(blacklistedCount), iconName: 'ShieldX', tone: 'danger' },
   ];
 
-  const adminVisitorActions: ActionGridItem[] = [
+  const actionLabel = (id: string, name: string) => i18n.t(id, name) || i18n.translateText(name);
+  const openRoute = (route: string) => ({
+    onPress: () => router.push(route as any),
+    onPressIn: () => router.prefetch(route as any),
+  });
+
+  const adminVisitorActions: VisitorIconAction[] = [
     {
       id: 'passes',
-      name: 'All Passes',
+      label: actionLabel('passes', 'All Passes'),
       iconName: 'Filter',
-      colorBg: 'bg-info-soft',
-      colorIcon: colors.info,
-      route: '/(resident)/visitor/admin/community-passes',
+      tone: 'info',
+      ...openRoute('/(resident)/visitor/admin/community-passes'),
     },
     {
       id: 'walkins',
-      name: 'Master Walk-Ins',
+      label: actionLabel('walkins', 'Master Walk-Ins'),
       iconName: 'ShieldAlert',
-      colorBg: 'bg-warning-soft',
-      colorIcon: colors.warning,
-      route: '/(resident)/visitor/admin/walk-in-console',
+      tone: 'warning',
+      ...openRoute('/(resident)/visitor/admin/walk-in-console'),
     },
     {
       id: 'blacklist',
-      name: 'Blacklist',
+      label: actionLabel('blacklist', 'Blacklist'),
       iconName: 'ShieldX',
-      colorBg: 'bg-danger-soft',
-      colorIcon: colors.danger,
-      route: '/(resident)/visitor/admin/blacklist',
+      tone: 'danger',
+      ...openRoute('/(resident)/visitor/admin/blacklist'),
     },
     {
       id: 'logs',
-      name: 'Audit Logs',
+      label: actionLabel('logs', 'Audit Logs'),
       iconName: 'History',
-      colorBg: 'bg-primary/10',
-      colorIcon: colors.primary,
-      route: '/(resident)/visitor/admin-logs',
+      tone: 'primary',
+      ...openRoute('/(resident)/visitor/admin-logs'),
     },
   ];
 
@@ -142,47 +129,57 @@ export default function AdminVisitorDashboardScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
-        <ResponsiveContainer className="gap-section">
-          {/* KPI tiles: 2 columns on phones, a single row of 4 on tablets */}
+        <ResponsiveContainer className="gap-4">
+          {/* Stat tiles: 2 columns on phones, a single row of 4 on tablets */}
           <EnterView index={0}>
-            <AdaptiveGrid columns={{ phone: 2, tablet: 4 }}>
-              {adminKpis.map((card) => (
-                <KPICard key={card.title} {...card} className="w-full min-w-0" />
+            <AdaptiveGrid columns={{ phone: 2, tablet: 4 }} gap={12}>
+              {adminStats.map((stat) => (
+                <VisitorStatTile key={stat.label} {...stat} />
               ))}
             </AdaptiveGrid>
           </EnterView>
 
           <EnterView index={1}>
-            <ActionGrid title="Quick Actions" items={adminVisitorActions} className="mb-0" />
+            <VisitorPanel title={translateText('Quick Actions')}>
+              <VisitorIconGrid items={adminVisitorActions} />
+            </VisitorPanel>
           </EnterView>
 
-          <EnterView index={2} className="gap-3">
-            <SectionHeader
-              title="Recent Activity"
-              actionLabel="View All"
-              onAction={() => router.navigate('/(resident)/visitor/admin/community-passes' as any)}
-              className="px-0 bg-transparent"
-            />
-
-            {communityPasses.length === 0 ? (
-              <EmptyState
-                icon={ShieldCheck}
-                title="No Community Passes Recorded"
-                description="No entry or exit logs have been recorded today."
-              />
-            ) : (
-              <AdaptiveGrid columns={{ phone: 1, tablet: 1, tabletLandscape: 2 }} gap={10}>
-                {communityPasses.slice(0, 3).map((pass: any) => (
-                  <VisitorPassCard
-                    key={pass._id}
-                    pass={pass}
-                    villaBadge={pass.villaName || pass.villaNumber || 'Community'}
-                    onPress={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
-                    onShowQR={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
-                  />
-                ))}
-              </AdaptiveGrid>
-            )}
+          <EnterView index={2}>
+            <VisitorPanel
+              title={translateText('Recent Activity')}
+              action={
+                <Button
+                  variant="link"
+                  size="sm"
+                  onPress={() => router.navigate('/(resident)/visitor/admin/community-passes' as any)}
+                >
+                  {translateText('View All')}
+                </Button>
+              }
+            >
+              {communityPasses.length === 0 ? (
+                <EmptyState
+                  icon={ShieldCheck}
+                  title="No Community Passes Recorded"
+                  description="No entry or exit logs have been recorded today."
+                />
+              ) : (
+                <AdaptiveGrid columns={{ phone: 1, tablet: 1, tabletLandscape: 2 }} gap={12}>
+                  {communityPasses.slice(0, 3).map((pass: any, index: number) => (
+                    <Animated.View key={pass._id} entering={enter.rise(index)}>
+                      <VisitorPassCard
+                        flat
+                        pass={pass}
+                        villaBadge={pass.villaName || pass.villaNumber || 'Community'}
+                        onPress={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
+                        onShowQR={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
+                      />
+                    </Animated.View>
+                  ))}
+                </AdaptiveGrid>
+              )}
+            </VisitorPanel>
           </EnterView>
         </ResponsiveContainer>
       </ScrollView>

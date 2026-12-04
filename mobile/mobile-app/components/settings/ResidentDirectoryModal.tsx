@@ -7,7 +7,6 @@ import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { Button } from '@/components/ui/button';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
-import { getStatusTabStyle } from '@/components/ui/statusTabColors';
 import { useDirectory } from '@/src/features/directory/hooks/useDirectory';
 import { DirectoryMember } from '@/src/features/directory/types/directoryTypes';
 import { useTheme } from '@/lib/theme/useTheme';
@@ -163,7 +162,7 @@ export const ResidentDirectoryModal = ({
           {/* Header */}
           <View className="flex-row items-center justify-between gap-3 border-b border-border px-4 pb-3">
             <View className="min-w-0 flex-1 flex-row items-center gap-3">
-              <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
                 <Users size={20} className="text-primary" />
               </View>
               <View className="min-w-0 flex-1">
@@ -199,13 +198,12 @@ export const ResidentDirectoryModal = ({
             </View>
 
             {/* Tabs */}
-            <View className="mx-4 mb-3 flex-row gap-1 rounded-xl bg-muted p-1" accessibilityRole="tablist">
+            <View className="mx-4 mb-3 flex-row gap-1 rounded-full bg-muted p-1" accessibilityRole="tablist">
               {[
                 { key: 'all', label: 'All' },
                 { key: 'interests', label: 'Interests' },
               ].map((tab) => {
                 const isActive = activeTab === tab.key;
-                const statusStyle = getStatusTabStyle(tab.key, isActive);
                 return (
                   <Pressable
                     key={tab.key}
@@ -213,13 +211,13 @@ export const ResidentDirectoryModal = ({
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}
                     hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-10 flex-1 items-center justify-center rounded-lg ${
-                      isActive ? `${statusStyle.containerClass} shadow-xs` : ''
+                    className={`min-h-9 flex-1 items-center justify-center rounded-full ${
+                      isActive ? 'bg-primary' : ''
                     }`}
                   >
                     <Text
                       className={`text-xs ${
-                        isActive ? statusStyle.textClass : 'font-semibold text-muted-foreground'
+                        isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
                       }`}
                     >
                       {tab.label}
@@ -241,7 +239,7 @@ export const ResidentDirectoryModal = ({
                 filteredNeighbors.map((item) => (
                   <View
                     key={item.id}
-                    className="mb-3 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs"
+                    className="mb-3 overflow-hidden rounded-2xl bg-card shadow-xs"
                   >
                     {/* Profile Row */}
                     <Pressable
@@ -257,7 +255,7 @@ export const ResidentDirectoryModal = ({
                         )}
                       </View>
                       <View className="min-w-0 flex-1">
-                        <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+                        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                           {item.name}
                         </Text>
                         <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
@@ -360,13 +358,13 @@ export const ResidentDirectoryModal = ({
                           accessibilityState={{ selected: messageText === chip }}
                           className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                             messageText === chip
-                              ? 'border-foreground bg-foreground'
+                              ? 'border-primary bg-primary'
                               : 'border-border bg-card active:bg-muted'
                           }`}
                         >
                           <Text
                             className={`text-xs font-semibold ${
-                              messageText === chip ? 'text-background' : 'text-foreground'
+                              messageText === chip ? 'font-bold text-primary-foreground' : 'text-muted-foreground'
                             }`}
                           >
                             {chip}
@@ -382,7 +380,7 @@ export const ResidentDirectoryModal = ({
                   value={messageText}
                   onChangeText={setMessageText}
                   placeholder="Or type a custom message…"
-                  className="h-12 rounded-xl border-input bg-card text-sm text-foreground"
+                  className="h-12 rounded-full border-input bg-card px-4 text-sm text-foreground"
                 />
 
                 {/* Action Buttons */}

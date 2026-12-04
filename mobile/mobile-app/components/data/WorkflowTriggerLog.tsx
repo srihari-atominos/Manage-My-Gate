@@ -20,10 +20,12 @@ export interface WorkflowTriggerLogProps {
 
 export const WorkflowTriggerLog = ({ events, className }: WorkflowTriggerLogProps) => {
   return (
-    <View className={cn('overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs', className)}>
-      <View className="flex-row items-center gap-2 border-b border-border p-4">
-        <Zap size={18} className="text-primary" />
-        <Text className="text-base font-bold tracking-tight text-foreground">
+    <View className={cn('overflow-hidden rounded-3xl bg-card shadow-sm', className)}>
+      <View className="flex-row items-center gap-3 px-4 pb-2 pt-4">
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+          <Zap size={20} className="text-primary" />
+        </View>
+        <Text className="text-lg font-bold tracking-tight text-foreground">
           Trigger Logs
         </Text>
       </View>

@@ -41,7 +41,7 @@ export const ThemeToggleSwitch = ({
   return (
     <View className={cn('p-4 gap-3', className)}>
       <View className="flex-row items-center gap-3">
-        <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+        <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
           {themeMode === 'system' ? (
             <Icon as={Smartphone} size={18} className="text-primary" />
           ) : themeMode === 'dark' ? (
@@ -51,7 +51,7 @@ export const ThemeToggleSwitch = ({
           )}
         </View>
         <View className="flex-1 min-w-0">
-          <Text className="text-sm font-semibold text-foreground">
+          <Text className="text-sm font-bold text-foreground">
             {t('theme_mode', 'Theme Mode')}
           </Text>
           <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
@@ -61,7 +61,7 @@ export const ThemeToggleSwitch = ({
       </View>
 
       {/* 3-Way Segmented Selector */}
-      <View className="flex-row rounded-xl bg-muted p-1" accessibilityRole="radiogroup">
+      <View className="flex-row rounded-full bg-muted p-1" accessibilityRole="radiogroup">
         {OPTIONS.map((opt) => {
           const isSelected = themeMode === opt.mode;
           return (
@@ -69,8 +69,8 @@ export const ThemeToggleSwitch = ({
               key={opt.mode}
               onPress={() => onSelectMode(opt.mode)}
               className={cn(
-                'min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-1',
-                isSelected ? 'bg-card shadow-xs' : 'bg-transparent active:opacity-70'
+                'min-h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-1',
+                isSelected ? 'bg-primary' : 'bg-transparent active:opacity-70'
               )}
               hitSlop={{ top: 4, bottom: 4 }}
               accessibilityRole="radio"
@@ -80,13 +80,13 @@ export const ThemeToggleSwitch = ({
               <Icon
                 as={opt.icon}
                 size={16}
-                color={isSelected ? colors.primary : colors.mutedForeground}
+                color={isSelected ? colors.onPrimary : colors.mutedForeground}
               />
               <Text
                 numberOfLines={1}
                 className={cn(
                   'text-xs',
-                  isSelected ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground'
+                  isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
                 )}
               >
                 {t(opt.labelKey, opt.fallback)}

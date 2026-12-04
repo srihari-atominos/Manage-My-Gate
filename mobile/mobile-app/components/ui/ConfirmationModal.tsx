@@ -8,6 +8,8 @@ import { Text } from './text';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
 import { useResponsive } from '../../lib/theme/responsive';
+import { enter } from '../../lib/theme/motion';
+import Animated from 'react-native-reanimated';
 import { useTranslation } from '@/src/utils/i18n';
 
 export type ConfirmationVariant = 'danger' | 'warning' | 'info' | 'success';
@@ -112,18 +114,20 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
           className="flex-1 items-center justify-center"
           style={{ backgroundColor: colors.overlay, paddingHorizontal: gutter }}
         >
-          <View
-            ref={ref}
+          <Animated.View
+            ref={ref as any}
+            entering={enter.rise(0)}
             accessibilityViewIsModal
             style={{ maxWidth: dialogMaxWidth }}
             className={cn(confirmationModalVariants({ variant: validVariant }), className)}
           >
-            {/* Icon tile header */}
-            <View
-              className={cn('h-14 w-14 items-center justify-center self-center rounded-2xl', config.iconBgClass)}
+            {/* Icon circle header */}
+            <Animated.View
+              entering={enter.pop(2)}
+              className={cn('h-16 w-16 items-center justify-center self-center rounded-full', config.iconBgClass)}
             >
-              <Icon as={config.icon} size={24} className={config.iconColorClass} />
-            </View>
+              <Icon as={config.icon} size={28} className={config.iconColorClass} />
+            </Animated.View>
 
             {/* Title */}
             <Text
@@ -166,7 +170,7 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
                 <Text numberOfLines={1}>{translateText(confirmLabel)}</Text>
               </Button>
             </View>
-          </View>
+          </Animated.View>
         </View>
       </Modal>
     );

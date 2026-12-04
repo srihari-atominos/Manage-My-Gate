@@ -266,7 +266,7 @@ export function AdminBillingDashboardScreen() {
 
             {/* 2. Collection Target Progress Widget */}
             <EnterView index={2}>
-              <Card className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <Card className="rounded-2xl bg-card p-4 shadow-xs">
                 <View className="mb-3 flex-row items-center justify-between gap-3">
                   <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
                     <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
@@ -278,7 +278,7 @@ export function AdminBillingDashboardScreen() {
                       Current Month Collection Progress
                     </Text>
                   </View>
-                  <Text className="shrink-0 text-lg font-extrabold tracking-tight text-foreground">
+                  <Text className="shrink-0 text-lg font-bold tracking-tight text-foreground">
                     {collectionRate}%
                   </Text>
                 </View>
@@ -345,13 +345,13 @@ export function AdminBillingDashboardScreen() {
                 onAction={() => router.navigate('/(resident)/admin/billing/ledger' as any)}
               />
               {recentTransactions.length === 0 ? (
-                <Card className="mt-2 items-center justify-center rounded-2xl border border-border/60 bg-card p-5 shadow-xs">
+                <Card className="mt-2 items-center justify-center rounded-2xl bg-card p-5 shadow-xs">
                   <Text className="text-center text-xs font-medium text-muted-foreground">
                     No invoices found for this community.
                   </Text>
                 </Card>
               ) : (
-                <View className="mt-2 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+                <View className="mt-2 overflow-hidden rounded-2xl bg-card shadow-xs">
                   {recentTransactions.map((tx: any, index: number) => (
                     <View key={tx._id || tx.invoiceNumber}>
                       {index > 0 ? <View className="h-px bg-border" /> : null}

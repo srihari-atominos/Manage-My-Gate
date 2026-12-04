@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { ShieldCheck, UserCheck } from 'lucide-react-native';
-import { ConfirmHero, DialogSurface, OptionRow, OverlayHeader } from './SwitcherPrimitives';
+import { ConfirmHero, DialogSurface, OptionRow, OverlayHeader, Panel } from './SwitcherPrimitives';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import {
   setActiveRolePersona,
@@ -209,8 +209,9 @@ export const RoleSwitchModal: React.FC<RoleSwitchModalProps> = ({ visible, onClo
             </Text>
 
             {/* Roles List */}
+            <Panel>
             <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
-              <View className="gap-1.5">
+              <View>
                 {isLoadingContext && roles.length === 0 ? (
                   <View className="items-center justify-center gap-2 py-8">
                     <AppLoader variant="inline" />
@@ -253,12 +254,15 @@ export const RoleSwitchModal: React.FC<RoleSwitchModalProps> = ({ visible, onClo
                         subtitle={scopeSubtitle}
                         selected={isSelected}
                         onPress={() => handleSelectRole(roleName)}
+                        index={idx}
+                        divider={idx < roles.length - 1}
                       />
                     );
                   })
                 )}
               </View>
             </ScrollView>
+            </Panel>
 
             <Button onPress={onClose} variant="secondary">
               <Text>{t('cancel', 'Cancel')}</Text>

@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Modal, Pressable, ScrollView, Image } from 'react-native';
+import { View, Modal, ScrollView, Image } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
 import { Home, Settings, Mail, Building2, Users, Sparkles, ShieldCheck } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
-import { DialogSurface, OptionRow, OverlayHeader, SectionOverline } from './SwitcherPrimitives';
+import { DialogSurface, OptionRow, OverlayHeader, Panel, SectionOverline } from './SwitcherPrimitives';
+import { EnterView, PressableScale } from '../../lib/theme/motion';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { ThemeToggleSwitch } from '@/components/settings/ThemeToggleSwitch';
@@ -119,15 +120,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         <ScrollView className="max-h-[520px]" showsVerticalScrollIndicator={false}>
           <View className="gap-5">
             {/* 1. User Profile Header Card */}
-            <Pressable
+            <PressableScale
               onPress={() => {
                 onClose();
                 router.navigate('/(resident)/profile' as any);
               }}
-              className="items-center gap-1.5 rounded-2xl bg-secondary p-4 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel="Edit Profile"
             >
+              <Panel className="items-center gap-1.5 p-4">
               {resolvedAvatarUrl ? (
                 <Image source={{ uri: resolvedAvatarUrl }} className="size-16 rounded-full border-2 border-card" />
               ) : (
@@ -157,18 +158,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   <Text className="text-2xs font-bold text-success">{dynamicRole}</Text>
                 </View>
               </View>
-            </Pressable>
+              </Panel>
+            </PressableScale>
 
             {/* Theme Mode Toggle (Light - Auto - Dark) */}
-            <View className="gap-2">
+            <EnterView index={1} className="gap-2">
               <SectionOverline>{t('theme_mode', 'Theme Mode')}</SectionOverline>
               <ThemeToggleSwitch themeMode={themeMode} onSelectMode={setThemeMode} t={t} />
-            </View>
+            </EnterView>
 
             {/* 2. Context Switchers Section (Only rendered if user has switchable contexts) */}
             {hasAnyContextSwitcher && (
-              <View className="gap-1.5">
+              <EnterView index={2} className="gap-1.5">
                 <SectionOverline>{t('context_switchers', 'Context Switchers')}</SectionOverline>
+                <Panel>
 
                 {/* Switch Community (Only if user has multiple orgs) */}
                 {onOpenOrgModal && hasMultipleOrgs && (
@@ -217,12 +220,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     }}
                   />
                 )}
-              </View>
+                </Panel>
+              </EnterView>
             )}
 
             {/* 3. Community & Directory Section */}
-            <View className="gap-1.5">
+            <EnterView index={3} className="gap-1.5">
               <SectionOverline>{t('community_directory', 'Community & Directory')}</SectionOverline>
+              <Panel>
 
               {/* Community Directory */}
               <OptionRow
@@ -242,25 +247,30 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 icon={Sparkles}
                 title="All Community Notes"
                 subtitle="View 24h status notes & publish"
+                divider={false}
                 onPress={() => {
                   onClose();
                   router.push('/(resident)/notes' as any);
                 }}
               />
-            </View>
+              </Panel>
+            </EnterView>
 
             {/* 4. Preferences Section */}
-            <View className="gap-1.5">
+            <EnterView index={4} className="gap-1.5">
               <SectionOverline>{t('preferences', 'Preferences')}</SectionOverline>
 
-              <OptionRow
-                chevron
-                icon={Settings}
-                title={t('app_settings', 'App Settings')}
-                onPress={handleOpenSettings}
-                accessibilityLabel="App Settings"
-              />
-            </View>
+              <Panel>
+                <OptionRow
+                  chevron
+                  icon={Settings}
+                  title={t('app_settings', 'App Settings')}
+                  onPress={handleOpenSettings}
+                  accessibilityLabel="App Settings"
+                  divider={false}
+                />
+              </Panel>
+            </EnterView>
           </View>
         </ScrollView>
       </DialogSurface>

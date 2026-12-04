@@ -193,7 +193,7 @@ export function PaymentResultHeroCard({
       accessible={true}
       accessibilityRole="summary"
       accessibilityLabel={`Payment outcome: ${outcome.title}. Amount: ₹${displayAmount.toLocaleString('en-IN')}`}
-      className={`bg-card border border-border/60 rounded-3xl px-5 py-8 items-center shadow-xs ${className}`}
+      className={`bg-card rounded-3xl px-5 py-8 items-center shadow-xs ${className}`}
     >
       {/* Header Outcome Icon */}
       <View className={`w-20 h-20 rounded-full items-center justify-center mb-4 ${outcome.iconBgClass}`}>

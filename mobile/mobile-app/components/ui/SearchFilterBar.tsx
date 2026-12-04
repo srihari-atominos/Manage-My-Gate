@@ -33,12 +33,12 @@ const searchFilterBarVariants = cva('w-full flex-col px-4 pb-2 pt-4', {
 });
 
 const filterButtonVariants = cva(
-  'relative h-12 w-12 shrink-0 items-center justify-center rounded-xl border active:opacity-80',
+  'relative h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-xs active:opacity-80',
   {
     variants: {
       hasActiveFilter: {
-        true: 'border-primary/40 bg-primary/10',
-        false: 'border-input bg-card',
+        true: 'bg-primary',
+        false: 'bg-card',
       },
     },
     defaultVariants: {
@@ -140,8 +140,8 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
           {/* Search input container */}
           <View
             className={cn(
-              'h-12 min-w-0 flex-1 flex-row items-center rounded-xl border border-input bg-card px-3.5',
-              isFocused && 'border-[1.5px] border-primary'
+              'h-12 min-w-0 flex-1 flex-row items-center rounded-full border border-transparent bg-card px-4 shadow-xs',
+              isFocused && 'border-primary'
             )}
           >
             <Icon
@@ -183,7 +183,7 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
               <Pressable
                 onPress={onScanPress}
                 hitSlop={10}
-                className="ms-1.5 h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 active:opacity-80"
+                className="ms-1.5 h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Scan QR or Barcode"
               >
@@ -203,11 +203,11 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
               <Icon
                 as={SlidersHorizontal}
                 size={20}
-                className={hasActiveFilter ? 'text-primary' : 'text-foreground'}
+                className={hasActiveFilter ? 'text-primary-foreground' : 'text-foreground'}
               />
               {hasActiveFilter && (
-                <View className="absolute -right-1.5 -top-1.5 h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-primary px-1">
-                  <Text className="text-center text-micro font-bold text-primary-foreground">
+                <View className="absolute -right-1 -top-1 h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-navy px-1">
+                  <Text className="text-center text-micro font-bold text-navy-foreground">
                     {effectiveFilterCount > 99 ? '99+' : effectiveFilterCount}
                   </Text>
                 </View>

@@ -4,6 +4,8 @@ import { Text } from '../ui/text';
 import { X } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 import { useTheme } from '@/lib/theme/useTheme';
+import Animated from 'react-native-reanimated';
+import { enter } from '@/lib/theme/motion';
 import { IconButton } from './IconButton';
 
 export interface ModalProps extends RNModalProps {
@@ -43,8 +45,8 @@ export const Modal = ({
           onPress={onClose}
           testID="modal-backdrop"
         />
-        <View
-          accessibilityViewIsModal
+        <Animated.View
+          entering={enter.pop()}
           className={cn(
             'w-full max-w-[480px] rounded-3xl bg-popover p-5 shadow-2xl',
             contentClassName
@@ -71,7 +73,7 @@ export const Modal = ({
             </View>
           )}
           {children}
-        </View>
+        </Animated.View>
       </View>
     </RNModal>
   );

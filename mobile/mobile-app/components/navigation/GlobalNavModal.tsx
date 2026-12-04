@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Modal, ScrollView, Pressable } from 'react-native';
+import { View, Modal, ScrollView } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
@@ -8,6 +9,7 @@ import { SearchBar } from '@/components/forms/SearchBar';
 import { useTranslation } from '@/src/utils/i18n';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { OverlayHeader, SectionOverline, SheetSurface } from './SwitcherPrimitives';
+import { enter, EnterView, PressableScale } from '../../lib/theme/motion';
 import {
   Compass,
   Wrench,
@@ -176,7 +178,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <SheetSurface className="h-[85%] gap-3 px-screen pt-5">
+      <SheetSurface className="h-[85%] gap-3 px-screen">
         {/* Header Bar */}
         <OverlayHeader
           icon={Compass}
@@ -202,30 +204,39 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
         >
           {filteredCategories.length > 0 ? (
             filteredCategories.map((category, catIdx) => (
-              <View key={catIdx} className="mb-6 gap-2.5">
+              <EnterView key={catIdx} index={catIdx} className="mb-4 gap-3 rounded-3xl bg-card p-4 shadow-sm">
                 <SectionOverline>{category.title}</SectionOverline>
 
-                <AdaptiveGrid columns={{ phone: 2, tablet: 3, tabletLandscape: 3 }} gap={10}>
-                  {category.items.map((item) => (
-                    <Pressable
-                      key={item.id}
-                      onPress={() => handleNavigate(item.route)}
-                      className="min-h-[56px] grow flex-row items-center gap-2.5 rounded-2xl border border-border/60 bg-card p-2.5 shadow-xs active:bg-muted"
-                      accessibilityRole="button"
-                    >
-                      <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-                        <Icon as={item.icon} size={18} className="text-primary" />
-                      </View>
-                      <Text className="min-w-0 flex-1 text-start text-xs font-semibold text-foreground" numberOfLines={2}>
-                        {item.label}
-                      </Text>
-                    </Pressable>
+                <AdaptiveGrid columns={{ compact: 3, phone: 4, tablet: 5, tabletLandscape: 5 }} gap={8}>
+                  {category.items.map((item, itemIdx) => (
+                    <Animated.View key={item.id} entering={enter.pop(Math.min(itemIdx, 8))}>
+                      <PressableScale
+                        onPress={() => handleNavigate(item.route)}
+                        scaleTo={0.9}
+                        accessibilityRole="button"
+                        accessibilityLabel={item.label}
+                      >
+                        <View className="items-center gap-1.5 py-1">
+                          <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                            <Icon as={item.icon} size={24} className="text-primary" />
+                          </View>
+                          <Text
+                            className="min-h-[36px] w-full text-center text-xs font-semibold text-foreground"
+                            numberOfLines={2}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.85}
+                          >
+                            {item.label}
+                          </Text>
+                        </View>
+                      </PressableScale>
+                    </Animated.View>
                   ))}
                 </AdaptiveGrid>
-              </View>
+              </EnterView>
             ))
           ) : (
-            <View className="mt-4 items-center justify-center rounded-2xl bg-muted p-8">
+            <View className="mt-4 items-center justify-center rounded-3xl bg-card p-8 shadow-sm">
               <Text className="text-center text-xs font-semibold text-muted-foreground">
                 {t('no_matching_feature', 'No matching feature found for')} "{searchQuery}"
               </Text>

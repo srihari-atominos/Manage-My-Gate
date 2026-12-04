@@ -78,7 +78,7 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
       entering={enter.drop()}
       exiting={FadeOutUp.duration(motion.duration.base).reduceMotion(ReduceMotion.System)}
       className={cn(
-        'mx-4 my-2 rounded-2xl border border-border/60 bg-popover shadow-xl',
+        'mx-4 my-2 rounded-3xl bg-popover shadow-xl',
         className
       )}
     >
@@ -96,7 +96,7 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
           className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-80"
         >
           {/* Type Icon Badge Container */}
-          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary">
             {getIcon(notification.metadata?.type || notification.type)}
           </View>
 

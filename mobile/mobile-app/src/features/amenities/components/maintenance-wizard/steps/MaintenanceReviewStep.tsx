@@ -60,7 +60,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Review Summary Card */}
-      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
+      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
         <View className="flex-row items-center gap-2 pb-2 border-b border-border/50">
           <CheckCircle2 size={16} className="text-success" />
           <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -142,7 +142,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
       </View>
 
       {/* Auto-Cancel Conflicts Toggle */}
-      <View className="rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs gap-2">
+      <View className="rounded-3xl bg-card p-3.5 shadow-sm gap-2">
         <ToggleSwitch
           label="Auto-Cancel Conflicting Bookings"
           description="Automatically cancel any resident reservations overlapping with this window and notify residents"

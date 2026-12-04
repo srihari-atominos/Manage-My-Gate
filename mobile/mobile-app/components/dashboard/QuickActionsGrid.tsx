@@ -3,11 +3,9 @@ import { View } from 'react-native';
 import { Text } from '../ui/text';
 import { Button } from '../ui/button';
 import { SlidersHorizontal } from 'lucide-react-native';
-import FeatureIcon from '../ui/FeatureIcon';
 import { AdaptiveGrid } from '../ds/AdaptiveGrid';
-import { useTheme } from '../../lib/theme/useTheme';
 import type { ColumnSpec } from '../../lib/theme/responsive';
-import ActionTile from './ActionTile';
+import QuickActionCard from './QuickActionCard';
 import { FeatureItem } from '../../src/features/dashboard/dashboardService';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { ALL_AVAILABLE_FEATURES } from '../../src/features/dashboard/dashboardCatalog';
@@ -19,11 +17,11 @@ interface QuickActionsGridProps {
   equippedFeatures?: FeatureItem[];
   onOpenCustomise: () => void;
   onTilePress?: (tileId: string) => void;
-  /** Grid columns. Defaults to 3 on small phones, 4 on phones, one row on tablets. */
+  /** Grid columns. Defaults to 3 on small phones, 4 on phones, 6 on tablets. */
   columns?: number | ColumnSpec;
 }
 
-const DEFAULT_COLUMNS: ColumnSpec = { compact: 3, phone: 4, tablet: 7, tabletLandscape: 7 };
+const DEFAULT_COLUMNS: ColumnSpec = { compact: 3, phone: 4, phoneLandscape: 6, tablet: 6, tabletLandscape: 6 };
 
 export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   activeFeatureIds,
@@ -33,8 +31,7 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   columns = DEFAULT_COLUMNS,
 }) => {
   const { user } = useAuth();
-  const { t, tFeatureName, tFeatureSubtitle, language } = useTranslation();
-  const { colors } = useTheme();
+  const { t, tFeatureName, tFeatureSubtitle, translateText, language } = useTranslation();
 
   // Permitted features for the user's role (up to 7 cards, plus View More).
   const displayFeatures = React.useMemo(() => {
@@ -73,7 +70,8 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   }, [propEquippedFeatures, activeFeatureIds, user, language]);
 
   return (
-    <View className="gap-3">
+    // One panel holds the whole set: the role's quick actions read as a group
+    <View className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
       {/* Section header with Customise button */}
       <View className="flex-row items-center justify-between gap-3">
         <Text
@@ -84,28 +82,27 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
         </Text>
 
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           leftIcon={SlidersHorizontal}
           onPress={onOpenCustomise}
-          className="shrink-0 rounded-full"
+          className="shrink-0"
           accessibilityLabel={t('customise', 'Customise')}>
           {t('customise', 'Customise')}
         </Button>
       </View>
 
-      <AdaptiveGrid columns={columns} gap={10}>
-        {displayFeatures.map((tile) => {
+      <AdaptiveGrid columns={columns} gap={8}>
+        {displayFeatures.map((tile, index) => {
           const meta = ALL_AVAILABLE_FEATURES.find((f) => f.id === tile.id);
-          const iconName = meta?.iconName || tile.iconName;
           return (
-            <ActionTile
+            <QuickActionCard
               key={tile.id}
-              containerClassName="w-full grow"
-              icon={<FeatureIcon iconName={iconName} color={colors.primary} size={22} strokeWidth={2} />}
-              label={tFeatureName(tile.id, meta?.name || tile.name)}
-              subtitle={tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle)}
-              metaValue={tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle)}
+              index={index}
+              featured={index === 0}
+              iconName={meta?.iconName || tile.iconName}
+              label={translateText(tFeatureName(tile.id, meta?.name || tile.name))}
+              subtitle={translateText(tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle))}
               onPress={() => onTilePress && onTilePress(tile.id)}
             />
           );

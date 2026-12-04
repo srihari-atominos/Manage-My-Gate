@@ -192,7 +192,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
         <View
           style={wrapperStyle}
           className={cn(
-            'min-h-[52px] flex-row rounded-xl border border-input bg-card px-3.5',
+            'min-h-[52px] flex-row rounded-2xl border border-input bg-card px-4',
             props.multiline ? 'items-start py-3' : 'items-center',
             props.editable === false && 'bg-muted',
             isFocused && !error && 'border-[1.5px] border-primary',

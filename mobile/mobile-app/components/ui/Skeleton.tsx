@@ -16,9 +16,9 @@ const skeletonVariants = cva('rounded-md', {
     variant: {
       text: 'h-4 w-[75%] rounded-sm bg-muted',
       circle: 'h-10 w-10 rounded-full bg-muted',
-      card: 'mb-3 h-[120px] w-full rounded-2xl bg-muted',
+      card: 'mb-3 h-[120px] w-full rounded-3xl bg-muted',
       listItem:
-        'mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4',
+        'mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl bg-card p-4 shadow-xs',
       kpi: 'h-[124px] w-[150px] rounded-2xl bg-muted',
       detail: 'mb-2 h-5 w-full rounded-md bg-muted',
     },
@@ -90,10 +90,10 @@ const Skeleton = React.forwardRef<React.ComponentRef<typeof View>, SkeletonProps
             className={cn(skeletonVariants({ variant }), className)}
             {...props}
           >
-            <View className="h-11 w-11 shrink-0 rounded-xl bg-muted" />
+            <View className="h-11 w-11 shrink-0 rounded-full bg-muted" />
             <View className="flex-1 justify-center gap-2">
-              <View className="h-4 w-[60%] rounded-sm bg-muted" />
-              <View className="h-3 w-[40%] rounded-sm bg-muted" />
+              <View className="h-3.5 w-[60%] rounded-full bg-muted" />
+              <View className="h-3 w-[40%] rounded-full bg-muted" />
             </View>
           </Animated.View>
         );

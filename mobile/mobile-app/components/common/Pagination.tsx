@@ -11,7 +11,7 @@ export interface PaginationProps {
   className?: string;
 }
 
-const STEP_BUTTON = 'h-touch w-touch items-center justify-center rounded-full border border-border/60';
+const STEP_BUTTON = 'h-touch w-touch items-center justify-center rounded-full';
 
 export const Pagination = ({
   currentPage,
@@ -35,9 +35,11 @@ export const Pagination = ({
         <ChevronLeft size={18} className="text-foreground" />
       </Pressable>
 
-      <Text className="text-xs font-semibold text-muted-foreground">
-        Page {currentPage} of {totalPages}
-      </Text>
+      <View className="min-h-9 items-center justify-center rounded-full bg-primary px-4">
+        <Text className="text-xs font-bold text-primary-foreground">
+          Page {currentPage} of {totalPages}
+        </Text>
+      </View>
 
       <Pressable
         onPress={() => onPageChange(currentPage + 1)}

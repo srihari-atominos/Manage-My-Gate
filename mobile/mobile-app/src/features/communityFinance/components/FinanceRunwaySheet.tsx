@@ -106,7 +106,7 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
       <View className="py-1">
         <View className="gap-4 pb-2">
           {/* ── 1. Financial Health Status ── */}
-          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="rounded-2xl bg-card p-4 shadow-xs">
             <View className="mb-3 flex-row items-center justify-between gap-2">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
                 <View
@@ -208,7 +208,7 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
           </View>
 
           {/* ── 3. Coverage Ratio Bar ── */}
-          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="rounded-2xl bg-card p-4 shadow-xs">
             <View className="mb-2 flex-row items-center justify-between gap-2">
               <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
                 <Icon as={Sparkles} size={16} className="text-success" />

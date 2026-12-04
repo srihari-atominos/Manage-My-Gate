@@ -58,7 +58,7 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
 
   return (
     <View className="mb-4">
-      <View className="flex-row items-center justify-between rounded-2xl border border-border/60 bg-card p-3 shadow-xs">
+      <View className="flex-row items-center justify-between rounded-2xl bg-card p-3 shadow-xs">
         {/* Left: Interactive Reporting Period Indicator */}
         <Pressable
           disabled={disabled}
@@ -107,13 +107,13 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Open reporting period filter"
             className={`min-h-touch flex-row items-center justify-center gap-1.5 rounded-xl border px-3.5 active:opacity-80 ${
-              isFiltered ? 'border-foreground bg-foreground' : 'border-border bg-card'
+              isFiltered ? 'border-primary bg-primary' : 'border-border bg-card'
             }`}>
-            <Icon as={Filter} size={16} className={isFiltered ? 'text-background' : 'text-primary'} />
-            <Text className={`text-xs font-semibold ${isFiltered ? 'text-background' : 'text-foreground'}`}>
+            <Icon as={Filter} size={16} className={isFiltered ? 'text-primary-foreground' : 'text-primary'} />
+            <Text className={`text-xs font-semibold ${isFiltered ? 'text-primary-foreground' : 'text-foreground'}`}>
               Filter
             </Text>
-            <Icon as={ChevronDown} size={14} className={isFiltered ? 'text-background' : 'text-muted-foreground'} />
+            <Icon as={ChevronDown} size={14} className={isFiltered ? 'text-primary-foreground' : 'text-muted-foreground'} />
           </Pressable>
         </View>
       </View>

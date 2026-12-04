@@ -321,9 +321,9 @@ export function PaymentCheckoutSheet({
             >
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
                 <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  paymentMode === 'FULL' ? 'border-foreground bg-foreground' : 'border-input'
+                  paymentMode === 'FULL' ? 'border-primary bg-primary' : 'border-input'
                 }`}>
-                  {paymentMode === 'FULL' ? <Icon as={Check} size={12} className="text-background" /> : null}
+                  {paymentMode === 'FULL' ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
                 </View>
                 <View className="flex-1 min-w-0">
                   <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{t('pay_full_remaining_amount', 'Pay Full Remaining Amount')}</Text>
@@ -349,9 +349,9 @@ export function PaymentCheckoutSheet({
             >
               <View className="flex-row items-center gap-3">
                 <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  paymentMode === 'CUSTOM' ? 'border-foreground bg-foreground' : 'border-input'
+                  paymentMode === 'CUSTOM' ? 'border-primary bg-primary' : 'border-input'
                 }`}>
-                  {paymentMode === 'CUSTOM' ? <Icon as={Check} size={12} className="text-background" /> : null}
+                  {paymentMode === 'CUSTOM' ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
                 </View>
                 <Text numberOfLines={1} className="min-w-0 flex-1 text-sm font-semibold text-foreground">{t('pay_custom_partial_amount', 'Pay Custom Partial Amount')}</Text>
               </View>
@@ -417,9 +417,9 @@ export function PaymentCheckoutSheet({
                 </View>
               ) : (
                 <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  selectedMethod === 'WALLET' ? 'border-foreground bg-foreground' : 'border-input'
+                  selectedMethod === 'WALLET' ? 'border-primary bg-primary' : 'border-input'
                 }`}>
-                  {selectedMethod === 'WALLET' ? <Icon as={Check} size={12} className="text-background" /> : null}
+                  {selectedMethod === 'WALLET' ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
                 </View>
               )}
             </Pressable>
@@ -440,7 +440,7 @@ export function PaymentCheckoutSheet({
               accessibilityState={{ selected: selectedMethod === 'RAZORPAY', disabled: !isGatewayConfigured }}
               className={`min-h-touch flex-row items-center justify-between gap-2 rounded-xl border p-4 active:opacity-80 ${
                 !isGatewayConfigured
-                  ? 'border-border/60 bg-muted/40'
+                  ? 'border-border/60 bg-muted'
                   : selectedMethod === 'RAZORPAY'
                   ? 'border-foreground bg-muted'
                   : 'border-border bg-card'
@@ -469,9 +469,9 @@ export function PaymentCheckoutSheet({
 
               {isGatewayConfigured ? (
                 <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  selectedMethod === 'RAZORPAY' ? 'border-foreground bg-foreground' : 'border-input'
+                  selectedMethod === 'RAZORPAY' ? 'border-primary bg-primary' : 'border-input'
                 }`}>
-                  {selectedMethod === 'RAZORPAY' ? <Icon as={Check} size={12} className="text-background" /> : null}
+                  {selectedMethod === 'RAZORPAY' ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
                 </View>
               ) : null}
             </Pressable>
@@ -496,9 +496,9 @@ export function PaymentCheckoutSheet({
               </View>
 
               <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                selectedMethod === 'OFFLINE' ? 'border-foreground bg-foreground' : 'border-input'
+                selectedMethod === 'OFFLINE' ? 'border-primary bg-primary' : 'border-input'
               }`}>
-                {selectedMethod === 'OFFLINE' ? <Icon as={Check} size={12} className="text-background" /> : null}
+                {selectedMethod === 'OFFLINE' ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
               </View>
             </Pressable>
           </View>

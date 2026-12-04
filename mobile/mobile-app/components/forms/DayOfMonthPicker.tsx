@@ -89,7 +89,7 @@ export const DayOfMonthPicker: React.FC<DayOfMonthPickerProps> = ({
                   accessibilityState={{ selected: isSelected }}
                   hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                   className={cn(
-                    'h-10 w-10 items-center justify-center rounded-lg border',
+                    'h-10 w-10 items-center justify-center rounded-full border',
                     isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
                   )}
                 >

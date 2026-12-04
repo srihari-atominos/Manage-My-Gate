@@ -252,7 +252,7 @@ export function InvoiceActionsBottomSheet({
 
           {/* Resident Submission Details & Proof Preview */}
           {isPendingVerification && (invoice.payerNotes || invoice.paymentScreenshot || invoice.offlineReference) ? (
-            <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Resident Submission Details
               </Text>

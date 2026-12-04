@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Modal, Pressable, TouchableOpacity, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { OverlayHeader, SheetSurface } from './SwitcherPrimitives';
+import { OverlayHeader, Panel, SheetSurface } from './SwitcherPrimitives';
 import { useRouter } from 'expo-router';
 import {
   Bell,
@@ -19,7 +19,7 @@ import {
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
 import { mapActionUrlToMobileRoute } from '@/src/features/notification/utils/notificationNavigation';
-import { getStatusTabStyle } from '@/components/ui/statusTabColors';
+import { cn } from '../../lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
 import { AppLoader } from '@/components/ui/AppLoader';
 
@@ -66,7 +66,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
   // Type icon in a tinted tile; colour carries the semantic meaning of the notification type.
   const getNotificationIcon = (type?: string) => {
     const tile = (icon: typeof Info, tileClass: string, iconClass: string) => (
-      <View className={`h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tileClass}`}>
+      <View className={`h-11 w-11 shrink-0 items-center justify-center rounded-full ${tileClass}`}>
         <Icon as={icon} size={20} className={iconClass} />
       </View>
     );
@@ -112,7 +112,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <SheetSurface className="max-h-[85%] min-h-[50%] flex-col">
         {/* Header Bar */}
-        <View className="px-screen pb-3 pt-5">
+        <View className="px-screen pb-3 pt-2">
           <OverlayHeader
             icon={Bell}
             title={t('notifications', 'Notifications')}
@@ -122,7 +122,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
               unreadCount > 0 ? (
                 <Pressable
                   onPress={markAllAsRead}
-                  className="min-h-touch shrink-0 flex-row items-center gap-1 rounded-full px-2 active:opacity-70"
+                  className="min-h-touch shrink-0 flex-row items-center gap-1 rounded-full bg-primary/10 px-3 active:opacity-70"
                   accessibilityRole="button"
                 >
                   <Icon as={CheckCheck} size={16} className="text-primary" />
@@ -140,9 +140,17 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
             hitSlop={4}
             accessibilityRole="button"
             accessibilityState={{ selected: activeTab === 'all' }}
-            className={`min-h-[36px] justify-center rounded-full border px-4 ${getStatusTabStyle('all', activeTab === 'all').containerClass}`}
+            className={cn(
+              'min-h-9 justify-center rounded-full px-4',
+              activeTab === 'all' ? 'bg-primary' : 'bg-card'
+            )}
           >
-            <Text className={`text-xs ${getStatusTabStyle('all', activeTab === 'all').textClass}`}>
+            <Text
+              className={cn(
+                'text-xs font-bold',
+                activeTab === 'all' ? 'text-primary-foreground' : 'text-muted-foreground'
+              )}
+            >
               {t('all', 'All')} ({items.length})
             </Text>
           </Pressable>
@@ -152,9 +160,17 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
             hitSlop={4}
             accessibilityRole="button"
             accessibilityState={{ selected: activeTab === 'unread' }}
-            className={`min-h-[36px] justify-center rounded-full border px-4 ${getStatusTabStyle('warning', activeTab === 'unread').containerClass}`}
+            className={cn(
+              'min-h-9 justify-center rounded-full px-4',
+              activeTab === 'unread' ? 'bg-primary' : 'bg-card'
+            )}
           >
-            <Text className={`text-xs ${getStatusTabStyle('warning', activeTab === 'unread').textClass}`}>
+            <Text
+              className={cn(
+                'text-xs font-bold',
+                activeTab === 'unread' ? 'text-primary-foreground' : 'text-muted-foreground'
+              )}
+            >
               {t('unread', 'Unread')} ({unreadCount})
             </Text>
           </Pressable>
@@ -168,10 +184,8 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
           )}
         </View>
 
-        <View className="h-px bg-border" />
-
         {/* Notifications Scroll List */}
-        <ScrollView className="flex-1 px-2 py-2" showsVerticalScrollIndicator={false}>
+        <ScrollView className="flex-1 px-screen" showsVerticalScrollIndicator={false}>
           {loading && items.length === 0 ? (
             <View className="items-center justify-center py-12">
               <AppLoader variant="inline" />
@@ -180,8 +194,8 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
               </Text>
             </View>
           ) : filteredItems.length > 0 ? (
-            <View className="gap-1 pb-8">
-              {filteredItems.map((notification) => {
+            <Panel className="mb-8">
+              {filteredItems.map((notification, rowIndex) => {
                 const notifId = notification.id || notification._id || Math.random().toString();
                 return (
                   <TouchableOpacity
@@ -189,9 +203,11 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
                     onPress={() => handleNotificationPress(notification)}
                     activeOpacity={0.8}
                     accessibilityRole="button"
-                    className={`flex-row items-start gap-3 rounded-2xl p-3 ${
-                      !notification.isRead ? 'bg-secondary' : ''
-                    }`}
+                    className={cn(
+                      'flex-row items-start gap-3 p-3.5',
+                      !notification.isRead && 'bg-secondary',
+                      rowIndex < filteredItems.length - 1 && 'border-b border-border/60'
+                    )}
                   >
                     {/* Notification Type Icon */}
                     {getNotificationIcon(notification.type)}
@@ -201,9 +217,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
                       <View className="flex-row items-center gap-2">
                         {!notification.isRead && <View className="size-2 shrink-0 rounded-full bg-primary" />}
                         <Text
-                          className={`min-w-0 flex-1 text-sm text-foreground ${
-                            !notification.isRead ? 'font-bold' : 'font-semibold'
-                          }`}
+                          className="min-w-0 flex-1 text-sm font-bold text-foreground"
                           numberOfLines={1}
                         >
                           {notification.title || t('system_notification', 'System Notification')}
@@ -243,7 +257,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
                   </TouchableOpacity>
                 );
               })}
-            </View>
+            </Panel>
           ) : (
             <View className="items-center justify-center gap-2 py-16">
               <View className="size-14 items-center justify-center rounded-full bg-muted">

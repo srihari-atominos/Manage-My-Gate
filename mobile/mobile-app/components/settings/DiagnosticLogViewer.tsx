@@ -17,7 +17,7 @@ export const DiagnosticLogViewer = ({
 }: DiagnosticLogViewerProps) => {
   // Console surface: navy in both themes, like a terminal.
   return (
-    <View className={cn('overflow-hidden rounded-2xl bg-navy', className)}>
+    <View className={cn('overflow-hidden rounded-3xl bg-navy', className)}>
       <View className="flex-row items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
         <View className="min-w-0 flex-1 flex-row items-center gap-2">
           <Terminal size={16} className="text-navy-foreground/70" />

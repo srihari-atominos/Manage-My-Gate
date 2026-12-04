@@ -46,7 +46,7 @@ export const FileUploadField = ({
           className="mb-3 items-center justify-center rounded-2xl border-[1.5px] border-dashed border-input bg-card px-4 py-6 active:bg-muted"
           accessibilityRole="button"
         >
-          <View className="mb-2.5 h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+          <View className="mb-2.5 h-12 w-12 items-center justify-center rounded-full bg-primary/10">
             <UploadCloud size={20} color={colors.primary} />
           </View>
           <Text className="font-sans text-sm font-semibold text-primary-ink">
@@ -63,7 +63,7 @@ export const FileUploadField = ({
           {files.map((file, index) => (
             <View
               key={`${file.name}-${index}`}
-              className="flex-row items-center justify-between rounded-xl border border-border/60 bg-card p-2.5"
+              className="flex-row items-center justify-between rounded-2xl bg-muted p-2.5"
             >
               <View className="min-w-0 flex-1 flex-row items-center">
                 {file.type === 'image' ? (
@@ -84,7 +84,7 @@ export const FileUploadField = ({
               </View>
               <Pressable
                 onPress={() => onRemoveFile(index)}
-                className="h-8 w-8 items-center justify-center rounded-full bg-muted active:opacity-80"
+                className="h-8 w-8 items-center justify-center rounded-full bg-card active:opacity-80"
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${file.name}`}

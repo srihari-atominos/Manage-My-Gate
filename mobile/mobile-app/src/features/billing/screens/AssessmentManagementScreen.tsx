@@ -468,7 +468,7 @@ export function AssessmentManagementScreen() {
 
               {/* Assessments Rules List */}
               {filteredAssessments.length === 0 && !isLoading ? (
-                <View className="my-4 items-center rounded-2xl border border-border/60 bg-card p-6 shadow-xs">
+                <View className="my-4 items-center rounded-2xl bg-card p-6 shadow-xs">
                   <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-muted">
                     <Icon as={Landmark} size={26} className="text-muted-foreground" />
                   </View>

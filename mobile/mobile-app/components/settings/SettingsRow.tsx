@@ -54,7 +54,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
           <View
             style={iconBgColor ? { backgroundColor: iconBgColor } : undefined}
             className={cn(
-              'me-3 h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+              'me-3 h-10 w-10 shrink-0 items-center justify-center rounded-full',
               !iconBgColor && (isDestructive ? 'bg-danger-soft' : 'bg-primary/10')
             )}
           >
@@ -71,7 +71,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
           <View className="flex-row items-center gap-2">
             <Text
               className={cn(
-                'shrink text-sm font-semibold',
+                'shrink text-sm font-bold',
                 isDestructive ? 'text-danger' : 'text-foreground'
               )}
               numberOfLines={1}
@@ -98,7 +98,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         ) : null}
       </Pressable>
 
-      {!isLast && <View className={cn('h-px bg-border', icon ? 'ms-[68px]' : 'ms-4')} />}
+      {!isLast && <View className={cn('h-px bg-border/60', icon ? 'ms-[68px]' : 'ms-4')} />}
     </>
   );
 };

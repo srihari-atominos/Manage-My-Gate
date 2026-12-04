@@ -22,8 +22,8 @@ export const ConversionFunnelView = ({
   const maxVal = steps.length > 0 ? Math.max(...steps.map(s => s.value)) : 1;
 
   return (
-    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
-      <Text skipTranslate className="mb-4 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+    <View className={cn('rounded-3xl bg-card p-4 shadow-sm', className)}>
+      <Text skipTranslate className="mb-4 text-lg font-bold tracking-tight text-foreground">
         {title}
       </Text>
       
@@ -33,7 +33,7 @@ export const ConversionFunnelView = ({
           return (
             <View key={index} className="mb-2 w-full items-center">
               <View 
-                className="h-9 flex-row items-center justify-between gap-2 rounded-lg bg-primary px-3"
+                className="h-9 flex-row items-center justify-between gap-2 rounded-full bg-primary px-4"
                 style={{ width: `${widthPercent}%` }}
               >
                 {widthPercent > 30 && (

@@ -195,7 +195,7 @@ export default function AdminAmenityCalendarScreen() {
                 variant="ghost"
                 size="sm"
                 onPress={selectWholeMonth}
-                className="h-6 px-2 py-0 rounded-md bg-primary/10 border border-primary/20 active:bg-primary/20"
+                className="h-6 px-2 py-0 bg-primary/10 border border-primary/20 active:bg-primary/20"
                 accessibilityRole="button"
                 accessibilityLabel="View all month"
               >
@@ -229,7 +229,7 @@ export default function AdminAmenityCalendarScreen() {
   const renderEmptyComponent = () => {
     if (hasActiveFilters) {
       return (
-        <View className="items-center justify-center p-6 bg-card rounded-2xl border border-border mt-1">
+        <View className="items-center justify-center p-6 bg-card rounded-2xl mt-1 shadow-sm">
           <Icon as={CalendarIcon} size={32} className="text-muted-foreground mb-2" />
           <Text className="text-sm font-bold text-foreground text-center">
             No reservations match the selected filters
@@ -245,7 +245,7 @@ export default function AdminAmenityCalendarScreen() {
     }
 
     return (
-      <View className="items-center justify-center p-6 bg-card rounded-2xl border border-border mt-1">
+      <View className="items-center justify-center p-6 bg-card rounded-2xl mt-1 shadow-sm">
         <Icon as={CalendarIcon} size={32} className="text-muted-foreground mb-2" />
         <Text className="text-sm font-bold text-foreground text-center">
           No reservations for this date

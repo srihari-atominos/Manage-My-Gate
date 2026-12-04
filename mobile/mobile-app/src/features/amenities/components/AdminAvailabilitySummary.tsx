@@ -53,7 +53,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
   if (!items || items.length === 0) return null;
 
   return (
-    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+    <View className={cn('rounded-3xl bg-card p-4 shadow-sm', className)}>
       {/* Top Header Line with Toggle */}
       <Pressable
         onPress={() => setIsExpanded(!isExpanded)}

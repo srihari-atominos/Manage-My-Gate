@@ -79,7 +79,7 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
   const displayTitle = period === 'ALL_TIME' ? 'Category Spending' : `${periodLabel} Spending`;
 
   return (
-    <Card className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <Card className="rounded-2xl bg-card p-4 shadow-xs">
       {/* Header Row: Whole card header is clickable */}
       <Pressable
         onPress={() => setExpanded(!expanded)}
@@ -89,7 +89,7 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
         className="min-h-touch flex-row items-center justify-between gap-2 active:opacity-80"
       >
         <View className="flex-row items-center gap-3 flex-1 min-w-0">
-          <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+          <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center shrink-0">
             <PieChart size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">

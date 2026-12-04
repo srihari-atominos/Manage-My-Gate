@@ -46,7 +46,7 @@ export const ContactPickerButton: React.FC<ContactPickerButtonProps> = ({ onPick
       <View style={{ justifyContent: 'center', alignItems: 'center', zIndex: 10, elevation: 10, marginLeft: 8 }}>
         <TouchableOpacity
           onPress={handlePress}
-          className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10"
+          className="h-9 w-9 items-center justify-center rounded-full bg-primary/10"
           activeOpacity={0.6}
           accessibilityRole="button"
           accessibilityLabel="Choose from contacts"
@@ -75,7 +75,7 @@ export const ContactPickerButton: React.FC<ContactPickerButtonProps> = ({ onPick
                 className="mb-1 min-h-[52px] flex-row items-center gap-3 rounded-xl px-3 py-2 active:bg-muted"
                 accessibilityRole="button"
               >
-                <View className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                   <Phone size={16} color={colors.primary} />
                 </View>
                 <View className="min-w-0 flex-1">

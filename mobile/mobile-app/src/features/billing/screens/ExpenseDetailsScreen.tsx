@@ -470,7 +470,7 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Financial summary (receipt rows) */}
-            <EnterView index={1} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <EnterView index={1} className="rounded-2xl bg-card p-4 shadow-xs">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Financial Overview
               </Text>
@@ -598,7 +598,7 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Attachments */}
-            <EnterView index={2} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <EnterView index={2} className="rounded-2xl bg-card p-4 shadow-xs">
               <View className="flex-row items-center gap-2 mb-1">
                 <FileText size={18} className="text-primary" />
                 <Text accessibilityRole="header" className="text-base font-semibold text-foreground flex-1 min-w-0">
@@ -613,7 +613,7 @@ export default function ExpenseDetailsScreen() {
                       {index > 0 ? <View className="h-px bg-border" /> : null}
                       <View className="flex-row items-center justify-between py-3">
                         <View className="flex-row items-center gap-3 flex-1 min-w-0 pe-2">
-                          <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+                          <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center shrink-0">
                             <FileText size={20} className="text-primary" />
                           </View>
                           <View className="flex-1 min-w-0">
@@ -652,7 +652,7 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Payment History & Reconciliation */}
-            <EnterView index={3} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <EnterView index={3} className="rounded-2xl bg-card p-4 shadow-xs">
               <View className="flex-row items-center gap-2 mb-1">
                 <CreditCard size={18} className="text-primary" />
                 <Text accessibilityRole="header" className="text-base font-semibold text-foreground flex-1 min-w-0">
@@ -745,7 +745,7 @@ export default function ExpenseDetailsScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <ResponsiveContainer size="form">
-            <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="gap-4 rounded-2xl bg-card p-4 shadow-xs">
               <TextInput
                 label="Payment Amount (₹)"
                 required
@@ -830,7 +830,7 @@ export default function ExpenseDetailsScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <ResponsiveContainer size="form">
-            <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="gap-4 rounded-2xl bg-card p-4 shadow-xs">
               <View className="rounded-xl bg-muted p-3 gap-1">
                 <Text className="text-sm font-semibold text-foreground">
                   Vendor: {expense?.vendor?.name || 'Not specified'}

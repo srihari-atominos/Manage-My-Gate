@@ -58,16 +58,16 @@ export const VillaCard: React.FC<VillaCardProps> = ({
   const primaryResName = villa.primaryResident?.name || villa.primaryResident?.email;
 
   return (
-    <View className={`mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}>
+    <View className={`mb-3 rounded-2xl bg-card p-4 shadow-xs ${className}`}>
       {/* Identity + status */}
       <View className="flex-row items-start justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-start gap-3">
-          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <Icon as={Home} size={20} className="text-primary" />
           </View>
 
           <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {t('unit_label', 'Unit')} {villa.unitNumber}
             </Text>
 
@@ -76,7 +76,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
             </Text>
 
             <View className="mt-2 flex-row flex-wrap items-center gap-2">
-              <View className="rounded-md bg-muted px-2 py-1">
+              <View className="rounded-full bg-muted px-2.5 py-1">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   {villa.type || 'Apartment'}
                 </Text>
@@ -118,7 +118,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
       ) : null}
 
       {/* Actions */}
-      <View className="mt-3 flex-row items-center gap-2 border-t border-border pt-3">
+      <View className="mt-3 flex-row items-center gap-2 border-t border-border/60 pt-3">
         <Button
           variant="secondary"
           size="sm"
@@ -130,7 +130,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
         </Button>
 
         <Button
-          variant="outline"
+          variant="default"
           size="sm"
           leftIcon={Edit2}
           onPress={() => onEdit(villa)}

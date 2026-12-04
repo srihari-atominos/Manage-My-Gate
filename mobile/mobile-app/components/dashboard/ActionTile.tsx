@@ -38,8 +38,9 @@ export interface ActionTileProps {
 }
 
 /**
- * Feature tile: a quiet card with one tinted icon tile and a label that wraps
- * to two lines. The width comes from `containerClassName` (grid cell).
+ * Feature tile: a tinted icon circle with a label underneath that wraps to two
+ * lines. It has no card of its own; tiles sit together inside a section panel.
+ * The width comes from `containerClassName` (grid cell).
  */
 export const ActionTile: React.FC<ActionTileProps> = ({
   icon,
@@ -48,7 +49,6 @@ export const ActionTile: React.FC<ActionTileProps> = ({
   metaValue,
   onPress,
   iconBgColor,
-  iconShapeClass,
   containerClassName = 'w-[31.6%]',
   showArrow = false,
   isAccent = false,
@@ -74,7 +74,7 @@ export const ActionTile: React.FC<ActionTileProps> = ({
         style={{ flexGrow: 1, width: '100%' }}
         accessibilityRole="button"
         accessibilityLabel={`${translatedLabel}${translatedSubtitle ? ` ${translatedSubtitle}` : ''}`}>
-        <View className="relative grow items-center rounded-2xl border border-border/60 bg-card px-1.5 pb-2.5 pt-3 shadow-xs">
+        <View className="relative grow items-center px-0.5 py-1.5">
           {showArrow ? (
             <View className="absolute right-1.5 top-1.5 z-10 h-5 w-5 items-center justify-center rounded-full bg-muted">
               <Icon as={ArrowUpRight} size={12} className="text-muted-foreground" />
@@ -102,9 +102,8 @@ export const ActionTile: React.FC<ActionTileProps> = ({
 
           <View
             className={cn(
-              'h-11 w-11 items-center justify-center rounded-xl',
-              isAccent ? 'bg-primary' : 'bg-primary/10',
-              iconShapeClass
+              'h-14 w-14 items-center justify-center rounded-full',
+              isAccent ? 'bg-primary' : 'bg-primary/10'
             )}
             style={iconTileColor ? { backgroundColor: iconTileColor } : undefined}>
             {icon}
@@ -115,7 +114,7 @@ export const ActionTile: React.FC<ActionTileProps> = ({
               numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.85}
-              className="w-full text-center text-2xs font-semibold text-foreground">
+              className="w-full text-center text-xs font-semibold leading-4 text-foreground">
               {translatedLabel}
             </Text>
           </View>

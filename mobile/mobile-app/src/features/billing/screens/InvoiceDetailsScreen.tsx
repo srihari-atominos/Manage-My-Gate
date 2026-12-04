@@ -402,7 +402,7 @@ export function InvoiceDetailsScreen() {
             <EnterView index={0} className="bg-navy rounded-3xl p-5 shadow-md">
               <View className="flex-row items-center justify-between mb-4 gap-2">
                 <View className="flex-row items-center flex-1 min-w-0">
-                  <View className="w-11 h-11 rounded-xl bg-navy-foreground/10 items-center justify-center me-3 shrink-0">
+                  <View className="w-11 h-11 rounded-full bg-navy-foreground/10 items-center justify-center me-3 shrink-0">
                     <Icon as={Receipt} size={20} className="text-navy-foreground" />
                   </View>
                   <View className="flex-1 min-w-0">
@@ -578,7 +578,7 @@ export function InvoiceDetailsScreen() {
                         className="flex-row items-center gap-3 p-3 bg-muted rounded-xl"
                         accessibilityRole="button"
                       >
-                        <View className="w-11 h-11 rounded-xl bg-primary/10 items-center justify-center">
+                        <View className="w-11 h-11 rounded-full bg-primary/10 items-center justify-center">
                           <Icon as={FileText} size={20} className="text-primary" />
                         </View>
                         <View className="flex-1 min-w-0">

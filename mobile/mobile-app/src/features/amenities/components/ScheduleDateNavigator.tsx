@@ -59,7 +59,7 @@ export function ScheduleDateNavigator({
   return (
     <View
       className={cn(
-        'bg-card p-3 rounded-2xl border border-border flex-row items-center justify-between shadow-xs',
+        'bg-card p-3 rounded-2xl flex-row items-center justify-between shadow-sm',
         className
       )}
     >
@@ -90,7 +90,7 @@ export function ScheduleDateNavigator({
           variant="outline"
           size="sm"
           onPress={handleSetToday}
-          className="py-1 px-2.5 h-8 border-border"
+          className="px-2.5 border-border"
           accessibilityLabel="Jump to today"
         >
           <Text className="text-xs font-semibold text-foreground">Today</Text>

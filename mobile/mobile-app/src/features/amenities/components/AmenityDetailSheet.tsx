@@ -141,7 +141,7 @@ export function AmenityDetailSheet({
         </View>
 
         {/* Master Specifications Details */}
-        <View className="bg-muted/20 p-3.5 rounded-2xl border border-border/40 mb-4">
+        <View className="bg-muted p-3.5 rounded-2xl mb-4">
           {amenity.code ? (
             <DetailRow label="Facility Code" value={amenity.code} copyable={true} iconName="Tag" />
           ) : null}
@@ -208,7 +208,7 @@ export function AmenityDetailSheet({
                   <View
                     key={dayName}
                     className={`px-2 py-0.5 rounded-md ${
-                      isOpen ? 'bg-primary/10 border border-primary/30' : 'bg-muted/40 border border-border/40'
+                      isOpen ? 'bg-primary/10 border border-primary/30' : 'bg-muted'
                     }`}
                   >
                     <Text
@@ -245,7 +245,7 @@ export function AmenityDetailSheet({
                 </Text>
               )
             ) : (
-              <Text className="text-xs text-destructive font-medium">Cancellation Disabled (No Refunds)</Text>
+              <Text className="text-xs font-medium text-danger">Cancellation Disabled (No Refunds)</Text>
             )}
           </View>
 
@@ -268,7 +268,7 @@ export function AmenityDetailSheet({
                 onClose();
                 onEditClick(amenity);
               }}
-              className="flex-1 bg-primary/10 border-primary/20 h-11 rounded-xl"
+              className="flex-1 bg-primary/10 border-primary/20"
             >
               <Text className="text-primary-ink font-bold text-xs">Edit Specs</Text>
             </Button>
@@ -280,12 +280,12 @@ export function AmenityDetailSheet({
                 onClose();
                 onScheduleMaintenanceClick(amenity);
               }}
-              className="flex-1 bg-warning-soft border-warning/20 h-11 rounded-xl"
+              className="flex-1 bg-warning-soft border-warning/20"
             >
               <Text className="text-warning font-bold text-xs">Schedule Upkeep</Text>
             </Button>
           ) : null}
-          <Button variant="default" onPress={onClose} className="flex-1 h-11 rounded-xl">
+          <Button variant="default" onPress={onClose} className="flex-1">
             <Text className="text-primary-foreground font-bold text-xs">Close</Text>
           </Button>
         </View>

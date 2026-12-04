@@ -85,7 +85,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
     <View className="gap-4">
       {/* ── CAPITAL REPAIR Collection Method Selection ─────────────────── */}
       {isCapitalRepair && (
-        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Capital Repair Collection Method
           </Text>
@@ -155,7 +155,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
 
           {/* ── WEEKLY DAY-OF-THE-WEEK SELECTOR ───────────────────────── */}
           {isWeekly ? (
-            <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
               <View className="flex-row items-center justify-between">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   Weekly Generation Day *
@@ -181,12 +181,12 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                       accessibilityState={{ checked: isSelected }}
                       accessibilityLabel={d.fullLabel}
                       className={`min-h-touch min-w-[42px] flex-1 items-center justify-center rounded-xl border ${
-                        isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                        isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
                       }`}
                     >
                       <Text
                         className={`text-xs font-semibold ${
-                          isSelected ? 'text-background' : 'text-foreground'
+                          isSelected ? 'text-primary-foreground' : 'text-foreground'
                         }`}
                       >
                         {d.label}
@@ -211,7 +211,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
             </View>
           ) : (
             /* ── MONTHLY / QUARTERLY / ANNUAL GENERATION DAY PICKER ─────── */
-            <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 {billingCycle === 'QUARTERLY' ? 'Quarterly' : billingCycle === 'ANNUALLY' ? 'Annual' : 'Monthly'} Generation Day
               </Text>
@@ -272,7 +272,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
 
       {/* ── ONE-TIME / LUMP SUM TRIGGER MODE ──────────────────────────── */}
       {isOneTime && (
-        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Generation Schedule Trigger Mode
           </Text>

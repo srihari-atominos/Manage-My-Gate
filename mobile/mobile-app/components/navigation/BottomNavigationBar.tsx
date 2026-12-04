@@ -21,13 +21,17 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
+  withSpring,
+  withSequence,
+  useReducedMotion,
+  ReduceMotion,
   runOnJS,
   Easing,
   type SharedValue,
 } from 'react-native-reanimated';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
-import { elevation } from '../../lib/theme/tokens';
+import { elevation, motion } from '../../lib/theme/tokens';
 import { useBottomNavScroll, useBottomNavCompact } from './BottomNavScrollContext';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
@@ -70,6 +74,9 @@ const TAB_ITEMS: TabItem[] = [
   },
 ];
 
+/** Spring used by the active-tab indicator. Skipped automatically when Reduce Motion is on. */
+const INDICATOR_SPRING = { ...motion.spring.snappy, reduceMotion: ReduceMotion.System };
+
 export interface BottomNavigationBarProps {
   scrollY?: SharedValue<number> | any;
   isMinimized?: boolean;
@@ -101,9 +108,24 @@ const InsetTabButton = React.memo(function InsetTabButton({
     transform: [{ scale: pressScale.value }],
   }));
 
+  const reduceMotion = useReducedMotion();
+  const hasMountedRef = useRef(false);
+
+  // Icon "pops" when its tab becomes active (not on first render, not with Reduce Motion).
   useEffect(() => {
-    pressScale.value = withTiming(isActive ? 1.08 : 1, { duration: 60 });
-  }, [isActive, pressScale]);
+    const restingScale = isActive ? 1.08 : 1;
+    if (!hasMountedRef.current || reduceMotion) {
+      hasMountedRef.current = true;
+      pressScale.value = restingScale;
+      return;
+    }
+    pressScale.value = isActive
+      ? withSequence(
+          withTiming(1.24, { duration: motion.duration.instant }),
+          withSpring(restingScale, motion.spring.snappy)
+        )
+      : withTiming(restingScale, { duration: motion.duration.fast });
+  }, [isActive, pressScale, reduceMotion]);
 
   // Active: orange icon + orange-ink label. Inactive: muted.
   const iconColor = isActive ? colors.primary : colors.mutedForeground;
@@ -268,7 +290,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   // Sync ratio when activeIndex changes
   useEffect(() => {
     if (!isDraggingShared.value) {
-      activeTabRatio.value = withTiming(activeIndex, { duration: 70 });
+      activeTabRatio.value = withSpring(activeIndex, INDICATOR_SPRING);
       pillScaleX.value = withTiming(1, { duration: 50 });
     }
   }, [activeIndex, isDraggingShared, activeTabRatio, pillScaleX]);
@@ -322,7 +344,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
 
     const targetIdx = allowedTabItems.findIndex((t) => t.key === item.key);
     if (targetIdx >= 0) {
-      activeTabRatio.value = withTiming(targetIdx, { duration: 60 });
+      activeTabRatio.value = withSpring(targetIdx, INDICATOR_SPRING);
     }
 
     setSelectedTabKey(item.key);
@@ -363,7 +385,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
           Math.max(Math.round(activeTabRatio.value), 0),
           allowedTabItems.length - 1
         );
-        activeTabRatio.value = withTiming(targetIndex, { duration: 60 });
+        activeTabRatio.value = withSpring(targetIndex, INDICATOR_SPRING);
         runOnJS(onDragEnd)(targetIndex);
       });
   }, [activeTabRatio, pillScaleX, containerBreadth, dragStartRatio, isDraggingShared, onDragEnd, allowedTabItems]);

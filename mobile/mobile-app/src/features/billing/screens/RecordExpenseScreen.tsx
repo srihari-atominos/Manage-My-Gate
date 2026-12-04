@@ -439,7 +439,7 @@ export default function RecordExpenseScreen() {
 
   const sectionHeader = (IconComponent: typeof FileText, title: string, caption: string) => (
     <View className="flex-row items-center gap-3">
-      <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+      <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
         <IconComponent size={20} className="text-primary" />
       </View>
       <View className="flex-1 min-w-0">
@@ -512,7 +512,7 @@ export default function RecordExpenseScreen() {
         {currentSlide === 0 && (
           <>
             {/* RECEIPT PROOF & OCR SCAN */}
-            <View className="rounded-2xl border border-border/60 bg-card p-4 gap-4 shadow-xs">
+            <View className="rounded-2xl bg-card p-4 gap-4 shadow-xs">
               {sectionHeader(
                 FileText,
                 'Receipt / Proof (Optional)',
@@ -709,7 +709,7 @@ export default function RecordExpenseScreen() {
         {currentSlide === 1 && (
           <>
             {/* SECTION 1: EXTRACTED BILL SPECIFICATIONS */}
-            <View className="rounded-2xl border border-border/60 bg-card p-4 gap-4 shadow-xs">
+            <View className="rounded-2xl bg-card p-4 gap-4 shadow-xs">
               {sectionHeader(
                 DollarSign,
                 'Bill Specifications',
@@ -788,7 +788,7 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 2: CLASSIFICATION & PURPOSE */}
-            <View className="rounded-2xl border border-border/60 bg-card p-4 gap-4 shadow-xs">
+            <View className="rounded-2xl bg-card p-4 gap-4 shadow-xs">
               {sectionHeader(
                 FileEdit,
                 'Classification',
@@ -834,7 +834,7 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 3: PAYMENT & SETTLEMENT */}
-            <View className="rounded-2xl border border-border/60 bg-card p-4 gap-4 shadow-xs">
+            <View className="rounded-2xl bg-card p-4 gap-4 shadow-xs">
               {sectionHeader(
                 CreditCard,
                 'Payment & Settlement',

@@ -28,7 +28,7 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
   const hasItems = Array.isArray(items) && items.length > 0;
 
   return (
-    <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
       {/* Header */}
       <View className="mb-1 flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">

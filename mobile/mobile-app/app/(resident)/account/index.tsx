@@ -23,7 +23,7 @@ import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
-import { PressableScale, useTheme } from '@/lib/theme';
+import { EnterView, PressableScale, useTheme } from '@/lib/theme';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import {
   ThemeToggleSwitch,
@@ -203,79 +203,83 @@ export default function AccountScreen() {
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 120 }}
       >
         <View className="mx-auto w-full max-w-3xl gap-2 pt-3" style={fullWidthStyle}>
-          {/* 1. User Profile Header Hero Card */}
-          <PressableScale
-            onPress={() => router.navigate('/(resident)/profile' as any)}
-            className="relative items-center gap-2 overflow-hidden rounded-3xl border border-border/60 bg-card p-5 shadow-xs"
-            accessibilityRole="button"
-            accessibilityLabel={t('edit_profile', 'Edit Profile')}
-          >
-            {/* Top Right Edit Hint Pill */}
-            <View className="absolute right-3 top-3 flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
-              <Icon as={Edit3} size={12} className="text-primary-ink" strokeWidth={2.4} />
-              <Text className="text-2xs font-bold text-primary-ink">
-                {t('edit_profile', 'Edit Profile')}
-              </Text>
-            </View>
-
-            {/* Avatar */}
-            <View className="relative mt-4">
-              {resolvedAvatarUrl ? (
-                <Image
-                  source={{ uri: resolvedAvatarUrl }}
-                  className="size-20 rounded-full border-2 border-card bg-muted"
-                />
-              ) : (
-                <View className="size-20 items-center justify-center rounded-full bg-primary/15">
-                  <Text className="text-2xl font-bold text-primary-ink">{avatarLetter}</Text>
-                </View>
-              )}
-            </View>
-
-            {/* User Name & Details */}
-            <View className="mt-1 w-full items-center">
-              <Text className="text-center text-xl font-bold tracking-tight text-foreground" numberOfLines={2}>
-                {user?.name || (user?.email ? user.email.split('@')[0] : t('logged_in_resident', 'Resident'))}
-              </Text>
-              <Text className="mt-0.5 text-center text-xs font-semibold text-primary-ink" numberOfLines={1}>
-                {dynamicCommunity}
-              </Text>
-            </View>
-
-            {user?.email ? (
-              <View className="flex-row items-center gap-1.5 px-2">
-                <Icon as={Mail} size={14} className="text-muted-foreground" />
-                <Text className="shrink text-center text-xs font-medium text-muted-foreground" numberOfLines={1}>
-                  {user.email}
+          <EnterView index={0}>
+            {/* 1. User Profile Header Hero Card */}
+            <PressableScale
+              onPress={() => router.navigate('/(resident)/profile' as any)}
+              className="relative items-center gap-2 overflow-hidden rounded-3xl bg-card p-5 shadow-sm"
+              accessibilityRole="button"
+              accessibilityLabel={t('edit_profile', 'Edit Profile')}
+            >
+              {/* Top Right Edit Hint Pill */}
+              <View className="absolute right-3 top-3 flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
+                <Icon as={Edit3} size={12} className="text-primary-ink" strokeWidth={2.4} />
+                <Text className="text-2xs font-bold text-primary-ink">
+                  {t('edit_profile', 'Edit Profile')}
                 </Text>
               </View>
-            ) : null}
 
-            {/* Unit & Role Pills */}
-            <View className="mt-2 flex-row flex-wrap justify-center gap-2">
-              {isResidentRole && dynamicUnit ? (
-                <View className="rounded-full bg-secondary px-3 py-1">
-                  <Text className="text-2xs font-bold text-secondary-foreground">
-                    {dynamicUnit}
+              {/* Avatar */}
+              <View className="relative mt-4">
+                {resolvedAvatarUrl ? (
+                  <Image
+                    source={{ uri: resolvedAvatarUrl }}
+                    className="size-20 rounded-full border-2 border-card bg-muted"
+                  />
+                ) : (
+                  <View className="size-20 items-center justify-center rounded-full bg-primary">
+                    <Text className="text-2xl font-bold text-primary-foreground">{avatarLetter}</Text>
+                  </View>
+                )}
+              </View>
+
+              {/* User Name & Details */}
+              <View className="mt-1 w-full items-center">
+                <Text className="text-center text-xl font-bold tracking-tight text-foreground" numberOfLines={2}>
+                  {user?.name || (user?.email ? user.email.split('@')[0] : t('logged_in_resident', 'Resident'))}
+                </Text>
+                <Text className="mt-0.5 text-center text-xs font-semibold text-primary-ink" numberOfLines={1}>
+                  {dynamicCommunity}
+                </Text>
+              </View>
+
+              {user?.email ? (
+                <View className="flex-row items-center gap-1.5 px-2">
+                  <Icon as={Mail} size={14} className="text-muted-foreground" />
+                  <Text className="shrink text-center text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                    {user.email}
                   </Text>
                 </View>
               ) : null}
-              <View className="rounded-full bg-success-soft px-3 py-1">
-                <Text className="text-2xs font-bold text-success">
-                  {tRole(dynamicRole, dynamicRole)}
-                </Text>
-              </View>
-            </View>
-          </PressableScale>
 
-          {/* 2. Theme Mode Section */}
-          <SettingsCard containerClassName="mx-0 mt-3">
-            <ThemeToggleSwitch
-              themeMode={themeMode}
-              onSelectMode={setThemeMode}
-              t={t}
-            />
-          </SettingsCard>
+              {/* Unit & Role Pills */}
+              <View className="mt-2 flex-row flex-wrap justify-center gap-2">
+                {isResidentRole && dynamicUnit ? (
+                  <View className="rounded-full bg-secondary px-3 py-1">
+                    <Text className="text-2xs font-bold text-secondary-foreground">
+                      {dynamicUnit}
+                    </Text>
+                  </View>
+                ) : null}
+                <View className="rounded-full bg-success-soft px-3 py-1">
+                  <Text className="text-2xs font-bold text-success">
+                    {tRole(dynamicRole, dynamicRole)}
+                  </Text>
+                </View>
+              </View>
+            </PressableScale>
+          </EnterView>
+
+          <EnterView index={1}>
+            {/* 2. Theme Mode Section */}
+            <SettingsCard containerClassName="mx-0 mt-3">
+              <ThemeToggleSwitch
+                themeMode={themeMode}
+                onSelectMode={setThemeMode}
+                t={t}
+              />
+            </SettingsCard>
+          </EnterView>
 
           {/* 3. Context Switchers Section (Only if multiple orgs or units exist) */}
           {hasAnyContextSwitcher && (
@@ -308,66 +312,72 @@ export default function AccountScreen() {
             </SettingsCard>
           )}
 
-          {/* 4. Community & Directory Section */}
-          <SettingsCard
-            title={t('community_directory', 'Community & Directory')}
-            containerClassName="mx-0 mt-3"
-          >
-            <SettingsRow
-              icon={Users}
-              iconColor={colors.info}
-              iconBgColor={colors.infoSoft}
-              title={t('community_directory', 'Community Directory')}
-              subtitle={t('find_residents_security', 'Find residents, security & staff')}
-              onPress={() => router.navigate('/(resident)/directory' as any)}
-            />
-            <SettingsRow
-              icon={Sparkles}
-              iconColor={colors.warning}
-              iconBgColor={colors.warningSoft}
-              title={t('all_community_notes', 'All Community Notes')}
-              subtitle={t('view_24h_notes', 'View 24h status notes & publish')}
-              onPress={() => router.navigate('/(resident)/notes' as any)}
-              isLast={true}
-            />
-          </SettingsCard>
-
-          {/* 5. Preferences Section */}
-          <SettingsCard
-            title={t('preferences', 'Preferences')}
-            containerClassName="mx-0 mt-3"
-          >
-            <SettingsRow
-              icon={Settings}
-              title={t('app_settings', 'App Settings')}
-              subtitle={t('notifications_lang_security', 'Notifications, language & security')}
-              onPress={() => router.navigate('/(resident)/settings' as any)}
-              isLast={true}
-            />
-          </SettingsCard>
-
-          {/* 6. Account Sign Out Section */}
-          <View className="gap-2.5 pt-4">
-            <Button
-              variant="destructive-outline"
-              leftIcon={LogOut}
-              onPress={() => setLogoutModalOpen(true)}
-              accessibilityLabel={t('sign_out', 'Sign Out')}
+          <EnterView index={2}>
+            {/* 4. Community & Directory Section */}
+            <SettingsCard
+              title={t('community_directory', 'Community & Directory')}
+              containerClassName="mx-0 mt-3"
             >
-              {t('sign_out', 'Sign Out')}
-            </Button>
+              <SettingsRow
+                icon={Users}
+                iconColor={colors.info}
+                iconBgColor={colors.infoSoft}
+                title={t('community_directory', 'Community Directory')}
+                subtitle={t('find_residents_security', 'Find residents, security & staff')}
+                onPress={() => router.navigate('/(resident)/directory' as any)}
+              />
+              <SettingsRow
+                icon={Sparkles}
+                iconColor={colors.warning}
+                iconBgColor={colors.warningSoft}
+                title={t('all_community_notes', 'All Community Notes')}
+                subtitle={t('view_24h_notes', 'View 24h status notes & publish')}
+                onPress={() => router.navigate('/(resident)/notes' as any)}
+                isLast={true}
+              />
+            </SettingsCard>
+          </EnterView>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              leftIcon={UserX}
-              textClassName="text-danger"
-              onPress={() => setDeleteModalOpen(true)}
-              accessibilityLabel={t('delete_account', 'Delete Account')}
+          <EnterView index={3}>
+            {/* 5. Preferences Section */}
+            <SettingsCard
+              title={t('preferences', 'Preferences')}
+              containerClassName="mx-0 mt-3"
             >
-              {t('delete_account', 'Delete Account')}
-            </Button>
-          </View>
+              <SettingsRow
+                icon={Settings}
+                title={t('app_settings', 'App Settings')}
+                subtitle={t('notifications_lang_security', 'Notifications, language & security')}
+                onPress={() => router.navigate('/(resident)/settings' as any)}
+                isLast={true}
+              />
+            </SettingsCard>
+          </EnterView>
+
+          <EnterView index={4}>
+            {/* 6. Account Sign Out Section */}
+            <View className="gap-2.5 pt-4">
+              <Button
+                variant="destructive-outline"
+                leftIcon={LogOut}
+                onPress={() => setLogoutModalOpen(true)}
+                accessibilityLabel={t('sign_out', 'Sign Out')}
+              >
+                {t('sign_out', 'Sign Out')}
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={UserX}
+                textClassName="text-danger"
+                onPress={() => setDeleteModalOpen(true)}
+                accessibilityLabel={t('delete_account', 'Delete Account')}
+              >
+                {t('delete_account', 'Delete Account')}
+              </Button>
+            </View>
+          </EnterView>
         </View>
       </Animated.ScrollView>
 

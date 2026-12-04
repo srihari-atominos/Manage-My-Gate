@@ -298,7 +298,7 @@ export const EditProfileModal = ({
                   Personal Information
                 </Text>
 
-                <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+                <View className="overflow-hidden rounded-3xl bg-card shadow-sm">
                   {/* Full Name */}
                   <View className="px-4 pb-1 pt-3">
                     <Text className="text-2xs font-semibold text-muted-foreground">
@@ -350,7 +350,7 @@ export const EditProfileModal = ({
                 <Text className="px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   {translate('appearance_language', 'Appearance')}
                 </Text>
-                <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+                <View className="overflow-hidden rounded-3xl bg-card shadow-sm">
                   <ThemeToggleSwitch
                     themeMode={themeMode}
                     onSelectMode={setThemeMode}
@@ -381,19 +381,19 @@ export const EditProfileModal = ({
                           accessibilityState={{ checked: isSelected }}
                           className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
                             isSelected
-                              ? 'border-foreground bg-foreground'
+                              ? 'border-primary bg-primary'
                               : 'border-border bg-card active:bg-muted'
                           }`}
                         >
                           <Text className="text-xs">{item.emoji}</Text>
                           <Text
                             className={`text-xs font-semibold ${
-                              isSelected ? 'text-background' : 'text-foreground'
+                              isSelected ? 'font-bold text-primary-foreground' : 'text-muted-foreground'
                             }`}
                           >
                             {item.name}
                           </Text>
-                          {isSelected && <Check size={12} className="text-background" />}
+                          {isSelected && <Check size={12} className="text-primary-foreground" />}
                         </Pressable>
                       );
                     })}
@@ -426,13 +426,13 @@ export const EditProfileModal = ({
               Change Profile Photo
             </Text>
             <View className="gap-3 px-4 pb-4 pt-2">
-              <View className="overflow-hidden rounded-2xl bg-muted">
+              <View className="overflow-hidden rounded-3xl bg-muted">
                 <Pressable
                   onPress={handleTakePhoto}
                   accessibilityRole="button"
                   className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
                 >
-                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card">
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
                     <Camera size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -446,7 +446,7 @@ export const EditProfileModal = ({
                   accessibilityRole="button"
                   className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
                 >
-                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card">
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
                     <ImageIcon size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -460,7 +460,7 @@ export const EditProfileModal = ({
                   accessibilityRole="button"
                   className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
                 >
-                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card">
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
                     <FileUp size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -474,7 +474,7 @@ export const EditProfileModal = ({
                   accessibilityRole="button"
                   className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
                 >
-                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-soft">
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger-soft">
                     <Trash2 size={20} className="text-danger" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -487,9 +487,9 @@ export const EditProfileModal = ({
               <Pressable
                 onPress={() => setShowPhotoOptions(false)}
                 accessibilityRole="button"
-                className="min-h-touch items-center justify-center rounded-xl active:bg-muted"
+                className="min-h-touch items-center justify-center rounded-full bg-secondary active:opacity-85"
               >
-                <Text className="text-sm font-semibold text-muted-foreground">Cancel</Text>
+                <Text className="text-sm font-bold text-secondary-foreground">Cancel</Text>
               </Pressable>
             </View>
             <View style={{ height: Math.max(insets.bottom, 8) }} />

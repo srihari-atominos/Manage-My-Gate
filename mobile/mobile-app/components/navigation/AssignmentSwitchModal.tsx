@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { MapPin, DoorClosed, Building2, Home, Layers } from 'lucide-react-native';
-import { ConfirmHero, DetailRow, DetailWell, DialogSurface, OptionRow, OverlayHeader } from './SwitcherPrimitives';
+import { ConfirmHero, DetailRow, DetailWell, DialogSurface, OptionRow, OverlayHeader, Panel } from './SwitcherPrimitives';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import {
   setActiveAssignment,
@@ -199,8 +199,9 @@ export const AssignmentSwitchModal: React.FC<AssignmentSwitchModalProps> = ({
             </Text>
 
             {/* Assignments List */}
+            <Panel>
             <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
-              <View className="gap-1.5">
+              <View>
                 {assignments.length === 0 ? (
                   <View className="items-center justify-center py-6">
                     <Text className="text-center text-xs font-medium text-muted-foreground">
@@ -222,12 +223,15 @@ export const AssignmentSwitchModal: React.FC<AssignmentSwitchModalProps> = ({
                         subtitle={typeLabel}
                         selected={!!isSelected}
                         onPress={() => handleSelect(item)}
+                        index={idx}
+                        divider={idx < assignments.length - 1}
                       />
                     );
                   })
                 )}
               </View>
             </ScrollView>
+            </Panel>
 
             <Button onPress={onClose} variant="secondary">
               <Text>{t('cancel', 'Cancel')}</Text>

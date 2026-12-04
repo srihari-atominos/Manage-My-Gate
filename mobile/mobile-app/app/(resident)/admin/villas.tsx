@@ -18,7 +18,8 @@ import { BulkUploadVillasModal } from '@/src/features/villa/components/BulkUploa
 import { VillaFilterSheet } from '@/src/features/villa/components/VillaFilterSheet';
 import { Villa } from '@/src/features/villa/store/villaSlice';
 import { useTranslation } from '@/src/utils/i18n';
-import { sizes, useResponsive, useTheme } from '@/lib/theme';
+import { enter, EnterView, sizes, useResponsive, useTheme } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
 
 export default function VillaManagementScreen() {
   const { t } = useTranslation();
@@ -170,37 +171,38 @@ export default function VillaManagementScreen() {
             showsHorizontalScrollIndicator={false} 
             contentContainerStyle={{ paddingHorizontal: responsive.gutter, gap: 8 }}
           >
-            {tabPills.map((tabStatus) => {
+            {tabPills.map((tabStatus, chipIndex) => {
               const isActive = tabStatus === 'All' 
                 ? !filters.status
                 : filters.status === tabStatus;
               
               return (
-                <TouchableOpacity
-                  key={tabStatus}
-                  onPress={() => {
-                    if (tabStatus === 'All') {
-                      handleStatusFilter('');
-                    } else {
-                      handleStatusFilter(tabStatus);
-                    }
-                  }}
-                  activeOpacity={0.7}
-                  hitSlop={{ top: 4, bottom: 4 }}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                  className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 ${
-                    isActive ? 'border-foreground bg-foreground' : 'border-border bg-card'
-                  }`}
-                >
-                  <Text 
-                    className={`text-xs font-semibold ${
-                      isActive ? 'text-background' : 'text-foreground'
+                <EnterView key={tabStatus} variant="pop" index={Math.min(chipIndex, 8)}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (tabStatus === 'All') {
+                        handleStatusFilter('');
+                      } else {
+                        handleStatusFilter(tabStatus);
+                      }
+                    }}
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
+                    className={`min-h-9 flex-row items-center justify-center rounded-full px-4 shadow-xs ${
+                      isActive ? 'bg-primary' : 'bg-card'
                     }`}
                   >
-                    {tabStatus}
-                  </Text>
-                </TouchableOpacity>
+                    <Text 
+                      className={`text-xs font-semibold ${
+                        isActive ? 'text-primary-foreground' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {tabStatus}
+                    </Text>
+                  </TouchableOpacity>
+                </EnterView>
               );
             })}
           </ScrollView>
@@ -223,8 +225,11 @@ export default function VillaManagementScreen() {
             keyExtractor={(item) => item._id}
             numColumns={listColumns}
             columnWrapperStyle={listColumns > 1 ? { gap: responsive.gridGap } : undefined}
-            renderItem={({ item }) => (
-              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+            renderItem={({ item, index }) => (
+              <Animated.View
+                entering={index <= 8 ? enter.rise(index) : undefined}
+                style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}
+              >
                 <VillaCard
                   villa={item}
                   onPress={(v) => {
@@ -236,7 +241,7 @@ export default function VillaManagementScreen() {
                     setFormModalVisible(true);
                   }}
                 />
-              </View>
+              </Animated.View>
             )}
             contentContainerStyle={{
               paddingHorizontal: responsive.gutter,

@@ -219,7 +219,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   const baselineWidth = isCompactLayout ? 42 : displayData.length <= 8 ? 34 : 26;
 
   return (
-    <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
       {/* ── 1. Header ── */}
       <View className="mb-2 flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">

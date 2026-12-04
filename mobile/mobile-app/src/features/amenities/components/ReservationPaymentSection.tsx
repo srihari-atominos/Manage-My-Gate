@@ -79,10 +79,10 @@ export function ReservationPaymentSection({
           <View className="flex-row items-start gap-3">
             <AlertCircle size={20} className="text-status-warning mt-0.5" />
             <View className="flex-1 gap-1">
-              <Text className="font-semibold text-sm text-foreground">
+              <Text className="text-base font-bold text-foreground">
                 {t('amenity_balance_due_title', 'Balance due: {amount}', { amount: formatAmenityAmount(balance) })}
               </Text>
-              <Text variant="muted" className="text-xs leading-relaxed">
+              <Text variant="muted" className="text-xs">
                 {canPayBalance
                   ? t('amenity_balance_due_body', 'Pay now, or pay at the gate before entry. The gate pass works once the balance is paid.')
                   : t('amenity_balance_due_gate', 'Pay at the gate before entry. The gate pass works once the balance is paid.')}

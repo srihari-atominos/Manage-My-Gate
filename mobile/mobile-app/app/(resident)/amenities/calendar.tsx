@@ -12,6 +12,7 @@
  *  - Every component pulled from @/components catalog — no raw primitives.
  */
 
+import { EnterView } from '@/lib/theme';
 import React, { useMemo } from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -179,7 +180,7 @@ export default function ResidentAmenityCalendarScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Facility Selector */}
-        <View className="bg-card p-4 rounded-2xl border border-border shadow-xs">
+        <EnterView index={0} className="rounded-3xl bg-card p-4 shadow-sm">
           <DropdownSelect
             label="Select Facility"
             options={
@@ -191,35 +192,41 @@ export default function ResidentAmenityCalendarScreen() {
             onValueChange={setSelectedAmenityId}
           />
           {currentAmenity?.description ? (
-            <Text variant="muted" className="text-xs mt-2 leading-relaxed">
+            <Text variant="muted" className="text-xs mt-2">
               {currentAmenity.description}
             </Text>
           ) : null}
-        </View>
+        </EnterView>
 
         {/* Month Calendar Grid (from catalog) */}
-        <Calendar
-          selectedDate={selectedDateObj}
-          onSelectDate={handleCalendarDateSelect}
-          minDate={new Date()}
-        />
+        <EnterView index={1}>
+          <Calendar
+            selectedDate={selectedDateObj}
+            onSelectDate={handleCalendarDateSelect}
+            minDate={new Date()}
+          />
+        </EnterView>
 
         {/* Date Navigation Bar */}
-        <ScheduleDateNavigator
-          selectedDate={selectedDate}
-          onDateChange={handleDateChange}
-          onPrevDate={() => navigateDate(-1)}
-          onNextDate={() => navigateDate(1)}
-          onToday={setToday}
-          title="Jump to Date"
-        />
+        <EnterView index={2}>
+          <ScheduleDateNavigator
+            selectedDate={selectedDate}
+            onDateChange={handleDateChange}
+            onPrevDate={() => navigateDate(-1)}
+            onNextDate={() => navigateDate(1)}
+            onToday={setToday}
+            title="Jump to Date"
+          />
+        </EnterView>
 
         {/* Slot Grid Section */}
-        <View className="gap-3">
-          <View className="flex-row items-center justify-between px-1">
-            <View className="flex-row items-center gap-2">
-              <CalendarDays size={16} className="text-primary" />
-              <Text className="font-bold text-sm text-foreground">Time Slots</Text>
+        <EnterView index={3} className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center gap-2.5">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                <CalendarDays size={18} className="text-primary" />
+              </View>
+              <Text className="text-lg font-bold tracking-tight text-foreground">Time Slots</Text>
             </View>
             {slots.length > 0 && (
               <Text variant="muted" className="text-xs">
@@ -265,12 +272,12 @@ export default function ResidentAmenityCalendarScreen() {
               {unavailableSlots.map((slot) => renderSlotChip(slot, false))}
             </View>
           )}
-        </View>
+        </EnterView>
 
         {/* Facility Operating Hours Info Footer */}
         {currentAmenity && (
-          <View className="bg-muted/30 border border-border/50 rounded-2xl p-4 gap-1.5">
-            <Text className="font-semibold text-xs text-foreground">Operating Hours</Text>
+          <EnterView index={4} className="gap-1.5 rounded-3xl bg-card p-4 shadow-sm">
+            <Text className="text-lg font-bold tracking-tight text-foreground">Operating Hours</Text>
             <Text variant="muted" className="text-xs">
               {currentAmenity.openTime || '06:00'} – {currentAmenity.closeTime || '22:00'}
             </Text>
@@ -279,7 +286,7 @@ export default function ResidentAmenityCalendarScreen() {
                 Cancellation requires {currentAmenity.bookingRules.cancelNoticeHours}h advance notice.
               </Text>
             )}
-          </View>
+          </EnterView>
         )}
       </ScrollView>
     </ScreenShell>

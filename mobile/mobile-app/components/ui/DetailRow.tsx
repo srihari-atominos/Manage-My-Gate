@@ -23,7 +23,7 @@ const detailRowVariants = cva(
     variants: {
       isLast: {
         true: '',
-        false: 'border-b border-border',
+        false: 'border-b border-border/60',
       },
     },
     defaultVariants: {
@@ -111,7 +111,7 @@ const DetailRow = React.forwardRef<React.ComponentRef<typeof View>, DetailRowPro
           {copyable && isPrimitiveValue ? (
             <Pressable
               onPress={handleCopy}
-              className="ms-2 h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted active:opacity-60"
+              className="ms-2 h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-60"
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={`Copy ${label}`}

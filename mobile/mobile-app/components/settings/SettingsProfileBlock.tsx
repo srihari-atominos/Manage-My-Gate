@@ -33,7 +33,7 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
   return (
     <View
       className={cn(
-        'mx-4 mt-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs',
+        'mx-4 mt-4 rounded-3xl bg-card p-4 shadow-sm',
         className
       )}
     >
@@ -83,7 +83,7 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
           {onPressQr ? (
             <Pressable
               onPress={onPressQr}
-              className="h-touch w-touch items-center justify-center rounded-xl bg-secondary active:opacity-80"
+              className="h-touch w-touch items-center justify-center rounded-full bg-secondary active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={t('quick_qr_pass', 'Quick Pass QR')}
             >

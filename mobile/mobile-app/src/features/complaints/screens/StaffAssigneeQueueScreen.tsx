@@ -1,13 +1,16 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, ScrollView, RefreshControl, TouchableOpacity, Alert } from 'react-native';
+import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { EnterView, useTheme } from '@/lib/theme';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
-import { CheckCircle2, AlertCircle, Play, Pause, CheckSquare, XCircle, FileText, Send, Radio } from 'lucide-react-native';
+import { CheckCircle2, AlertCircle, Play, Pause, CheckSquare, XCircle, FileText, Send } from 'lucide-react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useComplaints } from '../hooks/useComplaints';
 import { ComplaintCard } from '../components/ComplaintCard';
@@ -19,6 +22,7 @@ import { selectAuthUser } from '../../auth/store/authSelectors';
 import { Complaint } from '../types';
 
 export function StaffAssigneeQueueScreen() {
+  const { colors } = useTheme();
   const routeParams = useLocalSearchParams<{ ticketId?: string }>();
   const ticketIdParam = routeParams?.ticketId ? String(routeParams.ticketId) : '';
 
@@ -300,23 +304,25 @@ export function StaffAssigneeQueueScreen() {
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 60 }}
-          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor="#6366f1" />}
+          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}
         >
           {/* ALLOCATED WORK NOTIFICATION BANNER (MATCHES WEB Assignee.jsx) */}
           {metrics.pending > 0 && (
-            <View className="mx-4 mt-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 rounded-xl p-3 flex-row items-center">
-              <Icon as={AlertCircle} size={18} className="text-blue-600 dark:text-blue-400 me-2.5" />
-              <View className="flex-1">
-                <Text className="text-xs font-bold text-blue-900">Admin Allocated Work</Text>
-                <Text className="text-[11px] text-blue-700">
+            <EnterView index={0} className="mx-4 tablet:mx-6 mt-3 flex-row items-center gap-3 rounded-2xl bg-info-soft p-3.5">
+              <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
+                <Icon as={AlertCircle} size={20} className="text-info" />
+              </View>
+              <View className="min-w-0 flex-1">
+                <Text className="text-sm font-bold text-foreground">Admin Allocated Work</Text>
+                <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                   You have {metrics.pending} new pending assignment{metrics.pending > 1 ? 's' : ''} awaiting action.
                 </Text>
               </View>
-            </View>
+            </EnterView>
           )}
 
           {/* CANONICAL SEARCH FILTER BAR WITH MOVEABLE STATUS SLIDE PILLS */}
-          <View className="px-4 pt-3 pb-1">
+          <EnterView index={1} className="px-4 tablet:px-6 pt-3 pb-1">
             <SearchFilterBar
               searchValue={searchQuery}
               onSearchChange={setSearchQuery}
@@ -335,12 +341,12 @@ export function StaffAssigneeQueueScreen() {
               variant="default"
               className="px-0 py-0 border-0"
             />
-          </View>
+          </EnterView>
 
           {/* TECHNICIAN TASK LIST FEED */}
-          <View className="px-4 pt-1 gap-3">
+          <EnterView index={2} className="px-4 tablet:px-6 pt-1">
             {filteredTasks.length === 0 ? (
-              <View className="pt-6">
+              <View className="mt-3 rounded-3xl bg-card p-4 shadow-sm">
                 <EmptyState
                   icon={CheckCircle2}
                   title="Task Queue Clear"
@@ -352,7 +358,8 @@ export function StaffAssigneeQueueScreen() {
                 />
               </View>
             ) : (
-              filteredTasks.map((ticket: Complaint) => {
+              <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }}>
+              {filteredTasks.map((ticket: Complaint) => {
                 const isPendingAccept = ticket.status === 'Assigned' || ticket.status === 'Waiting For Acceptance';
                 const isInProgress = ticket.status === 'In Progress';
                 const isOnHold = ticket.status === 'On Hold' || ticket.status === 'Paused';
@@ -362,103 +369,101 @@ export function StaffAssigneeQueueScreen() {
                     {/* BROADCAST / PENDING ALLOCATION ACTIONS */}
                     {(selectedStatusTab === 'BROADCAST' || isPendingAccept) && (
                       <>
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                        <Button
+                          variant="destructive-outline"
+                          size="sm"
+                          leftIcon={XCircle}
                           onPress={(e) => {
                             e?.stopPropagation?.();
                             setActionModal({ visible: true, type: 'REJECT', complaint: ticket });
                           }}
-                          className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/50 py-1.5 px-3 rounded-[10px] flex-row items-center"
                         >
-                          <Icon as={XCircle} size={13} className="text-rose-600 dark:text-rose-400 me-1" />
-                          <Text className="text-rose-600 dark:text-rose-400 font-bold text-[11px]">
-                            {selectedStatusTab === 'BROADCAST' ? 'Decline' : 'Reject'}
-                          </Text>
-                        </TouchableOpacity>
+                          {selectedStatusTab === 'BROADCAST' ? 'Decline' : 'Reject'}
+                        </Button>
 
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                        <Button
+                          variant="default"
+                          size="sm"
+                          leftIcon={Send}
                           onPress={(e) => {
                             e?.stopPropagation?.();
                             handleAcceptAssignment(ticket._id);
                           }}
-                          className="bg-blue-600 dark:bg-blue-600 py-1.5 px-3 rounded-[10px] flex-row items-center"
                         >
-                          <Icon as={Send} size={13} className="text-white me-1" />
-                          <Text className="text-white font-bold text-[11px]">Accept Job</Text>
-                        </TouchableOpacity>
+                          Accept Job
+                        </Button>
                       </>
                     )}
 
                     {/* ASSIGNED READY TO START */}
                     {(ticket.status === 'Accepted' || ticket.status === 'Reopened') && (
-                      <TouchableOpacity
-                        activeOpacity={0.8}
+                      <Button
+                        variant="default"
+                        size="sm"
+                        leftIcon={Play}
                         onPress={(e) => {
                           e?.stopPropagation?.();
                           handleStartWork(ticket._id);
                         }}
-                        className="bg-emerald-600 dark:bg-emerald-600 py-1.5 px-3 rounded-[10px] flex-row items-center"
                       >
-                        <Icon as={Play} size={13} className="text-white me-1" />
-                        <Text className="text-white font-bold text-[11px]">Start Work</Text>
-                      </TouchableOpacity>
+                        Start Work
+                      </Button>
                     )}
 
                     {/* IN PROGRESS ACTIONS */}
                     {isInProgress && (
                       <>
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                        <Button
+                          variant="warning"
+                          size="sm"
+                          leftIcon={Pause}
                           onPress={(e) => {
                             e?.stopPropagation?.();
                             setActionModal({ visible: true, type: 'PAUSE', complaint: ticket });
                           }}
-                          className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 py-1.5 px-2.5 rounded-[10px] flex-row items-center"
                         >
-                          <Icon as={Pause} size={12} className="text-amber-600 dark:text-amber-500 me-1" />
-                          <Text className="text-amber-600 dark:text-amber-500 font-bold text-[11px]">Pause</Text>
-                        </TouchableOpacity>
+                          Pause
+                        </Button>
 
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          leftIcon={FileText}
                           onPress={(e) => {
                             e?.stopPropagation?.();
                             setActionModal({ visible: true, type: 'NOTES', complaint: ticket });
                           }}
-                          className="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 py-1.5 px-2.5 rounded-[10px] flex-row items-center"
                         >
-                          <Icon as={FileText} size={12} className="text-slate-600 dark:text-slate-300 me-1" />
-                          <Text className="text-slate-600 dark:text-slate-300 font-bold text-[11px]">Notes</Text>
-                        </TouchableOpacity>
+                          Notes
+                        </Button>
 
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                        <Button
+                          variant="success"
+                          size="sm"
+                          leftIcon={CheckSquare}
                           onPress={(e) => {
                             e?.stopPropagation?.();
                             setCompletingComplaint(ticket);
                           }}
-                          className="bg-emerald-600 dark:bg-emerald-600 py-1.5 px-3 rounded-[10px] flex-row items-center"
                         >
-                          <Icon as={CheckSquare} size={13} className="text-white me-1" />
-                          <Text className="text-white font-bold text-[11px]">Complete</Text>
-                        </TouchableOpacity>
+                          Complete
+                        </Button>
                       </>
                     )}
 
                     {/* ON HOLD / PAUSED RESUME ACTION */}
                     {isOnHold && (
-                      <TouchableOpacity
-                        activeOpacity={0.8}
+                      <Button
+                        variant="default"
+                        size="sm"
+                        leftIcon={Play}
                         onPress={(e) => {
                           e?.stopPropagation?.();
                           handleResumeWork(ticket._id);
                         }}
-                        className="bg-blue-600 dark:bg-blue-600 py-1.5 px-3 rounded-[10px] flex-row items-center"
                       >
-                        <Icon as={Play} size={13} className="text-white me-1" />
-                        <Text className="text-white font-bold text-[11px]">Resume Work</Text>
-                      </TouchableOpacity>
+                        Resume Work
+                      </Button>
                     )}
                   </>
                 );
@@ -471,9 +476,10 @@ export function StaffAssigneeQueueScreen() {
                     actionButtons={renderCardActions()}
                   />
                 );
-              })
+              })}
+              </AdaptiveGrid>
             )}
-          </View>
+          </EnterView>
         </ScrollView>
 
         {/* Complete Work Sheet */}

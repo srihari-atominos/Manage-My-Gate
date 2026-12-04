@@ -30,7 +30,7 @@ export const ExpandableItem = ({
   });
 
   return (
-    <View className="mb-3 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+    <View className="mb-3 overflow-hidden rounded-2xl bg-card shadow-xs">
       <Pressable
         onPress={() => setExpanded(!expanded)}
         accessibilityRole="button"
@@ -38,7 +38,7 @@ export const ExpandableItem = ({
         className="min-h-touch flex-row items-center justify-between gap-3 p-4 active:bg-muted"
       >
         <View className="min-w-0 flex-1">
-          <Text skipTranslate className="text-base font-semibold text-foreground">
+          <Text skipTranslate className="text-sm font-bold text-foreground">
             {title}
           </Text>
           {Boolean(subtitle) && (
@@ -57,7 +57,7 @@ export const ExpandableItem = ({
       </Pressable>
 
       {expanded && (
-        <Animated.View style={animatedStyle} className="border-t border-border p-4 pt-3">
+        <Animated.View style={animatedStyle} className="border-t border-border/60 p-4 pt-3">
           {children}
         </Animated.View>
       )}

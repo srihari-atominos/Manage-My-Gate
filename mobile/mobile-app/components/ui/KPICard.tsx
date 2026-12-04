@@ -4,9 +4,10 @@ import { cva } from 'class-variance-authority';
 import { TrendingDown, TrendingUp } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
 import * as React from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useTranslation } from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
+import { PressableScale } from '../../lib/theme/motion';
 import type { ThemePalette } from '../../lib/theme/tokens';
 
 export interface KPICardProps {
@@ -62,9 +63,9 @@ const iconTone = (variant: KPIVariant, colors: ThemePalette): string => {
 
 const kpiCardVariants = cva(
   cn(
-    'min-h-[124px] w-[150px] justify-between rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs',
+    'min-h-[124px] w-[150px] justify-between rounded-2xl bg-card p-3.5 shadow-xs',
     Platform.select({
-      web: 'cursor-pointer select-none transition-all duration-200 hover:border-border',
+      web: 'cursor-pointer select-none transition-all duration-200',
     })
   ),
   {
@@ -109,20 +110,20 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
     const translatedTitle = translateText(title);
 
     return (
-      <Pressable
-        ref={ref}
+      <PressableScale
+        ref={ref as any}
         onPress={onPress}
         disabled={!onPress}
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${translatedTitle}: ${value}`}
-        className={cn(kpiCardVariants(), onPress && 'active:bg-muted', className)}
+        className={cn(kpiCardVariants(), className)}
       >
         {/* Top Section: Icon tile & Trend Indicator */}
         <View className="mb-2 flex-row items-center justify-between">
           {IconComponent ? (
             <View
               className={cn(
-                'h-9 w-9 items-center justify-center rounded-lg',
+                'h-10 w-10 items-center justify-center rounded-full',
                 iconTileClass[activeVariant]
               )}
             >
@@ -159,7 +160,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
         {/* Middle & Bottom Info Container */}
         <View className="min-h-[58px] justify-end">
           <Text
-            className="text-xl font-bold tracking-tight text-foreground"
+            className="text-2xl font-extrabold tracking-tight text-foreground"
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
@@ -191,7 +192,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
             <View className="h-3" />
           )}
         </View>
-      </Pressable>
+      </PressableScale>
     );
   }
 );

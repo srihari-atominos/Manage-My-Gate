@@ -34,7 +34,7 @@ export const MaintenanceFlowFooter: React.FC<MaintenanceFlowFooterProps> = ({
             variant="outline"
             onPress={onBack}
             disabled={loading}
-            className="h-12 px-4 rounded-xl flex-row items-center gap-1.5 border-border"
+            className="px-4 flex-row items-center gap-1.5 border-border"
             accessibilityLabel="Back button"
           >
             <ArrowLeft size={16} className="text-foreground" />
@@ -47,10 +47,10 @@ export const MaintenanceFlowFooter: React.FC<MaintenanceFlowFooterProps> = ({
           onPress={onNext}
           disabled={disabled || loading}
           loading={loading}
-          className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-2"
+          className="flex-1 flex-row items-center justify-center gap-2"
           accessibilityLabel={labelText}
         >
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} className={`font-extrabold text-sm sm:text-base shrink min-w-0 text-center ${labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'}`}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} className={`font-extrabold text-sm shrink min-w-0 text-center ${labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'}`}>
             {labelText}
           </Text>
           {isLastStep ? (

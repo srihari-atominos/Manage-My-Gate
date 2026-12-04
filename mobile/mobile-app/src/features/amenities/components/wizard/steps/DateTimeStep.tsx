@@ -107,7 +107,7 @@ export function DateTimeStep({
         </Text>
       </View>
 
-      <View className="gap-2 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="gap-2 rounded-3xl bg-card p-4 shadow-sm">
         <DatePicker
           label={dateLabel}
           value={toDate(selectedDate)}
@@ -122,7 +122,7 @@ export function DateTimeStep({
         ) : null}
       </View>
 
-      <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
         <Text className="text-base font-semibold text-foreground">{windowsTitle}</Text>
         {slotsLoading ? (
           <View className="gap-2">
@@ -150,15 +150,15 @@ export function DateTimeStep({
                     accessibilityLabel={`${t('amenity_booking_select_window', 'Select')} ${slot.label}`}
                     className={cn(
                       'w-[48.5%] min-h-[64px] items-center justify-center gap-1 rounded-xl border p-2.5',
-                      isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                      isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
                     )}
                   >
-                    <Clock size={14} color={isSelected ? colors.background : colors.mutedForeground} />
+                    <Clock size={14} color={isSelected ? colors.onPrimary : colors.mutedForeground} />
                     <Text
                       numberOfLines={1}
                       className={cn(
                         'text-center text-xs font-semibold',
-                        isSelected ? 'text-background' : 'text-foreground'
+                        isSelected ? 'text-primary-foreground' : 'text-foreground'
                       )}
                     >
                       {slot.label}
@@ -168,7 +168,7 @@ export function DateTimeStep({
                         numberOfLines={1}
                         className={cn(
                           'text-center text-2xs font-medium',
-                          isSelected ? 'text-background' : 'text-muted-foreground'
+                          isSelected ? 'text-primary-foreground' : 'text-muted-foreground'
                         )}
                       >
                         {placesLeft}
@@ -198,7 +198,7 @@ export function DateTimeStep({
       </View>
 
       {overnight && selectedSlot ? (
-        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
           <View className="flex-row items-center justify-between">
             <Text className="text-base font-semibold text-foreground">{t('amenity_booking_nights', 'Nights')}</Text>
             <QuantitySelector value={nights} min={1} max={maxStayNights(facility)} onChange={onNightsChange} />
@@ -207,7 +207,7 @@ export function DateTimeStep({
       ) : null}
 
       {loan && selectedSlot && maxLoanDays > 0 ? (
-        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
           <Text className="text-base font-semibold text-foreground">{t('amenity_booking_return', 'Return')}</Text>
           <View className="flex-row flex-wrap gap-2">
             {loanOptions.map((d) => (

@@ -128,7 +128,7 @@ export function RescheduleReservationSheet({ visible, reservation, onClose, onRe
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('amenity_change_time', 'Change time')}>
       <View className="px-4 pb-8 gap-4">
-        <View className="bg-muted/40 border border-border/60 rounded-2xl p-3">
+        <View className="bg-muted rounded-2xl p-3">
           <Text className="text-2xs font-bold text-muted-foreground uppercase">
             {t('amenity_current_booking', 'Current booking')}
           </Text>

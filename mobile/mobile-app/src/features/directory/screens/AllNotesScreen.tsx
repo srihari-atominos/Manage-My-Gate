@@ -14,6 +14,8 @@ import { getBlockedResidentIds, blockResident } from '../utils/blockStorage';
 import { submitContentReport } from '../services/contentReportService';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTranslation } from '@/src/utils/i18n';
+import Animated from 'react-native-reanimated';
+import { EnterView, enter, useResponsive, useTheme } from '@/lib/theme';
 import { Sparkles, Send, Trash2, ThumbsUp, Phone, Clock, Flag, ShieldAlert, UserX } from 'lucide-react-native';
 
 export function AllNotesScreen() {
@@ -21,6 +23,14 @@ export function AllNotesScreen() {
   const { t, tRole } = useTranslation();
   const { user } = useAuth();
   const currentUserId = user?.id || (user as any)?._id;
+  const { colors } = useTheme();
+  const { isTablet, gutter } = useResponsive();
+  const columnStyle = {
+    width: '100%' as const,
+    maxWidth: isTablet ? 720 + gutter * 2 : undefined,
+    alignSelf: 'center' as const,
+    paddingHorizontal: gutter,
+  };
 
   const {
     myActiveNote,
@@ -154,114 +164,133 @@ export function AllNotesScreen() {
       iconName="Sparkles"
       showBackButton={true}
     >
-      <View className="flex-1 bg-background px-4 pt-3 pb-6 gap-3.5">
+      <View className="flex-1 bg-background pt-3" style={columnStyle}>
         {/* Navigation Segmented Control */}
-        <SegmentedControl
-          segments={[
-            { key: 'feed', label: `${t('all_notes_tab', 'All Notes')} (${visibleNotes.length || 0})` },
-            { key: 'compose', label: myActiveNote ? t('my_active_note_tab', 'My Active Note') : t('publish_note_tab', '+ Publish Note') },
-          ]}
-          activeSegment={currentTab}
-          onChange={(tab) => setCurrentTab(tab as any)}
-        />
+        <EnterView index={0} className="mb-3.5">
+          <SegmentedControl
+            segments={[
+              { key: 'feed', label: `${t('all_notes_tab', 'All Notes')} (${visibleNotes.length || 0})` },
+              { key: 'compose', label: myActiveNote ? t('my_active_note_tab', 'My Active Note') : t('publish_note_tab', '+ Publish Note') },
+            ]}
+            activeSegment={currentTab}
+            onChange={(tab) => setCurrentTab(tab as any)}
+          />
+        </EnterView>
 
         {currentTab === 'compose' ? (
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-4 pb-12">
+          <ScrollView
+            className="flex-1"
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerClassName="gap-4 pb-12"
+          >
             {/* Active Note Banner */}
-            {myActiveNote ? (
-              <View className="bg-primary/10 border border-primary/20 rounded-2xl p-4 gap-2">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-xs font-bold text-primary uppercase">
-                    {t('active_community_note_banner', 'Active Community Note')}
+            <EnterView index={1}>
+              {myActiveNote ? (
+                <View className="gap-2 rounded-3xl bg-primary/10 p-4">
+                  <View className="flex-row items-center justify-between gap-2">
+                    <Text className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-primary-ink">
+                      {t('active_community_note_banner', 'Active Community Note')}
+                    </Text>
+                    <View className="flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+                      <Clock size={12} color={colors.mutedForeground} />
+                      <Text className="text-2xs font-semibold text-muted-foreground">
+                        {formatExpirationCountdown(myActiveNote.expiresAt)}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text className="text-base font-bold leading-snug text-foreground">
+                    {myActiveNote.emoji ? `${myActiveNote.emoji} ` : ''}{myActiveNote.text}
                   </Text>
-                  <View className="flex-row items-center gap-1 bg-background/80 px-2 py-1 rounded-lg border border-border/40">
-                    <Clock size={11} className="text-muted-foreground" />
-                    <Text className="text-[11px] text-muted-foreground font-semibold">
-                      {formatExpirationCountdown(myActiveNote.expiresAt)}
+                </View>
+              ) : (
+                <View className="flex-row items-center gap-3 rounded-3xl bg-card p-4 shadow-sm">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
+                    <Sparkles size={20} color={colors.primary} />
+                  </View>
+                  <View className="min-w-0 flex-1 gap-0.5">
+                    <Text className="text-sm font-bold text-foreground">
+                      {t('post_24h_note_banner', 'Post a 24-Hour Community Note')}
+                    </Text>
+                    <Text className="text-xs font-medium leading-snug text-muted-foreground">
+                      {t('post_24h_note_sub', 'Let neighbors know what activities, hobbies, or quick events you are hosting or looking for today!')}
                     </Text>
                   </View>
                 </View>
-                <Text className="text-sm font-bold text-foreground">
-                  {myActiveNote.emoji ? `${myActiveNote.emoji} ` : ''}{myActiveNote.text}
-                </Text>
-              </View>
-            ) : (
-              <View className="bg-muted/40 border border-border p-4 rounded-2xl gap-1">
-                <Text className="text-xs font-bold text-foreground">
-                  {t('post_24h_note_banner', 'Post a 24-Hour Community Note')}
-                </Text>
-                <Text className="text-xs text-muted-foreground leading-relaxed">
-                  {t('post_24h_note_sub', 'Let neighbors know what activities, hobbies, or quick events you are hosting or looking for today!')}
-                </Text>
-              </View>
-            )}
+              )}
+            </EnterView>
 
-            {/* Quick Presets */}
-            <View className="gap-2">
-              <View className="flex-row items-center gap-1.5">
-                <Sparkles size={14} className="text-primary" />
-                <Text className="text-xs font-bold text-foreground">
-                  {myActiveNote ? t('replace_note_idea_header', 'Replace Note with Idea') : t('quick_idea_presets_header', 'Quick Idea Presets')}
-                </Text>
+            {/* Composer panel: presets + custom input */}
+            <EnterView index={2} className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+              {/* Quick Presets */}
+              <View className="gap-3">
+                <View className="flex-row items-center gap-2">
+                  <Sparkles size={16} color={colors.primary} />
+                  <Text className="text-lg font-bold tracking-tight text-foreground">
+                    {myActiveNote ? t('replace_note_idea_header', 'Replace Note with Idea') : t('quick_idea_presets_header', 'Quick Idea Presets')}
+                  </Text>
+                </View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 pe-4" className="flex-row">
+                  {localizedPresetOptions.map((preset, index) => (
+                    <Animated.View key={preset.id} entering={enter.pop(Math.min(index, 8))}>
+                      <TouchableOpacity
+                        onPress={() => onSelectPreset(preset.id, preset.defaultText)}
+                        accessibilityRole="button"
+                        className="min-h-touch flex-row items-center gap-1.5 rounded-full bg-muted px-4 active:bg-primary/10"
+                      >
+                        <Text className="text-base">{preset.emoji}</Text>
+                        <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
+                      </TouchableOpacity>
+                    </Animated.View>
+                  ))}
+                </ScrollView>
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pe-4 gap-2" className="flex-row">
-                {localizedPresetOptions.map((preset) => (
-                  <TouchableOpacity
-                    key={preset.id}
-                    onPress={() => onSelectPreset(preset.id, preset.defaultText)}
-                    className="bg-card border border-border rounded-xl px-3.5 py-2 flex-row items-center gap-1.5 active:bg-primary/10"
-                  >
-                    <Text className="text-base">{preset.emoji}</Text>
-                    <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
 
-            {/* Custom Input */}
-            <View className="gap-1.5">
-              <Input
-                value={noteText}
-                onChangeText={setNoteText}
-                placeholder={t('custom_note_placeholder', 'Type your 24-hour note (max 80 chars)...')}
-                multiline
-                numberOfLines={3}
-                className="min-h-[100px] bg-card border-border text-foreground text-sm p-3.5 rounded-2xl"
-              />
-              <View className="flex-row justify-end px-1">
-                <Text className={`text-xs font-semibold ${isOverLimit ? 'text-destructive' : 'text-muted-foreground'}`}>
-                  {charCount} / 80
-                </Text>
+              {/* Custom Input */}
+              <View className="gap-1.5">
+                <Input
+                  value={noteText}
+                  onChangeText={setNoteText}
+                  placeholder={t('custom_note_placeholder', 'Type your 24-hour note (max 80 chars)...')}
+                  multiline
+                  numberOfLines={3}
+                  className="min-h-[100px] rounded-2xl border-input bg-card p-3.5 text-sm text-foreground"
+                />
+                <View className="flex-row justify-end px-1">
+                  <Text className={`text-2xs font-semibold ${isOverLimit ? 'text-danger' : 'text-muted-foreground'}`}>
+                    {charCount} / 80
+                  </Text>
+                </View>
               </View>
-            </View>
+            </EnterView>
 
             {/* Safety & Conduct Disclaimer (Apple Review Guideline 1.2 Compliance) */}
-            <View className="bg-primary/5 border border-primary/20 rounded-xl p-3 flex-row items-start gap-2.5">
-              <ShieldAlert size={16} className="text-primary shrink-0 mt-0.5" />
-              <View className="flex-1">
-                <Text className="text-[11px] font-bold text-foreground">
+            <EnterView index={3} className="flex-row items-start gap-3 rounded-2xl bg-info-soft p-3.5">
+              <ShieldAlert size={18} color={colors.info} />
+              <View className="min-w-0 flex-1">
+                <Text className="text-xs font-bold text-foreground">
                   {t('community_standards_title', 'Community Conduct Standards')}
                 </Text>
-                <Text className="text-[10.5px] text-muted-foreground mt-0.5 leading-relaxed">
+                <Text className="mt-0.5 text-2xs font-medium leading-relaxed text-muted-foreground">
                   {t(
                     'community_standards_desc',
                     'By publishing, you agree to our Terms of Service. Harassment, vulgarity, hate speech, defamation, or commercial spam will result in immediate content removal and account suspension.'
                   )}
                 </Text>
               </View>
-            </View>
+            </EnterView>
 
             {/* Actions */}
-            <View className="flex-row gap-2.5 pt-2">
+            <EnterView index={4} className="flex-row gap-3 pt-1">
               {myActiveNote ? (
                 <Button
-                  variant="outline"
+                  variant="destructive-outline"
                   size="lg"
                   onPress={handleDeleteNote}
                   disabled={loading}
                   leftIcon={Trash2}
-                  className="flex-1 rounded-xl border-rose-500/30 bg-rose-500/10 h-11"
-                  textClassName="text-xs font-bold text-rose-500"
+                  className="min-w-0 flex-1"
+                  textClassName="text-xs font-bold"
                 >
                   {t('delete_note_btn', 'Delete Note')}
                 </Button>
@@ -274,18 +303,18 @@ export function AllNotesScreen() {
                 disabled={loading || charCount === 0 || isOverLimit}
                 loading={loading}
                 leftIcon={Send}
-                className="flex-1 rounded-xl h-11"
+                className="min-w-0 flex-1"
                 textClassName="text-xs font-bold"
               >
                 {myActiveNote ? t('update_note_btn', 'Update Note') : t('publish_note_24h_btn', 'Publish Note (24h)')}
               </Button>
-            </View>
+            </EnterView>
           </ScrollView>
         ) : (
           /* All Notes Feed */
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3.5 pb-12">
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3 pb-12">
             {visibleNotes.length > 0 ? (
-              visibleNotes.map((note) => {
+              visibleNotes.map((note, noteIndex) => {
                 const authorName = note.userName || t('logged_in_resident', 'Community Resident');
                 const authorUnit = note.userUnit || t('active_resident', 'Villa Resident');
                 const initial = authorName.charAt(0).toUpperCase();
@@ -315,30 +344,34 @@ export function AllNotesScreen() {
                 };
 
                 return (
-                  <View key={note._id || note.id} className="bg-card border border-border/80 rounded-2xl p-4 gap-3 shadow-xs">
+                  <Animated.View
+                    key={note._id || note.id}
+                    entering={noteIndex <= 8 ? enter.rise(noteIndex + 1) : undefined}
+                    className="gap-3 rounded-2xl bg-card p-4 shadow-xs"
+                  >
                     {/* Header Row: Avatar + Author Info + Expiry & Controls */}
                     <View className="flex-row items-start justify-between">
-                      <View className="flex-row items-center gap-3 flex-1 me-2">
+                      <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                         {/* Avatar initials */}
-                        <View className="w-10 h-10 rounded-full bg-primary/12 border border-primary/20 items-center justify-center shrink-0">
-                          <Text className="text-sm font-bold text-primary">{initial}</Text>
+                        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                          <Text className="text-base font-bold text-primary-ink">{initial}</Text>
                         </View>
                         {/* Name + Badge + Unit */}
-                        <View className="flex-1 justify-center">
-                          <View className="flex-row items-center gap-2 flex-wrap">
-                            <Text className="text-sm font-bold text-foreground tracking-tight">{authorName}</Text>
+                        <View className="min-w-0 flex-1 justify-center">
+                          <View className="flex-row flex-wrap items-center gap-2">
+                            <Text className="text-sm font-bold tracking-tight text-foreground">{authorName}</Text>
                             <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                           </View>
-                          <Text className="text-xs text-muted-foreground font-medium mt-0.5" numberOfLines={1}>
+                          <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
                             {authorUnit}{phoneNum ? ` • 📞 ${phoneNum}` : ''}
                           </Text>
                         </View>
                       </View>
 
                       {/* Expiry Pill & Flag Report Button (Guideline 1.2 Compliance) */}
-                      <View className="flex-row items-center gap-1.5 shrink-0 mt-0.5">
-                        <View className="bg-secondary/80 border border-border/50 px-2 py-1 rounded-lg shrink-0">
-                          <Text className="text-[11px] font-semibold text-muted-foreground">
+                      <View className="shrink-0 flex-row items-center gap-1">
+                        <View className="shrink-0 rounded-full bg-muted px-2.5 py-1">
+                          <Text className="text-2xs font-semibold text-muted-foreground">
                             {formatExpirationCountdown(note.expiresAt)}
                           </Text>
                         </View>
@@ -347,31 +380,31 @@ export function AllNotesScreen() {
                           <TouchableOpacity
                             onPress={() => setReportingNote(note)}
                             hitSlop={8}
-                            className="p-1.5 rounded-lg bg-secondary/80 border border-border/50 items-center justify-center active:bg-destructive/15"
+                            className="h-8 w-8 items-center justify-center rounded-full bg-muted active:bg-danger-soft"
                             accessibilityRole="button"
                             accessibilityLabel={t('report_note', 'Report Note')}
                           >
-                            <Flag size={12} className="text-muted-foreground" />
+                            <Flag size={14} color={colors.mutedForeground} />
                           </TouchableOpacity>
                         )}
                       </View>
                     </View>
 
                     {/* Note Content Bubble */}
-                    <View className="bg-secondary/40 rounded-xl p-3.5 border border-border/40">
-                      <Text className="text-sm font-medium text-foreground leading-relaxed">
+                    <View className="rounded-2xl bg-muted p-3.5">
+                      <Text className="text-sm font-medium leading-relaxed text-foreground">
                         {note.emoji ? `${note.emoji} ` : ''}{note.text}
                       </Text>
                     </View>
 
                     {/* Action Row */}
-                    <View className="flex-row items-center gap-2 pt-2 border-t border-border/30 w-full mt-0.5">
+                    <View className="w-full flex-row items-center gap-2">
                       <Button
                         variant="default"
                         size="sm"
                         onPress={() => handleInterested(targetMember, noteId)}
                         leftIcon={ThumbsUp}
-                        className="flex-1 h-9.5 rounded-xl bg-primary border border-primary"
+                        className="min-w-0 flex-1"
                         textClassName="text-xs font-bold text-primary-foreground"
                       >
                         {interestedNoteIds.has(noteId)
@@ -381,12 +414,12 @@ export function AllNotesScreen() {
 
                       {phoneNum ? (
                         <Button
-                          variant="outline"
+                          variant="secondary"
                           size="sm"
                           onPress={() => handleCall(phoneNum)}
                           leftIcon={Phone}
-                          className="h-9.5 rounded-xl border-border bg-muted/30 px-3.5"
-                          textClassName="text-xs font-semibold text-foreground"
+                          className="px-4"
+                          textClassName="text-xs font-semibold"
                         >
                           {t('btn_call', 'Call')}
                         </Button>
@@ -396,24 +429,26 @@ export function AllNotesScreen() {
                         <TouchableOpacity
                           onPress={() => handleDirectBlock(authorName, String(targetUserId))}
                           hitSlop={8}
-                          className="h-9.5 px-3 rounded-xl border border-border/60 bg-muted/20 items-center justify-center active:bg-destructive/10"
+                          className="h-touch w-touch items-center justify-center rounded-full bg-muted active:bg-danger-soft"
                           accessibilityRole="button"
                           accessibilityLabel={t('block_neighbor', 'Block Neighbor')}
                         >
-                          <UserX size={14} className="text-muted-foreground" />
+                          <UserX size={16} color={colors.mutedForeground} />
                         </TouchableOpacity>
                       )}
                     </View>
-                  </View>
+                  </Animated.View>
                 );
               })
             ) : (
-              <View className="items-center justify-center py-16 px-4 gap-2">
-                <Sparkles size={32} className="text-primary/60 mb-1" />
-                <Text className="text-base font-bold text-foreground text-center">
+              <EnterView index={1} className="items-center justify-center gap-2 rounded-3xl bg-card px-4 py-12 shadow-sm">
+                <View className="mb-2 h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                  <Sparkles size={28} color={colors.primary} />
+                </View>
+                <Text className="text-center text-lg font-bold tracking-tight text-foreground">
                   {t('no_active_notes_title', 'No active community notes')}
                 </Text>
-                <Text className="text-xs text-muted-foreground text-center max-w-[260px]">
+                <Text className="max-w-[260px] text-center text-xs font-medium leading-snug text-muted-foreground">
                   {t('no_active_notes_sub', "Be the first to share what's happening in your community today.")}
                 </Text>
                 <Button
@@ -421,12 +456,12 @@ export function AllNotesScreen() {
                   size="default"
                   onPress={() => setCurrentTab('compose')}
                   leftIcon={Sparkles}
-                  className="rounded-xl mt-3 px-5 h-10"
+                  className="mt-3 px-6"
                   textClassName="text-xs font-bold"
                 >
                   {t('publish_first_note_btn', 'Publish First Note')}
                 </Button>
-              </View>
+              </EnterView>
             )}
           </ScrollView>
         )}

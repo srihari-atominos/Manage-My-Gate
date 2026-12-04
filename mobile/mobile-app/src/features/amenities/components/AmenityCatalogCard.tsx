@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { View, Image, Pressable } from 'react-native';
+import { View, Image } from 'react-native';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -19,7 +19,7 @@ import {
   formatFacilityPricing,
   isFacilityBookable,
 } from '../utils/amenityPresentation';
-import { useTheme } from '@/lib/theme';
+import { PressableScale, useTheme } from '@/lib/theme';
 import {
   MapPin,
   Users,
@@ -104,13 +104,13 @@ export function AmenityCatalogCard({
       : t('reserve_book_slot', 'Reserve & Book Slot');
 
   return (
-    <View className="mb-4 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+    <View className="mb-4 overflow-hidden rounded-3xl bg-card shadow-sm">
       {/* 1. Clickable Card Area */}
-      <Pressable
+      <PressableScale
         onPress={() => onPress(amenity)}
+        scaleTo={0.98}
         accessibilityRole="button"
         accessibilityLabel={`View ${amenity.name} details`}
-        className="active:opacity-90"
       >
         {/* Image-led hero: photo, soft navy scrim, name and availability */}
         <View className="relative h-44 w-full overflow-hidden bg-navy">
@@ -165,7 +165,7 @@ export function AmenityCatalogCard({
                 </Text>
               </View>
             </View>
-            <View className="shrink-0 flex-row items-center gap-1 rounded-lg bg-card px-2.5 py-1">
+            <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-card px-3 py-1">
               <Text className="text-2xs font-medium text-muted-foreground">{t('fee', 'Fee')}:</Text>
               <Text className="text-2xs font-bold text-foreground">{pricingFormatted.displayRate}</Text>
             </View>
@@ -184,7 +184,7 @@ export function AmenityCatalogCard({
           {/* Spec Chips Row */}
           <View className="flex-row flex-wrap items-center gap-2">
             {/* Capacity Chip */}
-            <View className="flex-row items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+            <View className="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
               <Users size={12} color={colors.mutedForeground} />
               <Text className="text-2xs font-semibold text-foreground">
                 {t('max', 'Max')} {maxCapacity} {maxHeadcount ? `(Per res: ${maxHeadcount})` : t('persons', 'persons')}
@@ -192,7 +192,7 @@ export function AmenityCatalogCard({
             </View>
 
             {/* Operating Hours Chip */}
-            <View className="flex-row items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+            <View className="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
               <Clock size={12} color={colors.mutedForeground} />
               <Text className="text-2xs font-semibold text-foreground">
                 {hoursDisplay}
@@ -200,7 +200,7 @@ export function AmenityCatalogCard({
             </View>
 
             {/* Slot Duration Chip */}
-            <View className="flex-row items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+            <View className="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
               <Timer size={12} color={colors.mutedForeground} />
               <Text className="text-2xs font-semibold text-foreground">
                 {slotDuration}m {t('slots', 'slots')}
@@ -209,14 +209,14 @@ export function AmenityCatalogCard({
 
             {/* Resource Indicator Chip for ROOM_RESOURCE / INVENTORY_TOOLS */}
             {rawArchetype === 'INVENTORY_TOOLS' ? (
-              <View className="flex-row items-center gap-1.5 rounded-md bg-success-soft px-2.5 py-1">
+              <View className="flex-row items-center gap-1.5 rounded-full bg-success-soft px-3 py-1">
                 <Wrench size={12} color={colors.success} />
                 <Text className="text-2xs font-semibold text-success">
                   Tool Checkout
                 </Text>
               </View>
             ) : rawArchetype === 'ROOM_RESOURCE' ? (
-              <View className="flex-row items-center gap-1.5 rounded-md bg-info-soft px-2.5 py-1">
+              <View className="flex-row items-center gap-1.5 rounded-full bg-info-soft px-3 py-1">
                 <DoorOpen size={12} color={colors.info} />
                 <Text className="text-2xs font-semibold text-info">
                   Room Resources
@@ -225,7 +225,7 @@ export function AmenityCatalogCard({
             ) : null}
           </View>
         </View>
-      </Pressable>
+      </PressableScale>
 
       {/* 3. Primary Action Footer CTA */}
       {onBookClick ? (

@@ -76,7 +76,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
       showsVerticalScrollIndicator={false}
     >
       <View className="gap-1">
-        <Text variant="large" className="font-bold text-foreground">
+        <Text variant="large" className="text-lg font-bold tracking-tight text-foreground">
           {isEditing ? 'Review Updated Specifications' : 'Review & Publish Facility'}
         </Text>
         <Text variant="muted" className="text-xs">
@@ -110,7 +110,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
       )}
 
       {/* Main Review Card */}
-      <View className="bg-card rounded-2xl border border-border/60 overflow-hidden shadow-xs">
+      <View className="bg-card rounded-2xl overflow-hidden shadow-sm">
         {/* Cover Photo / Header Banner */}
         {form.imageUrl ? (
           <View className="h-44 w-full relative">

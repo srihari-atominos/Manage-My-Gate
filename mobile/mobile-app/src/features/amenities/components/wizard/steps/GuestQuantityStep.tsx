@@ -70,10 +70,10 @@ export function GuestQuantityStep({
     <View className="gap-4">
       {/* Header Description */}
       <View>
-        <Text variant="large" className="font-bold text-foreground">
+        <Text variant="large" className="text-lg font-bold tracking-tight text-foreground">
           {isTool ? 'Specify Equipment Quantity' : 'Participants & Attendees'}
         </Text>
-        <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed">
+        <Text variant="muted" className="text-xs text-muted-foreground mt-1 font-medium">
           {isTool
             ? 'Indicate the quantity of units requested for checkout.'
             : 'Specify attendee headcount and optional companion details.'}
@@ -81,7 +81,7 @@ export function GuestQuantityStep({
       </View>
 
       {/* Headcount or Quantity Selector */}
-      <View className="bg-card p-4 rounded-2xl border border-border">
+      <View className="bg-card p-4 rounded-3xl shadow-sm">
         <View className="flex-row items-center justify-between">
           <View className="flex-1 me-3">
             <View className="flex-row items-center gap-2 mb-1">
@@ -90,7 +90,7 @@ export function GuestQuantityStep({
               ) : (
                 <Users size={16} className="text-primary" />
               )}
-              <Text className="font-semibold text-sm text-foreground">
+              <Text className="text-base font-bold text-foreground">
                 {isTool ? 'Requested Units' : 'Total Participants'}
               </Text>
             </View>
@@ -121,9 +121,9 @@ export function GuestQuantityStep({
 
       {/* Companion / Guest List Collection (Optional) */}
       {!isTool && (
-        <View className="bg-card p-4 rounded-2xl border border-border gap-3">
+        <View className="bg-card p-4 rounded-3xl gap-3 shadow-sm">
           <View className="flex-row items-center justify-between">
-            <Text className="font-semibold text-sm text-foreground">Additional Guest Details</Text>
+            <Text className="text-base font-bold text-foreground">Additional Guest Details</Text>
             <Text variant="muted" className="text-xs font-mono">
               ({guests.length} added)
             </Text>
@@ -133,7 +133,7 @@ export function GuestQuantityStep({
           {guests.map((g, idx) => (
             <View
               key={g.clientId || idx}
-              className="p-3 rounded-xl bg-muted/30 border border-border/60 flex-row items-center justify-between"
+              className="p-3 rounded-xl bg-muted flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-2.5 flex-1 me-2">
                 <UserCheck size={16} className="text-primary" />
@@ -187,7 +187,7 @@ export function GuestQuantityStep({
                 variant="outline"
                 onPress={handleAddGuestRow}
                 disabled={!newGuestName.trim()}
-                className="h-9 px-3.5 rounded-xl flex-row items-center gap-1.5 self-end"
+                className="px-3.5 flex-row items-center gap-1.5 self-end"
               >
                 <Plus size={14} className="text-foreground" />
                 <Text className="text-xs font-semibold text-foreground">Add Guest</Text>
@@ -198,8 +198,8 @@ export function GuestQuantityStep({
       )}
 
       {/* Special Requests & Notes */}
-      <View className="bg-card p-4 rounded-2xl border border-border gap-2">
-        <Text className="font-semibold text-sm text-foreground">Special Instructions / Notes</Text>
+      <View className="bg-card p-4 rounded-3xl gap-2 shadow-sm">
+        <Text className="text-base font-bold text-foreground">Special Instructions / Notes</Text>
         <TextInput
           placeholder="E.g., require audio setup, extra chairs, etc."
           value={notes}
@@ -211,8 +211,8 @@ export function GuestQuantityStep({
 
       {/* Error Banner */}
       {error ? (
-        <View className="p-3 rounded-xl bg-destructive/10 border border-destructive/20">
-          <Text className="text-xs text-destructive font-medium">{error}</Text>
+        <View className="p-3 rounded-xl bg-danger-soft">
+          <Text className="text-xs font-medium text-danger">{error}</Text>
         </View>
       ) : null}
     </View>

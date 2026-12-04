@@ -94,7 +94,7 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
       onPress={handleCardPress}
       accessibilityRole="button"
       accessibilityLabel={`${amenity.name} facility card. Tap to view maintenance details.`}
-      className="bg-card rounded-3xl border border-border/60 overflow-hidden mb-4 shadow-sm active:opacity-95"
+      className="bg-card rounded-3xl overflow-hidden mb-4 shadow-sm active:opacity-95"
     >
       {/* ── Facility Hero Cover Image & Badges ──────────────────────── */}
       <View className="h-40 w-full relative bg-muted overflow-hidden">

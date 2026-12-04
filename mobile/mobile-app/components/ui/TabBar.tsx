@@ -9,7 +9,7 @@ import { getStatusSemanticType, getStatusTabStyle } from './statusTabColors';
 const tabBarVariants = cva('my-1 flex-row', {
   variants: {
     variant: {
-      pill: 'rounded-xl bg-muted p-1',
+      pill: 'rounded-full bg-muted p-1',
       underline: 'border-b border-border',
     },
   },
@@ -26,7 +26,7 @@ const tabItemVariants = cva(
   {
     variants: {
       variant: {
-        pill: 'min-h-[40px] rounded-lg py-2',
+        pill: 'min-h-[40px] rounded-full py-2',
         underline: '-mb-px min-h-touch border-b-2 py-3',
       },
       isActive: {
@@ -38,7 +38,7 @@ const tabItemVariants = cva(
       {
         variant: 'pill',
         isActive: true,
-        className: 'bg-card shadow-xs',
+        className: 'bg-primary shadow-xs',
       },
       {
         variant: 'pill',
@@ -70,7 +70,7 @@ const tabTextVariants = cva('text-center text-xs', {
       underline: '',
     },
     isActive: {
-      true: 'text-foreground font-semibold',
+      true: 'font-bold',
       false: 'text-muted-foreground font-medium',
     },
   },
@@ -149,6 +149,8 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
                     isActive
                       ? isStatusTab
                         ? statusStyle?.textClass
+                        : variant === 'pill'
+                        ? 'text-primary-foreground'
                         : 'text-primary'
                       : 'text-muted-foreground'
                   )}
@@ -159,6 +161,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
                 numberOfLines={1}
                 className={cn(
                   tabTextVariants({ variant, isActive }),
+                  isActive && (variant === 'pill' ? 'text-primary-foreground' : 'text-foreground'),
                   Platform.select({ web: 'whitespace-nowrap' }),
                   isStatusTab && isActive && statusStyle?.textClass
                 )}

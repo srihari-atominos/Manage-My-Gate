@@ -26,7 +26,7 @@ interface FinancialSummaryCardsProps {
   onOpenSimulator?: () => void;
 }
 
-const TILE_CLASS = 'min-h-[124px] rounded-2xl border border-border/60 bg-card p-4 shadow-xs';
+const TILE_CLASS = 'min-h-[124px] rounded-2xl bg-card p-4 shadow-xs';
 
 /** Metric tile; tappable (with press feedback) when `onPress` is provided. */
 const SummaryTile: React.FC<{

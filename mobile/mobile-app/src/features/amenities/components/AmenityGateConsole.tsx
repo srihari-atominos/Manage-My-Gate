@@ -179,7 +179,7 @@ export function AmenityGateConsole() {
                   variant="outline"
                   size="sm"
                   onPress={onClearLogFilters}
-                  className="self-end py-1 h-7 px-2.5"
+                  className="self-end px-2.5"
                 >
                   Clear Filters
                 </Button>
@@ -224,7 +224,7 @@ export function AmenityGateConsole() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} />}
           >
             {/* Verification Input Card */}
-            <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
+            <View className="bg-card rounded-3xl p-4 gap-3 shadow-sm">
               <View className="flex-row items-center gap-2 border-b border-border/40 pb-2.5">
                 <ScanLine size={18} className="text-status-warning" />
                 <Text className="text-sm font-bold text-foreground">
@@ -248,7 +248,7 @@ export function AmenityGateConsole() {
                   onPress={() => handleVerifyPass()}
                   disabled={checkingIn || !passCode.trim()}
                   loading={checkingIn}
-                  className="h-12 w-12 rounded-2xl items-center justify-center p-0"
+                  className="w-12 items-center justify-center p-0"
                   accessibilityLabel="Search Pass Code"
                 >
                   <Search size={18} className="text-primary-foreground" />
@@ -257,7 +257,7 @@ export function AmenityGateConsole() {
 
               <Button
                 variant="outline"
-                className="flex-row items-center justify-center gap-2 h-11 rounded-xl border-warning/20 bg-warning-soft"
+                className="flex-row items-center justify-center gap-2 border-warning/20 bg-warning-soft"
                 onPress={() => {
                   resetScanner();
                   setQrScannerOpen(true);

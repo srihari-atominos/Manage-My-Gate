@@ -39,9 +39,9 @@ export const Calendar = ({
   const monthName = displayDate.toLocaleDateString('default', { month: 'long', year: 'numeric' });
 
   return (
-    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+    <View className={cn('rounded-3xl bg-card p-4 shadow-sm', className)}>
       <View className="mb-3 flex-row items-center justify-between">
-        <Text skipTranslate accessibilityRole="header" className="text-base font-bold tracking-tight text-foreground">
+        <Text skipTranslate accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
           {monthName}
         </Text>
       </View>

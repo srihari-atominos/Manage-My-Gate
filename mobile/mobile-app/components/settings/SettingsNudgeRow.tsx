@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { ChevronRight, CheckCircle2 } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
+import { PressableScale } from '@/lib/theme/motion';
 import { useTranslation } from '@/src/utils/i18n';
 
 export interface SettingsNudgeRowProps {
@@ -30,10 +31,10 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
   const displayAction = actionLabel || t('update_details', 'Update');
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onActionPress}
       className={cn(
-        'mx-4 mt-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs active:bg-muted',
+        'mx-4 mt-3 rounded-3xl bg-card p-4 shadow-sm',
         className
       )}
       accessibilityRole="button"
@@ -41,12 +42,12 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
     >
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-row items-center gap-3 flex-1 min-w-0">
-          <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft">
+          <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-soft">
             <Icon as={CheckCircle2} size={18} className="text-success" />
           </View>
           <View className="flex-1 min-w-0">
             <View className="flex-row items-center gap-2">
-              <Text className="shrink text-sm font-semibold text-foreground" numberOfLines={1}>
+              <Text className="shrink text-sm font-bold text-foreground" numberOfLines={1}>
                 {displayTitle}
               </Text>
               <View className="shrink-0 rounded-full bg-success-soft px-2 py-0.5">
@@ -66,7 +67,7 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
           <Icon as={ChevronRight} size={14} className="text-primary-ink" />
         </View>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 };
 

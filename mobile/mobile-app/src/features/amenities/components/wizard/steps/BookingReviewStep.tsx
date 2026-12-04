@@ -47,16 +47,16 @@ export function BookingReviewStep({
     <View className="gap-4">
       {/* Header Description */}
       <View>
-        <Text variant="large" className="font-bold text-foreground">
+        <Text variant="large" className="text-lg font-bold tracking-tight text-foreground">
           Review Booking Details
         </Text>
-        <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed">
+        <Text variant="muted" className="text-xs text-muted-foreground mt-1 font-medium">
           Verify your reservation specifics and authoritative pricing quote before creating a hold.
         </Text>
       </View>
 
       {/* Facility & Schedule Summary */}
-      <DetailSection title="Reservation Overview" className="bg-card border border-border">
+      <DetailSection title="Reservation Overview">
         <DetailRow label="Facility" value={facility.name} />
         <DetailRow label="Archetype" value={archetypeMeta.label} />
 
@@ -78,7 +78,7 @@ export function BookingReviewStep({
       </DetailSection>
 
       {/* Authoritative Server Pricing Quote */}
-      <DetailSection title="Pricing Quote (Server-Calculated)" className="bg-card border border-border">
+      <DetailSection title="Pricing Quote (Server-Calculated)">
         {calculatingPricing ? (
           <View className="py-6 items-center justify-center">
             <AppLoader variant="inline" />
@@ -127,7 +127,7 @@ export function BookingReviewStep({
             <Text className="font-bold text-xs text-warning">
               Administrative Approval Required
             </Text>
-            <Text className="text-xs text-warning mt-0.5 leading-relaxed">
+            <Text className="text-xs text-warning mt-0.5">
               This facility enforces maker-checker governance. After hold creation and confirmation, your request will be placed in PENDING_APPROVAL status for community management review.
             </Text>
           </View>
@@ -142,7 +142,7 @@ export function BookingReviewStep({
       )}
 
       {/* Pre-Hold Notice */}
-      <View className="p-3 rounded-xl bg-muted/40 border border-border/60 flex-row items-center gap-2">
+      <View className="p-3 rounded-xl bg-muted flex-row items-center gap-2">
         <Sparkles size={16} className="text-primary" />
         <Text variant="muted" className="text-2xs text-muted-foreground flex-1">
           Tapping 'Create Hold & Proceed' will place a temporary lock on the selected slot.
@@ -151,8 +151,8 @@ export function BookingReviewStep({
 
       {/* Step Error */}
       {error ? (
-        <View className="p-3 rounded-xl bg-destructive/10 border border-destructive/20">
-          <Text className="text-xs text-destructive font-medium">{error}</Text>
+        <View className="p-3 rounded-xl bg-danger-soft">
+          <Text className="text-xs font-medium text-danger">{error}</Text>
         </View>
       ) : null}
     </View>

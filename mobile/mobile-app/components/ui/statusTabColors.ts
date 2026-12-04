@@ -145,14 +145,14 @@ export function getStatusSemanticType(keyOrLabel: string): StatusSemanticType {
 
 /** Resting chip: quiet card surface, the same for every status. */
 const CHIP_IDLE: StatusTabStyle = {
-  containerClass: 'bg-card border-border active:bg-muted',
-  textClass: 'text-foreground font-semibold',
+  containerClass: 'bg-card border-transparent active:bg-muted',
+  textClass: 'text-muted-foreground font-semibold',
 };
 
-/** Selected "ink" chip used for All / uncategorised filters. */
+/** Selected brand chip used for All / uncategorised filters. */
 const CHIP_INK: StatusTabStyle = {
-  containerClass: 'bg-foreground border-foreground',
-  textClass: 'text-background font-bold',
+  containerClass: 'bg-primary border-primary',
+  textClass: 'text-primary-foreground font-bold',
 };
 
 export function getStatusTabStyle(keyOrLabel: string, isSelected: boolean): StatusTabStyle {

@@ -25,7 +25,7 @@ export interface DetailSectionProps {
 }
 
 const detailSectionVariants = cva(
-  'mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs',
+  'mb-3 rounded-3xl bg-card p-4 shadow-sm',
   {
     variants: {
       collapsible: {
@@ -88,13 +88,13 @@ const DetailSection = React.forwardRef<React.ComponentRef<typeof View>, DetailSe
           accessibilityState={collapsible ? { expanded: isExpanded } : undefined}
         >
           {IconComponent ? (
-            <View className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
               <Icon as={IconComponent} size={18} className="text-primary" />
             </View>
           ) : null}
 
           <Text
-            className="min-w-0 flex-1 text-base font-bold tracking-tight text-foreground"
+            className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground"
             accessibilityRole="header"
           >
             {translateText(title)}

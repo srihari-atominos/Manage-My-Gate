@@ -22,12 +22,12 @@ export const SettingsCtaRow: React.FC<SettingsCtaRowProps> = ({
   return (
     <View
       className={cn(
-        'mx-4 mt-3 flex-row items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs',
+        'mx-4 mt-3 flex-row items-center justify-between gap-3 rounded-3xl bg-card p-4 shadow-sm',
         className
       )}
     >
       <View className="flex-1 min-w-0">
-        <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
+        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
           {label}
         </Text>
         {subLabel ? (

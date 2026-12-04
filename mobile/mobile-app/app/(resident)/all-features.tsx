@@ -266,7 +266,7 @@ export default function AllFeaturesScreen() {
                   : undefined;
 
                 return (
-                  <View key={category.categoryKey} className="gap-2.5">
+                  <View key={category.categoryKey} className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
                     <SectionHeader
                       title={tCategoryName(category.categoryKey, category.categoryName)}
                       subtitle={currentMeta.subKey ? t(currentMeta.subKey, currentMeta.subtitle) : translateText(currentMeta.subtitle)}

@@ -15,8 +15,8 @@ export const Card = ({
   ...props
 }: CardProps) => {
   const variantClasses = {
-    // default: resting surface · elevated: lifted, borderless · outline: no fill
-    default: 'bg-card border border-border/60 shadow-xs',
+    // default: borderless white panel · elevated: lifted · outline: no fill
+    default: 'bg-card shadow-xs',
     elevated: 'bg-card shadow-md',
     outline: 'bg-transparent border border-border',
   };

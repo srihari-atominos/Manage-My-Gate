@@ -43,58 +43,48 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
       onPress={() => onConnect(provider)}
       accessibilityRole="button"
       accessibilityLabel={`${isMapped ? 'Manage' : 'Connect'} ${provider.name}`}
-      className="me-3 w-48 justify-between rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+      className="me-3 w-44 items-center rounded-2xl bg-card p-4 shadow-xs"
     >
-      {/* Top Header Row: Icon + Status */}
-      <View className="mb-3 flex-row items-center justify-between gap-2">
-        <View
-          className={`h-11 w-11 shrink-0 items-center justify-center rounded-xl ${getProviderColorClass(
-            provider.id
-          )}`}
-        >
-          <Text className="text-base">{provider.icon || '🔌'}</Text>
-        </View>
-
-        <View
-          className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${
-            isMapped ? 'bg-success-soft' : 'bg-muted'
-          }`}
-        >
-          <View
-            className={`w-1.5 h-1.5 rounded-full ${
-              isMapped ? 'bg-success' : 'bg-muted-foreground/60'
-            }`}
-          />
-          <Text
-            className={`text-micro font-bold uppercase tracking-wide ${
-              isMapped ? 'text-success' : 'text-muted-foreground'
-            }`}
-          >
-            {isMapped ? `${activeCount} Active` : 'Available'}
-          </Text>
-        </View>
+      <View
+        className={`mb-3 h-14 w-14 items-center justify-center rounded-full ${getProviderColorClass(
+          provider.id
+        )}`}
+      >
+        <Text className="text-2xl">{provider.icon || '🔌'}</Text>
       </View>
 
-      {/* Provider Info */}
-      <View className="mb-3">
-        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
-          {provider.name}
-        </Text>
-        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-          {provider.category || 'Integration'}
+      <Text className="text-center text-sm font-bold text-foreground" numberOfLines={1}>
+        {provider.name}
+      </Text>
+      <Text className="mt-0.5 text-center text-xs font-medium text-muted-foreground" numberOfLines={1}>
+        {provider.category || 'Integration'}
+      </Text>
+
+      <View className="mb-3 mt-2 flex-row items-center gap-1.5">
+        <View
+          className={`h-1.5 w-1.5 rounded-full ${
+            isMapped ? 'bg-success' : 'bg-muted-foreground/60'
+          }`}
+        />
+        <Text
+          className={`text-micro font-bold uppercase tracking-widest ${
+            isMapped ? 'text-success' : 'text-muted-foreground'
+          }`}
+        >
+          {isMapped ? `${activeCount} Active` : 'Available'}
         </Text>
       </View>
 
       {/* Action Indicator */}
       <View
-        className={`min-h-[36px] w-full flex-row items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 ${
-          isMapped ? 'bg-muted' : 'bg-primary'
+        className={`min-h-9 w-full flex-row items-center justify-center gap-1.5 rounded-full px-3 ${
+          isMapped ? 'bg-secondary' : 'bg-primary'
         }`}
       >
         {isMapped ? (
           <>
-            <Icon as={Check} size={14} className="text-foreground" />
-            <Text className="text-xs font-bold text-foreground">
+            <Icon as={Check} size={14} className="text-secondary-foreground" />
+            <Text className="text-xs font-bold text-secondary-foreground">
               Configured
             </Text>
           </>

@@ -373,7 +373,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
     >
       <View className="gap-3.5 pb-4 px-0.5 pt-2 shrink-0">
         {/* Schedule Mode Selector (One-Off Window vs Recurring Series) */}
-        <View className="flex-row p-1 bg-secondary/80 rounded-2xl border border-border/60 mb-0.5">
+        <View className="flex-row p-1 bg-secondary/80 rounded-2xl mb-0.5">
           <TouchableOpacity
             onPress={() => setValue('isRecurring', false, { shouldDirty: true })}
             activeOpacity={0.7}
@@ -488,7 +488,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
 
         {/* ===================== RECURRING CONTROLS (AMENITY UPKEEP SCHEDULE) ===================== */}
         {watch('isRecurring') ? (
-          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
+          <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
             <View className="flex-row items-center justify-between border-b border-border/60 pb-2.5">
               <View className="flex-row items-center gap-1.5">
                 <Repeat size={15} className="text-primary" />
@@ -646,7 +646,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                 </View>
 
                 {(customDayMode || ![1, 15, 28].includes(Number(watch('dayOfMonth')))) && (
-                  <View className="flex-row items-center justify-between bg-muted/40 border border-border rounded-xl p-2.5">
+                  <View className="flex-row items-center justify-between bg-muted rounded-xl p-2.5">
                     <Text className="text-xs font-semibold text-foreground">Specific Day of Month:</Text>
                     <View className="flex-row items-center gap-2">
                       <TouchableOpacity
@@ -682,7 +682,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
 
             {/* If Yearly: Anniversary Notice */}
             {watch('frequency') === 'YEARLY' && (
-              <View className="p-2.5 bg-secondary/50 rounded-xl border border-border/70 flex-row items-center gap-2">
+              <View className="p-2.5 bg-secondary/50 rounded-xl flex-row items-center gap-2">
                 <Calendar size={14} className="text-primary shrink-0" />
                 <Text className="text-2xs text-muted-foreground flex-1">
                   Anniversary recurrence scheduled on <Text className="font-bold text-foreground">{getFormattedAnniversary(startDateVal)}</Text> each year.
@@ -707,7 +707,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {/* Live Recurrence Plain-English Summary */}
             <View className="p-3 bg-primary/5 rounded-xl border border-primary/20 flex-row items-center gap-2">
               <CheckCircle2 size={15} className="text-primary shrink-0" />
-              <Text className="text-xs text-primary-ink font-semibold flex-1 leading-relaxed">
+              <Text className="text-xs text-primary-ink font-semibold flex-1">
                 {(() => {
                   const freq = watch('frequency');
                   const startDate = startDateVal || todayStr;
@@ -757,7 +757,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {windows.map((w, idx) => (
               <View
                 key={w.id}
-                className="rounded-2xl border border-border/60 bg-card p-3 shadow-xs gap-2.5"
+                className="rounded-2xl bg-card p-3 shadow-sm gap-2.5"
               >
                 <View className="flex-row items-center justify-between pb-1 border-b border-border/50">
                   <Text className="text-xs font-bold text-foreground">
@@ -946,7 +946,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
               description="When enabled, entirely closes the amenity. Disable to allow degraded capacity."
               value={value !== false}
               onValueChange={onChange}
-              className="p-3 bg-card border border-border rounded-2xl mt-1"
+              className="p-3 bg-card rounded-2xl mt-1 shadow-sm"
             />
           )}
         />
@@ -977,7 +977,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
               description="Automatically cancel and refund resident reservations during this window."
               value={value}
               onValueChange={onChange}
-              className="p-3 bg-card border border-border rounded-2xl mt-1"
+              className="p-3 bg-card rounded-2xl mt-1 shadow-sm"
             />
           )}
         />
@@ -986,7 +986,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
           variant="default"
           disabled={loading}
           onPress={() => void handleSubmit(handleFormSubmit)()}
-          className="mt-3 mb-2 bg-primary h-12 rounded-xl justify-center items-center"
+          className="mt-3 mb-2 bg-primary justify-center items-center"
           accessibilityLabel={
             initialData
               ? watch('isRecurring')

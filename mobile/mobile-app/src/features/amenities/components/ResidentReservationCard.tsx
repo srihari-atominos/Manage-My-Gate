@@ -228,7 +228,7 @@ export function ResidentReservationCard({
               e?.stopPropagation?.();
               onShowQR(reservation);
             }}
-            className="flex-row items-center gap-1.5 h-8 px-2.5 rounded-lg"
+            className="flex-row items-center gap-1.5 px-2.5"
             accessibilityRole="button"
             accessibilityLabel={`View Pass Code for ${facilityName}`}
           >
@@ -266,7 +266,7 @@ export function ResidentReservationCard({
         </View>
 
         {/* Status Lifecycle Summary Box */}
-        <View className="bg-muted/40 p-3 rounded-2xl border border-border/50 gap-2">
+        <View className="bg-muted p-3 rounded-2xl gap-2">
           {/* Approval Dimension */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-1.5">
@@ -320,7 +320,7 @@ export function ResidentReservationCard({
               variant="outline"
               size="sm"
               onPress={handleCancelPress}
-              className="border-destructive/40 active:bg-destructive/10 px-3 py-1.5 rounded-xl"
+              className="border-destructive/40 active:bg-destructive/10 px-3"
               accessibilityRole="button"
               accessibilityLabel={`Cancel reservation ${reservationNumber}`}
             >

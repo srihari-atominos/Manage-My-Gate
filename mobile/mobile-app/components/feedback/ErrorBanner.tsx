@@ -4,6 +4,8 @@ import { Text } from '../ui/text';
 import { AlertTriangle, CloudOff, X, Mail } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
+import Animated from 'react-native-reanimated';
+import { enter } from '../../lib/theme/motion';
 import { isConnectivityErrorMessage } from '@/src/services/networkStatus';
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
 import { useNetworkStatus, useIsNetworkBannerVisible } from '@/src/features/network/NetworkRecoveryProvider';
@@ -48,21 +50,24 @@ Timestamp: ${new Date().toISOString()}`
   const tone = isConnectivityIssue ? 'text-warning' : 'text-danger';
 
   return (
-    <View
+    <Animated.View
+      entering={enter.drop()}
       accessibilityRole="alert"
       className={cn(
-        'flex-row items-start gap-2.5 rounded-xl border p-3.5',
-        isConnectivityIssue ? 'border-warning/20 bg-warning-soft' : 'border-danger/20 bg-danger-soft',
+        'flex-row items-start gap-3 rounded-2xl p-3.5',
+        isConnectivityIssue ? 'bg-warning-soft' : 'bg-danger-soft',
         className
       )}
     >
-      {isConnectivityIssue ? (
-        <CloudOff size={18} className={cn('mt-0.5', tone)} />
-      ) : (
-        <AlertTriangle size={18} className={cn('mt-0.5', tone)} />
-      )}
+      <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
+        {isConnectivityIssue ? (
+          <CloudOff size={20} className={tone} />
+        ) : (
+          <AlertTriangle size={20} className={tone} />
+        )}
+      </View>
       <View className="min-w-0 flex-1">
-        <Text className={cn('text-xs font-bold', tone)}>
+        <Text className={cn('text-sm font-bold', tone)}>
           {displayTitle}
         </Text>
         <Text className="mt-0.5 text-xs font-medium text-foreground">
@@ -100,6 +105,6 @@ Timestamp: ${new Date().toISOString()}`
           <X size={16} className={tone} />
         </Pressable>
       )}
-    </View>
+    </Animated.View>
   );
 };

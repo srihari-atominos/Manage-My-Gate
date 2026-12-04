@@ -26,7 +26,7 @@ import {
 } from '../utils/amenityPresentation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
-import { useTheme } from '@/lib/theme';
+import { EnterView, useTheme } from '@/lib/theme';
 import { AlertTriangle, CalendarCheck, Info } from 'lucide-react-native';
 
 export interface ResidentAmenityDetailViewProps {
@@ -96,21 +96,21 @@ export function ResidentAmenityDetailView({
     <View className="gap-3 py-2 pb-6">
       {/* 1. Hero image with a soft navy scrim */}
       {imageUrl ? (
-        <View className="h-52 w-full overflow-hidden rounded-3xl bg-navy tablet:h-72">
+        <EnterView index={0} variant="fade" className="h-52 w-full overflow-hidden rounded-3xl bg-navy tablet:h-72">
           <Image source={{ uri: imageUrl }} className="h-full w-full" resizeMode="cover" />
           <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-16 bg-navy/30" />
-        </View>
+        </EnterView>
       ) : null}
 
       {/* 2. Facility Title & Status */}
-      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <EnterView index={1} className="rounded-3xl bg-card p-4 shadow-sm">
         <View className="flex-row items-start justify-between gap-3">
           <View className="min-w-0 flex-1">
             <Text className="text-xl font-bold tracking-tight text-foreground" accessibilityRole="header">
               {facility.name}
             </Text>
             <View className="mt-1.5 flex-row flex-wrap items-center gap-1.5">
-              <View className="rounded-md bg-primary/10 px-2 py-0.5">
+              <View className="rounded-full bg-primary/10 px-2.5 py-0.5">
                 <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
                   {archetypeMeta.label}
                 </Text>
@@ -132,7 +132,7 @@ export function ResidentAmenityDetailView({
             {facility.description}
           </Text>
         ) : null}
-      </View>
+      </EnterView>
 
       {/* 3. Maintenance Warning Banner (when status === 'MAINTENANCE') */}
       {isMaintenance ? (
@@ -150,150 +150,160 @@ export function ResidentAmenityDetailView({
       ) : null}
 
       {/* 4. Capacity & Booking Characteristics Section */}
-      <DetailSection title="Capacity & Slot Timing" iconName="Users" collapsible={false}>
-        <DetailRow
-          label="Maximum Facility Capacity"
-          value={`${facility.maxCapacity} Persons`}
-          iconName="Users"
-        />
-        {facility.maxHeadcountPerReservation ? (
+      <EnterView index={2}>
+        <DetailSection title="Capacity & Slot Timing" iconName="Users" collapsible={false}>
           <DetailRow
-            label="Max Headcount Per Booking"
-            value={`${facility.maxHeadcountPerReservation} Persons`}
-            iconName="UserCheck"
+            label="Maximum Facility Capacity"
+            value={`${facility.maxCapacity} Persons`}
+            iconName="Users"
           />
-        ) : null}
-        <DetailRow
-          label="Slot Duration"
-          value={`${facility.slotDurationMinutes} Minutes`}
-          iconName="Timer"
-        />
-        {facility.setupBufferMinutes > 0 || facility.teardownBufferMinutes > 0 ? (
-          <DetailRow
-            label="Operational Buffers"
-            value={`${facility.setupBufferMinutes}m setup / ${facility.teardownBufferMinutes}m teardown`}
-            iconName="Clock"
-            isLast={true}
-          />
-        ) : null}
-      </DetailSection>
-
-      {/* 5. Pricing Configuration Section (No client-side calculation) */}
-      <DetailSection title="Pricing Configuration" iconName="DollarSign" collapsible={false}>
-        <DetailRow
-          label="Rate"
-          value={pricingFormatted.displayRate}
-          iconName="DollarSign"
-        />
-        <DetailRow
-          label="Pricing Model"
-          value={facility.pricingConfig?.type || 'FREE'}
-          iconName="Tag"
-        />
-        <DetailRow
-          label="Security Deposit"
-          value={pricingFormatted.displayDeposit}
-          iconName="ShieldCheck"
-        />
-        {facility.pricingConfig?.taxRate ? (
-          <DetailRow
-            label="Tax Rate"
-            value={`${facility.pricingConfig.taxRate}%`}
-            iconName="Percent"
-            isLast={true}
-          />
-        ) : null}
-      </DetailSection>
-
-      {/* 6. Operating Hours Section (In facility IANA timezone) */}
-      <DetailSection
-        title={`Operating Schedule (${facility.timezone || 'UTC'})`}
-        iconName="Clock"
-        collapsible={true}
-        defaultExpanded={true}
-      >
-        {operatingHoursList.map((entry, idx) => (
-          <DetailRow
-            key={entry.day}
-            label={entry.day}
-            value={entry.hours}
-            iconName="Calendar"
-            isLast={idx === operatingHoursList.length - 1}
-          />
-        ))}
-      </DetailSection>
-
-      {/* 7. Booking Rules Section */}
-      {bookingRules ? (
-        <DetailSection title="Reservation Rules & Policies" iconName="ShieldCheck" collapsible={true}>
-          <DetailRow
-            label="Approval Required"
-            value={bookingRules.requiresApproval ? 'Yes (Supervisor Review)' : 'No (Instant)'}
-            iconName="FileCheck"
-          />
-          <DetailRow
-            label="Advance Booking Limit"
-            value={`Up to ${bookingRules.maxAdvanceBookingDays} Days in Advance`}
-            iconName="Calendar"
-          />
-          <DetailRow
-            label="Minimum Advance Notice"
-            value={`${bookingRules.minNoticeHours} Hours`}
-            iconName="Clock"
-          />
-          <DetailRow
-            label="Cancellation Notice Window"
-            value={`${bookingRules.cancelNoticeHours} Hours before start`}
-            iconName="AlertCircle"
-          />
-          {bookingRules.maxActiveReservationsPerResident ? (
+          {facility.maxHeadcountPerReservation ? (
             <DetailRow
-              label="Active Bookings Per Resident"
-              value={`Max ${bookingRules.maxActiveReservationsPerResident} concurrent`}
-              iconName="Layers"
+              label="Max Headcount Per Booking"
+              value={`${facility.maxHeadcountPerReservation} Persons`}
+              iconName="UserCheck"
+            />
+          ) : null}
+          <DetailRow
+            label="Slot Duration"
+            value={`${facility.slotDurationMinutes} Minutes`}
+            iconName="Timer"
+          />
+          {facility.setupBufferMinutes > 0 || facility.teardownBufferMinutes > 0 ? (
+            <DetailRow
+              label="Operational Buffers"
+              value={`${facility.setupBufferMinutes}m setup / ${facility.teardownBufferMinutes}m teardown`}
+              iconName="Clock"
               isLast={true}
             />
           ) : null}
         </DetailSection>
+      </EnterView>
+
+      {/* 5. Pricing Configuration Section (No client-side calculation) */}
+      <EnterView index={3}>
+        <DetailSection title="Pricing Configuration" iconName="DollarSign" collapsible={false}>
+          <DetailRow
+            label="Rate"
+            value={pricingFormatted.displayRate}
+            iconName="DollarSign"
+          />
+          <DetailRow
+            label="Pricing Model"
+            value={facility.pricingConfig?.type || 'FREE'}
+            iconName="Tag"
+          />
+          <DetailRow
+            label="Security Deposit"
+            value={pricingFormatted.displayDeposit}
+            iconName="ShieldCheck"
+          />
+          {facility.pricingConfig?.taxRate ? (
+            <DetailRow
+              label="Tax Rate"
+              value={`${facility.pricingConfig.taxRate}%`}
+              iconName="Percent"
+              isLast={true}
+            />
+          ) : null}
+        </DetailSection>
+      </EnterView>
+
+      {/* 6. Operating Hours Section (In facility IANA timezone) */}
+      <EnterView index={4}>
+        <DetailSection
+          title={`Operating Schedule (${facility.timezone || 'UTC'})`}
+          iconName="Clock"
+          collapsible={true}
+          defaultExpanded={true}
+        >
+          {operatingHoursList.map((entry, idx) => (
+            <DetailRow
+              key={entry.day}
+              label={entry.day}
+              value={entry.hours}
+              iconName="Calendar"
+              isLast={idx === operatingHoursList.length - 1}
+            />
+          ))}
+        </DetailSection>
+      </EnterView>
+
+      {/* 7. Booking Rules Section */}
+      {bookingRules ? (
+        <EnterView index={5}>
+          <DetailSection title="Reservation Rules & Policies" iconName="ShieldCheck" collapsible={true}>
+            <DetailRow
+              label="Approval Required"
+              value={bookingRules.requiresApproval ? 'Yes (Supervisor Review)' : 'No (Instant)'}
+              iconName="FileCheck"
+            />
+            <DetailRow
+              label="Advance Booking Limit"
+              value={`Up to ${bookingRules.maxAdvanceBookingDays} Days in Advance`}
+              iconName="Calendar"
+            />
+            <DetailRow
+              label="Minimum Advance Notice"
+              value={`${bookingRules.minNoticeHours} Hours`}
+              iconName="Clock"
+            />
+            <DetailRow
+              label="Cancellation Notice Window"
+              value={`${bookingRules.cancelNoticeHours} Hours before start`}
+              iconName="AlertCircle"
+            />
+            {bookingRules.maxActiveReservationsPerResident ? (
+              <DetailRow
+                label="Active Bookings Per Resident"
+                value={`Max ${bookingRules.maxActiveReservationsPerResident} concurrent`}
+                iconName="Layers"
+                isLast={true}
+              />
+            ) : null}
+          </DetailSection>
+        </EnterView>
       ) : null}
 
       {/* 8. Available Resources Section (for ROOM_RESOURCE or INVENTORY_TOOLS) */}
       {(facility.archetype === 'ROOM_RESOURCE' || facility.archetype === 'INVENTORY_TOOLS') ? (
-        <DetailSection
-          title={facility.archetype === 'INVENTORY_TOOLS' ? 'Inventory Assets & Stock' : 'Room Resources'}
-          iconName={facility.archetype === 'INVENTORY_TOOLS' ? 'Wrench' : 'DoorOpen'}
-          collapsible={false}
-        >
-          {resources.length === 0 ? (
-            <View className="items-center justify-center px-2 py-3">
-              <Text variant="muted" className="text-center text-xs font-medium text-muted-foreground">
-                No active {facility.archetype === 'INVENTORY_TOOLS' ? 'assets' : 'rooms'} currently listed for this facility.
-              </Text>
-            </View>
-          ) : (
-            resources.map((res, index) => (
-              <DetailRow
-                key={res._id || res.identifier || `res-${index}`}
-                label={`${res.identifier ? `${res.identifier} - ` : ''}${res.name}`}
-                value={
-                  <View className="flex-row items-center gap-1.5">
-                    <StatusBadge
-                      label={res.assetState || 'AVAILABLE'}
-                      variant={res.assetState === 'AVAILABLE' ? 'success' : 'warning'}
-                    />
-                    {res.totalBulkStock > 1 ? (
-                      <Text className="text-2xs font-semibold text-muted-foreground">
-                        (Qty: {res.totalBulkStock})
-                      </Text>
-                    ) : null}
-                  </View>
-                }
-                iconName={facility.archetype === 'INVENTORY_TOOLS' ? 'Tool' : 'DoorClosed'}
-                isLast={index === resources.length - 1}
-              />
-            ))
-          )}
-        </DetailSection>
+        <EnterView index={6}>
+          <DetailSection
+            title={facility.archetype === 'INVENTORY_TOOLS' ? 'Inventory Assets & Stock' : 'Room Resources'}
+            iconName={facility.archetype === 'INVENTORY_TOOLS' ? 'Wrench' : 'DoorOpen'}
+            collapsible={false}
+          >
+            {resources.length === 0 ? (
+              <View className="items-center justify-center px-2 py-3">
+                <Text variant="muted" className="text-center text-xs font-medium text-muted-foreground">
+                  No active {facility.archetype === 'INVENTORY_TOOLS' ? 'assets' : 'rooms'} currently listed for this facility.
+                </Text>
+              </View>
+            ) : (
+              resources.map((res, index) => (
+                <DetailRow
+                  key={res._id || res.identifier || `res-${index}`}
+                  label={`${res.identifier ? `${res.identifier} - ` : ''}${res.name}`}
+                  value={
+                    <View className="flex-row items-center gap-1.5">
+                      <StatusBadge
+                        label={res.assetState || 'AVAILABLE'}
+                        variant={res.assetState === 'AVAILABLE' ? 'success' : 'warning'}
+                      />
+                      {res.totalBulkStock > 1 ? (
+                        <Text className="text-2xs font-semibold text-muted-foreground">
+                          (Qty: {res.totalBulkStock})
+                        </Text>
+                      ) : null}
+                    </View>
+                  }
+                  iconName={facility.archetype === 'INVENTORY_TOOLS' ? 'Tool' : 'DoorClosed'}
+                  isLast={index === resources.length - 1}
+                />
+              ))
+            )}
+          </DetailSection>
+        </EnterView>
       ) : null}
 
       {/* 9. Primary Action Button (inline when embedded; sticky bar when the view owns the scroll) */}

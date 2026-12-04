@@ -10,7 +10,7 @@ import { useDirectory } from '../hooks/useDirectory';
 import { useDirectorySocket } from '../hooks/useDirectorySocket';
 import { useTranslation } from '@/src/utils/i18n';
 import { DirectoryMember } from '../types/directoryTypes';
-import { useResponsive } from '@/lib/theme';
+import { EnterView, useResponsive } from '@/lib/theme';
 
 export function DirectoryScreen() {
   const { t } = useTranslation();
@@ -37,17 +37,23 @@ export function DirectoryScreen() {
   const renderHeader = (
     <View className="gap-3 pb-3">
       {/* Resident Directory High-Resolution Feature Banner */}
-      <DirectoryBannerCard showQuickPills={false} />
+      <EnterView index={0}>
+        <DirectoryBannerCard showQuickPills={false} />
+      </EnterView>
 
       {/* Search Bar */}
-      <DirectorySearch
-        value={searchQuery}
-        onChangeText={setSearchQuery}
-        placeholder={t('search_residents', 'Search by name, unit, phone, or role...')}
-      />
+      <EnterView index={1}>
+        <DirectorySearch
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder={t('search_residents', 'Search by name, unit, phone, or role...')}
+        />
+      </EnterView>
 
       {/* Category Tabs */}
-      <DirectoryCategoryTabs activeTab={activeTab} onTabChange={setActiveTab} />
+      <EnterView index={2}>
+        <DirectoryCategoryTabs activeTab={activeTab} onTabChange={setActiveTab} />
+      </EnterView>
     </View>
   );
 

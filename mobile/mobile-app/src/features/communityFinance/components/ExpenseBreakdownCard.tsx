@@ -31,7 +31,7 @@ export const ExpenseBreakdownCard: React.FC<ExpenseBreakdownCardProps> = ({
   const hasItems = Array.isArray(breakdown) && breakdown.length > 0;
 
   return (
-    <Card className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <Card className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
       <View className="mb-4 flex-row flex-wrap items-center justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft">

@@ -60,7 +60,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
           Target Facility *
         </Text>
         {isEditing || selectedAmenity ? (
-          <View className="p-3 bg-muted/40 border border-border/60 rounded-2xl flex-row items-center gap-2.5">
+          <View className="p-3 bg-muted rounded-2xl flex-row items-center gap-2.5">
             <Building2 size={18} className="text-primary" />
             <View className="flex-1">
               <Text className="text-sm font-bold text-foreground">
@@ -124,7 +124,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
           onChangeText={onChangeTitle}
         />
         {error ? (
-          <Text className="text-xs text-destructive font-medium px-1">
+          <Text className="text-xs font-medium text-danger px-1">
             {error}
           </Text>
         ) : null}

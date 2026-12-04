@@ -3,7 +3,6 @@ import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
 import { cn } from '../../lib/utils';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { getStatusSemanticType, getStatusTabStyle } from '@/components/ui/statusTabColors';
 
 export interface SegmentItem {
   key: string;
@@ -17,7 +16,7 @@ export interface SegmentedControlProps {
   className?: string;
 }
 
-/** Muted track with a raised card thumb (same look as the sign-in method selector). */
+/** Pill track with an orange thumb; the active label is navy. */
 export const SegmentedControl = ({
   segments,
   activeSegment,
@@ -36,11 +35,11 @@ export const SegmentedControl = ({
   });
 
   return (
-    <View className={cn('rounded-xl bg-muted p-1', className)} accessibilityRole="tablist">
+    <View className={cn('rounded-full bg-muted p-1', className)} accessibilityRole="tablist">
       <View className="relative w-full flex-row items-center">
         <Animated.View
           pointerEvents="none"
-          className="rounded-lg bg-card shadow-xs"
+          className="rounded-full bg-primary shadow-xs"
           style={[
             {
               position: 'absolute',
@@ -53,9 +52,6 @@ export const SegmentedControl = ({
         />
         {segments.map((segment) => {
           const isActive = segment.key === activeSegment;
-          const semantic = getStatusSemanticType(segment.key || segment.label);
-          const isStatusSegment = semantic !== 'default';
-          const statusStyle = isStatusSegment ? getStatusTabStyle(segment.key || segment.label, isActive) : null;
 
           return (
             <Pressable
@@ -64,19 +60,14 @@ export const SegmentedControl = ({
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               hitSlop={{ top: 4, bottom: 4 }}
-              className="z-10 min-h-10 flex-1 items-center justify-center rounded-lg px-2 py-2"
+              className="z-10 min-h-9 flex-1 items-center justify-center rounded-full px-2 py-1.5"
               style={{ zIndex: 1 }}
             >
               <Text
                 numberOfLines={1}
                 className={cn(
                   'text-center text-xs',
-                  isActive ? 'font-bold' : 'font-semibold',
-                  isActive
-                    ? isStatusSegment && statusStyle
-                      ? statusStyle.textClass
-                      : 'text-foreground'
-                    : 'text-muted-foreground'
+                  isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
                 )}
               >
                 {segment.label}

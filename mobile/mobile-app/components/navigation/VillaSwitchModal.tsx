@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Modal, Pressable, ScrollView } from 'react-native';
+import { View, Modal, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Home, Building2 } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
-import { DialogSurface, OptionRow, OverlayHeader } from './SwitcherPrimitives';
+import { DialogSurface, OptionRow, OverlayHeader, Panel } from './SwitcherPrimitives';
+import { PressableScale } from '../../lib/theme/motion';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { switchWorkspaceContextThunk, setActiveUnitContext } from '../../src/features/auth/store/authSlice';
@@ -153,8 +154,9 @@ export const VillaSwitchModal: React.FC<VillaSwitchModalProps> = ({
         </Text>
 
         {/* Villa Units List */}
+        <Panel>
         <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
-          <View className="gap-1.5">
+          <View>
             {userUnits.length > 0 ? (
               userUnits.map((unit, index) => {
                 const isUnitIdMatch = Boolean(activeVillaId && unit.id && activeVillaId === unit.id);
@@ -170,11 +172,13 @@ export const VillaSwitchModal: React.FC<VillaSwitchModalProps> = ({
                     subtitle={`${unit.block ? `${unit.block} • ` : ''}${tRole(unit.residencyType, unit.residencyType)}`}
                     selected={isSelected}
                     onPress={() => handleSelect(unit)}
+                    index={index}
+                    divider={index < userUnits.length - 1}
                   />
                 );
               })
             ) : (
-              <View className="my-2 items-center justify-center gap-1.5 rounded-2xl bg-muted p-5">
+              <View className="items-center justify-center gap-1.5 p-5">
                 <Icon as={Home} size={24} className="text-muted-foreground" />
                 <Text className="text-center text-sm font-semibold text-foreground">
                   {t('no_unit_assigned_title', 'No Unit Assigned')}
@@ -186,26 +190,30 @@ export const VillaSwitchModal: React.FC<VillaSwitchModalProps> = ({
             )}
           </View>
         </ScrollView>
+        </Panel>
 
         {onOpenOrgModal && Array.isArray(reduxWorkspaces) && reduxWorkspaces.length > 1 && (
-          <Pressable
+          <PressableScale
             onPress={() => {
               onClose();
               setTimeout(() => {
                 if (onOpenOrgModal) onOpenOrgModal();
               }, 250);
             }}
-            className="min-h-touch flex-row items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 active:opacity-80"
             accessibilityRole="button"
           >
-            <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-              <Icon as={Building2} size={18} className="text-muted-foreground" />
-              <Text numberOfLines={2} className="min-w-0 flex-1 text-xs font-semibold text-foreground">
-                {t('switch_community', 'Switch Community / Workspace')}
-              </Text>
-            </View>
-            <Text className="text-xs font-bold text-primary-ink">{t('switch', 'Switch')}</Text>
-          </Pressable>
+            <Panel className="min-h-touch flex-row items-center justify-between gap-3 px-4 py-3">
+              <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+                <Icon as={Building2} size={18} className="text-muted-foreground" />
+                <Text numberOfLines={2} className="min-w-0 flex-1 text-xs font-semibold text-foreground">
+                  {t('switch_community', 'Switch Community / Workspace')}
+                </Text>
+              </View>
+              <View className="rounded-full bg-primary/10 px-3 py-1">
+                <Text className="text-xs font-bold text-primary-ink">{t('switch', 'Switch')}</Text>
+              </View>
+            </Panel>
+          </PressableScale>
         )}
 
         <Button onPress={onClose} variant="secondary">

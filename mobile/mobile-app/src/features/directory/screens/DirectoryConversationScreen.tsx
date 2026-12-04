@@ -15,6 +15,9 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { Message } from '../types/messagingTypes';
 import { Send, Check, CheckCheck, Flag, UserX } from 'lucide-react-native';
 import { Alert } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { enter, useResponsive, useTheme } from '@/lib/theme';
 import { ReportNoteModal } from '../components/ReportNoteModal';
 import { getBlockedResidentIds, blockResident, unblockResident } from '../utils/blockStorage';
 import { submitContentReport } from '../services/contentReportService';
@@ -27,6 +30,15 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
   useDirectorySocket();
   const { user } = useAuth();
   const currentUserId = user?.id || (user as any)?._id;
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { isTablet, gutter } = useResponsive();
+  const columnStyle = {
+    width: '100%' as const,
+    maxWidth: isTablet ? 720 + gutter * 2 : undefined,
+    alignSelf: 'center' as const,
+    paddingHorizontal: gutter,
+  };
 
   const {
     activeConversation,
@@ -124,12 +136,12 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
 
   const renderStatusIcon = (msg: Message) => {
     if (msg.status === 'read') {
-      return <CheckCheck size={14} className="text-primary" />;
+      return <CheckCheck size={14} color={colors.primary} />;
     }
     if (msg.status === 'delivered') {
-      return <CheckCheck size={14} className="text-muted-foreground" />;
+      return <CheckCheck size={14} color={colors.mutedForeground} />;
     }
-    return <Check size={14} className="text-muted-foreground" />;
+    return <Check size={14} color={colors.mutedForeground} />;
   };
 
   return (
@@ -144,22 +156,22 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
           <View className="flex-row items-center gap-1">
             <TouchableOpacity
               onPress={() => setReportOpen(true)}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="p-2"
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+              className="h-10 w-10 items-center justify-center rounded-full"
               accessibilityRole="button"
               accessibilityLabel="Report conversation"
             >
-              <Flag size={18} className="text-muted-foreground" />
+              <Flag size={18} color={colors.mutedForeground} />
             </TouchableOpacity>
             {!isBlocked ? (
               <TouchableOpacity
                 onPress={handleBlock}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                className="p-2"
+                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                className="h-10 w-10 items-center justify-center rounded-full"
                 accessibilityRole="button"
                 accessibilityLabel="Block resident"
               >
-                <UserX size={18} className="text-muted-foreground" />
+                <UserX size={18} color={colors.mutedForeground} />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -171,59 +183,70 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
         <FlatList
           data={isBlocked ? [] : messages}
           keyExtractor={(item) => item._id || item.id || Math.random().toString()}
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const isMe = (item.senderId?._id || item.senderId || (item as any).sender) === currentUserId;
             return (
-              <View
+              <Animated.View
+                entering={index <= 8 ? enter.rise(index) : undefined}
                 className={`mb-3 max-w-[80%] ${
-                  isMe ? 'self-end items-end' : 'self-start items-start'
+                  isMe ? 'items-end self-end' : 'items-start self-start'
                 }`}
               >
                 <View
-                  className={`rounded-2xl px-4 py-2.5 ${
+                  className={`rounded-3xl px-4 py-2.5 ${
                     isMe
-                      ? 'bg-primary text-primary-foreground rounded-tr-none'
-                      : 'bg-muted/60 border border-border/40 rounded-tl-none'
+                      ? 'rounded-br-md bg-primary'
+                      : 'rounded-bl-md bg-card shadow-xs'
                   }`}
                 >
                   <Text
-                    className={`text-sm ${
-                      isMe ? 'text-primary-foreground font-medium' : 'text-foreground font-normal'
+                    className={`text-sm font-medium leading-snug ${
+                      isMe ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     {item.text}
                   </Text>
                 </View>
-                <View className="flex-row items-center gap-1 mt-1 px-1">
-                  <Text className="text-[10px] text-muted-foreground">
+                <View className="mt-1 flex-row items-center gap-1 px-1.5">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     {item.createdAt ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                   </Text>
                   {isMe && renderStatusIcon(item)}
                 </View>
-              </View>
+              </Animated.View>
             );
           }}
-          contentContainerClassName="px-4 pt-4 pb-4"
+          contentContainerStyle={[columnStyle, { paddingTop: 16, paddingBottom: 16 }]}
+          keyboardShouldPersistTaps="handled"
           inverted={false}
         />
 
         {isBlocked ? (
-          <View className="p-3 border-t border-border/40 bg-card flex-row items-center justify-between gap-2">
-            <Text className="flex-1 text-xs text-muted-foreground">
+          <View
+            className="bg-card pt-3 shadow-md"
+            style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+          >
+          <View style={columnStyle} className="flex-row items-center justify-between gap-3">
+            <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">
               You have blocked this resident. Their messages are hidden.
             </Text>
             <Button variant="outline" size="sm" onPress={handleUnblock}>
               Unblock
             </Button>
           </View>
+          </View>
         ) : (
         /* Keyboard Safe Input Bar */
-        <View className="p-3 border-t border-border/40 bg-card flex-row items-center gap-2">
+        <View
+          className="bg-card pt-3 shadow-md"
+          style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+        >
+        <View style={columnStyle} className="flex-row items-center gap-2">
           <Input
             value={inputMessage}
             onChangeText={setInputMessage}
             placeholder="Type a message..."
-            className="flex-1 bg-background border-border text-foreground text-sm h-11 px-4 rounded-xl"
+            className="h-12 min-w-0 flex-1 rounded-full border-transparent bg-muted px-4 text-sm text-foreground"
           />
           <Button
             variant="default"
@@ -232,10 +255,11 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
             disabled={sending || !inputMessage.trim()}
             loading={sending}
             leftIcon={Send}
-            className="h-11 rounded-xl px-4"
+            className="px-4"
           >
             Send
           </Button>
+        </View>
         </View>
         )}
       </View>

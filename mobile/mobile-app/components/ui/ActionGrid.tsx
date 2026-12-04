@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { Circle } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
@@ -8,6 +9,7 @@ import { cn } from '../../lib/utils';
 import i18n from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
 import { useResponsive } from '../../lib/theme/responsive';
+import { PressableScale, enter } from '../../lib/theme/motion';
 
 export interface ActionGridItem {
   id: string;
@@ -41,8 +43,7 @@ export function ActionGrid({
   const router = useRouter();
   const { colors } = useTheme();
   const responsive = useResponsive();
-  const columns = responsive.columns({ phone: 3, phoneLandscape: 5, tablet: 4, tabletLandscape: 6 });
-  const cellGap = responsive.gridGap;
+  const columns = responsive.columns({ compact: 3, phone: 4, phoneLandscape: 6, tablet: 6, tabletLandscape: 8 });
   const cellWidth = `${100 / columns}%` as const;
 
   const filteredItems = React.useMemo(() => {
@@ -58,21 +59,25 @@ export function ActionGrid({
   }, [items, searchQuery]);
 
   return (
-    <View className={cn('mb-6', className)}>
-      {/* Optional Title Header */}
+    <View className={cn('mb-6 rounded-3xl bg-card p-4 shadow-sm', className)}>
+      {/* Optional Title Header, inside the panel */}
       {title ? (
-        <View className="mb-3 mt-1 flex-row items-center justify-between">
-          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
+        <View className="mb-4 flex-row items-center justify-between gap-3">
+          <Text
+            className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground"
+            numberOfLines={1}
+            accessibilityRole="header"
+          >
             {i18n.translateText(title)}
           </Text>
           {headerRight}
         </View>
       ) : null}
 
-      {/* Wrap grid: 3 columns on phones, more on tablets */}
+      {/* Icon grid: 3 columns on small phones, 4 on phones, more on tablets */}
       {filteredItems.length > 0 ? (
-        <View className="flex-row flex-wrap justify-start" style={{ margin: -cellGap / 2 }}>
-          {filteredItems.map((item) => {
+        <View className="flex-row flex-wrap justify-start" style={{ marginHorizontal: -4, rowGap: 16 }}>
+          {filteredItems.map((item, index) => {
             const IconComp = item.iconName ? getLucideIcon(item.iconName) : Circle;
 
             const handlePress = () => {
@@ -87,8 +92,13 @@ export function ActionGrid({
             const displayName = i18n.t(item.id, item.name) || i18n.translateText(item.name);
 
             return (
-              <View key={item.id} style={{ width: cellWidth, padding: cellGap / 2 }}>
-                <Pressable
+              <Animated.View
+                key={item.id}
+                entering={index <= 8 ? enter.pop(index) : undefined}
+                style={{ width: cellWidth, paddingHorizontal: 4 }}
+              >
+                <PressableScale
+                  scaleTo={0.9}
                   onPress={handlePress}
                   onPressIn={() => {
                     if (item.route && !item.disabled) router.prefetch(item.route as any);
@@ -97,34 +107,12 @@ export function ActionGrid({
                   accessibilityRole="button"
                   accessibilityLabel={displayName}
                   accessibilityState={{ disabled: Boolean(item.disabled) }}
-                  className={cn(
-                    'relative min-h-[100px] w-full items-center justify-center rounded-2xl border border-border/60 bg-card px-1.5 py-3 shadow-xs active:bg-muted',
-                    item.disabled && 'opacity-50'
-                  )}
+                  className={cn('w-full items-center', item.disabled && 'opacity-50')}
                 >
-                  {/* Optional Badge Indicator */}
-                  {item.badge ? (
-                    <View
-                      className={cn(
-                        'absolute -end-1.5 -top-1.5 z-10 min-w-[20px] items-center rounded-full px-1.5 py-0.5',
-                        item.badgeColor || 'bg-primary'
-                      )}
-                    >
-                      <Text
-                        className={cn(
-                          'text-micro font-bold',
-                          item.badgeColor ? 'text-white' : 'text-primary-foreground'
-                        )}
-                      >
-                        {item.badge}
-                      </Text>
-                    </View>
-                  ) : null}
-
-                  {/* Icon tile */}
+                  {/* Icon circle */}
                   <View
                     className={cn(
-                      'mb-2 h-11 w-11 items-center justify-center rounded-xl',
+                      'relative mb-2 h-14 w-14 items-center justify-center rounded-full',
                       item.colorBg || 'bg-primary/10'
                     )}
                   >
@@ -132,23 +120,42 @@ export function ActionGrid({
                       item.icon
                     ) : (
                       <IconComp
-                        size={20}
+                        size={24}
                         color={item.colorIcon || colors.primary}
-                        strokeWidth={2.2}
+                        strokeWidth={2}
                       />
                     )}
+
+                    {/* Optional Badge Indicator */}
+                    {item.badge ? (
+                      <View
+                        className={cn(
+                          'absolute -end-1.5 -top-1 z-10 min-w-[20px] items-center rounded-full border-2 border-card px-1.5 py-0.5',
+                          item.badgeColor || 'bg-primary'
+                        )}
+                      >
+                        <Text
+                          className={cn(
+                            'text-micro font-bold',
+                            item.badgeColor ? 'text-white' : 'text-primary-foreground'
+                          )}
+                        >
+                          {item.badge}
+                        </Text>
+                      </View>
+                    ) : null}
                   </View>
 
                   <Text
                     numberOfLines={2}
                     adjustsFontSizeToFit
                     minimumFontScale={0.85}
-                    className="w-full text-center text-2xs font-semibold text-foreground"
+                    className="w-full text-center text-xs font-semibold text-foreground"
                   >
                     {displayName}
                   </Text>
-                </Pressable>
-              </View>
+                </PressableScale>
+              </Animated.View>
             );
           })}
         </View>

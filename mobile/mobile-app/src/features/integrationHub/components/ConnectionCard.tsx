@@ -80,7 +80,7 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
               onPress={() => onEdit(connection)}
               activeOpacity={0.7}
               hitSlop={6}
-              className="h-9 w-9 items-center justify-center rounded-lg bg-muted"
+              className="h-9 w-9 items-center justify-center rounded-full bg-muted"
               accessibilityRole="button"
               accessibilityLabel="Edit Connection Label"
             >
@@ -92,7 +92,7 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
             onPress={() => onDisconnect(connection)}
             activeOpacity={0.7}
             hitSlop={6}
-            className="h-9 w-9 items-center justify-center rounded-lg bg-danger-soft"
+            className="h-9 w-9 items-center justify-center rounded-full bg-danger-soft"
             accessibilityRole="button"
             accessibilityLabel="Disconnect Integration"
           >

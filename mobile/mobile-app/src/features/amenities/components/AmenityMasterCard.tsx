@@ -93,7 +93,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
   };
 
   return (
-    <View className="bg-card rounded-3xl border border-border/60 overflow-hidden mb-4 shadow-sm">
+    <View className="bg-card rounded-3xl overflow-hidden mb-4 shadow-sm">
       {/* 1. Clickable Card Area: Hero Cover Image & Facility Details */}
       <Pressable
         onPress={() => onPress(item)}
@@ -224,7 +224,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant="edit"
           size="sm"
           onPress={() => onEdit(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
+          className="flex-1 flex-row items-center justify-center gap-1.5"
           accessibilityLabel={`Edit ${item.name}`}
         >
           <Edit2 size={14} className="text-success" />
@@ -235,7 +235,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant={isActive ? 'warning' : 'info'}
           size="sm"
           onPress={() => onToggleStatus(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
+          className="flex-1 flex-row items-center justify-center gap-1.5"
           accessibilityLabel={isActive ? `Deactivate ${item.name}` : `Activate ${item.name}`}
         >
           <Power size={14} className={isActive ? 'text-warning' : 'text-info'} />
@@ -246,7 +246,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant="destructive-outline"
           size="sm"
           onPress={() => onDelete(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
+          className="flex-1 flex-row items-center justify-center gap-1.5"
           accessibilityLabel={`Delete ${item.name}`}
         >
           <Trash2 size={14} className="text-danger" />

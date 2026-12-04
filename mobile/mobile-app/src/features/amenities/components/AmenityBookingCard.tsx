@@ -180,7 +180,7 @@ export function AmenityBookingCard({
               e?.stopPropagation?.();
               onViewPassQR(booking);
             }}
-            className="flex-row items-center gap-1.5 h-8 px-2.5 rounded-lg"
+            className="flex-row items-center gap-1.5 px-2.5"
             accessibilityRole="button"
             accessibilityLabel={`View Pass Code for ${translateText(amenityName)}`}
           >
@@ -195,7 +195,7 @@ export function AmenityBookingCard({
                 e?.stopPropagation?.();
                 onCancelPress(booking);
               }}
-              className="h-8 px-3 rounded-lg border-border active:bg-secondary/60"
+              className="px-3 border-border active:bg-secondary/60"
               accessibilityRole="button"
               accessibilityLabel="Cancel booking"
             >

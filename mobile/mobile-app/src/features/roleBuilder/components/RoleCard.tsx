@@ -97,7 +97,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
   return (
     <>
       <View
-        className={`mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}
+        className={`mb-3 rounded-2xl bg-card p-4 shadow-xs ${className}`}
       >
         {/* Top Header: Avatar + Title & Description (Left) and Overflow Menu (Right) */}
         <View className="flex-row items-start gap-3">
@@ -111,7 +111,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
           {/* Title & Description */}
           <View className="min-w-0 flex-1">
             <Text
-              className="text-base font-semibold tracking-tight text-foreground"
+              className="text-sm font-bold text-foreground"
               numberOfLines={1}
             >
               {i18n.tRole(role?.name, role?.name || t('unnamed_role', 'Unnamed Role'))}

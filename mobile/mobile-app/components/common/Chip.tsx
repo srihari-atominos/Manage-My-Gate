@@ -15,10 +15,7 @@ export interface ChipProps extends PressableProps {
   labelClassName?: string;
 }
 
-/**
- * Filter chip. Selected chips are ink (navy) so brand orange stays reserved
- * for the primary action on the screen.
- */
+/** Filter chip: pill shape, brand orange with a navy label when selected. */
 export const Chip = ({
   label,
   icon: Icon,
@@ -36,11 +33,9 @@ export const Chip = ({
       accessibilityState={{ selected }}
       hitSlop={{ top: 4, bottom: 4 }}
       className={cn(
-        'min-h-[36px] flex-row items-center justify-center border px-3.5 py-1.5 active:opacity-80',
-        shape === 'box' ? 'rounded-lg' : 'rounded-full',
-        selected
-          ? 'border-foreground bg-foreground'
-          : 'border-border bg-card active:bg-muted',
+        'min-h-9 flex-row items-center justify-center px-4 py-1.5 active:opacity-80',
+        shape === 'box' ? 'rounded-xl' : 'rounded-full',
+        selected ? 'bg-primary' : 'bg-card shadow-xs active:bg-muted',
         className
       )}
       {...props}
@@ -50,14 +45,14 @@ export const Chip = ({
           size={14}
           className={cn(
             'me-1.5 shrink-0',
-            selected ? 'text-background' : 'text-muted-foreground'
+            selected ? 'text-primary-foreground' : 'text-muted-foreground'
           )}
         />
       )}
       <Text
         className={cn(
-          'text-xs font-semibold leading-tight text-center',
-          selected ? 'text-background' : 'text-foreground',
+          'text-xs leading-tight text-center',
+          selected ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground',
           labelClassName
         )}
       >
@@ -73,7 +68,7 @@ export const Chip = ({
         >
           <X
             size={14}
-            className={cn(selected ? 'text-background/80' : 'text-muted-foreground')}
+            className={cn(selected ? 'text-primary-foreground' : 'text-muted-foreground')}
           />
         </Pressable>
       )}

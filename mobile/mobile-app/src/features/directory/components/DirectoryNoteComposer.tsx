@@ -11,6 +11,7 @@ import { useCommunityNote, formatExpirationCountdown } from '../hooks/useCommuni
 import { useDirectoryMessaging } from '../hooks/useDirectoryMessaging';
 import { DirectoryQuickMessageSheet } from './DirectoryQuickMessageSheet';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 import { Sparkles, Send, Trash2, ThumbsUp, Phone } from 'lucide-react-native';
 
 export interface DirectoryNoteComposerProps {
@@ -32,6 +33,7 @@ export const DirectoryNoteComposer = ({
     onOpenQuickMessage: onInterestedInNote,
   } = useDirectoryMessaging();
   const { t, tRole } = useTranslation();
+  const { colors } = useTheme();
 
   const {
     myActiveNote,
@@ -72,7 +74,7 @@ export const DirectoryNoteComposer = ({
       onClose={onClose}
       title={currentTab === 'compose' ? (myActiveNote ? t('manage_active_note', 'Manage Active Note') : t('whats_happening', "What's happening?")) : t('community_notes_feed', 'Community Notes Feed')}
     >
-      <View className="px-4 pb-6 gap-4">
+      <View className="gap-4 px-4 pb-6">
         {/* Navigation Segmented Control */}
         <SegmentedControl
           segments={[
@@ -87,34 +89,34 @@ export const DirectoryNoteComposer = ({
           <View className="gap-4">
             {/* Active Note Banner inside Composer */}
             {myActiveNote ? (
-              <View className="bg-primary/10 border border-primary/20 rounded-2xl p-3 flex-row items-center justify-between">
-                <View className="flex-1 pe-2">
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-[10px] font-bold text-primary uppercase">
+              <View className="flex-row items-center justify-between rounded-2xl bg-primary/10 p-3.5">
+                <View className="min-w-0 flex-1 pe-2">
+                  <View className="flex-row items-center justify-between gap-2">
+                    <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
                       {t('active_community_note', 'Active Community Note')}
                     </Text>
-                    <Text className="text-[10px] text-muted-foreground font-semibold">
+                    <Text className="text-2xs font-semibold text-muted-foreground">
                       {formatExpirationCountdown(myActiveNote.expiresAt)}
                     </Text>
                   </View>
-                  <Text className="text-xs font-bold text-foreground mt-1" numberOfLines={2}>
+                  <Text className="mt-1 text-sm font-bold text-foreground" numberOfLines={2}>
                     {myActiveNote.emoji ? `${myActiveNote.emoji} ` : ''}{myActiveNote.text}
                   </Text>
                 </View>
                 <Button
-                  variant="destructive"
+                  variant="destructive-outline"
                   size="sm"
                   onPress={handleDelete}
                   disabled={loading}
                   leftIcon={Trash2}
-                  className="rounded-xl px-3 h-9 bg-rose-500/15 border border-rose-500/30"
-                  textClassName="text-xs font-bold text-rose-500"
+                  className="px-3"
+                  textClassName="text-xs font-bold"
                 >
                   {t('delete_btn', 'Delete')}
                 </Button>
               </View>
             ) : (
-              <Text className="text-xs text-muted-foreground font-medium">
+              <Text className="text-xs font-medium leading-snug text-muted-foreground">
                 {t('post_temporary_note_sub', 'Post a temporary 24-hour note to your community. Let neighbors know what you are up to!')}
               </Text>
             )}
@@ -122,8 +124,8 @@ export const DirectoryNoteComposer = ({
             {/* Quick Ideas Presets */}
             <View className="gap-1.5">
               <View className="flex-row items-center gap-1.5 mb-1">
-                <Sparkles size={14} className="text-primary" />
-                <Text className="text-xs font-bold text-foreground">
+                <Sparkles size={16} color={colors.primary} />
+                <Text className="text-sm font-bold text-foreground">
                   {myActiveNote ? t('change_note', 'Change Note') : t('quick_ideas', 'Quick Ideas')}
                 </Text>
               </View>
@@ -132,7 +134,8 @@ export const DirectoryNoteComposer = ({
                   <TouchableOpacity
                     key={preset.id}
                     onPress={() => onSelectPreset(preset.id, preset.defaultText)}
-                    className="bg-muted/60 border border-border/50 rounded-xl px-3 py-2 flex-row items-center gap-1.5 active:bg-primary/10"
+                    accessibilityRole="button"
+                    className="min-h-touch flex-row items-center gap-1.5 rounded-full bg-muted px-4 active:bg-primary/10"
                   >
                     <Text className="text-sm">{preset.emoji}</Text>
                     <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
@@ -149,12 +152,12 @@ export const DirectoryNoteComposer = ({
                 placeholder={t('custom_note_placeholder', 'Type your note (max 80 chars)...')}
                 multiline
                 numberOfLines={3}
-                className="min-h-[80px] bg-background border-border text-foreground text-sm p-3 rounded-xl"
+                className="min-h-[80px] rounded-2xl border-input bg-card p-3 text-sm text-foreground"
               />
               <View className="flex-row justify-end px-1">
                 <Text
-                  className={`text-xs font-semibold ${
-                    isOverLimit ? 'text-destructive' : 'text-muted-foreground'
+                  className={`text-2xs font-semibold ${
+                    isOverLimit ? 'text-danger' : 'text-muted-foreground'
                   }`}
                 >
                   {charCount} / 80
@@ -166,13 +169,13 @@ export const DirectoryNoteComposer = ({
             <View className="flex-row gap-2">
               {myActiveNote ? (
                 <Button
-                  variant="outline"
+                  variant="destructive-outline"
                   size="lg"
                   onPress={handleDelete}
                   disabled={loading}
                   leftIcon={Trash2}
-                  className="flex-1 rounded-xl border-rose-500/30 bg-rose-500/10"
-                  textClassName="text-rose-500 font-bold"
+                  className="min-w-0 flex-1"
+                  textClassName="font-bold"
                 >
                   {t('delete_note', 'Delete Note')}
                 </Button>
@@ -185,7 +188,7 @@ export const DirectoryNoteComposer = ({
                 disabled={loading || charCount === 0 || isOverLimit}
                 loading={loading}
                 leftIcon={Send}
-                className="flex-1 rounded-xl"
+                className="min-w-0 flex-1"
               >
                 {myActiveNote ? t('update_note', 'Update Note') : t('publish_note_24h', 'Publish Note (24h)')}
               </Button>
@@ -223,25 +226,25 @@ export const DirectoryNoteComposer = ({
                   };
 
                   return (
-                    <View key={note._id || note.id} className="bg-muted/40 border border-border/50 rounded-2xl p-3 gap-2">
+                    <View key={note._id || note.id} className="gap-2.5 rounded-2xl bg-muted p-3.5">
                       {/* Top Header Row */}
                       <View className="flex-row items-center justify-between">
-                        <View className="flex-row items-center gap-2 flex-1 pe-2">
-                          <View className="w-8 h-8 rounded-full bg-primary/20 items-center justify-center">
-                            <Text className="text-xs font-bold text-primary">{initial}</Text>
+                        <View className="min-w-0 flex-1 flex-row items-center gap-2.5 pe-2">
+                          <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/15">
+                            <Text className="text-xs font-bold text-primary-ink">{initial}</Text>
                           </View>
-                          <View className="flex-1">
-                            <View className="flex-row items-center gap-1.5 flex-wrap">
+                          <View className="min-w-0 flex-1">
+                            <View className="flex-row flex-wrap items-center gap-1.5">
                               <Text className="text-xs font-bold text-foreground">{authorName}</Text>
                               <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                             </View>
-                            <Text className="text-[11px] text-muted-foreground font-medium mt-0.5" numberOfLines={1}>
+                            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                               {authorUnit}{phoneNum ? ` • 📞 ${phoneNum}` : ''}
                             </Text>
                           </View>
                         </View>
 
-                        <Text className="text-[10px] text-muted-foreground font-semibold">
+                        <Text className="text-2xs font-semibold text-muted-foreground">
                           {formatExpirationCountdown(note.expiresAt)}
                         </Text>
                       </View>
@@ -250,22 +253,22 @@ export const DirectoryNoteComposer = ({
                       {interests && interests.length > 0 ? (
                         <View className="flex-row flex-wrap gap-1">
                           {interests.map((interest: string, idx: number) => (
-                            <View key={idx} className="bg-muted/60 rounded-md px-1.5 py-0.5 border border-border/30">
-                              <Text className="text-[9px] font-semibold text-muted-foreground">{interest}</Text>
+                            <View key={idx} className="rounded-md bg-card px-1.5 py-0.5">
+                              <Text className="text-2xs font-semibold text-muted-foreground">{interest}</Text>
                             </View>
                           ))}
                         </View>
                       ) : null}
 
                       {/* Note Content Bubble */}
-                      <View className="bg-background rounded-xl p-2.5 border border-border/30">
-                        <Text className="text-xs font-semibold text-foreground leading-snug">
+                      <View className="rounded-xl bg-card p-3">
+                        <Text className="text-xs font-semibold leading-snug text-foreground">
                           {note.emoji ? `${note.emoji} ` : ''}{note.text}
                         </Text>
                       </View>
 
                       {/* Compact Action Buttons Row */}
-                      <View className="flex-row items-center gap-1.5 pt-0.5 justify-end flex-wrap">
+                      <View className="flex-row flex-wrap items-center justify-end gap-2">
                         <Button
                           variant="default"
                           size="sm"
@@ -273,8 +276,8 @@ export const DirectoryNoteComposer = ({
                             onInterestedInNote(targetMember as any);
                           }}
                           leftIcon={ThumbsUp}
-                          className="h-7.5 rounded-xl bg-primary px-2.5"
-                          textClassName="text-[11px] font-bold text-primary-foreground"
+                          className="px-3.5"
+                          textClassName="text-2xs font-bold text-primary-foreground"
                         >
                           {t('btn_interested', 'Interested')}
                         </Button>
@@ -285,8 +288,8 @@ export const DirectoryNoteComposer = ({
                             size="sm"
                             onPress={() => Linking.openURL(`tel:${phoneNum.replace(/[^\d+]/g, '')}`).catch(() => {})}
                             leftIcon={Phone}
-                            className="h-7.5 rounded-xl border-border bg-background px-2"
-                            textClassName="text-[11px] font-semibold text-foreground"
+                            className="px-3.5"
+                            textClassName="text-2xs font-semibold text-foreground"
                           >
                             {t('btn_call', 'Call')}
                           </Button>
@@ -299,11 +302,11 @@ export const DirectoryNoteComposer = ({
               </View>
             ) : (
               <View className="items-center justify-center py-8 px-4 gap-2">
-                <Sparkles size={28} className="text-primary/60 mb-1" />
-                <Text className="text-sm font-bold text-foreground text-center">
+                <Sparkles size={28} color={colors.primary} />
+                <Text className="text-center text-sm font-bold text-foreground">
                   {t('no_active_notes_title', 'No active community notes')}
                 </Text>
-                <Text className="text-xs text-muted-foreground text-center max-w-[240px]">
+                <Text className="max-w-[240px] text-center text-xs font-medium text-muted-foreground">
                   {t('no_active_notes_sub', "Be the first to share what's happening in your community.")}
                 </Text>
                 <Button
@@ -311,8 +314,8 @@ export const DirectoryNoteComposer = ({
                   size="sm"
                   onPress={() => setCurrentTab('compose')}
                   leftIcon={Sparkles}
-                  className="rounded-xl mt-2 px-4 bg-white border-neutral-300"
-                  textClassName="text-black font-bold"
+                  className="mt-2 px-4"
+                  textClassName="font-bold"
                 >
                   {t('add_note_btn', 'Add Note')}
                 </Button>

@@ -45,7 +45,8 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { getImageUrl } from '@/src/utils/imageUrl';
-import { brand, useTheme } from '@/lib/theme';
+import { brand, EnterView, useTheme } from '@/lib/theme';
+import { StatusBar } from 'expo-status-bar';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -302,172 +303,185 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-navy">
+      <StatusBar style="light" />
       {/* 1. Header: Back (left), Title (center), Help (right) */}
       <View
         style={{ paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 20) }}
-        className="border-b border-border/60 bg-card"
+        className="bg-navy"
       >
-        <View className="flex-row items-center justify-between px-4 pb-3 min-h-[48px]">
+        <View className="min-h-[48px] flex-row items-center justify-between px-4 pb-4">
           <Pressable
             onPress={() => {
               if (router.canGoBack()) router.back();
               else router.replace('/(resident)/dashboard' as any);
             }}
-            className="-ms-2 h-11 w-11 items-center justify-center rounded-full active:bg-muted"
+            className="h-11 w-11 items-center justify-center rounded-full bg-navy-foreground/10 active:bg-navy-foreground/20"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('back', 'Back')}
           >
-            <Icon as={ChevronLeft} size={22} className="text-foreground" />
+            <Icon as={ChevronLeft} size={20} className="text-navy-foreground" />
           </Pressable>
 
           <View className="flex-1 min-w-0 items-center">
-            <Text accessibilityRole="header" numberOfLines={1} className="text-xl font-bold tracking-tight text-foreground">
+            <Text accessibilityRole="header" numberOfLines={1} className="text-xl font-bold tracking-tight text-navy-foreground">
               {t('settings', 'Settings')}
             </Text>
           </View>
 
           <Pressable
             onPress={handleOpenSupport}
-            className="-me-2 h-11 w-11 items-center justify-center rounded-full active:bg-muted"
+            className="h-11 w-11 items-center justify-center rounded-full bg-navy-foreground/10 active:bg-navy-foreground/20"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('support_help', 'Help & Support')}
           >
-            <Icon as={HelpCircle} size={20} className="text-muted-foreground" />
+            <Icon as={HelpCircle} size={20} className="text-navy-foreground" />
           </Pressable>
         </View>
       </View>
 
       <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 80 }}
+        className="flex-1 overflow-hidden rounded-t-3xl bg-background"
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: Math.max(insets.bottom, 16) + 80 }}
         showsVerticalScrollIndicator={false}
         {...scrollHandlerProps}
       >
-        {/* 2. Profile Block */}
-        <SettingsProfileBlock
-          name={user?.name || user?.username || (user?.email ? user.email.split('@')[0] : t('logged_in_resident', 'Resident Member'))}
-          unitId={dynamicUnit}
-          roleLabel={tRole(dynamicRole, dynamicRole)}
-          avatarUrl={resolvedAvatarUrl}
-          avatarLetter={avatarLetter}
-          onPressProfile={() => router.navigate('/(resident)/profile' as any)}
-          onPressQr={() => router.navigate('/(resident)/visitor' as any)}
-        />
+        <EnterView index={0}>
+          {/* 2. Profile Block */}
+          <SettingsProfileBlock
+            name={user?.name || user?.username || (user?.email ? user.email.split('@')[0] : t('logged_in_resident', 'Resident Member'))}
+            unitId={dynamicUnit}
+            roleLabel={tRole(dynamicRole, dynamicRole)}
+            avatarUrl={resolvedAvatarUrl}
+            avatarLetter={avatarLetter}
+            onPressProfile={() => router.navigate('/(resident)/profile' as any)}
+            onPressQr={() => router.navigate('/(resident)/visitor' as any)}
+          />
+        </EnterView>
 
-        {/* 3. Nudge Row */}
-        <SettingsNudgeRow
-          title={t('profile_nudge_title', 'Profile Completion')}
-          percentage={85}
-          description={t('profile_nudge_desc', 'Complete emergency contacts & vehicle info.')}
-          actionLabel={t('update_details', 'Update')}
-          onActionPress={() => router.navigate('/(resident)/profile' as any)}
-        />
+        <EnterView index={1}>
+          {/* 3. Nudge Row */}
+          <SettingsNudgeRow
+            title={t('profile_nudge_title', 'Profile Completion')}
+            percentage={85}
+            description={t('profile_nudge_desc', 'Complete emergency contacts & vehicle info.')}
+            actionLabel={t('update_details', 'Update')}
+            onActionPress={() => router.navigate('/(resident)/profile' as any)}
+          />
+        </EnterView>
 
-        {/* 4. Update / CTA Row */}
-        <SettingsCtaRow
-          label={t('workspace_context_cta', 'Active Workspace Context')}
-          subLabel={dynamicCommunity}
-          buttonLabel={hasMultipleOrgs ? t('switch_context', 'Switch') : undefined}
-          onPress={hasMultipleOrgs ? () => setOrgModalVisible(true) : undefined}
-        />
+        <EnterView index={2}>
+          {/* 4. Update / CTA Row */}
+          <SettingsCtaRow
+            label={t('workspace_context_cta', 'Active Workspace Context')}
+            subLabel={dynamicCommunity}
+            buttonLabel={hasMultipleOrgs ? t('switch_context', 'Switch') : undefined}
+            onPress={hasMultipleOrgs ? () => setOrgModalVisible(true) : undefined}
+          />
+        </EnterView>
 
         {/* 5. Section Groups */}
 
-        {/* Group A: General Settings & Preferences */}
-        <SettingsCard title={t('general_settings_group', 'General Settings & Preferences')}>
-          <ThemeToggleSwitch
-            themeMode={themeMode}
-            onSelectMode={setThemeMode}
-            t={t}
-          />
-          <View className="mx-4 h-px bg-border" />
-          <LanguageSelector
-            currentLanguage={currentLanguageLabel}
-            onPress={() => setLanguageModalOpen(true)}
-          />
-          <View className="px-4 py-1">
-            <SettingToggleRow
-              label={t('push_notifications', 'Push Notifications')}
-              description={t('push_desc', 'Gate arrival & security alerts')}
-              icon={Bell}
-              value={preferences.gateAlerts}
-              onValueChange={(val) => updatePreference('gateAlerts', val)}
-              isLastItem={true}
+        <EnterView index={3}>
+          {/* Group A: General Settings & Preferences */}
+          <SettingsCard title={t('general_settings_group', 'General Settings & Preferences')}>
+            <ThemeToggleSwitch
+              themeMode={themeMode}
+              onSelectMode={setThemeMode}
+              t={t}
             />
-          </View>
-        </SettingsCard>
-
-        {/* Group C: Help & Support */}
-        <SettingsCard title={t('help_support_group', 'Help & Support')}>
-          <SettingsRow
-            icon={Sparkles}
-            iconColor={colors.info}
-            iconBgColor={colors.infoSoft}
-            title={t('ai_data_sharing_title', 'AI Assistant data sharing')}
-            subtitle={
-              aiConsentGranted
-                ? t('ai_consent_on', 'On - tap to withdraw consent')
-                : t('ai_consent_off', 'Off - tap to review and enable')
-            }
-            showChevron={false}
-            onPress={handleAiConsentRow}
-            rightElement={
-              <Switch
-                value={aiConsentGranted}
-                onValueChange={handleAiConsentRow}
-                trackColor={{ false: colors.input, true: colors.primary }}
-                thumbColor={brand.white}
-                accessibilityLabel="AI Assistant data sharing toggle"
+            <View className="mx-4 h-px bg-border" />
+            <LanguageSelector
+              currentLanguage={currentLanguageLabel}
+              onPress={() => setLanguageModalOpen(true)}
+            />
+            <View className="px-4 py-1">
+              <SettingToggleRow
+                label={t('push_notifications', 'Push Notifications')}
+                description={t('push_desc', 'Gate arrival & security alerts')}
+                icon={Bell}
+                value={preferences.gateAlerts}
+                onValueChange={(val) => updatePreference('gateAlerts', val)}
+                isLastItem={true}
               />
-            }
-          />
-          <SettingsRow
-            icon={HelpCircle}
-            iconColor={colors.warning}
-            iconBgColor={colors.warningSoft}
-            title={t('report_an_issue', 'Contact Support')}
-            subtitle={t('report_an_issue_desc', 'Report a problem or suggest an improvement')}
-            onPress={() => router.navigate('/(resident)/settings/report-issue' as any)}
-            isLast={true}
-          />
-        </SettingsCard>
+            </View>
+          </SettingsCard>
+        </EnterView>
 
-        {/* Group D: Account Management */}
-        <SettingsCard title={t('account_actions_group', 'Account Management')}>
-          <SettingsRow
-            icon={Trash2}
-            iconColor={colors.warning}
-            iconBgColor={colors.warningSoft}
-            title={t('clear_cache', 'Clear Application Cache')}
-            subtitle={t('free_storage', 'Free up temporary storage')}
-            showChevron={false}
-            onPress={handleClearCache}
-          />
-          <SettingsRow
-            icon={LogOut}
-            iconColor={colors.danger}
-            iconBgColor={colors.dangerSoft}
-            title={t('sign_out', 'Sign Out')}
-            subtitle={t('log_out_desc', 'Log out of your account')}
-            isDestructive={true}
-            showChevron={false}
-            onPress={handleSignOut}
-          />
-          <SettingsRow
-            icon={UserX}
-            iconColor={colors.danger}
-            iconBgColor={colors.dangerSoft}
-            title={t('delete_account', 'Delete Account')}
-            subtitle={t('delete_account_desc', 'Permanently delete your account & data')}
-            isDestructive={true}
-            showChevron={false}
-            onPress={triggerDeleteAccount}
-            isLast={true}
-          />
-        </SettingsCard>
+        <EnterView index={4}>
+          {/* Group C: Help & Support */}
+          <SettingsCard title={t('help_support_group', 'Help & Support')}>
+            <SettingsRow
+              icon={Sparkles}
+              iconColor={colors.info}
+              iconBgColor={colors.infoSoft}
+              title={t('ai_data_sharing_title', 'AI Assistant data sharing')}
+              subtitle={
+                aiConsentGranted
+                  ? t('ai_consent_on', 'On - tap to withdraw consent')
+                  : t('ai_consent_off', 'Off - tap to review and enable')
+              }
+              showChevron={false}
+              onPress={handleAiConsentRow}
+              rightElement={
+                <Switch
+                  value={aiConsentGranted}
+                  onValueChange={handleAiConsentRow}
+                  trackColor={{ false: colors.input, true: colors.primary }}
+                  thumbColor={brand.white}
+                  accessibilityLabel="AI Assistant data sharing toggle"
+                />
+              }
+            />
+            <SettingsRow
+              icon={HelpCircle}
+              iconColor={colors.warning}
+              iconBgColor={colors.warningSoft}
+              title={t('report_an_issue', 'Contact Support')}
+              subtitle={t('report_an_issue_desc', 'Report a problem or suggest an improvement')}
+              onPress={() => router.navigate('/(resident)/settings/report-issue' as any)}
+              isLast={true}
+            />
+          </SettingsCard>
+        </EnterView>
+
+        <EnterView index={5}>
+          {/* Group D: Account Management */}
+          <SettingsCard title={t('account_actions_group', 'Account Management')}>
+            <SettingsRow
+              icon={Trash2}
+              iconColor={colors.warning}
+              iconBgColor={colors.warningSoft}
+              title={t('clear_cache', 'Clear Application Cache')}
+              subtitle={t('free_storage', 'Free up temporary storage')}
+              showChevron={false}
+              onPress={handleClearCache}
+            />
+            <SettingsRow
+              icon={LogOut}
+              iconColor={colors.danger}
+              iconBgColor={colors.dangerSoft}
+              title={t('sign_out', 'Sign Out')}
+              subtitle={t('log_out_desc', 'Log out of your account')}
+              isDestructive={true}
+              showChevron={false}
+              onPress={handleSignOut}
+            />
+            <SettingsRow
+              icon={UserX}
+              iconColor={colors.danger}
+              iconBgColor={colors.dangerSoft}
+              title={t('delete_account', 'Delete Account')}
+              subtitle={t('delete_account_desc', 'Permanently delete your account & data')}
+              isDestructive={true}
+              showChevron={false}
+              onPress={triggerDeleteAccount}
+              isLast={true}
+            />
+          </SettingsCard>
+        </EnterView>
 
         {/* 7. Footer: App Logo, Legal links, Version */}
         <AppVersionFooter

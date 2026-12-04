@@ -1,17 +1,25 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Check, ChevronRight, X, type LucideIcon } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
 import { useResponsive } from '../../lib/theme/responsive';
+import { enter, PressableScale } from '../../lib/theme/motion';
 
 /**
  * Presentational building blocks shared by the navigation overlays
  * (role / villa / organisation / assignment switchers, profile, notifications,
  * global navigation). Layout and styling only: no state, no navigation.
+ *
+ * Language: a soft canvas surface (`bg-background`, rounded-3xl) holding white
+ * panels; rows live inside one panel with round icons and hairline dividers.
  */
+
+/** Rows after this index appear without a staggered entrance. */
+const MAX_STAGGERED_ROWS = 8;
 
 /** Scrim + centred dialog card (max 480 wide). Render inside a transparent `Modal`. */
 export function DialogSurface({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -20,7 +28,7 @@ export function DialogSurface({ children, className }: { children: React.ReactNo
   return (
     <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
       <View
-        className={cn('w-full gap-4 rounded-3xl bg-popover p-5 shadow-2xl', className)}
+        className={cn('w-full gap-4 rounded-3xl bg-background p-5 shadow-2xl', className)}
         style={{ maxWidth: dialogMaxWidth }}
       >
         {children}
@@ -46,11 +54,21 @@ export function SheetSurface({
     <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
       {backdrop}
       <View
-        className={cn('w-full overflow-hidden rounded-t-3xl bg-popover shadow-2xl', className)}
+        className={cn('w-full overflow-hidden rounded-t-3xl bg-background shadow-2xl', className)}
         style={sheetMaxWidth ? { maxWidth: sheetMaxWidth } : undefined}
       >
+        <GrabHandle />
         {children}
       </View>
+    </View>
+  );
+}
+
+/** Grab handle shown at the top of bottom sheets. */
+export function GrabHandle() {
+  return (
+    <View className="items-center pb-1 pt-2.5">
+      <View className="h-1.5 w-10 rounded-full bg-border" />
     </View>
   );
 }
@@ -58,15 +76,17 @@ export function SheetSurface({
 /** Circular 44pt close button. */
 export function CloseButton({ onPress, label }: { onPress: () => void; label: string }) {
   return (
-    <Pressable
-      onPress={onPress}
-      className="h-touch w-touch shrink-0 items-center justify-center rounded-full bg-muted active:opacity-70"
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <Icon as={X} size={18} className="text-foreground" />
-    </Pressable>
+    <PressableScale onPress={onPress} scaleTo={0.9} accessibilityRole="button" accessibilityLabel={label}>
+      <View className="h-touch w-touch shrink-0 items-center justify-center rounded-full bg-card shadow-xs">
+        <Icon as={X} size={18} className="text-foreground" />
+      </View>
+    </PressableScale>
   );
+}
+
+/** White panel that groups rows or content on the canvas surface. */
+export function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <View className={cn('overflow-hidden rounded-2xl bg-card shadow-xs', className)}>{children}</View>;
 }
 
 /** Leading icon tile used in headers and rows. */
@@ -83,13 +103,13 @@ export function IconTile({
     <View
       className={cn(
         'shrink-0 items-center justify-center',
-        size === 'lg' ? 'h-14 w-14 rounded-2xl' : 'h-10 w-10 rounded-xl',
+        size === 'lg' ? 'h-16 w-16 rounded-full' : 'h-11 w-11 rounded-full',
         active ? 'bg-primary/10' : 'bg-muted'
       )}
     >
       <Icon
         as={icon}
-        size={size === 'lg' ? 26 : 20}
+        size={size === 'lg' ? 28 : 20}
         className={active ? 'text-primary' : 'text-muted-foreground'}
       />
     </View>
@@ -143,7 +163,9 @@ export function ConfirmHero({
 }) {
   return (
     <View className="items-center gap-2.5">
-      <IconTile icon={icon} size="lg" />
+      <Animated.View entering={enter.pop(0)}>
+        <IconTile icon={icon} size="lg" />
+      </Animated.View>
       <Text accessibilityRole="header" className="text-center text-lg font-bold tracking-tight text-foreground">
         {title}
       </Text>
@@ -154,7 +176,7 @@ export function ConfirmHero({
 
 /** Quiet well listing label/value pairs. */
 export function DetailWell({ children }: { children: React.ReactNode }) {
-  return <View className="gap-2.5 rounded-2xl bg-muted p-4">{children}</View>;
+  return <Panel className="gap-2.5 p-4">{children}</Panel>;
 }
 
 export function DetailRow({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
@@ -185,9 +207,13 @@ export interface OptionRowProps {
   titleAccessory?: React.ReactNode;
   onPress: () => void;
   accessibilityLabel?: string;
+  /** Position in the list: staggers the entrance of the first rows. */
+  index?: number;
+  /** Hairline under the row. Pass false for the last row of a panel. */
+  divider?: boolean;
 }
 
-/** List row for switchers and menus: 56pt target, tinted when selected. */
+/** List row for switchers and menus (place inside a `Panel`): 60pt target, tinted when selected. */
 export function OptionRow({
   icon,
   leading,
@@ -198,39 +224,51 @@ export function OptionRow({
   titleAccessory,
   onPress,
   accessibilityLabel,
+  index,
+  divider = true,
 }: OptionRowProps) {
-  return (
-    <Pressable
+  const row = (
+    <PressableScale
       onPress={onPress}
-      className={cn(
-        'min-h-[56px] flex-row items-center gap-3 rounded-2xl px-3 py-2.5',
-        selected ? 'bg-secondary' : 'active:bg-muted'
-      )}
+      scaleTo={0.98}
       accessibilityRole="button"
       accessibilityState={chevron ? undefined : { selected }}
       accessibilityLabel={accessibilityLabel}
     >
-      {leading ?? (icon ? <IconTile icon={icon} active={selected || chevron} /> : null)}
-      <View className="min-w-0 flex-1">
-        <View className="flex-row items-center gap-2">
-          <Text numberOfLines={1} className="min-w-0 shrink text-sm font-semibold text-foreground">
-            {title}
-          </Text>
-          {titleAccessory}
+      <View
+        className={cn(
+          'min-h-[60px] flex-row items-center gap-3 px-3.5 py-2.5',
+          selected && 'bg-secondary',
+          divider && 'border-b border-border/60'
+        )}
+      >
+        {leading ?? (icon ? <IconTile icon={icon} active={selected || chevron} /> : null)}
+        <View className="min-w-0 flex-1">
+          <View className="flex-row items-center gap-2">
+            <Text numberOfLines={1} className="min-w-0 shrink text-sm font-bold text-foreground">
+              {title}
+            </Text>
+            {titleAccessory}
+          </View>
+          {subtitle ? (
+            <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
+              {subtitle}
+            </Text>
+          ) : null}
         </View>
-        {subtitle ? (
-          <Text numberOfLines={2} className="text-2xs font-medium text-muted-foreground">
-            {subtitle}
-          </Text>
+        {chevron ? (
+          <Icon as={ChevronRight} size={18} className="shrink-0 text-muted-foreground" />
+        ) : selected ? (
+          <View className="h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary">
+            <Icon as={Check} size={14} className="text-primary-foreground" />
+          </View>
         ) : null}
       </View>
-      {chevron ? (
-        <Icon as={ChevronRight} size={18} className="shrink-0 text-muted-foreground" />
-      ) : selected ? (
-        <Icon as={Check} size={20} className="shrink-0 text-primary" />
-      ) : null}
-    </Pressable>
+    </PressableScale>
   );
+
+  if (index === undefined || index > MAX_STAGGERED_ROWS) return row;
+  return <Animated.View entering={enter.rise(index)}>{row}</Animated.View>;
 }
 
 /** Uppercase overline above a group of rows. */

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { CheckCircle, X } from 'lucide-react-native';
 import Animated, { FadeOutUp, ReduceMotion } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
@@ -39,11 +39,13 @@ export const SuccessToast = ({
       exiting={FadeOutUp.duration(motion.duration.base).reduceMotion(ReduceMotion.System)}
       accessibilityRole="alert"
       className={cn(
-        'flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft px-3.5 py-3',
+        'flex-row items-center gap-3 rounded-2xl bg-success-soft p-3',
         className
       )}
     >
-      <CheckCircle size={18} className="shrink-0 text-success" />
+      <View className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card">
+        <CheckCircle size={18} className="text-success" />
+      </View>
       <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
         {message}
       </Text>

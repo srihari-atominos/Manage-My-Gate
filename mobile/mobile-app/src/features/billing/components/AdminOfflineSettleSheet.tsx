@@ -356,7 +356,7 @@ export function AdminOfflineSettleSheet({
                 </View>
                 <View className="shrink-0 items-end">
                   <Text className="text-xs font-medium text-muted-foreground">Current Outstanding</Text>
-                  <Text className="mt-0.5 text-lg font-extrabold tracking-tight text-danger">
+                  <Text className="mt-0.5 text-lg font-bold tracking-tight text-danger">
                     ₹{remainingDue.toLocaleString('en-IN')}
                   </Text>
                 </View>
@@ -403,7 +403,7 @@ export function AdminOfflineSettleSheet({
                         </View>
                         {isSelected ? (
                           <View className="h-5 w-5 items-center justify-center rounded-full bg-foreground">
-                            <Icon as={Check} size={12} className="text-background" />
+                            <Icon as={Check} size={12} className="text-primary-foreground" />
                           </View>
                         ) : null}
                       </Pressable>
@@ -433,12 +433,12 @@ export function AdminOfflineSettleSheet({
                     <View
                       className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                         paymentMode === 'FULL'
-                          ? 'border-foreground bg-foreground'
+                          ? 'border-primary bg-primary'
                           : 'border-input'
                       }`}
                     >
                       {paymentMode === 'FULL' ? (
-                        <Icon as={Check} size={12} className="text-background" />
+                        <Icon as={Check} size={12} className="text-primary-foreground" />
                       ) : null}
                     </View>
                     <View className="min-w-0 flex-1">
@@ -468,12 +468,12 @@ export function AdminOfflineSettleSheet({
                     <View
                       className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                         paymentMode === 'CUSTOM'
-                          ? 'border-foreground bg-foreground'
+                          ? 'border-primary bg-primary'
                           : 'border-input'
                       }`}
                     >
                       {paymentMode === 'CUSTOM' ? (
-                        <Icon as={Check} size={12} className="text-background" />
+                        <Icon as={Check} size={12} className="text-primary-foreground" />
                       ) : null}
                     </View>
                     <View className="min-w-0 flex-1">

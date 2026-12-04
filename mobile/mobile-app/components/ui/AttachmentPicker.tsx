@@ -219,7 +219,7 @@ export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>
               return (
                 <View
                   key={`${resolvedUri}-${index}`}
-                  className="flex-row items-center justify-between rounded-xl bg-muted p-2.5"
+                  className="flex-row items-center justify-between rounded-2xl bg-muted p-2.5"
                 >
                   <View className="me-2 min-w-0 flex-1 flex-row items-center">
                     <View className="me-3 h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-card">
@@ -272,7 +272,7 @@ export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>
           <Pressable
             onPress={handleAddPress}
             className={cn(
-              'min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-input bg-card p-3 active:bg-muted',
+              'min-h-[52px] flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-input bg-card p-3 active:bg-muted',
               Platform.select({ web: 'cursor-pointer select-none transition-colors' })
             )}
             accessibilityRole="button"

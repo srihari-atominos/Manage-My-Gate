@@ -574,7 +574,7 @@ export default function ExpensesScreen() {
 
           return (
             <View
-              className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+              className="rounded-2xl bg-card p-4 shadow-xs"
               style={listColumns > 1 ? { flex: 1, maxWidth: '50%' } : undefined}
             >
               {/* Clickable Card Body leading to Details */}
@@ -814,11 +814,11 @@ export default function ExpensesScreen() {
               handleExportCSV();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-border/60 bg-card flex-row items-center gap-3 active:bg-muted"
+            className="p-3.5 rounded-2xl bg-card shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download CSV report"
           >
-            <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+            <View className="h-11 w-11 rounded-full bg-primary/10 items-center justify-center">
               <FileDown size={20} className="text-primary" />
             </View>
             <View className="flex-1 min-w-0">
@@ -836,11 +836,11 @@ export default function ExpensesScreen() {
               handleExportExcel();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-border/60 bg-card flex-row items-center gap-3 active:bg-muted"
+            className="p-3.5 rounded-2xl bg-card shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download Excel workbook"
           >
-            <View className="h-11 w-11 rounded-xl bg-success-soft items-center justify-center">
+            <View className="h-11 w-11 rounded-full bg-success-soft items-center justify-center">
               <FileSpreadsheet size={20} className="text-success" />
             </View>
             <View className="flex-1 min-w-0">
@@ -858,11 +858,11 @@ export default function ExpensesScreen() {
               handleExportPDF();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-border/60 bg-card flex-row items-center gap-3 active:bg-muted"
+            className="p-3.5 rounded-2xl bg-card shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download PDF report"
           >
-            <View className="h-11 w-11 rounded-xl bg-danger-soft items-center justify-center">
+            <View className="h-11 w-11 rounded-full bg-danger-soft items-center justify-center">
               <FileText size={20} className="text-danger" />
             </View>
             <View className="flex-1 min-w-0">

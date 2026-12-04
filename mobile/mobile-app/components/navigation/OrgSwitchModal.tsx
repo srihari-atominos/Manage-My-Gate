@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Building2, Plus } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
-import { ConfirmHero, DetailRow, DetailWell, DialogSurface, OptionRow, OverlayHeader } from './SwitcherPrimitives';
+import { ConfirmHero, DetailRow, DetailWell, DialogSurface, OptionRow, OverlayHeader, Panel } from './SwitcherPrimitives';
 import { useRouter } from 'expo-router';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -178,8 +178,9 @@ export const OrgSwitchModal: React.FC<OrgSwitchModalProps> = ({
             </Text>
 
             {/* Workspaces List */}
+            <Panel>
             <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
-              <View className="gap-1.5">
+              <View>
                 {workspacesList.length === 0 ? (
                   <View className="items-center justify-center py-6">
                     <Text className="text-center text-xs font-medium text-muted-foreground">
@@ -201,7 +202,7 @@ export const OrgSwitchModal: React.FC<OrgSwitchModalProps> = ({
                         title={ws.name}
                         titleAccessory={
                           ws.isPlatform ? (
-                            <View className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5">
+                            <View className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5">
                               <Text className="text-micro font-bold text-primary-ink">{t('platform_badge', 'Platform')}</Text>
                             </View>
                           ) : undefined
@@ -209,12 +210,15 @@ export const OrgSwitchModal: React.FC<OrgSwitchModalProps> = ({
                         subtitle={`${t('role_label_prefix', 'Role:')} ${tRole(ws.roleName, ws.roleName || 'Member')}${ws.villaNumber ? ` • ${t('unit_label', 'Unit')} ${ws.villaNumber}` : ''}`}
                         selected={isSelected}
                         onPress={() => handleSelect(ws)}
+                        index={index}
+                        divider={index < workspacesList.length - 1}
                       />
                     );
                   })
                 )}
               </View>
             </ScrollView>
+            </Panel>
 
             {/* Joining another community happens by accepting its invitation */}
             <Pressable
@@ -222,7 +226,7 @@ export const OrgSwitchModal: React.FC<OrgSwitchModalProps> = ({
                 onClose();
                 router.push('/(auth)/pending-invitations' as any);
               }}
-              className="min-h-touch flex-row items-center justify-center gap-2 rounded-2xl bg-primary/10 p-3 active:opacity-80"
+              className="min-h-touch flex-row items-center justify-center gap-2 rounded-full bg-primary/10 px-4 active:opacity-80"
               accessibilityRole="button"
               style={{ display: 'none' }}
               accessibilityLabel={t('pending_invitations', 'Pending invitations')}

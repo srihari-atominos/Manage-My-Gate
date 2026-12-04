@@ -85,7 +85,7 @@ export const AmenitySecurityLogCard: React.FC<AmenitySecurityLogCardProps> = ({
           </View>
 
           {bookingRef ? (
-            <View className="flex-row items-center gap-1 bg-muted/40 px-2 py-0.5 rounded-md border border-border/30">
+            <View className="flex-row items-center gap-1 bg-muted px-2 py-0.5 rounded-md">
               <Hash size={11} className="text-muted-foreground" />
               <Text className="text-2xs font-mono font-bold text-foreground">
                 {bookingRef.slice(0, 10)}

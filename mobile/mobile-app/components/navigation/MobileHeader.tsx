@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, Image, Platform } from 'react-native';
+import { View, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Bell, Home, Building2, ChevronDown, Sun, Moon, User, Sparkles } from 'lucide-react-native';
@@ -26,6 +26,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import useSettings from '@/src/features/settings/hooks/useSettings';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { cn } from '../../lib/utils';
+import { PressableScale } from '../../lib/theme/motion';
 import { useResponsive } from '../../lib/theme/responsive';
 
 interface MobileHeaderProps {
@@ -250,11 +251,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   // Small phones: drop the leading pill icons so unit and community names keep their room.
   const { isCompact } = useResponsive();
   const pillClass = cn(
-    'min-h-touch flex-row items-center gap-1.5 rounded-full border border-border/60 bg-card shadow-xs',
+    'min-h-touch flex-row items-center gap-1.5 rounded-full bg-card shadow-sm',
     isCompact ? 'px-2.5' : 'px-3'
   );
   const iconButtonClass =
-    'h-touch w-touch items-center justify-center rounded-full border border-border/60 bg-card shadow-xs';
+    'h-touch w-touch items-center justify-center rounded-full bg-card shadow-sm';
 
   const villaPillContent = (
     <>
@@ -279,16 +280,17 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           {/* Villa / Unit Switcher Pill (Resident roles only) */}
           {hasUnit && activeVilla ? (
             hasMultipleUnits ? (
-              <TouchableOpacity
+              <PressableScale
                 onPress={() => setVillaModalVisible(true)}
-                activeOpacity={0.75}
-                className={cn(pillClass, 'max-w-[50%] shrink')}
+                style={{ maxWidth: '50%', flexShrink: 1 }}
                 accessibilityRole="button"
                 accessibilityLabel={`Unit ${activeVilla}. Tap to switch villa unit.`}
               >
-                {villaPillContent}
-                <Icon as={ChevronDown} size={14} className="shrink-0 text-muted-foreground" />
-              </TouchableOpacity>
+                <View className={pillClass}>
+                  {villaPillContent}
+                  <Icon as={ChevronDown} size={14} className="shrink-0 text-muted-foreground" />
+                </View>
+              </PressableScale>
             ) : (
               <View className={cn(pillClass, 'max-w-[50%] shrink')} accessibilityLabel={`Unit ${activeVilla}`}>
                 {villaPillContent}
@@ -297,61 +299,65 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           ) : null}
 
           {/* Community / Organisation Switcher Pill */}
-          <TouchableOpacity
+          <PressableScale
             onPress={() => {
               if (hasMultipleOrgs) setOrgModalVisible(true);
             }}
-            activeOpacity={hasMultipleOrgs ? 0.75 : 1}
             disabled={!hasMultipleOrgs}
-            className={cn(pillClass, 'min-w-0 shrink')}
+            style={{ minWidth: 0, flexShrink: 1 }}
             accessibilityRole={hasMultipleOrgs ? 'button' : 'none'}
             accessibilityLabel={`Community ${activeCommunity}.${hasMultipleOrgs ? ' Tap to switch community.' : ''}`}
           >
-            {isCompact ? null : <Icon as={Building2} size={16} className="shrink-0 text-muted-foreground" />}
-            <Text numberOfLines={1} ellipsizeMode="tail" className="shrink text-xs font-semibold text-foreground">
-              {activeCommunity ? translateText(activeCommunity) : t('community', 'Community')}
-            </Text>
-            {hasMultipleOrgs ? (
-              <Icon as={ChevronDown} size={14} className="shrink-0 text-muted-foreground" />
-            ) : null}
-          </TouchableOpacity>
+            <View className={pillClass}>
+              {isCompact ? null : <Icon as={Building2} size={16} className="shrink-0 text-muted-foreground" />}
+              <Text numberOfLines={1} ellipsizeMode="tail" className="shrink text-xs font-semibold text-foreground">
+                {activeCommunity ? translateText(activeCommunity) : t('community', 'Community')}
+              </Text>
+              {hasMultipleOrgs ? (
+                <Icon as={ChevronDown} size={14} className="shrink-0 text-muted-foreground" />
+              ) : null}
+            </View>
+          </PressableScale>
         </View>
 
         {/* Right Section: Theme Toggle, AI, Notification Bell & Profile Avatar */}
         <View className="shrink-0 flex-row items-center gap-1.5">
           {/* Theme Shift Toggle Icon Button */}
-          <TouchableOpacity
+          <PressableScale
             onPress={toggleTheme}
-            activeOpacity={0.7}
-            className={iconButtonClass}
+            scaleTo={0.9}
             accessibilityRole="button"
             accessibilityLabel="Toggle Light and Dark Theme"
           >
-            <Icon as={colorScheme === 'dark' ? Sun : Moon} size={20} className="text-foreground" />
-          </TouchableOpacity>
+            <View className={iconButtonClass}>
+              <Icon as={colorScheme === 'dark' ? Sun : Moon} size={20} className="text-foreground" />
+            </View>
+          </PressableScale>
 
           {/* AI Assistant Trigger Icon Button (Gated strictly for Residents & Admins) */}
           {canAccessAi ? (
-            <TouchableOpacity
+            <PressableScale
               onPress={handleAiPress}
-              activeOpacity={0.7}
-              className={iconButtonClass}
+              scaleTo={0.9}
               accessibilityRole="button"
               accessibilityLabel="Open AI Assistant"
             >
-              <Icon as={Sparkles} size={20} className="text-primary" />
-            </TouchableOpacity>
+              <View className={iconButtonClass}>
+                <Icon as={Sparkles} size={20} className="text-primary" />
+              </View>
+            </PressableScale>
           ) : null}
 
           {/* Notification Bell Icon Button */}
-          <TouchableOpacity
+          <PressableScale
             onPress={handleBellPress}
-            activeOpacity={0.7}
-            className={cn(iconButtonClass, 'relative')}
+            scaleTo={0.9}
             accessibilityRole="button"
             accessibilityLabel="Notifications"
           >
-            <Icon as={Bell} size={20} className="text-foreground" />
+            <View className={iconButtonClass}>
+              <Icon as={Bell} size={20} className="text-foreground" />
+            </View>
             {liveUnreadCount > 0 ? (
               <View className="absolute -right-1 -top-1 z-20 h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-primary px-1">
                 <Text
@@ -362,29 +368,30 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                 </Text>
               </View>
             ) : null}
-          </TouchableOpacity>
+          </PressableScale>
 
           {/* Profile Trigger Icon Button */}
-          <TouchableOpacity
+          <PressableScale
             onPress={() => {
               blurActiveElement();
               router.navigate('/(resident)/profile' as any);
             }}
-            activeOpacity={0.7}
-            className={cn(iconButtonClass, 'overflow-hidden')}
+            scaleTo={0.9}
             accessibilityRole="button"
             accessibilityLabel={t('profile', 'Profile')}
           >
-            {resolvedAvatarUrl && !imageError ? (
-              <Image
-                source={{ uri: resolvedAvatarUrl }}
-                className="size-full rounded-full"
-                onError={() => setImageError(true)}
-              />
-            ) : (
-              <Icon as={User} size={20} className="text-foreground" />
-            )}
-          </TouchableOpacity>
+            <View className={cn(iconButtonClass, 'overflow-hidden')}>
+              {resolvedAvatarUrl && !imageError ? (
+                <Image
+                  source={{ uri: resolvedAvatarUrl }}
+                  className="size-full rounded-full"
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <Icon as={User} size={20} className="text-foreground" />
+              )}
+            </View>
+          </PressableScale>
         </View>
       </View>
 

@@ -7,7 +7,8 @@ import { PaginatedList } from '@/components/ui/PaginatedList';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { CalendarCheck } from 'lucide-react-native';
-import { sizes, useResponsive } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
+import { enter, sizes, useResponsive } from '@/lib/theme';
 
 import { useResidentAmenities } from '@/src/features/amenities/hooks/useResidentAmenities';
 import { ResidentAmenityDetailSheet } from '@/src/features/amenities/components/ResidentAmenityDetailSheet';
@@ -128,22 +129,22 @@ export default function DiscoverAmenitiesScreen() {
       {/* Discovery Quick Stats Bar */}
       {!loading && stats.totalCount > 0 ? (
         <View className="flex-row flex-wrap items-center gap-2">
-          <View className="rounded-full bg-info-soft px-3 py-1">
+          <Animated.View entering={enter.pop(0)} className="min-h-9 justify-center rounded-full bg-info-soft px-4">
             <Text className="text-xs font-semibold text-info">
               {stats.totalCount} {t('facilities', 'Facilities')}
             </Text>
-          </View>
-          <View className="rounded-full bg-success-soft px-3 py-1">
+          </Animated.View>
+          <Animated.View entering={enter.pop(1)} className="min-h-9 justify-center rounded-full bg-success-soft px-4">
             <Text className="text-xs font-semibold text-success">
               {stats.activeCount} {t('available', 'Available')}
             </Text>
-          </View>
+          </Animated.View>
           {stats.maintenanceCount > 0 ? (
-            <View className="rounded-full bg-warning-soft px-3 py-1">
+            <Animated.View entering={enter.pop(2)} className="min-h-9 justify-center rounded-full bg-warning-soft px-4">
               <Text className="text-xs font-semibold text-warning">
                 {stats.maintenanceCount} {t('maintenance', 'Maintenance')}
               </Text>
-            </View>
+            </Animated.View>
           ) : null}
         </View>
       ) : null}
@@ -162,11 +163,23 @@ export default function DiscoverAmenitiesScreen() {
   // Tablets lay the same cards out in 2-3 columns: the first card of each row renders
   // the whole row, so the list data (and its pagination) stays untouched.
   const renderAmenityItem = (item: AmenityFacility, index: number) => {
-    if (columns <= 1) return renderAmenityCard(item);
+    // Only the first screenful animates in; later (virtualised) rows render immediately.
+    if (columns <= 1) {
+      return index <= 8 ? (
+        <Animated.View entering={enter.rise(index)}>{renderAmenityCard(item)}</Animated.View>
+      ) : (
+        renderAmenityCard(item)
+      );
+    }
     if (index % columns !== 0) return null;
     const row = facilities.slice(index, index + columns);
+    const rowIndex = index / columns;
     return (
-      <View className="flex-row" style={{ gap: gridGap }}>
+      <Animated.View
+        entering={rowIndex <= 8 ? enter.rise(rowIndex) : undefined}
+        className="flex-row"
+        style={{ gap: gridGap }}
+      >
         {row.map((facility) => (
           <View key={`${facility._id}-${language}`} className="min-w-0 flex-1">
             {renderAmenityCard(facility)}
@@ -175,7 +188,7 @@ export default function DiscoverAmenitiesScreen() {
         {Array.from({ length: columns - row.length }).map((_, spacerIndex) => (
           <View key={`spacer-${spacerIndex}`} className="flex-1" />
         ))}
-      </View>
+      </Animated.View>
     );
   };
 

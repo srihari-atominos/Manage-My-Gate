@@ -9,6 +9,7 @@ import { StatusBadge, type StatusVariant } from './StatusBadge';
 import { cn } from '../../lib/utils';
 import { useTranslation, i18n } from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
+import { PressableScale } from '../../lib/theme/motion';
 
 export interface ListCardProps extends Omit<React.ComponentPropsWithoutRef<typeof Pressable>, 'title'> {
   title: string;
@@ -77,9 +78,9 @@ export function formatRelativeTime(date: string | Date, tFunc?: (key: string, fb
 
 const listCardVariants = cva(
   cn(
-    'bg-card rounded-2xl border border-border/60 mb-3 p-4 active:bg-muted/60 shadow-xs',
+    'mb-3 rounded-2xl bg-card p-4 shadow-xs',
     Platform.select({
-      web: 'transition-all cursor-pointer select-none hover:border-border',
+      web: 'cursor-pointer select-none transition-all',
     })
   ),
   {
@@ -125,27 +126,27 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
     const showDefaultChevron = showChevron && rightContent === undefined;
 
     const renderHeaderMainContent = () => (
-      <View className="flex-1 flex-row items-center shrink min-w-0">
+      <View className="min-w-0 flex-1 shrink flex-row items-center">
         {/* Left Avatar / Image / Icon Container */}
         {leftAvatar ? (
           <Image
             source={{ uri: leftAvatar }}
-            className="w-11 h-11 rounded-full shrink-0 me-3.5 bg-muted"
+            className="me-3 h-11 w-11 shrink-0 rounded-full bg-muted"
             resizeMode="cover"
           />
         ) : leftAvatarFallback ? (
-          <View className="w-11 h-11 rounded-full bg-secondary items-center justify-center me-3.5 shrink-0">
+          <View className="me-3 h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary">
             <Text className="text-xs font-bold text-secondary-foreground">{leftAvatarFallback}</Text>
           </View>
         ) : leftImage ? (
           <Image
             source={{ uri: leftImage }}
-            className="w-11 h-11 rounded-xl shrink-0 me-3.5 bg-muted"
+            className="me-3 h-11 w-11 shrink-0 rounded-xl bg-muted"
             resizeMode="cover"
           />
         ) : DynamicIcon ? (
           <View
-            className={cn('w-11 h-11 rounded-xl items-center justify-center shrink-0 me-3.5', !leftIconBgColor && 'bg-primary/10')}
+            className={cn('me-3 h-11 w-11 shrink-0 items-center justify-center rounded-full', !leftIconBgColor && 'bg-primary/10')}
             style={leftIconBgColor ? { backgroundColor: leftIconBgColor } : undefined}
           >
             <Icon as={DynamicIcon} size={20} color={iconColor} />
@@ -153,19 +154,18 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         ) : null}
 
         {/* Middle Details */}
-        <View className="flex-1 shrink min-w-0 justify-center">
-          <Text variant="default" className={cn("font-semibold text-[16px] tracking-tight shrink", backgroundImage ? "text-white" : "text-foreground")} numberOfLines={titleLines}>
+        <View className="min-w-0 flex-1 shrink justify-center">
+          <Text className={cn('shrink text-sm font-bold', backgroundImage ? 'text-white' : 'text-foreground')} numberOfLines={titleLines}>
             {translateText(title)}
           </Text>
           {subtitle ? (
-            <Text variant="muted" numberOfLines={subtitleLines} className={cn("mt-1 text-[13px] sm:text-[13.5px] font-medium leading-snug shrink", backgroundImage ? "text-white/80" : "text-muted-foreground")}>
+            <Text numberOfLines={subtitleLines} className={cn('mt-0.5 shrink text-xs font-medium', backgroundImage ? 'text-white/80' : 'text-muted-foreground')}>
               {translateText(subtitle)}
             </Text>
           ) : null}
           {timestamp ? (
             <Text
-              variant="muted"
-              className={cn("text-[11.5px] font-sans mt-0.5 shrink", backgroundImage ? "text-white/60" : "text-muted-foreground/80")}
+              className={cn('mt-1 shrink text-2xs font-medium', backgroundImage ? 'text-white/70' : 'text-muted-foreground')}
               numberOfLines={1}
             >
               {disableRelativeTime
@@ -179,7 +179,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
 
         {/* Badges */}
         {(status || secondaryBadge) && (
-          <View className="items-end justify-center gap-1 ms-2 shrink-0">
+          <View className="ms-2 shrink-0 items-end justify-center gap-1">
             {status ? (
               <StatusBadge label={status.label} variant={status.variant} size="sm" />
             ) : null}
@@ -196,7 +196,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         {renderHeaderMainContent()}
         {showDefaultChevron ? (
           <View className="items-end justify-center ms-2 shrink-0">
-            <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+            <Icon as={ChevronRight} size={18} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} />
           </View>
         ) : null}
       </View>
@@ -238,7 +238,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
             {renderHeaderMainContent()}
             {showDefaultChevron ? (
               <View className="items-end justify-center ms-2 shrink-0">
-                <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+                <Icon as={ChevronRight} size={18} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} />
               </View>
             ) : null}
           </Pressable>
@@ -250,7 +250,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
           {renderHeaderMainContent()}
           {showDefaultChevron ? (
             <View className="items-end justify-center ms-2 shrink-0">
-              <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+              <Icon as={ChevronRight} size={18} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} />
             </View>
           ) : null}
         </View>
@@ -261,7 +261,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
       return (
         <View
           ref={ref}
-          className={cn("bg-card rounded-2xl border border-border/60 mb-3 p-4 overflow-hidden shadow-xs", className)}
+          className={cn('mb-3 overflow-hidden rounded-2xl bg-card p-4 shadow-xs', className)}
           style={[{ touchAction: 'pan-y' } as any, style as any]}
           testID={(props as any).testID}
           accessibilityLabel={(props as any).accessibilityLabel}
@@ -283,7 +283,8 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
       );
     }
 
-    const CardContainer = onPress ? Pressable : View;
+    // Tappable rows get spring press feedback; static rows stay plain views.
+    const CardContainer: React.ElementType = onPress ? PressableScale : View;
 
     return (
       <CardContainer
@@ -291,7 +292,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         onPress={onPress}
         onLongPress={onLongPress}
         {...(onPress ? { unstable_pressDelay: 40, delayLongPress: 300 } : {})}
-        className={cn(listCardVariants(), children ? 'flex-col items-stretch' : 'flex-row items-center', 'overflow-hidden', onPress ? 'active:opacity-80' : '', className)}
+        className={cn(listCardVariants(), children ? 'flex-col items-stretch' : 'flex-row items-center', 'overflow-hidden', className)}
         style={[{ touchAction: 'pan-y' } as any, style as any]}
         accessibilityRole={onPress ? 'button' : undefined}
         {...props}

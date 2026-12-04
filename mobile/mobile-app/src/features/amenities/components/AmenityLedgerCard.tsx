@@ -88,7 +88,7 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
     >
       <View className="gap-2.5 pt-2 border-t border-border/40">
         {/* Booking details */}
-        <View className="gap-1.5 bg-muted/20 p-2.5 rounded-xl border border-border/30">
+        <View className="gap-1.5 bg-muted p-2.5 rounded-xl">
           <View className="flex-row flex-wrap items-center justify-between gap-y-1.5">
             <View className="flex-row items-center gap-1.5">
               <CalendarClock size={13} className="text-muted-foreground" />

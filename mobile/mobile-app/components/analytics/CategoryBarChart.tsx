@@ -59,7 +59,7 @@ export const CategoryBarChart: React.FC<CategoryBarChartProps> = ({
               {count}
             </Text>
             <View
-              className="w-full rounded-t-md bg-primary"
+              className="w-full rounded-t-lg bg-primary"
               style={{ height: `${heightPercent}%` }}
             />
             <Text

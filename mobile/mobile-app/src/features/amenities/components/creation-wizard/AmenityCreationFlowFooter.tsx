@@ -45,7 +45,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
           variant="outline"
           onPress={onBack}
           disabled={loading || savingDraft}
-          className="flex-1 min-w-0 h-12 px-2 flex-row items-center justify-center gap-1"
+          className="flex-1 min-w-0 px-2 flex-row items-center justify-center gap-1"
           accessibilityRole="button"
           accessibilityLabel="Back to previous step"
         >
@@ -60,7 +60,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
           variant="outline"
           onPress={onSaveDraft}
           disabled={loading || savingDraft || disabled}
-          className="flex-1 min-w-0 h-12 px-2 flex-row items-center justify-center gap-1"
+          className="flex-1 min-w-0 px-2 flex-row items-center justify-center gap-1"
           accessibilityRole="button"
           accessibilityLabel="Save Facility as Draft"
         >
@@ -76,7 +76,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
         variant={isLastStep ? "default" : "continue"}
         onPress={onNext}
         disabled={loading || savingDraft || disabled}
-        className="flex-1 min-w-0 h-12 px-2 flex-row items-center justify-center gap-1"
+        className="flex-1 min-w-0 px-2 flex-row items-center justify-center gap-1"
         accessibilityRole="button"
         accessibilityLabel={
           isLastStep

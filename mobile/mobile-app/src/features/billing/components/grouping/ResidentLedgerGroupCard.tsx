@@ -118,7 +118,7 @@ export const ResidentLedgerGroupCard: React.FC<ResidentLedgerGroupCardProps> = (
   };
 
   return (
-    <View className="bg-card border border-border/60 rounded-2xl p-4 mb-3 shadow-xs">
+    <View className="bg-card rounded-2xl p-4 mb-3 shadow-xs">
       {/* Header */}
       <View className="flex-row items-start justify-between">
         <View className="flex-1 me-3">

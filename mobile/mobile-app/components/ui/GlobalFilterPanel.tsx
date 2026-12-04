@@ -169,7 +169,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
           {/* 2. Two-Pane Body */}
           <View className="flex-1 flex-row">
             {/* Left Pane: Category Navigation List */}
-            <View className="w-[36%] max-w-[220px] bg-muted">
+            <View className="w-[36%] max-w-[220px] border-e border-border/60">
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerClassName="py-1"
@@ -193,7 +193,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                       activeOpacity={0.75}
                       className={cn(
                         'relative min-h-[52px] flex-row items-center justify-between border-s-[3px] px-3 py-3',
-                        isSelected ? 'border-s-primary bg-popover' : 'border-s-transparent bg-transparent'
+                        isSelected ? 'border-s-primary bg-primary/10' : 'border-s-transparent bg-transparent'
                       )}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
@@ -292,8 +292,8 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory.onOptionToggle?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'min-h-[52px] flex-row items-center justify-between rounded-xl border p-3',
-                            isChecked ? 'border-primary/40 bg-primary/10' : 'border-border bg-card'
+                            'min-h-[52px] flex-row items-center justify-between rounded-2xl border p-3',
+                            isChecked ? 'border-primary/40 bg-primary/10' : 'border-transparent bg-muted'
                           )}
                           accessibilityRole="switch"
                           accessibilityState={{ checked: isChecked }}
@@ -332,8 +332,8 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory.onOptionSelect?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'min-h-[48px] flex-row items-center justify-between rounded-xl border p-3',
-                            isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card active:bg-muted'
+                            'min-h-[48px] flex-row items-center justify-between rounded-2xl border p-3',
+                            isSelected ? 'border-primary bg-primary/10' : 'border-transparent bg-muted active:opacity-80'
                           )}
                           accessibilityRole="radio"
                           accessibilityState={{ selected: isSelected }}
@@ -397,8 +397,8 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory?.onOptionToggle?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'min-h-[48px] flex-row items-center justify-between rounded-xl border p-3',
-                            isChecked ? 'border-primary bg-primary/10' : 'border-border bg-card active:bg-muted'
+                            'min-h-[48px] flex-row items-center justify-between rounded-2xl border p-3',
+                            isChecked ? 'border-primary bg-primary/10' : 'border-transparent bg-muted active:opacity-80'
                           )}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: isChecked }}

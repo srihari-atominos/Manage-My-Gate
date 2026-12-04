@@ -33,11 +33,11 @@ export const LanguageSelector = ({
         accessibilityLabel={`${t('language', 'Language')}, ${currentLanguage}`}
       >
         <View className="flex-row items-center flex-1 min-w-0">
-          <View className="me-3 h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <View className="me-3 h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <Icon as={Globe} size={18} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
-            <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {t('language', 'Language')}
             </Text>
             <Text skipTranslate className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
@@ -47,7 +47,7 @@ export const LanguageSelector = ({
         </View>
         <Icon as={ChevronRight} size={18} className="text-muted-foreground shrink-0 ms-2" />
       </Pressable>
-      {!isLast && <View className="ms-[68px] h-px bg-border" />}
+      {!isLast && <View className="ms-[68px] h-px bg-border/60" />}
     </>
   );
 };

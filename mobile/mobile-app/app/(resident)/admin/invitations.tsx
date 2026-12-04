@@ -18,7 +18,8 @@ import {
 import { useTranslation } from '@/src/utils/i18n';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { useResponsive, useTheme } from '@/lib/theme';
+import { enter, EnterView, useResponsive, useTheme } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
 
 const STATUS_FILTERS = ['ALL', 'PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED'];
 
@@ -148,15 +149,15 @@ export default function InvitationsScreen() {
     const isActionLoading = actionLoadingId === item._id;
 
     return (
-      <View className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="mb-3 rounded-2xl bg-card p-4 shadow-xs">
         {/* Header Row */}
         <View className="flex-row items-center justify-between gap-2">
           <View className="min-w-0 flex-1 flex-row items-center">
-            <View className="me-3 h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <View className="me-3 h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
               <Icon as={Mail} size={20} className="text-primary" />
             </View>
             <View className="min-w-0 flex-1">
-              <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+              <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                 {item.recipient?.name || item.recipient?.username || 'Invited User'}
               </Text>
               <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
@@ -205,7 +206,7 @@ export default function InvitationsScreen() {
 
         {/* Action Buttons Row */}
         {(status === 'PENDING' || status === 'EXPIRED') && (
-          <View className="mt-3 flex-row items-center justify-end gap-2 border-t border-border pt-3">
+          <View className="mt-3 flex-row items-center justify-end gap-2 border-t border-border/60 pt-3">
             {/* Resend: PENDING or EXPIRED */}
             <Button
               variant="outline"
@@ -250,29 +251,30 @@ export default function InvitationsScreen() {
 
         {/* Status Filter Chips */}
         <View className="flex-row flex-wrap gap-2 py-2.5">
-          {STATUS_FILTERS.map((s) => {
+          {STATUS_FILTERS.map((s, chipIndex) => {
             const isSelected = selectedStatus === s;
             return (
-              <TouchableOpacity
-                key={s}
-                onPress={() => setSelectedStatus(s)}
-                hitSlop={{ top: 4, bottom: 4 }}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isSelected }}
-                className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
-                  isSelected
-                    ? 'bg-foreground border-foreground'
-                    : 'bg-card border-border'
-                }`}
-              >
-                <Text
-                  className={`text-xs font-semibold ${
-                    isSelected ? 'text-background' : 'text-foreground'
+              <EnterView key={s} variant="pop" index={Math.min(chipIndex, 8)}>
+                <TouchableOpacity
+                  onPress={() => setSelectedStatus(s)}
+                  hitSlop={{ top: 4, bottom: 4 }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isSelected }}
+                  className={`min-h-9 justify-center rounded-full px-4 shadow-xs ${
+                    isSelected
+                      ? 'bg-primary'
+                      : 'bg-card'
                   }`}
                 >
-                  {t(s, s)}
-                </Text>
-              </TouchableOpacity>
+                  <Text
+                    className={`text-xs font-semibold ${
+                      isSelected ? 'text-primary-foreground' : 'text-muted-foreground'
+                    }`}
+                  >
+                    {t(s, s)}
+                  </Text>
+                </TouchableOpacity>
+              </EnterView>
             );
           })}
         </View>
@@ -293,9 +295,12 @@ export default function InvitationsScreen() {
             numColumns={listColumns}
             columnWrapperStyle={listColumns > 1 ? { gap: responsive.gridGap } : undefined}
             renderItem={(info) => (
-              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+              <Animated.View
+                entering={info.index <= 8 ? enter.rise(info.index) : undefined}
+                style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}
+              >
                 {renderInvitationCard(info)}
-              </View>
+              </Animated.View>
             )}
             showsVerticalScrollIndicator={false}
             refreshControl={

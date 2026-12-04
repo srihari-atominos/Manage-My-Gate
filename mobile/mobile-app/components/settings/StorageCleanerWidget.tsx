@@ -21,16 +21,16 @@ export const StorageCleanerWidget = ({
   return (
     <View
       className={cn(
-        'rounded-2xl border border-border/60 bg-card p-4 shadow-xs',
+        'rounded-3xl bg-card p-4 shadow-sm',
         className
       )}
     >
       <View className="mb-4 flex-row items-center gap-3">
-        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
           <HardDrive size={20} className="text-primary" />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-base font-semibold text-foreground">
+          <Text className="text-sm font-bold text-foreground">
             Storage & Cache
           </Text>
           <Text className="mt-0.5 text-xs font-medium text-muted-foreground">

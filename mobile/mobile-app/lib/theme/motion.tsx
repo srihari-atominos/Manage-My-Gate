@@ -5,6 +5,7 @@ import Animated, {
   FadeIn,
   FadeInDown,
   FadeInUp,
+  ZoomIn,
   ReduceMotion,
   useAnimatedStyle,
   useReducedMotion,
@@ -48,6 +49,14 @@ export const enter = {
     FadeInUp.duration(motion.duration.slow)
       .delay(index * motion.duration.stagger)
       .easing(standardEasing)
+      .reduceMotion(ReduceMotion.System),
+  /** Small items popping in with a soft spring: icon tiles, chips, badges. */
+  pop: (index = 0) =>
+    ZoomIn.springify()
+      .damping(14)
+      .stiffness(210)
+      .mass(0.7)
+      .delay(index * motion.duration.stagger)
       .reduceMotion(ReduceMotion.System),
 };
 

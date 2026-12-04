@@ -14,6 +14,10 @@ import { SearchBar } from '@/components/forms/SearchBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { TextInput } from '@/components/forms/TextInput';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
+import { Icon } from '@/components/ui/icon';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { EnterView, useTheme } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 import { ComplaintsBannerCard } from '../components/ComplaintsBannerCard';
 import { ComplaintCard } from '../components/ComplaintCard';
 import { ComplaintDetailSheet } from '../components/ComplaintDetailSheet';
@@ -28,8 +32,6 @@ import {
   Plus,
   AlertTriangle,
   MessageSquare,
-  AlertCircle,
-  CheckCircle2,
 } from 'lucide-react-native';
 
 const showAlert = (title: string, message: string) => {
@@ -43,6 +45,7 @@ const showAlert = (title: string, message: string) => {
 export function ComplaintDashboardScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const {
     complaints,
     dashboardAnalytics,
@@ -243,50 +246,50 @@ export function ComplaintDashboardScreen() {
       id: 'my_tickets',
       name: t('my_tickets', 'My Tickets'),
       iconName: 'ClipboardList',
-      colorBg: 'bg-amber-500/10',
-      colorIcon: '#f59e0b',
+      colorBg: 'bg-warning-soft',
+      colorIcon: colors.warning,
       route: '/(resident)/complaints/my-tickets',
       badge: openCount > 0 ? openCount : undefined,
-      badgeColor: 'bg-amber-500',
+      badgeColor: 'bg-destructive',
     },
     {
       id: 'management',
       name: t('management', 'Management'),
       iconName: 'Kanban',
-      colorBg: 'bg-indigo-500/10',
-      colorIcon: '#6366f1',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
       route: '/(resident)/complaints/manage',
     },
     {
       id: 'staff_vendors',
       name: t('staff_vendors', 'Staff Directory'),
       iconName: 'Users',
-      colorBg: 'bg-emerald-500/10',
-      colorIcon: '#10b981',
+      colorBg: 'bg-success-soft',
+      colorIcon: colors.success,
       route: '/(resident)/complaints/staff',
     },
     {
       id: 'assignee_queue',
       name: t('work_orders', 'Work Orders'),
       iconName: 'Briefcase',
-      colorBg: 'bg-purple-500/10',
-      colorIcon: '#a855f7',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
       route: '/(resident)/complaints/assignee',
     },
     {
       id: 'community_issue_reports',
       name: t('issue_reports', 'Issue Reports'),
       iconName: 'AlertCircle',
-      colorBg: 'bg-rose-500/10',
-      colorIcon: '#f43f5e',
+      colorBg: 'bg-danger-soft',
+      colorIcon: colors.danger,
       route: '/(resident)/complaints/issue-reports',
     },
     {
       id: 'feedback',
       name: t('feedback', 'Feedback'),
       iconName: 'MessageSquare',
-      colorBg: 'bg-emerald-500/10',
-      colorIcon: '#10b981',
+      colorBg: 'bg-success-soft',
+      colorIcon: colors.success,
       onPress: () => setShowFeedbackSheet(true),
     },
   ];
@@ -328,122 +331,141 @@ export function ComplaintDashboardScreen() {
     >
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="p-4 pb-36 gap-4"
+        contentContainerClassName="p-4 tablet:px-6 pb-36 gap-4"
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
         {error ? <ErrorBanner message={error} onDismiss={clearErrors} /> : null}
 
         {/* Complaints & Helpdesk High-Resolution Feature Banner */}
-        <ComplaintsBannerCard showQuickPills={false} />
+        <EnterView index={0}>
+          <ComplaintsBannerCard showQuickPills={false} />
+        </EnterView>
 
         {/* Master Search Bar */}
-        <SearchBar
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder={t(
-            'search_complaints_placeholder',
-            'Search tickets, staff, features, or upkeep...'
-          )}
-        />
+        <EnterView index={1}>
+          <SearchBar
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder={t(
+              'search_complaints_placeholder',
+              'Search tickets, staff, features, or upkeep...'
+            )}
+          />
+        </EnterView>
 
         {/* Universal KPI Statistics Strip */}
-        <KPIDashboardStrip cards={complaintKpis} />
+        <EnterView index={2}>
+          <KPIDashboardStrip cards={complaintKpis} />
+        </EnterView>
 
         {/* Universal 3-Column ActionGrid */}
-        <ActionGrid
-          title={t('quick_actions', 'Quick Actions')}
-          items={complaintActions}
-          searchQuery={searchQuery}
-        />
+        <EnterView index={3}>
+          <ActionGrid
+            title={t('quick_actions', 'Quick Actions')}
+            items={complaintActions}
+            searchQuery={searchQuery}
+          />
+        </EnterView>
 
-        {/* Facility Maintenance Outages & Notices Banner */}
+        {/* Facility Maintenance Outages & Notices Panel */}
         {maintenanceNotices.length > 0 ? (
-          <View className="gap-2.5">
-            <View className="flex-row items-center px-1">
-              <View className="w-2 h-2 rounded-full bg-amber-500 me-2 animate-pulse" />
-              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <EnterView index={4} className="rounded-3xl bg-card p-4 shadow-sm">
+            <View className="mb-1 flex-row items-center gap-2">
+              <View className="h-2 w-2 rounded-full bg-warning" />
+              <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
                 {t('facility_notices', 'Facility Upkeep Notices')}
               </Text>
             </View>
 
-            {maintenanceNotices.slice(0, 2).map((notice) => (
+            {maintenanceNotices.slice(0, 2).map((notice, index, list) => (
               <View
                 key={notice.id}
-                className={`p-3.5 rounded-2xl border flex-row items-start ${
-                  notice.variant === 'danger'
-                    ? 'bg-rose-500/10 border-rose-500/30'
-                    : notice.variant === 'warning'
-                    ? 'bg-amber-500/10 border-amber-500/30'
-                    : 'bg-blue-500/10 border-blue-500/30'
-                }`}
+                className={cn(
+                  'flex-row items-start gap-3 py-3',
+                  index < list.length - 1 && 'border-b border-border/60'
+                )}
               >
-                <View className="p-2 rounded-xl bg-background me-3 mt-0.5 shadow-xs">
-                  <AlertTriangle
-                    size={18}
-                    color={
+                <View
+                  className={cn(
+                    'h-11 w-11 shrink-0 items-center justify-center rounded-full',
+                    notice.variant === 'danger'
+                      ? 'bg-danger-soft'
+                      : notice.variant === 'warning'
+                      ? 'bg-warning-soft'
+                      : 'bg-info-soft'
+                  )}
+                >
+                  <Icon
+                    as={AlertTriangle}
+                    size={20}
+                    className={
                       notice.variant === 'danger'
-                        ? '#f43f5e'
+                        ? 'text-danger'
                         : notice.variant === 'warning'
-                        ? '#f59e0b'
-                        : '#3b82f6'
+                        ? 'text-warning'
+                        : 'text-info'
                     }
                   />
                 </View>
-                <View className="flex-1">
-                  <View className="flex-row items-start justify-between mb-1 gap-2">
-                    <Text className="text-xs font-extrabold text-foreground flex-1 leading-snug">
+                <View className="min-w-0 flex-1">
+                  <View className="mb-1 flex-row items-start justify-between gap-2">
+                    <Text className="min-w-0 flex-1 text-sm font-bold leading-snug text-foreground">
                       {notice.title}
                     </Text>
-                    <Text className="text-[10px] font-bold text-muted-foreground shrink-0 mt-0.5">
+                    <Text className="mt-0.5 shrink-0 text-2xs font-semibold text-muted-foreground">
                       {notice.date}
                     </Text>
                   </View>
-                  <Text className="text-[11px] text-muted-foreground leading-normal">
+                  <Text className="text-xs font-medium leading-snug text-muted-foreground">
                     {notice.message}
                   </Text>
                 </View>
               </View>
             ))}
-          </View>
+          </EnterView>
         ) : null}
 
-        {/* Canonical Section Header */}
-        <SectionHeader
-          title={t('recent_activity', 'Recent Activity')}
-          actionLabel={t('view_all', 'View All')}
-          onAction={() => router.navigate('/(resident)/complaints/my-tickets' as any)}
-          className="px-0 bg-transparent dark:bg-transparent"
-        />
-
-        {/* Strict 3-Item Limit for Dashboard Activity Previews */}
-        {filteredComplaints.length === 0 ? (
-          <EmptyState
-            icon={Wrench}
-            title={t('no_recent_tickets', 'No Active Tickets')}
-            description={t(
-              'no_recent_tickets_desc',
-              'Report a maintenance issue or breakdown to get quick assistance.'
-            )}
+        <EnterView index={5} className="gap-3">
+          {/* Canonical Section Header */}
+          <SectionHeader
+            title={t('recent_activity', 'Recent Activity')}
+            actionLabel={t('view_all', 'View All')}
+            onAction={() => router.navigate('/(resident)/complaints/my-tickets' as any)}
+            className="px-0 bg-transparent"
           />
-        ) : (
-          <View className="gap-2.5">
-            {filteredComplaints.slice(0, 3).map((item: Complaint) => (
-              <ComplaintCard
-                key={item._id}
-                complaint={item}
-                onPress={() => {
-                  setSelectedComplaint(item);
-                  setDetailsSheetOpen(true);
-                }}
-                onConfirmPress={() => {
-                  setSelectedComplaint(item);
-                  setDetailsSheetOpen(true);
-                }}
+
+          {/* Strict 3-Item Limit for Dashboard Activity Previews */}
+          {filteredComplaints.length === 0 ? (
+            <View className="rounded-3xl bg-card p-4 shadow-sm">
+              <EmptyState
+                icon={Wrench}
+                title={t('no_recent_tickets', 'No Active Tickets')}
+                description={t(
+                  'no_recent_tickets_desc',
+                  'Report a maintenance issue or breakdown to get quick assistance.'
+                )}
               />
-            ))}
-          </View>
-        )}
+            </View>
+          ) : (
+            <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }}>
+              {filteredComplaints.slice(0, 3).map((item: Complaint) => (
+                <ComplaintCard
+                  key={item._id}
+                  complaint={item}
+                  onPress={() => {
+                    setSelectedComplaint(item);
+                    setDetailsSheetOpen(true);
+                  }}
+                  onConfirmPress={() => {
+                    setSelectedComplaint(item);
+                    setDetailsSheetOpen(true);
+                  }}
+                />
+              ))}
+            </AdaptiveGrid>
+          )}
+        </EnterView>
       </ScrollView>
 
       {/* Type-Selection-First Category Sheet */}
@@ -487,15 +509,15 @@ export function ComplaintDashboardScreen() {
         title={t('community_feedback', 'Community Feedback & Suggestions')}
       >
         <View className="px-4 py-2 gap-4">
-          <View className="bg-rose-500/10 border border-rose-500/20 p-3 rounded-2xl flex-row items-center">
-            <View className="p-2 bg-rose-500/20 rounded-xl me-3">
-              <MessageSquare size={20} color="#f43f5e" />
+          <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-3">
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+              <Icon as={MessageSquare} size={20} className="text-primary" />
             </View>
-            <View className="flex-1">
-              <Text className="text-xs font-bold text-foreground">
+            <View className="min-w-0 flex-1">
+              <Text className="text-sm font-bold text-foreground">
                 {t('share_your_thoughts', 'Share Your Thoughts')}
               </Text>
-              <Text className="text-[11px] text-muted-foreground">
+              <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {t(
                   'feedback_subtext',
                   'Send feedback or suggestions directly to facility management.'
@@ -524,7 +546,7 @@ export function ComplaintDashboardScreen() {
             variant="default"
             onPress={handleFeedbackSubmit}
             disabled={isSubmittingFeedback}
-            className="bg-primary py-3.5 rounded-2xl items-center mb-6"
+            className="mb-6 w-full"
           >
             {isSubmittingFeedback
               ? t('submitting', 'Submitting...')

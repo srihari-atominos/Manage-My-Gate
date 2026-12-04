@@ -173,7 +173,7 @@ export function PaginatedList<T>({
       if (connectionIssue) {
         return (
           <View className="min-h-[300px] flex-1 items-center justify-center p-6">
-            <View className="h-16 w-16 items-center justify-center rounded-2xl bg-warning-soft">
+            <View className="h-16 w-16 items-center justify-center rounded-full bg-warning-soft">
               <Icon as={CloudOff} size={28} className="text-warning" />
             </View>
             <Text className="mt-4 text-center text-lg font-bold tracking-tight text-foreground">
@@ -188,8 +188,8 @@ export function PaginatedList<T>({
       const IconComponent = getEmptyIconComponent(emptyIcon);
       return (
         <View className="min-h-[300px] flex-1 items-center justify-center p-6">
-          <View className="h-16 w-16 items-center justify-center rounded-2xl bg-muted">
-            <Icon as={IconComponent} size={28} className="text-muted-foreground" />
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+            <Icon as={IconComponent} size={28} className="text-primary" />
           </View>
           <Text className="mt-4 text-center text-lg font-bold tracking-tight text-foreground">
             {emptyTitle}

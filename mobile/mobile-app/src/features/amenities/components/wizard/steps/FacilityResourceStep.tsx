@@ -41,10 +41,10 @@ export function FacilityResourceStep({
   return (
     <View className="gap-3">
       <View className="mb-1">
-        <Text variant="large" className="font-bold text-foreground">
+        <Text variant="large" className="text-lg font-bold tracking-tight text-foreground">
           {isTool ? 'Select Equipment Asset' : 'Select Room or Suite'}
         </Text>
-        <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed">
+        <Text variant="muted" className="text-xs text-muted-foreground mt-1 font-medium">
           {isTool
             ? 'Choose a specific serialized tool or bulk item from community inventory.'
             : 'Choose from available guest rooms, conference halls, or suites.'}
@@ -57,7 +57,7 @@ export function FacilityResourceStep({
           <Text variant="muted" className="text-xs mt-2">Loading available resources...</Text>
         </View>
       ) : availableResources.length === 0 ? (
-        <View className="p-4 rounded-2xl bg-muted/40 border border-border items-center">
+        <View className="p-4 rounded-2xl bg-muted items-center">
           <Text variant="muted" className="text-sm text-center">
             No active resources are currently listed for this facility.
           </Text>
@@ -75,12 +75,12 @@ export function FacilityResourceStep({
               activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={`Select resource ${res.name}`}
-              className={`p-4 rounded-2xl border transition-all flex-row items-center justify-between ${
+              className={`min-h-touch flex-row items-center justify-between rounded-2xl border p-4 ${
                 isSelected
-                  ? 'bg-primary/5 border-primary shadow-sm'
+                  ? 'border-primary bg-primary/10'
                   : isAvailable
-                  ? 'bg-card border-border'
-                  : 'bg-muted/30 border-border/40 opacity-60'
+                  ? 'border-transparent bg-card shadow-xs'
+                  : 'border-transparent bg-muted opacity-60'
               }`}
             >
               <View className="flex-1 me-3">

@@ -82,7 +82,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── FLAT RATE ─────────────────────────────────────────────────── */}
       {calcMethod === 'FLAT_RATE' && (
-        <View className="gap-2 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-2 rounded-2xl bg-card p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
             Fixed Flat Fee Configuration
           </Text>
@@ -101,7 +101,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── PER SQ FT ─────────────────────────────────────────────────── */}
       {calcMethod === 'PER_SQ_FT' && (
-        <View className="gap-2 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-2 rounded-2xl bg-card p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
             Area Multiplier Configuration
           </Text>
@@ -120,7 +120,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── TIERED BHK MATRIX GRID ───────────────────────────────────── */}
       {calcMethod === 'TIERED_BHK' && (
-        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Floorplan Tiered BHK Rates (₹)
           </Text>

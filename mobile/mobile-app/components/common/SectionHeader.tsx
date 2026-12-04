@@ -103,7 +103,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         {IconComponent ? (
           <View
             className={cn(
-              'h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+              'h-10 w-10 shrink-0 items-center justify-center rounded-full',
               isDark
                 ? 'bg-secondary'
                 : iconBgColor || 'bg-primary/10'

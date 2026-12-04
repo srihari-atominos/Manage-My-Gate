@@ -75,7 +75,7 @@ export const FinancialRunwayCard: React.FC<FinancialRunwayCardProps> = ({ runway
   const toneFill = isHealthyOrSurplus ? 'bg-success' : isCaution ? 'bg-warning' : 'bg-danger';
 
   return (
-    <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
       {/* ── 1. Header ── */}
       <View className="mb-3 flex-row items-center justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">

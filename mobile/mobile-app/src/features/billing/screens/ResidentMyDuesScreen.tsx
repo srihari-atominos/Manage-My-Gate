@@ -185,10 +185,10 @@ export function ResidentMyDuesScreen() {
             </View>
 
             {/* Wallet and history shortcuts */}
-            <View className="bg-card border border-border/60 rounded-2xl px-4 shadow-xs">
+            <View className="bg-card rounded-2xl px-4 shadow-xs">
               <View className="flex-row items-center justify-between py-3 gap-2">
                 <View className="flex-row items-center flex-1 min-w-0 me-2">
-                  <View className="w-11 h-11 rounded-xl bg-success-soft items-center justify-center me-3 shrink-0">
+                  <View className="w-11 h-11 rounded-full bg-success-soft items-center justify-center me-3 shrink-0">
                     <Icon as={Wallet} size={20} className="text-success" />
                   </View>
                   <View className="flex-1 min-w-0">
@@ -223,7 +223,7 @@ export function ResidentMyDuesScreen() {
                 accessibilityLabel={t('payment_and_invoice_history', 'View Payment and Invoice History')}
               >
                 <View className="flex-row items-center flex-1 min-w-0 me-2">
-                  <View className="w-11 h-11 rounded-xl bg-primary/10 items-center justify-center me-3 shrink-0">
+                  <View className="w-11 h-11 rounded-full bg-primary/10 items-center justify-center me-3 shrink-0">
                     <Icon as={Receipt} size={20} className="text-primary" />
                   </View>
                   <View className="flex-1 min-w-0">
@@ -304,7 +304,7 @@ export function ResidentMyDuesScreen() {
                   return (
                     <View
                       key={invoiceId}
-                      className="bg-card border border-border/60 rounded-2xl p-4 shadow-xs"
+                      className="bg-card rounded-2xl p-4 shadow-xs"
                     >
                       <Pressable
                         onPress={() => handleViewInvoiceDetails(invoiceId)}
@@ -313,7 +313,7 @@ export function ResidentMyDuesScreen() {
                         className="flex-row items-start justify-between mb-3 gap-2 active:opacity-75"
                       >
                         <View className="flex-row items-center flex-1 min-w-0 me-2">
-                          <View className="w-11 h-11 rounded-xl bg-primary/10 items-center justify-center me-3 shrink-0">
+                          <View className="w-11 h-11 rounded-full bg-primary/10 items-center justify-center me-3 shrink-0">
                             <Icon as={Receipt} size={20} className="text-primary" />
                           </View>
                           <View className="flex-1 min-w-0">
@@ -397,7 +397,7 @@ export function ResidentMyDuesScreen() {
                 </Text>
               </View>
 
-              <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
+              <View className="bg-card rounded-2xl p-4 gap-3 shadow-xs">
                 {activeDues.secondaryCompliance.map((arrear: any, idx: number) => (
                   <View key={arrear._id || idx} className="flex-row items-center justify-between">
                     <View className="flex-row items-center flex-1 min-w-0 me-2">

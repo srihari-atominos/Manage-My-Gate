@@ -126,7 +126,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       showsVerticalScrollIndicator={false}
     >
       <View className="gap-1">
-        <Text variant="large" className="font-bold text-foreground">
+        <Text variant="large" className="text-lg font-bold tracking-tight text-foreground">
           Facility Details & Location
         </Text>
         <Text variant="muted" className="text-xs">
@@ -135,7 +135,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       </View>
 
       {/* 1. TOP: General Facility Information */}
-      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
+      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           General Specifications
         </Text>
@@ -188,7 +188,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       </View>
 
       {/* 2. BOTTOM: Facility Cover Photo Dropzone */}
-      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-2.5">
+      <View className="rounded-3xl bg-card p-4 shadow-sm gap-2.5">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Facility Cover Photo (Optional)
         </Text>
@@ -217,7 +217,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
               variant="destructive"
               size="icon"
               onPress={() => updateField('imageUrl', '')}
-              className="absolute top-2 end-2 h-9 w-9 rounded-full z-10"
+              className="absolute top-2 end-2 w-9 rounded-full z-10"
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Remove photo"

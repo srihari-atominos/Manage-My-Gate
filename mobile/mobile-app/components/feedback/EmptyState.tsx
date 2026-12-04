@@ -7,6 +7,8 @@ import { cn } from '../../lib/utils';
 import { Button } from '../ui/button';
 import { useTranslation } from '../../src/utils/i18n';
 import { Icon as UIIcon } from '../ui/icon';
+import Animated from 'react-native-reanimated';
+import { enter } from '../../lib/theme/motion';
 
 export interface EmptyStateProps {
   icon?: LucideIcon;
@@ -35,11 +37,14 @@ export const EmptyState = ({
   }
 
   return (
-    <View className={cn('items-center justify-center px-6 py-10', className)}>
+    <Animated.View entering={enter.fade()} className={cn('items-center justify-center px-6 py-10', className)}>
       {RawIcon && (
-        <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-secondary">
-          <UIIcon as={RawIcon} size={28} className="text-primary" />
-        </View>
+        <Animated.View
+          entering={enter.pop(1)}
+          className="mb-4 h-20 w-20 items-center justify-center rounded-full bg-primary/10"
+        >
+          <UIIcon as={RawIcon} size={32} className="text-primary" />
+        </Animated.View>
       )}
       <Text accessibilityRole="header" className="text-center text-lg font-bold tracking-tight text-foreground">
         {translateText(title)}
@@ -54,6 +59,6 @@ export const EmptyState = ({
           {translateText(actionLabel)}
         </Button>
       )}
-    </View>
+    </Animated.View>
   );
 };

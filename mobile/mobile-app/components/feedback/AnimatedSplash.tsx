@@ -1,49 +1,124 @@
 import * as React from 'react';
-import { Dimensions, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
   runOnJS,
+  useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withDelay,
+  withSequence,
+  withSpring,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSelector } from 'react-redux';
 import { brand, fontFamily, fontSize } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/useTheme';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const MIN_VISIBLE_MS = 120;  // Snappy brand entrance that never holds the app back
-const MAX_VISIBLE_MS = 2000; // Safety fallback timeout so the user is never stuck
-const ZOOM_DURATION = 180;   // Wordmark zooms into the camera fast
-const FLASH_IN_DELAY = 80;   // Flash strikes quickly at peak momentum
-const FLASH_IN_MS = 90;
-const REVEAL_MS = 150;       // Flash & splash overlay dissolve away into dashboard quickly
-const GLOW_OPACITY = 0.17;   // Peak opacity of the brand-orange glow behind the wordmark
+// Entrance: the mark is drawn and the letters settle in about a second.
+const MIN_VISIBLE_MS = 1150; // Long enough for the entrance to finish before the reveal starts
+const MAX_VISIBLE_MS = 2400; // Safety fallback so the user is never stuck on the splash
+const LETTER_STAGGER_MS = 70;
+const DRAW_MS = 720; // House and ring strokes are drawn
+const WINDOW_DELAY_MS = 560; // Window panes light up once the house is drawn
+
+// Exit: an orange iris opens from the mark, the app canvas follows it, then the overlay clears.
+const IRIS_MS = 420;
+const CANVAS_DELAY_MS = 140;
+const CANVAS_MS = 420;
+const CLEAR_MS = 220;
+const EXIT_TOTAL_MS = CANVAS_DELAY_MS + CANVAS_MS + CLEAR_MS;
+
+const GLOW_OPACITY = 1; // Peak opacity of the glow layer (its gradient carries the softness)
+const GLOW_SIZE = 440;
+const WORDMARK_SCALE = 1.35; // The wordmark is drawn at 1x and presented larger
+const IRIS_SIZE = 120; // Diameter of the iris circles before they scale up
+const STROKE_DASH = 40; // Longer than any house stroke, so one dash draws the whole stroke
+const RING_RADIUS = 11.6;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+const settle = Easing.bezier(0.2, 0, 0, 1);
+
+/** One wordmark glyph: rises into place with a soft spring, staggered by `index`. */
+function Glyph({
+  index,
+  reduceMotion,
+  style,
+  children,
+}: {
+  index: number;
+  reduceMotion: boolean;
+  style?: any;
+  children: React.ReactNode;
+}) {
+  const opacity = useSharedValue(reduceMotion ? 1 : 0);
+  const translateY = useSharedValue(reduceMotion ? 0 : 22);
+
+  React.useEffect(() => {
+    if (reduceMotion) return;
+    const delay = 120 + index * LETTER_STAGGER_MS;
+    opacity.value = withDelay(delay, withTiming(1, { duration: 260 }));
+    translateY.value = withDelay(delay, withSpring(0, { damping: 14, stiffness: 190, mass: 0.7 }));
+  }, [index, opacity, reduceMotion, translateY]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+    transform: [{ translateY: translateY.value }],
+  }));
+
+  return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;
+}
+
+/** A house stroke that is drawn from its start as `draw` goes 0 -> 1. */
+function DrawnStroke({
+  d,
+  draw,
+  strokeWidth,
+  opacity,
+}: {
+  d: string;
+  draw: SharedValue<number>;
+  strokeWidth: number;
+  opacity?: number;
+}) {
+  const animatedProps = useAnimatedProps(() => ({
+    strokeDashoffset: STROKE_DASH * (1 - draw.value),
+  }));
+  return (
+    <AnimatedPath
+      d={d}
+      stroke={brand.orange}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeDasharray={STROKE_DASH}
+      animatedProps={animatedProps}
+      opacity={opacity}
+    />
+  );
+}
 
 /**
- * Nahom District + Flipkart Inspired Animated Splash Screen
- * 
+ * App entry animation.
+ *
  * Flow:
- * 1. Brand navy canvas with a soft ambient orange glow.
- * 2. Authentic brand wordmark springs in (0.6x -> 1.0x) with overshoot bounce:
- *    - Modern 'N' & chevron 'A'
- *    - Signature orange House 'H' symbol with 4 white window panes
- *    - Glowing orange ring 'O'
- *    - Modern 'M'
- *    - Hairline District architectural CAD/drafting lines cutting through.
- * 3. "CONNECTED COMMUNITY" subtitle unfurls below in wide tracking.
- * 4. On auth readiness:
- *    - Brand Wordmark surges forward into the camera (1.0x -> 4.5x).
- *    - A flash in the app canvas colour ignites at peak scale.
- *    - Flash dissolves cleanly to unveil the live resident dashboard.
+ * 1. Brand navy canvas; a soft orange glow blooms behind the mark.
+ * 2. The wordmark assembles: N, A, the house "H", the ring "O" and M rise in
+ *    one after another. The house and the ring are drawn stroke by stroke, a
+ *    hairline sweeps across, and the four window panes light up.
+ * 3. "CONNECTED COMMUNITY" settles in below.
+ * 4. When auth is ready, an orange iris opens from the mark, the app canvas
+ *    follows through it, and the overlay clears to show the app.
  *
  * With Reduce Motion on, the wordmark is shown at rest and the splash simply
- * cross-fades away: no spring, zoom or flash.
+ * cross-fades away: no drawing, springs or iris.
  */
 export function AnimatedSplash() {
   const isInitialized = useSelector((state: any) => !!state.auth?.isInitialized);
@@ -53,54 +128,46 @@ export function AnimatedSplash() {
   const exiting = React.useRef(false);
   const reduceMotion = useReducedMotion();
   const { colors } = useTheme();
+  const { width, height } = useWindowDimensions();
 
-  // Reanimated shared values
-  const brandScale = useSharedValue(0.6);
-  const brandOpacity = useSharedValue(0);
-  const brandTranslateY = useSharedValue(12);
+  // Scale that makes an iris circle cover the screen from its centre.
+  const irisCoverScale = (Math.hypot(width, height) / IRIS_SIZE) * 1.1;
 
-  const ambientScale = useSharedValue(0.5);
-  const ambientOpacity = useSharedValue(0);
+  const draw = useSharedValue(reduceMotion ? 1 : 0);
+  const windows = useSharedValue(reduceMotion ? 1 : 0);
+  const sweep = useSharedValue(reduceMotion ? 1 : 0);
 
-  const subTranslateY = useSharedValue(10);
-  const subOpacity = useSharedValue(0);
+  const ambientScale = useSharedValue(reduceMotion ? 1 : 0.5);
+  const ambientOpacity = useSharedValue(reduceMotion ? GLOW_OPACITY : 0);
 
-  const flashOpacity = useSharedValue(0);
+  const subTranslateY = useSharedValue(reduceMotion ? 0 : 10);
+  const subOpacity = useSharedValue(reduceMotion ? 1 : 0);
+
+  const brandScale = useSharedValue(1);
+  const brandOpacity = useSharedValue(1);
+
+  const irisScale = useSharedValue(0);
+  const canvasScale = useSharedValue(0);
   const overlayOpacity = useSharedValue(1);
 
-  // Entrance Sequence
+  // Entrance sequence
   React.useEffect(() => {
-    if (reduceMotion) {
-      // Static brand lockup: no spring, slide or bloom.
-      brandScale.value = 1;
-      brandOpacity.value = 1;
-      brandTranslateY.value = 0;
-      ambientScale.value = 1;
-      ambientOpacity.value = GLOW_OPACITY;
-      subTranslateY.value = 0;
-      subOpacity.value = 1;
-    } else {
-      // 1. Brand Wordmark Springs in with bounce
-      brandScale.value = withTiming(1, {
-        duration: 650,
-        easing: Easing.out(Easing.back(1.3)),
-      });
-      brandOpacity.value = withTiming(1, { duration: 500 });
-      brandTranslateY.value = withTiming(0, {
-        duration: 550,
-        easing: Easing.out(Easing.quad),
-      });
-
-      // 2. Ambient glow blooms
-      ambientScale.value = withTiming(1, { duration: 650 });
+    if (!reduceMotion) {
+      // Glow blooms, then breathes once
       ambientOpacity.value = withTiming(GLOW_OPACITY, { duration: 600 });
-
-      // 3. "CONNECTED COMMUNITY" subtitle follows
-      subTranslateY.value = withDelay(
-        350,
-        withTiming(0, { duration: 450, easing: Easing.out(Easing.quad) })
+      ambientScale.value = withSequence(
+        withTiming(1.08, { duration: 700, easing: settle }),
+        withTiming(1, { duration: 500, easing: Easing.inOut(Easing.quad) })
       );
-      subOpacity.value = withDelay(350, withTiming(1, { duration: 450 }));
+
+      // House and ring are drawn while the letters rise around them
+      draw.value = withDelay(220, withTiming(1, { duration: DRAW_MS, easing: settle }));
+      sweep.value = withDelay(160, withTiming(1, { duration: 620, easing: settle }));
+      windows.value = withDelay(WINDOW_DELAY_MS, withSpring(1, { damping: 11, stiffness: 220, mass: 0.6 }));
+
+      // Tagline follows the wordmark
+      subTranslateY.value = withDelay(620, withTiming(0, { duration: 420, easing: settle }));
+      subOpacity.value = withDelay(620, withTiming(1, { duration: 420 }));
     }
 
     const t1 = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
@@ -110,67 +177,46 @@ export function AnimatedSplash() {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [
-    brandScale,
-    brandOpacity,
-    brandTranslateY,
-    ambientScale,
-    ambientOpacity,
-    subTranslateY,
-    subOpacity,
-    reduceMotion,
-  ]);
+  }, [ambientOpacity, ambientScale, draw, reduceMotion, subOpacity, subTranslateY, sweep, windows]);
 
   const unmount = React.useCallback(() => setMounted(false), []);
 
-  // Stage 4: Flash Dissolves into Dashboard
-  const startReveal = React.useCallback(() => {
-    flashOpacity.value = withTiming(0, { duration: REVEAL_MS });
-    overlayOpacity.value = withTiming(0, { duration: REVEAL_MS }, () => {
-      runOnJS(unmount)();
-    });
-  }, [flashOpacity, overlayOpacity, unmount]);
-
-  // Stage 3: Wordmark Zooms -> Flash strikes -> Unveil dashboard
+  // Exit: iris opens -> canvas follows -> overlay clears
   React.useEffect(() => {
     if (exiting.current || !((isInitialized && minElapsed) || maxElapsed)) return;
     exiting.current = true;
 
-    // Failsafe safety timer: guarantees unmount even if native frame is interrupted
+    // Failsafe: guarantees unmount even if a native frame is interrupted
     const failsafeTimer = setTimeout(() => {
       unmount();
-    }, FLASH_IN_DELAY + FLASH_IN_MS + REVEAL_MS + 300);
+    }, EXIT_TOTAL_MS + 300);
 
     if (reduceMotion) {
       // A plain cross-fade is the only movement; it must still run with Reduce Motion on.
-      overlayOpacity.value = withTiming(
-        0,
-        { duration: FLASH_IN_DELAY + FLASH_IN_MS + REVEAL_MS, reduceMotion: ReduceMotion.Never },
-        () => {
-          runOnJS(unmount)();
-        }
-      );
+      overlayOpacity.value = withTiming(0, { duration: 320, reduceMotion: ReduceMotion.Never }, () => {
+        runOnJS(unmount)();
+      });
       return () => {
         clearTimeout(failsafeTimer);
       };
     }
 
-    // 1. Brand Wordmark surges forward into camera (1.0x -> 4.5x)
-    brandScale.value = withTiming(4.5, {
-      duration: ZOOM_DURATION,
-      easing: Easing.bezier(0.3, 0, 0.8, 1),
-    });
-    ambientScale.value = withTiming(4.5, { duration: ZOOM_DURATION });
+    // 1. The mark gathers itself as the iris opens over it
+    brandScale.value = withTiming(0.9, { duration: IRIS_MS, easing: settle });
+    brandOpacity.value = withTiming(0, { duration: IRIS_MS * 0.7 });
+    subOpacity.value = withTiming(0, { duration: 160 });
+    ambientOpacity.value = withTiming(0, { duration: IRIS_MS });
 
-    // 2. Subtitle fades out cleanly
-    subTranslateY.value = withTiming(15, { duration: 200 });
-    subOpacity.value = withTiming(0, { duration: 200 });
-
-    // 3. Flash strikes 220ms into the zoom at peak momentum
-    flashOpacity.value = withDelay(
-      FLASH_IN_DELAY,
-      withTiming(1, { duration: FLASH_IN_MS }, () => {
-        runOnJS(startReveal)();
+    // 2. Orange iris, then the app canvas through it
+    const open = Easing.bezier(0.6, 0, 0.2, 1);
+    irisScale.value = withTiming(irisCoverScale, { duration: IRIS_MS, easing: open });
+    canvasScale.value = withDelay(
+      CANVAS_DELAY_MS,
+      withTiming(irisCoverScale, { duration: CANVAS_MS, easing: open }, () => {
+        // 3. Overlay clears to reveal the live app underneath
+        overlayOpacity.value = withTiming(0, { duration: CLEAR_MS }, () => {
+          runOnJS(unmount)();
+        });
       })
     );
 
@@ -181,28 +227,24 @@ export function AnimatedSplash() {
     isInitialized,
     minElapsed,
     maxElapsed,
+    ambientOpacity,
+    brandOpacity,
     brandScale,
-    ambientScale,
-    subTranslateY,
-    subOpacity,
-    flashOpacity,
+    canvasScale,
+    irisCoverScale,
+    irisScale,
     overlayOpacity,
-    startReveal,
+    subOpacity,
     unmount,
     reduceMotion,
   ]);
 
-  // Animated Styles
-  const overlayStyle = useAnimatedStyle(() => ({
-    opacity: overlayOpacity.value,
-  }));
+  // Animated styles
+  const overlayStyle = useAnimatedStyle(() => ({ opacity: overlayOpacity.value }));
 
   const brandStyle = useAnimatedStyle(() => ({
     opacity: brandOpacity.value,
-    transform: [
-      { translateY: brandTranslateY.value },
-      { scale: brandScale.value },
-    ],
+    transform: [{ scale: brandScale.value * WORDMARK_SCALE }],
   }));
 
   const ambientStyle = useAnimatedStyle(() => ({
@@ -215,9 +257,22 @@ export function AnimatedSplash() {
     transform: [{ translateY: subTranslateY.value }],
   }));
 
-  const flashStyle = useAnimatedStyle(() => ({
-    opacity: flashOpacity.value,
+  const sweepStyle = useAnimatedStyle(() => ({
+    opacity: 0.18 * sweep.value,
+    transform: [{ scaleX: sweep.value }],
   }));
+
+  const windowStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, windows.value),
+    transform: [{ scale: windows.value }],
+  }));
+
+  const ringProps = useAnimatedProps(() => ({
+    strokeDashoffset: RING_LENGTH * (1 - draw.value),
+  }));
+
+  const irisStyle = useAnimatedStyle(() => ({ transform: [{ scale: irisScale.value }] }));
+  const canvasStyle = useAnimatedStyle(() => ({ transform: [{ scale: canvasScale.value }] }));
 
   if (!mounted) return null;
 
@@ -228,23 +283,32 @@ export function AnimatedSplash() {
     >
       <StatusBar barStyle="light-content" />
 
-      {/* Ambient Radial Orange Glow */}
-      <Animated.View style={[ambientStyle, styles.ambientGlow]} />
+      {/* Ambient orange glow */}
+      <Animated.View style={[ambientStyle, styles.ambientGlow]}>
+        <Svg width={GLOW_SIZE} height={GLOW_SIZE}>
+          <Defs>
+            <RadialGradient id="splashGlow" cx="50%" cy="50%" r="50%">
+              <Stop offset="0%" stopColor={brand.orange} stopOpacity={0.3} />
+              <Stop offset="45%" stopColor={brand.orange} stopOpacity={0.1} />
+              <Stop offset="100%" stopColor={brand.orange} stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={GLOW_SIZE / 2} cy={GLOW_SIZE / 2} r={GLOW_SIZE / 2} fill="url(#splashGlow)" />
+        </Svg>
+      </Animated.View>
 
-      {/* Center Stack: Animated Brand Wordmark + Subtitle */}
-      <View style={styles.centerContent}>
-        {/* District-Style Brand Wordmark with Signature House 'H' */}
-        <Animated.View style={[brandStyle, styles.wordmarkRow]}>
-          {/* Architectural CAD / Sketch Lines (District Style) */}
-          <View style={styles.sketchLineHorizontal} />
-          <View style={styles.sketchLineDiagonal1} />
-          <View style={styles.sketchLineDiagonal2} />
+      {/* Wordmark + tagline */}
+      <Animated.View style={[brandStyle, styles.centerContent]}>
+        <View style={styles.wordmarkRow}>
+          {/* Hairline that sweeps across behind the letters */}
+          <Animated.View style={[styles.sweepLine, { width: width * 0.7, left: -width * 0.1 }, sweepStyle]} />
 
-          {/* 'N' */}
-          <Text style={styles.letterWhite}>N</Text>
+          <Glyph index={0} reduceMotion={reduceMotion}>
+            <Text style={styles.letterWhite}>N</Text>
+          </Glyph>
 
-          {/* Futuristic Chevron 'A' */}
-          <View style={styles.letterA}>
+          {/* Chevron 'A' */}
+          <Glyph index={1} reduceMotion={reduceMotion} style={styles.letterA}>
             <Svg width={24} height={30} viewBox="0 0 24 30" fill="none">
               <Path
                 d="M 3 28 L 12 3 L 21 28"
@@ -254,69 +318,59 @@ export function AnimatedSplash() {
                 strokeLinejoin="round"
               />
             </Svg>
-          </View>
+          </Glyph>
 
-          {/* Signature House 'H' Symbol with 4 window panes */}
-          <View style={styles.houseH}>
+          {/* Signature house 'H': drawn stroke by stroke, then its windows light up */}
+          <Glyph index={2} reduceMotion={reduceMotion} style={styles.houseH}>
             <Svg width={34} height={38} viewBox="0 0 34 38" fill="none">
-              {/* Pitched Gable Roof */}
-              <Path
-                d="M 2 15 L 17 3 L 32 15"
-                stroke={brand.orange}
-                strokeWidth={3.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {/* Left Vertical Pillar Leg */}
-              <Path
-                d="M 6 13 L 6 34"
-                stroke={brand.orange}
-                strokeWidth={3.8}
-                strokeLinecap="round"
-              />
-              {/* Right Vertical Pillar Leg */}
-              <Path
-                d="M 28 13 L 28 34"
-                stroke={brand.orange}
-                strokeWidth={3.8}
-                strokeLinecap="round"
-              />
-              {/* Horizontal Crossbar of 'H' */}
-              <Path
-                d="M 6 24 L 28 24"
-                stroke={brand.orange}
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                opacity={0.6}
-              />
-              {/* 4-Pane Window */}
-              <Rect x={12} y={10} width={4} height={4} rx={0.5} fill={brand.white} />
-              <Rect x={18} y={10} width={4} height={4} rx={0.5} fill={brand.white} />
-              <Rect x={12} y={16} width={4} height={4} rx={0.5} fill={brand.white} />
-              <Rect x={18} y={16} width={4} height={4} rx={0.5} fill={brand.white} />
+              <DrawnStroke d="M 2 15 L 17 3 L 32 15" draw={draw} strokeWidth={3.8} />
+              <DrawnStroke d="M 6 34 L 6 13" draw={draw} strokeWidth={3.8} />
+              <DrawnStroke d="M 28 34 L 28 13" draw={draw} strokeWidth={3.8} />
+              <DrawnStroke d="M 6 24 L 28 24" draw={draw} strokeWidth={2.5} opacity={0.6} />
             </Svg>
-          </View>
+            <Animated.View style={[styles.windowPanes, windowStyle]}>
+              <Svg width={34} height={38} viewBox="0 0 34 38" fill="none">
+                <Rect x={12} y={10} width={4} height={4} rx={0.5} fill={brand.white} />
+                <Rect x={18} y={10} width={4} height={4} rx={0.5} fill={brand.white} />
+                <Rect x={12} y={16} width={4} height={4} rx={0.5} fill={brand.white} />
+                <Rect x={18} y={16} width={4} height={4} rx={0.5} fill={brand.white} />
+              </Svg>
+            </Animated.View>
+          </Glyph>
 
-          {/* Glowing Orange Ring 'O' */}
-          <View style={styles.ringO} />
+          {/* Orange ring 'O', drawn clockwise from the top */}
+          <Glyph index={3} reduceMotion={reduceMotion} style={styles.ringO}>
+            <Svg width={28} height={28} viewBox="0 0 28 28" fill="none">
+              <AnimatedCircle
+                cx={14}
+                cy={14}
+                r={RING_RADIUS}
+                stroke={brand.orange}
+                strokeWidth={4.8}
+                strokeLinecap="round"
+                strokeDasharray={RING_LENGTH}
+                animatedProps={ringProps}
+                transform="rotate(-90 14 14)"
+              />
+            </Svg>
+          </Glyph>
 
-          {/* 'M' */}
-          <Text style={styles.letterWhite}>M</Text>
-        </Animated.View>
+          <Glyph index={4} reduceMotion={reduceMotion}>
+            <Text style={styles.letterWhite}>M</Text>
+          </Glyph>
+        </View>
 
-        {/* Subtitle: "CONNECTED COMMUNITY" with Orange Accent */}
+        {/* Tagline */}
         <Animated.View style={[subStyle, styles.subRow]}>
           <Text style={styles.subText}>
             CONNECTED <Text style={styles.subAccent}>COMMUNITY</Text>
           </Text>
         </Animated.View>
-      </View>
+      </Animated.View>
 
-      {/* Fullscreen flash wipe in the canvas colour, so it dissolves straight into the app */}
-      <Animated.View
-        pointerEvents="none"
-        style={[StyleSheet.absoluteFill, flashStyle, styles.flashOverlay, { backgroundColor: colors.background }]}
-      />
+      {/* Iris reveal: orange first, then the app canvas colour through it */}
+      <Animated.View pointerEvents="none" style={[styles.iris, { backgroundColor: brand.orange }, irisStyle]} />
+      <Animated.View pointerEvents="none" style={[styles.iris, { backgroundColor: colors.background }, canvasStyle]} />
     </Animated.View>
   );
 }
@@ -334,10 +388,8 @@ const styles = StyleSheet.create({
   },
   ambientGlow: {
     position: 'absolute',
-    width: 320,
-    height: 320,
-    borderRadius: 160,
-    backgroundColor: brand.orange,
+    width: GLOW_SIZE,
+    height: GLOW_SIZE,
   },
   wordmarkRow: {
     position: 'relative',
@@ -348,37 +400,34 @@ const styles = StyleSheet.create({
     gap: 7,
     zIndex: 5,
   },
-  sketchLineHorizontal: {
+  sweepLine: {
     position: 'absolute',
     height: 1,
-    width: SCREEN_WIDTH * 0.7,
-    left: -SCREEN_WIDTH * 0.1,
     top: '50%',
     backgroundColor: brand.white,
-    opacity: 0.18,
-    pointerEvents: 'none',
   },
-  sketchLineDiagonal1: {
+  windowPanes: {
     position: 'absolute',
-    width: 1,
-    height: 75,
-    left: '25%',
-    top: -20,
-    transform: [{ rotate: '24deg' }],
-    backgroundColor: brand.white,
-    opacity: 0.18,
-    pointerEvents: 'none',
+    top: 0,
+    left: 1,
+    width: 34,
+    height: 38,
   },
-  sketchLineDiagonal2: {
+  ringO: {
+    width: 28,
+    height: 28,
+    marginHorizontal: 2,
+    shadowColor: brand.orange,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.7,
+    shadowRadius: 12,
+  },
+  iris: {
     position: 'absolute',
-    width: 1,
-    height: 85,
-    left: '75%',
-    top: -24,
-    transform: [{ rotate: '-18deg' }],
-    backgroundColor: brand.white,
-    opacity: 0.18,
-    pointerEvents: 'none',
+    width: IRIS_SIZE,
+    height: IRIS_SIZE,
+    borderRadius: IRIS_SIZE / 2,
+    zIndex: 50,
   },
   letterWhite: {
     fontSize: fontSize['4xl'],
@@ -405,21 +454,8 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 8,
   },
-  ringO: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 4.8,
-    borderColor: brand.orange,
-    marginHorizontal: 2,
-    shadowColor: brand.orange,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 12,
-    elevation: 8,
-  },
   subRow: {
-    marginTop: 18,
+    marginTop: 14,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 5,
@@ -434,9 +470,6 @@ const styles = StyleSheet.create({
   subAccent: {
     color: brand.orange,
     letterSpacing: 4,
-  },
-  flashOverlay: {
-    zIndex: 50,
   },
 });
 

@@ -158,7 +158,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
       ) : null}
 
       {/* 2. Reservation Overview */}
-      <DetailSection title={t('amenity_booking_overview', 'Reservation Overview')} className="bg-card border border-border shadow-xs">
+      <DetailSection title={t('amenity_booking_overview', 'Reservation Overview')}>
         <DetailRow label={t('facility', 'Facility')} value={facility.name} />
         <DetailRow
           label={t('archetype', 'Category')}
@@ -181,7 +181,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
       {/* Staff Booking Notice */}
       {isStaffBooking ? (
         <View testID="staff-booking-notice" className="bg-status-info/10 border border-status-info/30 p-4 rounded-2xl gap-1">
-          <Text className="font-semibold text-sm text-foreground">
+          <Text className="text-base font-bold text-foreground">
             {t('amenity_booking_staff_for', 'Booking for {name}', { name: staffBookingFor })}
           </Text>
           <Text variant="muted" className="text-xs">
@@ -206,7 +206,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
       )}
 
       {/* 3. Amounts & Pricing Breakdown */}
-      <DetailSection title={t('amenity_booking_amounts', 'Price & Payment Details')} className="bg-card border border-border shadow-xs">
+      <DetailSection title={t('amenity_booking_amounts', 'Price & Payment Details')}>
         {schedule ? (
           <>
             <DetailRow
@@ -283,8 +283,8 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
 
       {/* 4. Payment Method Selector */}
       {mustPayNow && !isHoldExpired ? (
-        <View className="bg-card p-4 rounded-2xl border border-border gap-3 shadow-xs">
-          <Text className="font-semibold text-sm text-foreground">{t('amenity_booking_pay_with', 'Pay with')}</Text>
+        <View className="bg-card p-4 rounded-3xl gap-3 shadow-sm">
+          <Text className="text-base font-bold text-foreground">{t('amenity_booking_pay_with', 'Pay with')}</Text>
           <RadioGroup
             options={methodOptions}
             value={paymentMethod}
@@ -292,7 +292,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
           />
           {walletShort ? (
             <View className="pt-2 border-t border-border/50 gap-2">
-              <Text className="text-xs text-destructive font-medium">
+              <Text className="text-xs font-medium text-danger">
                 {t(
                   'amenity_booking_wallet_short',
                   'Wallet balance is insufficient. Switch to Online Payment (GPay, PhonePe, UPI) or Top Up.',
@@ -339,11 +339,11 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
             variant="outline"
             onPress={onRestartBooking}
             disabled={confirming}
-            className="h-12 px-4 rounded-xl flex-row items-center gap-1.5"
+            className="px-4 flex-row items-center gap-1.5"
             accessibilityLabel="Change details"
           >
             <RotateCcw size={16} className="text-foreground" />
-            <Text className="font-semibold text-foreground text-xs sm:text-sm">
+            <Text className="font-semibold text-foreground text-xs">
               {t('change', 'Change')}
             </Text>
           </Button>
@@ -353,10 +353,10 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
           onPress={onConfirm}
           disabled={isHoldExpired || confirming || walletShort}
           loading={confirming}
-          className="flex-1 h-12 rounded-xl"
+          className="flex-1"
           accessibilityLabel={t('amenity_booking_confirm_button', 'Confirm booking')}
         >
-          <Text className="font-bold text-sm sm:text-base text-primary-foreground">{ctaLabel}</Text>
+          <Text className="font-bold text-sm text-primary-foreground">{ctaLabel}</Text>
         </Button>
       </View>
     </View>

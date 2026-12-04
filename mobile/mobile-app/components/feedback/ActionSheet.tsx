@@ -47,7 +47,7 @@ export const ActionSheet = ({
         </Text>
       )}
 
-      <View className="overflow-hidden rounded-2xl bg-muted">
+      <View className="overflow-hidden rounded-3xl bg-muted">
         {options.map((option, index) => {
           const Icon = option.icon;
           return (
@@ -90,9 +90,9 @@ export const ActionSheet = ({
             sheetRef.current?.close();
           }}
           accessibilityRole="button"
-          className="mt-4 min-h-14 items-center justify-center rounded-2xl bg-muted px-4 active:bg-border/60"
+          className="mt-4 min-h-control items-center justify-center rounded-full bg-secondary px-4 active:opacity-85"
         >
-          <Text className="text-base font-bold text-foreground">
+          <Text className="text-base font-bold text-secondary-foreground">
             Cancel
           </Text>
         </Pressable>

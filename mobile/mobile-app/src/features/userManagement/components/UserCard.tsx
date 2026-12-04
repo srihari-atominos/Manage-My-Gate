@@ -79,7 +79,7 @@ export const UserCard: React.FC<UserCardProps> = ({
   return (
     <>
       <View
-        className={cn('mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}
+        className={cn('mb-3 rounded-2xl bg-card p-4 shadow-xs', className)}
       >
         {/* Top Section: Avatar + Details (Left) and Status + Menu Button (Right) */}
         <View className="flex-row items-start gap-3">
@@ -91,7 +91,7 @@ export const UserCard: React.FC<UserCardProps> = ({
 
           {/* Name, Email */}
           <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {user.name}
             </Text>
             <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>

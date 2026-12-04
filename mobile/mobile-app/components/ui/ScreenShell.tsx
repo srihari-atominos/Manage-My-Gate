@@ -9,12 +9,9 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  Easing,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
+import { StatusBar } from 'expo-status-bar';
+import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useRouter, usePathname, useNavigation } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
@@ -32,6 +29,11 @@ import { useBottomNavScroll } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
 import { AppBackground } from './AppBackground';
 import { useTabletLayout } from '../../src/hooks/useTabletLayout';
+import { enter } from '../../lib/theme/motion';
+import { useTheme } from '../../lib/theme/useTheme';
+
+/** How far the content sheet rises over the navy header band. */
+const SHEET_OVERLAP = 20;
 
 // Overlays are only needed on demand; keep them out of the initial screen render path.
 const RoleSwitchModal = lazyComponent(
@@ -67,7 +69,7 @@ export interface ScreenShellProps {
   showBottomNav?: boolean;       // Render bottom navigation bar
   hideBottomNav?: boolean;       // Explicitly hide bottom navigation bar
   hideHeader?: boolean;          // Explicitly hide top navigation bar (for wizard flows with custom headers)
-  collapsibleHeader?: boolean;   // Move top header up/down dynamically with scroll (default: true)
+  collapsibleHeader?: boolean;   // Kept for API compatibility; the navy header band stays fixed
   showIconWithBackButton?: boolean; // Show icon badge even when back button is active (default: false)
   showGlobalNavButton?: boolean; // Force show compass navigation button even with headerRight (default: false)
   loaderVariant?: 'skeleton' | 'spinner' | 'none'; // Defines what loader to show when loading
@@ -98,12 +100,13 @@ export function ScreenShell({
   disableInteractionDeferral = false,
 }: ScreenShellProps) {
   const { fullWidthStyle } = useTabletLayout();
+  const { colors } = useTheme();
   const router = useRouter();
   const pathname = usePathname() || '';
   const insets = useSafeAreaInsets();
   const supportEmail = useSupportEmail();
   const { t, translateText, language } = useTranslation();
-  const { isCompact, setIsCompact, scrollHandlerProps, headerTranslateY, registerScrollRef } = useBottomNavScroll();
+  const { setIsCompact, scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
   const scrollableRef = React.useRef<any>(null);
 
   React.useEffect(() => {
@@ -111,13 +114,6 @@ export function ScreenShell({
       return registerScrollRef(scrollableRef);
     }
   }, [scrollable, registerScrollRef]);
-
-  const headerAnimatedStyle = useAnimatedStyle(() => {
-    if (!collapsibleHeader) return { transform: [{ translateY: 0 }] };
-    return {
-      transform: [{ translateY: headerTranslateY ? headerTranslateY.value : 0 }],
-    };
-  });
 
   // Reset scroll compact state on route change so every screen begins fully expanded
   React.useEffect(() => {
@@ -228,94 +224,120 @@ export function ScreenShell({
   const hasChildren = React.Children.toArray(children).filter(Boolean).length > 0;
   const topInsetPadding = Math.max(insets.top, 12);
 
+  const showHeader = !hideHeader;
+
   return (
-    <View className={cn('flex-1 bg-background relative', className)}>
-      {/* Global Luxury Warm Peach-to-Ivory Background Layer */}
-      <AppBackground />
+    <View className={cn('flex-1 relative', showHeader ? 'bg-navy' : 'bg-background', className)}>
+      {/* The header is a navy band, so status-bar content is light while this screen is on top. */}
+      {showHeader ? <StatusBar style="light" /> : null}
 
-      {/* Standard screens own this inset. Full-screen flows render a custom
+      {/* Header band: navy surface carrying the title, back button and actions.
+          Standard screens own the top inset here; full-screen flows render a custom
           header which already includes the device safe area. */}
-      {!hideHeader && (
-        <View
-          style={{ height: topInsetPadding }}
-          className="bg-transparent z-30"
-        />
-      )}
+      {showHeader && (
+        <View style={{ paddingTop: topInsetPadding }} className="z-30 overflow-hidden bg-navy">
+          {/* Soft brand glow and rings in the top-right corner of the band */}
+          <View pointerEvents="none" className="absolute inset-0">
+            <Svg width="100%" height="100%" viewBox="0 0 360 120" preserveAspectRatio="xMaxYMin slice">
+              <Defs>
+                <RadialGradient id="shellHeaderGlow" cx="100%" cy="0%" r="70%">
+                  <Stop offset="0%" stopColor={colors.primary} stopOpacity={0.34} />
+                  <Stop offset="60%" stopColor={colors.primary} stopOpacity={0.06} />
+                  <Stop offset="100%" stopColor={colors.primary} stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Rect x="0" y="0" width="360" height="120" fill="url(#shellHeaderGlow)" />
+              <Circle cx="338" cy="8" r="54" stroke={colors.onNavy} strokeOpacity={0.08} strokeWidth={1} fill="none" />
+              <Circle cx="338" cy="8" r="92" stroke={colors.onNavy} strokeOpacity={0.05} strokeWidth={1} fill="none" />
+            </Svg>
+          </View>
 
-      {/* Header row (seamless transparent header showing warm peach gradient) */}
-      {!hideHeader && (
-        <Animated.View
-          style={headerAnimatedStyle}
-          className="bg-transparent px-screen tablet:px-6 pt-1 pb-3 z-30"
-        >
-          <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
-            {/* Main Action & Title Row: Back button, Icon, Title and Action slot perfectly aligned */}
-            <View className="flex-row items-center justify-between gap-2 min-h-[44px]">
-              <View className="flex-row items-center flex-1 min-w-0 me-1">
-                {showBackButton && (
+          <Animated.View
+            entering={enter.fade(0)}
+            className="px-screen tablet:px-6 pt-1"
+            style={{ paddingBottom: SHEET_OVERLAP + 14 }}
+          >
+            <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
+              {/* Main Action & Title Row: Back button, Icon, Title and Action slot perfectly aligned */}
+              <View className="flex-row items-center justify-between gap-2 min-h-[44px]">
+                <View className="flex-row items-center flex-1 min-w-0 me-1">
+                  {showBackButton && (
+                    <Pressable
+                      onPress={executeBackNavigation}
+                      className="me-3 h-touch w-touch items-center justify-center rounded-full bg-navy-foreground/10 active:bg-navy-foreground/20 shrink-0"
+                      hitSlop={4}
+                      accessibilityRole="button"
+                      accessibilityLabel="Go back"
+                    >
+                      <Icon as={ChevronLeft} size={20} className="text-navy-foreground" />
+                    </Pressable>
+                  )}
+
+                  {DynamicIcon && (!showBackButton || showIconWithBackButton) ? (
+                    <View className="me-3 size-10 rounded-full bg-primary items-center justify-center shrink-0">
+                      <Icon as={DynamicIcon} size={20} className="text-primary-foreground" />
+                    </View>
+                  ) : null}
+
+                  {/* Double Tap Gesture Header Area with Unified Title & Subtitle */}
                   <Pressable
-                    onPress={executeBackNavigation}
-                    className="me-3 h-touch w-touch items-center justify-center rounded-full bg-card active:bg-muted shrink-0 border border-border/60 shadow-xs"
-                    hitSlop={4}
-                    accessibilityRole="button"
-                    accessibilityLabel="Go back"
+                    onPress={handleHeaderPress}
+                    className="flex-1 justify-center active:opacity-80 min-w-0"
+                    accessibilityHint="Double tap header title to switch active Role or Villa Unit"
                   >
-                    <Icon as={ChevronLeft} size={20} className="text-foreground" />
-                  </Pressable>
-                )}
-
-                {DynamicIcon && (!showBackButton || showIconWithBackButton) ? (
-                  <View className="me-3 size-10 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-                    <Icon as={DynamicIcon} size={20} className="text-primary" />
-                  </View>
-                ) : null}
-
-                {/* Double Tap Gesture Header Area with Unified Title & Subtitle */}
-                <Pressable
-                  onPress={handleHeaderPress}
-                  className="flex-1 justify-center active:opacity-80 min-w-0"
-                  accessibilityHint="Double tap header title to switch active Role or Villa Unit"
-                >
-                  <Text
-                    numberOfLines={1}
-                    minimumFontScale={0.75}
-                    className="text-foreground text-xl tablet:text-2xl font-bold tracking-tight leading-tight"
-                  >
-                    {translateText(title)}
-                  </Text>
-                  {subtitle ? (
                     <Text
                       numberOfLines={1}
-                      className="text-xs tablet:text-sm text-muted-foreground font-medium leading-snug mt-0.5"
+                      minimumFontScale={0.75}
+                      className="text-navy-foreground text-xl tablet:text-2xl font-bold tracking-tight leading-tight"
                     >
-                      {translateText(subtitle)}
+                      {translateText(title)}
                     </Text>
-                  ) : null}
-                </Pressable>
-              </View>
-
-              {/* Header Right Action Slots + Global Navigation Trigger Button */}
-              {(headerRight || showGlobalNavButton) ? (
-                <View className="flex-row items-center gap-1.5 shrink-0">
-                  {headerRight ? headerRight : null}
-
-                  {showGlobalNavButton ? (
-                    <TouchableOpacity
-                      activeOpacity={0.8}
-                      onPress={() => setShowGlobalNavModal(true)}
-                      className="h-touch w-touch rounded-full bg-card border border-border/60 items-center justify-center shadow-xs"
-                      accessibilityRole="button"
-                      accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
-                    >
-                      <Icon as={Compass} size={18} className="text-foreground" />
-                    </TouchableOpacity>
-                  ) : null}
+                    {subtitle ? (
+                      <Text
+                        numberOfLines={1}
+                        className="text-xs tablet:text-sm text-navy-foreground/70 font-medium leading-snug mt-0.5"
+                      >
+                        {translateText(subtitle)}
+                      </Text>
+                    ) : null}
+                  </Pressable>
                 </View>
-              ) : null}
+
+                {/* Header Right Action Slots + Global Navigation Trigger Button.
+                    Actions sit in a light capsule so any button style stays legible on navy. */}
+                {(headerRight || showGlobalNavButton) ? (
+                  <View className="flex-row items-center gap-1.5 shrink-0">
+                    {headerRight ? (
+                      <View className="flex-row items-center rounded-full bg-card p-0.5">{headerRight}</View>
+                    ) : null}
+
+                    {showGlobalNavButton ? (
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={() => setShowGlobalNavModal(true)}
+                        className="h-touch w-touch rounded-full bg-navy-foreground/10 items-center justify-center"
+                        accessibilityRole="button"
+                        accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
+                      >
+                        <Icon as={Compass} size={18} className="text-navy-foreground" />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                ) : null}
+              </View>
             </View>
-          </View>
-        </Animated.View>
+          </Animated.View>
+        </View>
       )}
+
+      {/* Content sheet: the canvas rises over the header band with rounded top corners. */}
+      <Animated.View
+        entering={showHeader ? enter.rise(1) : undefined}
+        className={cn('flex-1 bg-background', showHeader && 'z-30 overflow-hidden rounded-t-3xl')}
+        style={showHeader ? { marginTop: -SHEET_OVERLAP } : undefined}
+      >
+      {/* Calm canvas wash shared with the rest of the app */}
+      <AppBackground />
 
       {/* Error banner */}
       {error ? (
@@ -393,6 +415,8 @@ Time: ${new Date().toISOString()}`
           </View>
         </KeyboardAvoidingView>
       )}
+
+      </Animated.View>
 
       {/* Global Easy Navigation Modal (Triggered from Compass Icon Button) */}
       {showGlobalNavModal && (

@@ -186,8 +186,8 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
       loading={hasPermission && loading && transactions.length === 0}>
       {!hasPermission ? (
         <View className="flex-1 items-center justify-center bg-background p-6">
-          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-            <Icon as={ShieldAlert} size={32} className="text-destructive" />
+          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-danger-soft">
+            <Icon as={ShieldAlert} size={32} className="text-danger" />
           </View>
           <Text className="mb-2 text-center font-bold text-xl text-foreground">
             Access Denied
@@ -214,7 +214,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
           />
 
           {/* 2. Premium Pill Tabs (Matching users.tsx & villas.tsx) */}
-          <View className="pb-3 border-b border-border/30">
+          <View className="pb-3 border-b border-border">
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -234,7 +234,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}>
                     <Text
-                      className={`text-[13px] font-bold tracking-wide ${
+                      className={`text-xs font-bold tracking-wide ${
                         isActive ? 'text-white' : 'text-muted-foreground'
                       }`}>
                       {tab.label}
@@ -246,29 +246,29 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
           </View>
 
           {/* 3. Export Toolbar & Active Filter Status (Matching staff.tsx) */}
-          <View className="px-4 py-2.5 flex-row items-center justify-between border-b border-border/40 bg-muted/20">
+          <View className="px-4 py-2.5 flex-row items-center justify-between border-b border-border bg-muted">
             <View className="flex-row items-center flex-1 me-2 flex-wrap gap-1.5">
               <Text className="text-xs text-muted-foreground font-medium">
                 {pagination.totalRecords} {pagination.totalRecords === 1 ? 'record' : 'records'}
               </Text>
               <View className="mx-1 h-3 w-px bg-border/60" />
-              <View className="px-2 py-0.5 rounded-full bg-muted/60 border border-border/50">
-                <Text className="text-[10px] font-bold text-foreground uppercase tracking-wide">
+              <View className="px-2 py-0.5 rounded-full bg-muted">
+                <Text className="text-micro font-bold text-foreground uppercase tracking-wide">
                   {filters.period}
                 </Text>
               </View>
 
               {filters.domain !== 'ALL' && (
                 <View className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20">
-                  <Text className="text-[10px] font-bold uppercase tracking-wide text-primary">
+                  <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
                     {filters.domain}
                   </Text>
                 </View>
               )}
 
               {filters.status !== 'ALL' && (
-                <View className="px-2 py-0.5 rounded-full bg-muted/60 border border-border/50">
-                  <Text className="text-[10px] font-bold uppercase tracking-wide text-foreground">
+                <View className="px-2 py-0.5 rounded-full bg-muted">
+                  <Text className="text-micro font-bold uppercase tracking-widest text-foreground">
                     {filters.status}
                   </Text>
                 </View>
@@ -278,9 +278,9 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                 <TouchableOpacity
                   onPress={clearFilters}
                   activeOpacity={0.7}
-                  className="flex-row items-center px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40 ms-0.5">
-                  <Icon as={RotateCcw} size={10} className="text-rose-600 dark:text-rose-400 me-1" />
-                  <Text className="text-[9px] font-bold text-rose-600 dark:text-rose-400">
+                  className="flex-row items-center px-2 py-0.5 rounded-full bg-danger-soft border border-danger/20 ms-0.5">
+                  <Icon as={RotateCcw} size={10} className="text-danger me-1" />
+                  <Text className="text-2xs font-bold text-danger">
                     Reset
                   </Text>
                 </TouchableOpacity>
@@ -327,13 +327,13 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
             ListHeaderComponent={
               transactions.length > 0 ? (
-                <View className="mb-4 p-3.5 rounded-2xl bg-card border border-border/40 shadow-xs flex-row items-center justify-between">
+                <View className="mb-4 p-3.5 rounded-2xl bg-card shadow-xs flex-row items-center justify-between">
                   {/* Inflow */}
                   <View className="items-center flex-1">
                     <Text className="text-xs font-medium text-muted-foreground mb-0.5">
                       Inflow
                     </Text>
-                    <Text className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                    <Text className="text-sm font-bold text-success">
                       +{formatINR(filteredInflow)}
                     </Text>
                   </View>

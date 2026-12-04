@@ -189,7 +189,7 @@ export function AdminCalendarFilterDrawer({
   const renderFacilitySection = () => (
     <View className="gap-3 pt-1">
       {/* Search Input for Facilities */}
-      <View className="rounded-2xl border border-border/40 bg-card p-2 shadow-sm">
+      <View className="rounded-2xl bg-card p-2 shadow-sm">
         <View className="h-11 flex-row items-center rounded-xl border border-border/60 bg-background/70 px-3.5 shadow-xs">
           <Icon as={Search} size={18} className="text-muted-foreground me-2.5 shrink-0" />
           <RNTextInput

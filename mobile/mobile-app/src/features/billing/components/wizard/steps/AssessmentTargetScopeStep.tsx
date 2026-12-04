@@ -107,7 +107,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
       />
 
       {/* ── CHARGE TO RESIDENT ROLES CHECKBOXES ───────────────────────── */}
-      <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
         <View className="flex-row items-center justify-between gap-3">
           <Text className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Charge To Resident Roles * ({checkedRoles.length} selected)
@@ -163,17 +163,17 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: isChecked }}
                 className={`min-h-touch flex-row items-center gap-2 rounded-full border px-3.5 ${
-                  isChecked ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                  isChecked ? 'border-primary bg-primary' : 'border-border bg-card'
                 }`}
               >
                 <Icon
                   as={isChecked ? CheckSquare : Square}
                   size={16}
-                  className={isChecked ? 'text-background' : 'text-muted-foreground'}
+                  className={isChecked ? 'text-primary-foreground' : 'text-muted-foreground'}
                 />
                 <Text
                   className={`text-xs font-semibold ${
-                    isChecked ? 'text-background' : 'text-foreground'
+                    isChecked ? 'text-primary-foreground' : 'text-foreground'
                   }`}
                 >
                   {role.name}
@@ -220,7 +220,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
       {/* ── SPECIFIC UNITS QUICK FILTER PRESETS & CHECKLIST ─────────────── */}
       {isSpecificUnits && (
-        <View className="gap-3.5 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3.5 rounded-2xl bg-card p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-3">
             <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
               <Icon as={Filter} size={16} className="text-muted-foreground" />
@@ -345,7 +345,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
       {/* ── SCOPE CHECKLIST SELECTOR TABLE ───────────────────────────── */}
       {showScopeTable && (
-        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-3">
             <Text className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {isSpecificUsers ? 'Select Residents' : 'Granular Unit Exclusion'} ({selectedIds.length} active)

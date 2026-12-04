@@ -44,7 +44,6 @@ export function BookingCheckoutModal({
   onTopUp,
 }: BookingCheckoutModalProps) {
   if (!visible || !amenity) return null;
-  
   const isDaily = amenity.pricing?.pricingType === 'daily';
   if (!isDaily && !slot) return null;
 
@@ -54,7 +53,7 @@ export function BookingCheckoutModal({
     <BottomSheet visible={visible} onClose={onClose} title="Review Reservation">
       <View className="py-2">
         {/* Reservation Detail Rows */}
-        <View className="bg-muted/20 p-3.5 rounded-2xl border border-border/40 mb-4">
+        <View className="bg-muted p-3.5 rounded-2xl mb-4">
           <DetailRow label="Facility" value={amenity.name} iconName="Building2" />
           <DetailRow label="Date" value={date} iconName="Calendar" />
           <DetailRow 

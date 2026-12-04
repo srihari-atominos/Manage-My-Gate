@@ -32,12 +32,12 @@ export const SettingsPlanBanner: React.FC<SettingsPlanBannerProps> = ({
   return (
     <View
       className={cn(
-        'mx-4 mt-4 rounded-2xl bg-secondary p-4',
+        'mx-4 mt-4 rounded-3xl bg-secondary p-4',
         className
       )}
     >
       <View className="flex-row items-start gap-3">
-        <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card">
+        <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
           <Icon as={Sparkles} size={18} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">

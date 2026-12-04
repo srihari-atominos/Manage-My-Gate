@@ -131,7 +131,7 @@ export function ResidentReservationDetailView({
       contentContainerClassName="px-4 pt-4 pb-28 gap-4"
     >
       {/* 1. Hero Header Card */}
-      <View className="bg-card p-5 rounded-3xl border border-border gap-2 shadow-xs">
+      <View className="bg-card p-5 rounded-3xl gap-2 shadow-sm">
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1 gap-1">
             <Text className="font-bold text-xl text-foreground" numberOfLines={2}>
@@ -164,10 +164,10 @@ export function ResidentReservationDetailView({
         >
           <AlertCircle size={20} className="text-status-warning mt-0.5" />
           <View className="flex-1 gap-1">
-            <Text className="font-semibold text-sm text-foreground">
+            <Text className="text-base font-bold text-foreground">
               {t('amenity_review_title', 'Under review by the management')}
             </Text>
-            <Text variant="muted" className="text-xs leading-relaxed">
+            <Text variant="muted" className="text-xs">
               {t(review[0], review[1])}
             </Text>
           </View>
@@ -188,7 +188,7 @@ export function ResidentReservationDetailView({
           <Button
             variant="outline"
             onPress={() => setPassModalOpen(true)}
-            className="w-full h-11 rounded-2xl border-primary/30 bg-primary/5 active:bg-primary/10 flex-row items-center justify-center gap-2"
+            className="w-full border-primary/30 bg-primary/5 active:bg-primary/10 flex-row items-center justify-center gap-2"
             accessibilityRole="button"
             accessibilityLabel="Open Pass Details and Share"
           >
@@ -204,7 +204,6 @@ export function ResidentReservationDetailView({
       <DetailSection
         title="Authoritative Lifecycle States"
         iconName="ShieldCheck"
-        className="bg-card border border-border"
       >
         <DetailRow
           label={t('booking_status', 'Booking Status')}
@@ -272,7 +271,6 @@ export function ResidentReservationDetailView({
       <DetailSection
         title="Reservation Details"
         iconName="Calendar"
-        className="bg-card border border-border"
       >
         <DetailRow label="Start Time" value={startFormatted} />
         <DetailRow label="End Time" value={endFormatted} />
@@ -314,7 +312,7 @@ export function ResidentReservationDetailView({
           <Button
             variant="outline"
             onPress={onReschedulePress}
-            className="w-full flex-row items-center justify-center gap-2 py-3.5 rounded-2xl"
+            className="w-full flex-row items-center justify-center gap-2 py-3.5"
             accessibilityRole="button"
             accessibilityLabel="Change time"
           >
@@ -329,7 +327,7 @@ export function ResidentReservationDetailView({
           <Button
             variant="destructive"
             onPress={onCancelPress}
-            className="w-full flex-row items-center justify-center gap-2 py-3.5 rounded-2xl"
+            className="w-full flex-row items-center justify-center gap-2 py-3.5"
             accessibilityRole="button"
             accessibilityLabel="Cancel Booking"
           >

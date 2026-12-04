@@ -46,7 +46,7 @@ export const SettingToggleRow = ({
         {LeftIcon && (
           <View
             className={cn(
-              'me-3 h-10 w-10 items-center justify-center rounded-xl shrink-0',
+              'me-3 h-10 w-10 items-center justify-center rounded-full shrink-0',
               iconBgColor || 'bg-primary/10'
             )}
           >

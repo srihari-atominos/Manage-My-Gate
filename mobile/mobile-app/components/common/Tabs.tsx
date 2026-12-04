@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { cn } from '../../lib/utils';
-import { getStatusUnderlineTabStyle } from '@/components/ui/statusTabColors';
 
 export interface TabItem {
   key: string;
@@ -17,6 +16,7 @@ export interface TabsProps {
   tabClassName?: string;
 }
 
+/** Horizontally scrolling pill tabs: orange with a navy label when active. */
 export const Tabs = ({
   tabs,
   activeTab,
@@ -25,25 +25,25 @@ export const Tabs = ({
   tabClassName,
 }: TabsProps) => {
   return (
-    <View className={cn('border-b border-border', className)}>
+    <View className={cn('py-2', className)}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 24 }}
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}
         accessibilityRole="tablist"
       >
         {tabs.map((tab) => {
           const isActive = tab.key === activeTab;
-          const statusStyle = getStatusUnderlineTabStyle(tab.key || tab.label, isActive);
           return (
             <Pressable
               key={tab.key}
               onPress={() => onChange(tab.key)}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
+              hitSlop={{ top: 4, bottom: 4 }}
               className={cn(
-                'min-h-touch justify-center border-b-2 py-3 active:opacity-70',
-                statusStyle.borderClass,
+                'min-h-9 items-center justify-center rounded-full px-4 active:opacity-80',
+                isActive ? 'bg-primary' : 'bg-card shadow-xs',
                 tabClassName
               )}
             >
@@ -52,8 +52,7 @@ export const Tabs = ({
                 numberOfLines={1}
                 className={cn(
                   'text-xs',
-                  isActive ? 'font-bold' : 'font-semibold',
-                  statusStyle.textClass
+                  isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
                 )}
               >
                 {tab.label}

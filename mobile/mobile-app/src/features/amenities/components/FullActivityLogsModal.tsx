@@ -60,7 +60,6 @@ export function FullActivityLogsModal({
               const id = log.id || log._id || `full-log-${idx}`;
               const rawResidentName = log.residentName || log.userName || log.user?.name || log.userId?.name || 'Resident';
               const rawUnitInfo = log.unitInfo || log.unit || log.user?.unit || log.user?.villaNumber || log.villaNumber || log.flatNumber || 'Unit';
-              
               const residentName = rawResidentName.includes('(') ? rawResidentName.split('(')[0].trim() : rawResidentName;
               const unitInfo = rawResidentName.includes('(') ? rawResidentName.split('(')[1]?.replace(')', '')?.trim() : rawUnitInfo;
 

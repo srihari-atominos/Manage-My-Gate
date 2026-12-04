@@ -72,7 +72,7 @@ export const DirectoryContactCard = ({
         variant: getRoleVariant(member.role),
       }}
       showChevron={false}
-      className={cn('mb-3 rounded-2xl border border-border/60 p-4 shadow-xs', className)}
+      className={cn('mb-3 rounded-2xl border-0 p-4 shadow-xs', className)}
     >
       {/* Contact Details Section */}
       {(Boolean(member.phone && member.showPhoneInDirectory !== false) || member.showPhoneInDirectory === false || Boolean(member.email)) && (
@@ -88,13 +88,12 @@ export const DirectoryContactCard = ({
               <TouchableOpacity
                 onPress={handlePhonePress}
                 activeOpacity={0.75}
-                hitSlop={{ top: 4, bottom: 4 }}
-                className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary/10 px-3.5"
+                className="min-h-touch flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:bg-primary-strong"
                 accessibilityRole="button"
                 accessibilityLabel={`${t('action_call', 'Call')} ${member.name}`}
               >
-                <Phone size={16} color={colors.primary} />
-                <Text className="text-xs font-bold text-primary-ink">{t('action_call', 'Call')}</Text>
+                <Phone size={16} color={colors.onPrimary} />
+                <Text className="text-xs font-bold text-primary-foreground">{t('action_call', 'Call')}</Text>
               </TouchableOpacity>
             </View>
           ) : member.showPhoneInDirectory === false ? (

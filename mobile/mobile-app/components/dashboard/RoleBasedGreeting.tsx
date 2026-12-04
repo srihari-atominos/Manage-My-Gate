@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, Text as RNText } from 'react-native';
+import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Text } from '../ui/text';
 import Animated, {
   useSharedValue,
@@ -14,6 +15,7 @@ import { ChevronDown, MapPin } from 'lucide-react-native';
 import { Icon } from '../ui/icon';
 import { cn } from '../../lib/utils';
 import { useResponsive } from '../../lib/theme/responsive';
+import { useTheme } from '../../lib/theme/useTheme';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { getUserRoleName } from '../../src/utils/rbac';
 import { useTranslation } from '../../src/utils/i18n';
@@ -59,7 +61,9 @@ const WavingHand: React.FC = () => {
 
   return (
     <Animated.View style={animatedStyle} className="items-center justify-center">
-      <Text className="text-xl">{'\uD83D\uDC4B'}</Text>
+      <RNText style={{ fontSize: 26, lineHeight: 34 }} allowFontScaling={false}>
+        {'\uD83D\uDC4B'}
+      </RNText>
     </Animated.View>
   );
 };
@@ -284,6 +288,7 @@ export const RoleBasedGreeting: React.FC<RoleBasedGreetingProps> = ({
   const { user } = useAuth();
   const { t, translateText, language } = useTranslation();
   const { isCompact } = useResponsive();
+  const { colors } = useTheme();
   const [villaModalVisible, setVillaModalVisible] = React.useState(false);
   const [assignmentModalVisible, setAssignmentModalVisible] = React.useState(false);
 
@@ -367,55 +372,75 @@ export const RoleBasedGreeting: React.FC<RoleBasedGreetingProps> = ({
   const locationPillContent = localizedLocation ? (
     <>
       <Icon as={MapPin} size={14} className="text-primary" />
-      <Text numberOfLines={1} className="shrink text-xs font-semibold text-secondary-foreground">
+      <Text numberOfLines={1} className="shrink text-xs font-semibold text-navy-foreground">
         {localizedLocation}
       </Text>
-      {canPressPill ? <Icon as={ChevronDown} size={14} className="text-muted-foreground" /> : null}
+      {canPressPill ? <Icon as={ChevronDown} size={14} className="text-navy-foreground/70" /> : null}
     </>
   ) : null;
 
-  const locationPillClass = cn(
-    'min-h-touch flex-row items-center gap-1.5 rounded-full border border-border/60 bg-secondary px-3.5',
-    isCompact ? 'self-start' : 'max-w-[46%] shrink-0'
-  );
+  const locationPillClass =
+    'min-h-touch max-w-full flex-row items-center gap-1.5 self-start rounded-full bg-navy-foreground/10 px-3.5';
 
   return (
     <>
-      <View className={cn('gap-3', isCompact ? 'flex-col' : 'flex-row items-start justify-between')}>
-        {/* Salutation & subtitle */}
-        <View className={cn('min-w-0 gap-1', !isCompact && 'flex-1')}>
-          <View className="flex-row flex-wrap items-center gap-1.5">
-            <Text
-              accessibilityRole="header"
-              className="shrink text-2xl font-bold tracking-tight text-foreground"
-            >
-              {t(timeGreeting.key, timeGreeting.defaultText)}, {displayName}
-            </Text>
-            <WavingHand />
-          </View>
-          <Text className="text-sm font-medium text-muted-foreground">
-            {t('welcome_back_sub', 'Welcome back to your community hub')}
-          </Text>
+      {/* Navy welcome card: the one dark surface on the home screen */}
+      <View className="overflow-hidden rounded-3xl bg-navy shadow-lg">
+        <View pointerEvents="none" className="absolute inset-0">
+          <Svg width="100%" height="100%" viewBox="0 0 360 200" preserveAspectRatio="xMaxYMin slice">
+            <Defs>
+              <RadialGradient id="greetingGlow" cx="100%" cy="0%" r="75%">
+                <Stop offset="0%" stopColor={colors.primary} stopOpacity={0.42} />
+                <Stop offset="55%" stopColor={colors.primary} stopOpacity={0.08} />
+                <Stop offset="100%" stopColor={colors.primary} stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Rect x="0" y="0" width="360" height="200" fill="url(#greetingGlow)" />
+            <Circle cx="330" cy="18" r="70" stroke={colors.onNavy} strokeOpacity={0.08} strokeWidth={1} fill="none" />
+            <Circle cx="330" cy="18" r="112" stroke={colors.onNavy} strokeOpacity={0.06} strokeWidth={1} fill="none" />
+          </Svg>
         </View>
 
-        {/* Location / unit pill */}
-        {localizedLocation ? (
-          canPressPill ? (
-            <TouchableOpacity
-              onPress={handlePillPress}
-              activeOpacity={0.75}
-              className={locationPillClass}
-              accessibilityRole="button"
-              accessibilityLabel={`Current location: ${localizedLocation}. Tap to switch.`}
-            >
-              {locationPillContent}
-            </TouchableOpacity>
-          ) : (
-            <View className={locationPillClass} accessibilityLabel={`Current location: ${localizedLocation}`}>
-              {locationPillContent}
+        <View className={cn('gap-4', isCompact ? 'p-4' : 'p-5')}>
+          {/* Salutation & subtitle */}
+          <View className="min-w-0 gap-1">
+            <Text className="text-sm font-semibold text-primary">
+              {t(timeGreeting.key, timeGreeting.defaultText)},
+            </Text>
+            <View className="flex-row flex-wrap items-center gap-2">
+              <Text
+                accessibilityRole="header"
+                accessibilityLabel={`${t(timeGreeting.key, timeGreeting.defaultText)}, ${displayName}`}
+                className="shrink text-3xl font-extrabold tracking-tight text-navy-foreground"
+              >
+                {displayName}
+              </Text>
+              <WavingHand />
             </View>
-          )
-        ) : null}
+            <Text className="text-sm font-medium text-navy-foreground/70">
+              {t('welcome_back_sub', 'Welcome back to your community hub')}
+            </Text>
+          </View>
+
+          {/* Location / unit pill */}
+          {localizedLocation ? (
+            canPressPill ? (
+              <TouchableOpacity
+                onPress={handlePillPress}
+                activeOpacity={0.75}
+                className={locationPillClass}
+                accessibilityRole="button"
+                accessibilityLabel={`Current location: ${localizedLocation}. Tap to switch.`}
+              >
+                {locationPillContent}
+              </TouchableOpacity>
+            ) : (
+              <View className={locationPillClass} accessibilityLabel={`Current location: ${localizedLocation}`}>
+                {locationPillContent}
+              </View>
+            )
+          ) : null}
+        </View>
       </View>
 
       {/* Villa / Unit Switch Modal */}

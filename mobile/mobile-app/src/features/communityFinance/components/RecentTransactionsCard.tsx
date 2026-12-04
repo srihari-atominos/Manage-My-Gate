@@ -27,7 +27,7 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
   const displayTransactions = Array.isArray(transactions) ? transactions.slice(0, 3) : [];
 
   return (
-    <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
       {/* Header Row */}
       <View className="mb-1 flex-row items-center justify-between">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">

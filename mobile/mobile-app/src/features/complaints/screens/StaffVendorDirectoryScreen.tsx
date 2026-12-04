@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, ScrollView, RefreshControl, TouchableOpacity, Alert, Linking } from 'react-native';
+import { View, ScrollView, RefreshControl, Pressable, Alert, Linking } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -12,7 +13,9 @@ import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { InviteStaffVendorSheet } from '../components/InviteStaffVendorSheet';
 import { Users, Phone, MessageSquare, Edit3, Trash2, UserPlus, Shield, Wrench } from 'lucide-react-native';
 import { technicianService, TechnicianData } from '../services/technicianService';
-import { getStatusTabStyle } from '@/components/ui/statusTabColors';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { EnterView, PressableScale, enter, useTheme } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 
 const DEFAULT_DIRECTORY: TechnicianData[] = [
   {
@@ -61,6 +64,7 @@ const DEFAULT_DIRECTORY: TechnicianData[] = [
 ];
 
 export function StaffVendorDirectoryScreen() {
+  const { colors } = useTheme();
   const [technicians, setTechnicians] = useState<TechnicianData[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -204,10 +208,10 @@ export function StaffVendorDirectoryScreen() {
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 60 }}
-          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor="#6366f1" />}
+          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}
         >
           {/* TOP SEARCH BAR & CANONICAL TYPE FILTER PILLS */}
-          <View className="px-4 pt-3 pb-1">
+          <EnterView index={0} className="px-4 tablet:px-6 pt-3 pb-1">
             <SearchFilterBar
               searchValue={searchQuery}
               onSearchChange={setSearchQuery}
@@ -222,34 +226,48 @@ export function StaffVendorDirectoryScreen() {
               variant="default"
               className="px-0 py-0 border-0"
             />
-          </View>
+          </EnterView>
 
           {/* HORIZONTAL DEPARTMENT FILTER CHIPS */}
-          <View className="px-4 py-1.5">
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 py-1">
-              {departmentTabs.map((dept) => {
+          <View className="py-1.5">
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-2 px-4 tablet:px-6 py-1"
+            >
+              {departmentTabs.map((dept, index) => {
                 const isActive = selectedDepartment === dept;
-                const statusStyle = getStatusTabStyle(dept, isActive);
                 return (
-                  <TouchableOpacity
-                    key={dept}
-                    activeOpacity={0.8}
-                    onPress={() => setSelectedDepartment(dept)}
-                    className={`px-3 py-1.5 rounded-full border me-1.5 ${statusStyle.containerClass}`}
-                  >
-                    <Text className={`text-xs ${statusStyle.textClass}`}>
-                      {dept}
-                    </Text>
-                  </TouchableOpacity>
+                  <Animated.View key={dept} entering={enter.pop(Math.min(index, 8))}>
+                    <Pressable
+                      onPress={() => setSelectedDepartment(dept)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isActive }}
+                      hitSlop={4}
+                      className={cn(
+                        'min-h-9 items-center justify-center rounded-full px-4 active:opacity-80',
+                        isActive ? 'bg-primary' : 'bg-card'
+                      )}
+                    >
+                      <Text
+                        className={cn(
+                          'text-xs',
+                          isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                        )}
+                      >
+                        {dept}
+                      </Text>
+                    </Pressable>
+                  </Animated.View>
                 );
               })}
             </ScrollView>
           </View>
 
           {/* STAFF & VENDORS LIST FEED */}
-          <View className="px-4 pt-1 gap-2.5">
+          <EnterView index={2} className="px-4 tablet:px-6 pt-1">
             {filteredTechnicians.length === 0 ? (
-              <View className="pt-6">
+              <View className="mt-3 rounded-3xl bg-card p-4 shadow-sm">
                 <EmptyState
                   icon={Users}
                   title="No Staff Found"
@@ -257,131 +275,111 @@ export function StaffVendorDirectoryScreen() {
                 />
               </View>
             ) : (
-              filteredTechnicians.map((tech) => {
+              <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }}>
+              {filteredTechnicians.map((tech) => {
                 const isVendor = tech.type === 'External Vendor';
                 const isBusy = (tech.activeJobsCount || 0) > 0;
 
                 return (
-                  <View
-                    key={tech._id}
-                    className="bg-card border border-border/70 rounded-2xl p-3.5 shadow-xs gap-2.5"
-                  >
+                  <View key={tech._id} className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
                     {/* Header Row: Avatar, Name, Specialization & Badges */}
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center flex-1 me-2">
-                        <View
-                          style={{
-                            backgroundColor: isVendor ? '#f5f3ff' : '#eff6ff',
-                            borderColor: isVendor ? '#ddd6fe' : '#bfdbfe',
-                            borderWidth: 1,
-                            width: 42,
-                            height: 42,
-                            borderRadius: 21,
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            marginRight: 10,
-                          }}
-                        >
-                          <Icon as={isVendor ? Shield : Wrench} size={20} color={isVendor ? '#8b5cf6' : '#2563eb'} />
-                        </View>
-
-                        <View className="flex-1">
-                          <Text className="text-sm font-extrabold text-foreground">{tech.name}</Text>
-                          <Text className="text-xs font-medium text-muted-foreground">
-                            {tech.specialization || tech.department} • {tech.type}
-                          </Text>
-                        </View>
+                    <View className="flex-row items-center gap-3">
+                      <View
+                        className={cn(
+                          'h-11 w-11 shrink-0 items-center justify-center rounded-full',
+                          isVendor ? 'bg-primary/10' : 'bg-info-soft'
+                        )}
+                      >
+                        <Icon as={isVendor ? Shield : Wrench} size={20} className={isVendor ? 'text-primary' : 'text-info'} />
                       </View>
 
-                      <View className="items-end gap-1">
+                      <View className="min-w-0 flex-1">
+                        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>{tech.name}</Text>
+                        <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
+                          {tech.specialization || tech.department} • {tech.type}
+                        </Text>
+                      </View>
+
+                      <View className="shrink-0 items-end gap-1">
                         <StatusBadge
                           label={tech.status}
                           variant={tech.status === 'Active' ? 'success' : tech.status === 'Pending' ? 'warning' : 'neutral'}
+                          size="sm"
                         />
                         <StatusBadge
                           label={isBusy ? `Busy (${tech.activeJobsCount})` : 'Available'}
                           variant={isBusy ? 'warning' : 'info'}
+                          size="sm"
                           dot
                         />
                       </View>
                     </View>
 
                     {/* Contact Details */}
-                    <View className="pt-2 border-t border-border/40 flex-row items-center justify-between">
-                      <View className="flex-1 me-2">
-                        <Text className="text-xs font-semibold text-foreground">{tech.phone}</Text>
+                    <View className="flex-row items-center justify-between gap-2 border-t border-border/60 pt-3">
+                      <View className="min-w-0 flex-1">
+                        <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>{tech.phone}</Text>
                         {tech.email ? (
-                          <Text className="text-[11px] text-muted-foreground">{tech.email}</Text>
+                          <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>{tech.email}</Text>
                         ) : null}
                       </View>
 
                       {/* QUICK ACTION BUTTONS (CALL, WHATSAPP, EDIT, DELETE) */}
-                      <View className="flex-row items-center gap-1.5">
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                      <View className="shrink-0 flex-row items-center gap-1.5">
+                        <PressableScale
+                          scaleTo={0.9}
                           onPress={() => handleCall(tech.phone)}
-                          style={{
-                            backgroundColor: '#ecfdf5',
-                            borderColor: '#a7f3d0',
-                            borderWidth: 1,
-                            padding: 8,
-                            borderRadius: 10,
-                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Call ${tech.name}`}
+                          hitSlop={4}
+                          className="h-10 w-10 items-center justify-center rounded-full bg-success-soft"
                         >
-                          <Icon as={Phone} size={15} color="#059669" />
-                        </TouchableOpacity>
+                          <Icon as={Phone} size={18} className="text-success" />
+                        </PressableScale>
 
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                        <PressableScale
+                          scaleTo={0.9}
                           onPress={() => handleWhatsApp(tech.phone)}
-                          style={{
-                            backgroundColor: '#f0fdf4',
-                            borderColor: '#bbf7d0',
-                            borderWidth: 1,
-                            padding: 8,
-                            borderRadius: 10,
-                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`WhatsApp ${tech.name}`}
+                          hitSlop={4}
+                          className="h-10 w-10 items-center justify-center rounded-full bg-success-soft"
                         >
-                          <Icon as={MessageSquare} size={15} color="#16a34a" />
-                        </TouchableOpacity>
+                          <Icon as={MessageSquare} size={18} className="text-success" />
+                        </PressableScale>
 
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                        <PressableScale
+                          scaleTo={0.9}
                           onPress={() => {
                             setEditingTechnician(tech);
                             setShowInviteSheet(true);
                           }}
-                          style={{
-                            backgroundColor: '#f8fafc',
-                            borderColor: '#cbd5e1',
-                            borderWidth: 1,
-                            padding: 8,
-                            borderRadius: 10,
-                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Edit ${tech.name}`}
+                          hitSlop={4}
+                          className="h-10 w-10 items-center justify-center rounded-full bg-muted"
                         >
-                          <Icon as={Edit3} size={15} color="#475569" />
-                        </TouchableOpacity>
+                          <Icon as={Edit3} size={18} className="text-foreground" />
+                        </PressableScale>
 
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                        <PressableScale
+                          scaleTo={0.9}
                           onPress={() => setDeletingTechnician(tech)}
-                          style={{
-                            backgroundColor: '#fef2f2',
-                            borderColor: '#fecdd3',
-                            borderWidth: 1,
-                            padding: 8,
-                            borderRadius: 10,
-                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${tech.name}`}
+                          hitSlop={4}
+                          className="h-10 w-10 items-center justify-center rounded-full bg-danger-soft"
                         >
-                          <Icon as={Trash2} size={15} color="#e11d48" />
-                        </TouchableOpacity>
+                          <Icon as={Trash2} size={18} className="text-danger" />
+                        </PressableScale>
                       </View>
                     </View>
                   </View>
                 );
-              })
+              })}
+              </AdaptiveGrid>
             )}
-          </View>
+          </EnterView>
         </ScrollView>
 
         {/* INVITE / EDIT SHEET */}

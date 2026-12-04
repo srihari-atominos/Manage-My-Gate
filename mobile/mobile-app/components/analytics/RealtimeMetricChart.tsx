@@ -27,18 +27,20 @@ export const RealtimeMetricChart = ({
   const currentVal = data.length > 0 ? data[data.length - 1].value : 0;
 
   return (
-    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+    <View className={cn('rounded-3xl bg-card p-4 shadow-sm', className)}>
       <View className="mb-2 flex-row items-center justify-between gap-2">
-        <Text skipTranslate numberOfLines={1} className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+        <Text skipTranslate numberOfLines={1} className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
           {title}
         </Text>
-        <Activity size={16} className="text-primary" />
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+          <Activity size={20} className="text-primary" />
+        </View>
       </View>
       
       <View className="mb-6 flex-row items-end">
         <Text
           skipTranslate
-          className="text-3xl font-extrabold tracking-tight text-foreground"
+          className="text-2xl font-extrabold tracking-tight text-foreground"
           style={{ fontVariant: ['tabular-nums'] }}
         >
           {currentVal}
@@ -51,7 +53,7 @@ export const RealtimeMetricChart = ({
           return (
             <View key={index} className="items-center flex-1">
               <View 
-                className="mx-0.5 w-full rounded-t-sm bg-primary"
+                className="mx-0.5 w-full rounded-t-md bg-primary"
                 style={{ height: `${heightPercent}%` }} 
               />
               <Text skipTranslate className="mt-2 text-micro font-semibold text-muted-foreground" numberOfLines={1}>

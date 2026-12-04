@@ -52,7 +52,7 @@ export function MobileStandbyWaitlistWidget() {
   };
 
   return (
-    <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
       <View className="mb-3 flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-xl bg-warning-soft">

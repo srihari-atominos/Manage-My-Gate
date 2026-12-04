@@ -33,8 +33,8 @@ export const ActivityHeatmap = ({
   };
 
   return (
-    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
-      <Text skipTranslate className="mb-4 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+    <View className={cn('rounded-3xl bg-card p-4 shadow-sm', className)}>
+      <Text skipTranslate className="mb-4 text-lg font-bold tracking-tight text-foreground">
         {title}
       </Text>
       

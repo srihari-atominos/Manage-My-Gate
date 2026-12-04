@@ -8,7 +8,6 @@ import { Text } from '@/components/ui/text';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
 
 import { ActionGrid } from '@/components/ui/ActionGrid';
-import { SectionHeader } from '@/components/common/SectionHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Button } from '@/components/ui/button';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
@@ -116,7 +115,7 @@ export default function NoticeDashboardScreen() {
       headerRight={
         <View className="flex-row items-center gap-1.5">
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onPress={() => {
               setFilters({});
@@ -149,51 +148,58 @@ export default function NoticeDashboardScreen() {
           <RefreshControl refreshing={dashboardLoading && !!dashboardStats} onRefresh={handleRefresh} />
         }
       >
-        <ResponsiveContainer className="gap-section">
-        {/* Universal 2x2 KPI Grid */}
-        <EnterView index={0}>
-          <KPIDashboardStrip cards={noticeKpis} />
-        </EnterView>
+        <ResponsiveContainer className="gap-4">
+          {/* KPI stat row */}
+          <EnterView index={0}>
+            <KPIDashboardStrip cards={noticeKpis} />
+          </EnterView>
 
-        {/* Universal 3-Column ActionGrid */}
-        <EnterView index={1}>
-          <ActionGrid title="Quick Actions" items={noticeActions} />
-        </EnterView>
+          {/* Quick actions: icon-circle grid inside one panel */}
+          <EnterView index={1}>
+            <ActionGrid title="Quick Actions" items={noticeActions} className="mb-0" />
+          </EnterView>
 
-        {/* Canonical Section Header & Live Activity Log */}
-        <EnterView index={2} className="gap-2">
-          <SectionHeader
-            title="Recent Activity"
-            actionLabel="View All"
-            onAction={() => router.navigate('/(resident)/notices')}
-            className="bg-transparent px-0"
-          />
-          {recentActivity.length > 0 ? (
-            <View className="gap-2.5">
-              {recentActivity.slice(0, 3).map((activity, index) => (
-                <ActivityLogItem
-                  key={activity.id || activity._id || index}
-                  title={activity.title}
-                  category={activity.category || 'General'}
-                  priority={activity.priority || 'Normal'}
-                  status={activity.status || 'Active'}
-                  createdAt={activity.createdAt || activity.date}
-                  variant="card"
-                  onPress={() => router.navigate({
-                    pathname: '/(resident)/notices/[id]',
-                    params: { id: activity.id || activity._id }
-                  })}
-                />
-              ))}
+          {/* Recent activity panel */}
+          <EnterView index={2} className="rounded-3xl bg-card p-4 shadow-sm">
+            <View className="mb-1 flex-row items-center justify-between gap-3">
+              <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
+                {'Recent Activity'}
+              </Text>
+              <Button
+                variant="link"
+                size="sm"
+                onPress={() => router.navigate('/(resident)/notices')}
+              >
+                {'View All'}
+              </Button>
             </View>
-          ) : (
-            <EmptyState
-              icon={Bell}
-              title="No Recent Activity"
-              description="No recent notices or broadcast updates to display."
-            />
-          )}
-        </EnterView>
+            {recentActivity.length > 0 ? (
+              <View>
+                {recentActivity.slice(0, 3).map((activity, index) => (
+                  <ActivityLogItem
+                    key={activity.id || activity._id || index}
+                    title={activity.title}
+                    category={activity.category || 'General'}
+                    priority={activity.priority || 'Normal'}
+                    status={activity.status || 'Active'}
+                    createdAt={activity.createdAt || activity.date}
+                    variant="row"
+                    isLastItem={index === Math.min(recentActivity.length, 3) - 1}
+                    onPress={() => router.navigate({
+                      pathname: '/(resident)/notices/[id]',
+                      params: { id: activity.id || activity._id }
+                    })}
+                  />
+                ))}
+              </View>
+            ) : (
+              <EmptyState
+                icon={Bell}
+                title="No Recent Activity"
+                description="No recent notices or broadcast updates to display."
+              />
+            )}
+          </EnterView>
         </ResponsiveContainer>
       </ScrollView>
     </ScreenShell>

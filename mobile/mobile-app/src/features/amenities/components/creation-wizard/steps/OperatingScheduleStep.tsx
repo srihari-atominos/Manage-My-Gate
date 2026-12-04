@@ -60,7 +60,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       showsVerticalScrollIndicator={false}
     >
       <View className="gap-1">
-        <Text variant="large" className="font-bold text-foreground">
+        <Text variant="large" className="text-lg font-bold tracking-tight text-foreground">
           Operating Schedule & Days
         </Text>
         <Text variant="muted" className="text-xs">
@@ -69,7 +69,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       </View>
 
       {/* Quick Schedule Presets */}
-      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
+      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
         <View className="flex-row items-center justify-between">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Schedule Presets (Quick Apply)
@@ -116,7 +116,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       </View>
 
       {/* Active Days of Week */}
-      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
+      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
         <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Active Days of Week
@@ -129,13 +129,13 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
               accessibilityState={{ selected: isAllDays }}
               className={cn(
                 'px-3 py-1.5 rounded-full border',
-                isAllDays ? 'bg-foreground border-foreground' : 'bg-card border-border'
+                isAllDays ? 'border-primary bg-primary' : 'bg-card border-border'
               )}
             >
               <Text
                 className={cn(
                   'text-2xs font-bold',
-                  isAllDays ? 'text-background' : 'text-foreground'
+                  isAllDays ? 'text-primary-foreground' : 'text-foreground'
                 )}
               >
                 All 7 Days
@@ -149,13 +149,13 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
               accessibilityState={{ selected: isWeekdaysOnly }}
               className={cn(
                 'px-3 py-1.5 rounded-full border',
-                isWeekdaysOnly ? 'bg-foreground border-foreground' : 'bg-card border-border'
+                isWeekdaysOnly ? 'border-primary bg-primary' : 'bg-card border-border'
               )}
             >
               <Text
                 className={cn(
                   'text-2xs font-bold',
-                  isWeekdaysOnly ? 'text-background' : 'text-foreground'
+                  isWeekdaysOnly ? 'text-primary-foreground' : 'text-foreground'
                 )}
               >
                 Mon - Fri

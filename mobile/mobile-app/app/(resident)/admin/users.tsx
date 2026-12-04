@@ -27,7 +27,8 @@ import { Text } from '@/components/ui/text';
 import { DraggableSpeedDial, SpeedDialAction } from '@/components/ui/DraggableSpeedDial';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { Icon } from '@/components/ui/icon';
-import { sizes, useResponsive, useTheme } from '@/lib/theme';
+import { enter, EnterView, sizes, useResponsive, useTheme } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
 
 export default function UserManagementScreen() {
   const router = useRouter();
@@ -194,35 +195,36 @@ export default function UserManagementScreen() {
             showsHorizontalScrollIndicator={false} 
             contentContainerClassName="px-4 gap-2"
           >
-            {['All', 'Resident', 'Guard', 'Staff'].map((tabRole) => {
+            {['All', 'Resident', 'Guard', 'Staff'].map((tabRole, chipIndex) => {
               const isActive = tabRole === 'All' 
                 ? selectedRoles.length === 0 
                 : selectedRoles.includes(tabRole);
               
               return (
-                <TouchableOpacity
-                  key={tabRole}
-                  onPress={() => {
-                    clearRoleFilter();
-                    if (tabRole !== 'All') {
-                      toggleRole(tabRole);
-                    }
-                  }}
-                  hitSlop={{ top: 4, bottom: 4 }}
-                  className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 ${
-                    isActive 
-                      ? 'border-foreground bg-foreground' 
-                      : 'border-border bg-card'
-                  }`}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
-                >
-                  <Text className={`text-xs font-semibold ${
-                    isActive ? 'text-background' : 'text-foreground'
-                  }`}>
-                    {tabRole === 'All' ? t('all_users', 'All Users') : tabRole}
-                  </Text>
-                </TouchableOpacity>
+                <EnterView key={tabRole} variant="pop" index={Math.min(chipIndex, 8)}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      clearRoleFilter();
+                      if (tabRole !== 'All') {
+                        toggleRole(tabRole);
+                      }
+                    }}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    className={`min-h-9 flex-row items-center justify-center rounded-full px-4 shadow-xs ${
+                      isActive 
+                        ? 'bg-primary'
+                        : 'bg-card'
+                    }`}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
+                  >
+                    <Text className={`text-xs font-semibold ${
+                      isActive ? 'text-primary-foreground' : 'text-muted-foreground'
+                    }`}>
+                      {tabRole === 'All' ? t('all_users', 'All Users') : tabRole}
+                    </Text>
+                  </TouchableOpacity>
+                </EnterView>
               );
             })}
           </ScrollView>
@@ -253,8 +255,11 @@ export default function UserManagementScreen() {
             numColumns={listColumns}
             columnWrapperStyle={listColumns > 1 ? { gap: responsive.gridGap } : undefined}
             keyExtractor={(item) => item.id || item._id || item.email}
-            renderItem={({ item }) => (
-              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+            renderItem={({ item, index }) => (
+              <Animated.View
+                entering={index <= 8 ? enter.rise(index) : undefined}
+                style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}
+              >
                 <UserCard
                   user={item}
                   currentUserId={currentUserId}
@@ -262,7 +267,7 @@ export default function UserManagementScreen() {
                   onDeleteUser={(u: UserData) => setUserToDelete(u)}
                   onViewDetails={(u: UserData) => setUserToEdit(u)}
                 />
-              </View>
+              </Animated.View>
             )}
             contentContainerStyle={{
               flexGrow: 1,

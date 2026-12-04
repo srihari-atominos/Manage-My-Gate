@@ -34,39 +34,46 @@ export const MetricCard = ({
     }
   };
 
+  const getTrendWell = () => {
+    switch (direction) {
+      case 'up': return 'bg-success-soft';
+      case 'down': return 'bg-danger-soft';
+      case 'neutral': return 'bg-muted';
+    }
+  };
+
   const getTrendIcon = () => {
     switch (direction) {
-      case 'up': return <TrendingUp size={16} className="text-success" />;
-      case 'down': return <TrendingDown size={16} className="text-danger" />;
-      case 'neutral': return <Minus size={16} className="text-muted-foreground" />;
+      case 'up': return <TrendingUp size={20} className="text-success" />;
+      case 'down': return <TrendingDown size={20} className="text-danger" />;
+      case 'neutral': return <Minus size={20} className="text-muted-foreground" />;
     }
   };
 
   return (
-    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
-      <Text numberOfLines={1} className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">
-        {title}
-      </Text>
-
-      <View className="flex-row items-end justify-between gap-2">
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight text-foreground"
-          style={{ fontVariant: ['tabular-nums'] }}
-        >
-          {value}
-        </Text>
-
+    <View className={cn('rounded-2xl bg-card p-3.5 shadow-xs', className)}>
+      <View className="mb-2 flex-row items-center justify-between gap-2">
+        <View className={cn('h-10 w-10 items-center justify-center rounded-full', getTrendWell())}>
+          {getTrendIcon()}
+        </View>
         {trend !== undefined && (
-          <View className="mb-1 shrink-0 flex-row items-center gap-1">
-            {getTrendIcon()}
-            <Text className={cn('text-xs font-bold', getTrendColor())}>
-              {Math.abs(trend)}%
-            </Text>
-          </View>
+          <Text className={cn('text-xs font-bold', getTrendColor())}>
+            {Math.abs(trend)}%
+          </Text>
         )}
       </View>
+
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        className="text-2xl font-extrabold tracking-tight text-foreground"
+        style={{ fontVariant: ['tabular-nums'] }}
+      >
+        {value}
+      </Text>
+      <Text numberOfLines={1} className="mt-0.5 text-xs font-medium text-muted-foreground">
+        {title}
+      </Text>
     </View>
   );
 };

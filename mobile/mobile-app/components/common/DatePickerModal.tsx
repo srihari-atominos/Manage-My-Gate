@@ -153,7 +153,7 @@ export function DatePickerModal({
                   accessibilityRole="button"
                   accessibilityState={{ selected: viewMonth === idx }}
                   className={cn(
-                    'min-h-10 w-[30%] grow items-center justify-center rounded-lg',
+                    'min-h-10 w-[30%] grow items-center justify-center rounded-full',
                     viewMonth === idx ? 'bg-primary' : 'bg-card active:opacity-70'
                   )}
                 >
@@ -181,7 +181,7 @@ export function DatePickerModal({
                   accessibilityRole="button"
                   accessibilityState={{ selected: viewYear === yr }}
                   className={cn(
-                    'min-h-10 items-center justify-center rounded-lg px-3.5',
+                    'min-h-10 items-center justify-center rounded-full px-4',
                     viewYear === yr ? 'bg-primary' : 'bg-card active:opacity-70'
                   )}
                 >

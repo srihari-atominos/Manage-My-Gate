@@ -112,7 +112,7 @@ export default function AmenitySecurityLogsScreen() {
             variant="outline"
             size="sm"
             onPress={handleClearFilters}
-            className="self-end py-1 h-8"
+            className="self-end"
           >
             Clear Filters
           </Button>

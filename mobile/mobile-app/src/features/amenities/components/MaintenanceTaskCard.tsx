@@ -88,7 +88,7 @@ export function MaintenanceTaskCard({
             variant="outline"
             size="sm"
             onPress={() => onEdit(task)}
-            className="py-1 px-3 border-info/20 bg-info-soft active:bg-info/20"
+            className="px-3 border-info/20 bg-info-soft active:bg-info/20"
             accessibilityLabel={`Edit maintenance task ${title}`}
           >
             <Text className="text-info text-xs font-bold">Edit Task</Text>

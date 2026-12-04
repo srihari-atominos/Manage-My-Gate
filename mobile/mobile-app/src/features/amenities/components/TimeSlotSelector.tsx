@@ -140,7 +140,7 @@ export function TimeSlotSelector({
               className={cn(
                 'w-[48.5%] min-h-[78px] flex-col justify-between rounded-xl border p-2.5 active:opacity-80',
                 isSelected
-                  ? 'border-foreground bg-foreground'
+                  ? 'border-primary bg-primary'
                   : isUnderMaintenance
                   ? 'border-dashed border-warning/40 bg-warning-soft'
                   : isAvailable
@@ -154,7 +154,7 @@ export function TimeSlotSelector({
                   className={cn(
                     'text-start text-base font-bold tracking-tight',
                     isSelected
-                      ? 'text-background'
+                      ? 'text-primary-foreground'
                       : isUnderMaintenance
                       ? 'text-warning line-through'
                       : !isAvailable
@@ -166,8 +166,8 @@ export function TimeSlotSelector({
                 </Text>
 
                 {isSelected && (
-                  <View className="h-4 w-4 items-center justify-center rounded-full bg-primary">
-                    <Check size={10} color={colors.onPrimary} strokeWidth={3} />
+                  <View className="h-4 w-4 items-center justify-center rounded-full bg-primary-foreground">
+                    <Check size={10} color={colors.primary} strokeWidth={3} />
                   </View>
                 )}
               </View>
@@ -177,7 +177,7 @@ export function TimeSlotSelector({
                 <Text
                   className={cn(
                     'me-1.5 text-2xs font-semibold',
-                    isSelected ? 'text-background' : isUnderMaintenance ? 'text-warning' : 'text-muted-foreground'
+                    isSelected ? 'text-primary-foreground' : isUnderMaintenance ? 'text-warning' : 'text-muted-foreground'
                   )}
                 >
                   {formatTo12Hour(slotEndTime)}
@@ -185,7 +185,7 @@ export function TimeSlotSelector({
                 <Text
                   className={cn(
                     'text-2xs font-medium',
-                    isSelected ? 'text-background' : isUnderMaintenance ? 'text-warning' : 'text-muted-foreground'
+                    isSelected ? 'text-primary-foreground' : isUnderMaintenance ? 'text-warning' : 'text-muted-foreground'
                   )}
                 >
                   {duration}

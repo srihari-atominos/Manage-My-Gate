@@ -210,7 +210,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       <View
         style={wrapperStyle}
         className={cn(
-          'min-h-[52px] flex-row items-center rounded-xl border px-3.5',
+          'min-h-[52px] flex-row items-center rounded-2xl border px-4',
           isNavy
             ? 'border-white/20 bg-navy'
             : isGlass
@@ -380,7 +380,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                 Select Country
               </Text>
 
-              <View className="mb-3 min-h-[48px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5">
+              <View className="mb-3 min-h-[48px] flex-row items-center gap-2.5 rounded-full bg-muted px-4">
                 <Search size={20} color={colors.mutedForeground} />
                 <RNTextInput
                   className="h-full min-w-0 flex-1 p-0 text-sm font-medium text-foreground"
@@ -403,7 +403,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                   <TouchableOpacity
                     onPress={() => handleCountrySelect(item)}
                     className={cn(
-                      'mb-1 min-h-[52px] flex-row items-center justify-between rounded-xl px-3 py-2',
+                      'mb-1 min-h-[52px] flex-row items-center justify-between rounded-2xl px-3 py-2',
                       selectedCountry.code === item.code ? 'bg-primary/10' : 'active:bg-muted'
                     )}
                     accessibilityRole="button"

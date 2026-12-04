@@ -4,6 +4,8 @@
  * hold lifecycle, digital wallet/Razorpay payment, and confirmation.
  */
 
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView } from '@/lib/theme';
 import React from 'react';
 import { View, ScrollView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -121,7 +123,8 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="gap-5 pb-6">
+        <ResponsiveContainer size="form" noGutter>
+        <EnterView key={wizard.currentStep.key} className="gap-5 pb-6">
         {wizard.currentStep.key === 'details' && (
           <AmenityBookingDetailsStep
             facility={facility}
@@ -273,7 +276,8 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
             onViewBookings={handleViewBookingsPress}
           />
         )}
-        </View>
+        </EnterView>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* Bottom Sticky Action Footer (Hidden on Payment and Result views) */}

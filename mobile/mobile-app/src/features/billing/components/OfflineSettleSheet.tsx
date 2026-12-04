@@ -401,10 +401,10 @@ export function OfflineSettleSheet({
 
                         <View
                           className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                            isSelected ? 'border-foreground bg-foreground' : 'border-input'
+                            isSelected ? 'border-primary bg-primary' : 'border-input'
                           }`}
                         >
-                          {isSelected ? <Icon as={Check} size={12} className="text-background" /> : null}
+                          {isSelected ? <Icon as={Check} size={12} className="text-primary-foreground" /> : null}
                         </View>
                       </Pressable>
                     );

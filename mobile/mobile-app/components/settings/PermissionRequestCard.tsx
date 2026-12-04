@@ -27,14 +27,14 @@ export const PermissionRequestCard = ({
   return (
     <View
       className={cn(
-        'rounded-2xl border border-border/60 bg-card p-4 shadow-xs',
+        'rounded-3xl bg-card p-4 shadow-sm',
         className
       )}
     >
       <View className={cn('flex-row items-start gap-3', !isGranted && 'mb-4')}>
         <View
           className={cn(
-            'h-11 w-11 shrink-0 items-center justify-center rounded-xl',
+            'h-11 w-11 shrink-0 items-center justify-center rounded-full',
             isGranted ? 'bg-success-soft' : 'bg-warning-soft'
           )}
         >
@@ -45,7 +45,7 @@ export const PermissionRequestCard = ({
           )}
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-base font-semibold text-foreground">
+          <Text className="text-sm font-bold text-foreground">
             {title}
           </Text>
           <Text className="mt-0.5 text-xs font-medium text-muted-foreground">

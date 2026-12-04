@@ -181,7 +181,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title="Mark Expense as Paid">
       <View className="gap-5 pt-2 pb-8">
         {/* Expense Overview Card */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="rounded-2xl bg-card p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-2 mb-2">
             <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
               <StatusBadge
@@ -272,7 +272,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
                   }`}
                 >
                   <View
-                    className={`size-9 rounded-xl items-center justify-center ${
+                    className={`size-9 rounded-full items-center justify-center ${
                       isSelected ? 'bg-foreground' : 'bg-muted'
                     }`}
                   >

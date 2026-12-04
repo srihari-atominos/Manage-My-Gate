@@ -66,7 +66,7 @@ const dateRangePickerVariants = cva('w-full flex-col', {
   variants: {
     variant: {
       default: '',
-      bordered: 'rounded-2xl border border-border/60 bg-card p-4',
+      bordered: 'rounded-3xl bg-card p-4 shadow-sm',
     },
   },
   defaultVariants: {
@@ -75,7 +75,7 @@ const dateRangePickerVariants = cva('w-full flex-col', {
 });
 
 const dateTriggerVariants = cva(
-  'min-h-[52px] flex-1 flex-row items-center rounded-xl border border-input bg-card px-3.5 py-3 active:bg-muted',
+  'min-h-[52px] flex-1 flex-row items-center rounded-2xl border border-input bg-card px-4 py-3 active:bg-muted',
   {
     variants: {
       hasValue: {
@@ -383,7 +383,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                     <Pressable
                       onPress={handlePrevMonth}
                       hitSlop={6}
-                      className="h-9 w-9 items-center justify-center rounded-lg bg-muted active:opacity-80"
+                      className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
                       accessibilityRole="button"
                       accessibilityLabel="Previous month"
                     >
@@ -397,7 +397,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                     <Pressable
                       onPress={handleNextMonth}
                       hitSlop={6}
-                      className="h-9 w-9 items-center justify-center rounded-lg bg-muted active:opacity-80"
+                      className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
                       accessibilityRole="button"
                       accessibilityLabel="Next month"
                     >
@@ -435,7 +435,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                           disabled={disabled}
                           onPress={() => setTempDate(cellDate)}
                           className={cn(
-                            'my-0.5 h-10 w-[14.28%] items-center justify-center rounded-lg',
+                            'my-0.5 h-10 w-[14.28%] items-center justify-center rounded-full',
                             isSelected
                               ? 'bg-primary'
                               : isTodayDate

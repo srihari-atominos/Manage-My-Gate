@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { View, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
-import { Text } from '@/components/ui/text';
-import { Icon } from '@/components/ui/icon';
-import { SearchBar } from '@/components/forms/SearchBar';
+import { Button } from '@/components/ui/button';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { EnterView, useTheme } from '@/lib/theme';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
-import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { CheckCircle2, Star, AlertCircle } from 'lucide-react-native';
@@ -17,10 +16,10 @@ import { AssignTechnicianSheet } from '../components/AssignTechnicianSheet';
 import { ComplaintDetailSheet } from '../components/ComplaintDetailSheet';
 import { ResidentFeedbackSheet } from '../components/ResidentFeedbackSheet';
 import { Complaint } from '../types';
-import { getStatusTabStyle } from '@/components/ui/statusTabColors';
 
 export function AdminComplaintManagementScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const {
     complaints,
     isLoading,
@@ -128,10 +127,10 @@ export function AdminComplaintManagementScreen() {
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 40 }}
-          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor="#6366f1" />}
+          refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}
         >
           {/* CANONICAL SEARCH FILTER BAR WITH FILTER DRAWER TRIGGER */}
-          <View className="px-4 pt-3 pb-1">
+          <EnterView index={0} className="px-4 tablet:px-6 pt-3 pb-1">
             <SearchFilterBar
               searchValue={searchQuery}
               onSearchChange={setSearchQuery}
@@ -151,37 +150,41 @@ export function AdminComplaintManagementScreen() {
               variant="default"
               className="px-0 py-0 border-0"
             />
-          </View>
+          </EnterView>
 
           {/* VIEW FEEDBACK & APP ISSUES BUTTON BAR */}
-          <View className="px-4 py-2 flex-row items-stretch gap-2">
-            <TouchableOpacity
-              activeOpacity={0.8}
+          <EnterView index={1} className="flex-row items-stretch gap-2 px-4 tablet:px-6 py-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={AlertCircle}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
               onPress={() => router.navigate('/(resident)/complaints/issue-reports' as any)}
-              className="flex-1 min-w-0 min-h-11 bg-rose-500/10 border border-rose-500/30 px-2 py-2 rounded-xl flex-row items-center justify-center gap-1.5"
+              className="min-w-0 flex-1"
             >
-              <Icon as={AlertCircle} size={16} className="text-rose-500 shrink-0" />
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="text-xs font-bold text-rose-600 dark:text-rose-400 font-sans text-center">
-                App Issues
-              </Text>
-            </TouchableOpacity>
+              App Issues
+            </Button>
 
-            <TouchableOpacity
-              activeOpacity={0.8}
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={Star}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.72}
               onPress={() => setShowRatingsSheet(true)}
-              className="flex-1 min-w-0 min-h-11 bg-amber-500/10 border border-amber-500/30 px-2 py-2 rounded-xl flex-row items-center justify-center gap-1.5"
+              className="min-w-0 flex-1"
             >
-              <Icon as={Star} size={16} className="text-amber-500 shrink-0" />
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} className="text-xs font-bold text-amber-600 dark:text-amber-400 font-sans text-center">
-                Ratings & Feedback
-              </Text>
-            </TouchableOpacity>
-          </View>
+              {'Ratings & Feedback'}
+            </Button>
+          </EnterView>
 
           {/* TICKETS QUEUE FEED */}
-          <View className="px-4 pt-2">
+          <EnterView index={2} className="px-4 tablet:px-6 pt-2">
             {filteredComplaints.length === 0 ? (
-              <View className="pt-6">
+              <View className="mt-2 rounded-3xl bg-card p-4 shadow-sm">
                 <EmptyState
                   icon={CheckCircle2}
                   title="Ticket Queue Clear"
@@ -189,17 +192,19 @@ export function AdminComplaintManagementScreen() {
                 />
               </View>
             ) : (
-              filteredComplaints.map((ticket: Complaint) => (
-                <ComplaintCard
-                  key={ticket._id}
-                  complaint={ticket}
-                  showAssignButton={true}
-                  onPress={() => setSelectedComplaint(ticket)}
-                  onAssignPress={() => setAssigningComplaint(ticket)}
-                />
-              ))
+              <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }}>
+                {filteredComplaints.map((ticket: Complaint) => (
+                  <ComplaintCard
+                    key={ticket._id}
+                    complaint={ticket}
+                    showAssignButton={true}
+                    onPress={() => setSelectedComplaint(ticket)}
+                    onAssignPress={() => setAssigningComplaint(ticket)}
+                  />
+                ))}
+              </AdaptiveGrid>
             )}
-          </View>
+          </EnterView>
         </ScrollView>
 
         {/* ASSIGN / VENDOR PASS SHEET */}

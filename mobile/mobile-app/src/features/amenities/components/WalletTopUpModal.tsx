@@ -68,14 +68,14 @@ export function WalletTopUpModal({
                 className={cn(
                   'flex-1 py-2.5 rounded-xl border items-center justify-center active:opacity-80',
                   isSelected
-                    ? 'border-foreground bg-foreground'
+                    ? 'border-primary bg-primary'
                     : 'border-border bg-card'
                 )}
               >
                 <Text
                   className={cn(
                     'font-bold text-sm',
-                    isSelected ? 'text-background' : 'text-foreground'
+                    isSelected ? 'text-primary-foreground' : 'text-foreground'
                   )}
                 >
                   ₹{amt}

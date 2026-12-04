@@ -144,7 +144,7 @@ export function BookingResultView({
 
       {/* Access Pass QR Presentation (When Eligible & Returned) */}
       {isPassEligible && (primaryPass?.qrData || reservation._id) ? (
-        <View className="items-center gap-3 rounded-3xl border border-border bg-card p-6">
+        <View className="items-center gap-3 rounded-3xl bg-card p-6 shadow-sm">
           <View className="flex-row items-center justify-between w-full">
             <View className="flex-row items-center gap-2">
               <QrCode size={18} className="text-primary" />
@@ -154,7 +154,7 @@ export function BookingResultView({
               variant="outline"
               size="sm"
               onPress={handleSharePass}
-              className="flex-row items-center gap-1.5 h-8 px-3 rounded-full border-primary/40 bg-primary/5 active:bg-primary/10">
+              className="flex-row items-center gap-1.5 px-3 rounded-full border-primary/40 bg-primary/5 active:bg-primary/10">
               <Share2 size={13} className="text-primary" />
               <Text className="text-xs font-bold text-primary-ink">Share</Text>
             </Button>
@@ -186,7 +186,7 @@ export function BookingResultView({
       {/* Five Orthogonal Reservation Dimensions */}
       <DetailSection
         title={t('authoritative_reservation_states', 'Authoritative Reservation States')}
-        className="border border-border bg-card">
+       >
         <DetailRow
           label={t('booking_status', 'Booking Status')}
           value={
@@ -263,7 +263,7 @@ export function BookingResultView({
       </DetailSection>
 
       {/* Booking Summary */}
-      <DetailSection title="Booking Details" className="border border-border bg-card">
+      <DetailSection title="Booking Details">
         <DetailRow label="Facility" value={facility.name} />
         {reservation.reservationNumber ? (
           <DetailRow label="Reservation #" value={reservation.reservationNumber} />
@@ -290,14 +290,14 @@ export function BookingResultView({
 
       {/* Action Buttons */}
       <View className="gap-2.5 pt-2">
-        <Button variant="default" onPress={onViewBookings} className="h-12 w-full rounded-xl">
+        <Button variant="default" onPress={onViewBookings} className="w-full">
           <Text className="font-bold text-base text-primary-foreground">View My Bookings</Text>
         </Button>
 
         <Button
           variant="outline"
           onPress={onDone}
-          className="h-12 w-full rounded-xl"
+          className="w-full"
           accessibilityRole="button"
           accessibilityLabel="Close and return to front page"
         >

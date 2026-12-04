@@ -92,10 +92,10 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
 
   const chipClass = (isSelected: boolean) =>
     `min-h-[36px] items-center justify-center rounded-full border px-3.5 active:opacity-80 ${
-      isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
+      isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
     }`;
   const chipTextClass = (isSelected: boolean) =>
-    `text-xs font-semibold ${isSelected ? 'text-background' : 'text-foreground'}`;
+    `text-xs font-semibold ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`;
   const chipHitSlop = { top: 4, bottom: 4 };
 
   return (

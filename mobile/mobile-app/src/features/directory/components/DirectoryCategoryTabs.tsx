@@ -2,6 +2,8 @@ import React from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useTranslation } from '@/src/utils/i18n';
+import Animated from 'react-native-reanimated';
+import { enter } from '@/lib/theme';
 
 export interface DirectoryCategoryTabsProps {
   activeTab: string;
@@ -31,30 +33,31 @@ export const DirectoryCategoryTabs = ({
         contentContainerClassName="gap-2 px-0.5"
         className="flex-row"
       >
-        {categories.map((cat) => {
+        {categories.map((cat, index) => {
           const isActive = (activeTab || 'all').toLowerCase() === cat.key.toLowerCase();
           return (
+            <Animated.View key={cat.key} entering={enter.pop(Math.min(index, 8))}>
             <TouchableOpacity
-              key={cat.key}
               onPress={() => onTabChange(cat.key)}
               activeOpacity={0.7}
               hitSlop={{ top: 4, bottom: 4 }}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
-              className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 ${
+              className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-4 ${
                 isActive
-                  ? 'border-foreground bg-foreground'
-                  : 'border-border bg-card active:bg-muted'
+                  ? 'border-primary bg-primary'
+                  : 'border-transparent bg-card shadow-xs active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs ${
-                  isActive ? 'font-bold text-background' : 'font-semibold text-foreground'
+                  isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
                 }`}
               >
                 {cat.label}
               </Text>
             </TouchableOpacity>
+            </Animated.View>
           );
         })}
       </ScrollView>

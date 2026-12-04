@@ -47,7 +47,7 @@ export const MaintenanceFlowHeader: React.FC<MaintenanceFlowHeaderProps> = ({
             </View>
           )}
 
-          <View className="bg-secondary px-2.5 py-1 rounded-full border border-border">
+          <View className="bg-secondary px-2.5 py-1 rounded-full">
             <Text className="text-xs font-bold text-secondary-foreground">
               {archetypeMeta.label || category}
             </Text>
@@ -70,7 +70,7 @@ export const MaintenanceFlowHeader: React.FC<MaintenanceFlowHeaderProps> = ({
           {stepTitle}
         </Text>
         {stepSubtitle ? (
-          <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed" numberOfLines={2}>
+          <Text variant="muted" className="text-xs text-muted-foreground mt-1 font-medium" numberOfLines={2}>
             {stepSubtitle}
           </Text>
         ) : null}

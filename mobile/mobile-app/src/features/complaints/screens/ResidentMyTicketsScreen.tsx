@@ -174,7 +174,7 @@ export function ResidentMyTicketsScreen() {
             </>
           }
           renderItem={(ticket) => (
-            <View className="px-4">
+            <View className="px-4 tablet:px-6 pb-3">
               <ComplaintCard
                 complaint={ticket}
                 onPress={() => setSelectedComplaint(ticket)}
