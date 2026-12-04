@@ -10,13 +10,14 @@ import QuickActionsGrid from '@/components/dashboard/QuickActionsGrid';
 import CustomiseSheetModal from '@/components/dashboard/CustomiseSheetModal';
 import DashboardBackground from '@/components/dashboard/DashboardBackground';
 import BottomNavigationBar from '@/components/navigation/BottomNavigationBar';
-import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
+import { useBottomNavScroll, YOUTUBE_PHYSICS } from '@/components/navigation/BottomNavScrollContext';
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useDoubleBackToExit } from '@/src/hooks/useDoubleBackToExit';
 import { EnterView } from '@/lib/theme/motion';
 import { useResponsive } from '@/lib/theme/responsive';
 import { sizes } from '@/lib/theme/tokens';
+import { useTheme } from '@/lib/theme/useTheme';
 
 export default function DashboardScreen() {
   const { width: windowWidth, gutter, isTablet, isLandscape } = useResponsive();
@@ -25,6 +26,8 @@ export default function DashboardScreen() {
   const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { scrollHandlerProps, headerTranslateY, registerScrollRef } = useBottomNavScroll();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const [headerHeight, setHeaderHeight] = React.useState(0);
 
   React.useEffect(() => {
     if (typeof registerScrollRef === 'function') {
@@ -32,9 +35,12 @@ export default function DashboardScreen() {
     }
   }, [registerScrollRef]);
 
-  const headerAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: headerTranslateY ? headerTranslateY.value : 0 }],
-  }));
+  // The scroll context slides the header by a fixed 56pt; scale that to the header's real height
+  // so the whole header leaves the screen and the greeting moves up with the page.
+  const headerAnimatedStyle = useAnimatedStyle(() => {
+    const ratio = headerHeight > 0 ? headerHeight / YOUTUBE_PHYSICS.HEADER_HEIGHT : 1;
+    return { transform: [{ translateY: (headerTranslateY ? headerTranslateY.value : 0) * ratio }] };
+  }, [headerHeight]);
 
   const {
     activeQuickActions,
@@ -173,7 +179,13 @@ export default function DashboardScreen() {
       <DashboardBackground />
 
       {/* Top navigation header; slides away with the scroll */}
-      <Animated.View style={[headerAnimatedStyle, { zIndex: 30 }]}>
+      {/* Opaque and pinned over the content, so scrolled content never shows through its edge */}
+      <Animated.View
+        onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
+        style={[
+          headerAnimatedStyle,
+          { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 30, backgroundColor: colors.background },
+        ]}>
         <MobileHeader transparent />
       </Animated.View>
 
@@ -189,7 +201,7 @@ export default function DashboardScreen() {
         nestedScrollEnabled={true}
         contentContainerStyle={{
           paddingHorizontal: gutter,
-          paddingTop: 8,
+          paddingTop: headerHeight + 8,
           paddingBottom: Math.max(insets.bottom, 24) + sizes.bottomNavClearance,
         }}
       >

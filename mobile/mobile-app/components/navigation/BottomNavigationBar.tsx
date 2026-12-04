@@ -8,13 +8,16 @@ import {
   Keyboard,
   AppState,
   Dimensions,
+  StyleSheet,
 } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useRouter, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Home,
   LayoutGrid,
   Settings,
+  Sparkles,
   Users,
 } from 'lucide-react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -34,10 +37,11 @@ import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
 import { elevation, motion } from '../../lib/theme/tokens';
 import { useBottomNavScroll, useBottomNavCompact } from './BottomNavScrollContext';
+import { useAiAssistantLauncher, canUseAiAssistant } from '@/components/ai/useAiAssistantLauncher';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
 
-export type MainTabKey = 'dashboard' | 'view_all' | 'directory' | 'settings';
+export type MainTabKey = 'dashboard' | 'view_all' | 'ai' | 'directory' | 'settings';
 
 const normalizeRoute = (path: string): string => {
   if (!path) return '';
@@ -66,6 +70,13 @@ const TAB_ITEMS: TabItem[] = [
     label: 'View All',
     route: '/(resident)/all-features',
     icon: LayoutGrid,
+  },
+  {
+    // Opens the AI assistant instead of a screen; shown only to roles that can use it.
+    key: 'ai',
+    label: 'AI Assistant',
+    route: '',
+    icon: Sparkles,
   },
   {
     key: 'directory',
@@ -139,7 +150,11 @@ const InsetTabButton = React.memo(function InsetTabButton({
 
   // Active: orange icon + orange-ink label. Inactive: muted.
   const iconColor = isActive ? colors.primary : colors.mutedForeground;
-  const translatedLabel = item.key === 'directory' ? t('directory', 'Directory') : t(item.key === 'dashboard' ? 'home' : item.key, item.label);
+  const translatedLabel = item.key === 'ai'
+    ? t('ai_assistant', 'AI Assistant')
+    : item.key === 'directory'
+      ? t('directory', 'Directory')
+      : t(item.key === 'dashboard' ? 'home' : item.key, item.label);
 
   return (
     <Pressable
@@ -276,14 +291,19 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   const [containerWidth, setContainerWidth] = useState(0);
 
   const { user } = useAuth();
+  const { launch: launchAi, consentModal } = useAiAssistantLauncher();
+  const canShowAi = canUseAiAssistant(user);
   const allowedTabItems = useMemo(() => {
     return TAB_ITEMS.filter((item) => {
+      if (item.key === 'ai') {
+        return canShowAi;
+      }
       if (item.key === 'directory') {
         return user ? isFeatureAllowedForUser({ id: 'community_directory', permission: 'directory:read' }, user) : true;
       }
       return true;
     });
-  }, [user]);
+  }, [user, canShowAi]);
 
   const horizontalPadding = 6;
   const availableWidth = containerWidth > 0 ? containerWidth - (horizontalPadding * 2) : 0;
@@ -331,6 +351,10 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   }, [router]);
 
   const handleTabPress = useCallback((item: TabItem) => {
+    if (item.key === 'ai') {
+      if (!isDraggingShared.value) void launchAi();
+      return;
+    }
     if (isDraggingShared.value) return;
 
     const currentNorm = normalizeRoute(pathname);
@@ -360,15 +384,21 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
 
     setSelectedTabKey(item.key);
     navigateToTab(item);
-  }, [isDraggingShared, pathname, activeTabRatio, navigateToTab, allowedTabItems]);
+  }, [isDraggingShared, pathname, activeTabRatio, navigateToTab, allowedTabItems, launchAi]);
 
   const onDragEnd = useCallback((targetIndex: number) => {
     const item = allowedTabItems[targetIndex];
+    // The AI tab opens the assistant on tap; dragging onto it snaps back to the current tab.
+    if (item && item.key === 'ai') {
+      const back = allowedTabItems.findIndex((t) => t.key === selectedTabKey);
+      if (back >= 0) activeTabRatio.value = withSpring(back, INDICATOR_SPRING);
+      return;
+    }
     if (item && item.key !== selectedTabKey) {
       setSelectedTabKey(item.key);
       navigateToTab(item);
     }
-  }, [navigateToTab, selectedTabKey, allowedTabItems]);
+  }, [navigateToTab, selectedTabKey, allowedTabItems, activeTabRatio]);
 
   const panGesture = useMemo(() => {
     return Gesture.Pan()
@@ -429,13 +459,14 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
             style={[
               {
                 height: 56,
-                backgroundColor: colors.card,
-                borderColor: colors.border,
-                borderWidth: 1,
+                // Translucent glass: the blur layer below does the frosting; this tint is the fallback
+                backgroundColor: isDark ? 'rgba(16, 29, 53, 0.45)' : 'rgba(255, 255, 255, 0.42)',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(16, 29, 53, 0.08)',
+                borderWidth: StyleSheet.hairlineWidth * 2,
                 borderRadius: 28,
                 ...elevation.floating,
                 shadowColor: colors.shadow,
-                shadowOpacity: isDark ? 0.4 : elevation.floating.shadowOpacity,
+                shadowOpacity: isDark ? 0.4 : 0.12,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -444,6 +475,13 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
               barAnimatedStyle,
             ]}
           >
+            {/* Native blur where supported; the translucent tint above is the fallback */}
+            <BlurView
+              pointerEvents="none"
+              intensity={isIOS ? 75 : 45}
+              tint={isDark ? 'dark' : 'light'}
+              style={[StyleSheet.absoluteFill, { borderRadius: 28, overflow: 'hidden' }]}
+            />
             {containerWidth > 0 && (
               <Animated.View
                 pointerEvents="none"
@@ -454,7 +492,8 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
                     top: 5,
                     bottom: 5,
                     borderRadius: 23,
-                    backgroundColor: colors.secondary,
+                    // Soft orange highlight for the active tab
+                    backgroundColor: isDark ? 'rgba(255, 138, 36, 0.2)' : 'rgba(255, 138, 36, 0.14)',
                   },
                   slidingPillStyle,
                 ]}
@@ -474,6 +513,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
           </Animated.View>
         </GestureDetector>
       </View>
+      {consentModal}
     </View>
   );
 };

@@ -80,6 +80,7 @@ export interface ScreenShellProps {
   hideBottomNav?: boolean;       // Explicitly hide bottom navigation bar
   hideHeader?: boolean;          // Explicitly hide top navigation bar (for wizard flows with custom headers)
   collapsibleHeader?: boolean;   // Kept for API compatibility; the navy header band stays fixed
+  lightHeader?: boolean;         // White header band with dark ink instead of the navy band (default: false)
   showIconWithBackButton?: boolean; // Show icon badge even when back button is active (default: false)
   showGlobalNavButton?: boolean; // Force show compass navigation button even with headerRight (default: false)
   loaderVariant?: 'skeleton' | 'spinner' | 'none'; // Defines what loader to show when loading
@@ -88,6 +89,7 @@ export interface ScreenShellProps {
 
 export function ScreenShell({
   title,
+  lightHeader = false,
   subtitle,
   iconName,
   showBackButton = true,
@@ -236,20 +238,22 @@ export function ScreenShell({
 
   const showHeader = !hideHeader;
   const isFocused = useSafeIsFocused();
+  const ink = lightHeader ? 'text-foreground' : 'text-navy-foreground';
+  const subInk = lightHeader ? 'text-muted-foreground' : 'text-navy-foreground/70';
 
   return (
-    <View className={cn('flex-1 relative', showHeader ? 'bg-navy' : 'bg-background', className)}>
+    <View className={cn('flex-1 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
       {/* The header is a navy band, so status-bar content is light while this screen is focused.
           Screens kept mounted underneath must not hold the status bar style. */}
-      {showHeader && isFocused ? <StatusBar style="light" /> : null}
+      {showHeader && isFocused ? <StatusBar style={lightHeader ? 'dark' : 'light'} /> : null}
 
       {/* Header band: navy surface carrying the title, back button and actions.
           Standard screens own the top inset here; full-screen flows render a custom
           header which already includes the device safe area. */}
       {showHeader && (
-        <View style={{ paddingTop: topInsetPadding }} className="z-30 overflow-hidden bg-navy">
+        <View style={{ paddingTop: topInsetPadding }} className={cn('z-30 overflow-hidden', lightHeader ? 'bg-background' : 'bg-navy')}>
           {/* Soft brand glow and rings in the top-right corner of the band */}
-          <View pointerEvents="none" className="absolute inset-0">
+          {!lightHeader ? <View pointerEvents="none" className="absolute inset-0">
             <Svg width="100%" height="100%" viewBox="0 0 360 120" preserveAspectRatio="xMaxYMin slice">
               <Defs>
                 <RadialGradient id="shellHeaderGlow" cx="100%" cy="0%" r="70%">
@@ -262,7 +266,7 @@ export function ScreenShell({
               <Circle cx="338" cy="8" r="54" stroke={colors.onNavy} strokeOpacity={0.08} strokeWidth={1} fill="none" />
               <Circle cx="338" cy="8" r="92" stroke={colors.onNavy} strokeOpacity={0.05} strokeWidth={1} fill="none" />
             </Svg>
-          </View>
+          </View> : null}
 
           <Animated.View
             entering={enter.fade(0)}
@@ -276,12 +280,12 @@ export function ScreenShell({
                   {showBackButton && (
                     <Pressable
                       onPress={executeBackNavigation}
-                      className="me-3 h-touch w-touch items-center justify-center rounded-full bg-navy-foreground/10 active:bg-navy-foreground/20 shrink-0"
+                      className={cn('me-3 h-touch w-touch items-center justify-center rounded-full shrink-0', lightHeader ? 'bg-muted active:bg-muted' : 'bg-navy-foreground/10 active:bg-navy-foreground/20')}
                       hitSlop={4}
                       accessibilityRole="button"
                       accessibilityLabel="Go back"
                     >
-                      <Icon as={ChevronLeft} size={20} className="text-navy-foreground" />
+                      <Icon as={ChevronLeft} size={20} className={ink} />
                     </Pressable>
                   )}
 
@@ -301,14 +305,14 @@ export function ScreenShell({
                       numberOfLines={headerRight ? 2 : 1}
                       adjustsFontSizeToFit
                       minimumFontScale={0.75}
-                      className="text-navy-foreground text-xl tablet:text-2xl font-bold tracking-tight leading-tight"
+                      className={cn(ink, 'text-xl tablet:text-2xl font-bold tracking-tight leading-tight')}
                     >
                       {translateText(title)}
                     </Text>
                     {subtitle ? (
                       <Text
                         numberOfLines={1}
-                        className="text-xs tablet:text-sm text-navy-foreground/70 font-medium leading-snug mt-0.5"
+                        className={cn('text-xs tablet:text-sm font-medium leading-snug mt-0.5', subInk)}
                       >
                         {translateText(subtitle)}
                       </Text>
@@ -328,11 +332,11 @@ export function ScreenShell({
                       <TouchableOpacity
                         activeOpacity={0.8}
                         onPress={() => setShowGlobalNavModal(true)}
-                        className="h-touch w-touch rounded-full bg-navy-foreground/10 items-center justify-center"
+                        className={cn('h-touch w-touch rounded-full items-center justify-center', lightHeader ? 'bg-muted' : 'bg-navy-foreground/10')}
                         accessibilityRole="button"
                         accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
                       >
-                        <Icon as={Compass} size={18} className="text-navy-foreground" />
+                        <Icon as={Compass} size={18} className={ink} />
                       </TouchableOpacity>
                     ) : null}
                   </View>

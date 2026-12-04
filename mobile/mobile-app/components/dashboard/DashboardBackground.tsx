@@ -33,12 +33,12 @@ export const DashboardBackground: React.FC<DashboardBackgroundProps> = memo(
               <Stop
                 offset="0%"
                 stopColor={isDark ? colors.navySoft : colors.primary}
-                stopOpacity={isDark ? 0.5 : 0.1}
+                stopOpacity={isDark ? 0.5 : 0}
               />
               <Stop offset="38%" stopColor={colors.background} stopOpacity="0" />
             </LinearGradient>
             <RadialGradient id="dashboardCanvasGlow" cx="92%" cy="0%" r="55%">
-              <Stop offset="0%" stopColor={colors.primary} stopOpacity={isDark ? 0.1 : 0.12} />
+              <Stop offset="0%" stopColor={colors.primary} stopOpacity={isDark ? 0.1 : 0} />
               <Stop offset="100%" stopColor={colors.primary} stopOpacity="0" />
             </RadialGradient>
           </Defs>

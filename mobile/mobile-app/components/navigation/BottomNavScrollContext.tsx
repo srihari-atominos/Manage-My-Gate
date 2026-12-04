@@ -96,6 +96,9 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
   const [isCompact, setIsCompactState] = useState<boolean>(globalIsCompact);
   const isCompactRef = useRef<boolean>(globalIsCompact);
   const lastScrollY = useRef<number>(0);
+  // Movement accumulated in one direction; slow scrolls send many small events
+  const downAccum = useRef<number>(0);
+  const upAccum = useRef<number>(0);
 
   const headerTranslateY = useSharedValue(0);
   const bottomNavTranslateY = useSharedValue(0);
@@ -164,20 +167,26 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
       }
 
       const delta = currentY - lastScrollY.current;
+      lastScrollY.current = currentY;
 
-      // YouTube Scroll Down: Tucks away header up and bottom nav down
-      if (delta > YOUTUBE_PHYSICS.SCROLL_DOWN_THRESHOLD) {
-        if (!isCompactRef.current) {
+      // Scroll down past the threshold tucks the header up and the bottom bar away.
+      // Movement adds up per direction, so a slow drag still hides the bar.
+      if (delta > 0) {
+        upAccum.current = 0;
+        downAccum.current += delta;
+        if (downAccum.current > YOUTUBE_PHYSICS.SCROLL_DOWN_THRESHOLD && !isCompactRef.current) {
+          downAccum.current = 0;
           setIsCompact(true);
         }
-        lastScrollY.current = currentY;
       }
-      // YouTube Scroll Up: Immediate reverse reveal on upward scroll anywhere in feed
-      else if (delta < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD) {
-        if (isCompactRef.current) {
+      // Scroll up brings both back, however slowly the user moves.
+      else if (delta < 0) {
+        downAccum.current = 0;
+        upAccum.current += delta;
+        if (upAccum.current < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD && isCompactRef.current) {
+          upAccum.current = 0;
           setIsCompact(false);
         }
-        lastScrollY.current = currentY;
       }
     },
     [setIsCompact, headerTranslateY, bottomNavTranslateY, scrollY]

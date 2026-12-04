@@ -13,7 +13,7 @@ import {
 } from 'lucide-react-native';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import ActionTile from '@/components/dashboard/ActionTile';
-import FeatureIcon from '@/components/ui/FeatureIcon';
+import { PremiumIconTile } from '@/components/ui/PremiumIconTile';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -194,6 +194,7 @@ export default function AllFeaturesScreen() {
       title={t('all_features', 'All Features')}
       subtitle={t('explore_quick_actions', 'Explore community quick actions and services')}
       iconName="LayoutGrid"
+      lightHeader
       scrollable={false}
       showBackButton={true}
       onBackPress={handleBackPress}
@@ -323,8 +324,8 @@ export default function AllFeaturesScreen() {
                           <View key={item.id} style={{ width: flatTileWidth }}>
                             <ActionTile
                               containerClassName="w-full"
-                              iconBgColor={colors.card}
-                              icon={<FeatureIcon iconName={iconName} color={colorIcon} size={24} strokeWidth={1.9} />}
+                              iconBgColor="transparent"
+                              icon={<PremiumIconTile iconName={iconName} color={colorIcon} size={56} />}
                               label={tFeatureName(item.id, meta?.name || item.name)}
                               subtitle={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
                               metaValue={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}

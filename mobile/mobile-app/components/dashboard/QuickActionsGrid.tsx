@@ -70,8 +70,7 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   }, [propEquippedFeatures, activeFeatureIds, user, language]);
 
   return (
-    // One panel holds the whole set: the role's quick actions read as a group
-    <View className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+    <View className="gap-4">
       {/* Section header with Customise button */}
       <View className="flex-row items-center justify-between gap-3">
         <Text
@@ -92,14 +91,16 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
         </Button>
       </View>
 
-      <AdaptiveGrid columns={columns} gap={8}>
-        {displayFeatures.map((tile, index) => {
+      {/* The two lead actions are large tiles; the rest follow in the compact grid */}
+      <View className="flex-row gap-3">
+        {displayFeatures.slice(0, 2).map((tile, index) => {
           const meta = ALL_AVAILABLE_FEATURES.find((f) => f.id === tile.id);
           return (
             <QuickActionCard
               key={tile.id}
+              size="large"
+              tint={index === 0 ? 'bg-primary/10' : 'bg-success-soft'}
               index={index}
-              featured={index === 0}
               iconName={meta?.iconName || tile.iconName}
               label={translateText(tFeatureName(tile.id, meta?.name || tile.name))}
               subtitle={translateText(tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle))}
@@ -107,7 +108,25 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
             />
           );
         })}
-      </AdaptiveGrid>
+      </View>
+
+      {displayFeatures.length > 2 ? (
+        <AdaptiveGrid columns={columns} gap={8}>
+          {displayFeatures.slice(2).map((tile, index) => {
+            const meta = ALL_AVAILABLE_FEATURES.find((f) => f.id === tile.id);
+            return (
+              <QuickActionCard
+                key={tile.id}
+                index={index + 2}
+                iconName={meta?.iconName || tile.iconName}
+                label={translateText(tFeatureName(tile.id, meta?.name || tile.name))}
+                subtitle={translateText(tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle))}
+                onPress={() => onTilePress && onTilePress(tile.id)}
+              />
+            );
+          })}
+        </AdaptiveGrid>
+      ) : null}
     </View>
   );
 };

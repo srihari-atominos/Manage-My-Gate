@@ -3,14 +3,7 @@ import { View, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Bell, Home, Building2, ChevronDown, Sun, Moon, User } from 'lucide-react-native';
-import { AiAssistantFab } from '@/components/ai/AiAssistantFab';
-import {
-  useVoiceAssistant,
-  VoiceAssistantModal,
-  AiDataConsentModal,
-  hasAiConsent,
-  grantAiConsent,
-} from '@/src/features/voiceAssistant';
+import { VoiceAssistantModal } from '@/src/features/voiceAssistant';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
 import storage from '../../src/utils/storage';
@@ -48,21 +41,6 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   transparent,
 }) => {
   const { user } = useAuth();
-  const { startSession } = useVoiceAssistant();
-  // Guideline 5.1.2(i): explicit consent before any data is shared with the third-party AI provider.
-  const [aiConsentVisible, setAiConsentVisible] = useState(false);
-  const handleAiPress = React.useCallback(async () => {
-    if (await hasAiConsent()) {
-      void startSession();
-    } else {
-      setAiConsentVisible(true);
-    }
-  }, [startSession]);
-  const handleAiConsentAgree = React.useCallback(async () => {
-    await grantAiConsent();
-    setAiConsentVisible(false);
-    void startSession();
-  }, [startSession]);
   const router = useRouter();
   const { t, translateText, language } = useTranslation();
   
@@ -147,8 +125,6 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   // Check if context switching is applicable strictly based on role and actual multiplicity
   const roleLower = ((user?.role || (Array.isArray(user?.roles) ? user?.roles[0] : '') || '') as string).toLowerCase();
   const isResidentRole = /resident|tenant|owner|family/i.test(roleLower);
-  const isAdminRole = /admin|superadmin|manager|executive|director/i.test(roleLower) || user?.isPlatform === true;
-  const canAccessAi = isResidentRole || isAdminRole;
   const userUnits = React.useMemo(() => {
     if (!isResidentRole) return [];
     const unitsMap = new Map<string, any>();
@@ -453,15 +429,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           onClose={() => setNotifModalVisible(false)}
         />
       )}
-      {/* Movable Nahom AI Assistant button (residents & admins) */}
-      {canAccessAi ? <AiAssistantFab onPress={handleAiPress} /> : null}
       {/* Real-Time AI Voice Assistant Modal */}
       <VoiceAssistantModal />
-      <AiDataConsentModal
-        visible={aiConsentVisible}
-        onAgree={handleAiConsentAgree}
-        onDecline={() => setAiConsentVisible(false)}
-      />
     </>
   );
 };

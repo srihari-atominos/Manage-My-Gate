@@ -14,6 +14,10 @@ export interface QuickActionCardProps {
   onPress: () => void;
   /** Solid orange icon circle: marks the first quick action. */
   featured?: boolean;
+  /** 'large' is the tile used for the two lead actions; 'compact' is the grid item. */
+  size?: 'compact' | 'large';
+  /** Background tint for the large tile, e.g. 'bg-primary/10'. */
+  tint?: string;
   /** Position in the grid; staggers the entrance. */
   index?: number;
 }
@@ -30,8 +34,37 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
   onPress,
   featured = false,
   index = 0,
+  size = 'compact',
+  tint,
 }) => {
   const { colors } = useTheme();
+
+  if (size === 'large') {
+    return (
+      <Animated.View entering={enter.pop(index)} className="min-w-0 flex-1">
+        <PressableScale
+          onPress={onPress}
+          scaleTo={0.95}
+          accessibilityRole="button"
+          accessibilityLabel={subtitle ? `${label} ${subtitle}` : label}>
+          <View
+            className={cn('items-center justify-center gap-3 rounded-3xl px-3 py-5', tint || 'bg-primary/10')}
+            style={{ minHeight: 148 }}>
+            <View className="h-16 w-16 items-center justify-center rounded-full bg-card shadow-sm">
+              <FeatureIcon iconName={iconName} color={colors.primary} size={28} strokeWidth={2} />
+            </View>
+            <Text
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
+              className="w-full text-center text-base font-bold leading-5 text-foreground">
+              {label}
+            </Text>
+          </View>
+        </PressableScale>
+      </Animated.View>
+    );
+  }
 
   return (
     <Animated.View entering={enter.pop(index)} className="w-full">

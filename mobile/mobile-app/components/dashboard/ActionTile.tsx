@@ -49,6 +49,7 @@ export const ActionTile: React.FC<ActionTileProps> = ({
   metaValue,
   onPress,
   iconBgColor,
+  iconShapeClass,
   containerClassName = 'w-[31.6%]',
   showArrow = false,
   isAccent = false,
@@ -102,7 +103,8 @@ export const ActionTile: React.FC<ActionTileProps> = ({
 
           <View
             className={cn(
-              'h-14 w-14 items-center justify-center rounded-full',
+              'h-14 w-14 items-center justify-center',
+              iconShapeClass || 'rounded-full',
               isAccent ? 'bg-primary' : 'bg-primary/10'
             )}
             style={iconTileColor ? { backgroundColor: iconTileColor } : undefined}>

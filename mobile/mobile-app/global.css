@@ -73,7 +73,7 @@
      ========================================================================== */
   :root {
     /* Canvas & surfaces */
-    --background: 16 100% 98%;          /* #FFF7F4 warm ivory canvas */
+    --background: 0 0% 100%;            /* #FFFFFF white canvas */
     --foreground: 219 54% 14%;          /* #101D35 navy ink */
     --card: 0 0% 100%;                  /* #FFFFFF primary surface */
     --card-foreground: 219 54% 14%;

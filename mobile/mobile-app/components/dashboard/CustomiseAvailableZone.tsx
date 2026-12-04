@@ -22,15 +22,12 @@ interface AvailableFeatureCardProps {
   feature: AvailableFeatureCardItem;
   isSelected: boolean;
   onToggleSelect: (id: string) => void;
-  /** Cell width as a percentage of the grid (100 / columns). */
-  widthPercent: number;
 }
 
 const AvailableFeatureCard: React.FC<AvailableFeatureCardProps> = React.memo(({
   feature,
   isSelected,
   onToggleSelect,
-  widthPercent,
 }) => {
   const { tFeatureName } = useTranslation();
   const { colors } = useTheme();
@@ -43,41 +40,28 @@ const AvailableFeatureCard: React.FC<AvailableFeatureCardProps> = React.memo(({
   );
 
   return (
-    <View className="px-1.5 pb-3" style={{ width: `${widthPercent}%` }}>
+    <View className="w-full">
       <GestureDetector gesture={tapGesture}>
         <View
-          className="relative grow"
+          className="flex-row items-center gap-3 border-b border-border/60 py-3"
           accessibilityRole="button"
           accessibilityState={{ selected: isSelected }}
           accessibilityLabel={`${meta?.name || feature.name}, ${isSelected ? 'Pinned quick action' : 'Add to quick actions'}`}
         >
+          <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <FeatureIcon iconName={iconName} color={colors.primary} size={22} strokeWidth={2} />
+          </View>
+          <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1}>
+            {tFeatureName(feature.id, meta?.name || feature.name)}
+          </Text>
           <View
             className={cn(
-              'grow items-center rounded-2xl border bg-card px-1.5 pb-2.5 pt-3',
-              isSelected ? 'border-primary shadow-xs' : 'border-border/60'
+              'h-7 w-7 items-center justify-center rounded-full',
+              isSelected ? 'bg-primary' : 'border border-border'
             )}
           >
-            <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
-              <FeatureIcon iconName={iconName} color={colors.primary} size={22} strokeWidth={2} />
-            </View>
-            <Text
-              className={cn(
-                'mt-2 min-h-[32px] w-full text-center text-2xs font-semibold',
-                isSelected ? 'text-foreground' : 'text-muted-foreground'
-              )}
-              numberOfLines={2}
-              adjustsFontSizeToFit
-              minimumFontScale={0.85}
-            >
-              {tFeatureName(feature.id, meta?.name || feature.name)}
-            </Text>
+            {isSelected ? <Star size={13} color={colors.onPrimary} fill={colors.onPrimary} /> : null}
           </View>
-
-          {isSelected ? (
-            <View className="absolute -right-1.5 -top-1.5 z-10 size-6 items-center justify-center rounded-full border-2 border-background bg-primary">
-              <Star size={12} color={colors.onPrimary} fill={colors.onPrimary} />
-            </View>
-          ) : null}
         </View>
       </GestureDetector>
     </View>
@@ -90,19 +74,17 @@ export const CustomiseAvailableZone: React.FC<CustomiseAvailableZoneProps> = ({
   selectedIds,
   onToggleSelect,
 }) => {
-  const { columns, gutter } = useResponsive();
-  const columnCount = columns({ compact: 3, phone: 4, tablet: 5, tabletLandscape: 5 });
+  const { gutter } = useResponsive();
 
   return (
     <View className="pb-2 pt-4" style={{ paddingHorizontal: gutter - 6 }}>
-      <View className="flex-row flex-wrap">
+      <View>
         {features.map((feature) => (
           <AvailableFeatureCard
             key={feature.id}
             feature={feature}
             isSelected={selectedIds.includes(feature.id)}
             onToggleSelect={onToggleSelect}
-            widthPercent={100 / columnCount}
           />
         ))}
       </View>
