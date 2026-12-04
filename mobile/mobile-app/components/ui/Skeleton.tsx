@@ -4,6 +4,7 @@ import * as React from 'react';
 import { View, type ViewProps } from 'react-native';
 import Animated, {
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
@@ -13,13 +14,13 @@ import Animated, {
 const skeletonVariants = cva('rounded-md', {
   variants: {
     variant: {
-      text: 'bg-muted h-4 w-[75%] rounded-sm',
-      circle: 'bg-muted h-10 w-10 rounded-full',
-      card: 'bg-muted h-[120px] w-full rounded-lg mb-3',
+      text: 'h-4 w-[75%] rounded-sm bg-muted',
+      circle: 'h-10 w-10 rounded-full bg-muted',
+      card: 'mb-3 h-[120px] w-full rounded-2xl bg-muted',
       listItem:
-        'h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card',
-      kpi: 'bg-muted h-[90px] w-[150px] rounded-lg',
-      detail: 'bg-muted h-5 w-full rounded-md mb-2',
+        'mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4',
+      kpi: 'h-[124px] w-[150px] rounded-2xl bg-muted',
+      detail: 'mb-2 h-5 w-full rounded-md bg-muted',
     },
   },
   defaultVariants: {
@@ -49,8 +50,13 @@ const Skeleton = React.forwardRef<React.ComponentRef<typeof View>, SkeletonProps
     ref
   ) => {
     const opacity = useSharedValue(1);
+    const reduceMotion = useReducedMotion();
 
     React.useEffect(() => {
+      if (reduceMotion) {
+        opacity.value = 1;
+        return;
+      }
       opacity.value = withRepeat(
         withSequence(
           withTiming(0.4, { duration: 800 }),
@@ -58,7 +64,7 @@ const Skeleton = React.forwardRef<React.ComponentRef<typeof View>, SkeletonProps
         ),
         -1
       );
-    }, [opacity]);
+    }, [opacity, reduceMotion]);
 
     const animatedStyle = useAnimatedStyle(() => ({
       opacity: opacity.value,
@@ -84,7 +90,7 @@ const Skeleton = React.forwardRef<React.ComponentRef<typeof View>, SkeletonProps
             className={cn(skeletonVariants({ variant }), className)}
             {...props}
           >
-            <View className="h-10 w-10 rounded-full bg-muted shrink-0" />
+            <View className="h-11 w-11 shrink-0 rounded-xl bg-muted" />
             <View className="flex-1 justify-center gap-2">
               <View className="h-4 w-[60%] rounded-sm bg-muted" />
               <View className="h-3 w-[40%] rounded-sm bg-muted" />

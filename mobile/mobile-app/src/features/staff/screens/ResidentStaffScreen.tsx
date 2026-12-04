@@ -2,8 +2,12 @@ import React from 'react';
 import { View, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
-import { FAB } from '@/components/ui/FAB';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
+import { useResponsive } from '@/lib/theme/responsive';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { TextInput } from '@/components/forms/TextInput';
@@ -52,23 +56,35 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
     clearError,
   } = useResidentStaffAssociation();
 
+  const { colors } = useTheme();
+  const { isTablet } = useResponsive();
+
   const { staffInside, refresh: refreshStaffInside } = useStaffInsideNow(hasAssignPermission);
 
   const removeModalMessage = targetAssociationToRemove
     ? `Are you sure you want to remove ${targetAssociationToRemove.technicianId?.name || 'this staff member'} from ${targetAssociationToRemove.villaId?.unitNumber || 'your unit'}? The staff profile will remain in the community registry.`
     : 'Are you sure you want to remove this staff association?';
 
+  const statusTabs: { value: 'ALL' | 'Active' | 'Pending'; label: string; attention?: boolean }[] = [
+    { value: 'ALL', label: `All Staff (${associations.length})` },
+    { value: 'Active', label: `Active (${activeCount})` },
+    { value: 'Pending', label: `Pending (${pendingCount})`, attention: pendingCount > 0 },
+  ];
+
   const content = (
     <View className="flex-1 bg-background">
         {/* Error Banner */}
         {error && (
-          <View className="mx-4 mt-3 rounded-xl bg-destructive/10 border border-destructive/20 p-3 flex-row items-center justify-between">
-            <Text className="text-xs font-medium text-destructive flex-1 me-2">
+          <View
+            accessibilityRole="alert"
+            className="mx-4 mt-3 flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft py-1 pl-3.5 pr-1"
+          >
+            <Text className="min-w-0 flex-1 text-xs font-medium text-danger">
               {error}
             </Text>
-            <Pressable onPress={clearError}>
-              <Text className="text-xs font-bold text-destructive">Dismiss</Text>
-            </Pressable>
+            <Button variant="link" size="sm" onPress={clearError} textClassName="text-danger">
+              Dismiss
+            </Button>
           </View>
         )}
 
@@ -78,7 +94,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
         </View>
 
         {/* Search & Unit Filters Header */}
-        <View className="p-4 pb-2 border-b border-border/50 bg-card/50">
+        <View className="px-4 pb-2 pt-4">
           {/* Search bar */}
           <TextInput
             placeholder="Search by staff name, role, unit..."
@@ -91,61 +107,32 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
           />
 
           {/* Status Tabs (All, Active, Pending Approval) */}
-          <View className="flex-row items-center gap-2 mb-3">
-            <Pressable
-              onPress={() => setSelectedStatusTab('ALL')}
-              className={`flex-1 py-1.5 px-2 rounded-xl border items-center justify-center ${
-                selectedStatusTab === 'ALL'
-                  ? 'bg-primary border-primary'
-                  : 'bg-card border-border'
-              }`}
-            >
-              <Text
-                className={`text-xs font-semibold ${
-                  selectedStatusTab === 'ALL' ? 'text-primary-foreground' : 'text-foreground'
-                }`}
-              >
-                All Staff ({associations.length})
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setSelectedStatusTab('Active')}
-              className={`flex-1 py-1.5 px-2 rounded-xl border items-center justify-center ${
-                selectedStatusTab === 'Active'
-                  ? 'bg-primary border-primary'
-                  : 'bg-card border-border'
-              }`}
-            >
-              <Text
-                className={`text-xs font-semibold ${
-                  selectedStatusTab === 'Active' ? 'text-primary-foreground' : 'text-foreground'
-                }`}
-              >
-                Active ({activeCount})
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setSelectedStatusTab('Pending')}
-              className={`flex-1 py-1.5 px-2 rounded-xl border items-center justify-center ${
-                selectedStatusTab === 'Pending'
-                  ? 'bg-amber-500 border-amber-500'
-                  : 'bg-card border-border'
-              }`}
-            >
-              <Text
-                className={`text-xs font-semibold ${
-                  selectedStatusTab === 'Pending'
-                    ? 'text-white font-bold'
-                    : pendingCount > 0
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : 'text-foreground'
-                }`}
-              >
-                Pending ({pendingCount})
-              </Text>
-            </Pressable>
+          <View className="mb-3 flex-row items-center gap-2" accessibilityRole="tablist">
+            {statusTabs.map((tab) => {
+              const isSelected = selectedStatusTab === tab.value;
+              return (
+                <Pressable
+                  key={tab.value}
+                  onPress={() => setSelectedStatusTab(tab.value)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isSelected }}
+                  className={cn(
+                    'min-h-touch min-w-0 flex-1 items-center justify-center rounded-full border px-2 active:opacity-80',
+                    isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                  )}
+                >
+                  <Text
+                    numberOfLines={1}
+                    className={cn(
+                      'text-xs font-semibold',
+                      isSelected ? 'text-background' : tab.attention ? 'text-warning' : 'text-foreground'
+                    )}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
 
           {/* Unit Chips (shown when resident has multiple units) */}
@@ -157,16 +144,19 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
             >
               <Pressable
                 onPress={() => setSelectedVillaId('all')}
-                className={`px-3 py-1.5 rounded-full border ${
-                  selectedVillaId === 'all'
-                    ? 'bg-primary border-primary'
-                    : 'bg-card border-border'
-                }`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: selectedVillaId === 'all' }}
+                hitSlop={4}
+                className={cn(
+                  'min-h-[36px] items-center justify-center rounded-full border px-3.5 active:opacity-80',
+                  selectedVillaId === 'all' ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                )}
               >
                 <Text
-                  className={`text-xs font-semibold ${
-                    selectedVillaId === 'all' ? 'text-primary-foreground' : 'text-foreground'
-                  }`}
+                  className={cn(
+                    'text-xs font-semibold',
+                    selectedVillaId === 'all' ? 'text-background' : 'text-foreground'
+                  )}
                 >
                   All Units ({myUnits.length})
                 </Text>
@@ -179,20 +169,21 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
                   <Pressable
                     key={unit._id}
                     onPress={() => setSelectedVillaId(unit._id)}
-                    className={`flex-row items-center px-3 py-1.5 rounded-full border ${
-                      isSelected
-                        ? 'bg-primary border-primary'
-                        : 'bg-card border-border'
-                    }`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    hitSlop={4}
+                    className={cn(
+                      'min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 active:opacity-80',
+                      isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                    )}
                   >
-                    <Home
+                    <Icon
+                      as={Home}
                       size={12}
-                      className={isSelected ? 'text-primary-foreground me-1.5' : 'text-muted-foreground me-1.5'}
+                      className={isSelected ? 'text-background' : 'text-muted-foreground'}
                     />
                     <Text
-                      className={`text-xs font-semibold ${
-                        isSelected ? 'text-primary-foreground' : 'text-foreground'
-                      }`}
+                      className={cn('text-xs font-semibold', isSelected ? 'text-background' : 'text-foreground')}
                     >
                       {label}
                     </Text>
@@ -210,6 +201,8 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
           refreshControl={
             <RefreshControl
               refreshing={isLoading}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
               onRefresh={() => {
                 loadData();
                 refreshStaffInside();
@@ -236,14 +229,16 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
               onAction={undefined}
             />
           ) : (
-            filteredAssociations.map((assoc) => (
-              <UnitStaffCard
-                key={assoc._id}
-                association={assoc}
-                canManage={hasAssignPermission}
-                onRemove={() => openRemoveModal(assoc)}
-              />
-            ))
+            <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }} gap={isTablet ? 12 : 0}>
+              {filteredAssociations.map((assoc) => (
+                <UnitStaffCard
+                  key={assoc._id}
+                  association={assoc}
+                  canManage={hasAssignPermission}
+                  onRemove={() => openRemoveModal(assoc)}
+                />
+              ))}
+            </AdaptiveGrid>
           )}
         </ScrollView>
 
@@ -302,12 +297,11 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
           <Button
             size="sm"
             variant="default"
-            className="h-9 px-3 flex-row items-center gap-1 shadow-xs"
+            leftIcon={Plus}
             onPress={() => setIsAssociateModalOpen(true)}
             accessibilityLabel="Associate Staff to Unit"
           >
-            <Plus size={16} className="text-primary-foreground" />
-            <Text className="text-xs font-bold text-primary-foreground">Associate Staff</Text>
+            Associate Staff
           </Button>
         ) : undefined
       }

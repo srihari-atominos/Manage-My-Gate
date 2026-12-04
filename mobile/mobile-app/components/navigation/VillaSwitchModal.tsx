@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, Modal, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Modal, Pressable, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
-import { Home, Check, X, Building2 } from 'lucide-react-native';
+import { Home, Building2 } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { DialogSurface, OptionRow, OverlayHeader } from './SwitcherPrimitives';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { switchWorkspaceContextThunk, setActiveUnitContext } from '../../src/features/auth/store/authSlice';
@@ -138,121 +140,78 @@ export const VillaSwitchModal: React.FC<VillaSwitchModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/60 justify-center items-center p-4">
-        <View className="bg-card border border-border rounded-3xl w-full max-w-sm p-6 shadow-xl gap-3.5">
-          {/* Header */}
-          <View className="flex-row justify-between items-center pb-2 border-b border-border">
-            <View className="flex-row items-center gap-2">
-              <View className="bg-primary/10 p-2 rounded-xl">
-                <Home size={20} color="#03A9F4" />
+      <DialogSurface>
+        <OverlayHeader
+          icon={Home}
+          title={t('switch_unit', 'Switch Villa Unit')}
+          onClose={onClose}
+          closeLabel={t('close', 'Close')}
+        />
+
+        <Text className="text-xs font-medium text-muted-foreground">
+          {t('select_property_unit_context', 'Select a property unit context in')} <Text className="text-xs font-bold text-foreground">{communityName}</Text>:
+        </Text>
+
+        {/* Villa Units List */}
+        <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
+          <View className="gap-1.5">
+            {userUnits.length > 0 ? (
+              userUnits.map((unit, index) => {
+                const isUnitIdMatch = Boolean(activeVillaId && unit.id && activeVillaId === unit.id);
+                const isUnitNumberMatch = unit.unitNumber === activeVilla;
+                const isBlockMatch = !unit.block || !(user as any)?.villaBlock || unit.block === (user as any)?.villaBlock;
+                const isRoleMatch = !unit.residencyType || !(user as any)?.residentType || unit.residencyType === (user as any)?.residentType;
+                const isSelected = isUnitIdMatch || (isUnitNumberMatch && isBlockMatch && isRoleMatch);
+                return (
+                  <OptionRow
+                    key={`${unit.id || 'unit'}-${index}`}
+                    icon={Building2}
+                    title={unit.unitNumber}
+                    subtitle={`${unit.block ? `${unit.block} • ` : ''}${tRole(unit.residencyType, unit.residencyType)}`}
+                    selected={isSelected}
+                    onPress={() => handleSelect(unit)}
+                  />
+                );
+              })
+            ) : (
+              <View className="my-2 items-center justify-center gap-1.5 rounded-2xl bg-muted p-5">
+                <Icon as={Home} size={24} className="text-muted-foreground" />
+                <Text className="text-center text-sm font-semibold text-foreground">
+                  {t('no_unit_assigned_title', 'No Unit Assigned')}
+                </Text>
+                <Text className="text-center text-2xs font-medium text-muted-foreground">
+                  {t('no_unit_assigned_sub', 'Your profile is not assigned to a property unit in this workspace.')}
+                </Text>
               </View>
-              <Text className="text-lg font-bold text-foreground">{t('switch_unit', 'Switch Villa Unit')}</Text>
-            </View>
-            <TouchableOpacity
-              onPress={onClose}
-              activeOpacity={0.7}
-              className="h-11 w-11 items-center justify-center rounded-full bg-secondary active:bg-muted"
-              accessibilityRole="button"
-              accessibilityLabel={t('close', 'Close')}
-            >
-              <X size={16} className="text-muted-foreground" />
-            </TouchableOpacity>
+            )}
           </View>
+        </ScrollView>
 
-
-          <Text className="text-xs text-muted-foreground">
-            {t('select_property_unit_context', 'Select a property unit context in')} <Text className="font-bold text-foreground">{communityName}</Text>:
-          </Text>
-
-          {/* Villa Units List */}
-          <ScrollView className="max-h-60" showsVerticalScrollIndicator={false}>
-            <View className="gap-2.5">
-              {userUnits.length > 0 ? (
-                userUnits.map((unit, index) => {
-                  const isUnitIdMatch = Boolean(activeVillaId && unit.id && activeVillaId === unit.id);
-                  const isUnitNumberMatch = unit.unitNumber === activeVilla;
-                  const isBlockMatch = !unit.block || !(user as any)?.villaBlock || unit.block === (user as any)?.villaBlock;
-                  const isRoleMatch = !unit.residencyType || !(user as any)?.residentType || unit.residencyType === (user as any)?.residentType;
-                  const isSelected = isUnitIdMatch || (isUnitNumberMatch && isBlockMatch && isRoleMatch);
-                  return (
-                    <TouchableOpacity
-                      key={`${unit.id || 'unit'}-${index}`}
-                      onPress={() => handleSelect(unit)}
-                      activeOpacity={0.8}
-                      className={`flex-row items-center justify-between p-3.5 rounded-2xl border shadow-xs ${
-                        isSelected
-                          ? 'bg-primary/10 border-primary/40'
-                          : 'bg-card border-border/80 active:bg-secondary/50'
-                      }`}
-                    >
-                      <View className="flex-row items-center gap-3">
-                        <View
-                          className={`p-2.5 rounded-xl border ${
-                            isSelected ? 'bg-primary/20 border-primary/30' : 'bg-secondary border-border/50'
-                          }`}
-                        >
-                          <Building2
-                            size={18}
-                            color={isSelected ? '#EA580C' : '#a1a1aa'}
-                          />
-                        </View>
-                        <View>
-                          <Text
-                            className={`text-sm font-bold ${
-                              isSelected ? 'text-primary' : 'text-foreground'
-                            }`}
-                          >
-                            {unit.unitNumber}
-                          </Text>
-                          <Text className="text-[10px] text-muted-foreground">
-                            {unit.block ? `${unit.block} • ` : ''}{tRole(unit.residencyType, unit.residencyType)}
-                          </Text>
-                        </View>
-                      </View>
-
-                      {isSelected && <Check size={18} className="text-primary" />}
-                    </TouchableOpacity>
-                  );
-                })
-              ) : (
-                <View className="bg-secondary/40 border border-dashed border-border/80 rounded-2xl p-5 items-center justify-center gap-1.5 my-2">
-                  <Home size={24} className="text-muted-foreground" />
-                  <Text className="text-xs font-bold text-foreground text-center">
-                    {t('no_unit_assigned_title', 'No Unit Assigned')}
-                  </Text>
-                  <Text className="text-[10px] text-muted-foreground text-center">
-                    {t('no_unit_assigned_sub', 'Your profile is not assigned to a property unit in this workspace.')}
-                  </Text>
-                </View>
-              )}
+        {onOpenOrgModal && Array.isArray(reduxWorkspaces) && reduxWorkspaces.length > 1 && (
+          <Pressable
+            onPress={() => {
+              onClose();
+              setTimeout(() => {
+                if (onOpenOrgModal) onOpenOrgModal();
+              }, 250);
+            }}
+            className="min-h-touch flex-row items-center justify-between gap-3 rounded-2xl bg-muted px-4 py-3 active:opacity-80"
+            accessibilityRole="button"
+          >
+            <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+              <Icon as={Building2} size={18} className="text-muted-foreground" />
+              <Text numberOfLines={2} className="min-w-0 flex-1 text-xs font-semibold text-foreground">
+                {t('switch_community', 'Switch Community / Workspace')}
+              </Text>
             </View>
-          </ScrollView>
+            <Text className="text-xs font-bold text-primary-ink">{t('switch', 'Switch')}</Text>
+          </Pressable>
+        )}
 
-          {onOpenOrgModal && Array.isArray(reduxWorkspaces) && reduxWorkspaces.length > 1 && (
-            <TouchableOpacity
-              onPress={() => {
-                onClose();
-                setTimeout(() => {
-                  if (onOpenOrgModal) onOpenOrgModal();
-                }, 250);
-              }}
-              activeOpacity={0.8}
-              className="flex-row items-center justify-between p-3 rounded-2xl bg-secondary/80 border border-border/80"
-            >
-              <View className="flex-row items-center gap-2">
-                <Building2 size={16} color="#6366f1" />
-                <Text className="text-xs font-bold text-foreground">{t('switch_community', 'Switch Community / Workspace')}</Text>
-              </View>
-              <Text className="text-[11px] font-bold text-primary">{t('switch', 'Switch')}</Text>
-            </TouchableOpacity>
-          )}
-
-          <Button onPress={onClose} variant="secondary" className="h-11">
-            <Text className="font-bold text-foreground text-sm">{t('cancel', 'Cancel')}</Text>
-          </Button>
-        </View>
-      </View>
-
+        <Button onPress={onClose} variant="secondary">
+          <Text>{t('cancel', 'Cancel')}</Text>
+        </Button>
+      </DialogSurface>
     </Modal>
   );
 };

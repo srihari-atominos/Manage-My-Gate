@@ -5,10 +5,25 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { Platform, Pressable } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { motion } from '../../lib/theme/tokens';
 
+/**
+ * NAHOM Button — the single source of truth for every button in the app.
+ * `components/common/Button` re-exports this component, so a change to a
+ * variant or size here restyles all buttons everywhere.
+ *
+ * Variant roles:
+ *   default / primary / navy  → the one main action on a screen (brand orange, navy label)
+ *   secondary                 → supporting action (warm tint)
+ *   outline                   → neutral alternative (hairline, card surface)
+ *   ghost / link              → tertiary, inline actions
+ *   destructive / stop        → irreversible actions (solid red)
+ *   *-outline, edit, warning, info, purple → tinted contextual actions
+ *   success / warning-solid / info-solid   → solid contextual actions
+ */
 const buttonVariants = cva(
   cn(
-    'group flex-row items-center justify-center gap-2 rounded-2xl shadow-none',
+    'group flex-row items-center justify-center gap-2 rounded-xl shadow-none',
     Platform.select({
       web: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive whitespace-nowrap outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     })
@@ -16,89 +31,74 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: cn(
-          'bg-primary active:opacity-90 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:opacity-90' : ''
-        ),
+        default: cn('bg-primary active:bg-primary-strong shadow-xs', Platform.OS === 'web' ? 'hover:bg-primary-strong' : ''),
+        primary: cn('bg-primary active:bg-primary-strong shadow-xs', Platform.OS === 'web' ? 'hover:bg-primary-strong' : ''),
+        navy: cn('bg-primary active:bg-primary-strong shadow-xs', Platform.OS === 'web' ? 'hover:bg-primary-strong' : ''),
         continue: cn(
-          'bg-white dark:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-700 shadow-sm border border-slate-200 dark:border-slate-700 rounded-xl',
-          Platform.OS === 'web' ? 'hover:bg-gray-50 dark:hover:bg-slate-700' : ''
-        ),
-        primary: cn(
-          'bg-primary active:opacity-90 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:opacity-90' : ''
+          'bg-card active:bg-muted border border-input shadow-xs',
+          Platform.OS === 'web' ? 'hover:bg-muted' : ''
         ),
         destructive: cn(
-          'bg-rose-600 active:bg-rose-700 shadow-2xs',
+          'bg-destructive active:opacity-90 shadow-xs',
           Platform.OS === 'web'
             ? 'hover:opacity-90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40'
             : ''
         ),
         'destructive-outline': cn(
-          'border border-rose-500/30 bg-rose-50/80 dark:bg-rose-950/40 active:bg-rose-100 dark:active:bg-rose-900/60 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:bg-rose-100' : ''
+          'border border-danger/25 bg-danger-soft active:opacity-80',
+          Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
-        stop: cn(
-          'bg-rose-600 active:bg-rose-700 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:bg-rose-700' : ''
-        ),
+        stop: cn('bg-destructive active:opacity-90 shadow-xs', Platform.OS === 'web' ? 'hover:opacity-90' : ''),
         'stop-outline': cn(
-          'border border-rose-500/30 bg-rose-50/80 dark:bg-rose-950/40 active:bg-rose-100 dark:active:bg-rose-900/60 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:bg-rose-100' : ''
+          'border border-danger/25 bg-danger-soft active:opacity-80',
+          Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         success: cn(
-          'bg-emerald-600 active:bg-emerald-700 shadow-2xs',
+          'bg-emerald-600 active:bg-emerald-700 shadow-xs',
           Platform.OS === 'web' ? 'hover:bg-emerald-700' : ''
         ),
         edit: cn(
-          'border border-emerald-500/30 bg-emerald-50/80 dark:bg-emerald-950/40 active:bg-emerald-100 dark:active:bg-emerald-900/60 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:bg-emerald-100' : ''
+          'border border-success/25 bg-success-soft active:opacity-80',
+          Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         warning: cn(
-          'border border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-900/60 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:bg-amber-100' : ''
+          'border border-warning/25 bg-warning-soft active:opacity-80',
+          Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         'warning-solid': cn(
-          'bg-amber-600 active:bg-amber-700 shadow-2xs',
+          'bg-amber-600 active:bg-amber-700 shadow-xs',
           Platform.OS === 'web' ? 'hover:bg-amber-700' : ''
         ),
         info: cn(
-          'border border-blue-500/30 bg-blue-50/80 dark:bg-blue-950/40 active:bg-blue-100 dark:active:bg-blue-900/60 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:bg-blue-100' : ''
+          'border border-info/25 bg-info-soft active:opacity-80',
+          Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         'info-solid': cn(
-          'bg-blue-600 active:bg-blue-700 shadow-2xs',
+          'bg-blue-600 active:bg-blue-700 shadow-xs',
           Platform.OS === 'web' ? 'hover:bg-blue-700' : ''
         ),
         purple: cn(
-          'border border-purple-500/30 bg-purple-50/80 dark:bg-purple-950/40 active:bg-purple-100 dark:active:bg-purple-900/60 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:bg-purple-100' : ''
-        ),
-        navy: cn(
-          'bg-primary active:opacity-90 shadow-2xs',
+          'border border-purple-500/25 bg-purple-50 dark:bg-purple-950/40 active:opacity-80',
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         outline: cn(
-          'border border-primary/30 dark:border-border/80 bg-card active:bg-secondary/70 shadow-2xs',
-          Platform.OS === 'web' ? 'hover:bg-secondary/70' : ''
+          'border border-input bg-card active:bg-muted',
+          Platform.OS === 'web' ? 'hover:bg-muted' : ''
         ),
         secondary: cn(
-          'bg-secondary active:opacity-90 shadow-2xs',
+          'bg-secondary active:opacity-85',
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
-        ghost: cn(
-          'active:bg-primary/10 active:text-primary',
-          Platform.OS === 'web' ? 'hover:bg-primary/10' : ''
-        ),
+        ghost: cn('active:bg-muted', Platform.OS === 'web' ? 'hover:bg-muted' : ''),
         link: '',
       },
       size: {
-        default: cn('min-h-12 px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl', Platform.select({ web: 'has-[>svg]:px-4' })),
-        // Keep every shared compact action at least 44pt on phones. Desktop
-        // layouts retain the denser visual treatment at the Tailwind sm breakpoint.
-        sm: cn('min-h-11 gap-1.5 rounded-xl px-3 sm:px-4 sm:min-h-9.5', Platform.select({ web: 'has-[>svg]:px-3' })),
-        lg: cn('min-h-14 rounded-2xl px-6 sm:px-7 sm:min-h-12', Platform.select({ web: 'has-[>svg]:px-5' })),
-        icon: 'h-11 w-11 sm:h-10 sm:w-10 rounded-xl shadow-2xs shrink-0',
+        // Heights come from the control tokens (spacing.control*) and never
+        // drop below the 44pt touch target.
+        default: cn('min-h-control px-5 py-2.5 rounded-xl', Platform.select({ web: 'has-[>svg]:px-4' })),
+        sm: cn('min-h-touch gap-1.5 rounded-lg px-3.5 py-2', Platform.select({ web: 'has-[>svg]:px-3' })),
+        lg: cn('min-h-control-lg rounded-2xl px-6 py-3', Platform.select({ web: 'has-[>svg]:px-5' })),
+        icon: 'h-touch w-touch rounded-xl shrink-0',
       },
     },
     defaultVariants: {
@@ -119,25 +119,25 @@ const buttonTextVariants = cva(
     variants: {
       variant: {
         default: 'text-primary-foreground font-bold',
-        continue: 'text-black dark:text-white font-extrabold',
         primary: 'text-primary-foreground font-bold',
-        destructive: 'text-white font-bold',
-        'destructive-outline': 'text-rose-600 dark:text-rose-400 font-bold',
-        stop: 'text-white font-bold',
-        'stop-outline': 'text-rose-600 dark:text-rose-400 font-bold',
+        navy: 'text-primary-foreground font-bold',
+        continue: 'text-foreground font-bold',
+        destructive: 'text-destructive-foreground font-bold',
+        'destructive-outline': 'text-danger font-bold',
+        stop: 'text-destructive-foreground font-bold',
+        'stop-outline': 'text-danger font-bold',
         success: 'text-white font-bold',
-        edit: 'text-emerald-700 dark:text-emerald-400 font-bold',
-        warning: 'text-amber-700 dark:text-amber-400 font-bold',
+        edit: 'text-success font-bold',
+        warning: 'text-warning font-bold',
         'warning-solid': 'text-white font-bold',
-        info: 'text-blue-700 dark:text-blue-400 font-bold',
+        info: 'text-info font-bold',
         'info-solid': 'text-white font-bold',
-        purple: 'text-purple-700 dark:text-purple-400 font-bold',
-        navy: 'text-white font-bold',
-        outline: 'text-primary dark:text-foreground font-semibold group-active:text-primary',
+        purple: 'text-purple-700 dark:text-purple-300 font-bold',
+        outline: 'text-foreground font-semibold',
         secondary: 'text-secondary-foreground font-bold',
-        ghost: 'text-primary dark:text-foreground font-semibold group-active:text-primary',
+        ghost: 'text-foreground font-semibold',
         link: cn(
-          'text-primary font-bold group-active:underline',
+          'text-primary-ink font-bold group-active:underline',
           Platform.select({ web: 'underline-offset-4 hover:underline group-hover:underline' })
         ),
       },
@@ -155,20 +155,19 @@ const buttonTextVariants = cva(
   }
 );
 
-const PRESSED_STYLE = { transform: [{ scale: 0.97 }] } as const;
+const PRESSED_STYLE = { transform: [{ scale: motion.pressScale }] } as const;
 
-const SOLID_LOADING_VARIANTS = new Set([
-  'default',
-  'continue',
-  'primary',
-  'destructive',
-  'stop',
-  'success',
-  'warning-solid',
-  'info-solid',
-  'navy',
-  'secondary',
-]);
+/** Variants whose loader must contrast with a solid fill. */
+const LOADER_TONE: Record<string, 'onPrimary' | 'inverse'> = {
+  default: 'onPrimary',
+  primary: 'onPrimary',
+  navy: 'onPrimary',
+  destructive: 'inverse',
+  stop: 'inverse',
+  success: 'inverse',
+  'warning-solid': 'inverse',
+  'info-solid': 'inverse',
+};
 
 export interface ButtonProps
   extends React.ComponentPropsWithoutRef<typeof Pressable> {
@@ -228,7 +227,6 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
     const loading = loadingProp || isLoading || false;
     const isDisabled = disabled || loading;
     const iconSize = size === 'sm' ? 16 : size === 'lg' ? 20 : 18;
-    const loadingColor = variant === 'continue' ? '#000000' : SOLID_LOADING_VARIANTS.has(variant || 'default') ? '#FFFFFF' : '#FF7A3D';
     const minimumTouchTarget = variant === 'link'
       ? ''
       : size === 'icon'
@@ -273,7 +271,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
           {(state) => (
             <>
               {loading ? (
-                <AppLoader variant="inline" />
+                <AppLoader variant="inline" tone={LOADER_TONE[variant || 'default'] ?? 'default'} />
               ) : (
                 LeftIcon && <LeftIcon size={iconSize} className={cn(buttonTextVariants({ variant }))} />
               )}

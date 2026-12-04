@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, ScrollView, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
   CommunityEngagementFormData,
@@ -50,24 +51,27 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
 
   return (
     <ScrollView
-      className="flex-1 px-4 py-3"
+      className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
-      <View className="gap-4">
+      <ResponsiveContainer size="form" className="gap-5 py-4">
         {/* Error banner */}
         {error ? (
-          <View className="flex-row items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-xl">
-            <AlertTriangle size={18} className="text-destructive" />
-            <Text className="text-xs text-destructive flex-1 font-medium">{error}</Text>
+          <View
+              accessibilityRole="alert"
+              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            >
+            <AlertTriangle size={18} className="text-danger" />
+            <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
 
         <View>
-          <Text className="text-base font-bold text-foreground">
+          <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
             Review & Resident Feed Simulation
           </Text>
           <Text variant="muted" className="text-xs mt-0.5">
@@ -93,7 +97,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
                       formData.priority === 'Critical'
                         ? 'bg-destructive/10 border-destructive/20'
                         : formData.priority === 'High'
-                        ? 'bg-amber-500/10 border-amber-500/20'
+                        ? 'bg-warning-soft border-warning/20'
                         : 'bg-muted border-border'
                     )}
                   >
@@ -103,7 +107,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
                         formData.priority === 'Critical'
                           ? 'text-destructive'
                           : formData.priority === 'High'
-                          ? 'text-amber-500'
+                          ? 'text-warning'
                           : 'text-foreground'
                       )}
                     >
@@ -121,9 +125,9 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
                     </Text>
                   </View>
                   {formData.isAnonymous && (
-                    <View className="flex-row items-center gap-1 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20">
-                      <Lock size={10} className="text-purple-500" />
-                      <Text className="text-[10px] font-semibold text-purple-500">
+                    <View className="flex-row items-center gap-1 bg-info-soft px-2 py-0.5 rounded-full border border-info/20">
+                      <Lock size={10} className="text-info" />
+                      <Text className="text-2xs font-semibold text-info">
                         Anonymous
                       </Text>
                     </View>
@@ -132,9 +136,9 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
               )}
 
               {formData.isPinned && (
-                <View className="flex-row items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                  <Pin size={11} className="text-amber-500" />
-                  <Text className="text-[10px] font-bold text-amber-500">PINNED</Text>
+                <View className="flex-row items-center gap-1 bg-warning-soft px-2 py-0.5 rounded-full border border-warning/20">
+                  <Pin size={11} className="text-warning" />
+                  <Text className="text-2xs font-bold text-warning">PINNED</Text>
                 </View>
               )}
             </View>
@@ -200,23 +204,23 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
 
           {/* Interaction preview footer */}
           {isNotice && (
-            <View className="flex-row items-center gap-4 pt-2 border-t border-border/50">
+            <View className="flex-row items-center gap-4 pt-2 border-t border-border/60">
               {formData.allowComments && (
                 <View className="flex-row items-center gap-1.5">
                   <MessageSquare size={13} className="text-muted-foreground" />
-                  <Text className="text-[11px] text-muted-foreground">Comments on</Text>
+                  <Text className="text-2xs text-muted-foreground">Comments on</Text>
                 </View>
               )}
               {formData.allowReactions && (
                 <View className="flex-row items-center gap-1.5">
                   <Smile size={13} className="text-muted-foreground" />
-                  <Text className="text-[11px] text-muted-foreground">Reactions on</Text>
+                  <Text className="text-2xs text-muted-foreground">Reactions on</Text>
                 </View>
               )}
               {formData.requiresAcknowledgement && (
                 <View className="flex-row items-center gap-1.5 ms-auto">
-                  <ShieldCheck size={13} className="text-blue-500" />
-                  <Text className="text-[11px] font-semibold text-blue-500">
+                  <ShieldCheck size={13} className="text-info" />
+                  <Text className="text-2xs font-semibold text-info">
                     Sign-off required
                   </Text>
                 </View>
@@ -296,7 +300,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
             </View>
           )}
         </View>
-      </View>
+      </ResponsiveContainer>
     </ScrollView>
   );
 };

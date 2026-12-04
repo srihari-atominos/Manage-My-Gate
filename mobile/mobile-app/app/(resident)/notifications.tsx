@@ -1,13 +1,15 @@
 import React, { useState, useCallback } from 'react';
-import { View, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, TouchableOpacity, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { Icon } from '@/components/ui/icon';
+import { cn } from '@/lib/utils';
+import { contentWidth, sizes, useResponsive, useTheme } from '@/lib/theme';
 import { SuccessToast } from '@/components/feedback';
 import {
-  Bell,
   CheckCheck,
   Trash2,
   QrCode,
@@ -17,9 +19,9 @@ import {
   Search,
   Info,
   ChevronRight,
-  RotateCcw,
   Building2,
   Check,
+  type LucideIcon,
 } from 'lucide-react-native';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
@@ -42,6 +44,8 @@ export default function NotificationsScreen() {
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { gutter, isTablet } = useResponsive();
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
   const [refreshing, setRefreshing] = useState(false);
 
@@ -206,28 +210,47 @@ export default function NotificationsScreen() {
     router.navigate(route as any);
   };
 
-  const getNotificationIcon = (type?: string) => {
+  const getNotificationIcon = (type?: string): { icon: LucideIcon; tileClass: string; iconClass: string } => {
     const normalized = type?.toUpperCase() || '';
     if (normalized.startsWith('VISITOR') || normalized.includes('PASS') || normalized.includes('GATE')) {
-      return <QrCode size={20} color="#2563EB" />;
+      return { icon: QrCode, tileClass: 'bg-info-soft', iconClass: 'text-info' };
     }
     switch (normalized) {
       case 'BILLING':
       case 'FINANCIAL':
-        return <CreditCard size={20} color="#16A34A" />;
+        return { icon: CreditCard, tileClass: 'bg-success-soft', iconClass: 'text-success' };
       case 'COMPLAINT':
       case 'WARNING':
       case 'ERROR':
-        return <AlertCircle size={20} color="#DC2626" />;
+        return { icon: AlertCircle, tileClass: 'bg-danger-soft', iconClass: 'text-danger' };
       case 'NOTICE':
       case 'COMMUNITY':
-        return <BellRing size={20} color="#DB2777" />;
+        return { icon: BellRing, tileClass: 'bg-primary/10', iconClass: 'text-primary' };
       case 'AMENITY':
-        return <Search size={20} color="#7C3AED" />;
+        return { icon: Search, tileClass: 'bg-warning-soft', iconClass: 'text-warning' };
       default:
-        return <Info size={20} color="#2563EB" />;
+        return { icon: Info, tileClass: 'bg-info-soft', iconClass: 'text-info' };
     }
   };
+
+  // Presentation only: which day bucket a notification is listed under.
+  const getDayGroup = (createdAtString?: string): 'today' | 'yesterday' | 'earlier' => {
+    if (!createdAtString) return 'today';
+    const date = new Date(createdAtString);
+    if (isNaN(date.getTime())) return 'earlier';
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    if (date.getTime() >= startOfToday.getTime()) return 'today';
+    if (date.getTime() >= startOfToday.getTime() - 24 * 60 * 60 * 1000) return 'yesterday';
+    return 'earlier';
+  };
+
+  const dayGroupLabel = (group: 'today' | 'yesterday' | 'earlier') =>
+    group === 'today'
+      ? t('today', 'Today')
+      : group === 'yesterday'
+      ? t('yesterday', 'Yesterday')
+      : t('earlier', 'Earlier');
 
   const formatTimeAgo = (createdAtString?: string) => {
     if (!createdAtString) return t('just_now', 'Just now');
@@ -247,7 +270,7 @@ export default function NotificationsScreen() {
     });
   };
 
-  const renderNotificationCard = (notification: NotificationItemData) => {
+  const renderNotificationCard = (notification: NotificationItemData, index: number) => {
     const notifId =
       notification.id || notification._id || Math.random().toString();
     const isUnread = !notification.isRead;
@@ -263,163 +286,177 @@ export default function NotificationsScreen() {
       trackedStatus === 'ACCEPTED_MEMBER';
 
     const isSelected = selectedIds.has(notifId);
+    const category = isInvite
+      ? { icon: Building2, tileClass: 'bg-primary/10', iconClass: 'text-primary' }
+      : getNotificationIcon(notification.metadata?.type || notification.type);
+
+    const group = getDayGroup(notification.createdAt);
+    const previous = index > 0 ? filteredItems[index - 1] : undefined;
+    const showGroupHeader = !previous || getDayGroup(previous.createdAt) !== group;
 
     return (
-      <TouchableOpacity
-        key={notifId}
-        onPress={() => {
-          if (isSelectionMode) {
-            const newSet = new Set(selectedIds);
-            if (newSet.has(notifId)) newSet.delete(notifId);
-            else newSet.add(notifId);
-            setSelectedIds(newSet);
-          } else {
-            handleNotificationPress(notification);
-          }
-        }}
-        activeOpacity={0.8}
-        className={`p-4 rounded-2xl border flex-row items-start gap-3.5 mb-2.5 shadow-xs ${
-          isSelected 
-            ? 'bg-primary/5 border-primary' 
-            : isUnread
-            ? 'bg-primary/10 border-primary/30'
-            : 'bg-card border-border/80'
-        }`}
-      >
-        {/* Selection Checkbox */}
-        {isSelectionMode && (
-          <View className={`mt-2 size-5 rounded-md border items-center justify-center shrink-0 ${isSelected ? 'bg-primary border-primary' : 'bg-background border-border'}`}>
-            {isSelected && <Check size={12} color="white" strokeWidth={3} />}
-          </View>
-        )}
-
-        {/* Unread Amber/Gold Dot */}
-        {isUnread && !isSelectionMode && (
-          <View className="size-2 rounded-full bg-primary absolute top-3.5 end-3.5" />
-        )}
-
-        {/* Notification Type Icon Wrapper */}
-        <View className="p-3 rounded-2xl bg-secondary border border-border/60 shrink-0 mt-0.5">
-          {isInvite ? (
-            <Building2 size={20} color="#FF6A00" />
-          ) : (
-            getNotificationIcon(notification.metadata?.type || notification.type)
-          )}
-        </View>
-
-        {/* Content Section */}
-        <View className="flex-1 pe-2 justify-center">
-          <View className="flex-row items-center justify-between">
-            <Text
-              className={`text-[13px] tracking-tight ${
-                isUnread
-                  ? 'text-foreground font-black'
-                  : 'text-foreground/90 font-bold'
-              }`}
-              numberOfLines={1}
-            >
-              {notification.title || t('system_notification', 'System Notification')}
-            </Text>
-            <Text className="text-[10px] text-muted-foreground font-medium">
-              {formatTimeAgo(notification.createdAt)}
-            </Text>
-          </View>
-
-          {/* Invitation Badge */}
-          {isInvite ? (
-            <View className="flex-row items-center mt-1">
-              <StatusBadge
-                variant="info"
-                label={t('workspace_invitation', 'Workspace Invitation')}
-                size="sm"
-                dot={true}
-              />
-            </View>
-          ) : null}
-
+      <View key={notifId}>
+        {showGroupHeader ? (
           <Text
-            className="text-[12px] text-muted-foreground mt-1 leading-[17px]"
-            numberOfLines={3}
+            accessibilityRole="header"
+            className={cn(
+              'mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground',
+              index > 0 && 'mt-3'
+            )}
           >
-            {notification.body || ''}
+            {dayGroupLabel(group)}
           </Text>
-
-          {/* Invitation Action Buttons & View Details */}
-          {isInvite ? (
-            <View className="flex-col gap-2 mt-3 pt-2.5 border-t border-border/50">
-              {isInviteAccepted ? (
-                <View className="flex-row items-center gap-2">
-                  <StatusBadge
-                    variant="success"
-                    label={t('accepted', 'Accepted')}
-                    size="sm"
-                    dot={true}
-                  />
-                </View>
-              ) : (
-                <View className="flex-row items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="default"
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      handleCardQuickAccept(notification);
-                    }}
-                    className="h-8 px-3 rounded-lg flex-1"
-                  >
-                    <View className="flex-row items-center justify-center gap-1">
-                      <Check size={13} color="#FFFFFF" />
-                      <Text className="text-white text-xs font-bold font-sans">
-                        {t('accept', 'Accept')}
-                      </Text>
-                    </View>
-                  </Button>
-                </View>
+        ) : null}
+        <TouchableOpacity
+          onPress={() => {
+            if (isSelectionMode) {
+              const newSet = new Set(selectedIds);
+              if (newSet.has(notifId)) newSet.delete(notifId);
+              else newSet.add(notifId);
+              setSelectedIds(newSet);
+            } else {
+              handleNotificationPress(notification);
+            }
+          }}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          className={cn(
+            'mb-2.5 flex-row items-start gap-3 rounded-2xl border p-4 shadow-xs',
+            isSelected
+              ? 'border-primary bg-primary/10'
+              : isUnread
+              ? 'border-primary/20 bg-secondary'
+              : 'border-border/60 bg-card'
+          )}
+        >
+          {/* Selection Checkbox */}
+          {isSelectionMode && (
+            <View
+              className={cn(
+                'mt-3 size-5 shrink-0 items-center justify-center rounded-md border',
+                isSelected ? 'border-primary bg-primary' : 'border-input bg-card'
               )}
+            >
+              {isSelected && <Check size={12} color={colors.onPrimary} strokeWidth={3} />}
+            </View>
+          )}
 
-              <TouchableOpacity
-                onPress={() => handleNotificationPress(notification)}
-                className="flex-row items-center gap-1 py-1 self-start"
+          {/* Category icon tile */}
+          <View className={cn('h-11 w-11 shrink-0 items-center justify-center rounded-xl', category.tileClass)}>
+            <Icon as={category.icon} size={20} className={category.iconClass} />
+          </View>
+
+          {/* Content Section */}
+          <View className="min-w-0 flex-1">
+            <View className="flex-row items-center gap-2">
+              <Text
+                className={cn(
+                  'min-w-0 flex-1 text-sm text-foreground',
+                  isUnread ? 'font-bold' : 'font-semibold'
+                )}
+                numberOfLines={1}
               >
-                <Text className="text-[11px] font-bold text-primary">
+                {notification.title || t('system_notification', 'System Notification')}
+              </Text>
+              <Text className="shrink-0 text-2xs font-medium text-muted-foreground">
+                {formatTimeAgo(notification.createdAt)}
+              </Text>
+              {/* Unread dot */}
+              {isUnread && !isSelectionMode && <View className="size-2 shrink-0 rounded-full bg-primary" />}
+            </View>
+
+            {/* Invitation Badge */}
+            {isInvite ? (
+              <View className="mt-1.5 flex-row items-center">
+                <StatusBadge
+                  variant="info"
+                  label={t('workspace_invitation', 'Workspace Invitation')}
+                  size="sm"
+                  dot={true}
+                />
+              </View>
+            ) : null}
+
+            <Text className="mt-1 text-xs font-medium leading-snug text-muted-foreground" numberOfLines={3}>
+              {notification.body || ''}
+            </Text>
+
+            {/* Invitation Action Buttons & View Details */}
+            {isInvite ? (
+              <View className="mt-3 flex-col gap-2 border-t border-border pt-3">
+                {isInviteAccepted ? (
+                  <View className="flex-row items-center gap-2">
+                    <StatusBadge
+                      variant="success"
+                      label={t('accepted', 'Accepted')}
+                      size="sm"
+                      dot={true}
+                    />
+                  </View>
+                ) : (
+                  <View className="flex-row items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="default"
+                      leftIcon={Check}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        handleCardQuickAccept(notification);
+                      }}
+                      className="flex-1"
+                    >
+                      {t('accept', 'Accept')}
+                    </Button>
+                  </View>
+                )}
+
+                <TouchableOpacity
+                  onPress={() => handleNotificationPress(notification)}
+                  accessibilityRole="button"
+                  hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
+                  className="flex-row items-center gap-1 self-start py-1"
+                >
+                  <Text className="text-xs font-bold text-primary-ink">
+                    {t('view_details', 'View details')}
+                  </Text>
+                  <ChevronRight size={14} color={colors.primaryInk} />
+                </TouchableOpacity>
+              </View>
+            ) : notification.actionUrl ? (
+              <View className="mt-2 flex-row items-center gap-1">
+                <Text className="text-xs font-bold text-primary-ink">
                   {t('view_details', 'View details')}
                 </Text>
-                <ChevronRight size={12} color="#FF6A00" />
-              </TouchableOpacity>
-            </View>
-          ) : notification.actionUrl ? (
-            <View className="flex-row items-center gap-1 mt-2.5">
-              <Text className="text-[11px] font-bold text-primary">
-                {t('view_details', 'View details')}
-              </Text>
-              <ChevronRight size={12} color="#FF6A00" />
-            </View>
-          ) : null}
-        </View>
+                <ChevronRight size={14} color={colors.primaryInk} />
+              </View>
+            ) : null}
+          </View>
 
-        {/* Delete Action Button */}
-        {!isSelectionMode && (
-          <TouchableOpacity
-            onPress={async (e) => {
-              e.stopPropagation();
-              blurActiveElement();
-              try {
-                await deleteNotification(notifId);
-                setSuccessToastMessage(t('notification_deleted', 'Notification deleted successfully.'));
-                setTimeout(() => setSuccessToastMessage(null), 3000);
-              } catch (error) {
-                console.error("Failed to delete notification", error);
-              }
-            }}
-            activeOpacity={0.7}
-            className="p-1.5 self-center shrink-0 rounded-full bg-secondary/80 border border-border/40"
-            accessibilityRole="button"
-            accessibilityLabel="Delete notification"
-          >
-            <Trash2 size={14} className="text-muted-foreground" />
-          </TouchableOpacity>
-        )}
-      </TouchableOpacity>
+          {/* Delete Action Button */}
+          {!isSelectionMode && (
+            <TouchableOpacity
+              onPress={async (e) => {
+                e.stopPropagation();
+                blurActiveElement();
+                try {
+                  await deleteNotification(notifId);
+                  setSuccessToastMessage(t('notification_deleted', 'Notification deleted successfully.'));
+                  setTimeout(() => setSuccessToastMessage(null), 3000);
+                } catch (error) {
+                  console.error("Failed to delete notification", error);
+                }
+              }}
+              activeOpacity={0.7}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              className="h-9 w-9 shrink-0 items-center justify-center self-center rounded-full bg-muted"
+              accessibilityRole="button"
+              accessibilityLabel="Delete notification"
+            >
+              <Trash2 size={16} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          )}
+        </TouchableOpacity>
+      </View>
     );
   };
 
@@ -450,29 +487,23 @@ export default function NotificationsScreen() {
         showBackButton={true}
         collapsibleHeader={false}
         headerRight={
-          <TouchableOpacity
+          <Button
+            size="sm"
+            variant={isSelectionMode ? 'secondary' : 'outline'}
             onPress={() => {
               setIsSelectionMode(!isSelectionMode);
               setSelectedIds(new Set());
             }}
-            activeOpacity={0.7}
-            className={`flex-row items-center gap-1 border px-3 py-1.5 rounded-full shadow-xs ${
-              isSelectionMode
-                ? 'bg-primary/10 border-primary/25'
-                : 'bg-secondary/80 border-border/40'
-            }`}
           >
-            <Text className={`text-[11px] font-bold font-sans ${isSelectionMode ? 'text-primary' : 'text-foreground'}`}>
-              {isSelectionMode ? t('cancel', 'Cancel') : t('select', 'Select')}
-            </Text>
-          </TouchableOpacity>
+            {isSelectionMode ? t('cancel', 'Cancel') : t('select', 'Select')}
+          </Button>
         }
       >
         <View className="flex-1">
 
           {/* Selection Mode Action Bar */}
           {isSelectionMode && (
-            <View className="flex-row items-center justify-between px-4 py-2.5 bg-card border-b border-border/40">
+            <View className="flex-row items-center justify-between gap-2 border-b border-border bg-card px-4 py-2">
               <TouchableOpacity
                 onPress={() => {
                   const allIds = filteredItems.map(n => n.id || n._id || '').filter(Boolean);
@@ -484,17 +515,18 @@ export default function NotificationsScreen() {
                   }
                 }}
                 activeOpacity={0.7}
-                className="flex-row items-center gap-1.5"
+                accessibilityRole="button"
+                className="min-h-touch min-w-0 shrink flex-row items-center gap-2"
               >
                 {(() => {
                   const allIds = filteredItems.map(n => n.id || n._id || '').filter(Boolean);
                   const allSelected = allIds.length > 0 && allIds.every(id => selectedIds.has(id));
                   return (
                     <>
-                      <View className={`size-5 rounded-md border items-center justify-center ${allSelected ? 'bg-primary border-primary' : 'bg-background border-border'}`}>
-                        {allSelected && <Check size={12} color="white" strokeWidth={3} />}
+                      <View className={cn('size-5 items-center justify-center rounded-md border', allSelected ? 'border-primary bg-primary' : 'border-input bg-card')}>
+                        {allSelected && <Check size={12} color={colors.onPrimary} strokeWidth={3} />}
                       </View>
-                      <Text className="text-xs font-bold text-foreground font-sans">
+                      <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
                         {allSelected ? t('deselect_all', 'Deselect All') : t('select_all', 'Select All')}
                       </Text>
                     </>
@@ -503,7 +535,10 @@ export default function NotificationsScreen() {
               </TouchableOpacity>
 
               <View className="flex-row items-center gap-2">
-                <TouchableOpacity
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  leftIcon={CheckCheck}
                   onPress={() => {
                     if (selectedIds.size === 0) return;
                     const ids = Array.from(selectedIds);
@@ -515,21 +550,15 @@ export default function NotificationsScreen() {
                     setIsSelectionMode(false);
                     setSelectedIds(new Set());
                   }}
-                  activeOpacity={0.7}
                   disabled={selectedIds.size === 0}
-                  className={`flex-row items-center gap-1 border px-2.5 py-1.5 rounded-full ${
-                    selectedIds.size > 0
-                      ? 'bg-primary/10 border-primary/25'
-                      : 'bg-muted border-border/40 opacity-40'
-                  }`}
                 >
-                  <CheckCheck size={12} color={selectedIds.size > 0 ? "#FF6A00" : "#888"} />
-                  <Text className={`text-[10px] font-bold font-sans ${selectedIds.size > 0 ? 'text-primary' : 'text-muted-foreground'}`}>
-                    {t('mark_read', 'Read')}
-                  </Text>
-                </TouchableOpacity>
+                  {t('mark_read', 'Read')}
+                </Button>
 
-                <TouchableOpacity
+                <Button
+                  size="sm"
+                  variant="destructive-outline"
+                  leftIcon={Trash2}
                   onPress={async () => {
                     if (selectedIds.size === 0) return;
                     const ids = Array.from(selectedIds);
@@ -551,26 +580,17 @@ export default function NotificationsScreen() {
                     setIsSelectionMode(false);
                     setSelectedIds(new Set());
                   }}
-                  activeOpacity={0.7}
                   disabled={selectedIds.size === 0}
-                  className={`flex-row items-center gap-1 border px-2.5 py-1.5 rounded-full ${
-                    selectedIds.size > 0
-                      ? 'bg-red-500/10 border-red-500/25'
-                      : 'bg-muted border-border/40 opacity-40'
-                  }`}
                 >
-                  <Trash2 size={12} color={selectedIds.size > 0 ? "#DC2626" : "#888"} />
-                  <Text className={`text-[10px] font-bold font-sans ${selectedIds.size > 0 ? 'text-red-600' : 'text-muted-foreground'}`}>
-                    {t('delete', 'Delete')} {selectedIds.size > 0 ? `(${selectedIds.size})` : ''}
-                  </Text>
-                </TouchableOpacity>
+                  {`${t('delete', 'Delete')} ${selectedIds.size > 0 ? `(${selectedIds.size})` : ''}`}
+                </Button>
               </View>
             </View>
           )}
           {/* Full-Page Paginated List with Infinity Scroll & Pull to Refresh */}
           <PaginatedList<NotificationItemData>
             data={filteredItems}
-            renderItem={(item) => renderNotificationCard(item)}
+            renderItem={(item, index) => renderNotificationCard(item, index)}
             pagination={{
               currentPage: pagination.currentPage,
               totalPages: pagination.totalPages,
@@ -583,15 +603,18 @@ export default function NotificationsScreen() {
             refreshing={refreshing}
             ListHeaderComponent={
               !isSelectionMode ? (
-                <View className="flex-row items-center gap-2 pt-3 mb-3 pb-1">
+                <View className="mb-4 flex-row items-center gap-2 pt-3">
                   <TouchableOpacity
                     onPress={() => setActiveTab('all')}
-                    className={`px-4 py-1.5 rounded-full border ${
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: activeTab === 'all' }}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                       getStatusTabStyle('all', activeTab === 'all').containerClass
                     }`}
                   >
                     <Text
-                      className={`text-xs font-bold ${
+                      className={`text-xs font-semibold ${
                         getStatusTabStyle('all', activeTab === 'all').textClass
                       }`}
                     >
@@ -601,12 +624,15 @@ export default function NotificationsScreen() {
 
                   <TouchableOpacity
                     onPress={() => setActiveTab('unread')}
-                    className={`px-4 py-1.5 rounded-full border ${
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: activeTab === 'unread' }}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                       getStatusTabStyle('warning', activeTab === 'unread').containerClass
                     }`}
                   >
                     <Text
-                      className={`text-xs font-bold ${
+                      className={`text-xs font-semibold ${
                         getStatusTabStyle('warning', activeTab === 'unread').textClass
                       }`}
                     >
@@ -615,24 +641,30 @@ export default function NotificationsScreen() {
                   </TouchableOpacity>
 
                   {unreadCount > 0 && (
-                    <TouchableOpacity
+                    <Button
+                      size="sm"
+                      variant="link"
+                      leftIcon={CheckCheck}
                       onPress={markAllAsRead}
-                      activeOpacity={0.7}
-                      className="flex-row items-center gap-1 bg-primary/10 border border-primary/25 px-2.5 py-1.5 rounded-full ms-auto"
+                      className="ms-auto"
                     >
-                      <CheckCheck size={12} color="#FF6A00" />
-                      <Text className="text-[10px] font-bold text-primary font-sans">
-                        {t('mark_all_read', 'Read all')}
-                      </Text>
-                    </TouchableOpacity>
+                      {t('mark_all_read', 'Read all')}
+                    </Button>
                   )}
                 </View>
               ) : (
                 <View className="pt-2" />
               )
             }
-            contentContainerClassName="px-4 pb-28 pt-1"
-            contentContainerStyle={{ paddingBottom: 110, paddingTop: 4 }}
+            contentContainerClassName="pt-1"
+            contentContainerStyle={{
+              paddingHorizontal: gutter,
+              paddingBottom: sizes.bottomNavClearance,
+              paddingTop: 4,
+              width: '100%',
+              maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined,
+              alignSelf: 'center',
+            }}
             emptyIcon="Bell"
             emptyTitle={
               activeTab === 'unread'

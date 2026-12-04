@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { View, ScrollView, Platform } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -25,6 +27,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
   onAddGuest,
   onRemoveGuest,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
@@ -53,7 +56,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 pb-44 gap-4"
+      contentContainerClassName="p-4 pb-44 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
@@ -115,7 +118,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
             >
               <View className="flex-row items-center gap-3 flex-1 me-2">
                 <View className="w-7 h-7 rounded-full bg-primary/10 items-center justify-center">
-                  <Text className="text-xs font-bold text-primary">{index + 1}</Text>
+                  <Text className="text-xs font-bold text-primary-ink">{index + 1}</Text>
                 </View>
                 <View className="gap-0.5 flex-1">
                   <Text className="font-bold text-foreground text-sm" numberOfLines={1}>
@@ -130,15 +133,14 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
               </View>
 
               {onRemoveGuest ? (
-                <TouchableOpacity
+                <PressableScale
                   onPress={() => onRemoveGuest(item.id)}
-                  activeOpacity={0.7}
                   className="w-11 h-11 rounded-xl bg-destructive/10 items-center justify-center"
                   accessibilityRole="button"
                   accessibilityLabel={`Remove guest ${item.name}`}
                 >
                   <Trash2 size={15} className="text-destructive" />
-                </TouchableOpacity>
+                </PressableScale>
               ) : null}
             </View>
           ))}

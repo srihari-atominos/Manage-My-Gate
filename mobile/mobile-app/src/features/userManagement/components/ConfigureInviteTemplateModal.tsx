@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, ScrollView, Modal, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions } from 'react-native';
-import { X, Mail, Sparkles, CheckCircle2, AlertTriangle, Plus } from 'lucide-react-native';
+import { View, ScrollView, Modal, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions } from 'react-native';
+import { X, Mail, CheckCircle2, AlertTriangle, Plus } from 'lucide-react-native';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Button } from '@/components/common/Button';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { AppLoader } from '@/components/ui/AppLoader';
+import { useTheme } from '@/lib/theme';
 import apiClient from '../../../services/apiClient';
 
 interface ConfigureInviteTemplateModalProps {
@@ -27,6 +30,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
   onClose,
 }) => {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { colors } = useTheme();
   const isNarrowPhone = windowWidth < 390;
   const sheetHeight = Math.min(Math.round(windowHeight * 0.92), Platform.OS === 'web' ? 720 : windowHeight);
   const [connections, setConnections] = useState<any[]>([]);
@@ -157,37 +161,45 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 justify-end items-center bg-black/50">
+        <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable className="absolute inset-0" onPress={onClose} />
           <View
             style={{ height: sheetHeight, width: '100%', maxWidth: 560 }}
-            className="bg-card rounded-t-3xl px-4 pt-4 pb-3 sm:px-5 sm:pt-5 border-t sm:border border-border flex-col sm:rounded-3xl sm:mb-4"
+            className="flex-col rounded-t-3xl bg-popover px-4 pb-3 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
           >
           {/* Header */}
-          <View className="flex-row items-center justify-between pb-3 border-b border-border mb-3">
-            <View className="flex-row items-center flex-1 min-w-0 pe-2">
-              <Mail size={20} color="#6366f1" className="me-2" />
-              <View className="flex-1 min-w-0">
-                <Text className="text-lg font-bold text-foreground text-start" numberOfLines={1}>Configure Invitation Mail</Text>
-                <Text className="text-[11px] text-muted-foreground text-start" numberOfLines={2}>Customize invitation email & SMS template</Text>
+          <View className="mb-3 flex-row items-center justify-between gap-3 border-b border-border/60 pb-4">
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                <Icon as={Mail} size={18} className="text-primary" />
+              </View>
+              <View className="min-w-0 flex-1">
+                <Text accessibilityRole="header" className="text-start text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>Configure Invitation Mail</Text>
+                <Text className="text-start text-2xs font-medium text-muted-foreground" numberOfLines={2}>Customize invitation email & SMS template</Text>
               </View>
             </View>
-            <TouchableOpacity onPress={onClose} className="p-1 rounded-full bg-muted">
-              <X size={18} color="#6b7280" />
-            </TouchableOpacity>
+            <Pressable
+              onPress={onClose}
+              hitSlop={8}
+              className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+            >
+              <Icon as={X} size={18} className="text-muted-foreground" />
+            </Pressable>
           </View>
 
           {errorMsg ? (
-            <View className="p-3 mb-3 bg-destructive/10 border border-destructive/20 rounded-xl flex-row items-start">
-              <AlertTriangle size={16} color="#ef4444" className="me-2 mt-0.5" />
-              <Text className="text-xs text-destructive font-semibold flex-1 text-start">{errorMsg}</Text>
+            <View accessibilityRole="alert" className="mb-3 flex-row items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3">
+              <Icon as={AlertTriangle} size={16} className="mt-0.5 text-danger" />
+              <Text className="flex-1 text-start text-xs font-semibold text-danger">{errorMsg}</Text>
             </View>
           ) : null}
 
           {successMsg ? (
-            <View className="p-3 mb-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex-row items-center">
-              <CheckCircle2 size={16} color="#10b981" className="me-2" />
-              <Text className="text-xs text-emerald-600 font-semibold flex-1 text-start">{successMsg}</Text>
+            <View className="mb-3 flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3">
+              <Icon as={CheckCircle2} size={16} className="text-success" />
+              <Text className="flex-1 text-start text-xs font-semibold text-success">{successMsg}</Text>
             </View>
           ) : null}
 
@@ -199,14 +211,14 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
           >
             {loading ? (
               <View className="py-8 items-center justify-center">
-                <ActivityIndicator size="small" color="#6366f1" />
-                <Text className="text-xs text-muted-foreground mt-2">Loading template configuration...</Text>
+                <AppLoader variant="inline" />
+                <Text className="mt-2 text-xs font-medium text-muted-foreground">Loading template configuration...</Text>
               </View>
             ) : (
-              <View className="space-y-3">
+              <View>
                 {/* Template Label */}
-                <View className="mb-3">
-                  <Text className="text-xs font-bold text-foreground text-start mb-1">
+                <View className="mb-4">
+                  <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
                     Template Label *
                   </Text>
                   <TextInput
@@ -217,8 +229,8 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                 </View>
 
                 {/* Channel Selector */}
-                <View className="mb-3">
-                  <Text className="text-xs font-bold text-foreground text-start mb-1">
+                <View className="mb-4">
+                  <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
                     Dispatch Channel (Integration Hub Derived)
                   </Text>
                   <DropdownSelect
@@ -231,8 +243,8 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                 {/* Subject Line (Email Channel) */}
                 {type === 'email' && (
                   <>
-                    <View className="mb-3">
-                      <Text className="text-xs font-bold text-foreground text-start mb-1">
+                    <View className="mb-4">
+                      <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
                         Email Subject Line *
                       </Text>
                       <TextInput
@@ -245,10 +257,10 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                     {/* CC / BCC fields */}
                     <View
                       style={{ flexDirection: isNarrowPhone ? 'column' : 'row' }}
-                      className="gap-2 mb-3"
+                      className="mb-4 gap-3"
                     >
                       <View className="flex-1">
-                        <Text className="text-xs font-bold text-foreground text-start mb-1">
+                        <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
                           CC (Optional)
                         </Text>
                         <TextInput
@@ -258,7 +270,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                         />
                       </View>
                       <View className="flex-1">
-                        <Text className="text-xs font-bold text-foreground text-start mb-1">
+                        <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
                           BCC (Optional)
                         </Text>
                         <TextInput
@@ -272,18 +284,20 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                 )}
 
                 {/* Template Body */}
-                <View className="mb-3">
-                  <View className="flex-row items-center justify-between mb-1">
-                    <Text className="text-xs font-bold text-foreground text-start">
+                <View className="mb-4">
+                  <View className="mb-1.5 flex-row items-center justify-between gap-2">
+                    <Text className="min-w-0 flex-1 text-start text-xs font-semibold text-foreground">
                       Template Body Canvas *
                     </Text>
-                    <TouchableOpacity
+                    <Pressable
                       onPress={handleInsertPlaceholder}
-                      className="px-2 py-1 rounded-lg bg-primary/10 border border-primary/20 flex-row items-center"
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      className="min-h-[32px] flex-row items-center gap-1 rounded-lg bg-primary/10 px-2.5 active:opacity-80"
                     >
-                      <Plus size={12} color="#6366f1" className="me-1" />
-                      <Text className="text-[10px] font-bold text-primary">Insert {'{{invite_link}}'}</Text>
-                    </TouchableOpacity>
+                      <Icon as={Plus} size={14} className="text-primary-ink" />
+                      <Text className="text-2xs font-bold text-primary-ink">Insert {'{{invite_link}}'}</Text>
+                    </Pressable>
                   </View>
 
                   <TextInput
@@ -295,19 +309,19 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                     className="font-mono text-xs min-h-[140px]"
                   />
 
-                  <View className="mt-2 p-2 rounded-xl bg-muted/40 border border-border/60 flex-row items-center justify-between">
-                    <Text className="text-[11px] text-muted-foreground text-start">
-                      Required token: <Text className="font-mono font-bold text-primary">{'{{invite_link}}'}</Text>
+                  <View className="mt-2 flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2.5">
+                    <Text className="min-w-0 flex-1 text-start text-2xs font-medium text-muted-foreground">
+                      Required token: <Text className="font-mono text-2xs font-bold text-primary-ink">{'{{invite_link}}'}</Text>
                     </Text>
                     {body.includes('{{invite_link}}') ? (
-                      <View className="flex-row items-center">
-                        <CheckCircle2 size={12} color="#10b981" className="me-1" />
-                        <Text className="text-[10px] font-bold text-emerald-600">Present</Text>
+                      <View className="flex-row items-center gap-1">
+                        <Icon as={CheckCircle2} size={14} className="text-success" />
+                        <Text className="text-2xs font-bold text-success">Present</Text>
                       </View>
                     ) : (
-                      <View className="flex-row items-center">
-                        <AlertTriangle size={12} color="#ef4444" className="me-1" />
-                        <Text className="text-[10px] font-bold text-destructive">Missing Token</Text>
+                      <View className="flex-row items-center gap-1">
+                        <Icon as={AlertTriangle} size={14} className="text-danger" />
+                        <Text className="text-2xs font-bold text-danger">Missing Token</Text>
                       </View>
                     )}
                   </View>
@@ -319,7 +333,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
           {/* Footer */}
           <View
             style={{ flexDirection: isNarrowPhone ? 'column-reverse' : 'row', alignItems: isNarrowPhone ? 'stretch' : 'center' }}
-            className="justify-end gap-2 pt-3 border-t border-border mt-2"
+            className="mt-2 justify-end gap-2 border-t border-border/60 pt-3"
           >
             <Button variant="outline" size="sm" onPress={onClose} disabled={submitting}>
               Cancel

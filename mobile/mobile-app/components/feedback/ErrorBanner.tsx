@@ -3,6 +3,7 @@ import { View, Pressable, Platform } from 'react-native';
 import { Text } from '../ui/text';
 import { AlertTriangle, CloudOff, X, Mail } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
+import { Button } from '../ui/button';
 import { isConnectivityErrorMessage } from '@/src/services/networkStatus';
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
 import { useNetworkStatus, useIsNetworkBannerVisible } from '@/src/features/network/NetworkRecoveryProvider';
@@ -43,47 +44,60 @@ Timestamp: ${new Date().toISOString()}`
     );
   };
 
+  // Connectivity problems are a caution (amber); everything else is an error (red).
+  const tone = isConnectivityIssue ? 'text-warning' : 'text-danger';
+
   return (
     <View
+      accessibilityRole="alert"
       className={cn(
-        `flex-row items-start rounded-xl border p-3.5 ${isConnectivityIssue ? 'border-[#FFD6B0] bg-[#FFF1E3]' : 'border-destructive/20 bg-destructive/10'}`,
+        'flex-row items-start gap-2.5 rounded-xl border p-3.5',
+        isConnectivityIssue ? 'border-warning/20 bg-warning-soft' : 'border-danger/20 bg-danger-soft',
         className
       )}
     >
       {isConnectivityIssue ? (
-        <CloudOff size={18} color="#E8590C" className="me-2.5 mt-0.5" />
+        <CloudOff size={18} className={cn('mt-0.5', tone)} />
       ) : (
-        <AlertTriangle size={18} className="me-2.5 mt-0.5 text-destructive" />
+        <AlertTriangle size={18} className={cn('mt-0.5', tone)} />
       )}
-      <View className="flex-1">
-        <Text className={`text-sm font-bold font-sans ${isConnectivityIssue ? 'text-[#7A3A0E]' : 'text-destructive'}`}>
+      <View className="min-w-0 flex-1">
+        <Text className={cn('text-xs font-bold', tone)}>
           {displayTitle}
         </Text>
-        <Text className={`mt-0.5 text-xs font-sans ${isConnectivityIssue ? 'text-[#7A3A0E]/80' : 'text-destructive/90'}`}>
+        <Text className="mt-0.5 text-xs font-medium text-foreground">
           {displayMessage}
         </Text>
-        <View className="mt-2.5 flex-row items-center gap-2">
-          {onRetry && (
-            <Pressable onPress={onRetry} className={`rounded-lg px-3 py-1 ${isConnectivityIssue ? 'bg-[#E8590C]' : 'bg-destructive'}`}>
-              <Text className="text-xs font-bold font-sans text-white">Retry</Text>
-            </Pressable>
-          )}
-          {!isConnectivityIssue && !!supportEmail && (
-            <Pressable
-              onPress={handleContactDev}
-              className="flex-row items-center gap-1 rounded-lg bg-destructive/15 border border-destructive/30 px-2.5 py-1 active:opacity-75"
-              accessibilityRole="button"
-              accessibilityLabel="Email App Developer"
-            >
-              <Mail size={12} className="text-destructive" />
-              <Text className="text-xs font-semibold font-sans text-destructive">Contact Dev</Text>
-            </Pressable>
-          )}
-        </View>
+        {(onRetry || (!isConnectivityIssue && !!supportEmail)) && (
+          <View className="mt-2.5 flex-row flex-wrap items-center gap-2">
+            {onRetry && (
+              <Button variant="outline" size="sm" onPress={onRetry}>
+                Retry
+              </Button>
+            )}
+            {!isConnectivityIssue && !!supportEmail && (
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={Mail}
+                onPress={handleContactDev}
+                accessibilityLabel="Email App Developer"
+              >
+                Contact Dev
+              </Button>
+            )}
+          </View>
+        )}
       </View>
       {onDismiss && (
-        <Pressable onPress={onDismiss} className="ms-2 p-1">
-          <X size={16} className={isConnectivityIssue ? 'text-[#E8590C]' : 'text-destructive'} />
+        <Pressable
+          onPress={onDismiss}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss"
+          className="p-1 active:opacity-70"
+        >
+          <X size={16} className={tone} />
         </Pressable>
       )}
     </View>

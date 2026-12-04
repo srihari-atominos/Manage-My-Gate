@@ -1,16 +1,15 @@
 import React, { useState, useMemo } from 'react';
-import { View, FlatList, RefreshControl, ScrollView, TouchableOpacity, Alert, Modal, KeyboardAvoidingView, Platform } from 'react-native';
-import { ChevronLeft, ChevronRight, Plus, Hash, X, Landmark } from 'lucide-react-native';
+import { View, FlatList, RefreshControl, ScrollView, TouchableOpacity } from 'react-native';
+import { ChevronLeft, ChevronRight, Landmark } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
-import { FAB } from '@/components/ui/FAB';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { SkeletonLoader } from '@/components/feedback/SkeletonLoader';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { TextInput } from '@/components/forms/TextInput';
+import { sizes, useResponsive, useTheme } from '@/lib/theme';
 import useIntegrationHub from '../hooks/useIntegrationHub';
 import ProviderCard from '../components/ProviderCard';
 import ConnectionCard from '../components/ConnectionCard';
@@ -59,6 +58,9 @@ export const IntegrationHubScreen: React.FC = () => {
   } = useIntegrationHub();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const { colors } = useTheme();
+  const { gutter, gridGap, columns } = useResponsive();
+  const listColumns = columns({ phone: 1, tablet: 2, tabletLandscape: 3 });
 
   // Dynamic filter chips
   const filterChips = useMemo(() => {
@@ -96,48 +98,32 @@ export const IntegrationHubScreen: React.FC = () => {
   const renderPaginationFooter = () => {
     if (totalRecords === 0 || totalPages <= 1) return null;
     return (
-      <View className="mt-4 pt-3 border-t border-border/40">
-        <View className="flex-row items-center justify-between bg-card border border-border/60 p-2.5 rounded-xl shadow-xs">
-          <TouchableOpacity
-            onPress={() => { if (currentPage > 1) handlePageChange(currentPage - 1); }}
-            disabled={currentPage <= 1 || isLoading}
-            className={`flex-row items-center px-3.5 py-2 rounded-lg border ${
-              currentPage <= 1 || isLoading
-                ? 'bg-muted/40 border-border/40 opacity-40'
-                : 'bg-blue-500/10 border-blue-500/20 active:opacity-70'
-            }`}
-            accessibilityRole="button"
-            accessibilityLabel="Previous page"
-          >
-            <ChevronLeft size={16} color={currentPage <= 1 || isLoading ? '#9ca3af' : '#2563eb'} className="me-1" />
-            <Text className={`text-xs font-bold ${currentPage <= 1 || isLoading ? 'text-muted-foreground' : 'text-blue-600 dark:text-blue-400'}`}>
-              Prev
-            </Text>
-          </TouchableOpacity>
+      <View className="mt-3 flex-row items-center justify-between gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          leftIcon={ChevronLeft}
+          onPress={() => { if (currentPage > 1) handlePageChange(currentPage - 1); }}
+          disabled={currentPage <= 1 || isLoading}
+          accessibilityLabel="Previous page"
+        >
+          Prev
+        </Button>
 
-          <View className="px-3.5 py-2 rounded-lg bg-muted/60 border border-border/60 flex-row items-center">
-            <Text className="text-xs font-bold text-foreground">
-              Page {currentPage} of {totalPages}
-            </Text>
-          </View>
+        <Text className="min-w-0 flex-1 text-center text-xs font-semibold text-muted-foreground" numberOfLines={1}>
+          Page {currentPage} of {totalPages}
+        </Text>
 
-          <TouchableOpacity
-            onPress={() => { if (currentPage < totalPages) handlePageChange(currentPage + 1); }}
-            disabled={currentPage >= totalPages || isLoading}
-            className={`flex-row items-center px-3.5 py-2 rounded-lg border ${
-              currentPage >= totalPages || isLoading
-                ? 'bg-muted/40 border-border/40 opacity-40'
-                : 'bg-blue-500/10 border-blue-500/20 active:opacity-70'
-            }`}
-            accessibilityRole="button"
-            accessibilityLabel="Next page"
-          >
-            <Text className={`text-xs font-bold me-1 ${currentPage >= totalPages || isLoading ? 'text-muted-foreground' : 'text-blue-600 dark:text-blue-400'}`}>
-              Next
-            </Text>
-            <ChevronRight size={16} color={currentPage >= totalPages || isLoading ? '#9ca3af' : '#2563eb'} />
-          </TouchableOpacity>
-        </View>
+        <Button
+          variant="outline"
+          size="sm"
+          rightIcon={ChevronRight}
+          onPress={() => { if (currentPage < totalPages) handlePageChange(currentPage + 1); }}
+          disabled={currentPage >= totalPages || isLoading}
+          accessibilityLabel="Next page"
+        >
+          Next
+        </Button>
       </View>
     );
   };
@@ -155,12 +141,14 @@ export const IntegrationHubScreen: React.FC = () => {
       headerRight={
         <TouchableOpacity
           onPress={openBankModal}
-          className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 active:bg-blue-500/20"
+          activeOpacity={0.8}
+          hitSlop={6}
+          className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-secondary px-3.5"
           accessibilityRole="button"
           accessibilityLabel="Banking Vault"
         >
-          <Icon as={Landmark} size={15} className="text-blue-600" />
-          <Text className="text-xs font-semibold text-blue-600">Vault</Text>
+          <Icon as={Landmark} size={16} className="text-secondary-foreground" />
+          <Text className="text-xs font-semibold text-secondary-foreground">Vault</Text>
         </TouchableOpacity>
       }
     >
@@ -173,8 +161,12 @@ export const IntegrationHubScreen: React.FC = () => {
         />
 
         {/* Filter Chips */}
-        <View className="px-3.5 py-1.5">
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View className="py-2">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: gutter }}
+          >
             <View className="flex-row items-center gap-2">
               {filterChips.map((chip) => {
                 const isActive = selectedProvider === chip.id;
@@ -183,17 +175,20 @@ export const IntegrationHubScreen: React.FC = () => {
                     key={chip.id}
                     onPress={() => handleSelectProvider(chip.id)}
                     activeOpacity={0.8}
-                    className={`px-3.5 py-1.5 rounded-xl border flex-row items-center gap-1.5 ${
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isActive }}
+                    className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
                       isActive
-                        ? 'bg-blue-600 border-blue-600 shadow-xs'
-                        : 'bg-card border-border/80'
+                        ? 'bg-foreground border-foreground'
+                        : 'bg-card border-border'
                     }`}
                   >
-                    <Text className={`text-xs font-semibold ${isActive ? 'text-white' : 'text-foreground'}`}>
+                    <Text className={`text-xs font-semibold ${isActive ? 'text-background' : 'text-foreground'}`}>
                       {chip.label}
                     </Text>
-                    <View className={`px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/20' : 'bg-muted-foreground/15'}`}>
-                      <Text className={`text-[10px] font-bold ${isActive ? 'text-white' : 'text-muted-foreground'}`}>
+                    <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-background/20' : 'bg-muted'}`}>
+                      <Text className={`text-2xs font-bold ${isActive ? 'text-background' : 'text-muted-foreground'}`}>
                         {chip.count}
                       </Text>
                     </View>
@@ -206,23 +201,21 @@ export const IntegrationHubScreen: React.FC = () => {
 
         {/* Provider Catalog Horizontal Carousel */}
         {catalog.length > 0 && (
-          <View className="pt-2.5 pb-3 border-b border-border/40">
-            <View className="flex-row items-center justify-between px-3.5 mb-2.5">
-              <Text className="text-xs font-bold text-foreground tracking-tight text-start">
+          <View className="pb-4 pt-3">
+            <View className="mb-3 flex-row items-center justify-between" style={{ paddingHorizontal: gutter }}>
+              <Text className="text-base font-bold tracking-tight text-foreground text-start">
                 Available Providers
               </Text>
-              <View className="bg-primary/10 px-2 py-0.5 rounded-full">
-                <Text className="text-[10px] font-bold text-primary">
-                  {catalog.length} Available
-                </Text>
-              </View>
+              <Text className="text-2xs font-semibold text-muted-foreground">
+                {catalog.length} Available
+              </Text>
             </View>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 14 }}
+              contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 4 }}
             >
-              <View className="flex-row items-center">
+              <View className="flex-row items-stretch">
                 {catalog.map((item) => {
                   const activeCount = connections.filter((c) => c.provider === item.id).length;
                   return (
@@ -241,11 +234,11 @@ export const IntegrationHubScreen: React.FC = () => {
 
         {/* List Content */}
         {isLoading && filteredConnections.length === 0 ? (
-          <View className="p-3.5">
+          <View className="py-3" style={{ paddingHorizontal: gutter }}>
             <SkeletonLoader count={4} variant="card" />
           </View>
         ) : filteredConnections.length === 0 ? (
-          <View className="py-6 px-4">
+          <View className="py-6" style={{ paddingHorizontal: gutter }}>
             <EmptyState
               title={searchQuery ? 'No Matching Connections' : 'No Connections Configured'}
               description={
@@ -259,36 +252,43 @@ export const IntegrationHubScreen: React.FC = () => {
           </View>
         ) : (
           <FlatList
+            key={`connections-${listColumns}`}
+            numColumns={listColumns}
+            columnWrapperStyle={listColumns > 1 ? { gap: gridGap } : undefined}
             data={filteredConnections}
             keyExtractor={(item) => item.id || String(Math.random())}
             ListHeaderComponent={
-              <View className="flex-row items-center justify-between pb-2 pt-1 px-1">
-                <Text className="text-xs font-bold text-foreground tracking-tight">
+              <View className="flex-row items-center justify-between pb-3 pt-1">
+                <Text className="text-base font-bold tracking-tight text-foreground">
                   Configured Connections
                 </Text>
-                <View className="bg-muted px-2 py-0.5 rounded-full">
-                  <Text className="text-[10px] font-bold text-muted-foreground">
-                    {filteredConnections.length} Active
-                  </Text>
-                </View>
+                <Text className="text-2xs font-semibold text-muted-foreground">
+                  {filteredConnections.length} Active
+                </Text>
               </View>
             }
             renderItem={({ item }) => (
-              <ConnectionCard
-                connection={item}
-                onPress={openDetailsModal}
-                onEdit={openEditModal}
-                onDisconnect={promptDelete}
-              />
+              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+                <ConnectionCard
+                  connection={item}
+                  onPress={openDetailsModal}
+                  onEdit={openEditModal}
+                  onDisconnect={promptDelete}
+                />
+              </View>
             )}
-            contentContainerClassName="p-3 pb-28"
+            contentContainerStyle={{
+              paddingHorizontal: gutter,
+              paddingTop: 4,
+              paddingBottom: sizes.bottomNavClearance,
+            }}
             ListFooterComponent={renderPaginationFooter}
             refreshControl={
               <RefreshControl
                 refreshing={isLoading}
                 onRefresh={handleRefresh}
-                colors={['#0d9488']}
-                tintColor="#0d9488"
+                colors={[colors.primary]}
+                tintColor={colors.primary}
               />
             }
           />

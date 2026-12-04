@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { TextInput } from '@/components/forms/TextInput';
 import { Text } from '@/components/ui/text';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import {
   EngagementContentType,
   NoticeCategory,
@@ -31,8 +32,8 @@ const NOTICE_CATEGORIES: { label: string; value: NoticeCategory }[] = [
 
 const PRIORITY_OPTIONS: { label: string; value: NoticePriority; color: string }[] = [
   { label: 'Low', value: 'Low', color: 'border-muted-foreground/30 bg-muted/30' },
-  { label: 'Medium', value: 'Medium', color: 'border-blue-500/30 bg-blue-500/10' },
-  { label: 'High', value: 'High', color: 'border-amber-500/30 bg-amber-500/10' },
+  { label: 'Medium', value: 'Medium', color: 'border-info/30 bg-info-soft' },
+  { label: 'High', value: 'High', color: 'border-warning/30 bg-warning-soft' },
   { label: 'Critical', value: 'Critical', color: 'border-destructive/30 bg-destructive/10' },
 ];
 
@@ -49,19 +50,22 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
 
   return (
     <ScrollView
-      className="flex-1 px-4 py-3"
+      className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
-      <View className="gap-4">
+      <ResponsiveContainer size="form" className="gap-5 py-4">
         {/* Error banner if present */}
         {error ? (
-          <View className="flex-row items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-xl">
-            <AlertCircle size={18} className="text-destructive" />
-            <Text className="text-xs text-destructive flex-1 font-medium">{error}</Text>
+          <View
+              accessibilityRole="alert"
+              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            >
+            <AlertCircle size={18} className="text-danger" />
+            <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
 
@@ -102,7 +106,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                     onPress={() => onChangeField('category', cat.value)}
                     activeOpacity={0.7}
                     className={cn(
-                      'px-3.5 py-2 rounded-xl border transition-all',
+                      'px-3.5 py-2 rounded-xl border',
                       isSelected
                         ? 'border-primary bg-primary/10'
                         : 'border-border bg-card active:bg-muted/40'
@@ -141,7 +145,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                     onPress={() => onChangeField('priority', p.value)}
                     activeOpacity={0.7}
                     className={cn(
-                      'flex-1 py-2.5 rounded-xl border items-center justify-center transition-all',
+                      'flex-1 py-2.5 rounded-xl border items-center justify-center',
                       isSelected
                         ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                         : cn('border-border bg-card', p.color)
@@ -186,7 +190,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
             }
           />
         </View>
-      </View>
+      </ResponsiveContainer>
     </ScrollView>
   );
 };

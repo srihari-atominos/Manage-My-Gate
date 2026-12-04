@@ -7,6 +7,7 @@ import { useTranslation, i18n } from '@/src/utils/i18n';
 import { DirectoryMember } from '../types/directoryTypes';
 import { Phone, PhoneOff, Mail } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme';
 
 export interface DirectoryContactCardProps {
   member: DirectoryMember;
@@ -20,6 +21,7 @@ export const DirectoryContactCard = ({
   className,
 }: DirectoryContactCardProps) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
 
   const getRoleVariant = (role: string): StatusVariant => {
     switch (role?.toLowerCase()) {
@@ -70,34 +72,35 @@ export const DirectoryContactCard = ({
         variant: getRoleVariant(member.role),
       }}
       showChevron={false}
-      className={cn('mb-3.5 p-4 rounded-2xl border border-border/80 shadow-xs', className)}
+      className={cn('mb-3 rounded-2xl border border-border/60 p-4 shadow-xs', className)}
     >
       {/* Contact Details Section */}
       {(Boolean(member.phone && member.showPhoneInDirectory !== false) || member.showPhoneInDirectory === false || Boolean(member.email)) && (
-        <View className="gap-1.5 pt-2.5 mt-2.5 border-t border-border/30">
+        <View className="mt-3 gap-2 border-t border-border/60 pt-3">
           {member.phone && member.showPhoneInDirectory !== false ? (
             <View className="flex-row items-center justify-between gap-3">
-              <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                <Phone size={13} className="text-muted-foreground shrink-0" />
-                <Text className="text-xs font-semibold text-foreground tracking-wide" numberOfLines={1}>
+              <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                <Phone size={16} color={colors.mutedForeground} />
+                <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground" numberOfLines={1}>
                   {member.phone}
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={handlePhonePress}
                 activeOpacity={0.75}
-                className="h-9 px-3 rounded-xl border border-primary/30 bg-primary/10 flex-row items-center justify-center gap-1.5"
+                hitSlop={{ top: 4, bottom: 4 }}
+                className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary/10 px-3.5"
                 accessibilityRole="button"
                 accessibilityLabel={`${t('action_call', 'Call')} ${member.name}`}
               >
-                <Phone size={14} className="text-primary" />
-                <Text className="text-xs font-bold text-primary">{t('action_call', 'Call')}</Text>
+                <Phone size={16} color={colors.primary} />
+                <Text className="text-xs font-bold text-primary-ink">{t('action_call', 'Call')}</Text>
               </TouchableOpacity>
             </View>
           ) : member.showPhoneInDirectory === false ? (
             <View className="flex-row items-center gap-2 py-0.5">
-              <PhoneOff size={13} className="text-muted-foreground/60 shrink-0" />
-              <Text className="text-xs font-medium text-muted-foreground/75 italic">
+              <PhoneOff size={16} color={colors.subtle} />
+              <Text className="text-xs font-medium italic text-muted-foreground">
                 {t('phone_hidden_by_resident', 'Phone number kept private')}
               </Text>
             </View>
@@ -105,8 +108,8 @@ export const DirectoryContactCard = ({
 
           {member.email ? (
             <View className="flex-row items-center gap-2">
-              <Mail size={13} className="text-muted-foreground shrink-0" />
-              <Text className="text-xs font-medium text-muted-foreground flex-1" numberOfLines={1}>
+              <Mail size={16} color={colors.mutedForeground} />
+              <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
                 {member.email}
               </Text>
             </View>

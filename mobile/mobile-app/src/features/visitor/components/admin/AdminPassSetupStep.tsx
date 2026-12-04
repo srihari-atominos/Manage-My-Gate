@@ -3,7 +3,7 @@ import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { AdminVillaFilterSheet } from './AdminVillaFilterSheet';
-import { Building2, Home, CheckCircle2, ChevronRight, Users, ShieldCheck } from 'lucide-react-native';
+import { Building2, Home, CheckCircle2, ChevronRight, ShieldCheck } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
 export interface AdminPassSetupData {
@@ -58,14 +58,19 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
     });
   };
 
+  const scopeTileClass = (selected: boolean) =>
+    `rounded-2xl border p-4 gap-3 shadow-xs active:opacity-80 ${
+      selected ? 'border-primary bg-primary/5' : 'border-border/60 bg-card'
+    }`;
+
   return (
-    <View className="gap-4">
+    <View className="w-full max-w-[520px] self-center gap-4">
       {/* Header Info Banner */}
-      <View className="p-3.5 bg-primary/10 rounded-2xl border border-primary/20 flex-row items-center gap-3">
-        <ShieldCheck size={22} className="text-primary shrink-0" />
-        <View className="flex-1">
-          <Text className="text-xs font-bold text-foreground">Admin Pass Setup</Text>
-          <Text className="text-[11px] text-muted-foreground">
+      <View className="flex-row items-center gap-3 rounded-xl border border-primary/20 bg-primary/10 p-3.5">
+        <ShieldCheck size={22} className="shrink-0 text-primary" />
+        <View className="flex-1 min-w-0">
+          <Text className="text-sm font-bold text-foreground">Admin Pass Setup</Text>
+          <Text className="mt-0.5 text-xs font-medium leading-snug text-muted-foreground">
             {t('choose_whether_this_pass_is_for_estate_common', 'Choose whether this pass is for community common areas or a specific resident villa.')}
           </Text>
         </View>
@@ -75,38 +80,36 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
       <TouchableOpacity
         onPress={() => handleSelectScope('COMMUNITY')}
         activeOpacity={0.85}
-        className={`p-4 rounded-2xl border-2 gap-2 ${
-          data.scope === 'COMMUNITY'
-            ? 'border-primary bg-primary/5'
-            : 'border-border/80 bg-card'
-        }`}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: data.scope === 'COMMUNITY' }}
+        className={scopeTileClass(data.scope === 'COMMUNITY')}
       >
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-1 min-w-0 flex-row items-center gap-3">
             <View
-              className={`w-9 h-9 rounded-xl items-center justify-center ${
+              className={`h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
                 data.scope === 'COMMUNITY' ? 'bg-primary' : 'bg-muted'
               }`}
             >
               <Building2
-                size={18}
+                size={20}
                 className={data.scope === 'COMMUNITY' ? 'text-primary-foreground' : 'text-muted-foreground'}
               />
             </View>
-            <View>
-              <Text className="text-sm font-bold text-foreground">
+            <View className="flex-1 min-w-0">
+              <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
                 Community / Event Pass
               </Text>
-              <Text className="text-xs text-muted-foreground">
+              <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>
                 {t('common_areas_estate_premises', 'Common Areas & Community Premises')}
               </Text>
             </View>
           </View>
           {data.scope === 'COMMUNITY' && (
-            <CheckCircle2 size={20} className="text-primary" />
+            <CheckCircle2 size={22} className="shrink-0 text-primary" />
           )}
         </View>
-        <Text className="text-xs text-muted-foreground ms-11">
+        <Text className="text-xs font-medium leading-snug text-muted-foreground">
           {t('valid_for_clubhouse_gatherings_society_events', 'Valid for Clubhouse gatherings, Society Events, Community Landscaping, and Common Contractors.')}
         </Text>
       </TouchableOpacity>
@@ -115,41 +118,39 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
       <TouchableOpacity
         onPress={() => handleSelectScope('VILLA')}
         activeOpacity={0.85}
-        className={`p-4 rounded-2xl border-2 gap-3 ${
-          data.scope === 'VILLA'
-            ? 'border-primary bg-primary/5'
-            : 'border-border/80 bg-card'
-        }`}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: data.scope === 'VILLA' }}
+        className={scopeTileClass(data.scope === 'VILLA')}
       >
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-1 min-w-0 flex-row items-center gap-3">
             <View
-              className={`w-9 h-9 rounded-xl items-center justify-center ${
+              className={`h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
                 data.scope === 'VILLA' ? 'bg-primary' : 'bg-muted'
               }`}
             >
               <Home
-                size={18}
+                size={20}
                 className={data.scope === 'VILLA' ? 'text-primary-foreground' : 'text-muted-foreground'}
               />
             </View>
-            <View>
-              <Text className="text-sm font-bold text-foreground">
+            <View className="flex-1 min-w-0">
+              <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
                 Specific Villa Unit
               </Text>
-              <Text className="text-xs text-muted-foreground">
+              <Text className="text-xs font-medium text-muted-foreground" numberOfLines={2}>
                 Generate on behalf of a resident
               </Text>
             </View>
           </View>
           {data.scope === 'VILLA' && (
-            <CheckCircle2 size={20} className="text-primary" />
+            <CheckCircle2 size={22} className="shrink-0 text-primary" />
           )}
         </View>
 
         {/* Villa & Host Picker inside Option 2 */}
         {data.scope === 'VILLA' && (
-          <View className="pt-2 border-t border-border/40 gap-2">
+          <View className="gap-2 border-t border-border pt-3">
             <Text className="text-xs font-semibold text-foreground">
               Target Destination & Host Resident:
             </Text>
@@ -157,22 +158,22 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
               variant="outline"
               size="default"
               onPress={() => setVillaSheetOpen(true)}
-              className="min-h-[72px] h-auto flex-row items-center justify-between px-3.5 py-2.5 rounded-xl border-primary/30 bg-card"
+              className="h-auto min-h-[64px] flex-row items-center justify-between px-3.5 py-2.5"
             >
-              <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
-                <Home size={16} className="text-primary shrink-0" />
+              <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+                <Home size={18} className="shrink-0 text-primary" />
                 <View className="flex-1 min-w-0 justify-center">
-                  <Text className="text-xs leading-4 font-bold text-foreground" numberOfLines={2} ellipsizeMode="tail">
+                  <Text className="text-sm font-semibold text-foreground" numberOfLines={2} ellipsizeMode="tail">
                     {data.villaName || 'Select Destination Unit & Host *'}
                   </Text>
                   {data.residentName && (
-                    <Text className="text-[11px] leading-4 text-muted-foreground" numberOfLines={2} ellipsizeMode="tail">
+                    <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2} ellipsizeMode="tail">
                       Host: {data.residentName}
                     </Text>
                   )}
                 </View>
               </View>
-              <ChevronRight size={15} className="text-primary shrink-0 ms-2" />
+              <ChevronRight size={18} className="ms-2 shrink-0 text-muted-foreground" />
             </Button>
           </View>
         )}

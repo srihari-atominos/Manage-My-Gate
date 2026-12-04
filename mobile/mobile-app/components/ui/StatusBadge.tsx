@@ -1,12 +1,14 @@
 import { Text } from './text';
 import { cn } from '../../lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { useColorScheme } from 'nativewind';
 import * as React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from '../../src/utils/i18n';
+import { palette, type ThemePalette } from '../../lib/theme/tokens';
+import { useTheme } from '../../lib/theme/useTheme';
 import Animated, {
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
@@ -23,40 +25,50 @@ export interface StatusBadgeProps extends Omit<React.ComponentPropsWithoutRef<ty
   className?: string;
 }
 
-export const STATUS_COLORS: Record<
-  StatusVariant,
-  {
-    light: { bg: string; text: string; dot: string; border: string };
-    dark: { bg: string; text: string; dot: string; border: string };
-  }
-> = {
+type StatusColorSet = { bg: string; text: string; dot: string; border: string };
+
+/** Semantic pair from the theme palette: soft tint behind, strong tone for text and dot. */
+const semanticPair = (tone: string, soft: string): StatusColorSet => ({
+  bg: soft,
+  text: tone,
+  dot: tone,
+  border: soft,
+});
+
+/**
+ * Badge palette. success / warning / danger / info come straight from the
+ * theme tokens (`lib/theme/tokens.ts`), so changing a status colour there
+ * changes every badge. neutral / critical / gold have no semantic token and
+ * are tuned pairs that sit alongside them.
+ */
+export const STATUS_COLORS: Record<StatusVariant, { light: StatusColorSet; dark: StatusColorSet }> = {
   success: {
-    light: { bg: '#dcfce7', text: '#15803d', dot: '#16a34a', border: '#bbf7d0' }, // Emerald
-    dark: { bg: 'rgba(16, 185, 129, 0.15)', text: '#6ee7b7', dot: '#10b981', border: 'rgba(16, 185, 129, 0.3)' },
+    light: semanticPair(palette.light.success, palette.light.successSoft),
+    dark: semanticPair(palette.dark.success, palette.dark.successSoft),
   },
   warning: {
-    light: { bg: '#fef3c7', text: '#b45309', dot: '#d97706', border: '#fde68a' }, // Amber
-    dark: { bg: 'rgba(245, 158, 11, 0.15)', text: '#fde68a', dot: '#f59e0b', border: 'rgba(245, 158, 11, 0.3)' },
+    light: semanticPair(palette.light.warning, palette.light.warningSoft),
+    dark: semanticPair(palette.dark.warning, palette.dark.warningSoft),
   },
   danger: {
-    light: { bg: '#fee2e2', text: '#b91c1c', dot: '#dc2626', border: '#fecaca' }, // Red
-    dark: { bg: 'rgba(244, 63, 94, 0.15)', text: '#fda4af', dot: '#f43f5e', border: 'rgba(244, 63, 94, 0.3)' },
+    light: semanticPair(palette.light.danger, palette.light.dangerSoft),
+    dark: semanticPair(palette.dark.danger, palette.dark.dangerSoft),
   },
   info: {
-    light: { bg: '#dbeafe', text: '#1d4ed8', dot: '#2563eb', border: '#bfdbfe' }, // Blue
-    dark: { bg: 'rgba(59, 130, 246, 0.15)', text: '#93c5fd', dot: '#3b82f6', border: 'rgba(59, 130, 246, 0.3)' },
+    light: semanticPair(palette.light.info, palette.light.infoSoft),
+    dark: semanticPair(palette.dark.info, palette.dark.infoSoft),
   },
   neutral: {
-    light: { bg: '#f3f4f6', text: '#374151', dot: '#6b7280', border: '#e5e7eb' }, // Zinc
-    dark: { bg: 'rgba(113, 113, 122, 0.15)', text: '#d4d4d8', dot: '#a1a1aa', border: 'rgba(113, 113, 122, 0.3)' },
+    light: semanticPair(palette.light.mutedForeground, palette.light.muted),
+    dark: semanticPair(palette.dark.mutedForeground, palette.dark.muted),
   },
   critical: {
-    light: { bg: '#f3e8ff', text: '#7e22ce', dot: '#9333ea', border: '#e9d5ff' }, // Violet
-    dark: { bg: 'rgba(139, 92, 246, 0.15)', text: '#c4b5fd', dot: '#8b5cf6', border: 'rgba(139, 92, 246, 0.3)' },
+    light: { bg: '#F1EAFE', text: '#6D28D9', dot: '#7C3AED', border: '#F1EAFE' }, // Violet
+    dark: { bg: '#2C2350', text: '#C4B5FD', dot: '#A78BFA', border: '#2C2350' },
   },
   gold: {
-    light: { bg: '#fbf7ee', text: '#997328', dot: '#c5a059', border: '#f0e3c5' }, // Champagne Gold
-    dark: { bg: 'rgba(197, 160, 89, 0.15)', text: '#f3e8cb', dot: '#c5a059', border: 'rgba(197, 160, 89, 0.3)' },
+    light: { bg: '#FBF3DF', text: '#8A6516', dot: '#B88A2B', border: '#FBF3DF' }, // Champagne gold
+    dark: { bg: '#3A2F17', text: '#EBD49A', dot: '#D4AF37', border: '#3A2F17' },
   },
 };
 
@@ -126,12 +138,12 @@ export function getStatusVariant(status: string): StatusVariant {
 }
 
 const statusBadgeVariants = cva(
-  'inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs',
+  'inline-flex flex-row items-center justify-center self-start rounded-full',
   {
     variants: {
       size: {
-        sm: 'h-[22px] px-2 gap-1',
-        md: 'h-[26px] px-2.5 gap-1.5',
+        sm: 'min-h-[22px] gap-1 px-2 py-0.5',
+        md: 'min-h-[26px] gap-1.5 px-2.5 py-1',
       },
     },
     defaultVariants: {
@@ -140,11 +152,11 @@ const statusBadgeVariants = cva(
   }
 );
 
-const statusBadgeTextVariants = cva('font-bold font-sans', {
+const statusBadgeTextVariants = cva('font-bold', {
   variants: {
     size: {
-      sm: 'text-[11px] uppercase tracking-wider',
-      md: 'text-[12.5px] tracking-wide',
+      sm: 'text-micro uppercase tracking-wider',
+      md: 'text-2xs tracking-wide',
     },
   },
   defaultVariants: {
@@ -154,8 +166,13 @@ const statusBadgeTextVariants = cva('font-bold font-sans', {
 
 function PulsingDot({ color, size }: { color: string; size: 'sm' | 'md' }) {
   const opacity = useSharedValue(1);
+  const reduceMotion = useReducedMotion();
 
   React.useEffect(() => {
+    if (reduceMotion) {
+      opacity.value = 1;
+      return;
+    }
     opacity.value = withRepeat(
       withSequence(
         withTiming(0.3, { duration: 800 }),
@@ -164,13 +181,13 @@ function PulsingDot({ color, size }: { color: string; size: 'sm' | 'md' }) {
       -1,
       true
     );
-  }, [opacity]);
+  }, [opacity, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
   }));
 
-  const dotSizeClass = size === 'sm' ? 'w-1.5 h-1.5' : 'w-2 h-2';
+  const dotSizeClass = size === 'sm' ? 'h-1.5 w-1.5' : 'h-2 w-2';
 
   return (
     <Animated.View
@@ -180,14 +197,31 @@ function PulsingDot({ color, size }: { color: string; size: 'sm' | 'md' }) {
   );
 }
 
+/** Resolve a variant's colours for the active theme. */
+function resolveStatusColors(variant: StatusVariant, colors: ThemePalette, isDark: boolean): StatusColorSet {
+  switch (variant) {
+    case 'success':
+      return semanticPair(colors.success, colors.successSoft);
+    case 'warning':
+      return semanticPair(colors.warning, colors.warningSoft);
+    case 'danger':
+      return semanticPair(colors.danger, colors.dangerSoft);
+    case 'info':
+      return semanticPair(colors.info, colors.infoSoft);
+    case 'neutral':
+      return semanticPair(colors.mutedForeground, colors.muted);
+    default:
+      return isDark ? STATUS_COLORS[variant].dark : STATUS_COLORS[variant].light;
+  }
+}
+
 const StatusBadge = React.forwardRef<React.ComponentRef<typeof View>, StatusBadgeProps>(
   ({ label, variant = 'neutral', size = 'md', dot = false, className, style, ...props }, ref) => {
-    const { colorScheme } = useColorScheme();
-    const isDark = colorScheme === 'dark';
-    const { t, hasKey, translateText, language } = useTranslation();
+    const { colors, isDark } = useTheme();
+    const { t, hasKey, translateText } = useTranslation();
 
     const validVariant = STATUS_COLORS[variant] ? variant : 'neutral';
-    const colorConfig = isDark ? STATUS_COLORS[validVariant].dark : STATUS_COLORS[validVariant].light;
+    const colorConfig = resolveStatusColors(validVariant, colors, isDark);
 
     const rawLabel = String(label || '').trim();
     if (!rawLabel) {
@@ -209,13 +243,14 @@ const StatusBadge = React.forwardRef<React.ComponentRef<typeof View>, StatusBadg
         accessibilityRole="text"
         accessibilityLabel={props.accessibilityLabel || `Status: ${displayLabel}`}
         className={cn(statusBadgeVariants({ size }), className)}
-        style={[{ backgroundColor: colorConfig.bg, borderColor: colorConfig.border, borderWidth: 1 }, style]}
+        style={[{ backgroundColor: colorConfig.bg }, style]}
         {...props}
       >
         {dot && <PulsingDot color={colorConfig.dot} size={size} />}
         <Text
           className={cn(statusBadgeTextVariants({ size }))}
           style={{ color: colorConfig.text }}
+          numberOfLines={1}
         >
           {displayLabel}
         </Text>

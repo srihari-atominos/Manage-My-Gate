@@ -86,13 +86,13 @@ export const UnitLedgerGroupCard: React.FC<UnitLedgerGroupCardProps> = ({
     : [];
 
   return (
-    <View className="bg-card border border-border/80 rounded-2xl p-4 mb-3 shadow-xs">
+    <View className="bg-card border border-border/60 rounded-2xl p-4 mb-3 shadow-xs">
       {/* Card Header */}
       <View className="flex-row items-start justify-between">
         <View className="flex-1 me-3">
           <View className="flex-row items-center gap-1.5 mb-1">
             <Icon as={Building2} size={16} className="text-primary" />
-            <Text className="text-base font-bold text-foreground">
+            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
               Unit {unitNum}
             </Text>
           </View>
@@ -105,29 +105,31 @@ export const UnitLedgerGroupCard: React.FC<UnitLedgerGroupCardProps> = ({
       </View>
 
       {/* Financial Metrics Strip */}
-      <View className="flex-row items-center justify-between bg-muted/40 rounded-xl p-3 mt-3 border border-border/50">
+      <View className="flex-row items-center justify-between bg-muted rounded-xl p-3 mt-3">
         <View className="items-center flex-1">
-          <Text className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Invoices</Text>
-          <Text className="text-sm font-bold text-foreground mt-0.5">{invoiceCount}</Text>
+          <Text className="text-micro uppercase font-bold text-muted-foreground tracking-widest">Invoices</Text>
+          <Text className="text-sm font-semibold text-foreground mt-0.5">{invoiceCount}</Text>
         </View>
-        <View className="h-6 w-px bg-border/60" />
+        <View className="h-6 w-px bg-border" />
         <View className="items-center flex-1">
-          <Text className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Total Billed</Text>
-          <Text className="text-sm font-bold text-foreground mt-0.5">₹{totalBilled.toLocaleString('en-IN')}</Text>
+          <Text className="text-micro uppercase font-bold text-muted-foreground tracking-widest">Total Billed</Text>
+          <Text className="text-sm font-semibold text-foreground mt-0.5">₹{totalBilled.toLocaleString('en-IN')}</Text>
         </View>
-        <View className="h-6 w-px bg-border/60" />
+        <View className="h-6 w-px bg-border" />
         <View className="items-center flex-1">
-          <Text className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Total Paid</Text>
-          <Text className="text-sm font-bold text-status-success mt-0.5">₹{totalPaid.toLocaleString('en-IN')}</Text>
+          <Text className="text-micro uppercase font-bold text-muted-foreground tracking-widest">Total Paid</Text>
+          <Text className="text-sm font-semibold text-success mt-0.5">₹{totalPaid.toLocaleString('en-IN')}</Text>
         </View>
       </View>
 
       {/* Accordion Trigger */}
       <Pressable
         onPress={() => setExpanded(!expanded)}
-        className="flex-row items-center justify-between pt-3 mt-1 border-t border-border/40"
+        className="min-h-touch flex-row items-center justify-between pt-3 mt-1 border-t border-border active:opacity-80"
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
       >
-        <Text className="text-xs font-bold text-primary">
+        <Text className="text-xs font-bold text-primary-ink">
           {expanded ? 'Hide Invoices' : `View Invoices (${invoicesList.length})`}
         </Text>
         <Icon as={expanded ? ChevronUp : ChevronDown} size={16} className="text-primary" />
@@ -135,7 +137,7 @@ export const UnitLedgerGroupCard: React.FC<UnitLedgerGroupCardProps> = ({
 
       {/* Expandable Invoice History Roster */}
       {expanded && (
-        <View className="mt-3 pt-2 border-t border-border/40 gap-2">
+        <View className="mt-3 pt-2 border-t border-border gap-2">
           {invoicesList.map((inv, idx) => {
             const isPaid = inv?.status === 'PAID';
             const isPending = inv?.status === 'VERIFICATION_PENDING';
@@ -152,20 +154,20 @@ export const UnitLedgerGroupCard: React.FC<UnitLedgerGroupCardProps> = ({
                     targetUser: unitGroup?.primaryResident,
                   })
                 }
-                className="flex-row items-center justify-between p-2.5 rounded-xl bg-muted/30 border border-border/40 active:bg-muted/70"
+                className="flex-row items-center justify-between p-2.5 rounded-xl bg-muted active:opacity-80"
               >
                 <View className="flex-1 me-2">
                   <View className="flex-row items-center gap-1.5">
                     <Icon
                       as={isPaid ? CheckCircle2 : isPending ? Clock : AlertCircle}
                       size={13}
-                      className={isPaid ? 'text-status-success' : isPending ? 'text-amber-500' : 'text-destructive'}
+                      className={isPaid ? 'text-success' : isPending ? 'text-warning' : 'text-danger'}
                     />
                     <Text className="text-xs font-bold text-foreground">
                       #{inv?.invoiceNumber || '—'}
                     </Text>
                   </View>
-                  <Text className="text-[11px] text-muted-foreground mt-0.5">
+                  <Text className="text-2xs text-muted-foreground mt-0.5">
                     {inv?.assessmentName || 'Assessment'} {inv?.billingPeriodString ? `• ${inv.billingPeriodString}` : ''}
                     {inv?.offlineReference ? ` • Ref: ${inv.offlineReference}` : ''}
                   </Text>

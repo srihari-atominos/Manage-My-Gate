@@ -15,14 +15,15 @@ export const Card = ({
   ...props
 }: CardProps) => {
   const variantClasses = {
-    default: 'bg-card border border-border/80 shadow-xs',
-    elevated: 'bg-card border border-border/70 shadow-xs shadow-black/5',
-    outline: 'bg-transparent border border-border/80',
+    // default: resting surface · elevated: lifted, borderless · outline: no fill
+    default: 'bg-card border border-border/60 shadow-xs',
+    elevated: 'bg-card shadow-md',
+    outline: 'bg-transparent border border-border',
   };
 
   return (
     <View
-      className={cn('rounded-[18px] overflow-hidden', variantClasses[variant], className)}
+      className={cn('rounded-2xl overflow-hidden', variantClasses[variant], className)}
       {...props}
     >
       {children}
@@ -34,19 +35,19 @@ export interface CardHeaderProps extends ViewProps {
   className?: string;
 }
 export const CardHeader = ({ className, ...props }: CardHeaderProps) => (
-  <View className={cn('p-3 flex-col space-y-1', className)} {...props} />
+  <View className={cn('p-4 flex-col gap-1', className)} {...props} />
 );
 
 export interface CardContentProps extends ViewProps {
   className?: string;
 }
 export const CardContent = ({ className, ...props }: CardContentProps) => (
-  <View className={cn('p-3 pt-0', className)} {...props} />
+  <View className={cn('p-4 pt-0', className)} {...props} />
 );
 
 export interface CardFooterProps extends ViewProps {
   className?: string;
 }
 export const CardFooter = ({ className, ...props }: CardFooterProps) => (
-  <View className={cn('p-3 pt-0 flex-row items-center', className)} {...props} />
+  <View className={cn('p-4 pt-0 flex-row items-center', className)} {...props} />
 );

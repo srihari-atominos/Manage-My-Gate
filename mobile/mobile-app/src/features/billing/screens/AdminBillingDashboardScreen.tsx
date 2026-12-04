@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
-import { type KPICardProps } from '@/components/ui/KPICard';
+import { KPICard, type KPICardProps } from '@/components/ui/KPICard';
 import { ActionGrid, type ActionGridItem } from '@/components/ui/ActionGrid';
 import { Card } from '@/components/common/Card';
 import { Button } from '@/components/ui/button';
@@ -15,15 +15,20 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { FinancialSuiteBannerCard } from '../components/FinancialSuiteBannerCard';
-import { Clock, ShieldAlert, Target, FileText, CreditCard } from 'lucide-react-native';
+import { Clock, ShieldAlert, Target, FileText } from 'lucide-react-native';
 import { useBilling } from '../hooks/useBilling';
 import { useBillingSocket } from '../hooks/useBillingSocket';
 import { checkIsAdmin } from '@/src/utils/rbac';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView } from '@/lib/theme/motion';
+import { useTheme } from '@/lib/theme/useTheme';
 
 const formatCurrency = (value: number | string | null | undefined) => String.fromCharCode(0x20b9) + Number(value || 0).toLocaleString('en-IN');
 
 export function AdminBillingDashboardScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const {
     kpis,
     invoicesList,
@@ -136,58 +141,58 @@ export function AdminBillingDashboardScreen() {
       name: 'Community Finance',
       route: '/(resident)/admin/billing/community-finance',
       iconName: 'LineChart',
-      colorBg: 'bg-emerald-500/10',
-      colorIcon: '#059669',
+      colorBg: 'bg-success-soft',
+      colorIcon: colors.success,
     },
     {
       id: 'expenses',
       name: 'Expenses',
       route: '/(resident)/admin/billing/expenses',
       iconName: 'Receipt',
-      colorBg: 'bg-orange-500/10',
-      colorIcon: '#f97316',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
     },
     {
       id: 'ledger',
       name: 'Billing Ledger',
       route: '/(resident)/admin/billing/ledger',
       iconName: 'Receipt',
-      colorBg: 'bg-emerald-500/10',
-      colorIcon: '#10b981',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
       badge: pendingOfflineCount > 0 ? String(pendingOfflineCount) : undefined,
-      badgeColor: 'bg-amber-500',
+      badgeColor: 'bg-destructive',
     },
     {
       id: 'assessments',
       name: 'Assessments',
       route: '/(resident)/admin/billing/assessments',
       iconName: 'Landmark',
-      colorBg: 'bg-teal-500/10',
-      colorIcon: '#14b8a6',
+      colorBg: 'bg-secondary',
+      colorIcon: colors.secondaryForeground,
     },
     {
       id: 'my-dues',
       name: 'Personal Dues',
       route: '/(resident)/billing/my-dues',
       iconName: 'Layers',
-      colorBg: 'bg-indigo-500/10',
-      colorIcon: '#6366f1',
+      colorBg: 'bg-warning-soft',
+      colorIcon: colors.warning,
     },
     {
       id: 'wallet',
       name: 'Digital Wallet',
       route: '/(resident)/billing/wallet',
       iconName: 'Wallet',
-      colorBg: 'bg-cyan-500/10',
-      colorIcon: '#06b6d4',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
     },
     {
       id: 'history',
       name: 'Payment History',
       route: '/(resident)/billing/history',
       iconName: 'Clock',
-      colorBg: 'bg-purple-500/10',
-      colorIcon: '#a855f7',
+      colorBg: 'bg-muted',
+      colorIcon: colors.mutedForeground,
     },
   ];
 
@@ -204,11 +209,15 @@ export function AdminBillingDashboardScreen() {
       loading={hasDashboardPermission && loadingStates.fetchKPIs && !kpis}>
       {!hasDashboardPermission ? (
         <View className="flex-1 items-center justify-center bg-background p-6">
-          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-            <Icon as={ShieldAlert} size={32} className="text-destructive" />
+          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-danger-soft">
+            <Icon as={ShieldAlert} size={32} className="text-danger" />
           </View>
-          <Text className="mb-2 text-center font-bold text-xl text-foreground">Access Denied</Text>
-          <Text className="mb-6 px-4 text-center text-sm text-muted-foreground">
+          <Text
+            accessibilityRole="header"
+            className="mb-2 text-center text-xl font-bold tracking-tight text-foreground">
+            Access Denied
+          </Text>
+          <Text className="mb-6 max-w-sm px-4 text-center text-sm font-medium text-muted-foreground">
             You do not have administrative permission to view community financial KPIs.
           </Text>
           <Button
@@ -224,128 +233,140 @@ export function AdminBillingDashboardScreen() {
         <ScrollView
           className="flex-1 bg-background"
           showsVerticalScrollIndicator={false}
-          contentContainerClassName="gap-5 px-4 pb-40 pt-4"
-          contentContainerStyle={{ paddingBottom: 140 }}
+          contentContainerStyle={{ paddingTop: 16, paddingBottom: 140 }}
           refreshControl={
             <RefreshControl
               refreshing={loadingStates.fetchKPIs}
               onRefresh={fetchDashboardData}
-              colors={['#6366f1']}
+              colors={[colors.primary]}
+              tintColor={colors.primary}
             />
           }>
-          {/* Error Banner */}
-          {error ? <ErrorBanner message={error} onDismiss={resetBillingError} /> : null}
+          <ResponsiveContainer className="gap-section">
+            {/* Error Banner */}
+            {error ? <ErrorBanner message={error} onDismiss={resetBillingError} /> : null}
 
-          {/* Financial Suite High-Resolution Feature Banner */}
-          <FinancialSuiteBannerCard showQuickPills={false} />
+            {/* Financial Suite High-Resolution Feature Banner */}
+            <EnterView index={0}>
+              <FinancialSuiteBannerCard showQuickPills={false} />
+            </EnterView>
 
-          {/* 1. Universal Top KPI Metrics Strip */}
-          <KPIDashboardStrip
-            cards={kpiCards}
-            loading={loadingStates.fetchKPIs && !kpis}
-            layout="grid2x2"
-          />
+            {/* 1. Top KPI metrics: 2 columns on phones, 4 across on tablets */}
+            <EnterView index={1}>
+              {loadingStates.fetchKPIs && !kpis ? (
+                <KPIDashboardStrip cards={kpiCards} loading layout="grid2x2" />
+              ) : (
+                <AdaptiveGrid columns={{ phone: 2, tablet: 4, tabletLandscape: 4 }}>
+                  {kpiCards.map((card) => (
+                    <KPICard key={card.title} {...card} className="w-full min-w-0" />
+                  ))}
+                </AdaptiveGrid>
+              )}
+            </EnterView>
 
-          {/* 2. Collection Target Progress Widget */}
-          <Card className="rounded-2xl border border-border bg-card p-4">
-            <View className="mb-2 flex-row items-center justify-between gap-2">
-              <View className="flex-row items-center flex-1 min-w-0">
-                <Icon as={Target} size={18} className="me-2 text-primary shrink-0" />
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
-                  className="font-bold text-xs phone-md:text-sm text-foreground shrink"
-                >
-                  Current Month Collection Progress
-                </Text>
-              </View>
-              <Text className="font-extrabold text-sm text-primary shrink-0">{collectionRate}%</Text>
-            </View>
-            <ProgressBar progress={collectionRate} className="mb-3 h-2 rounded-full" />
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs text-muted-foreground">
-                Collected:{' '}
-                <Text className="font-semibold text-foreground">
-                  {formatCurrency(totalCollected)}
-                </Text>
-              </Text>
-              <Text className="text-xs text-muted-foreground">
-                Billed:{' '}
-                <Text className="font-semibold text-foreground">
-                  {formatCurrency(grossDemand)}
-                </Text>
-              </Text>
-            </View>
-          </Card>
-
-          {/* 3. Attention Required Box */}
-          {pendingOfflineAmount > 0 ? (
-            <View className="flex-row items-start justify-between rounded-xl border border-amber-500/20 bg-amber-500/10 p-4">
-              <View className="me-3 flex-1 flex-row items-start">
-                <Icon
-                  as={Clock}
-                  size={22}
-                  className="me-3 mt-0.5 text-amber-600 dark:text-amber-400"
-                />
-                <View className="flex-1">
-                  <Text className="font-extrabold text-sm text-amber-900 dark:text-amber-200">
-                    Pending Offline Payment Verification
-                  </Text>
-                  <Text className="mt-1 text-xs text-amber-700 dark:text-amber-300">
-                    {formatCurrency(pendingOfflineAmount)} across{' '}
-                    {pendingOfflineCount} submission{pendingOfflineCount === 1 ? '' : 's'} awaiting
-                    admin clearance.
+            {/* 2. Collection Target Progress Widget */}
+            <EnterView index={2}>
+              <Card className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+                <View className="mb-3 flex-row items-center justify-between gap-3">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+                    <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                      <Icon as={Target} size={18} className="text-primary" />
+                    </View>
+                    <Text
+                      numberOfLines={2}
+                      className="min-w-0 flex-1 text-sm font-semibold text-foreground">
+                      Current Month Collection Progress
+                    </Text>
+                  </View>
+                  <Text className="shrink-0 text-lg font-extrabold tracking-tight text-foreground">
+                    {collectionRate}%
                   </Text>
                 </View>
-              </View>
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-amber-500/40 bg-amber-500/20"
-                onPress={() =>
-                  router.navigate({
-                    pathname: '/(resident)/admin/billing/ledger',
-                    params: { status: 'VERIFICATION_PENDING' },
-                  } as any)
-                }
-                accessibilityRole="button"
-                accessibilityLabel="Review pending offline payments">
-                <Text className="font-bold text-xs text-amber-900 dark:text-amber-200">Review</Text>
-              </Button>
-            </View>
-          ) : null}
-
-          {/* 4. Quick Navigation Hub using ActionGrid */}
-          <ActionGrid title="Quick Navigation" items={navItems} />
-
-          {/* 5. Recent Invoices Feed Snippet (Strict 3-Item Limit) */}
-          <View>
-            <SectionHeader
-              title="Recent Invoices"
-              actionLabel="View All"
-              onAction={() => router.navigate('/(resident)/admin/billing/ledger' as any)}
-            />
-            {recentTransactions.length === 0 ? (
-              <Card className="mt-2 items-center justify-center rounded-xl border border-border bg-card p-4">
-                <Text className="text-center text-xs text-muted-foreground">
-                  No invoices found for this community.
-                </Text>
+                <ProgressBar progress={collectionRate} className="mb-3 h-2 rounded-full" />
+                <View className="flex-row items-center justify-between gap-3">
+                  <Text className="text-xs font-medium text-muted-foreground">
+                    Collected:{' '}
+                    <Text className="text-xs font-semibold text-success">
+                      {formatCurrency(totalCollected)}
+                    </Text>
+                  </Text>
+                  <Text className="text-xs font-medium text-muted-foreground">
+                    Billed:{' '}
+                    <Text className="text-xs font-semibold text-foreground">
+                      {formatCurrency(grossDemand)}
+                    </Text>
+                  </Text>
+                </View>
               </Card>
-            ) : (
-              <View className="mt-2 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                {recentTransactions.map((tx: any) => (
-                  <ListItem
-                    key={tx._id || tx.invoiceNumber}
-                    title={`${tx.unitNumber || 'Unit'} - ${tx.targetUser || 'Resident'}`}
-                    subtitle={`Inv #${tx.invoiceNumber || 'N/A'} - ${tx.status || 'UNPAID'} - ${formatCurrency(tx.totalDue || tx.totalAmount || tx.amount || 0)}`}
-                    leftIcon={FileText}
-                    onPress={() => router.navigate('/(resident)/admin/billing/ledger' as any)}
-                  />
-                ))}
+            </EnterView>
+
+            {/* 3. Attention Required Box */}
+            {pendingOfflineAmount > 0 ? (
+              <View className="flex-row items-center justify-between gap-3 rounded-2xl border border-warning/20 bg-warning-soft p-4">
+                <View className="min-w-0 flex-1 flex-row items-start gap-3">
+                  <Icon as={Clock} size={20} className="mt-0.5 text-warning" />
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-bold text-foreground">
+                      Pending Offline Payment Verification
+                    </Text>
+                    <Text className="mt-1 text-xs font-medium text-muted-foreground">
+                      {formatCurrency(pendingOfflineAmount)} across{' '}
+                      {pendingOfflineCount} submission{pendingOfflineCount === 1 ? '' : 's'} awaiting
+                      admin clearance.
+                    </Text>
+                  </View>
+                </View>
+                <Button
+                  variant="warning"
+                  size="sm"
+                  onPress={() =>
+                    router.navigate({
+                      pathname: '/(resident)/admin/billing/ledger',
+                      params: { status: 'VERIFICATION_PENDING' },
+                    } as any)
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel="Review pending offline payments">
+                  Review
+                </Button>
               </View>
-            )}
-          </View>
+            ) : null}
+
+            {/* 4. Quick Navigation Hub using ActionGrid */}
+            <EnterView index={3}>
+              <ActionGrid title="Quick Navigation" items={navItems} />
+            </EnterView>
+
+            {/* 5. Recent Invoices Feed Snippet (Strict 3-Item Limit) */}
+            <EnterView index={4}>
+              <SectionHeader
+                title="Recent Invoices"
+                actionLabel="View All"
+                onAction={() => router.navigate('/(resident)/admin/billing/ledger' as any)}
+              />
+              {recentTransactions.length === 0 ? (
+                <Card className="mt-2 items-center justify-center rounded-2xl border border-border/60 bg-card p-5 shadow-xs">
+                  <Text className="text-center text-xs font-medium text-muted-foreground">
+                    No invoices found for this community.
+                  </Text>
+                </Card>
+              ) : (
+                <View className="mt-2 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+                  {recentTransactions.map((tx: any, index: number) => (
+                    <View key={tx._id || tx.invoiceNumber}>
+                      {index > 0 ? <View className="h-px bg-border" /> : null}
+                      <ListItem
+                        title={`${tx.unitNumber || 'Unit'} - ${tx.targetUser || 'Resident'}`}
+                        subtitle={`Inv #${tx.invoiceNumber || 'N/A'} - ${tx.status || 'UNPAID'} - ${formatCurrency(tx.totalDue || tx.totalAmount || tx.amount || 0)}`}
+                        leftIcon={FileText}
+                        onPress={() => router.navigate('/(resident)/admin/billing/ledger' as any)}
+                      />
+                    </View>
+                  ))}
+                </View>
+              )}
+            </EnterView>
+          </ResponsiveContainer>
         </ScrollView>
       )}
     </ScreenShell>

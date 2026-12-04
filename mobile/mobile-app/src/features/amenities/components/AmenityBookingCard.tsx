@@ -184,7 +184,7 @@ export function AmenityBookingCard({
             accessibilityRole="button"
             accessibilityLabel={`View Pass Code for ${translateText(amenityName)}`}
           >
-            <QrCode size={14} color="#245fa8" />
+            <QrCode size={14} className="text-info" />
             <Text>{t('pass_code', 'Pass Code')}</Text>
           </Button>
           {isCancelable && onCancelPress && (

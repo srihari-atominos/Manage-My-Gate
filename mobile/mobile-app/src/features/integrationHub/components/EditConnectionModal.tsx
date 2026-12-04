@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTheme } from '@/lib/theme';
 import { View, ScrollView, ActivityIndicator } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -29,6 +30,7 @@ export const EditConnectionModal: React.FC<EditConnectionModalProps> = ({
   isSubmitting,
   error,
 }) => {
+  const { colors } = useTheme();
   const [accountLabel, setAccountLabel] = useState('');
   const [values, setValues] = useState<Record<string, string>>({});
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -91,7 +93,7 @@ export const EditConnectionModal: React.FC<EditConnectionModalProps> = ({
             <Text className="text-xs font-bold text-foreground">
               {provider ? `${provider.icon || ''} ${provider.name}` : connection.provider.toUpperCase()}
             </Text>
-            <Text className="text-[11px] text-muted-foreground mt-0.5">
+            <Text className="text-2xs text-muted-foreground mt-0.5">
               Rename it, or replace a key (for example after rotating it at the provider). Saved values stay hidden.
             </Text>
           </View>
@@ -129,7 +131,7 @@ export const EditConnectionModal: React.FC<EditConnectionModalProps> = ({
             </Button>
             <Button variant="default" onPress={handleSubmit} disabled={isSubmitting} className="flex-1 rounded-xl">
               {isSubmitting ? (
-                <ActivityIndicator color="#fff" size="small" />
+                <ActivityIndicator color={colors.onPrimary} size="small" />
               ) : (
                 <Text className="text-xs font-semibold text-primary-foreground">Save Changes</Text>
               )}

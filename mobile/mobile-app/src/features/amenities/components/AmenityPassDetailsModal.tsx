@@ -296,7 +296,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
           <Text variant="muted" className="text-xs uppercase font-bold text-muted-foreground tracking-wider">
             {t('amenity_pass_keycode', 'AMENITY PASSKEYCODE')}
           </Text>
-          <Text className="text-3xl font-extrabold text-primary tracking-widest font-mono">
+          <Text className="text-3xl font-extrabold text-primary-ink tracking-widest font-mono">
             {passCode}
           </Text>
         </View>
@@ -331,8 +331,8 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
             >
               {copied ? (
                 <>
-                  <Check size={15} className="text-emerald-600" />
-                  <Text className="font-bold text-emerald-600 text-xs">{t('copied', 'Copied')}</Text>
+                  <Check size={15} className="text-success" />
+                  <Text className="font-bold text-success text-xs">{t('copied', 'Copied')}</Text>
                 </>
               ) : (
                 <>
@@ -345,11 +345,11 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
             <Button
               variant="outline"
               onPress={handleSharePassText}
-              className="flex-1 h-10 px-2 rounded-xl border-blue-500/30 bg-blue-500/10 active:bg-blue-500/20 flex-row items-center justify-center gap-1"
+              className="flex-1 h-10 px-2 rounded-xl border-info/20 bg-info-soft active:bg-info-soft flex-row items-center justify-center gap-1"
               accessibilityLabel="Share Amenity Pass"
             >
-              <Share2 size={15} className="text-blue-600 dark:text-blue-400" />
-              <Text className="font-bold text-blue-600 dark:text-blue-400 text-xs">
+              <Share2 size={15} className="text-info" />
+              <Text className="font-bold text-info text-xs">
                 {t('share_pass', 'Share Pass')}
               </Text>
             </Button>
@@ -407,7 +407,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
               <Text className="text-xs font-bold text-foreground">
                 {t('amenity_currently_inside', 'Currently Inside Facility')}
               </Text>
-              <Text className="text-[11px] text-muted-foreground leading-tight">
+              <Text className="text-2xs text-muted-foreground leading-tight">
                 {t('amenity_exit_scan_hint', 'Scan this same QR code at the turnstile or gate scanner when leaving to check out.')}
               </Text>
             </View>

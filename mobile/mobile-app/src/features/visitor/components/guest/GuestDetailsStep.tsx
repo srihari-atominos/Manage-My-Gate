@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { User, Phone, Tag } from 'lucide-react-native';
@@ -23,6 +24,7 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
   onChange,
   errors = {},
 }) => {
+  const formContentStyle = useFormContentStyle();
   const updateField = (field: keyof GuestDetailsData, value: string) => {
     onChange({
       ...data,
@@ -33,7 +35,7 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >

@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock } from 'lucide-react-native';
 
+const TABULAR = { fontVariant: ['tabular-nums' as const] };
+
 export interface AmenityBookingFlowFooterProps {
   onBack?: () => void;
   onNext: () => void;
@@ -46,22 +48,24 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
   const labelText = nextLabel || defaultLabel;
 
   return (
-    <View className="bg-card border-t border-border p-4 gap-3"
-      style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}>
+    <View
+      className="gap-3 border-t border-border bg-card px-4 pt-3 shadow-md"
+      style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
+    >
       {/* Optional Price Preview Row */}
       {priceTotal !== undefined && !isLastStep ? (
-        <View className="flex-row items-center justify-between pb-1">
-          <Text variant="muted" className="text-xs">
+        <View className="flex-row items-center justify-between">
+          <Text variant="muted" className="text-xs font-medium text-muted-foreground">
             Estimated Quote:
           </Text>
-          <Text className="font-bold text-sm text-primary">
+          <Text className="text-base font-bold text-foreground" style={TABULAR}>
             {priceTotal === 0 ? 'Free Access' : `${priceTotal} ${currency}`}
           </Text>
         </View>
       ) : null}
 
       {disabled && disabledHint ? (
-        <Text className="text-[11px] text-amber-600 dark:text-amber-400 text-center font-medium">
+        <Text className="text-center text-2xs font-medium text-warning">
           {disabledHint}
         </Text>
       ) : null}
@@ -72,11 +76,10 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
             variant="outline"
             onPress={onBack}
             disabled={loading}
-            className="h-12 px-4 rounded-xl flex-row items-center gap-1.5"
+            leftIcon={ArrowLeft}
             accessibilityLabel="Back button"
           >
-            <ArrowLeft size={16} className="text-foreground" />
-            <Text className="font-semibold text-foreground">Back</Text>
+            Back
           </Button>
         ) : null}
 
@@ -85,19 +88,13 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
           onPress={onNext}
           disabled={disabled || loading}
           loading={loading}
-          className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-2"
+          rightIcon={isHoldStep ? Lock : isLastStep ? CheckCircle2 : ArrowRight}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+          className="flex-1"
           accessibilityLabel={labelText}
         >
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-extrabold text-sm sm:text-base shrink min-w-0 text-center text-primary-foreground">
-            {labelText}
-          </Text>
-          {isHoldStep ? (
-            <Lock size={16} className="text-primary-foreground" />
-          ) : isLastStep ? (
-            <CheckCircle2 size={18} className="text-primary-foreground" />
-          ) : (
-            <ArrowRight size={18} className="text-primary-foreground" />
-          )}
+          {labelText}
         </Button>
       </View>
     </View>

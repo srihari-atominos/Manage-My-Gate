@@ -74,7 +74,7 @@ export function FinancialSupportModal({
         {/* Diagnostic Metadata Grid */}
         <View className="bg-card border border-border rounded-2xl p-4 gap-3">
           {/* Operation ID */}
-          <View className="flex-row justify-between items-center pb-2 border-b border-border/50">
+          <View className="flex-row justify-between items-center pb-2 border-b border-border">
             <Text className="text-xs text-muted-foreground">
               {t('operation_id', 'Operation ID')}
             </Text>
@@ -84,7 +84,7 @@ export function FinancialSupportModal({
           </View>
 
           {/* Reference Type & ID */}
-          <View className="flex-row justify-between items-center pb-2 border-b border-border/50">
+          <View className="flex-row justify-between items-center pb-2 border-b border-border">
             <Text className="text-xs text-muted-foreground">
               {t('reference', 'Reference')}
             </Text>
@@ -94,7 +94,7 @@ export function FinancialSupportModal({
           </View>
 
           {/* Client State */}
-          <View className="flex-row justify-between items-center pb-2 border-b border-border/50">
+          <View className="flex-row justify-between items-center pb-2 border-b border-border">
             <Text className="text-xs text-muted-foreground">
               {t('client_state', 'Client State')}
             </Text>
@@ -113,7 +113,7 @@ export function FinancialSupportModal({
           </View>
 
           {/* Server State */}
-          <View className="flex-row justify-between items-center pb-2 border-b border-border/50">
+          <View className="flex-row justify-between items-center pb-2 border-b border-border">
             <Text className="text-xs text-muted-foreground">
               {t('server_state', 'Server Status')}
             </Text>
@@ -124,7 +124,7 @@ export function FinancialSupportModal({
 
           {/* Amount if available */}
           {supportInfo.amountFormatted && (
-            <View className="flex-row justify-between items-center pb-2 border-b border-border/50">
+            <View className="flex-row justify-between items-center pb-2 border-b border-border">
               <Text className="text-xs text-muted-foreground">
                 {t('amount', 'Amount')}
               </Text>
@@ -136,7 +136,7 @@ export function FinancialSupportModal({
 
           {/* Payment Method / Ref */}
           {supportInfo.paymentReference && (
-            <View className="flex-row justify-between items-center pb-2 border-b border-border/50">
+            <View className="flex-row justify-between items-center pb-2 border-b border-border">
               <Text className="text-xs text-muted-foreground">
                 {t('payment_reference', 'Payment Reference')}
               </Text>
@@ -148,11 +148,11 @@ export function FinancialSupportModal({
 
           {/* Rejection Reason if any */}
           {supportInfo.rejectionReason && (
-            <View className="flex-row justify-between items-center pb-2 border-b border-border/50">
-              <Text className="text-xs text-destructive">
+            <View className="flex-row justify-between items-center pb-2 border-b border-border">
+              <Text className="text-xs text-danger">
                 {t('rejection_reason', 'Rejection Reason')}
               </Text>
-              <Text className="text-xs font-semibold text-destructive max-w-[65%] text-right">
+              <Text className="text-xs font-semibold text-danger max-w-[65%] text-right">
                 {supportInfo.rejectionReason}
               </Text>
             </View>
@@ -179,15 +179,15 @@ export function FinancialSupportModal({
         >
           {copied ? (
             <>
-              <Check size={18} className="text-status-success" />
-              <Text className="font-bold text-status-success text-sm">
+              <Check size={18} className="text-success" />
+              <Text className="font-bold text-success text-sm">
                 {t('support_copied', 'Copied to Clipboard')}
               </Text>
             </>
           ) : (
             <>
               <Share2 size={18} className="text-primary" />
-              <Text className="font-bold text-primary text-sm">
+              <Text className="font-bold text-primary-ink text-sm">
                 {t('copy_support_info', 'Copy or Share Support Info')}
               </Text>
             </>

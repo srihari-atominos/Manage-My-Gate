@@ -32,32 +32,33 @@ export const SettingsPlanBanner: React.FC<SettingsPlanBannerProps> = ({
   return (
     <View
       className={cn(
-        'mx-4 mt-4 p-4 rounded-2xl bg-primary/10 border border-primary/25 shadow-2xs',
+        'mx-4 mt-4 rounded-2xl bg-secondary p-4',
         className
       )}
     >
       <View className="flex-row items-start gap-3">
-        <View className="h-9 w-9 rounded-xl bg-primary/20 border border-primary/30 items-center justify-center shrink-0 mt-0.5">
+        <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card">
           <Icon as={Sparkles} size={18} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
-          <Text className="text-sm font-bold text-foreground font-sans" numberOfLines={1}>
+          <Text className="text-sm font-bold text-secondary-foreground" numberOfLines={1}>
             {displayTitle}
           </Text>
-          <Text className="text-xs text-muted-foreground mt-0.5 leading-4" numberOfLines={2}>
+          <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
             {displayDesc}
           </Text>
 
           {onActionPress ? (
             <Pressable
               onPress={onActionPress}
-              className="flex-row items-center gap-1 mt-2.5 self-start active:opacity-75"
-              hitSlop={8}
+              className="mt-2.5 flex-row items-center gap-1 self-start active:opacity-75"
+              hitSlop={12}
+              accessibilityRole="button"
             >
-              <Text className="text-xs font-bold text-primary font-sans">
+              <Text className="text-xs font-bold text-primary-ink">
                 {displayAction}
               </Text>
-              <Icon as={ChevronRight} size={14} className="text-primary" />
+              <Icon as={ChevronRight} size={14} className="text-primary-ink" />
             </Pressable>
           ) : null}
         </View>

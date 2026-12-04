@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
 import {
@@ -11,8 +12,8 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Clock,
   ArrowRight,
+  Info,
 } from 'lucide-react-native';
 import { NotificationItemData } from '../services/notificationService';
 import authService from '../../auth/services/authService';
@@ -192,30 +193,30 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
     >
       <View className="gap-4 pt-1">
         {/* Header Visual Banner */}
-        <View className="items-center justify-center py-3 bg-secondary/50 rounded-2xl border border-border/60">
+        <View className="items-center justify-center rounded-2xl bg-secondary px-4 py-5">
           <View
-            className={`p-3.5 rounded-2xl mb-2 items-center justify-center ${
+            className={`mb-3 h-16 w-16 items-center justify-center rounded-2xl ${
               isRejected
-                ? 'bg-destructive/10'
+                ? 'bg-danger-soft'
                 : isAccepted
-                ? 'bg-emerald-500/10'
-                : 'bg-primary/10'
+                ? 'bg-success-soft'
+                : 'bg-card'
             }`}
           >
             {isRejected ? (
-              <XCircle size={32} className="text-destructive" />
+              <Icon as={XCircle} size={30} className="text-danger" />
             ) : isAccepted ? (
-              <CheckCircle2 size={32} className="text-emerald-600 dark:text-emerald-400" />
+              <Icon as={CheckCircle2} size={30} className="text-success" />
             ) : (
-              <Building2 size={32} className="text-primary" />
+              <Icon as={Building2} size={30} className="text-primary" />
             )}
           </View>
 
-          <Text className="text-lg font-black text-foreground text-center px-4" numberOfLines={2}>
+          <Text className="text-center text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
             {inviteDetails?.orgName || t('community_workspace', 'Community Workspace')}
           </Text>
 
-          <View className="flex-row items-center gap-2 mt-1.5">
+          <View className="mt-2 flex-row flex-wrap items-center justify-center gap-2">
             {isRejected ? (
               <StatusBadge variant="danger" label={t('declined', 'Declined')} dot={true} />
             ) : isAccepted ? (
@@ -233,7 +234,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
         {loading ? (
           <View className="py-6 items-center justify-center gap-2">
             <AppLoader variant="inline" />
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-xs font-medium text-muted-foreground">
               {t('verifying_invitation', 'Verifying invitation status...')}
             </Text>
           </View>
@@ -241,15 +242,15 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
 
         {/* Error Notice */}
         {errorMsg ? (
-          <View className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex-row items-start gap-2.5">
-            <AlertCircle size={16} className="text-destructive shrink-0 mt-0.5" />
-            <Text className="text-xs text-destructive flex-1 leading-4">{errorMsg}</Text>
+          <View accessibilityRole="alert" className="flex-row items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3">
+            <Icon as={AlertCircle} size={16} className="mt-0.5 shrink-0 text-danger" />
+            <Text className="flex-1 text-xs font-medium text-danger">{errorMsg}</Text>
           </View>
         ) : null}
 
         {/* Details Table */}
         {!loading ? (
-          <View className="bg-card border border-border/80 rounded-2xl px-4 py-1 shadow-xs">
+          <View className="rounded-2xl border border-border/60 bg-card px-4 py-1 shadow-xs">
             <DetailRow
               label={t('organization', 'Community')}
               value={inviteDetails?.orgName || '—'}
@@ -297,8 +298,9 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
 
         {/* Information Callout */}
         {!isRejected && !isAccepted ? (
-          <View className="p-3.5 bg-primary/5 border border-primary/20 rounded-xl">
-            <Text className="text-xs text-foreground/80 leading-relaxed">
+          <View className="flex-row items-start gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3">
+            <Icon as={Info} size={16} className="mt-0.5 shrink-0 text-info" />
+            <Text className="flex-1 text-xs font-medium leading-snug text-foreground">
               {t(
                 'invitation_accept_desc',
                 'Accepting will grant you full access to this community. Your active session will switch to this workspace immediately.'
@@ -308,7 +310,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
         ) : null}
 
         {/* Action Buttons */}
-        <View className="gap-2.5 pt-2 pb-2">
+        <View className="gap-2.5 pb-2 pt-2">
           {!isRejected && !isAccepted ? (
             <>
               <Button
@@ -316,14 +318,11 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
                 onPress={handleAcceptPress}
                 loading={accepting}
                 disabled={loading}
-                className="w-full h-12 shadow-sm"
+                size="lg"
+                leftIcon={ShieldCheck}
+                className="w-full"
               >
-                <View className="flex-row items-center justify-center gap-2">
-                  <ShieldCheck size={18} color="#FFFFFF" />
-                  <Text className="text-white font-bold text-sm">
-                    {t('accept_and_join', 'Accept & Switch Community')}
-                  </Text>
-                </View>
+                {t('accept_and_join', 'Accept & Switch Community')}
               </Button>
             </>
           ) : isAccepted ? (
@@ -331,20 +330,15 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
               variant="default"
               onPress={handleAcceptPress}
               loading={accepting}
-              className="w-full h-12"
+              size="lg"
+              leftIcon={ArrowRight}
+              className="w-full"
             >
-              <View className="flex-row items-center justify-center gap-2">
-                <ArrowRight size={18} color="#FFFFFF" />
-                <Text className="text-white font-bold text-sm">
-                  {t('switch_to_community', 'Switch to this Community')}
-                </Text>
-              </View>
+              {t('switch_to_community', 'Switch to this Community')}
             </Button>
           ) : (
-            <Button variant="outline" onPress={onClose} className="w-full h-11">
-              <Text className="text-foreground font-semibold text-sm">
-                {t('close', 'Close')}
-              </Text>
+            <Button variant="outline" onPress={onClose} className="w-full">
+              {t('close', 'Close')}
             </Button>
           )}
         </View>

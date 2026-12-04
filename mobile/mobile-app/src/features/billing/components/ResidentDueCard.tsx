@@ -50,7 +50,6 @@ export function ResidentDueCard({
       title={invNo}
       subtitle={`${unitStr} • ${periodStr}`}
       leftIcon="Receipt"
-      leftIconBgColor="bg-primary/10"
       status={{
         label: statusLabel,
         variant: statusVariant,
@@ -59,10 +58,10 @@ export function ResidentDueCard({
       className={className}
     >
       {/* Card Amount & Actions Footer */}
-      <View className="border-t border-border/50 pt-3 mt-1 flex-row items-center justify-between">
-        <View>
-          <Text className="text-xs text-muted-foreground">Remaining Liability</Text>
-          <Text className="text-lg font-extrabold text-foreground mt-0.5">
+      <View className="border-t border-border pt-3 mt-1 flex-row items-center justify-between gap-3">
+        <View className="flex-1 min-w-0">
+          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>Remaining Liability</Text>
+          <Text className="text-lg font-bold tracking-tight text-foreground mt-0.5" numberOfLines={1}>
             {formattedDue}
           </Text>
         </View>
@@ -89,8 +88,8 @@ export function ResidentDueCard({
               Pay Now
             </Button>
           ) : (
-            <View className="bg-primary/10 px-2.5 py-1.5 rounded-lg">
-              <Text className="text-primary text-xs font-semibold">
+            <View className="bg-warning-soft px-2.5 py-1.5 rounded-lg">
+              <Text className="text-warning text-xs font-semibold">
                 Pending
               </Text>
             </View>

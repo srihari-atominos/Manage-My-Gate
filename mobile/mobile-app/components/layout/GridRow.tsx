@@ -33,7 +33,7 @@ export const GridRow = ({
     >
       {React.Children.map(children, (child) => {
         if (!React.isValidElement(child)) return null;
-        
+
         // Dynamically style children based on columns, adjusting for gap
         const widthClass = {
           1: 'w-full',

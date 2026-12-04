@@ -47,7 +47,7 @@ export function FacilityHeaderBanner({
           </Text>
           {Boolean(category) && (
             <View className="px-2 py-0.5 rounded-full bg-muted border border-border/60">
-              <Text className="text-[10px] font-semibold text-muted-foreground uppercase">
+              <Text className="text-2xs font-semibold text-muted-foreground uppercase">
                 {category}
               </Text>
             </View>
@@ -70,13 +70,13 @@ export function FacilityHeaderBanner({
             {Boolean(location) && (
               <View className="flex-row items-center gap-1">
                 <MapPin size={11} className="text-muted-foreground" />
-                <Text variant="muted" className="flex-shrink text-[11px] text-muted-foreground" numberOfLines={1}>
+                <Text variant="muted" className="flex-shrink text-2xs text-muted-foreground" numberOfLines={1}>
                   {location}
                 </Text>
               </View>
             )}
             {bookingFee !== undefined && (
-              <Text className="text-[11px] font-semibold text-primary">
+              <Text className="text-2xs font-semibold text-primary-ink">
                 {bookingFee === 0 ? 'Free Entry' : `₹${bookingFee}/slot`}
               </Text>
             )}

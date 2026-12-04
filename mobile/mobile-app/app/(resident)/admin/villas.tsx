@@ -18,9 +18,13 @@ import { BulkUploadVillasModal } from '@/src/features/villa/components/BulkUploa
 import { VillaFilterSheet } from '@/src/features/villa/components/VillaFilterSheet';
 import { Villa } from '@/src/features/villa/store/villaSlice';
 import { useTranslation } from '@/src/utils/i18n';
+import { sizes, useResponsive, useTheme } from '@/lib/theme';
 
 export default function VillaManagementScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const responsive = useResponsive();
+  const listColumns = responsive.columns({ phone: 1, tablet: 2, tabletLandscape: 3 });
   const {
     villas,
     blocks,
@@ -160,11 +164,11 @@ export default function VillaManagementScreen() {
         />
 
         {/* Premium Pill Tabs */}
-        <View className="pb-3 border-b border-border/30">
+        <View className="pb-2">
           <ScrollView 
             horizontal 
             showsHorizontalScrollIndicator={false} 
-            contentContainerClassName="px-4 gap-2.5"
+            contentContainerStyle={{ paddingHorizontal: responsive.gutter, gap: 8 }}
           >
             {tabPills.map((tabStatus) => {
               const isActive = tabStatus === 'All' 
@@ -182,13 +186,16 @@ export default function VillaManagementScreen() {
                     }
                   }}
                   activeOpacity={0.7}
-                  className={`px-4 py-1.5 rounded-full transition-colors ${
-                    isActive ? 'bg-primary' : 'bg-secondary'
+                  hitSlop={{ top: 4, bottom: 4 }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isActive }}
+                  className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 ${
+                    isActive ? 'border-foreground bg-foreground' : 'border-border bg-card'
                   }`}
                 >
                   <Text 
-                    className={`text-[13px] font-bold tracking-tight ${
-                      isActive ? 'text-primary-foreground' : 'text-foreground'
+                    className={`text-xs font-semibold ${
+                      isActive ? 'text-background' : 'text-foreground'
                     }`}
                   >
                     {tabStatus}
@@ -210,23 +217,32 @@ export default function VillaManagementScreen() {
           />
         ) : (
           <FlatList
+            key={`villas-${listColumns}`}
             style={{ flex: 1 }}
             data={villas}
             keyExtractor={(item) => item._id}
+            numColumns={listColumns}
+            columnWrapperStyle={listColumns > 1 ? { gap: responsive.gridGap } : undefined}
             renderItem={({ item }) => (
-              <VillaCard
-                villa={item}
-                onPress={(v) => {
-                  setSelectedVilla(v);
-                  setDetailsModalVisible(true);
-                }}
-                onEdit={(v) => {
-                  setEditingVilla(v);
-                  setFormModalVisible(true);
-                }}
-              />
+              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+                <VillaCard
+                  villa={item}
+                  onPress={(v) => {
+                    setSelectedVilla(v);
+                    setDetailsModalVisible(true);
+                  }}
+                  onEdit={(v) => {
+                    setEditingVilla(v);
+                    setFormModalVisible(true);
+                  }}
+                />
+              </View>
             )}
-            contentContainerStyle={{ padding: 16, paddingBottom: 150 }}
+            contentContainerStyle={{
+              paddingHorizontal: responsive.gutter,
+              paddingTop: 8,
+              paddingBottom: sizes.bottomNavClearance + 40,
+            }}
             showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
@@ -234,8 +250,8 @@ export default function VillaManagementScreen() {
                 onRefresh={() => {
                   void fetchVillas({ page: 1 });
                 }}
-                colors={['#0d9488']}
-                tintColor="#0d9488"
+                colors={[colors.primary]}
+                tintColor={colors.primary}
               />
             }
           />

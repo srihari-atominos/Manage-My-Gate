@@ -59,7 +59,7 @@ export function SecurityLogDetailModal({ visible, onClose, onDelete, log }: Secu
             />
           ) : (
             <View className="w-12 h-12 rounded-full bg-primary/10 items-center justify-center border border-primary/20">
-              <Text className="text-primary font-bold text-base">
+              <Text className="text-primary-ink font-bold text-base">
                 {(log.residentName || 'R')[0].toUpperCase()}
               </Text>
             </View>
@@ -102,7 +102,7 @@ export function SecurityLogDetailModal({ visible, onClose, onDelete, log }: Secu
                 onClose();
               }
             }} 
-            className="w-full bg-red-600 active:bg-red-700"
+            className="w-full"
           >
             <Text className="font-semibold text-sm text-white">Delete Log</Text>
           </Button>

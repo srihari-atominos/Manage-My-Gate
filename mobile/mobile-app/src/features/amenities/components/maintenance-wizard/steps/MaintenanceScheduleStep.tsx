@@ -117,7 +117,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
 
       {!isRecurring ? (
         /* ── One-Off Window Schedule ────────────────────────────── */
-        <View className="gap-3 bg-card border border-border rounded-2xl p-4">
+        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
           <View className="flex-row items-center gap-2 pb-1 border-b border-border/50">
             <Calendar size={15} className="text-primary" />
             <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -169,7 +169,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
 
           {/* Time Presets */}
           <View className="gap-1.5 pt-1">
-            <Text className="text-[11px] font-semibold text-muted-foreground">
+            <Text className="text-2xs font-semibold text-muted-foreground">
               Quick Time Presets:
             </Text>
             <View className="flex-row flex-wrap gap-1.5">
@@ -189,7 +189,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                   >
                     <Text
                       className={`text-xs font-medium ${
-                        isActive ? 'text-primary font-bold' : 'text-muted-foreground'
+                        isActive ? 'text-primary-ink font-bold' : 'text-muted-foreground'
                       }`}
                     >
                       {preset.label}
@@ -202,9 +202,9 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
         </View>
       ) : (
         /* ── Recurring Series Configuration ─────────────────────── */
-        <View className="gap-3 bg-card border border-border rounded-2xl p-4">
+        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
           <View className="flex-row items-center gap-2 pb-1 border-b border-border/50">
-            <Repeat size={15} className="text-purple-600" />
+            <Repeat size={15} className="text-info" />
             <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
               Recurrence Rules
             </Text>
@@ -227,7 +227,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        isSelected ? 'text-primary font-bold' : 'text-foreground'
+                        isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                       }`}
                     >
                       {f.label}
@@ -251,12 +251,12 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                       onPress={() => onToggleDay(d.value)}
                       activeOpacity={0.7}
                       className={`flex-1 py-2 rounded-xl border items-center justify-center ${
-                        isSelected ? 'bg-primary border-primary' : 'bg-muted/40 border-border'
+                        isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
                       }`}
                     >
                       <Text
                         className={`text-xs font-bold ${
-                          isSelected ? 'text-white' : 'text-foreground'
+                          isSelected ? 'text-background' : 'text-foreground'
                         }`}
                       >
                         {d.label}
@@ -310,7 +310,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    isOngoing ? 'text-primary font-bold' : 'text-foreground'
+                    isOngoing ? 'text-primary-ink font-bold' : 'text-foreground'
                   }`}
                 >
                   Ongoing (No Limit)
@@ -325,7 +325,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    !isOngoing ? 'text-primary font-bold' : 'text-foreground'
+                    !isOngoing ? 'text-primary-ink font-bold' : 'text-foreground'
                   }`}
                 >
                   Fixed Sessions
@@ -352,12 +352,12 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                         onPress={() => onChangeOccurrences(p.count)}
                         activeOpacity={0.7}
                         className={`px-3 py-1.5 rounded-lg border ${
-                          isSelected ? 'bg-primary/15 border-primary' : 'bg-card border-border/80'
+                          isSelected ? 'bg-primary/15 border-primary' : 'bg-card border-border/60'
                         }`}
                       >
                         <Text
                           className={`text-xs font-medium ${
-                            isSelected ? 'text-primary font-bold' : 'text-muted-foreground'
+                            isSelected ? 'text-primary-ink font-bold' : 'text-muted-foreground'
                           }`}
                         >
                           {p.label}

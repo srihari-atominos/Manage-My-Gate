@@ -1,7 +1,10 @@
 import React from 'react';
-import { View, TouchableOpacity, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { PressableScale } from '@/lib/theme';
 import {
   Wrench,
   Zap,
@@ -14,8 +17,10 @@ import {
   Dumbbell,
   HelpCircle,
   ChevronRight,
+  type LucideIcon,
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { cn } from '@/lib/utils';
 
 export interface ComplaintCategoryOption {
   id: string;
@@ -34,7 +39,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'Water leakages, tap repairs, flush tanks, drainage & water pressure',
     icon: Wrench,
     iconColor: '#0284c7',
-    iconBg: 'bg-sky-500/10',
     badge: 'Urgent Available',
   },
   {
@@ -43,7 +47,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'Power trips, switchboard sparking, lighting replacement & intercom',
     icon: Zap,
     iconColor: '#eab308',
-    iconBg: 'bg-amber-500/10',
     badge: 'Priority Support',
   },
   {
@@ -52,7 +55,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'Door latches, lock repairs, cabinet hinges, window tracks & woodwork',
     icon: Hammer,
     iconColor: '#d97706',
-    iconBg: 'bg-amber-600/10',
   },
   {
     id: 'Elevators',
@@ -60,7 +62,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'Lift stuck, buttons unresponsive, fan or lighting faults in lift cabin',
     icon: ArrowUpDown,
     iconColor: '#ef4444',
-    iconBg: 'bg-rose-500/10',
     badge: 'Safety Critical',
   },
   {
@@ -69,7 +70,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'AC water leakage, cooling issues, compressor noise & filter service',
     icon: Wind,
     iconColor: '#06b6d4',
-    iconBg: 'bg-cyan-500/10',
   },
   {
     id: 'Security',
@@ -77,7 +77,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'Main gate boom barrier, guard attendance, CCTV coverage, access cards',
     icon: ShieldAlert,
     iconColor: '#8b5cf6',
-    iconBg: 'bg-violet-500/10',
   },
   {
     id: 'Housekeeping',
@@ -85,7 +84,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'Common area sweeping, garbage collection, staircase dustbins & pest spray',
     icon: Sparkles,
     iconColor: '#10b981',
-    iconBg: 'bg-emerald-500/10',
   },
   {
     id: 'Parking',
@@ -93,7 +91,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'Wrong vehicle in bay, visitor parking issues, basement lighting',
     icon: Car,
     iconColor: '#6366f1',
-    iconBg: 'bg-indigo-500/10',
   },
   {
     id: 'Amenities',
@@ -101,7 +98,6 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'Clubhouse, gym equipment, swimming pool, badminton court upkeep',
     icon: Dumbbell,
     iconColor: '#f97316',
-    iconBg: 'bg-orange-500/10',
   },
   {
     id: 'Others',
@@ -109,9 +105,27 @@ export const COMPLAINT_CATEGORY_OPTIONS: ComplaintCategoryOption[] = [
     description: 'General community suggestions, landscaping, or custom upkeep issues',
     icon: HelpCircle,
     iconColor: '#64748b',
-    iconBg: 'bg-slate-500/10',
   },
 ];
+
+/** 10% tint of a category colour, for the icon tile behind it. */
+const tintOf = (hex?: string) => (hex ? `${hex}1A` : undefined);
+
+/**
+ * Icon and data colour for a ticket category, so list rows and the picker
+ * show the same category mark. Unknown categories fall back to the brand tile
+ * (no `color` / `tint`: the caller uses `bg-primary/10` + `text-primary`).
+ */
+export function getComplaintCategoryVisual(category?: string | null): {
+  icon: LucideIcon;
+  color?: string;
+  tint?: string;
+} {
+  const key = String(category || '').trim().toLowerCase();
+  const match = key ? COMPLAINT_CATEGORY_OPTIONS.find((option) => option.id.toLowerCase() === key) : undefined;
+  if (!match) return { icon: Wrench };
+  return { icon: match.icon as LucideIcon, color: match.iconColor, tint: tintOf(match.iconColor) };
+}
 
 export interface ComplaintTypeSheetProps {
   visible: boolean;
@@ -132,58 +146,61 @@ export const ComplaintTypeSheet: React.FC<ComplaintTypeSheetProps> = ({
       onClose={onClose}
       title={t('select_issue_category', 'Select Issue Category')}
     >
-      <View className="gap-3 pb-6 px-1 py-2">
-        <Text variant="muted" className="text-xs px-1">
+      <View className="gap-4 pb-6 pt-3">
+        <Text className="text-xs font-medium leading-snug text-muted-foreground">
           {t(
             'select_issue_category_desc',
             'Choose an issue category to launch the guided ticket creation wizard.'
           )}
         </Text>
 
-        {COMPLAINT_CATEGORY_OPTIONS.map((option) => {
-          const IconComp = option.icon;
-          return (
-            <TouchableOpacity
-              key={option.id}
-              onPress={() => {
-                onSelectCategory(option.id);
-                onClose();
-              }}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={option.title}
-              className="flex-row items-center bg-card border border-border rounded-2xl p-3.5 gap-3.5 active:bg-muted/40"
-            >
-              <View
-                className={`w-11 h-11 rounded-xl ${
-                  option.iconBg || 'bg-primary/10'
-                } items-center justify-center`}
+        <AdaptiveGrid columns={{ phone: 1, tablet: 2 }} gap={12}>
+          {COMPLAINT_CATEGORY_OPTIONS.map((option) => {
+            const IconComp = option.icon;
+            const tint = tintOf(option.iconColor);
+            return (
+              <PressableScale
+                key={option.id}
+                onPress={() => {
+                  onSelectCategory(option.id);
+                  onClose();
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={option.title}
+                className="min-h-touch flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
               >
-                <IconComp size={22} color={option.iconColor || 'hsl(var(--primary))'} />
-              </View>
+                <View
+                  className={cn('h-11 w-11 shrink-0 items-center justify-center rounded-xl', !tint && 'bg-primary/10')}
+                  style={tint ? { backgroundColor: tint } : undefined}
+                >
+                  {option.iconColor ? (
+                    <IconComp size={20} color={option.iconColor} />
+                  ) : (
+                    <IconComp size={20} className="text-primary" />
+                  )}
+                </View>
 
-              <View className="flex-1 gap-0.5">
-                <View className="flex-row items-center gap-2">
-                  <Text className="text-base font-bold text-foreground">
+                <View className="min-w-0 flex-1 gap-1">
+                  <Text className="text-base font-semibold tracking-tight text-foreground">
                     {translateText(option.title)}
                   </Text>
+                  <Text className="text-xs font-medium leading-snug text-muted-foreground">
+                    {translateText(option.description)}
+                  </Text>
                   {option.badge ? (
-                    <View className="bg-secondary px-2 py-0.5 rounded-full border border-border">
-                      <Text className="text-[10px] font-semibold text-secondary-foreground">
+                    <View className="mt-0.5 self-start rounded-md bg-secondary px-1.5 py-0.5">
+                      <Text className="text-micro font-bold uppercase tracking-wider text-secondary-foreground">
                         {translateText(option.badge)}
                       </Text>
                     </View>
                   ) : null}
                 </View>
-                <Text variant="muted" className="text-xs leading-4">
-                  {translateText(option.description)}
-                </Text>
-              </View>
 
-              <ChevronRight size={18} className="text-muted-foreground" />
-            </TouchableOpacity>
-          );
-        })}
+                <Icon as={ChevronRight} size={16} className="shrink-0 text-muted-foreground" />
+              </PressableScale>
+            );
+          })}
+        </AdaptiveGrid>
       </View>
     </BottomSheet>
   );

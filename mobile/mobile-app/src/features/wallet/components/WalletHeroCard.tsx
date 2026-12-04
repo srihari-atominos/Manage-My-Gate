@@ -32,18 +32,18 @@ export function WalletHeroCard({
 
   return (
     <View
-      className={`bg-card border border-border rounded-2xl p-5 shadow-xs mb-4 ${className}`}
+      className={`bg-navy rounded-3xl p-5 shadow-md mb-4 ${className}`}
     >
       {/* Header Row: Label & Verified Badge */}
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <Text className="flex-1 min-w-0 text-micro font-bold text-navy-foreground/70 uppercase tracking-widest" numberOfLines={1}>
           Available Wallet Balance
         </Text>
 
         {isVerified ? (
-          <View className="flex-row items-center bg-status-success/15 px-2.5 py-1 rounded-full">
-            <Icon as={ShieldCheck} size={12} className="text-status-success me-1 shrink-0" />
-            <Text className="text-xs font-semibold text-status-success">Verified Ledger</Text>
+          <View className="flex-row items-center bg-navy-foreground/10 px-2.5 py-1 rounded-full ms-2">
+            <Icon as={ShieldCheck} size={12} className="text-navy-foreground me-1 shrink-0" />
+            <Text className="text-2xs font-semibold text-navy-foreground">Verified Ledger</Text>
           </View>
         ) : null}
       </View>
@@ -53,40 +53,40 @@ export function WalletHeroCard({
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.7}
-        className="text-3xl font-extrabold text-foreground tracking-tight mb-4"
+        className="text-3xl font-extrabold text-navy-foreground tracking-tight mb-5"
       >
         {formattedBalance}
       </Text>
 
-      {/* High-contrast wallet actions make top-ups and refunds easy to distinguish. */}
+      {/* One orange primary (top-up); refund is the quiet secondary action. */}
       {onTopUpPress || onRefundPress ? (
         <View className="flex-row gap-3">
           {onTopUpPress ? (
             <Button
-              variant="success"
+              variant="default"
               size="lg"
-              className="flex-1 bg-emerald-600 active:bg-emerald-700"
+              className="flex-1"
               onPress={onTopUpPress}
               loading={loading}
               leftIcon={Plus}
               accessibilityRole="button"
               accessibilityLabel={topUpLabel}
             >
-              <Text className="font-extrabold text-base text-white">{topUpLabel}</Text>
+              {topUpLabel}
             </Button>
           ) : null}
           {onRefundPress ? (
             <Button
-              variant="destructive"
+              variant="secondary"
               size="lg"
-              className="flex-1 bg-red-600 active:bg-red-700"
+              className="flex-1"
               onPress={onRefundPress}
               disabled={refundDisabled || loading}
               leftIcon={RotateCcw}
               accessibilityRole="button"
               accessibilityLabel={refundLabel}
             >
-              <Text className="font-extrabold text-base text-white">{refundLabel}</Text>
+              {refundLabel}
             </Button>
           ) : null}
         </View>

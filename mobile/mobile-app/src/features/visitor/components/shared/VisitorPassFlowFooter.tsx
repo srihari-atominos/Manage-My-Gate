@@ -33,14 +33,14 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
   return (
     <View
       style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
-      className="bg-card border-t border-border p-4 flex-row items-center gap-3 z-30"
+      className="bg-card border-t border-border/60 px-4 pt-3 flex-row items-center gap-3 z-30"
     >
       {canGoBack && onBack ? (
         <Button
           variant="outline"
           onPress={onBack}
           disabled={loading}
-          className="h-11 sm:h-12 px-3.5 rounded-xl flex-row items-center gap-1.5"
+          className="px-4"
         >
           <ArrowLeft size={16} className="text-foreground shrink-0" />
           <Text
@@ -57,11 +57,11 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
         onPress={onNext}
         disabled={disabled || loading}
         loading={loading}
-        className="flex-1 h-11 sm:h-12 rounded-xl flex-row items-center justify-center gap-1.5 px-3"
+        className="flex-1 px-4"
       >
         <Text
           numberOfLines={1}
-          className={`font-extrabold text-sm sm:text-base flex-1 text-center ${isLastStep ? 'text-primary-foreground' : 'text-foreground'}`}
+          className={`font-bold text-base flex-1 text-center ${isLastStep ? 'text-primary-foreground' : 'text-foreground'}`}
         >
           {labelText}
         </Text>

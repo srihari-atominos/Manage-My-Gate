@@ -7,6 +7,7 @@ import { PaginatedList } from '@/components/ui/PaginatedList';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { CalendarCheck } from 'lucide-react-native';
+import { sizes, useResponsive } from '@/lib/theme';
 
 import { useResidentAmenities } from '@/src/features/amenities/hooks/useResidentAmenities';
 import { ResidentAmenityDetailSheet } from '@/src/features/amenities/components/ResidentAmenityDetailSheet';
@@ -29,7 +30,7 @@ import { useTranslation } from '@/src/utils/i18n';
 export default function DiscoverAmenitiesScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const { t, translateText, language } = useTranslation();
+  const { t, language } = useTranslation();
 
   // Guard: Users without discover/resident amenity permissions are redirected
   const hasDiscoverAccess =
@@ -60,6 +61,9 @@ export default function DiscoverAmenitiesScreen() {
     handleRefresh,
     clearError,
   } = useResidentAmenities();
+
+  const { gutter, gridGap, columns: pickColumns } = useResponsive();
+  const columns = pickColumns({ phone: 1, tablet: 2, tabletLandscape: 3 });
 
   const [previewFacility, setPreviewFacility] = useState<AmenityFacility | null>(null);
 
@@ -123,20 +127,20 @@ export default function DiscoverAmenitiesScreen() {
 
       {/* Discovery Quick Stats Bar */}
       {!loading && stats.totalCount > 0 ? (
-        <View className="flex-row items-center gap-2 bg-card p-2.5 rounded-2xl border border-border">
-          <View className="bg-blue-500/10 px-2.5 py-1 rounded-full border border-blue-500/30">
-            <Text className="text-xs font-bold text-blue-600 dark:text-blue-400">
+        <View className="flex-row flex-wrap items-center gap-2">
+          <View className="rounded-full bg-info-soft px-3 py-1">
+            <Text className="text-xs font-semibold text-info">
               {stats.totalCount} {t('facilities', 'Facilities')}
             </Text>
           </View>
-          <View className="bg-emerald-500/15 px-2.5 py-1 rounded-full border border-emerald-500/30">
-            <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+          <View className="rounded-full bg-success-soft px-3 py-1">
+            <Text className="text-xs font-semibold text-success">
               {stats.activeCount} {t('available', 'Available')}
             </Text>
           </View>
           {stats.maintenanceCount > 0 ? (
-            <View className="bg-amber-500/15 px-2.5 py-1 rounded-full border border-amber-500/30">
-              <Text className="text-xs font-bold text-amber-600 dark:text-amber-400">
+            <View className="rounded-full bg-warning-soft px-3 py-1">
+              <Text className="text-xs font-semibold text-warning">
                 {stats.maintenanceCount} {t('maintenance', 'Maintenance')}
               </Text>
             </View>
@@ -146,7 +150,7 @@ export default function DiscoverAmenitiesScreen() {
     </View>
   );
 
-  const renderAmenityItem = (item: AmenityFacility) => (
+  const renderAmenityCard = (item: AmenityFacility) => (
     <AmenityCatalogCard
       key={`${item._id}-${language}`}
       amenity={item}
@@ -154,6 +158,26 @@ export default function DiscoverAmenitiesScreen() {
       onBookClick={navigateToBooking}
     />
   );
+
+  // Tablets lay the same cards out in 2-3 columns: the first card of each row renders
+  // the whole row, so the list data (and its pagination) stays untouched.
+  const renderAmenityItem = (item: AmenityFacility, index: number) => {
+    if (columns <= 1) return renderAmenityCard(item);
+    if (index % columns !== 0) return null;
+    const row = facilities.slice(index, index + columns);
+    return (
+      <View className="flex-row" style={{ gap: gridGap }}>
+        {row.map((facility) => (
+          <View key={`${facility._id}-${language}`} className="min-w-0 flex-1">
+            {renderAmenityCard(facility)}
+          </View>
+        ))}
+        {Array.from({ length: columns - row.length }).map((_, spacerIndex) => (
+          <View key={`spacer-${spacerIndex}`} className="flex-1" />
+        ))}
+      </View>
+    );
+  };
 
   return (
     <ScreenShell
@@ -171,12 +195,12 @@ export default function DiscoverAmenitiesScreen() {
           variant="outline"
           size="sm"
           onPress={() => router.navigate('/(resident)/amenities/my-bookings' as any)}
-          className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full"
+          leftIcon={CalendarCheck}
+          className="rounded-full px-3"
           accessibilityRole="button"
           accessibilityLabel={t('my_bookings', 'My Bookings')}
         >
-          <CalendarCheck size={14} className="text-foreground" />
-          <Text className="text-xs font-semibold text-foreground">{t('my_bookings', 'My Bookings')}</Text>
+          {t('my_bookings', 'My Bookings')}
         </Button>
       }
     >
@@ -185,7 +209,7 @@ export default function DiscoverAmenitiesScreen() {
         <PaginatedList
           data={facilities}
           renderItem={renderAmenityItem}
-          extraData={language}
+          extraData={`${language}-${columns}`}
           keyExtractor={(item) => `${item._id}-${language}`}
           pagination={pagination}
           onLoadMore={handleLoadMore}
@@ -200,8 +224,8 @@ export default function DiscoverAmenitiesScreen() {
               ? t('adjust_search_filter', 'Try adjusting your search query or filter category.')
               : t('no_facilities_registered', 'There are currently no community facilities registered in this community.')
           }
-          contentContainerClassName="px-4 pt-3 pb-28"
-          contentContainerStyle={{ paddingBottom: 110 }}
+          contentContainerClassName="pt-3"
+          contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: sizes.bottomNavClearance }}
         />
       </View>
 

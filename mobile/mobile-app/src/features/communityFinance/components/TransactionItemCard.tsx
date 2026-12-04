@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   RotateCcw,
   Receipt,
-  ChevronRight,
 } from 'lucide-react-native';
 import { type NormalizedTransaction } from '../types';
 import { formatINR } from '../utils/financeFormatters';
@@ -59,75 +58,52 @@ export const TransactionItemCard: React.FC<TransactionItemCardProps> = ({
   }
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={`Transaction ${transaction.description || 'Details'}, ${displayAmount}`}
-      className="mb-3 p-4 bg-card border border-border/40 rounded-3xl shadow-sm active:bg-secondary/40">
+      className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs active:bg-muted">
       <View className="flex-row items-center justify-between">
-        {/* Left: Avatar / Identity (UserCard style) */}
-        <View className="flex-row items-center flex-1 min-w-0 me-2">
-          {/* Circular Avatar Container */}
+        {/* Left: icon tile + identity */}
+        <View className="me-2 min-w-0 flex-1 flex-row items-center">
           <View
-            className={`w-12 h-12 rounded-full border-2 items-center justify-center me-3.5 shrink-0 shadow-sm ${
-              isRefund
-                ? 'bg-amber-500/10 border-amber-500/20'
-                : isIncome
-                ? 'bg-emerald-500/10 border-emerald-500/20'
-                : 'bg-slate-500/10 border-slate-500/20'
+            className={`me-3 h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+              isRefund ? 'bg-warning-soft' : isIncome ? 'bg-success-soft' : 'bg-danger-soft'
             }`}>
             <Icon
               as={isRefund ? RotateCcw : isIncome ? ArrowDownLeft : ArrowUpRight}
-              size={18}
-              className={
-                isRefund
-                  ? 'text-amber-600 dark:text-amber-400'
-                  : isIncome
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-slate-600 dark:text-slate-400'
-              }
+              size={20}
+              className={isRefund ? 'text-warning' : isIncome ? 'text-success' : 'text-danger'}
             />
           </View>
 
           {/* Description & Metadata */}
-          <View className="flex-1 min-w-0">
-            <Text
-              className="text-[15px] font-bold text-foreground font-sans tracking-tight"
-              numberOfLines={1}>
+          <View className="min-w-0 flex-1">
+            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
               {transaction.description || (isIncome ? 'Payment Receipt' : 'Expense Payment')}
             </Text>
 
-            <Text className="text-[12px] text-muted-foreground font-sans mt-0.5">
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
               {formattedDate}
             </Text>
 
-            {/* Tags row */}
-            <View className="flex-row items-center flex-wrap gap-1.5 mt-2">
-              
-
-              {transaction.receiptNumber ? (
-                <View className="flex-row items-center gap-1 rounded-full px-2 py-0.5 bg-muted/60 border border-border/50">
-                  <Icon as={Receipt} size={9} className="text-muted-foreground shrink-0" />
-                  <Text className="text-[10px] text-muted-foreground font-medium" numberOfLines={1}>
-                    {transaction.receiptNumber}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
+            {transaction.receiptNumber ? (
+              <View className="mt-2 flex-row items-center gap-1 self-start rounded-md bg-muted px-2 py-0.5">
+                <Icon as={Receipt} size={12} className="shrink-0 text-muted-foreground" />
+                <Text className="shrink text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                  {transaction.receiptNumber}
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
 
         {/* Right: Amount & Status Badge */}
-        <View className="items-end shrink-0 gap-1.5">
+        <View className="max-w-[46%] shrink-0 items-end gap-1.5">
           <Text
             numberOfLines={1}
-            className={`text-[15px] font-bold ${
-              isRefund
-                ? 'text-amber-700 dark:text-amber-400'
-                : isIncome && !isNegative
-                ? 'text-emerald-700 dark:text-emerald-400'
-                : 'text-foreground'
+            className={`text-base font-semibold ${
+              isRefund ? 'text-warning' : isIncome && !isNegative ? 'text-success' : 'text-danger'
             }`}>
             {displayAmount}
           </Text>
@@ -136,11 +112,10 @@ export const TransactionItemCard: React.FC<TransactionItemCardProps> = ({
             variant={statusVariant}
             label={transaction.status === 'RECONCILED' ? 'VERIFIED' : (transaction.status === 'RECORDED' || !transaction.status ? 'VERIFICATION PENDING' : transaction.status)}
             size="sm"
-            className="py-1 px-2.5 rounded-full shadow-sm"
           />
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 

@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { TextInput, View, TouchableOpacity, TextInputProps } from 'react-native';
 import { Eye, EyeOff } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
 import { useTranslation } from '../../src/utils/i18n';
 import { Text } from './text';
 
@@ -14,35 +14,46 @@ export interface InputProps extends TextInputProps {
 }
 
 export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, InputProps>(
-  ({ label, error, isPassword = false, leftIcon, className = '', ...props }, ref) => {
+  ({ label, error, isPassword = false, leftIcon, className = '', onFocus, onBlur, ...props }, ref) => {
     const [secureTextEntry, setSecureTextEntry] = React.useState(isPassword);
-    const { colorScheme } = useColorScheme();
+    const [isFocused, setIsFocused] = React.useState(false);
+    const { colors } = useTheme();
     const { translateText } = useTranslation();
-    const isDark = colorScheme === 'dark';
-    const iconColor = isDark ? '#9ca3af' : '#6b7280';
 
     return (
-      <View className="w-full gap-1">
+      <View className="w-full gap-1.5">
         {Boolean(label) && (
-          <Text className="text-foreground font-bold font-sans text-[15px] ms-1">
+          <Text className="text-xs font-semibold text-foreground">
             {label}
           </Text>
         )}
 
-        <View className={cn(
-          "relative flex-row items-center border border-border/80 bg-card rounded-2xl px-3.5 shadow-2xs",
-          error ? "border-destructive bg-destructive/5" : ""
-        )}>
-          {leftIcon && <View className="me-2" pointerEvents="none">{leftIcon}</View>}
+        <View
+          className={cn(
+            'relative min-h-[52px] flex-row items-center rounded-xl border border-input bg-card px-3.5',
+            props.editable === false && 'bg-muted',
+            isFocused && !error && 'border-[1.5px] border-primary',
+            Boolean(error) && 'border-[1.5px] border-danger'
+          )}
+        >
+          {leftIcon && <View className="me-2.5" pointerEvents="none">{leftIcon}</View>}
 
           <TextInput
             ref={ref}
-            placeholderTextColor={props.placeholderTextColor || (isDark ? '#737c88' : '#9ca3af')}
-            className={cn(`flex-1 text-foreground py-3.5 text-[16px] font-sans`, className)}
+            placeholderTextColor={props.placeholderTextColor || colors.subtle}
+            className={cn('min-w-0 flex-1 py-3 text-sm font-medium text-foreground', className)}
             style={[
               { includeFontPadding: false, textAlignVertical: props.multiline ? 'top' : 'center' },
               props.style,
             ]}
+            onFocus={(e) => {
+              setIsFocused(true);
+              onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setIsFocused(false);
+              onBlur?.(e);
+            }}
             {...props}
             placeholder={props.placeholder ? translateText(props.placeholder) : undefined}
           />
@@ -51,19 +62,22 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
             <TouchableOpacity
               onPress={() => setSecureTextEntry((prev) => !prev)}
               activeOpacity={0.7}
-              className="p-1 ms-1"
+              className="ms-1 p-1"
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              accessibilityRole="button"
+              accessibilityLabel={secureTextEntry ? 'Show password' : 'Hide password'}
             >
               {secureTextEntry ? (
-                <EyeOff size={16} color={iconColor} />
+                <EyeOff size={20} color={colors.mutedForeground} />
               ) : (
-                <Eye size={16} color={iconColor} />
+                <Eye size={20} color={colors.mutedForeground} />
               )}
             </TouchableOpacity>
           )}
         </View>
 
         {error ? (
-          <Text className="text-destructive text-xs font-semibold ms-1">
+          <Text className="text-xs font-medium text-danger" accessibilityRole="alert">
             {error}
           </Text>
         ) : null}

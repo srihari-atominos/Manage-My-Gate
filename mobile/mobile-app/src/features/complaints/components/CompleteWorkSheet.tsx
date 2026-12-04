@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
-import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
 import { AttachmentPicker, Attachment } from '@/components/ui/AttachmentPicker';
-import { CheckCircle2, Send } from 'lucide-react-native';
+import { CheckCircle2 } from 'lucide-react-native';
 import { Complaint } from '../types';
 import { complaintService } from '../services/complaintService';
 import { errorText } from '../utils/complaintStatus';
@@ -76,8 +76,8 @@ export const CompleteWorkSheet: React.FC<CompleteWorkSheetProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={`Mark Work Completed #${complaint.complaintNumber}`}>
-      <View className="px-1 py-1">
-        <Text className="text-xs text-muted-foreground mb-3">
+      <View className="gap-4 pb-2">
+        <Text className="text-xs font-medium text-muted-foreground">
           Tell the resident what you did. They will check it and confirm the ticket is fixed.
         </Text>
 
@@ -93,8 +93,8 @@ export const CompleteWorkSheet: React.FC<CompleteWorkSheetProps> = ({
           numberOfLines={3}
         />
 
-        <View className="my-2">
-          <Text className="text-xs font-bold text-muted-foreground uppercase mb-1">
+        <View className="gap-2">
+          <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
             Photos of the finished work (recommended)
           </Text>
           <AttachmentPicker
@@ -106,29 +106,12 @@ export const CompleteWorkSheet: React.FC<CompleteWorkSheetProps> = ({
         </View>
 
         {formError ? (
-          <Text className="text-xs font-semibold text-destructive mt-2">{formError}</Text>
+          <Text accessibilityRole="alert" className="text-xs font-semibold text-danger">{formError}</Text>
         ) : null}
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleSubmit}
-          disabled={isSubmitting}
-          style={{
-            backgroundColor: '#059669', // solid emerald green
-            paddingVertical: 14,
-            paddingHorizontal: 16,
-            borderRadius: 14,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: 16,
-          }}
-        >
-          <Icon as={CheckCircle2} size={18} color="#ffffff" style={{ marginRight: 8 }} />
-          <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 14 }}>
-            {isSubmitting ? 'Sending...' : 'Mark as completed'}
-          </Text>
-        </TouchableOpacity>
+        <Button variant="success" leftIcon={CheckCircle2} onPress={handleSubmit} disabled={isSubmitting}>
+          {isSubmitting ? 'Sending...' : 'Mark as completed'}
+        </Button>
       </View>
     </BottomSheet>
   );

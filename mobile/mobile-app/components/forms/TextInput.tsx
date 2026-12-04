@@ -8,12 +8,12 @@ import {
   Platform,
 } from 'react-native';
 import { cn } from '../../lib/utils';
-import { LucideIcon, CheckCircle2, AlertCircle, XCircle, X } from 'lucide-react-native';
+import { LucideIcon, CheckCircle2, AlertCircle, X } from 'lucide-react-native';
 import { ValidationStatus } from '../../src/utils/validation';
 import { useTranslation } from '../../src/utils/i18n';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { DEFAULT_MAX_FONT_SIZE_MULTIPLIER } from '../../src/utils/responsiveTypography';
-import { useColorScheme } from 'nativewind';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface TextInputProps extends RNTextInputProps {
   label?: string;
@@ -73,9 +73,9 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
     ref
   ) => {
     const { translateText, t } = useTranslation();
-    const { colorScheme } = useColorScheme();
+    const { colors } = useTheme();
     const [isFocused, setIsFocused] = useState(false);
-    const placeholderColor = colorScheme === 'dark' ? '#AAB4C4' : '#5F6B7A';
+    const placeholderColor = colors.subtle;
 
     const handleFocus = (e: any) => {
       setIsFocused(true);
@@ -123,9 +123,8 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
           style={isLeft ? { marginRight: 12, alignItems: 'center', justifyContent: 'center' } : { marginLeft: 10, alignItems: 'center', justifyContent: 'center' }}
         >
           <IconComponent
-            size={18}
-            className={rightIconColor ? undefined : 'text-muted-foreground'}
-            color={rightIconColor}
+            size={20}
+            color={rightIconColor || colors.mutedForeground}
             onPress={!isLeft ? onRightIconPress : undefined}
           />
         </View>
@@ -167,23 +166,22 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
     return (
       <View className={cn('w-full', containerClassName)}>
         {Boolean(translatedLabel) && (
-          <View className="flex-row items-center justify-between gap-2 mb-1.5">
+          <View className="mb-1.5 flex-row items-center justify-between gap-2">
             <Text
-              className={cn('flex-1 min-w-0 text-xs font-bold text-foreground', labelClassName)}
+              className={cn('min-w-0 flex-1 font-sans text-xs font-semibold text-foreground', labelClassName)}
               numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.75}
-              style={{ fontWeight: 'bold' }}
             >
               {translatedLabel}
               {required && !label?.includes('*') && (
-                <Text className="text-destructive font-bold"> *</Text>
+                <Text className="font-semibold text-danger"> *</Text>
               )}
             </Text>
             {effectiveStatus === 'valid' && !error && (
               <View className="flex-row items-center gap-1">
-                <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
-                <Text className="text-caption font-bold text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 size={14} color={colors.success} />
+                <Text className="font-sans text-2xs font-semibold text-success">
                   {t('valid', 'Valid')}
                 </Text>
               </View>
@@ -194,21 +192,14 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
         <View
           style={wrapperStyle}
           className={cn(
-            'flex-row rounded-2xl border bg-card dark:bg-[#1C1C20] px-3.5 py-3 shadow-2xs transition-colors',
-            props.multiline ? 'items-start' : 'items-center',
-            // Default border
-            'border-border/80 dark:border-border/50',
-            // Keep focus visually calm: native focus rings/bright orange halos
-            // are distracting while typing, especially inside sheets on Android.
-            isFocused && !error && 'border-border/80 bg-card',
-            // Incomplete status
-            effectiveStatus === 'incomplete' && !error && 'border-amber-500/80 bg-amber-500/5',
-            // Validating status
-            effectiveStatus === 'validating' && 'border-primary/80 bg-primary/5',
-            // Valid status
-            effectiveStatus === 'valid' && !error && 'border-emerald-500/80 bg-emerald-500/5',
-            // Error / Invalid status
-            Boolean(error) && 'border-destructive bg-destructive/5 shadow-sm',
+            'min-h-[52px] flex-row rounded-xl border border-input bg-card px-3.5',
+            props.multiline ? 'items-start py-3' : 'items-center',
+            props.editable === false && 'bg-muted',
+            isFocused && !error && 'border-[1.5px] border-primary',
+            effectiveStatus === 'incomplete' && !error && 'border-warning',
+            effectiveStatus === 'validating' && 'border-primary',
+            effectiveStatus === 'valid' && !error && 'border-success',
+            Boolean(error) && 'border-[1.5px] border-danger',
             className
           )}
         >
@@ -220,9 +211,9 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
             onFocus={handleFocus}
             onBlur={handleBlur}
             className={cn(
-              'min-w-0 flex-1 text-[13.5px] text-foreground self-stretch outline-none focus:outline-none focus-visible:outline-none',
-              !hasFontFamily && 'font-sans',
-              props.multiline ? 'py-0 min-h-[88px]' : 'py-1.5 min-h-[38px]',
+              'min-w-0 flex-1 self-stretch text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none',
+              !hasFontFamily && 'font-medium',
+              props.multiline ? 'min-h-[88px] py-0' : 'min-h-[44px] py-1.5',
               inputClassName
             )}
             style={[
@@ -232,7 +223,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
                 outlineWidth: 0,
                 outlineColor: 'transparent',
                 backgroundColor: 'transparent',
-                paddingHorizontal: 4,
+                paddingHorizontal: 0,
                 paddingVertical: Platform.OS === 'ios' ? 4 : 2,
                 textAlign: (props.style as any)?.textAlign || 'left',
                 includeFontPadding: false,
@@ -258,11 +249,11 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
                 if (props.onChangeText) props.onChangeText('');
               }}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="p-1 rounded-full bg-muted me-1"
+              className="me-1 h-6 w-6 items-center justify-center rounded-full bg-muted"
               accessibilityRole="button"
               accessibilityLabel="Clear input"
             >
-              <X size={13} className="text-muted-foreground" />
+              <X size={14} color={colors.mutedForeground} />
             </TouchableOpacity>
           )}
 
@@ -273,11 +264,16 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
             </View>
           ) : effectiveStatus === 'valid' && !rightIcon && !error ? (
             <View className="ms-2">
-              <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 size={20} color={colors.success} />
             </View>
           ) : rightIcon ? (
             onRightIconPress && isValidElement(rightIcon) ? (
-              <TouchableOpacity onPress={onRightIconPress} activeOpacity={0.7}>
+              <TouchableOpacity
+                onPress={onRightIconPress}
+                activeOpacity={0.7}
+                hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                accessibilityRole="button"
+              >
                 {renderIcon(rightIcon, false)}
               </TouchableOpacity>
             ) : (
@@ -288,23 +284,20 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
 
         {/* Feedback / Error / Helper Text */}
         {Boolean(feedbackText) && (
-          <View className={cn("flex-row items-center gap-1", feedbackContainerClassName || "mt-1 ms-1")}>
-            {feedbackType === 'error' && (
-              <AlertCircle size={12} className="text-destructive shrink-0" />
-            )}
-            {feedbackType === 'incomplete' && (
-              <AlertCircle size={12} className="text-amber-600 dark:text-amber-400 shrink-0" />
-            )}
-            {feedbackType === 'success' && (
-              <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            )}
+          <View
+            className={cn('flex-row items-center gap-1.5', feedbackContainerClassName || 'mt-1.5 ms-0.5')}
+            accessibilityRole={feedbackType === 'error' ? 'alert' : undefined}
+          >
+            {feedbackType === 'error' && <AlertCircle size={14} color={colors.danger} />}
+            {feedbackType === 'incomplete' && <AlertCircle size={14} color={colors.warning} />}
+            {feedbackType === 'success' && <CheckCircle2 size={14} color={colors.success} />}
             <Text
               className={cn(
-                'flex-1 min-w-0 text-xs font-medium',
-                feedbackType === 'error' && 'text-destructive font-semibold',
-                feedbackType === 'incomplete' && 'text-amber-600 dark:text-amber-400',
-                feedbackType === 'success' && 'text-emerald-600 dark:text-emerald-400 font-semibold',
-                feedbackType === 'validating' && 'text-primary',
+                'min-w-0 flex-1 font-sans text-xs font-medium',
+                feedbackType === 'error' && 'text-danger',
+                feedbackType === 'incomplete' && 'text-warning',
+                feedbackType === 'success' && 'text-success',
+                feedbackType === 'validating' && 'text-primary-ink',
                 feedbackType === 'helper' && 'text-muted-foreground',
                 errorClassName,
                 helperClassName

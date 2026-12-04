@@ -1,10 +1,11 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { StaffAttendanceRecord, getDepartmentLabel } from '../services/staffService';
 import { StaffAvatar } from './StaffAvatar';
-import { Clock, LogIn, LogOut, ShieldAlert, User } from 'lucide-react-native';
+import { Clock, LogIn, LogOut, ShieldAlert } from 'lucide-react-native';
 
 export interface StaffAttendanceCardProps {
   record: StaffAttendanceRecord;
@@ -61,26 +62,34 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
   const isOpen = record.status === 'Open';
   const isMissing = Boolean(record.isMissingCheckout);
 
+  const statusBadge = isMissing ? (
+    <StatusBadge variant="danger" label="Missing Checkout" dot size="sm" className="shrink-0" />
+  ) : isOpen ? (
+    <StatusBadge variant="warning" label="On-Site" dot size="sm" className="shrink-0" />
+  ) : (
+    <StatusBadge variant="success" label="Completed" size="sm" className="shrink-0" />
+  );
+
   return (
-    <View className="p-4 rounded-2xl bg-card border border-border mb-3 shadow-xs">
+    <View className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* Header */}
       {!hideStaffHeader ? (
-        <View className="flex-row items-center justify-between mb-3">
-          <View className="flex-row items-center flex-1 me-2">
-            <View className="me-3">
-              <StaffAvatar name={staffName} photoUrl={staffObj?.photoUrl} size={40} square />
+        <View className="mb-3 flex-row items-center justify-between gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-3">
+            <View className="shrink-0">
+              <StaffAvatar name={staffName} photoUrl={staffObj?.photoUrl} size={44} />
             </View>
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+            <View className="min-w-0 flex-1">
+              <Text className="text-base font-semibold tracking-tight text-foreground" numberOfLines={1}>
                 {staffName}
               </Text>
-              <View className="flex-row items-center mt-0.5">
-                <Text className="text-xs text-muted-foreground me-2">
+              <View className="mt-0.5 flex-row items-center gap-2">
+                <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={1}>
                   {staffDepartment}
                 </Text>
                 {staffCode ? (
-                  <View className="px-1.5 py-0.5 rounded bg-muted">
-                    <Text className="text-[10px] font-semibold text-muted-foreground">
+                  <View className="shrink-0 rounded-md bg-muted px-1.5 py-0.5">
+                    <Text className="text-2xs font-semibold text-muted-foreground">
                       {staffCode}
                     </Text>
                   </View>
@@ -88,93 +97,91 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
               </View>
             </View>
           </View>
-
-          {/* Status Badge */}
-          {isMissing ? (
-            <StatusBadge variant="danger" label="Missing Checkout" dot size="sm" />
-          ) : isOpen ? (
-            <StatusBadge variant="warning" label="On-Site" dot size="sm" />
-          ) : (
-            <StatusBadge variant="success" label="Completed" size="sm" />
-          )}
+          {statusBadge}
         </View>
       ) : (
-        <View className="flex-row items-center justify-between mb-3">
-          <View className="flex-row items-center">
-            <Clock size={15} className="text-muted-foreground me-1.5" />
-            <Text className="text-xs font-semibold text-foreground">
+        <View className="mb-3 flex-row items-center justify-between gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <Icon as={Clock} size={16} className="text-muted-foreground" />
+            <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1}>
               {formatDate(record.checkInTime) || 'Attendance Log'}
             </Text>
           </View>
-          {isMissing ? (
-            <StatusBadge variant="danger" label="Missing Checkout" dot size="sm" />
-          ) : isOpen ? (
-            <StatusBadge variant="warning" label="On-Site" dot size="sm" />
-          ) : (
-            <StatusBadge variant="success" label="Completed" size="sm" />
-          )}
+          {statusBadge}
         </View>
       )}
 
       {/* Missing Checkout Alert Banner */}
       {isMissing ? (
-        <View className="mb-3 p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 flex-row items-center">
-          <ShieldAlert size={14} className="text-destructive me-2" />
-          <Text className="text-xs text-destructive font-medium flex-1">
+        <View
+          accessibilityRole="alert"
+          className="mb-3 flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+        >
+          <Icon as={ShieldAlert} size={16} className="text-danger" />
+          <Text className="flex-1 text-xs font-medium text-foreground">
             Session open for over 12 hours without exit scan. Manual admin review required.
           </Text>
         </View>
       ) : null}
 
-      {/* Gate Entry & Exit Details */}
-      <View className="flex-row items-center justify-between p-3 rounded-xl bg-muted/40 border border-border">
-        {/* Check-In */}
-        <View className="flex-1 min-w-0">
-          <View className="flex-row items-center mb-1">
-            <LogIn size={13} className="text-emerald-600 dark:text-emerald-400 me-1" />
-            <Text className="text-[11px] font-semibold text-muted-foreground uppercase" numberOfLines={1}>
-              Entry Gate
-            </Text>
+      {/* Gate entry and exit as a two-step timeline, duration on the trailing edge */}
+      <View className="flex-row items-stretch gap-3 rounded-xl bg-muted p-3">
+        <View className="min-w-0 flex-1">
+          {/* Check-In */}
+          <View className="flex-row">
+            <View className="w-5 items-center">
+              <View className="mt-1 h-2.5 w-2.5 rounded-full bg-success" />
+              <View className="my-1 w-px flex-1 bg-border" />
+            </View>
+            <View className="min-w-0 flex-1 pb-3 ps-2">
+              <View className="flex-row items-center gap-1">
+                <Icon as={LogIn} size={12} className="text-success" />
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>
+                  Entry Gate
+                </Text>
+              </View>
+              <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
+                {formatTime(record.checkInTime)}
+              </Text>
+              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                {record.checkInGate || 'Main Gate'}
+              </Text>
+            </View>
           </View>
-          <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
-            {formatTime(record.checkInTime)}
-          </Text>
-          <Text className="text-[11px] text-muted-foreground mt-0.5" numberOfLines={1}>
-            {record.checkInGate || 'Main Gate'}
-          </Text>
-        </View>
 
-        {/* Divider */}
-        <View className="h-8 w-px bg-border mx-2" />
-
-        {/* Check-Out */}
-        <View className="flex-1 min-w-0">
-          <View className="flex-row items-center mb-1">
-            <LogOut size={13} className="text-primary me-1" />
-            <Text className="text-[11px] font-semibold text-muted-foreground uppercase" numberOfLines={1}>
-              Exit Gate
-            </Text>
+          {/* Check-Out */}
+          <View className="flex-row">
+            <View className="w-5 items-center">
+              <View
+                className={isOpen ? 'mt-1 h-2.5 w-2.5 rounded-full border-2 border-primary bg-card' : 'mt-1 h-2.5 w-2.5 rounded-full bg-primary'}
+              />
+            </View>
+            <View className="min-w-0 flex-1 ps-2">
+              <View className="flex-row items-center gap-1">
+                <Icon as={LogOut} size={12} className="text-primary" />
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>
+                  Exit Gate
+                </Text>
+              </View>
+              <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
+                {isOpen ? 'In Progress' : formatTime(record.checkOutTime)}
+              </Text>
+              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                {isOpen ? 'Active On-Site' : record.exitGate || 'Main Gate'}
+              </Text>
+            </View>
           </View>
-          <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
-            {isOpen ? 'In Progress' : formatTime(record.checkOutTime)}
-          </Text>
-          <Text className="text-[11px] text-muted-foreground mt-0.5" numberOfLines={1}>
-            {isOpen ? 'Active On-Site' : record.exitGate || 'Main Gate'}
-          </Text>
         </View>
-
-        {/* Divider */}
-        <View className="h-8 w-px bg-border mx-2" />
 
         {/* Duration */}
-        <View className="items-end min-w-[65px]">
-          <View className="flex-row items-center mb-1">
-            <Clock size={12} className="text-muted-foreground me-1" />
-            <Text className="text-[11px] font-semibold text-muted-foreground uppercase">
+        <View className="shrink-0 items-end justify-center">
+          <View className="mb-1 flex-row items-center gap-1">
+            <Icon as={Clock} size={12} className="text-muted-foreground" />
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               Duration
             </Text>
           </View>
-          <View className="px-2 py-0.5 rounded-full bg-card border border-border items-center">
+          <View className="items-center rounded-full bg-card px-2.5 py-1">
             <Text className="text-xs font-bold text-foreground">
               {formatDuration(record.durationMinutes, isOpen)}
             </Text>
@@ -183,11 +190,11 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
       </View>
 
       {/* Date & Session ID subtle footer */}
-      <View className="flex-row items-center justify-between mt-2.5 pt-2 border-t border-border/50">
-        <Text className="text-[11px] text-muted-foreground">
+      <View className="mt-3 flex-row items-center justify-between gap-2">
+        <Text className="text-2xs font-medium text-muted-foreground">
           {formatDate(record.checkInTime)}
         </Text>
-        <Text className="text-[10px] text-muted-foreground/60 font-mono">
+        <Text className="font-mono text-2xs text-muted-foreground">
           Session #{record._id.slice(-6)}
         </Text>
       </View>

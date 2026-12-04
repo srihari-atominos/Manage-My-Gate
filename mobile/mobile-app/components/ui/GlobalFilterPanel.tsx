@@ -17,6 +17,10 @@ import { X, Check, RotateCcw } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 import { SheetGrabHandle } from './SheetGrabHandle';
 import { useTranslation } from '../../src/utils/i18n';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { brand } from '../../lib/theme/tokens';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 
 export interface FilterOption {
   id: string;
@@ -70,6 +74,9 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
 }) => {
   const { t, translateText } = useTranslation();
   const { height: screenHeight } = useWindowDimensions();
+  const { colors } = useTheme();
+  const { sheetMaxWidth } = useResponsive();
+  const insets = useSafeAreaInsets();
 
   // Internal category selection state if not controlled externally
   const [internalSelectedCat, setInternalSelectedCat] = useState<string>(
@@ -109,32 +116,38 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
-        className="flex-1 justify-end items-center"
+        className="flex-1 items-center justify-end"
       >
-        {/* Dark Backdrop */}
-        <Pressable className="absolute inset-0 bg-black/60" onPress={onClose} />
+        {/* Backdrop */}
+        <Pressable
+          className="absolute inset-0"
+          style={{ backgroundColor: colors.overlay }}
+          onPress={onClose}
+          accessible={false}
+        />
 
         {/* Two-Pane Filter Panel Container */}
         <View
-          style={{ maxHeight: panelMaxHeight, height: panelMaxHeight, maxWidth: '100%' }}
-          className="bg-card border-t border-border/80 rounded-t-3xl sm:rounded-3xl sm:border sm:mb-4 shadow-2xl overflow-hidden flex-col w-full max-w-lg mx-auto"
+          style={{ maxHeight: panelMaxHeight, height: panelMaxHeight, maxWidth: sheetMaxWidth ?? '100%' }}
+          className="mx-auto w-full flex-col overflow-hidden rounded-t-3xl bg-popover shadow-2xl"
         >
           {/* Top Grab Handle */}
           <SheetGrabHandle onClose={onClose} />
 
           {/* 1. Header */}
-          <View className="w-full pb-3 border-b border-border/80 items-center justify-between flex-row px-5 py-3 bg-card">
-            <View className="flex-row items-center gap-2 flex-1 min-w-0 me-2">
+          <View className="w-full flex-row items-center justify-between border-b border-border px-4 pb-3 pt-1">
+            <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2">
               <Text
-                className="text-[17px] font-bold font-sans text-foreground tracking-tight shrink"
+                className="shrink text-lg font-bold tracking-tight text-foreground"
                 numberOfLines={1}
                 minimumFontScale={0.75}
+                accessibilityRole="header"
               >
                 {translateText(title)}
               </Text>
               {totalActiveCount > 0 && (
-                <View className="bg-primary/15 px-2 py-0.5 rounded-full border border-primary/30">
-                  <Text className="text-primary text-[11px] font-bold font-sans">
+                <View className="min-w-[22px] items-center rounded-full bg-primary px-2 py-0.5">
+                  <Text className="text-2xs font-bold text-primary-foreground">
                     {totalActiveCount}
                   </Text>
                 </View>
@@ -144,18 +157,19 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
             <TouchableOpacity
               onPress={onClose}
               activeOpacity={0.7}
-              className="p-1.5 rounded-full bg-secondary border border-border/60"
+              className="h-9 w-9 items-center justify-center rounded-full bg-muted"
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Close filter panel"
             >
-              <X size={16} className="text-foreground" />
+              <X size={18} color={colors.foreground} />
             </TouchableOpacity>
           </View>
 
           {/* 2. Two-Pane Body */}
-          <View className="flex-1 flex-row bg-background">
+          <View className="flex-1 flex-row">
             {/* Left Pane: Category Navigation List */}
-            <View className="w-[36%] border-e border-border/80 bg-muted/25">
+            <View className="w-[36%] max-w-[220px] bg-muted">
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerClassName="py-1"
@@ -178,29 +192,26 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                       onPress={() => handleCategoryPress(category.id)}
                       activeOpacity={0.75}
                       className={cn(
-                        'flex-row items-center justify-between px-3.5 py-3.5 border-b border-border/30 relative transition-all',
-                        isSelected
-                          ? 'bg-primary/10 border-s-[3.5px] border-s-primary'
-                          : 'bg-transparent border-s-[3.5px] border-s-transparent'
+                        'relative min-h-[52px] flex-row items-center justify-between border-s-[3px] px-3 py-3',
+                        isSelected ? 'border-s-primary bg-popover' : 'border-s-transparent bg-transparent'
                       )}
                       accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
                       accessibilityLabel={`${category.label} category`}
                     >
-                      <View className="flex-1 me-1">
+                      <View className="me-1 min-w-0 flex-1">
                         <View className="flex-row items-center gap-1.5">
                           {CategoryIcon && (
                             <CategoryIcon
-                              size={14}
-                              className={isSelected ? 'text-primary' : 'text-muted-foreground'}
+                              size={16}
+                              color={isSelected ? colors.primary : colors.mutedForeground}
                             />
                           )}
                           <Text
                             numberOfLines={2}
                             className={cn(
-                              'text-xs leading-snug font-sans',
-                              isSelected
-                                ? 'font-bold text-primary'
-                                : 'font-medium text-foreground/80'
+                              'min-w-0 flex-1 text-xs',
+                              isSelected ? 'font-bold text-foreground' : 'font-medium text-muted-foreground'
                             )}
                           >
                             {translateText(category.label)}
@@ -209,8 +220,8 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                       </View>
 
                       {count > 0 && (
-                        <View className="bg-primary/20 px-1.5 py-0.2 rounded-full min-w-[18px] items-center justify-center">
-                          <Text className="text-[10px] font-bold text-primary font-sans">
+                        <View className="h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
+                          <Text className="text-micro font-bold text-primary-foreground">
                             {count}
                           </Text>
                         </View>
@@ -222,15 +233,15 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
             </View>
 
             {/* Right Pane: Option Area for Active Category */}
-            <View className="flex-1 bg-card">
+            <View className="min-w-0 flex-1">
               <ScrollView
                 showsVerticalScrollIndicator={true}
-                contentContainerClassName="p-4 gap-2.5 pb-8 flex-grow"
+                contentContainerClassName="flex-grow gap-2 p-4 pb-8"
                 keyboardShouldPersistTaps="handled"
               >
                 {/* Category Header Title */}
-                <View className="pb-1 mb-1 border-b border-border/40 flex-row items-center justify-between">
-                  <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-sans">
+                <View className="mb-1 flex-row items-center justify-between">
+                  <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                     {translateText(currentCategory?.label ? `${currentCategory.label} Options` : 'Options')}
                   </Text>
                 </View>
@@ -260,14 +271,14 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                               currentCategory.onOptionSelect(opt.id);
                             }
                           }}
-                          className="py-1.5 px-3"
+                          className="px-3 py-1.5"
                         />
                       );
                     })}
                   </View>
                 ) : currentCategory?.type === 'toggle' ? (
                   /* Toggle Rows */
-                  <View className="gap-2.5 pt-1">
+                  <View className="gap-2 pt-1">
                     {currentCategory.options?.map((opt) => {
                       const isChecked = Boolean(
                         Array.isArray(currentCategory.selectedValues)
@@ -281,18 +292,18 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory.onOptionToggle?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'flex-row items-center justify-between p-3 rounded-2xl border transition-all',
-                            isChecked
-                              ? 'bg-primary/10 border-primary/40'
-                              : 'bg-card border-border/80'
+                            'min-h-[52px] flex-row items-center justify-between rounded-xl border p-3',
+                            isChecked ? 'border-primary/40 bg-primary/10' : 'border-border bg-card'
                           )}
+                          accessibilityRole="switch"
+                          accessibilityState={{ checked: isChecked }}
                         >
-                          <View className="flex-1 me-2">
-                            <Text className="text-xs font-bold text-foreground font-sans">
+                          <View className="me-2 min-w-0 flex-1">
+                            <Text className="text-sm font-semibold text-foreground">
                               {translateText(opt.label)}
                             </Text>
                             {opt.description && (
-                              <Text className="text-[11px] text-muted-foreground font-sans mt-0.5">
+                              <Text className="mt-0.5 text-2xs text-muted-foreground">
                                 {translateText(opt.description)}
                               </Text>
                             )}
@@ -300,8 +311,9 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           <Switch
                             value={isChecked}
                             onValueChange={() => currentCategory.onOptionToggle?.(opt.id)}
-                            trackColor={{ false: '#e2e8f0', true: '#FF7A3D' }}
-                            thumbColor={isChecked ? '#ffffff' : '#f8fafc'}
+                            trackColor={{ false: colors.input, true: colors.primary }}
+                            thumbColor={brand.white}
+                            ios_backgroundColor={colors.input}
                           />
                         </TouchableOpacity>
                       );
@@ -320,42 +332,36 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory.onOptionSelect?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'flex-row items-center justify-between p-3 rounded-xl border transition-all',
-                            isSelected
-                              ? 'bg-primary/10 border-primary shadow-2xs'
-                              : 'bg-card border-border/70 active:bg-secondary/40'
+                            'min-h-[48px] flex-row items-center justify-between rounded-xl border p-3',
+                            isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card active:bg-muted'
                           )}
                           accessibilityRole="radio"
                           accessibilityState={{ selected: isSelected }}
                         >
-                          <View className="flex-row items-center gap-2.5 flex-1 me-2">
+                          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
                             {/* Radio Circle Indicator */}
                             <View
                               className={cn(
-                                'w-4 h-4 rounded-full border items-center justify-center shrink-0',
-                                isSelected
-                                  ? 'border-primary bg-card'
-                                  : 'border-muted-foreground/40 bg-card'
+                                'h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-card',
+                                isSelected ? 'border-primary' : 'border-input'
                               )}
                             >
                               {isSelected && (
-                                <View className="w-2 h-2 rounded-full bg-primary" />
+                                <View className="h-2.5 w-2.5 rounded-full bg-primary" />
                               )}
                             </View>
 
                             {OptionIcon && (
                               <OptionIcon
-                                size={14}
-                                className={isSelected ? 'text-primary' : 'text-muted-foreground'}
+                                size={16}
+                                color={isSelected ? colors.primary : colors.mutedForeground}
                               />
                             )}
 
                             <Text
                               className={cn(
-                                'text-xs font-sans',
-                                isSelected
-                                  ? 'font-bold text-primary'
-                                  : 'font-medium text-foreground'
+                                'min-w-0 flex-1 text-sm',
+                                isSelected ? 'font-semibold text-foreground' : 'font-medium text-foreground'
                               )}
                             >
                               {translateText(opt.label)}
@@ -365,8 +371,8 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           {opt.count !== undefined && (
                             <Text
                               className={cn(
-                                'text-xs font-mono',
-                                isSelected ? 'text-primary font-bold' : 'text-muted-foreground'
+                                'text-xs',
+                                isSelected ? 'font-bold text-primary-ink' : 'font-medium text-muted-foreground'
                               )}
                             >
                               {opt.count}
@@ -391,40 +397,34 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory?.onOptionToggle?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'flex-row items-center justify-between p-3 rounded-xl border transition-all',
-                            isChecked
-                              ? 'bg-primary/10 border-primary shadow-2xs'
-                              : 'bg-card border-border/70 active:bg-secondary/40'
+                            'min-h-[48px] flex-row items-center justify-between rounded-xl border p-3',
+                            isChecked ? 'border-primary bg-primary/10' : 'border-border bg-card active:bg-muted'
                           )}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: isChecked }}
                         >
-                          <View className="flex-row items-center gap-2.5 flex-1 me-2">
+                          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
                             {/* Square Checkbox Indicator */}
                             <View
                               className={cn(
-                                'w-4 h-4 rounded-md border items-center justify-center shrink-0',
-                                isChecked
-                                  ? 'bg-primary border-primary'
-                                  : 'border-muted-foreground/40 bg-card'
+                                'h-5 w-5 shrink-0 items-center justify-center rounded-md border-[1.5px]',
+                                isChecked ? 'border-primary bg-primary' : 'border-input bg-card'
                               )}
                             >
-                              {isChecked && <Check size={11} color="#ffffff" strokeWidth={3} />}
+                              {isChecked && <Check size={13} color={colors.onPrimary} strokeWidth={3} />}
                             </View>
 
                             {OptionIcon && (
                               <OptionIcon
-                                size={14}
-                                className={isChecked ? 'text-primary' : 'text-muted-foreground'}
+                                size={16}
+                                color={isChecked ? colors.primary : colors.mutedForeground}
                               />
                             )}
 
                             <Text
                               className={cn(
-                                'text-xs font-sans',
-                                isChecked
-                                  ? 'font-bold text-primary'
-                                  : 'font-medium text-foreground'
+                                'min-w-0 flex-1 text-sm',
+                                isChecked ? 'font-semibold text-foreground' : 'font-medium text-foreground'
                               )}
                             >
                               {translateText(opt.label)}
@@ -434,8 +434,8 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           {opt.count !== undefined && (
                             <Text
                               className={cn(
-                                'text-xs font-mono',
-                                isChecked ? 'text-primary font-bold' : 'text-muted-foreground'
+                                'text-xs',
+                                isChecked ? 'font-bold text-primary-ink' : 'font-medium text-muted-foreground'
                               )}
                             >
                               {opt.count}
@@ -451,18 +451,21 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
           </View>
 
           {/* 3. Bottom Action Footer */}
-          <View className="flex-row items-center justify-between gap-2 px-5 py-3.5 border-t border-border/80 bg-card">
+          <View
+            className="flex-row items-center justify-between gap-3 border-t border-border px-4 pt-3"
+            style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+          >
             {/* Clear All Action */}
             <TouchableOpacity
               onPress={onClearAll}
               activeOpacity={0.7}
-              className="py-2 px-1 flex-row items-center gap-1.5 shrink-0"
+              className="min-h-touch shrink-0 flex-row items-center gap-1.5 px-1 py-2"
               accessibilityRole="button"
               accessibilityLabel="Clear all filters"
             >
-              <RotateCcw size={14} className="text-muted-foreground" />
+              <RotateCcw size={16} color={colors.mutedForeground} />
               <Text
-                className="font-semibold text-foreground/80 text-sm font-sans hover:text-primary"
+                className="text-sm font-semibold text-muted-foreground"
                 numberOfLines={1}
                 minimumFontScale={0.75}
               >
@@ -473,14 +476,14 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
             {/* Apply Action Button */}
             <Button
               variant="default"
-              className="h-11 min-w-[104px] px-3.5 rounded-xl shadow-xs flex-row items-center justify-center gap-1.5"
+              className="min-w-[128px] flex-row items-center justify-center gap-1.5 px-4"
               onPress={onApply}
               accessibilityRole="button"
               accessibilityLabel="Apply filters"
             >
-              <Check size={16} className="text-primary-foreground" />
+              <Check size={18} color={colors.onPrimary} />
               <Text
-                className="shrink font-bold text-primary-foreground text-sm font-sans"
+                className="shrink text-sm font-bold text-primary-foreground"
                 numberOfLines={1}
                 minimumFontScale={0.75}
               >

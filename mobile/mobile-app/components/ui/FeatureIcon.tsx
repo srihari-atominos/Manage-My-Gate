@@ -85,9 +85,10 @@ import {
   MonitorCog,
 } from 'lucide-react-native';
 
-import { useColorScheme } from 'nativewind';
+import { useTheme } from '../../lib/theme/useTheme';
 
-// High-contrast color brightness map for dark mode
+// Feature category palette (encodes the feature group, so it stays literal).
+// Each light-mode category colour maps to a brighter tone for dark mode.
 const DARK_MODE_COLOR_MAP: Record<string, string> = {
   '#2563EB': '#60A5FA', // Blue
   '#16A34A': '#4ADE80', // Green
@@ -113,8 +114,7 @@ export const FeatureIcon: React.FC<FeatureIconProps> = ({
   size = 28,
   strokeWidth = 2.3,
 }) => {
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { isDark } = useTheme();
   const effectiveColor = (isDark && DARK_MODE_COLOR_MAP[color]) ? DARK_MODE_COLOR_MAP[color] : color;
 
   switch (iconName) {

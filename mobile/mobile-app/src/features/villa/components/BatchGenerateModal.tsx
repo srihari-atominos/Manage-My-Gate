@@ -6,6 +6,7 @@ import { Button } from '@/components/common/Button';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { BatchGenerateParams } from '../services/villaService';
+import { useTheme } from '@/lib/theme';
 
 interface BatchGenerateModalProps {
   visible: boolean;
@@ -20,6 +21,7 @@ export const BatchGenerateModal: React.FC<BatchGenerateModalProps> = ({
   onSubmit,
   loading = false,
 }) => {
+  const { colors } = useTheme();
   const [startNumber, setStartNumber] = useState('1');
   const [endNumber, setEndNumber] = useState('54');
   const [blockOrBuilding, setBlockOrBuilding] = useState('Block A');
@@ -70,13 +72,13 @@ export const BatchGenerateModal: React.FC<BatchGenerateModalProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Batch Generate Community Units">
-      <View className="space-y-3 py-2">
+      <View className="gap-3 py-2">
         <Text variant="muted" className="text-xs">
           Automatically create multiple units across a range (e.g. 01 to 54) with block and unit type metadata.
         </Text>
 
         {errorMsg && (
-          <Text className="text-xs font-semibold text-destructive">{errorMsg}</Text>
+          <Text accessibilityRole="alert" className="text-xs font-semibold text-danger">{errorMsg}</Text>
         )}
 
         <View className="flex-row gap-2">
@@ -156,15 +158,15 @@ export const BatchGenerateModal: React.FC<BatchGenerateModalProps> = ({
           onValueChange={(val: string) => setStatus(val as any)}
         />
 
-        <View className="bg-primary/10 p-3 rounded-xl border border-primary/20 items-center my-1">
-          <Text className="text-sm font-bold text-primary">
+        <View className="my-1 items-center rounded-xl bg-secondary p-3">
+          <Text className="text-center text-xs font-semibold text-secondary-foreground">
             Will generate {totalCalculated} units ({startNumber.padStart(2, '0')} to {endNumber.padStart(2, '0')})
           </Text>
         </View>
 
         <View className="pt-2">
           <Button variant="default" onPress={handleBatchSubmit} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : `Generate ${totalCalculated} Units`}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : `Generate ${totalCalculated} Units`}
           </Button>
         </View>
       </View>

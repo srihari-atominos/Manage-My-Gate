@@ -91,42 +91,47 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
   const activeError = localError || formError;
 
   return (
-    <View className={`bg-card border border-border rounded-2xl p-4 gap-3.5 ${className}`}>
+    <View className={`w-full max-w-[520px] self-center gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}>
+      {/* Card Header */}
+      <View className="flex-row items-center gap-3">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <UserPlus size={20} className="text-primary" />
+        </View>
+        <Text className="flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
+          Register Unplanned Walk-In
+        </Text>
+      </View>
+
       {formSuccess && (
-        <View className="p-3 bg-status-success/10 border border-status-success/20 rounded-xl flex-row items-center gap-2">
-          <CircleCheck size={16} className="text-status-success shrink-0" />
-          <Text className="text-xs font-semibold text-status-success flex-1">{formSuccess}</Text>
+        <View className="flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3">
+          <CircleCheck size={16} className="shrink-0 text-success" />
+          <Text className="flex-1 text-xs font-semibold text-success">{formSuccess}</Text>
         </View>
       )}
 
       {activeError && (
-        <View className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex-row items-center gap-2">
-          <ShieldAlert size={16} className="text-destructive shrink-0" />
-          <Text className="text-xs font-semibold text-destructive flex-1">{activeError}</Text>
+        <View accessibilityRole="alert" className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3">
+          <ShieldAlert size={16} className="shrink-0 text-danger" />
+          <Text className="flex-1 text-xs font-semibold text-danger">{activeError}</Text>
         </View>
       )}
 
-      {/* Card Header */}
-      <View className="flex-row items-center gap-2 border-b border-border/40 pb-2.5">
-        <UserPlus size={18} className="text-primary" />
-        <Text className="text-sm font-bold text-foreground">Register Unplanned Walk-In</Text>
-      </View>
-
       {/* Target Villa / Resident Host Picker */}
-      <View>
-        <Text className="text-xs font-semibold text-muted-foreground mb-1">
+      <View className="gap-1.5">
+        <Text className="text-xs font-semibold text-foreground">
           Target Resident Host & Unit *
         </Text>
         <Button
           variant="outline"
           onPress={onOpenVillaPicker}
-          className="bg-card border border-border rounded-xl p-3 h-auto justify-between flex-row items-center"
+          className="h-auto min-h-[56px] flex-row items-center justify-between px-3.5 py-3"
           accessibilityLabel="Select Target Villa and Resident"
         >
-          <View className="flex-row items-center gap-2 flex-1 me-2">
-            <Building size={16} className="text-primary" />
-            <View className="flex-1">
+          <View className="me-2 flex-1 min-w-0 flex-row items-center gap-2.5">
+            <Building size={18} className="shrink-0 text-primary" />
+            <View className="flex-1 min-w-0">
               <Text
+                numberOfLines={2}
                 className={`text-sm font-semibold ${
                   selectedVillaId ? 'text-foreground' : 'text-muted-foreground'
                 }`}
@@ -134,13 +139,13 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
                 {selectedResidentName ? selectedResidentName : selectedVillaName}
               </Text>
               {selectedResidentName && (
-                <Text className="text-[11px] text-primary font-medium">
+                <Text className="text-2xs font-medium text-primary-ink" numberOfLines={1}>
                   Host selected for push notification
                 </Text>
               )}
             </View>
           </View>
-          <Text className="text-xs font-bold text-primary">Select Unit</Text>
+          <Text className="shrink-0 text-xs font-bold text-primary-ink">Select Unit</Text>
         </Button>
       </View>
 
@@ -183,13 +188,14 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
       {/* Dispatch Action Button */}
       <Button
         variant="default"
+        size="lg"
         onPress={handleSubmit}
         disabled={loading}
         loading={loading}
-        className="mt-2 h-12 rounded-xl"
+        className="mt-1"
         accessibilityLabel="Dispatch Resident Push Notification"
       >
-        <Text className="text-sm font-bold text-primary-foreground">
+        <Text className="text-center text-sm font-bold text-primary-foreground">
           Dispatch Resident Push Notification
         </Text>
       </Button>

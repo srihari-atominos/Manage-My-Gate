@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Check, ChevronRight, RotateCcw, Send } from 'lucide-react-native';
 import { AIDeselectableChip } from './AIDeselectableChip';
+import { useTheme } from '@/lib/theme';
 import type { InteractiveOptionItem, InteractiveOptionGroup } from '../services/aiAssistantApi';
 
 export interface AIInteractiveOptionsProps {
@@ -27,6 +28,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
   onMultiSelectSubmit,
   onChangeDetails,
 }) => {
+  const { colors } = useTheme();
   if (!options || options.length === 0) return null;
 
   const mode = interactiveConfig?.mode || 'single';
@@ -138,7 +140,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
     >
       {/* Header Row: Title & Clear CTA */}
       <View className="flex-row items-center justify-between">
-        <Text className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <Text className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
           {title}
         </Text>
         {selectedValues.length > 0 && allowDeselect && (
@@ -146,13 +148,13 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
             testID={`clear-options-${messageId}`}
             disabled={disabled}
             onPress={handleClearAll}
-            hitSlop={6}
+            hitSlop={14}
             className="flex-row items-center gap-1 active:opacity-75"
             accessibilityRole="button"
             accessibilityLabel="Clear selection"
           >
             <RotateCcw size={10} className="text-muted-foreground" />
-            <Text className="text-[10px] font-medium text-muted-foreground">Clear</Text>
+            <Text className="text-2xs font-medium text-muted-foreground">Clear</Text>
           </Pressable>
         )}
       </View>
@@ -175,30 +177,28 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected, disabled }}
                 accessibilityLabel={`${opt.label}${opt.badge ? ` (${opt.badge})` : ''}: ${opt.description || ''}`}
-                className={`p-3 rounded-xl border w-full transition-colors ${
+                className={`min-h-touch p-3 rounded-xl border w-full ${
                   isSelected
-                    ? 'border-primary bg-primary/10 shadow-2xs'
-                    : 'border-border/80 bg-card active:bg-secondary/60'
+                    ? 'border-primary bg-primary/10'
+                    : 'border-border/60 bg-card active:bg-secondary'
                 } flex-row items-center justify-between`}
               >
-                <View className="flex-1 me-2.5">
+                <View className="flex-1 min-w-0 me-2.5">
                   <View className="flex-row items-center gap-1.5 flex-wrap">
                     <Text
                       className={`text-xs font-semibold ${
-                        isSelected ? 'text-primary font-bold' : 'text-foreground'
+                        isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                       }`}
                     >
                       {opt.label}
                     </Text>
                     {opt.badge && (
                       <View
-                        className={`px-1.5 py-0.2 rounded-full border ${
-                          isSelected
-                            ? 'bg-primary/20 border-primary/30'
-                            : 'bg-primary/10 border-primary/20'
+                        className={`px-1.5 py-0.5 rounded-full ${
+                          isSelected ? 'bg-primary/20' : 'bg-primary/10'
                         }`}
                       >
-                        <Text className="text-[9px] font-bold text-primary">
+                        <Text className="text-2xs font-bold text-primary-ink">
                           {opt.badge}
                         </Text>
                       </View>
@@ -206,7 +206,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                   </View>
                   {opt.description && (
                     <Text
-                      className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed"
+                      className="text-2xs text-muted-foreground mt-0.5 leading-relaxed"
                       numberOfLines={2}
                     >
                       {opt.description}
@@ -214,7 +214,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                   )}
                   {opt.examples && (
                     <Text
-                      className="text-[11px] text-primary/90 font-medium mt-0.5 leading-relaxed"
+                      className="text-2xs text-primary-ink font-medium mt-0.5 leading-relaxed"
                       numberOfLines={2}
                     >
                       e.g. {opt.examples}
@@ -231,7 +231,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                   }`}
                 >
                   {isSelected ? (
-                    <Check size={12} color="white" strokeWidth={3} />
+                    <Check size={12} color={colors.onPrimary} strokeWidth={3} />
                   ) : (
                     <ChevronRight size={13} className="text-muted-foreground" />
                   )}
@@ -284,15 +284,15 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
             testID={`submit-multiselect-${messageId}`}
             disabled={disabled || selectedValues.length === 0}
             onPress={handleMultiSubmit}
-            className={`px-3 py-1.5 rounded-lg flex-row items-center gap-1.5 ${
+            className={`min-h-touch px-4 py-1.5 rounded-xl flex-row items-center gap-1.5 ${
               selectedValues.length === 0 || disabled
                 ? 'bg-primary/40'
-                : 'bg-primary active:bg-primary/90 shadow-2xs'
+                : 'bg-primary active:bg-primary-strong'
             }`}
             accessibilityRole="button"
             accessibilityLabel={`Apply selection, ${selectedValues.length} selected`}
           >
-            <Send size={12} color="white" />
+            <Send size={12} color={colors.onPrimary} />
             <Text className="text-xs font-bold text-primary-foreground">
               Apply ({selectedValues.length})
             </Text>
@@ -302,7 +302,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
 
       {/* Custom Text Prompt Guidance */}
       {allowCustomText && (
-        <Text className="text-[10px] text-muted-foreground italic mt-0.5">
+        <Text className="text-2xs text-muted-foreground italic mt-0.5">
           {customPlaceholder || 'Or type your own answer below...'}
         </Text>
       )}

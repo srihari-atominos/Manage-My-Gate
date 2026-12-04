@@ -31,10 +31,10 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
   }, [cleanCode]);
 
   return (
-    <View className="bg-muted/40 border border-border rounded-2xl p-4 items-center justify-center gap-2">
+    <View className="bg-muted rounded-2xl p-4 items-center justify-center gap-2.5">
       <View className="flex-row items-center gap-1.5">
         <KeyRound size={16} className="text-muted-foreground" />
-        <Text variant="small" className="text-muted-foreground font-semibold">
+        <Text className="text-xs font-semibold text-muted-foreground">
           {label}
         </Text>
       </View>
@@ -42,24 +42,24 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
       <TouchableOpacity
         onPress={handleCopy}
         activeOpacity={0.7}
-        className="flex-row items-center gap-3 bg-card border border-border px-5 py-2.5 rounded-xl active:bg-muted/60"
+        className="min-h-touch flex-row items-center gap-3 bg-card border border-border/60 px-5 py-2.5 rounded-xl shadow-xs"
         accessibilityRole="button"
         accessibilityLabel={`Copy pass code ${code}`}
       >
-        <Text className="text-2xl font-black font-mono tracking-widest text-primary">
+        <Text className="text-2xl font-extrabold font-mono tracking-widest text-foreground">
           {formattedCode}
         </Text>
 
         <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center">
           {copied ? (
-            <Check size={16} className="text-emerald-600 dark:text-emerald-400" />
+            <Check size={16} className="text-success" />
           ) : (
             <Copy size={16} className="text-primary" />
           )}
         </View>
       </TouchableOpacity>
 
-      <Text variant="muted" className="text-[11px] text-center">
+      <Text className="text-2xs font-medium text-muted-foreground text-center">
         {copied ? 'Copied code to clipboard!' : 'Tap code box to copy 6-digit entry code'}
       </Text>
     </View>

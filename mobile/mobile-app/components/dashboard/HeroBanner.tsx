@@ -13,6 +13,8 @@ import { Text } from '@/components/ui/text';
 import { useTranslation } from '../../src/utils/i18n';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
+import { Icon } from '../ui/icon';
+import { useResponsive } from '../../lib/theme/responsive';
 import {
   Building2,
   ShieldCheck,
@@ -54,7 +56,6 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_welcome_sub',
     defaultSubTitle: 'Connected harmony & security around home.',
     icon: Building2,
-    bgGradientClass: 'bg-emerald-600',
     roleRoutes: [
       { id: 'all_features', route: '/(resident)/all-features' },
     ],
@@ -67,7 +68,6 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_qr_sub',
     defaultSubTitle: 'Create guest passes for touchless verification.',
     icon: ShieldCheck,
-    bgGradientClass: 'bg-blue-600',
     roleRoutes: [
       { id: 'visitor_gate_console', permission: 'visitor:guard', route: '/(resident)/visitor/gate-console' },
       { id: 'visitor_admin_dashboard', permission: 'visitor:admin', route: '/(resident)/visitor' },
@@ -82,7 +82,6 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_amenities_sub',
     defaultSubTitle: 'Reserve community facilities & sports courts.',
     icon: Sparkles,
-    bgGradientClass: 'bg-purple-600',
     roleRoutes: [
       { id: 'amenities_scanner', permission: 'amenity:verify_pass', route: '/(resident)/amenities/scanner' },
       { id: 'amenities_dashboard', permission: 'amenities:dashboard', route: '/(resident)/admin/amenities/dashboard' },
@@ -97,7 +96,6 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_billing_sub',
     defaultSubTitle: 'Pay maintenance dues & top up wallet.',
     icon: Wallet,
-    bgGradientClass: 'bg-amber-600',
     roleRoutes: [
       { id: 'billing_dashboard', permission: 'billing:billing_hub', route: '/(resident)/admin/billing' },
       { id: 'billing_my_dues', permission: 'billing:my_dues', route: '/(resident)/billing/my-dues' },
@@ -113,7 +111,6 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_complaints_sub',
     defaultSubTitle: 'Quick ticketing, live SLA & resolution.',
     icon: Wrench,
-    bgGradientClass: 'bg-orange-600',
     roleRoutes: [
       { id: 'complaints_assignee', permission: 'complaints:assignee', route: '/(resident)/complaints/assignee' },
       { id: 'complaints_dashboard', permission: 'complaints:dashboard', route: '/(resident)/admin/complaints/dashboard' },
@@ -129,7 +126,6 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_notices_sub',
     defaultSubTitle: 'Official circulars, live voting & broadcasts.',
     icon: Megaphone,
-    bgGradientClass: 'bg-pink-600',
     roleRoutes: [
       { id: 'community_engagement_manage', permission: 'notices:admin', route: '/(resident)/admin/community-engagement/ledger' },
       { id: 'community_engagement', permission: 'notices:read', route: '/(resident)/community-engagement' },
@@ -144,7 +140,6 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_staff_sub',
     defaultSubTitle: 'Roster, attendance, household staff & duty passes.',
     icon: Users,
-    bgGradientClass: 'bg-blue-600',
     roleRoutes: [
       { id: 'admin_staff_directory', permission: 'staff:view', categoryKey: 'staff_management', route: '/(resident)/admin/staff/directory' },
       { id: 'admin_staff_attendance', permission: 'staff:attendance', categoryKey: 'staff_management', route: '/(resident)/admin/staff/attendance' },
@@ -160,7 +155,6 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     subTitleKey: 'banner_directory_sub',
     defaultSubTitle: 'Connect with neighbors, emergency contacts & villas.',
     icon: ContactRound,
-    bgGradientClass: 'bg-indigo-600',
     roleRoutes: [
       { id: 'community_directory', permission: 'directory:read', categoryKey: 'community_directory', route: '/(resident)/directory' },
       { id: 'community_notes', permission: 'notes:read', categoryKey: 'community_directory', route: '/(resident)/notes' },
@@ -172,14 +166,26 @@ export const BANNERS = CANDIDATE_BANNERS;
 
 interface HeroBannerProps {
   onBannerPress?: (banner: BannerItem & { resolvedRoute?: string }) => void;
+  /** Width the carousel may use. Defaults to the window width minus the screen gutters. */
+  availableWidth?: number;
 }
 
-export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
+/** Space between slides while swiping. The card itself stays flush with the content edges. */
+const SLIDE_GAP = 12;
+
+export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, availableWidth }) => {
   const { user } = useAuth();
   const { width: windowWidth } = useWindowDimensions();
-  // Banner width fits phone screens (windowWidth - 32). Uses high-definition 1600x732 assets (2.185:1 ratio).
-  const BANNER_WIDTH = Math.min(windowWidth - 32, 560);
-  const BANNER_HEIGHT = Math.round((BANNER_WIDTH - 8) * (732 / 1600));
+  const { gutter, isTablet } = useResponsive();
+  // Card width follows the content column (capped so it never dominates large screens).
+  // Uses high-definition 1600x732 assets (2.185:1 ratio).
+  const CARD_WIDTH = Math.max(
+    0,
+    Math.min(availableWidth ?? windowWidth - gutter * 2, isTablet ? 720 : 560)
+  );
+  // One page = card + trailing gap, so slides are separated while swiping.
+  const BANNER_WIDTH = CARD_WIDTH + SLIDE_GAP;
+  const BANNER_HEIGHT = Math.round(CARD_WIDTH * (732 / 1600));
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
@@ -344,8 +350,9 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
   } : {};
 
   return (
-    <View className="w-full py-1 relative" {...webMouseHandlers}>
-      <View style={{ width: BANNER_WIDTH, alignSelf: 'center' }} className="relative">
+    <View className="w-full" {...webMouseHandlers}>
+      {/* The scroller is one gap wider than the card so the last gap sits in the gutter. */}
+      <View style={{ width: CARD_WIDTH, alignSelf: 'center' }}>
         <ScrollView
           ref={scrollViewRef}
           horizontal
@@ -365,6 +372,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
           keyboardShouldPersistTaps="handled"
           removeClippedSubviews={false}
           scrollEventThrottle={16}
+          style={{ width: BANNER_WIDTH, marginRight: -SLIDE_GAP }}
         >
           {visibleBanners.map((banner) => {
             const isFailed = failedImages[banner.id];
@@ -376,14 +384,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
                 activeOpacity={0.92}
                 delayPressIn={Platform.OS === 'android' ? 50 : 0}
                 onPress={() => handlePress(banner)}
-                style={{ width: BANNER_WIDTH }}
-                className="px-1"
+                style={{ width: BANNER_WIDTH, paddingRight: SLIDE_GAP }}
+                accessibilityRole="button"
+                accessibilityLabel={t(banner.titleKey, banner.defaultTitle)}
               >
                 <View
-                  style={{
-                    height: BANNER_HEIGHT,
-                  }}
-                  className="w-full rounded-3xl overflow-hidden border border-border/70 shadow-xs bg-card relative"
+                  style={{ height: BANNER_HEIGHT }}
+                  className="w-full overflow-hidden rounded-3xl border border-border/60 bg-navy"
                 >
                   {!isFailed ? (
                     <Image
@@ -396,23 +403,26 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
                       {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
                     />
                   ) : (
-                    <View className={`w-full h-full p-4 flex-col justify-between ${banner.bgGradientClass || 'bg-primary'}`}>
+                    <View className="h-full w-full justify-between bg-navy p-4">
                       <View className="flex-row items-center justify-between">
-                        <View className="p-2.5 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30">
-                          {IconComponent ? <IconComponent size={24} color="#FFFFFF" /> : null}
+                        <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary">
+                          {IconComponent ? (
+                            <Icon as={IconComponent} size={22} className="text-primary-foreground" />
+                          ) : null}
                         </View>
-                        <View className="px-2.5 py-1 rounded-full bg-white/20 border border-white/30">
-                          <Text className="text-[10px] font-extrabold text-white font-sans uppercase tracking-wider">
-                            NAHOM
-                          </Text>
-                        </View>
+                        <Text className="text-micro font-bold uppercase tracking-widest text-navy-foreground/70">
+                          NAHOM
+                        </Text>
                       </View>
-                      <View>
-                        <Text className="text-lg font-black text-white font-sans tracking-tight">
+                      <View className="gap-0.5">
+                        <Text
+                          numberOfLines={1}
+                          className="text-lg font-bold tracking-tight text-navy-foreground"
+                        >
                           {t(banner.titleKey, banner.defaultTitle)}
                         </Text>
                         {banner.subTitleKey ? (
-                          <Text className="text-xs text-white/90 font-medium font-sans mt-0.5" numberOfLines={1}>
+                          <Text className="text-xs font-medium text-navy-foreground/80" numberOfLines={1}>
                             {t(banner.subTitleKey, banner.defaultSubTitle || '')}
                           </Text>
                         ) : null}
@@ -428,19 +438,20 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
 
       {/* Interactive Pagination Dots (Tappable for Direct Jump) */}
       {visibleBanners.length > 1 ? (
-        <View className="flex-row justify-center items-center gap-1.5 pt-2">
+        <View className="flex-row items-center justify-center gap-1.5 pt-3">
           {visibleBanners.map((banner, idx) => (
             <TouchableOpacity
               key={idx}
               onPress={() => scrollToIndex(idx)}
-              hitSlop={{ top: 12, bottom: 12, left: 6, right: 6 }}
+              hitSlop={{ top: 18, bottom: 18, left: 6, right: 6 }}
               accessibilityRole="button"
               accessibilityLabel={`Go to ${banner.defaultTitle} slide ${idx + 1}`}
+              accessibilityState={{ selected: idx === activeIndex }}
               activeOpacity={0.7}
             >
               <View
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === activeIndex ? 'w-6 bg-primary' : 'w-2 bg-muted-foreground/30'
+                className={`h-1.5 rounded-full ${
+                  idx === activeIndex ? 'w-6 bg-primary' : 'w-1.5 bg-muted-foreground/30'
                 }`}
               />
             </TouchableOpacity>

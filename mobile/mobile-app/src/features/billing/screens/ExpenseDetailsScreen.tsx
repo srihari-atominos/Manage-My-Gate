@@ -13,18 +13,17 @@ import {
   FileText,
   ExternalLink,
   CheckCircle2,
-  Clock,
   CreditCard,
   Building,
-  User,
   Calendar,
   Layers,
   Tag,
-  ChevronRight,
-  Plus,
-  X,
 } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView } from '@/lib/theme/motion';
+import { useTheme } from '@/lib/theme/useTheme';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
@@ -74,6 +73,8 @@ const formatCurrency = (value: number | string | null | undefined) =>
 
 export default function ExpenseDetailsScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { id, openPayOnline } = useLocalSearchParams<{
     id: string;
     openPayOnline?: string;
@@ -380,6 +381,10 @@ export default function ExpenseDetailsScreen() {
       ? 'warning'
       : 'danger';
 
+  const outstanding = Number(expense?.outstandingAmount);
+  const hasTaxBreakdown =
+    expense && (expense.cgst > 0 || expense.sgst > 0 || expense.taxAmount > 0);
+
   return (
     <ScreenShell
       title="Expense Details"
@@ -392,154 +397,162 @@ export default function ExpenseDetailsScreen() {
 
       {expense ? (
         <ScrollView
-          className="flex-1 px-4"
-          contentContainerClassName="gap-3.5 pb-24 pt-2"
+          className="flex-1"
+          contentContainerClassName="pb-24 pt-2"
           showsVerticalScrollIndicator={false}
         >
-          {/* Card 1: Header / Identity */}
-          <View className="gap-2.5 rounded-2xl border border-border bg-card p-4">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center gap-1.5">
-                <Receipt size={16} className="text-primary" />
-                <Text className="text-xs font-bold text-primary font-mono">
-                  {expense.expenseNumber}
-                </Text>
-              </View>
-              <StatusBadge
-                label={String(expense.settlementStatus || 'UNPAID').replace(/_/g, ' ')}
-                variant={statusVariant}
-                size="sm"
-              />
-            </View>
-
-            <Text className="text-lg font-extrabold text-foreground">
-              {expense.name}
-            </Text>
-
-            {expense.description ? (
-              <Text className="text-xs text-muted-foreground">
-                {expense.description}
-              </Text>
-            ) : null}
-
-            <View className="flex-row flex-wrap items-center gap-2 pt-1 border-t border-border/60">
-              <View className="flex-row items-center gap-1 rounded-md bg-muted/60 px-2 py-1">
-                <Tag size={11} className="text-muted-foreground" />
-                <Text className="text-[11px] font-semibold text-muted-foreground">
-                  {expense.category || 'General'}
-                </Text>
-              </View>
-
-              <View className="flex-row items-center gap-1 rounded-md bg-muted/60 px-2 py-1">
-                <Layers size={11} className="text-muted-foreground" />
-                <Text className="text-[11px] font-semibold text-muted-foreground capitalize">
-                  {String(expense.expenseType || '').replace(/_/g, ' ').toLowerCase()}
-                </Text>
-              </View>
-
-              {expense.expenseDate ? (
-                <View className="flex-row items-center gap-1 rounded-md bg-muted/60 px-2 py-1">
-                  <Calendar size={11} className="text-muted-foreground" />
-                  <Text className="text-[11px] font-semibold text-muted-foreground">
-                    {new Date(expense.expenseDate).toLocaleDateString()}
+          <ResponsiveContainer size="reading" className="gap-4">
+            {/* Hero: identity + total */}
+            <EnterView index={0} className="gap-3 rounded-3xl bg-navy p-5">
+              <View className="flex-row items-center justify-between gap-2">
+                <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
+                  <Receipt size={16} color={colors.onNavy} />
+                  <Text className="text-xs font-semibold text-navy-foreground/80 font-mono flex-1 min-w-0" numberOfLines={1}>
+                    {expense.expenseNumber}
                   </Text>
                 </View>
-              ) : null}
-            </View>
+                <StatusBadge
+                  label={String(expense.settlementStatus || 'UNPAID').replace(/_/g, ' ')}
+                  variant={statusVariant}
+                  size="sm"
+                />
+              </View>
 
-            {expense.vendor?.name || expense.vendor?.upiId ? (
-              <View className="rounded-xl border border-border/70 bg-muted/20 p-2.5 gap-1 mt-1">
-                <View className="flex-row items-center gap-1.5">
-                  <Building size={13} className="text-muted-foreground" />
-                  <Text className="text-xs font-bold text-foreground">
-                    Vendor: {expense.vendor?.name || 'Not specified'}
-                  </Text>
-                </View>
-                {expense.vendor?.upiId ? (
-                  <Text className="text-xs text-primary font-mono ps-4">
-                    UPI: {expense.vendor.upiId}
+              <View className="gap-1">
+                <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-navy-foreground">
+                  {expense.name}
+                </Text>
+                {expense.description ? (
+                  <Text className="text-xs font-medium text-navy-foreground/70">
+                    {expense.description}
                   </Text>
                 ) : null}
               </View>
-            ) : null}
-          </View>
 
-          {/* Card 2: Financial Summary */}
-          <View className="gap-3 rounded-2xl border border-border bg-card p-4">
-            <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Financial Overview
-            </Text>
-
-            <View className="flex-row items-baseline justify-between gap-2">
-              <Text className="text-sm font-medium text-muted-foreground shrink-0">
-                Total Amount:
-              </Text>
-              <Text
-                className="text-2xl font-black text-foreground shrink"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.75}
-              >
-                {formatCurrency(expense.totalAmount)}
-              </Text>
-            </View>
-
-            {(expense.cgst > 0 || expense.sgst > 0 || (expense.taxAmount > 0)) && (
-              <View className="rounded-xl border border-border/70 bg-muted/20 p-2.5 gap-1.5">
-                <Text className="text-[11px] font-bold text-muted-foreground uppercase">
-                  Tax Breakdown
+              <View className="gap-0.5 pt-1">
+                <Text className="text-xs font-medium text-navy-foreground/70">
+                  Total Amount:
                 </Text>
-                {expense.subtotal != null && (
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-muted-foreground">Net Subtotal</Text>
-                    <Text className="text-xs font-semibold text-foreground">{formatCurrency(expense.subtotal)}</Text>
-                  </View>
-                )}
-                {expense.cgst > 0 && (
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-muted-foreground">CGST</Text>
-                    <Text className="text-xs font-semibold text-foreground">{formatCurrency(expense.cgst)}</Text>
-                  </View>
-                )}
-                {expense.sgst > 0 && (
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-muted-foreground">SGST</Text>
-                    <Text className="text-xs font-semibold text-foreground">{formatCurrency(expense.sgst)}</Text>
-                  </View>
-                )}
-                {expense.taxAmount > 0 && !(expense.cgst > 0 && expense.sgst > 0) && (
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-muted-foreground">Tax Amount</Text>
-                    <Text className="text-xs font-semibold text-foreground">{formatCurrency(expense.taxAmount)}</Text>
-                  </View>
-                )}
+                <Text
+                  className="text-3xl font-extrabold tracking-tight text-navy-foreground"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                >
+                  {formatCurrency(expense.totalAmount)}
+                </Text>
               </View>
-            )}
 
-            <View className="flex-row gap-2 border-t border-border/60 pt-3">
-              <View className="flex-1 rounded-xl bg-muted/30 p-2.5">
-                <Text className="text-[11px] text-muted-foreground font-medium">
+              <View className="flex-row flex-wrap items-center gap-2 pt-1">
+                <View className="flex-row items-center gap-1.5 rounded-md bg-navy-foreground/10 px-2 py-1">
+                  <Tag size={12} color={colors.onNavy} />
+                  <Text className="text-2xs font-semibold text-navy-foreground">
+                    {expense.category || 'General'}
+                  </Text>
+                </View>
+
+                <View className="flex-row items-center gap-1.5 rounded-md bg-navy-foreground/10 px-2 py-1">
+                  <Layers size={12} color={colors.onNavy} />
+                  <Text className="text-2xs font-semibold text-navy-foreground capitalize">
+                    {String(expense.expenseType || '').replace(/_/g, ' ').toLowerCase()}
+                  </Text>
+                </View>
+
+                {expense.expenseDate ? (
+                  <View className="flex-row items-center gap-1.5 rounded-md bg-navy-foreground/10 px-2 py-1">
+                    <Calendar size={12} color={colors.onNavy} />
+                    <Text className="text-2xs font-semibold text-navy-foreground">
+                      {new Date(expense.expenseDate).toLocaleDateString()}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            </EnterView>
+
+            {/* Financial summary (receipt rows) */}
+            <EnterView index={1} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
+                Financial Overview
+              </Text>
+
+              {expense.vendor?.name || expense.vendor?.upiId ? (
+                <>
+                  <View className="flex-row items-start gap-2.5 py-3">
+                    <Building size={16} className="text-muted-foreground mt-0.5" />
+                    <View className="flex-1 min-w-0 gap-0.5">
+                      <Text className="text-sm font-semibold text-foreground">
+                        Vendor: {expense.vendor?.name || 'Not specified'}
+                      </Text>
+                      {expense.vendor?.upiId ? (
+                        <Text className="text-xs text-muted-foreground font-mono" numberOfLines={1}>
+                          UPI: {expense.vendor.upiId}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
+                  <View className="h-px bg-border" />
+                </>
+              ) : null}
+
+              {hasTaxBreakdown ? (
+                <>
+                  <View className="py-3 gap-2">
+                    <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
+                      Tax Breakdown
+                    </Text>
+                    {expense.subtotal != null && (
+                      <View className="flex-row items-center justify-between gap-3">
+                        <Text className="text-xs font-medium text-muted-foreground">Net Subtotal</Text>
+                        <Text className="text-sm font-semibold text-foreground">{formatCurrency(expense.subtotal)}</Text>
+                      </View>
+                    )}
+                    {expense.cgst > 0 && (
+                      <View className="flex-row items-center justify-between gap-3">
+                        <Text className="text-xs font-medium text-muted-foreground">CGST</Text>
+                        <Text className="text-sm font-semibold text-foreground">{formatCurrency(expense.cgst)}</Text>
+                      </View>
+                    )}
+                    {expense.sgst > 0 && (
+                      <View className="flex-row items-center justify-between gap-3">
+                        <Text className="text-xs font-medium text-muted-foreground">SGST</Text>
+                        <Text className="text-sm font-semibold text-foreground">{formatCurrency(expense.sgst)}</Text>
+                      </View>
+                    )}
+                    {expense.taxAmount > 0 && !(expense.cgst > 0 && expense.sgst > 0) && (
+                      <View className="flex-row items-center justify-between gap-3">
+                        <Text className="text-xs font-medium text-muted-foreground">Tax Amount</Text>
+                        <Text className="text-sm font-semibold text-foreground">{formatCurrency(expense.taxAmount)}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <View className="h-px bg-border" />
+                </>
+              ) : null}
+
+              <View className="flex-row items-center justify-between gap-3 py-3">
+                <Text className="text-xs font-medium text-muted-foreground">
                   Total Paid
                 </Text>
-                <Text className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                <Text className="text-sm font-semibold text-success shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                   {formatCurrency(expense.recordedPaidAmount ?? expense.confirmedPaidAmount ?? 0)}
                 </Text>
               </View>
+              <View className="h-px bg-border" />
 
-              <View className="flex-1 rounded-xl bg-muted/30 p-2.5">
-                <Text className="text-[11px] text-muted-foreground font-medium">
+              <View className="flex-row items-center justify-between gap-3 py-3">
+                <Text className="text-xs font-medium text-muted-foreground">
                   Payment Status
                 </Text>
                 <Text
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.8}
-                  className={`text-sm font-bold mt-0.5 ${
+                  className={`text-sm font-semibold shrink ${
                     expense.settlementStatus === 'PAID'
-                      ? 'text-emerald-600 dark:text-emerald-400'
+                      ? 'text-success'
                       : expense.settlementStatus === 'PARTIALLY_PAID'
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-rose-600 dark:text-rose-400'
+                      ? 'text-warning'
+                      : 'text-danger'
                   }`}
                 >
                   {expense.settlementStatus === 'PAID'
@@ -549,170 +562,167 @@ export default function ExpenseDetailsScreen() {
                     : 'Unpaid'}
                 </Text>
               </View>
-            </View>
 
-            <View className="flex-row items-center justify-between rounded-xl bg-muted/40 p-3">
-              <Text className="text-xs font-bold text-foreground">
-                Outstanding Balance
-              </Text>
-              <Text
-                className={`text-base font-black ${
-                  Number(expense.outstandingAmount) > 0
-                    ? 'text-rose-600 dark:text-rose-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
-                }`}
-              >
-                {formatCurrency(expense.outstandingAmount)}
-              </Text>
-            </View>
+              <View className="flex-row items-center justify-between gap-3 rounded-xl bg-muted p-3">
+                <Text className="text-sm font-semibold text-foreground">
+                  Outstanding Balance
+                </Text>
+                <Text
+                  className={`text-base font-bold shrink ${outstanding > 0 ? 'text-danger' : 'text-success'}`}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
+                  {formatCurrency(expense.outstandingAmount)}
+                </Text>
+              </View>
 
-            {/* Quick CTAs if balance remains */}
-            {Number(expense.outstandingAmount) > 0 ? (
-              <View className="flex-row gap-2 pt-1">
-                {expense.vendor?.upiId ? (
+              {/* Quick CTAs if balance remains */}
+              {outstanding > 0 ? (
+                <View className="flex-row gap-2.5 pt-4">
+                  {expense.vendor?.upiId ? (
+                    <Button onPress={() => setShowOnline(true)} className="flex-1">
+                      Pay Online
+                    </Button>
+                  ) : null}
                   <Button
-                    onPress={() => setShowOnline(true)}
+                    variant={expense.vendor?.upiId ? 'outline' : 'default'}
+                    onPress={() => setShowMarkPaidSheet(true)}
+                    leftIcon={CheckCircle2}
                     className="flex-1"
                   >
-                    <Text className="text-white font-bold text-sm">Pay Online</Text>
+                    Mark as Paid
                   </Button>
-                ) : null}
-                <Button
-                  onPress={() => setShowMarkPaidSheet(true)}
-                  leftIcon={CheckCircle2}
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-xs"
-                >
-                  <Text className="text-white font-bold text-sm">Mark as Paid</Text>
-                </Button>
-              </View>
-            ) : null}
-          </View>
+                </View>
+              ) : null}
+            </EnterView>
 
-          {/* Card 4: Attachments */}
-          <View className="gap-2.5 rounded-2xl border border-border bg-card p-4">
-            <View className="flex-row items-center gap-2">
-              <FileText size={16} className="text-primary" />
-              <Text className="text-sm font-bold text-foreground">
-                Receipts & Invoices ({expense.attachments?.length || 0})
-              </Text>
-            </View>
-
-            {expense.attachments?.length ? (
-              <View className="gap-2">
-                {expense.attachments.map((attachment: any) => (
-                  <View
-                    key={attachment._id}
-                    className="flex-row items-center justify-between rounded-xl border border-border/80 bg-muted/20 p-3"
-                  >
-                    <View className="flex-row items-center gap-2.5 flex-1 min-w-0 pe-2">
-                      <View className="size-9 rounded-lg bg-primary/10 items-center justify-center shrink-0">
-                        <FileText size={18} className="text-primary" />
-                      </View>
-                      <View className="flex-1 min-w-0">
-                        <Text
-                          className="text-xs font-bold text-foreground"
-                          numberOfLines={1}
-                        >
-                          {attachment.filename || 'Receipt or Invoice'}
-                        </Text>
-                        <Text className="text-[10px] text-muted-foreground uppercase">
-                          {attachment.mimeType?.split('/')[1] || 'Document'}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      loading={attachmentLoading === attachment._id}
-                      onPress={() => downloadAttachment(attachment)}
-                      leftIcon={ExternalLink}
-                    >
-                      <Text className="text-xs font-bold">Open</Text>
-                    </Button>
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <View className="rounded-xl border border-dashed border-border py-3 items-center">
-                <Text className="text-xs text-muted-foreground">
-                  No receipts or invoices attached.
+            {/* Attachments */}
+            <EnterView index={2} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="flex-row items-center gap-2 mb-1">
+                <FileText size={18} className="text-primary" />
+                <Text accessibilityRole="header" className="text-base font-semibold text-foreground flex-1 min-w-0">
+                  Receipts & Invoices ({expense.attachments?.length || 0})
                 </Text>
               </View>
-            )}
-          </View>
 
-          {/* Card 5: Payment History & Reconciliation */}
-          <View className="gap-3 rounded-2xl border border-border bg-card p-4">
-            <View className="flex-row items-center gap-2">
-              <CreditCard size={16} className="text-primary" />
-              <Text className="text-sm font-bold text-foreground">
-                {`Payment History (${expense.payments?.length || 0})`}
-              </Text>
-            </View>
-
-            {expense.payments?.length ? (
-              <View className="gap-2.5">
-                {expense.payments.map((p: any) => {
-                  const isReconciled = p.verificationStatus === 'RECONCILED';
-                  return (
-                    <View
-                      key={p._id}
-                      className="gap-2 rounded-xl border border-border/80 bg-muted/20 p-3"
-                    >
-                      <View className="flex-row items-start justify-between">
-                        <View className="flex-1 pe-2">
-                          <Text className="text-sm font-extrabold text-foreground">
-                            {formatCurrency(p.amount)}
-                          </Text>
-                          <Text className="text-xs font-medium text-muted-foreground mt-0.5">
-                            {p.paymentMethod}
-                            {p.paymentApplication && p.paymentApplication !== 'NOT_SPECIFIED'
-                              ? ` · ${p.paymentApplication}`
-                              : ''}
-                            {p.fundingSource
-                              ? ` · ${String(p.fundingSource).replace(/_/g, ' ')}`
-                              : ''}
-                          </Text>
+              {expense.attachments?.length ? (
+                <View>
+                  {expense.attachments.map((attachment: any, index: number) => (
+                    <View key={attachment._id}>
+                      {index > 0 ? <View className="h-px bg-border" /> : null}
+                      <View className="flex-row items-center justify-between py-3">
+                        <View className="flex-row items-center gap-3 flex-1 min-w-0 pe-2">
+                          <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+                            <FileText size={20} className="text-primary" />
+                          </View>
+                          <View className="flex-1 min-w-0">
+                            <Text
+                              className="text-sm font-semibold text-foreground"
+                              numberOfLines={1}
+                            >
+                              {attachment.filename || 'Receipt or Invoice'}
+                            </Text>
+                            <Text className="text-micro font-bold tracking-widest text-muted-foreground uppercase">
+                              {attachment.mimeType?.split('/')[1] || 'Document'}
+                            </Text>
+                          </View>
                         </View>
 
-                        <StatusBadge
-                          label="Paid"
-                          variant="success"
+                        <Button
                           size="sm"
-                        />
-                      </View>
-
-                      {p.transactionReference ? (
-                        <Text className="text-[11px] font-mono text-muted-foreground">
-                          Ref: {p.transactionReference}
-                        </Text>
-                      ) : null}
-
-                      <View className="flex-row items-center justify-between border-t border-border/60 pt-2 mt-0.5">
-                        <Text className="text-[11px] text-muted-foreground">
-                          {new Date(p.paymentDate).toLocaleDateString()}
-                        </Text>
-
-                        <View className="flex-row items-center gap-1">
-                          <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400" />
-                          <Text className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            Completed
-                          </Text>
-                        </View>
+                          variant="outline"
+                          loading={attachmentLoading === attachment._id}
+                          onPress={() => downloadAttachment(attachment)}
+                          leftIcon={ExternalLink}
+                        >
+                          Open
+                        </Button>
                       </View>
                     </View>
-                  );
-                })}
-              </View>
-            ) : (
-              <View className="rounded-xl border border-dashed border-border py-3 items-center">
-                <Text className="text-xs text-muted-foreground">
-                  No payment records found.
+                  ))}
+                </View>
+              ) : (
+                <View className="mt-2 rounded-xl bg-muted py-4 items-center">
+                  <Text className="text-xs font-medium text-muted-foreground">
+                    No receipts or invoices attached.
+                  </Text>
+                </View>
+              )}
+            </EnterView>
+
+            {/* Payment History & Reconciliation */}
+            <EnterView index={3} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="flex-row items-center gap-2 mb-1">
+                <CreditCard size={18} className="text-primary" />
+                <Text accessibilityRole="header" className="text-base font-semibold text-foreground flex-1 min-w-0">
+                  {`Payment History (${expense.payments?.length || 0})`}
                 </Text>
               </View>
-            )}
-          </View>
+
+              {expense.payments?.length ? (
+                <View>
+                  {expense.payments.map((p: any, index: number) => {
+                    const isReconciled = p.verificationStatus === 'RECONCILED';
+                    return (
+                      <View key={p._id}>
+                        {index > 0 ? <View className="h-px bg-border" /> : null}
+                        <View className="gap-1.5 py-3">
+                          <View className="flex-row items-start justify-between gap-2">
+                            <View className="flex-1 min-w-0">
+                              <Text className="text-base font-semibold text-foreground">
+                                {formatCurrency(p.amount)}
+                              </Text>
+                              <Text className="text-xs font-medium text-muted-foreground mt-0.5">
+                                {p.paymentMethod}
+                                {p.paymentApplication && p.paymentApplication !== 'NOT_SPECIFIED'
+                                  ? ` · ${p.paymentApplication}`
+                                  : ''}
+                                {p.fundingSource
+                                  ? ` · ${String(p.fundingSource).replace(/_/g, ' ')}`
+                                  : ''}
+                              </Text>
+                            </View>
+
+                            <StatusBadge
+                              label="Paid"
+                              variant="success"
+                              size="sm"
+                            />
+                          </View>
+
+                          {p.transactionReference ? (
+                            <Text className="text-2xs font-mono text-muted-foreground">
+                              Ref: {p.transactionReference}
+                            </Text>
+                          ) : null}
+
+                          <View className="flex-row items-center justify-between">
+                            <Text className="text-2xs font-medium text-muted-foreground">
+                              {new Date(p.paymentDate).toLocaleDateString()}
+                            </Text>
+
+                            <View className="flex-row items-center gap-1">
+                              <CheckCircle2 size={13} className="text-success" />
+                              <Text className="text-2xs font-semibold text-success">
+                                Completed
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              ) : (
+                <View className="mt-2 rounded-xl bg-muted py-4 items-center">
+                  <Text className="text-xs font-medium text-muted-foreground">
+                    No payment records found.
+                  </Text>
+                </View>
+              )}
+            </EnterView>
+          </ResponsiveContainer>
         </ScrollView>
       ) : null}
 
@@ -730,10 +740,12 @@ export default function ExpenseDetailsScreen() {
           onBackPress={() => setShowPayment(false)}
         >
           <ScrollView
-            className="flex-1 px-4"
-            contentContainerClassName="gap-3.5 pb-20 pt-2"
+            className="flex-1"
+            contentContainerClassName="pb-20 pt-2"
+            keyboardShouldPersistTaps="handled"
           >
-            <View className="gap-3 rounded-2xl border border-border bg-card p-4">
+            <ResponsiveContainer size="form">
+            <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
               <TextInput
                 label="Payment Amount (₹)"
                 required
@@ -781,19 +793,20 @@ export default function ExpenseDetailsScreen() {
                 onChangeText={(v) => set('transactionReference', v)}
               />
 
-              <View className="pt-2 gap-2">
-                <Button loading={saving} onPress={savePayment} className="w-full">
-                  <Text className="text-white font-bold text-base">Save Payment</Text>
+              <View className="pt-2 gap-2.5">
+                <Button size="lg" loading={saving} onPress={savePayment} className="w-full">
+                  Save Payment
                 </Button>
                 <Button
                   variant="outline"
                   onPress={() => setShowPayment(false)}
                   className="w-full"
                 >
-                  <Text className="font-semibold text-sm">Cancel</Text>
+                  Cancel
                 </Button>
               </View>
             </View>
+            </ResponsiveContainer>
           </ScrollView>
         </ScreenShell>
       </Modal>
@@ -812,23 +825,25 @@ export default function ExpenseDetailsScreen() {
           onBackPress={() => setShowOnline(false)}
         >
           <ScrollView
-            className="flex-1 px-4"
-            contentContainerClassName="gap-3.5 pb-20 pt-2"
+            className="flex-1"
+            contentContainerClassName="pb-20 pt-2"
+            keyboardShouldPersistTaps="handled"
           >
-            <View className="gap-3 rounded-2xl border border-border bg-card p-4">
-              <View className="rounded-xl bg-muted/40 p-3 gap-1">
-                <Text className="text-xs font-bold text-foreground">
+            <ResponsiveContainer size="form">
+            <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="rounded-xl bg-muted p-3 gap-1">
+                <Text className="text-sm font-semibold text-foreground">
                   Vendor: {expense?.vendor?.name || 'Not specified'}
                 </Text>
-                <Text className="text-xs font-mono text-primary">
+                <Text className="text-xs font-mono text-muted-foreground">
                   UPI ID: {expense?.vendor?.upiId || 'Missing'}
                 </Text>
-                <Text className="text-xs font-semibold text-foreground mt-1">
+                <Text className="text-sm font-semibold text-foreground mt-1">
                   Amount: {formatCurrency(payment.amount || expense?.outstandingAmount)}
                 </Text>
               </View>
 
-              <Text className="text-xs font-bold text-foreground mt-1">
+              <Text className="text-xs font-semibold text-foreground">
                 Choose UPI Payment App
               </Text>
               <View className="gap-2">
@@ -838,14 +853,16 @@ export default function ExpenseDetailsScreen() {
                     <Pressable
                       key={app.value}
                       onPress={() => setOnlineApp(app)}
-                      className={`rounded-xl border p-3 flex-row items-center justify-between ${
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: isSelected }}
+                      className={`min-h-touch rounded-xl border p-3 flex-row items-center justify-between active:opacity-80 ${
                         isSelected
                           ? 'border-primary bg-primary/10'
                           : 'border-border bg-card'
                       }`}
                     >
-                      <View>
-                        <Text className="font-bold text-foreground text-sm">
+                      <View className="flex-1 min-w-0">
+                        <Text className="font-semibold text-foreground text-sm">
                           {app.label}
                         </Text>
                         <Text className="text-xs text-muted-foreground mt-0.5">
@@ -853,7 +870,7 @@ export default function ExpenseDetailsScreen() {
                         </Text>
                       </View>
                       {isSelected ? (
-                        <CheckCircle2 size={18} className="text-primary" />
+                        <CheckCircle2 size={20} className="text-primary" />
                       ) : null}
                     </Pressable>
                   );
@@ -868,39 +885,43 @@ export default function ExpenseDetailsScreen() {
                 onChangeText={(v) => set('amount', v)}
               />
 
-              <View className="pt-2 gap-2">
-                <Button loading={saving} onPress={payOnline} className="w-full">
-                  <Text className="text-white font-bold text-base">
-                    Continue to {onlineApp.label}
-                  </Text>
+              <View className="pt-2 gap-2.5">
+                <Button size="lg" loading={saving} onPress={payOnline} className="w-full">
+                  {`Continue to ${onlineApp.label}`}
                 </Button>
                 <Button
                   variant="outline"
                   onPress={() => setShowOnline(false)}
                   className="w-full"
                 >
-                  <Text className="font-semibold text-sm">Cancel</Text>
+                  Cancel
                 </Button>
               </View>
             </View>
+            </ResponsiveContainer>
           </ScrollView>
         </ScreenShell>
       </Modal>
 
       {/* Modal: Outcome Feedback */}
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={Boolean(attempt)} transparent animationType="fade">
-        <View className="flex-1 justify-end bg-black/40">
-          <View className="bg-background p-5 rounded-t-3xl gap-3.5 border-t border-border">
-            <Text className="text-lg font-extrabold text-foreground">
-              Verify UPI Payment Outcome
-            </Text>
-            <Text className="text-xs text-muted-foreground">
-              External UPI apps do not automatically return execution confirmation to NAHOM.
-            </Text>
+        <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
+          <View
+            className="w-full self-center bg-popover px-5 pt-5 rounded-t-3xl gap-4 shadow-2xl"
+            style={{ maxWidth: 640, paddingBottom: Math.max(insets.bottom, 20) }}
+          >
+            <View className="gap-1">
+              <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
+                Verify UPI Payment Outcome
+              </Text>
+              <Text className="text-xs font-medium text-muted-foreground">
+                External UPI apps do not automatically return execution confirmation to NAHOM.
+              </Text>
+            </View>
 
             {returnedResponse ? (
-              <View className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-2.5">
-                <Text className="text-xs text-amber-700 dark:text-amber-400 font-medium">
+              <View className="rounded-xl bg-warning-soft border border-warning/20 p-3">
+                <Text className="text-xs text-foreground font-medium">
                   UPI status: {returnedResponse.status}. Suggested: {suggestedOutcome || 'UNKNOWN'}
                 </Text>
               </View>
@@ -913,23 +934,23 @@ export default function ExpenseDetailsScreen() {
               onChangeText={setOutcomeRef}
             />
 
-            <View className="gap-2 pt-1">
+            <View className="gap-2.5 pt-1">
               <Button loading={outcomeSaving} onPress={() => saveOutcome('COMPLETED')}>
-                <Text className="text-white font-bold text-sm">Payment Succeeded</Text>
+                Payment Succeeded
               </Button>
               <Button
-                variant="outline"
+                variant="destructive-outline"
                 disabled={outcomeSaving}
                 onPress={() => saveOutcome('NOT_COMPLETED')}
               >
-                <Text className="font-semibold text-sm text-destructive">Payment Failed / Cancelled</Text>
+                Payment Failed / Cancelled
               </Button>
               <Button
                 variant="outline"
                 disabled={outcomeSaving}
                 onPress={() => saveOutcome('UNKNOWN')}
               >
-                <Text className="font-semibold text-sm">Status Unknown (Verify Later)</Text>
+                Status Unknown (Verify Later)
               </Button>
             </View>
           </View>

@@ -25,45 +25,56 @@ export const AuditTrailTimeline = ({
   const getStatusIcon = (status: AuditEvent['status']) => {
     switch (status) {
       case 'success':
-        return <CheckCircle2 size={16} className="text-emerald-500 bg-card rounded-full" />;
+        return <CheckCircle2 size={16} className="text-success" />;
       case 'pending':
-        return <Clock size={16} className="text-amber-500 bg-card rounded-full" />;
+        return <Clock size={16} className="text-warning" />;
       case 'error':
-        return <AlertCircle size={16} className="text-destructive bg-card rounded-full" />;
+        return <AlertCircle size={16} className="text-danger" />;
+    }
+  };
+
+  const getStatusWell = (status: AuditEvent['status']) => {
+    switch (status) {
+      case 'success':
+        return 'bg-success-soft';
+      case 'pending':
+        return 'bg-warning-soft';
+      case 'error':
+        return 'bg-danger-soft';
     }
   };
 
   return (
-    <View className={cn('ps-2', className)}>
+    <View className={cn('ps-1', className)}>
       {events.map((event, index) => {
         const isLast = index === events.length - 1;
-        
+
         return (
-          <View key={event.id} className="flex-row">
+          <View key={event.id} className="flex-row gap-3">
             {/* Timeline Line & Icon */}
-            <View className="items-center me-3.5">
-              <View className="z-10 mt-1 h-6 w-6 items-center justify-center rounded-full bg-secondary border border-border">
+            <View className="items-center">
+              <View className={cn('z-10 h-7 w-7 items-center justify-center rounded-full', getStatusWell(event.status))}>
                 {getStatusIcon(event.status)}
               </View>
               {!isLast && (
-                <View className="w-[2px] flex-1 bg-border mt-1 mb-1" />
+                <View className="my-1 w-px flex-1 bg-border" />
               )}
             </View>
-            
+
             {/* Content */}
-            <View className={cn('flex-1 pb-6', isLast && 'pb-0')}>
-              <Text className="text-[14px] font-semibold font-sans text-foreground">
+            <View className={cn('min-w-0 flex-1 pb-6', isLast && 'pb-0')}>
+              <Text className="text-sm font-semibold text-foreground">
                 {event.title}
               </Text>
-              <Text className="mt-0.5 text-xs font-sans text-muted-foreground">
+              <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {event.description}
               </Text>
-              <View className="mt-2 flex-row items-center justify-between">
-                <Text className="text-[11px] text-muted-foreground/80 font-mono">
+              <View className="mt-2 flex-row items-center justify-between gap-2">
+                <Text className="text-2xs font-medium text-muted-foreground">
                   {event.timestamp}
                 </Text>
                 {event.actor && (
-                  <Text className="text-[11px] font-medium font-sans text-muted-foreground">
+                  <Text numberOfLines={1} className="min-w-0 shrink text-2xs font-medium text-muted-foreground">
                     By {event.actor}
                   </Text>
                 )}

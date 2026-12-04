@@ -201,14 +201,14 @@ export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>
       <View
         ref={ref}
         className={cn(
-          'border border-dashed border-border rounded-lg p-3 bg-card/40',
+          'gap-2',
           className
         )}
         {...props}
       >
         {/* Attachment List */}
         {attachments.length > 0 && (
-          <View className="mb-2">
+          <View className="gap-2">
             {attachments.map((file, index) => {
               const fileName = file.name || file.filename || 'Attachment';
               const fileType = file.type || '';
@@ -219,33 +219,33 @@ export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>
               return (
                 <View
                   key={`${resolvedUri}-${index}`}
-                  className="flex-row items-center justify-between bg-muted rounded-md p-2 mb-2"
+                  className="flex-row items-center justify-between rounded-xl bg-muted p-2.5"
                 >
-                  <View className="flex-row items-center flex-1 mr-2">
-                    <View className="w-10 h-10 rounded bg-background items-center justify-center mr-2.5 shrink-0 border border-border/40 overflow-hidden">
+                  <View className="me-2 min-w-0 flex-1 flex-row items-center">
+                    <View className="me-3 h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-card">
                       {isImg && resolvedUri ? (
-                        <RNImage 
-                          source={{ uri: resolvedUri }} 
-                          className="w-full h-full"
+                        <RNImage
+                          source={{ uri: resolvedUri }}
+                          className="h-full w-full"
                           resizeMode="cover"
                         />
                       ) : (
                         <Icon
                           as={FileText}
-                          size={16}
-                          className="text-foreground"
+                          size={20}
+                          className="text-primary"
                         />
                       )}
                     </View>
-                    <View className="flex-1">
+                    <View className="min-w-0 flex-1">
                       <Text
-                        className="text-xs font-semibold text-foreground"
+                        className="text-sm font-semibold text-foreground"
                         numberOfLines={1}
                       >
                         {fileName}
                       </Text>
                       {formattedSize ? (
-                        <Text className="text-[10px] text-muted-foreground mt-0.5">
+                        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
                           {formattedSize}
                         </Text>
                       ) : null}
@@ -255,11 +255,11 @@ export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>
                   <Pressable
                     onPress={() => onRemove(index)}
                     hitSlop={8}
-                    className="p-1 rounded-full active:bg-destructive/20 shrink-0"
+                    className="h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card active:bg-danger-soft"
                     accessibilityRole="button"
                     accessibilityLabel={`Remove ${file.name}`}
                   >
-                    <Icon as={X} size={16} className="text-muted-foreground hover:text-destructive" />
+                    <Icon as={X} size={16} className="text-muted-foreground" />
                   </Pressable>
                 </View>
               );
@@ -272,20 +272,20 @@ export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>
           <Pressable
             onPress={handleAddPress}
             className={cn(
-              'flex-row items-center justify-center p-3 rounded-md bg-muted/60 active:bg-muted border border-dashed border-border/60',
+              'min-h-[52px] flex-row items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-input bg-card p-3 active:bg-muted',
               Platform.select({ web: 'cursor-pointer select-none transition-colors' })
             )}
             accessibilityRole="button"
             accessibilityLabel="Add attachment"
           >
-            <Icon as={Plus} size={18} className="text-muted-foreground mr-1.5" />
-            <Text className="text-sm font-medium text-muted-foreground">
+            <Icon as={Plus} size={18} className="text-primary" />
+            <Text className="text-sm font-semibold text-primary-ink">
               Add Attachment
             </Text>
           </Pressable>
         ) : (
-          <View className="p-2 items-center justify-center">
-            <Text className="text-xs text-muted-foreground font-medium">
+          <View className="items-center justify-center p-2">
+            <Text className="text-xs font-medium text-muted-foreground">
               {attachments.length}/{maxFiles} files (Maximum reached)
             </Text>
           </View>

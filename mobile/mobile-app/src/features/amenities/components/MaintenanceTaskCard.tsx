@@ -88,10 +88,10 @@ export function MaintenanceTaskCard({
             variant="outline"
             size="sm"
             onPress={() => onEdit(task)}
-            className="py-1 px-3 border-blue-500/30 bg-blue-500/10 active:bg-blue-500/20"
+            className="py-1 px-3 border-info/20 bg-info-soft active:bg-info/20"
             accessibilityLabel={`Edit maintenance task ${title}`}
           >
-            <Text className="text-blue-600 dark:text-blue-400 text-xs font-bold">Edit Task</Text>
+            <Text className="text-info text-xs font-bold">Edit Task</Text>
           </Button>
         )}
 
@@ -100,7 +100,7 @@ export function MaintenanceTaskCard({
             variant="destructive"
             size="sm"
             onPress={() => onDelete(task)}
-            className="py-1 px-3 bg-red-600 active:bg-red-700"
+            className="px-3"
             accessibilityLabel={`Cancel maintenance task ${title}`}
           >
             <Text className="text-white text-xs font-semibold">Cancel Block</Text>

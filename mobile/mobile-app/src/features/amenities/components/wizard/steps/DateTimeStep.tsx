@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { CalendarX, Clock } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { AmenityFacility, AmenityAvailabilityResult } from '../../../types/amenityDomain.types';
 import { ApiDailySlot } from '../../../services/amenityManagementService';
@@ -63,6 +64,7 @@ export function DateTimeStep({
   error,
 }: DateTimeStepProps) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const tz = facility.timezone || 'Asia/Kolkata';
   const overnight = isOvernightFacility(facility);
   const loan = isLoanFacility(facility);
@@ -97,15 +99,15 @@ export function DateTimeStep({
   return (
     <View className="gap-4">
       <View>
-        <Text variant="large" className="font-bold text-foreground">
+        <Text variant="large" className="text-lg font-bold tracking-tight text-foreground">
           {t('amenity_booking_when_title', 'When would you like to book?')}
         </Text>
-        <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed">
+        <Text variant="muted" className="mt-1 text-xs font-medium text-muted-foreground">
           {t('amenity_booking_when_sub', 'Times are shown in the facility time zone ({tz}).', { tz })}
         </Text>
       </View>
 
-      <View className="bg-card p-4 rounded-2xl border border-border/80 shadow-2xs gap-2">
+      <View className="gap-2 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
         <DatePicker
           label={dateLabel}
           value={toDate(selectedDate)}
@@ -114,14 +116,14 @@ export function DateTimeStep({
           maxDate={maxDate}
         />
         {facility.advanceBookingDays ? (
-          <Text variant="muted" className="text-[11px]">
+          <Text variant="muted" className="text-2xs font-medium text-muted-foreground">
             {t('amenity_booking_advance_window', 'Bookings open up to {days} day(s) ahead.', { days: facility.advanceBookingDays })}
           </Text>
         ) : null}
       </View>
 
-      <View className="bg-card p-4 rounded-2xl border border-border/80 shadow-2xs gap-3">
-        <Text className="font-semibold text-sm text-foreground">{windowsTitle}</Text>
+      <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <Text className="text-base font-semibold text-foreground">{windowsTitle}</Text>
         {slotsLoading ? (
           <View className="gap-2">
             <Skeleton className="h-9 w-full rounded-xl" />
@@ -147,18 +149,16 @@ export function DateTimeStep({
                     accessibilityState={{ selected: isSelected }}
                     accessibilityLabel={`${t('amenity_booking_select_window', 'Select')} ${slot.label}`}
                     className={cn(
-                      'w-[48.5%] min-h-[64px] rounded-xl border p-2.5 items-center justify-center gap-1',
-                      isSelected
-                        ? 'bg-primary/10 border-primary shadow-2xs'
-                        : 'bg-card border-border/80'
+                      'w-[48.5%] min-h-[64px] items-center justify-center gap-1 rounded-xl border p-2.5',
+                      isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
                     )}
                   >
-                    <Clock size={13} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                    <Clock size={14} color={isSelected ? colors.background : colors.mutedForeground} />
                     <Text
                       numberOfLines={1}
                       className={cn(
-                        'text-xs font-semibold text-center',
-                        isSelected ? 'text-primary font-bold' : 'text-foreground'
+                        'text-center text-xs font-semibold',
+                        isSelected ? 'text-background' : 'text-foreground'
                       )}
                     >
                       {slot.label}
@@ -167,8 +167,8 @@ export function DateTimeStep({
                       <Text
                         numberOfLines={1}
                         className={cn(
-                          'text-[10px] text-center font-medium',
-                          isSelected ? 'text-primary/90' : 'text-muted-foreground'
+                          'text-center text-2xs font-medium',
+                          isSelected ? 'text-background' : 'text-muted-foreground'
                         )}
                       >
                         {placesLeft}
@@ -180,9 +180,9 @@ export function DateTimeStep({
             </View>
 
             {selectedSlot && endUtcIso ? (
-              <View className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 flex-row items-center gap-2">
-                <Clock size={13} className="text-primary shrink-0" />
-                <Text className="text-xs font-semibold text-primary flex-1">
+              <View className="flex-row items-center gap-2 rounded-xl bg-primary/10 p-3">
+                <Clock size={14} color={colors.primary} />
+                <Text className="flex-1 text-xs font-semibold text-foreground">
                   {t('amenity_booking_selected', 'Selected')}: {formatBookingWindow(selectedSlot.startUtc, endUtcIso, tz)}
                 </Text>
               </View>
@@ -198,17 +198,17 @@ export function DateTimeStep({
       </View>
 
       {overnight && selectedSlot ? (
-        <View className="bg-card p-4 rounded-2xl border border-border gap-3">
+        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
           <View className="flex-row items-center justify-between">
-            <Text className="font-semibold text-sm text-foreground">{t('amenity_booking_nights', 'Nights')}</Text>
+            <Text className="text-base font-semibold text-foreground">{t('amenity_booking_nights', 'Nights')}</Text>
             <QuantitySelector value={nights} min={1} max={maxStayNights(facility)} onChange={onNightsChange} />
           </View>
         </View>
       ) : null}
 
       {loan && selectedSlot && maxLoanDays > 0 ? (
-        <View className="bg-card p-4 rounded-2xl border border-border gap-3">
-          <Text className="font-semibold text-sm text-foreground">{t('amenity_booking_return', 'Return')}</Text>
+        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text className="text-base font-semibold text-foreground">{t('amenity_booking_return', 'Return')}</Text>
           <View className="flex-row flex-wrap gap-2">
             {loanOptions.map((d) => (
               <Chip

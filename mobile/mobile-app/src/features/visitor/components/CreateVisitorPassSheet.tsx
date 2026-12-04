@@ -64,8 +64,8 @@ export const CreateVisitorPassSheet: React.FC<CreateVisitorPassSheetProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title="Create Visitor Pass">
       <View className="gap-4 pb-2">
         {/* Pass Type Selector Chips */}
-        <View className="gap-1.5">
-          <Text className="text-foreground font-bold text-sm">Pass Type</Text>
+        <View className="gap-2">
+          <Text className="text-xs font-semibold text-foreground">Pass Type</Text>
           <Controller
             control={control}
             name="passType"
@@ -78,15 +78,17 @@ export const CreateVisitorPassSheet: React.FC<CreateVisitorPassSheetProps> = ({
                       key={type.id}
                       onPress={() => onChange(type.id)}
                       activeOpacity={0.8}
-                      className={`px-3 py-2 rounded-xl border ${
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      className={`min-h-touch justify-center px-3.5 rounded-full border ${
                         isSelected
-                          ? 'bg-primary border-primary'
+                          ? 'bg-foreground border-foreground'
                           : 'bg-card border-border'
                       }`}
                     >
                       <Text
-                        className={`text-xs font-bold ${
-                          isSelected ? 'text-primary-foreground' : 'text-foreground'
+                        className={`text-xs font-semibold ${
+                          isSelected ? 'text-background' : 'text-foreground'
                         }`}
                       >
                         {type.label}
@@ -198,7 +200,7 @@ export const CreateVisitorPassSheet: React.FC<CreateVisitorPassSheetProps> = ({
         <Button
           onPress={() => void handleSubmit(handleFormSubmit)()}
           loading={loading}
-          className="mt-2 h-12 rounded-xl"
+          className="mt-2"
         >
           <Text className="font-bold text-primary-foreground text-base">
             Generate Visitor Pass

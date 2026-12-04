@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { LoadingState } from '@/components/ds/LoadingState';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { QRCodeView } from '@/components/ui/QRCodeView';
@@ -53,44 +56,41 @@ export const StaffQrPassModal: React.FC<StaffQrPassModalProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} snapPoints={['75%']}>
-      <View className="p-4 items-center">
+      <ResponsiveContainer size="form" noGutter className="items-center p-4">
         {/* Header Title */}
-        <View className="flex-row items-center justify-center mb-1">
-          <QrCode size={20} className="text-primary me-2" />
-          <Text className="text-lg font-bold text-foreground">
+        <View className="mb-1 flex-row items-center justify-center gap-2">
+          <Icon as={QrCode} size={20} className="text-primary" />
+          <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
             Staff Digital Pass
           </Text>
         </View>
-        <Text className="text-xs text-muted-foreground text-center mb-4">
+        <Text className="mb-4 text-center text-xs font-medium text-muted-foreground">
           Present this official QR code at community security gates for attendance
         </Text>
 
         {/* Loading / Error / QR State */}
         {loading ? (
-          <View className="py-12 items-center justify-center">
-            <ActivityIndicator size="large" color="#2563EB" />
-            <Text className="text-xs text-muted-foreground mt-3">
-              Generating secure attendance token...
-            </Text>
-          </View>
+          <LoadingState variant="spinner" label="Generating secure attendance token..." />
         ) : error ? (
-          <View className="py-8 px-4 items-center">
-            <AlertCircle size={36} className="text-destructive mb-2" />
-            <Text className="text-sm font-semibold text-destructive text-center mb-2">
+          <View accessibilityRole="alert" className="items-center px-4 py-8">
+            <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-danger-soft">
+              <Icon as={AlertCircle} size={26} className="text-danger" />
+            </View>
+            <Text className="mb-1.5 text-center text-base font-semibold text-foreground">
               Failed to Load Pass
             </Text>
-            <Text className="text-xs text-muted-foreground text-center mb-4">
+            <Text className="mb-4 text-center text-xs font-medium text-muted-foreground">
               {error}
             </Text>
-            <Button variant="outline" size="sm" onPress={fetchQr}>
-              <RefreshCw size={14} className="me-1" />
-              <Text className="text-xs font-semibold">Retry</Text>
+            <Button variant="outline" size="sm" leftIcon={RefreshCw} onPress={fetchQr}>
+              Retry
             </Button>
           </View>
         ) : (
           <View className="items-center w-full">
             {/* Visual QR Code Display */}
-            <View className="p-4 rounded-3xl bg-white border border-border shadow-sm items-center justify-center mb-4">
+            {/* QR codes must stay black on white to scan reliably in both themes. */}
+            <View className="mb-4 items-center justify-center rounded-3xl border border-border/60 bg-white p-4 shadow-sm">
               <QRCodeView
                 value={barcodePayload}
                 size={210}
@@ -99,11 +99,11 @@ export const StaffQrPassModal: React.FC<StaffQrPassModalProps> = ({
             </View>
 
             {/* Staff Pass Details */}
-            <View className="w-full rounded-2xl bg-muted/40 border border-border p-3.5 mb-4">
-              <View className="flex-row items-center justify-between mb-3">
-                <View className="flex-row items-center flex-1 me-3">
-                  <StaffAvatar name={staffMember.name} photoUrl={staffMember.photoUrl} size={42} />
-                  <Text className="ms-2.5 text-sm font-bold text-foreground flex-1" numberOfLines={1}>
+            <View className="mb-4 w-full rounded-2xl bg-muted p-4">
+              <View className="mb-3 flex-row items-center justify-between gap-3">
+                <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                  <StaffAvatar name={staffMember.name} photoUrl={staffMember.photoUrl} size={44} />
+                  <Text className="min-w-0 flex-1 text-base font-semibold text-foreground" numberOfLines={1}>
                     {staffMember.name}
                   </Text>
                 </View>
@@ -111,17 +111,18 @@ export const StaffQrPassModal: React.FC<StaffQrPassModalProps> = ({
                   label={staffMember.status}
                   variant={staffMember.status === 'Active' ? 'success' : 'neutral'}
                   size="sm"
+                  className="shrink-0"
                 />
               </View>
 
-              <View className="flex-row items-center justify-between text-xs text-muted-foreground">
-                <Text className="text-xs text-muted-foreground">
-                  Department: <Text className="font-semibold text-foreground">{staffMember.department}</Text>
+              <View className="flex-row items-center justify-between gap-3">
+                <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                  Department: <Text className="text-xs font-semibold text-foreground">{staffMember.department}</Text>
                 </Text>
                 {staffMember.staffCode ? (
-                  <View className="flex-row items-center">
-                    <ShieldCheck size={12} className="text-primary me-1" />
-                    <Text className="text-xs font-bold text-primary">
+                  <View className="shrink-0 flex-row items-center gap-1">
+                    <Icon as={ShieldCheck} size={14} className="text-primary" />
+                    <Text className="text-xs font-bold text-primary-ink">
                       {staffMember.staffCode}
                     </Text>
                   </View>
@@ -130,18 +131,18 @@ export const StaffQrPassModal: React.FC<StaffQrPassModalProps> = ({
             </View>
 
             {/* Gate Instructions */}
-            <View className="w-full p-3 rounded-xl bg-primary/5 border border-primary/20 mb-3">
-              <Text className="text-xs text-primary leading-relaxed text-center">
+            <View className="mb-3 w-full rounded-xl border border-info/20 bg-info-soft p-3">
+              <Text className="text-center text-xs font-medium leading-snug text-foreground">
                 Security guards will record your entry and exit automatically. Multiple daily sessions are supported.
               </Text>
             </View>
           </View>
         )}
 
-        <Button variant="outline" className="w-full mt-2" onPress={onClose}>
-          <Text className="font-semibold">Done</Text>
+        <Button variant="outline" className="mt-2 w-full" onPress={onClose}>
+          Done
         </Button>
-      </View>
+      </ResponsiveContainer>
     </BottomSheet>
   );
 };

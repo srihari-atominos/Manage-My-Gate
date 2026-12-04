@@ -1,9 +1,9 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, PressableProps } from 'react-native';
 import { LucideIcon } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
 import { Text } from './text';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
 
 interface HeaderActionButtonProps extends Omit<PressableProps, 'children'> {
   /** Optional text label. Omit for icon-only compact button. */
@@ -21,8 +21,8 @@ export function HeaderActionButton({
   disabled,
   ...props
 }: HeaderActionButtonProps) {
-  const { colorScheme } = useColorScheme();
-  const iconColor = colorScheme === 'dark' ? '#F9FAFB' : '#111827';
+  const { colors } = useTheme();
+  const iconColor = colors.foreground;
 
   return (
     <Pressable
@@ -33,9 +33,9 @@ export function HeaderActionButton({
       disabled={disabled || loading}
       className={cn(
         label
-          ? 'h-11 min-w-11 max-w-[180px] shrink flex-row items-center justify-center gap-1.5 rounded-full border border-border/80 bg-card px-3 shadow-xs active:bg-secondary'
-          : 'h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-card shadow-xs active:bg-secondary',
-        (disabled || loading) && 'opacity-70',
+          ? 'h-11 min-w-11 max-w-[180px] shrink flex-row items-center justify-center gap-1.5 rounded-full border border-border/60 bg-card px-3.5 shadow-xs active:bg-muted'
+          : 'h-11 w-11 items-center justify-center rounded-full border border-border/60 bg-card shadow-xs active:bg-muted',
+        (disabled || loading) && 'opacity-50',
         className
       )}
       {...props}
@@ -43,11 +43,11 @@ export function HeaderActionButton({
       {loading ? (
         <ActivityIndicator size="small" color={iconColor} />
       ) : (
-        <ActionIcon size={16} color={iconColor} strokeWidth={2.5} />
+        <ActionIcon size={18} color={iconColor} strokeWidth={2.25} />
       )}
       {label ? (
         <Text
-          className="min-w-0 shrink text-[13px] font-extrabold text-foreground"
+          className="min-w-0 shrink text-xs font-bold text-foreground"
           numberOfLines={1}
           minimumFontScale={0.85}
         >

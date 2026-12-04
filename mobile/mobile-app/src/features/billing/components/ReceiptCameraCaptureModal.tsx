@@ -4,6 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { CameraOff, Check, RefreshCcw, SwitchCamera, X } from 'lucide-react-native';
 import { Button } from '@/components/common/Button';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { useTranslation } from '@/src/utils/i18n';
 
 export type ReceiptCaptureFile = {
@@ -78,10 +79,10 @@ export function ReceiptCameraCaptureModal({
       return (
         <View className="flex-1 items-center justify-center gap-3 px-8">
           <View className="h-14 w-14 rounded-full bg-white/10 items-center justify-center"><CameraOff size={28} color="#ffffff" /></View>
-          <Text className="text-white text-center font-bold">{t('camera_access_required', 'Camera Access Needed')}</Text>
-          <Text className="text-white/70 text-center text-xs">{t('allow_camera_receipt_hint', 'Camera access is needed to capture a receipt photo.')}</Text>
+          <Text className="text-white text-center text-base font-semibold">{t('camera_access_required', 'Camera Access Needed')}</Text>
+          <Text className="text-white/70 text-center text-xs font-medium">{t('allow_camera_receipt_hint', 'Camera access is needed to capture a receipt photo.')}</Text>
           <Button variant="default" size="sm" onPress={requestPermission} className="mt-2" accessibilityRole="button" accessibilityLabel={t('continue', 'Continue')}>
-            <Text className="text-white font-bold text-xs">{t('continue', 'Continue')}</Text>
+            <Text className="text-primary-foreground font-bold text-xs">{t('continue', 'Continue')}</Text>
           </Button>
         </View>
       );
@@ -105,14 +106,14 @@ export function ReceiptCameraCaptureModal({
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1 bg-black">
         <View className="flex-row items-center justify-between px-4 pt-12 pb-3">
-          <Pressable onPress={onClose} className="h-10 w-10 rounded-full bg-white/15 items-center justify-center" accessibilityRole="button" accessibilityLabel="Close receipt camera">
+          <Pressable onPress={onClose} className="h-touch w-touch rounded-full bg-white/15 items-center justify-center" accessibilityRole="button" accessibilityLabel="Close receipt camera">
             <X size={20} color="#ffffff" />
           </Pressable>
           <Text className="text-white font-bold">Capture Receipt</Text>
           {!preview && permission?.granted ? (
             <Pressable
               onPress={() => { setCameraReady(false); setFacing((value) => value === 'back' ? 'front' : 'back'); }}
-              className="h-10 w-10 rounded-full bg-white/15 items-center justify-center"
+              className="h-touch w-touch rounded-full bg-white/15 items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel="Switch camera"
             >
@@ -127,8 +128,8 @@ export function ReceiptCameraCaptureModal({
           {error ? <Text className="text-center text-xs text-red-400">{error}</Text> : null}
           {preview ? (
             <View className="w-full flex-row gap-3">
-              <Button variant="outline" className="flex-1" onPress={() => setPreview(null)}><RefreshCcw size={16} color="#ffffff" /><Text className="ml-1.5 text-sm font-bold text-white">Retake</Text></Button>
-              <Button className="flex-1" onPress={usePhoto}><Check size={16} color="#ffffff" /><Text className="ml-1.5 text-sm font-bold text-white">Use Photo</Text></Button>
+              <Button variant="outline" className="flex-1" onPress={() => setPreview(null)}><Icon as={RefreshCcw} size={16} className="text-foreground" /><Text className="ml-1.5 text-sm font-bold text-foreground">Retake</Text></Button>
+              <Button className="flex-1" onPress={usePhoto}><Icon as={Check} size={16} className="text-primary-foreground" /><Text className="ml-1.5 text-sm font-bold text-primary-foreground">Use Photo</Text></Button>
             </View>
           ) : permission?.granted ? (
             <Pressable

@@ -33,6 +33,7 @@ import {
   Check,
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 const STATUS_FILTER_OPTIONS = [
   { label: 'All', value: 'ALL' },
@@ -60,6 +61,7 @@ const CATEGORY_FILTER_OPTIONS = [
 ];
 
 function ManageNoticesContent() {
+  const { colors } = useTheme();
   const router = useRouter();
   const { t, language } = useTranslation();
 
@@ -224,37 +226,40 @@ function ManageNoticesContent() {
     <View className="gap-3 mb-3">
       {/* Filter Mode Switcher (Status vs Priority vs Category) */}
       <View className="flex-row items-center justify-between px-1">
-        <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
           Filter by:
         </Text>
-        <View className="flex-row bg-muted/60 p-0.5 rounded-xl gap-1">
+        <View className="flex-row gap-1 rounded-xl bg-muted p-1">
           <TouchableOpacity
             onPress={() => setFilterType('STATUS')}
-            className={`px-2.5 py-1 rounded-lg ${filterType === 'STATUS' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
+            hitSlop={{ top: 6, bottom: 6 }}
+            className={`min-h-[32px] justify-center rounded-lg px-3 ${filterType === 'STATUS' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: filterType === 'STATUS' }}
           >
-            <Text className={`text-xs font-bold ${filterType === 'STATUS' ? 'text-primary' : 'text-muted-foreground'}`}>
+            <Text className={`text-xs font-bold ${filterType === 'STATUS' ? 'text-foreground' : 'text-muted-foreground'}`}>
               Status
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setFilterType('PRIORITY')}
-            className={`px-2.5 py-1 rounded-lg ${filterType === 'PRIORITY' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
+            hitSlop={{ top: 6, bottom: 6 }}
+            className={`min-h-[32px] justify-center rounded-lg px-3 ${filterType === 'PRIORITY' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: filterType === 'PRIORITY' }}
           >
-            <Text className={`text-xs font-bold ${filterType === 'PRIORITY' ? 'text-primary' : 'text-muted-foreground'}`}>
+            <Text className={`text-xs font-bold ${filterType === 'PRIORITY' ? 'text-foreground' : 'text-muted-foreground'}`}>
               Priority
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setFilterType('CATEGORY')}
-            className={`px-2.5 py-1 rounded-lg ${filterType === 'CATEGORY' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
+            hitSlop={{ top: 6, bottom: 6 }}
+            className={`min-h-[32px] justify-center rounded-lg px-3 ${filterType === 'CATEGORY' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: filterType === 'CATEGORY' }}
           >
-            <Text className={`text-xs font-bold ${filterType === 'CATEGORY' ? 'text-primary' : 'text-muted-foreground'}`}>
+            <Text className={`text-xs font-bold ${filterType === 'CATEGORY' ? 'text-foreground' : 'text-muted-foreground'}`}>
               Category
             </Text>
           </TouchableOpacity>
@@ -308,12 +313,12 @@ function ManageNoticesContent() {
           <Button
             size="sm"
             onPress={() => router.navigate('/(resident)/notices/create')}
-            className="bg-emerald-600 active:bg-emerald-700 flex-row items-center gap-1.5 px-3 py-1.5 rounded-full"
+            className="rounded-full px-3"
             accessibilityRole="button"
             accessibilityLabel="Create New Community Notice"
           >
-            <Plus size={14} color="#ffffff" />
-            <Text className="text-xs font-bold text-white">New Notice</Text>
+            <Plus size={16} color={colors.onPrimary} />
+            <Text className="text-xs font-bold text-primary-foreground">New Notice</Text>
           </Button>
         ) : null
       }
@@ -321,8 +326,8 @@ function ManageNoticesContent() {
       <View className="flex-1 bg-background">
         {/* Error message if any */}
         {error && notices.length === 0 && (
-          <View className="m-4 p-3 bg-destructive/10 rounded-xl border border-destructive/20">
-            <Text className="text-destructive font-semibold text-center">{error}</Text>
+          <View accessibilityRole="alert" className="m-4 rounded-xl border border-danger/20 bg-danger-soft p-3">
+            <Text className="text-center text-xs font-semibold text-danger">{error}</Text>
           </View>
         )}
 

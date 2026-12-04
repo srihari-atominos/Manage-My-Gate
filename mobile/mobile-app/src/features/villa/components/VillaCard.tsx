@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Home, User, Edit2, Search, MoreVertical } from 'lucide-react-native';
+import { Home, User, Edit2, Search } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { Villa } from '../store/villaSlice';
 import { useTranslation } from '@/src/utils/i18n';
@@ -56,36 +58,26 @@ export const VillaCard: React.FC<VillaCardProps> = ({
   const primaryResName = villa.primaryResident?.name || villa.primaryResident?.email;
 
   return (
-    <View className={`mb-4 p-4 bg-card border border-border/40 rounded-3xl shadow-sm ${className}`}>
-      {/* Top Section: Avatar + Details (Left) and Status (Right) */}
-      <View className="flex-row items-start justify-between">
-        {/* Left: Avatar + Identity */}
-        <View className="flex-row items-start flex-1 me-2">
-          {/* Premium Circular Avatar */}
-          <View className="w-12 h-12 rounded-full bg-primary/10 border-2 border-primary/20 items-center justify-center me-3.5 shrink-0 shadow-sm">
-            <Home size={20} className="text-primary" />
+    <View className={`mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}>
+      {/* Identity + status */}
+      <View className="flex-row items-start justify-between gap-2">
+        <View className="min-w-0 flex-1 flex-row items-start gap-3">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <Icon as={Home} size={20} className="text-primary" />
           </View>
 
-          {/* Unit Number, Block, Type */}
-          <View className="flex-1 mt-0.5">
-            <Text
-              className="text-sm phone-md:text-base font-bold text-foreground tracking-tight"
-              numberOfLines={1}
-            >
+          <View className="min-w-0 flex-1">
+            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
               {t('unit_label', 'Unit')} {villa.unitNumber}
             </Text>
 
-            <Text
-              className="text-2xs phone-md:text-xs text-muted-foreground mt-0.5"
-              numberOfLines={1}
-            >
+            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
               {subtitleText}
             </Text>
 
-            {/* Tags Row */}
-            <View className="flex-row items-center flex-wrap gap-2 mt-2">
-              <View className="bg-secondary px-2.5 py-1 rounded-full border border-border/50">
-                <Text className="text-micro font-bold text-secondary-foreground uppercase tracking-wider">
+            <View className="mt-2 flex-row flex-wrap items-center gap-2">
+              <View className="rounded-md bg-muted px-2 py-1">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   {villa.type || 'Apartment'}
                 </Text>
               </View>
@@ -93,8 +85,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
           </View>
         </View>
 
-        {/* Right: Status */}
-        <View className="items-end shrink-0">
+        <View className="shrink-0 items-end">
           <StatusBadge
             label={villa.status || 'Vacant'}
             variant={getStatusVariant(villa.status)}
@@ -103,64 +94,50 @@ export const VillaCard: React.FC<VillaCardProps> = ({
         </View>
       </View>
 
-      {/* Middle Section: Assigned Resident Box (Mimicking User's Assigned Unit Box) */}
+      {/* Assigned resident */}
       {primaryResName ? (
-        <View className="mt-3.5 pt-3.5 border-t border-border/40 gap-2">
-          <View className="flex-row items-center justify-between p-2.5 rounded-2xl bg-emerald-500/10 dark:bg-emerald-900/20 border border-emerald-500/20 shadow-sm">
-            <View className="flex-row items-center flex-1 shrink me-2">
-              <View className="w-6 h-6 rounded-full bg-emerald-500/20 items-center justify-center shrink-0 me-2">
-                <User size={12} color="#10b981" />
-              </View>
-              <View className="flex-row items-center flex-1 shrink">
-                <Text 
-                  className="text-2xs phone-md:text-xs font-bold text-emerald-800 dark:text-emerald-300 shrink"
-                  numberOfLines={1}
-                >
-                  {primaryResName}
-                </Text>
-                <Text 
-                  className="text-micro text-muted-foreground font-medium shrink-0 ms-1"
-                >
-                  | {t('resident', 'Resident')}
-                </Text>
-              </View>
+        <View className="mt-3 flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2.5">
+          <View className="min-w-0 flex-1 flex-row items-center gap-2">
+            <View className="h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success-soft">
+              <Icon as={User} size={14} className="text-success" />
             </View>
-
-            <View className="bg-card border border-border/60 px-2 py-1 rounded-lg shadow-sm shrink">
-              <Text 
-                className="text-micro font-bold text-foreground tracking-wide text-center"
-                numberOfLines={2}
-              >
-                {t('primary', 'Primary')}
+            <View className="min-w-0 flex-1 flex-row items-center">
+              <Text className="shrink text-xs font-semibold text-foreground" numberOfLines={1}>
+                {primaryResName}
+              </Text>
+              <Text className="ms-1 shrink-0 text-2xs font-medium text-muted-foreground">
+                | {t('resident', 'Resident')}
               </Text>
             </View>
           </View>
+
+          <Text className="shrink text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={2}>
+            {t('primary', 'Primary')}
+          </Text>
         </View>
       ) : null}
 
-      {/* Premium Inline Action Buttons */}
-      <View className="flex-row items-center justify-between mt-4 pt-4 border-t border-border/40">
-        <TouchableOpacity 
-          onPress={() => onPress(villa)} 
-          activeOpacity={0.7}
-          className="flex-1 py-3.5 rounded-2xl bg-secondary/80 border border-border/50 active:bg-secondary flex-row items-center justify-center transition-all me-1.5"
+      {/* Actions */}
+      <View className="mt-3 flex-row items-center gap-2 border-t border-border pt-3">
+        <Button
+          variant="secondary"
+          size="sm"
+          leftIcon={Search}
+          onPress={() => onPress(villa)}
+          className="flex-1"
         >
-          <View className="w-6 h-6 rounded-full bg-foreground/5 items-center justify-center shrink-0 me-2">
-            <Search size={13} className="text-foreground" />
-          </View>
-          <Text className="text-xs phone-md:text-sm font-extrabold text-foreground tracking-wide shrink" numberOfLines={1}>{t('view_details', 'View Details')}</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity 
-          onPress={() => onEdit(villa)} 
-          activeOpacity={0.7}
-          className="flex-1 py-3.5 rounded-2xl bg-primary/10 border border-primary/20 active:bg-primary/20 flex-row items-center justify-center transition-all ms-1.5"
+          {t('view_details', 'View Details')}
+        </Button>
+
+        <Button
+          variant="outline"
+          size="sm"
+          leftIcon={Edit2}
+          onPress={() => onEdit(villa)}
+          className="flex-1"
         >
-          <View className="w-6 h-6 rounded-full bg-primary/10 items-center justify-center shrink-0 me-2">
-            <Edit2 size={13} className="text-primary" />
-          </View>
-          <Text className="text-xs phone-md:text-sm font-extrabold text-primary tracking-wide shrink" numberOfLines={1}>{t('edit_unit', 'Edit Unit')}</Text>
-        </TouchableOpacity>
+          {t('edit_unit', 'Edit Unit')}
+        </Button>
       </View>
     </View>
   );

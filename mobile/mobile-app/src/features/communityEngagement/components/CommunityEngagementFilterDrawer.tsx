@@ -25,6 +25,7 @@ import {
   LedgerDatePreset,
 } from '../types/communityEngagement.types';
 import { fetchRoles } from '@/src/features/roleBuilder/services/roleService';
+import { useTheme } from '@/lib/theme';
 import { useTranslation } from '@/src/utils/i18n';
 
 export interface CommunityEngagementFilterDrawerProps {
@@ -45,6 +46,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
   activeTypeFilter = 'ALL',
 }) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
 
   const [datePreset, setDatePreset] = useState<LedgerDatePreset>(filters.datePreset);
   const [startDate, setStartDate] = useState<string>(filters.startDate || '');
@@ -244,16 +246,18 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
               key={scope.id}
               onPress={() => setAudienceScope(scope.id)}
               activeOpacity={0.7}
-              className={`flex-row items-center justify-between p-3 rounded-xl border ${
-                isSelected ? 'bg-primary/10 border-primary' : 'bg-card border-border/70'
+              accessibilityRole="radio"
+              accessibilityState={{ selected: isSelected }}
+              className={`min-h-touch flex-row items-center justify-between rounded-xl border p-3 ${
+                isSelected ? 'border-primary bg-primary/10' : 'border-border/60 bg-card'
               }`}
             >
               <View className="flex-row items-center gap-2.5">
-                <View className="w-4 h-4 rounded-full border items-center justify-center">
-                  {isSelected && <View className="w-2 h-2 rounded-full bg-primary" />}
+                <View className={`h-4 w-4 items-center justify-center rounded-full border ${isSelected ? 'border-primary' : 'border-input'}`}>
+                  {isSelected && <View className="h-2 w-2 rounded-full bg-primary" />}
                 </View>
-                <ScopeIcon size={14} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
-                <Text className={`text-xs font-sans ${isSelected ? 'font-bold text-primary' : 'font-medium text-foreground'}`}>
+                <ScopeIcon size={16} color={isSelected ? colors.primary : colors.mutedForeground} />
+                <Text className={`text-xs font-sans ${isSelected ? 'font-bold text-foreground' : 'font-medium text-foreground'}`}>
                   {scope.label}
                 </Text>
               </View>
@@ -263,16 +267,16 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
       </View>
 
       {audienceScope === 'SPECIFIC_ROLE' && (
-        <View className="pt-2 border-t border-border/40 gap-2">
-          <View className="rounded-2xl border border-border/40 bg-card p-2 shadow-sm">
-            <View className="h-11 flex-row items-center rounded-xl border border-border/80 bg-background/70 px-3.5 shadow-2xs">
+        <View className="gap-2 border-t border-border/60 pt-3">
+          <View>
+            <View className="h-11 flex-row items-center rounded-xl border border-input bg-card px-3.5">
               <Icon as={Search} size={18} className="text-muted-foreground me-2.5 shrink-0" />
               <RNTextInput
                 value={roleSearch}
                 onChangeText={setRoleSearch}
                 placeholder={t('search_roles')}
-                placeholderTextColor="#9ca3af"
-                className="h-full min-w-0 flex-1 p-0 font-sans text-[13px] font-medium text-foreground"
+                placeholderTextColor={colors.subtle}
+                className="h-full min-w-0 flex-1 p-0 font-sans text-xs font-medium text-foreground"
               />
             </View>
           </View>
@@ -312,7 +316,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
       </View>
 
       {datePreset === 'CUSTOM' || startDate || endDate ? (
-        <View className="gap-3 pt-2 border-t border-border/40">
+        <View className="gap-3 border-t border-border/60 pt-3">
           <DatePicker
             label={t('start_date', 'Start Date')}
             value={startDate ? new Date(`${startDate}T00:00:00`) : null}

@@ -95,27 +95,27 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
         {/* Verification Status Header Banner */}
         <View className="items-center justify-center pt-2 pb-1 gap-2">
           <View
-            className={`w-16 h-16 rounded-full items-center justify-center ${
+            className={`h-16 w-16 items-center justify-center rounded-full ${
               isSuccess
-                ? 'bg-emerald-500/20'
+                ? 'bg-success-soft'
                 : requiresServerDecision
-                ? 'bg-amber-500/20'
+                ? 'bg-warning-soft'
                 : isExpired
                 ? 'bg-muted'
-                : 'bg-destructive/20'
+                : 'bg-danger-soft'
             }`}
           >
             <Icon
               as={isSuccess ? CircleCheck : requiresServerDecision ? CircleAlert : isExpired ? Clock : CircleX}
-              size={36}
+              size={32}
               className={
                 isSuccess
-                  ? 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-success'
                   : requiresServerDecision
-                  ? 'text-amber-600 dark:text-amber-400'
+                  ? 'text-warning'
                   : isExpired
                   ? 'text-muted-foreground'
-                  : 'text-destructive'
+                  : 'text-danger'
               }
             />
           </View>
@@ -124,10 +124,8 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
 
           {Boolean(result.message) && (
             <Text
-              className={`text-xs text-center px-4 mt-0.5 ${
-                isSuccess || requiresServerDecision
-                  ? 'text-muted-foreground'
-                  : 'text-destructive font-medium'
+              className={`mt-0.5 px-4 text-center text-xs font-medium ${
+                isSuccess || requiresServerDecision ? 'text-muted-foreground' : 'text-danger'
               }`}
             >
               {result.message}
@@ -136,31 +134,31 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
         </View>
 
         {/* Passholder Summary Card */}
-        <View className="bg-card border border-border rounded-2xl p-3.5 flex-row items-center gap-3">
+        <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-3.5">
           <Avatar
             source={result.visitorPhoto ? { uri: result.visitorPhoto } : null}
             fallback={fallbackInitial}
             size="lg"
-            className="border border-border shrink-0"
+            className="shrink-0 bg-card"
           />
 
-          <View className="flex-1">
-            <Text className="font-bold text-base text-foreground" numberOfLines={1}>
+          <View className="min-w-0 flex-1">
+            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
               {result.visitorName || 'Pass Holder'}
             </Text>
             {Boolean(result.visitorPhone) && (
-              <Text className="text-xs text-muted-foreground mt-0.5">
+              <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {result.visitorPhone}
               </Text>
             )}
-            <View className="flex-row items-center gap-2 mt-1">
+            <View className="mt-1 flex-row flex-wrap items-center gap-2">
               <StatusBadge
                 label={result.passType || 'Standard Pass'}
                 variant={isSuccess ? 'info' : 'neutral'}
                 size="sm"
               />
               {Boolean(result.unitOrVilla) && (
-                <Text className="text-xs font-semibold text-primary">
+                <Text className="text-xs font-semibold text-primary-ink">
                   Unit: {result.unitOrVilla}
                 </Text>
               )}
@@ -199,14 +197,13 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
             <Button
               onPress={onPrimaryAction}
               disabled={loading || primaryActionDisabled}
-              className="w-full h-12 bg-emerald-600 active:bg-emerald-700 flex-row items-center justify-center gap-2"
+              variant="success"
+              leftIcon={DoorOpen}
+              className="w-full"
               accessibilityRole="button"
               accessibilityLabel={primaryActionLabel}
             >
-              <Icon as={DoorOpen} size={18} color="#FFFFFF" />
-              <Text className="text-sm font-bold text-white">
-                {loading ? 'Processing...' : primaryActionLabel}
-              </Text>
+              {loading ? 'Processing...' : primaryActionLabel}
             </Button>
           ) : null}
 
@@ -215,11 +212,11 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
               variant="outline"
               onPress={onExtraAction}
               disabled={loading || extraActionDisabled}
-              className="w-full h-12 flex-row items-center justify-center gap-2 border-border active:bg-secondary/60"
+              className="w-full"
               accessibilityRole="button"
               accessibilityLabel={extraActionLabel}
             >
-              <Text className="text-sm font-bold text-foreground">{extraActionLabel}</Text>
+              {extraActionLabel}
             </Button>
           ) : null}
 
@@ -227,14 +224,12 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
             variant="outline"
             onPress={onSecondaryAction || onClose}
             disabled={loading}
-            className="w-full h-12 flex-row items-center justify-center gap-2 border-border active:bg-secondary/60"
+            leftIcon={RefreshCw}
+            className="w-full"
             accessibilityRole="button"
             accessibilityLabel={secondaryActionLabel}
           >
-            <Icon as={RefreshCw} size={16} className="text-foreground" />
-            <Text className="text-sm font-bold text-foreground">
-              {secondaryActionLabel}
-            </Text>
+            {secondaryActionLabel}
           </Button>
         </View>
       </View>

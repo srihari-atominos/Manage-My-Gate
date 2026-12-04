@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Car, Bike } from 'lucide-react-native';
@@ -23,8 +25,9 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
   onChange,
   error,
 }) => {
+  const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Vehicle Registration Details
@@ -47,10 +50,11 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
               const isSelected = data.vehicleType === type.id;
               const IconComp = type.icon;
               return (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   key={type.id}
                   onPress={() => onChange({ ...data, vehicleType: type.id as any })}
-                  activeOpacity={0.8}
                   className={`flex-1 min-h-11 py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
@@ -63,12 +67,12 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
                   />
                   <Text
                     className={`text-xs font-bold ${
-                      isSelected ? 'text-primary' : 'text-foreground'
+                      isSelected ? 'text-primary-ink' : 'text-foreground'
                     }`}
                   >
                     {type.label}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { PhoneInput } from '@/components/forms/PhoneInput';
@@ -58,6 +60,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
   onRemoveGuest,
   error,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const { t } = useTranslation();
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [newGuestName, setNewGuestName] = useState('');
@@ -88,14 +91,14 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
     <KeyboardAwareScrollView
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 sm:p-5 pb-52 gap-5"
+      contentContainerClassName="p-4 pb-52 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
     >
       {/* Banner */}
-      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-3.5 sm:p-4 flex-row items-center gap-3 sm:gap-3.5">
-        <View className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex-row items-center gap-3">
+        <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
           <Users size={20} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
@@ -109,7 +112,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
       </View>
 
       {/* Card 1: Event Details */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('event_details', '1. Event Details')}
@@ -144,23 +147,22 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
       </View>
 
       {/* Card 2: Event Timing (3-Column Side-by-Side Grid with Generous Spacing) */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-3.5 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3.5 shadow-xs">
         <View className="flex-row items-center justify-between mb-1">
           <Text className="text-sm font-bold text-foreground">
             {t('event_schedule', '2. Event Schedule')}
           </Text>
-          <TouchableOpacity
+          <PressableScale
             onPress={() => setDatePickerOpen(true)}
-            activeOpacity={0.7}
             className="flex-row items-center gap-1.5 bg-primary/10 border border-primary/25 px-3 py-1.5 rounded-xl active:bg-primary/20"
             accessibilityRole="button"
             accessibilityLabel={t('select_event_date', 'Select event date')}
           >
             <Calendar size={14} className="text-primary" />
-            <Text className="text-xs font-bold text-primary">
+            <Text className="text-xs font-bold text-primary-ink">
               {data.visitDate || toLocalDateKey()}
             </Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
 
         {/* Responsive 3-Column Grid */}
@@ -168,7 +170,9 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           {EVENT_TIME_PRESETS.map((preset) => {
             const isSelected = timePreset === preset.id;
             return (
-              <TouchableOpacity
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
                 key={preset.id}
                 onPress={() => {
                   if (preset.id === 'NOW' || preset.id === 'FULL_DAY') {
@@ -187,7 +191,6 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                     });
                   }
                 }}
-                activeOpacity={0.7}
                 className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
@@ -199,8 +202,8 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                   numberOfLines={2}
                   adjustsFontSizeToFit
                   minimumFontScale={0.85}
-                  className={`text-[11px] sm:text-[11.5px] font-semibold text-center leading-tight ${
-                    isSelected ? 'text-primary font-bold' : 'text-foreground'
+                  className={`text-2xs font-semibold text-center leading-tight ${
+                    isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                   }`}
                 >
                   {preset.label}
@@ -208,11 +211,11 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                 <Text
                   numberOfLines={1}
                   variant="muted"
-                  className="text-[10px] text-center leading-3"
+                  className="text-2xs text-center"
                 >
                   {preset.desc}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
@@ -247,7 +250,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
       </View>
 
       {/* Card 3: Guest List (Inline 1-Step Addition with Clean Spacing) */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             3. Guest List ({guests.length} Added)
@@ -305,17 +308,17 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                   <User size={14} className="text-primary" />
                   <Text className="text-xs font-semibold text-foreground">{g.name}</Text>
                   {g.phone ? (
-                    <Text variant="muted" className="text-[11px]">({g.phone})</Text>
+                    <Text variant="muted" className="text-2xs">({g.phone})</Text>
                   ) : null}
                 </View>
                 {onRemoveGuest ? (
-                  <TouchableOpacity
+                  <PressableScale
+                    accessibilityRole="button"
                     onPress={() => onRemoveGuest(g.id)}
                     className="p-1"
-                    activeOpacity={0.7}
                   >
                     <Trash2 size={14} className="text-destructive" />
-                  </TouchableOpacity>
+                  </PressableScale>
                 ) : null}
               </View>
             ))}

@@ -139,10 +139,10 @@ export const QRCodeView: React.FC<QRCodeViewProps> = ({
   const moduleSize = size / totalModules;
 
   return (
-    <View className={cn('items-center justify-center p-3 gap-2', className)}>
-      {/* High-Contrast Pure White Surface for instant Camera Scan */}
+    <View className={cn('items-center justify-center gap-3 p-3', className)}>
+      {/* QR codes must stay black on pure white in both themes so cameras can read them. */}
       <View
-        className="bg-white p-3 rounded-2xl border border-border/60 items-center justify-center shadow-sm"
+        className="items-center justify-center rounded-2xl border border-border/60 bg-white p-3 shadow-xs"
         style={{ width: size + 24, height: size + 24 }}
       >
         <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
@@ -168,7 +168,7 @@ export const QRCodeView: React.FC<QRCodeViewProps> = ({
       </View>
 
       {caption ? (
-        <Text variant="muted" className="text-xs text-center font-medium mt-1">
+        <Text className="text-center text-xs font-medium text-muted-foreground">
           {caption}
         </Text>
       ) : null}

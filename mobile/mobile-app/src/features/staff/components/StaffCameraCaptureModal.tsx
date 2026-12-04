@@ -3,9 +3,11 @@ import { View, Modal, Pressable, Image, ActivityIndicator, Platform } from 'reac
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { CameraOff, RefreshCcw, SwitchCamera, X, Check } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 import type { StaffPhotoFile } from '../services/staffService';
 
 interface StaffCameraCaptureModalProps {
@@ -18,6 +20,9 @@ interface StaffCameraCaptureModalProps {
 const OUTPUT_SIZE = 720;
 const OUTPUT_QUALITY = 0.75;
 
+// The viewfinder is always a black stage, so its controls stay white in both themes.
+const ON_CAMERA = '#ffffff';
+
 /**
  * Live in-app camera for staff photos (native and web). The person is framed in a face guide, the photo
  * is taken with one tap, previewed, and only then accepted. The result is centre-cropped to a square and
@@ -25,6 +30,8 @@ const OUTPUT_QUALITY = 0.75;
  */
 export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = ({ visible, onClose, onCaptured }) => {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const cameraRef = useRef<any>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<'front' | 'back'>('front');
@@ -91,7 +98,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
     if (!permission) {
       return (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#ffffff" />
+          <ActivityIndicator color={ON_CAMERA} />
         </View>
       );
     }
@@ -99,15 +106,15 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
     if (!permission.granted) {
       return (
         <View className="flex-1 items-center justify-center gap-3 px-8">
-          <View className="h-14 w-14 rounded-full bg-white/10 items-center justify-center">
-            <CameraOff size={28} color="#ffffff" />
+          <View className="h-16 w-16 items-center justify-center rounded-full bg-white/10">
+            <CameraOff size={28} color={ON_CAMERA} />
           </View>
-          <Text className="text-white font-bold text-center">{t('camera_access_required', 'Camera Access Needed')}</Text>
-          <Text className="text-white/60 text-xs text-center">
+          <Text className="text-center text-lg font-bold tracking-tight text-white">{t('camera_access_required', 'Camera Access Needed')}</Text>
+          <Text className="max-w-xs text-center text-xs font-medium text-white/70">
             {t('staff_photo_camera_hint', 'Allow camera access to take a photo of the staff member.')}
           </Text>
-          <Button variant="default" size="sm" onPress={requestPermission} className="mt-2">
-            <Text className="text-white font-bold text-xs">{t('continue', 'Continue')}</Text>
+          <Button variant="default" size="sm" onPress={requestPermission} className="mt-2 px-6">
+            {t('continue', 'Continue')}
           </Button>
         </View>
       );
@@ -141,7 +148,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
               borderStyle: 'dashed',
             }}
           />
-          <Text className="text-white/90 text-xs font-semibold mt-4 px-6 text-center">
+          <Text className="mt-4 px-6 text-center text-xs font-semibold text-white/90">
             {t('staff_photo_frame_hint', 'Centre the face in the oval, with good light')}
           </Text>
         </View>
@@ -153,16 +160,19 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1 bg-black">
         {/* Top bar */}
-        <View className="flex-row items-center justify-between px-4 pt-12 pb-3 z-10">
+        <View
+          className="z-10 flex-row items-center justify-between px-4 pb-3"
+          style={{ paddingTop: Math.max(insets.top, 12) + 8 }}
+        >
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel={t('close', 'Close')}
-            className="h-10 w-10 rounded-full bg-white/15 items-center justify-center"
+            className="h-touch w-touch items-center justify-center rounded-full bg-white/15 active:opacity-70"
           >
-            <X size={20} color="#ffffff" />
+            <X size={20} color={ON_CAMERA} />
           </Pressable>
-          <Text className="text-white font-bold">{t('staff_photo', 'Staff Photo')}</Text>
+          <Text accessibilityRole="header" className="text-base font-bold text-white">{t('staff_photo', 'Staff Photo')}</Text>
           {!preview && permission?.granted ? (
             <Pressable
               onPress={() => {
@@ -171,30 +181,42 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
               }}
               accessibilityRole="button"
               accessibilityLabel={t('switch_camera', 'Switch camera')}
-              className="h-10 w-10 rounded-full bg-white/15 items-center justify-center"
+              className="h-touch w-touch items-center justify-center rounded-full bg-white/15 active:opacity-70"
             >
-              <SwitchCamera size={20} color="#ffffff" />
+              <SwitchCamera size={20} color={ON_CAMERA} />
             </Pressable>
           ) : (
-            <View className="h-10 w-10" />
+            <View className="h-touch w-touch" />
           )}
         </View>
 
         <View className="flex-1">{renderBody()}</View>
 
         {/* Controls */}
-        <View className="px-6 pt-4 pb-10 items-center gap-3 bg-black">
-          {error ? <Text className="text-red-400 text-xs text-center">{error}</Text> : null}
+        <View
+          className="items-center gap-3 bg-black px-6 pt-4"
+          style={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}
+        >
+          {error ? (
+            <Text accessibilityRole="alert" className="text-center text-xs font-medium text-red-400">
+              {error}
+            </Text>
+          ) : null}
 
           {preview ? (
-            <View className="flex-row items-center gap-3 w-full">
-              <Button variant="outline" className="flex-1" onPress={() => setPreview(null)} disabled={saving}>
-                <RefreshCcw size={16} color="#ffffff" />
-                <Text className="text-white font-bold text-sm ms-1.5">{t('retake', 'Retake')}</Text>
+            <View className="w-full max-w-[520px] flex-row items-center gap-3 self-center">
+              <Button
+                variant="ghost"
+                className="flex-1 border border-white/30 bg-white/10 active:bg-white/20"
+                onPress={() => setPreview(null)}
+                disabled={saving}
+              >
+                <RefreshCcw size={16} color={ON_CAMERA} />
+                <Text className="text-sm font-bold text-white">{t('retake', 'Retake')}</Text>
               </Button>
               <Button variant="default" className="flex-1" onPress={handleUse} disabled={saving}>
-                {saving ? <ActivityIndicator color="#ffffff" /> : <Check size={16} color="#ffffff" />}
-                <Text className="text-white font-bold text-sm ms-1.5">
+                {saving ? <ActivityIndicator color={colors.onPrimary} /> : <Check size={16} color={colors.onPrimary} />}
+                <Text className="text-sm font-bold text-primary-foreground">
                   {saving ? t('saving', 'Saving...') : t('use_photo', 'Use Photo')}
                 </Text>
               </Button>
@@ -209,7 +231,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
               className="h-[72px] w-[72px] rounded-full border-4 border-white items-center justify-center"
             >
               {capturing ? (
-                <ActivityIndicator color="#ffffff" />
+                <ActivityIndicator color={ON_CAMERA} />
               ) : (
                 <View className="h-[56px] w-[56px] rounded-full bg-white" />
               )}

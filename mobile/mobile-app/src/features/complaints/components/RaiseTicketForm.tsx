@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -15,6 +15,9 @@ import { Text } from '@/components/ui/text';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { PressableScale } from '@/lib/theme/motion';
+import { cn } from '@/lib/utils';
 
 import { useComplaints } from '../hooks/useComplaints';
 import complaintService from '../services/complaintService';
@@ -31,10 +34,10 @@ const CATEGORY_OPTIONS = [
 ];
 
 const PRIORITY_OPTIONS = [
-  { label: 'Low', value: 'Low', color: 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300' },
-  { label: 'Medium', value: 'Medium', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' },
-  { label: 'High', value: 'High', color: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300' },
-  { label: 'Critical', value: 'Critical', color: 'border-destructive/40 bg-destructive/10 text-destructive' },
+  { label: 'Low', value: 'Low', color: 'border-foreground/30 bg-muted', text: 'text-foreground' },
+  { label: 'Medium', value: 'Medium', color: 'border-info/40 bg-info-soft', text: 'text-info' },
+  { label: 'High', value: 'High', color: 'border-warning/40 bg-warning-soft', text: 'text-warning' },
+  { label: 'Critical', value: 'Critical', color: 'border-danger/40 bg-danger-soft', text: 'text-danger' },
 ];
 
 const schema = yup.object({
@@ -162,7 +165,8 @@ export function RaiseTicketForm() {
       subtitle="Report a maintenance issue or community incident"
       iconName="PlusCircle"
     >
-      <ScrollContainer contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
+      <ScrollContainer contentContainerStyle={{ paddingVertical: 16, paddingBottom: 110 }}>
+        <ResponsiveContainer size="form">
         {/* Error Banner */}
         {submitError || error ? (
           <View className="mb-4">
@@ -177,8 +181,8 @@ export function RaiseTicketForm() {
         ) : null}
 
         {/* Section 1: Issue Classification */}
-        <View className="bg-card border border-border rounded-2xl p-4 mb-4 gap-4">
-          <Text className="text-sm font-bold text-foreground">Issue Classification</Text>
+        <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Issue Classification</Text>
 
           {/* Category Dropdown */}
           <Controller
@@ -202,38 +206,36 @@ export function RaiseTicketForm() {
               {PRIORITY_OPTIONS.map((p) => {
                 const isSelected = selectedPriority === p.value;
                 return (
-                  <TouchableOpacity
+                  <PressableScale
                     key={p.value}
-                    activeOpacity={0.7}
                     onPress={() => setValue('priority', p.value, { shouldValidate: true })}
-                    className={`flex-1 py-2.5 px-2 rounded-xl border items-center justify-center ${
-                      isSelected
-                        ? p.color + ' border-2 font-bold'
-                        : 'border-border bg-background'
-                    }`}
+                    className={cn(
+                      'min-h-touch flex-1 items-center justify-center rounded-xl border px-2 py-2.5',
+                      isSelected ? p.color : 'border-border bg-card'
+                    )}
                     accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
                     accessibilityLabel={`Set priority to ${p.label}`}
                   >
                     <Text
-                      className={`text-xs ${
-                        isSelected ? 'font-extrabold text-foreground' : 'text-muted-foreground'
-                      }`}
+                      numberOfLines={1}
+                      className={cn('text-xs', isSelected ? cn('font-bold', p.text) : 'font-medium text-muted-foreground')}
                     >
                       {p.label}
                     </Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 );
               })}
             </View>
             {errors.priority ? (
-              <Text className="text-xs text-destructive mt-0.5">{errors.priority.message}</Text>
+              <Text accessibilityRole="alert" className="mt-0.5 text-xs font-medium text-danger">{errors.priority.message}</Text>
             ) : null}
           </View>
         </View>
 
         {/* Section 2: Issue Details */}
-        <View className="bg-card border border-border rounded-2xl p-4 mb-4 gap-4">
-          <Text className="text-sm font-bold text-foreground">Incident Details</Text>
+        <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Incident Details</Text>
 
           {/* Title Input */}
           <Controller
@@ -328,10 +330,10 @@ export function RaiseTicketForm() {
         </View>
 
         {/* Section 3: Photo Attachments */}
-        <View className="bg-card border border-border rounded-2xl p-4 mb-4 gap-3">
+        <View className="mb-4 gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
           <View>
-            <Text className="text-sm font-bold text-foreground">Photo Attachments</Text>
-            <Text className="text-xs text-muted-foreground mt-0.5">
+            <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Photo Attachments</Text>
+            <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
               Attach up to 5 photos to help technicians diagnose the issue faster.
             </Text>
           </View>
@@ -344,6 +346,7 @@ export function RaiseTicketForm() {
             accept="images"
           />
         </View>
+        </ResponsiveContainer>
       </ScrollContainer>
 
       {/* Sticky Bottom Action Bar */}

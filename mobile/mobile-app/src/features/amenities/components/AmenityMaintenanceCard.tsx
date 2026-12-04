@@ -94,7 +94,7 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
       onPress={handleCardPress}
       accessibilityRole="button"
       accessibilityLabel={`${amenity.name} facility card. Tap to view maintenance details.`}
-      className="bg-card rounded-3xl border border-border/80 overflow-hidden mb-4 shadow-sm active:opacity-95"
+      className="bg-card rounded-3xl border border-border/60 overflow-hidden mb-4 shadow-sm active:opacity-95"
     >
       {/* ── Facility Hero Cover Image & Badges ──────────────────────── */}
       <View className="h-40 w-full relative bg-muted overflow-hidden">
@@ -111,12 +111,12 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
         )}
 
         {/* Scrim Overlay */}
-        <View className="absolute inset-0 bg-black/20" />
+        <View className="absolute inset-0 bg-navy/20" />
 
         {/* Top Badges Row */}
         <View className="absolute top-3 inset-x-3 flex-row justify-between items-center z-10">
           {/* Category / Archetype Pill */}
-          <View className="bg-black/75 px-3 py-1 rounded-full flex-row items-center gap-1.5 border border-white/20 shadow-xs">
+          <View className="bg-navy/70 px-3 py-1 rounded-full flex-row items-center gap-1.5 shadow-xs">
             {renderArchetypeIcon()}
             <Text className="text-xs font-bold text-white uppercase tracking-wider">
               {archetypeMeta.label || amenity.category || amenity.type || 'Facility'}
@@ -144,9 +144,9 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
         {/* Bottom Recurring Series Pill on Image */}
         {hasMaintenance && hasRecurring ? (
           <View className="absolute bottom-3 left-3 z-10">
-            <View className="bg-black/75 px-2.5 py-1 rounded-lg border border-white/20 shadow-xs flex-row items-center gap-1">
+            <View className="bg-navy/70 px-2.5 py-1 rounded-lg shadow-xs flex-row items-center gap-1">
               <Repeat size={11} color="#FFFFFF" />
-              <Text className="text-[10px] font-bold text-white tracking-wide">
+              <Text className="text-2xs font-bold text-white tracking-wide">
                 Recurring Series
               </Text>
             </View>
@@ -184,9 +184,9 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
               className={`w-2 h-2 rounded-full ${
                 hasMaintenance
                   ? isProgress
-                    ? 'bg-red-500'
-                    : 'bg-amber-500'
-                  : 'bg-emerald-500'
+                    ? 'bg-danger'
+                    : 'bg-warning'
+                  : 'bg-success'
               }`}
             />
             <Text
@@ -194,9 +194,9 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
               className={`text-xs font-semibold ${
                 hasMaintenance
                   ? isProgress
-                    ? 'text-red-600 dark:text-red-400'
-                    : 'text-amber-600 dark:text-amber-400'
-                  : 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-danger'
+                    : 'text-warning'
+                  : 'text-success'
               }`}
             >
               {hasMaintenance
@@ -209,7 +209,7 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
 
           {/* Tap Affordance Callout */}
           <View className="flex-row items-center gap-0.5">
-            <Text className="text-xs font-semibold text-primary">
+            <Text className="text-xs font-semibold text-primary-ink">
               Tap to view details
             </Text>
             <ChevronRight size={14} className="text-primary" />

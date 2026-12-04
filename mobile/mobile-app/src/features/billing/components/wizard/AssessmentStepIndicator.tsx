@@ -17,8 +17,12 @@ export const AssessmentStepIndicator: React.FC<AssessmentStepIndicatorProps> = (
   currentStepIndex,
 }) => {
   return (
-    <View className="px-5 pt-3 pb-2 bg-card border-b border-border">
-      <View className="flex-row items-center gap-1.5 mb-2">
+    <View
+      className="border-b border-border bg-card px-5 pb-3 pt-3"
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 1, max: steps.length, now: currentStepIndex + 1 }}
+    >
+      <View className="mb-2.5 flex-row items-center gap-1.5">
         {steps.map((step, idx) => {
           const isActive = idx === currentStepIndex;
           const isCompleted = idx < currentStepIndex;
@@ -26,21 +30,17 @@ export const AssessmentStepIndicator: React.FC<AssessmentStepIndicatorProps> = (
             <View
               key={step.key}
               className={`h-1.5 flex-1 rounded-full ${
-                isCompleted
-                  ? 'bg-primary'
-                  : isActive
-                  ? 'bg-primary'
-                  : 'bg-muted'
+                isCompleted || isActive ? 'bg-primary' : 'bg-muted'
               }`}
             />
           );
         })}
       </View>
-      <View className="flex-row justify-between items-center">
-        <Text className="text-xs font-extrabold text-foreground">
+      <View className="flex-row items-center justify-between gap-3">
+        <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground" numberOfLines={1}>
           {steps[currentStepIndex]?.title || ''}
         </Text>
-        <Text className="text-[11px] font-bold text-muted-foreground me-1">
+        <Text className="text-2xs font-semibold text-muted-foreground">
           {currentStepIndex + 1} / {steps.length}
         </Text>
       </View>

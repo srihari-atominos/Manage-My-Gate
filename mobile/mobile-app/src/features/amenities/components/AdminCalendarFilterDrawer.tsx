@@ -190,14 +190,14 @@ export function AdminCalendarFilterDrawer({
     <View className="gap-3 pt-1">
       {/* Search Input for Facilities */}
       <View className="rounded-2xl border border-border/40 bg-card p-2 shadow-sm">
-        <View className="h-11 flex-row items-center rounded-xl border border-border/80 bg-background/70 px-3.5 shadow-2xs">
+        <View className="h-11 flex-row items-center rounded-xl border border-border/60 bg-background/70 px-3.5 shadow-xs">
           <Icon as={Search} size={18} className="text-muted-foreground me-2.5 shrink-0" />
           <RNTextInput
             value={facilitySearch}
             onChangeText={setFacilitySearch}
             placeholder={t('search_facility_or_feature', 'Search facility or feature...')}
             placeholderTextColor="#9ca3af"
-            className="h-full min-w-0 flex-1 p-0 font-sans text-[13px] font-medium text-foreground"
+            className="h-full min-w-0 flex-1 p-0 font-sans text-xs font-medium text-foreground"
           />
           {facilitySearch ? (
             <Pressable onPress={() => setFacilitySearch('')} hitSlop={6} className="rounded-full p-1 active:bg-secondary">

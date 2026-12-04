@@ -1,9 +1,11 @@
 import React from 'react';
 import FeatureDetailScreen from '@/components/dashboard/FeatureDetailScreen';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 export default function AuditLogsScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
 
   return (
     <FeatureDetailScreen
@@ -12,7 +14,7 @@ export default function AuditLogsScreen() {
       sharedSlice="workspaceSlice.js"
       permission="platform:super_admin"
       iconName="FileSpreadsheet"
-      iconColor="#64748b"
+      iconColor={colors.mutedForeground}
       description="View immutable system audit logs, correlation ID tracking, admin security overrides, and sensitive data access logs."
     />
   );

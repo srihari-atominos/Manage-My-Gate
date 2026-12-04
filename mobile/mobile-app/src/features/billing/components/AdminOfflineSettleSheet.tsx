@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, Pressable, Alert, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -16,13 +16,11 @@ import {
   FileCheck,
   Building2,
   Check,
-  Clock,
   CheckCircle2,
   FileText,
   Download,
   Printer,
   ChevronRight,
-  ShieldCheck,
 } from 'lucide-react-native';
 import { Invoice } from '../types';
 import { generateInvoiceHtml, exportInvoiceHtmlDocument } from '../utils/invoicePdfUtility';
@@ -275,24 +273,24 @@ export function AdminOfflineSettleSheet({
           {/* If already settled successfully, show PDF actions and summary */}
           {settledResult ? (
             <View className="gap-4">
-              <View className="bg-status-success/10 border border-status-success/30 rounded-2xl p-5 items-center justify-center">
-                <View className="w-12 h-12 rounded-full bg-status-success/20 items-center justify-center mb-2">
-                  <Icon as={CheckCircle2} size={28} className="text-status-success" />
+              <View className="items-center justify-center rounded-2xl bg-muted p-5">
+                <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-success-soft">
+                  <Icon as={CheckCircle2} size={28} className="text-success" />
                 </View>
-                <Text className="font-extrabold text-lg text-foreground text-center">
+                <Text className="text-center text-lg font-bold tracking-tight text-foreground">
                   Payment Recorded Successfully!
                 </Text>
-                <Text className="text-xs text-muted-foreground text-center mt-1">
+                <Text className="mt-1 text-center text-xs font-medium text-muted-foreground">
                   ₹{amountToSettle.toLocaleString('en-IN')} received via {currentMethodOption.label} for {unitStr}. Notification has been dispatched to {residentStr}.
                 </Text>
 
-                <View className="mt-3 flex-row items-center gap-2">
+                <View className="mt-3 flex-row flex-wrap items-center justify-center gap-2">
                   <StatusBadge
                     label={willBeFullyPaid ? 'FULLY PAID' : 'PARTIALLY PAID'}
                     variant={willBeFullyPaid ? 'success' : 'warning'}
                   />
                   {remainingAfterPayment > 0 ? (
-                    <Text className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                    <Text className="text-xs font-semibold text-warning">
                       Remaining: ₹{remainingAfterPayment.toLocaleString('en-IN')}
                     </Text>
                   ) : null}
@@ -300,8 +298,8 @@ export function AdminOfflineSettleSheet({
               </View>
 
               {/* PDF Actions CTA */}
-              <View className="bg-card border border-border rounded-xl p-4 gap-3">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <View className="gap-3">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   Invoice & Statement Documents
                 </Text>
 
@@ -309,27 +307,27 @@ export function AdminOfflineSettleSheet({
                   <Button
                     variant="outline"
                     size="default"
-                    className="flex-1 flex-row items-center justify-center gap-2 border-primary/40 bg-primary/10"
+                    className="flex-1"
+                    leftIcon={Printer}
                     onPress={() => handlePdfAction('print')}
                     disabled={isExportingPdf}
                     accessibilityRole="button"
                     accessibilityLabel="View PDF Invoice"
                   >
-                    <Icon as={Printer} size={16} className="text-primary" />
-                    <Text className="text-primary font-bold text-sm">View PDF</Text>
+                    View PDF
                   </Button>
 
                   <Button
                     variant="default"
                     size="default"
-                    className="flex-1 flex-row items-center justify-center gap-2 bg-primary"
+                    className="flex-1"
+                    leftIcon={Download}
                     onPress={() => handlePdfAction('download')}
                     disabled={isExportingPdf}
                     accessibilityRole="button"
                     accessibilityLabel="Download PDF Invoice"
                   >
-                    <Icon as={Download} size={16} className="text-primary-foreground" />
-                    <Text className="text-primary-foreground font-bold text-sm">Download PDF</Text>
+                    Download PDF
                   </Button>
                 </View>
               </View>
@@ -342,23 +340,23 @@ export function AdminOfflineSettleSheet({
                 accessibilityRole="button"
                 accessibilityLabel="Close Settlement Sheet"
               >
-                <Text className="font-bold text-sm text-foreground">Done</Text>
+                <Text className="text-sm font-bold text-secondary-foreground">Done</Text>
               </Button>
             </View>
           ) : (
             // Offline Payment Form (All 5 Offline Channels, Full & Custom Amount)
             <View className="gap-4">
               {/* Unit & Due Summary Header */}
-              <View className="bg-muted/40 border border-border/60 rounded-xl p-3.5 flex-row items-center justify-between">
-                <View>
-                  <Text className="text-xs text-muted-foreground">Target Unit & Resident</Text>
-                  <Text className="font-bold text-sm text-foreground">
+              <View className="flex-row items-end justify-between gap-3 rounded-2xl bg-muted p-4">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-xs font-medium text-muted-foreground">Target Unit & Resident</Text>
+                  <Text className="mt-0.5 text-sm font-semibold text-foreground" numberOfLines={2}>
                     {unitStr} ({residentStr})
                   </Text>
                 </View>
-                <View className="items-end">
-                  <Text className="text-xs text-muted-foreground">Current Outstanding</Text>
-                  <Text className="text-base font-extrabold text-status-danger">
+                <View className="shrink-0 items-end">
+                  <Text className="text-xs font-medium text-muted-foreground">Current Outstanding</Text>
+                  <Text className="mt-0.5 text-lg font-extrabold tracking-tight text-danger">
                     ₹{remainingDue.toLocaleString('en-IN')}
                   </Text>
                 </View>
@@ -366,7 +364,7 @@ export function AdminOfflineSettleSheet({
 
               {/* 1. Payment Method: All 5 Channels */}
               <View className="gap-2">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   1. Select Payment Method
                 </Text>
 
@@ -375,66 +373,40 @@ export function AdminOfflineSettleSheet({
                     const isSelected = paymentMethod === method.key;
                     const MethodIcon = method.icon;
                     return (
-                      <TouchableOpacity
+                      <Pressable
                         key={method.key}
-                        activeOpacity={0.8}
                         onPress={() => handleMethodChange(method.key)}
-                        className={`p-2.5 rounded-xl border flex-row items-center gap-2 ${
-                          isSelected
-                            ? method.key === 'CASH'
-                              ? 'bg-emerald-500/10 border-emerald-500'
-                              : 'bg-primary/10 border-primary'
-                            : 'bg-card border-border'
-                        } ${method.key === 'DEMAND_DRAFT' ? 'w-full' : 'flex-1 min-w-[45%]'}`}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: isSelected }}
+                        className={`min-h-touch flex-row items-center gap-2 rounded-xl border p-2.5 active:opacity-80 ${
+                          isSelected ? 'border-foreground bg-muted' : 'border-border bg-card'
+                        } ${method.key === 'DEMAND_DRAFT' ? 'w-full' : 'min-w-[45%] flex-1'}`}
                       >
                         <View
-                          className={`w-8 h-8 rounded-lg items-center justify-center ${
-                            isSelected
-                              ? method.key === 'CASH'
-                                ? 'bg-emerald-500/20'
-                                : 'bg-primary/20'
-                              : 'bg-muted'
+                          className={`h-9 w-9 items-center justify-center rounded-lg ${
+                            isSelected ? 'bg-primary/10' : 'bg-muted'
                           }`}
                         >
                           <Icon
                             as={MethodIcon}
                             size={16}
-                            className={
-                              isSelected
-                                ? method.key === 'CASH'
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-primary'
-                                : 'text-muted-foreground'
-                            }
+                            className={isSelected ? 'text-primary' : 'text-muted-foreground'}
                           />
                         </View>
-                        <View className="flex-1">
-                          <Text
-                            className={`font-bold text-xs ${
-                              isSelected
-                                ? method.key === 'CASH'
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-primary'
-                                : 'text-foreground'
-                            }`}
-                            numberOfLines={1}
-                          >
+                        <View className="min-w-0 flex-1">
+                          <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
                             {method.label}
                           </Text>
-                          <Text className="text-[10px] text-muted-foreground" numberOfLines={1}>
+                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                             {method.sublabel}
                           </Text>
                         </View>
                         {isSelected ? (
-                          <View
-                            className={`w-4 h-4 rounded-full items-center justify-center ${
-                              method.key === 'CASH' ? 'bg-emerald-500' : 'bg-primary'
-                            }`}
-                          >
-                            <Check size={10} color="#ffffff" />
+                          <View className="h-5 w-5 items-center justify-center rounded-full bg-foreground">
+                            <Icon as={Check} size={12} className="text-background" />
                           </View>
                         ) : null}
-                      </TouchableOpacity>
+                      </Pressable>
                     );
                   })}
                 </View>
@@ -442,76 +414,78 @@ export function AdminOfflineSettleSheet({
 
               {/* 2. Amount Mode: Full vs Custom */}
               <View className="gap-2.5">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   2. Settle Amount Mode
                 </Text>
 
                 {/* Option A: Full Amount */}
-                <TouchableOpacity
+                <Pressable
                   onPress={() => setPaymentMode('FULL')}
-                  activeOpacity={0.8}
-                  className={`p-3.5 rounded-xl border flex-row items-center justify-between ${
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: paymentMode === 'FULL' }}
+                  className={`min-h-touch flex-row items-center justify-between gap-2 rounded-xl border p-3.5 active:opacity-80 ${
                     paymentMode === 'FULL'
-                      ? 'bg-status-success/10 border-status-success'
-                      : 'bg-card border-border'
+                      ? 'border-foreground bg-muted'
+                      : 'border-border bg-card'
                   }`}
                 >
-                  <View className="flex-row items-center gap-3">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-3">
                     <View
-                      className={`w-5 h-5 rounded-full border items-center justify-center ${
+                      className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                         paymentMode === 'FULL'
-                          ? 'border-status-success bg-status-success'
-                          : 'border-muted-foreground'
+                          ? 'border-foreground bg-foreground'
+                          : 'border-input'
                       }`}
                     >
                       {paymentMode === 'FULL' ? (
-                        <Check size={12} className="text-primary-foreground" />
+                        <Icon as={Check} size={12} className="text-background" />
                       ) : null}
                     </View>
-                    <View>
-                      <Text className="font-bold text-sm text-foreground">Full Amount</Text>
-                      <Text className="text-xs text-muted-foreground">
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-sm font-semibold text-foreground">Full Amount</Text>
+                      <Text className="text-xs font-medium text-muted-foreground">
                         Clear total remaining balance
                       </Text>
                     </View>
                   </View>
-                  <Text className="text-base font-extrabold text-status-success">
+                  <Text className="shrink-0 text-base font-semibold text-foreground">
                     ₹{remainingDue.toLocaleString('en-IN')}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Option B: Custom Amount */}
-                <TouchableOpacity
+                <Pressable
                   onPress={() => setPaymentMode('CUSTOM')}
-                  activeOpacity={0.8}
-                  className={`p-3.5 rounded-xl border ${
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: paymentMode === 'CUSTOM' }}
+                  className={`min-h-touch justify-center rounded-xl border p-3.5 active:opacity-80 ${
                     paymentMode === 'CUSTOM'
-                      ? 'bg-primary/10 border-primary'
-                      : 'bg-card border-border'
+                      ? 'border-foreground bg-muted'
+                      : 'border-border bg-card'
                   }`}
                 >
-                  <View className="flex-row items-center gap-3 mb-1">
+                  <View className="flex-row items-center gap-3">
                     <View
-                      className={`w-5 h-5 rounded-full border items-center justify-center ${
+                      className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                         paymentMode === 'CUSTOM'
-                          ? 'border-primary bg-primary'
-                          : 'border-muted-foreground'
+                          ? 'border-foreground bg-foreground'
+                          : 'border-input'
                       }`}
                     >
                       {paymentMode === 'CUSTOM' ? (
-                        <Check size={12} className="text-primary-foreground" />
+                        <Icon as={Check} size={12} className="text-background" />
                       ) : null}
                     </View>
-                    <View>
-                      <Text className="font-bold text-sm text-foreground">Custom Amount</Text>
-                      <Text className="text-xs text-muted-foreground">
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-sm font-semibold text-foreground">Custom Amount</Text>
+                      <Text className="text-xs font-medium text-muted-foreground">
                         Settle partial payment and maintain remaining dues
                       </Text>
                     </View>
                   </View>
 
                   {paymentMode === 'CUSTOM' ? (
-                    <View className="mt-2 ps-8">
+                    <View className="mt-3 ps-8">
                       <TextInput
                         label="Enter Amount Being Paid (₹)"
                         required
@@ -528,23 +502,26 @@ export function AdminOfflineSettleSheet({
                       />
                     </View>
                   ) : null}
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Dynamic Remaining Balance Calculation Box */}
-                <View className="bg-muted/40 border border-border/60 rounded-xl p-3 flex-row items-center justify-between">
-                  <View>
-                    <Text className="text-xs text-muted-foreground">Paid Amount Now</Text>
-                    <Text className="text-base font-extrabold text-primary">
+                <View className="flex-row items-end justify-between gap-3 rounded-2xl bg-muted p-4">
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-xs font-medium text-muted-foreground">Paid Amount Now</Text>
+                    <Text
+                      className="mt-0.5 text-2xl font-extrabold tracking-tight text-foreground"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
+                    >
                       ₹{amountToSettle.toLocaleString('en-IN')}
                     </Text>
                   </View>
-                  <View className="items-end">
-                    <Text className="text-xs text-muted-foreground">Remaining Amount</Text>
+                  <View className="shrink-0 items-end">
+                    <Text className="text-xs font-medium text-muted-foreground">Remaining Amount</Text>
                     <Text
-                      className={`text-base font-extrabold ${
-                        remainingAfterPayment > 0
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : 'text-status-success'
+                      className={`mt-0.5 text-sm font-semibold ${
+                        remainingAfterPayment > 0 ? 'text-warning' : 'text-success'
                       }`}
                     >
                       ₹{remainingAfterPayment.toLocaleString('en-IN')} (
@@ -565,7 +542,7 @@ export function AdminOfflineSettleSheet({
                   leftIcon={FileText}
                 />
                 {isReferenceRequired && !referenceNumber.trim() ? (
-                  <Text className="text-[11px] text-amber-600 dark:text-amber-400 ms-1">
+                  <Text className="ms-1 text-2xs font-medium text-warning">
                     * Mandatory: Enter transaction UTR, cheque #, or reference ID to record
                   </Text>
                 ) : null}
@@ -573,10 +550,10 @@ export function AdminOfflineSettleSheet({
 
               {/* 4. Receipt / Proof Attachment (Optional) */}
               <View className="gap-1.5">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   4. Receipt / Document Proof (Optional)
                 </Text>
-                <Text className="text-xs text-muted-foreground mb-1">
+                <Text className="mb-1 text-xs font-medium text-muted-foreground">
                   Attach physical cheque photo, bank deposit slip, or payment screenshot
                 </Text>
                 <AttachmentPicker
@@ -602,7 +579,8 @@ export function AdminOfflineSettleSheet({
               <Button
                 variant="default"
                 size="lg"
-                className="w-full flex-row items-center justify-center mt-1 bg-status-success active:bg-status-success/90"
+                className="mt-1 w-full"
+                rightIcon={ChevronRight}
                 disabled={isFormInvalid || isSubmitting}
                 loading={isSubmitting}
                 onPress={() => {
@@ -616,10 +594,7 @@ export function AdminOfflineSettleSheet({
                 accessibilityRole="button"
                 accessibilityLabel={`Record ${currentMethodOption.label} payment`}
               >
-                <Text className="font-bold text-base text-primary-foreground me-1">
-                  {`Record ${currentMethodOption.label} • ₹${amountToSettle.toLocaleString('en-IN')}`}
-                </Text>
-                <Icon as={ChevronRight} size={18} className="text-primary-foreground" />
+                {`Record ${currentMethodOption.label} • ₹${amountToSettle.toLocaleString('en-IN')}`}
               </Button>
             </View>
           )}

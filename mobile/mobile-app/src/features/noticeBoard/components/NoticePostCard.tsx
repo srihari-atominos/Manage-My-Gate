@@ -3,7 +3,9 @@ import { View, Image, TouchableOpacity, Share } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 import {
   Megaphone,
   Wrench,
@@ -21,9 +23,12 @@ import {
   Bookmark,
   Camera,
   ArrowRight,
-  Shield,
   FileText,
 } from 'lucide-react-native';
+
+// Button icon slots: routed through `Icon` so the label colour class applies.
+const AcknowledgeIcon = (props: any) => <Icon as={AlertTriangle} {...props} />;
+const ViewIcon = (props: any) => <Icon as={ArrowRight} {...props} />;
 
 export interface NoticePostCardProps {
   notice: any;
@@ -41,6 +46,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
   isAdmin = false,
 }) => {
   const { t, translateText, tRole } = useTranslation();
+  const { colors } = useTheme();
   if (!notice) return null;
 
   const id = notice._id || notice.id;
@@ -138,49 +144,27 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
   );
   const commentsCount = notice.commentCount || notice.commentsCount || 0;
 
-  // Category Icon & Color
+  // Category icon and tone (semantic token pairs, so they adapt to dark mode)
   const getCategoryMeta = (cat: string) => {
     switch (cat) {
       case 'Emergency':
-        return {
-          icon: ShieldAlert,
-          bg: 'bg-red-500/15',
-          text: 'text-red-600 dark:text-red-400',
-          border: 'border-red-500/30',
-        };
+        return { icon: ShieldAlert, bg: 'bg-danger-soft', text: 'text-danger', border: 'border-danger/20' };
       case 'Maintenance':
-        return {
-          icon: Wrench,
-          bg: 'bg-amber-500/15',
-          text: 'text-amber-600 dark:text-amber-400',
-          border: 'border-amber-500/30',
-        };
+        return { icon: Wrench, bg: 'bg-warning-soft', text: 'text-warning', border: 'border-warning/20' };
       case 'Events':
-        return {
-          icon: Calendar,
-          bg: 'bg-blue-500/15',
-          text: 'text-blue-600 dark:text-blue-400',
-          border: 'border-blue-500/30',
-        };
+        return { icon: Calendar, bg: 'bg-info-soft', text: 'text-info', border: 'border-info/20' };
       case 'Meetings':
-        return {
-          icon: Building2,
-          bg: 'bg-purple-500/15',
-          text: 'text-purple-600 dark:text-purple-400',
-          border: 'border-purple-500/30',
-        };
+        return { icon: Building2, bg: 'bg-secondary', text: 'text-secondary-foreground', border: 'border-border' };
       default:
-        return {
-          icon: Megaphone,
-          bg: 'bg-primary/10',
-          text: 'text-primary',
-          border: 'border-primary/20',
-        };
+        return { icon: Megaphone, bg: 'bg-primary/10', text: 'text-primary-ink', border: 'border-primary/20' };
     }
   };
 
   const catMeta = getCategoryMeta(category);
   const CategoryIcon = catMeta.icon;
+  // Emergency and critical notices get a soft danger tint instead of a loud red block.
+  const isEmergency = category === 'Emergency' || isCritical;
+  const isUnread = notice.isReadByUser === false;
 
   const handleShare = async () => {
     try {
@@ -192,42 +176,50 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
   };
 
   return (
-    <View className="bg-card rounded-2xl border border-border/80 dark:border-border/60 overflow-hidden mb-3 shadow-2xs">
+    <View
+      className={`mb-3 overflow-hidden rounded-2xl border bg-card shadow-xs ${
+        isEmergency ? 'border-danger/25' : 'border-border/60'
+      }`}
+    >
       {/* 1. Author & Publisher Header */}
       <TouchableOpacity
         onPress={() => onPress(notice)}
         activeOpacity={0.85}
-        className="p-3.5 pb-2 flex-row items-center justify-between"
+        accessibilityRole="button"
+        className={`flex-row items-center justify-between gap-2 px-4 py-3 ${isEmergency ? 'bg-danger-soft' : ''}`}
       >
-        <View className="flex-row items-center gap-2.5 flex-1 me-2 min-w-0">
-          {/* Publisher Avatar Badge */}
-          <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center border border-primary/20 shrink-0">
-            <CategoryIcon size={18} className="text-primary" />
+        <View className="min-w-0 flex-1 flex-row items-center gap-3">
+          <View
+            className={`h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+              isEmergency ? 'bg-card' : 'bg-primary/10'
+            }`}
+          >
+            <Icon as={CategoryIcon} size={20} className={isEmergency ? 'text-danger' : 'text-primary'} />
           </View>
 
-          <View className="flex-1 min-w-0">
-            <View className="flex-row items-center gap-1.5 flex-wrap">
-              <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+          <View className="min-w-0 flex-1">
+            <View className="flex-row flex-wrap items-center gap-1.5">
+              <Text className="shrink text-sm font-bold text-foreground" numberOfLines={1}>
                 {authorName}
               </Text>
-              <View className="bg-muted px-1.5 py-0.5 rounded-md">
-                <Text className="text-[10px] font-semibold text-muted-foreground">
+              <View className={`rounded-md px-1.5 py-0.5 ${isEmergency ? 'bg-card' : 'bg-muted'}`}>
+                <Text className="text-2xs font-semibold text-muted-foreground">
                   {authorRole}
                 </Text>
               </View>
             </View>
-            <Text className="text-xs text-muted-foreground mt-0.5">
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {formatRelativeTime(notice.createdAt)} • {audienceLabel}
             </Text>
           </View>
         </View>
 
         {/* Priority & Pinned Badges */}
-        <View className="flex-row items-center gap-1.5 shrink-0">
+        <View className="shrink-0 flex-row items-center gap-1.5">
           {isPinned && (
-            <View className="bg-amber-500/15 px-2 py-1 rounded-full flex-row items-center gap-1 border border-amber-500/30">
-              <Pin size={11} className="text-amber-600 dark:text-amber-400" />
-              <Text className="text-[10px] font-bold text-amber-600 dark:text-amber-400 uppercase">
+            <View className="flex-row items-center gap-1 rounded-full border border-warning/20 bg-warning-soft px-2 py-1">
+              <Icon as={Pin} size={12} className="text-warning" />
+              <Text className="text-micro font-bold uppercase text-warning">
                 {t('pinned', 'PINNED')}
               </Text>
             </View>
@@ -239,9 +231,9 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
             <StatusBadge label={t('priority_high', 'HIGH').toUpperCase()} variant="warning" size="sm" />
           ) : (
             <View
-              className={`px-2 py-0.5 rounded-full flex-row items-center gap-1 border ${catMeta.bg} ${catMeta.border}`}
+              className={`flex-row items-center gap-1 rounded-full border px-2 py-1 ${catMeta.bg} ${catMeta.border}`}
             >
-              <Text className={`text-[10px] font-bold uppercase ${catMeta.text}`}>
+              <Text className={`text-micro font-bold uppercase ${catMeta.text}`}>
                 {t(category.toLowerCase(), category)}
               </Text>
             </View>
@@ -253,51 +245,51 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
       <TouchableOpacity
         onPress={() => onPress(notice)}
         activeOpacity={0.85}
-        className="px-4 pb-3"
+        accessibilityRole="button"
+        className="px-4 pb-3 pt-3"
       >
-        <Text className="text-base font-bold text-foreground tracking-tight leading-snug mb-1.5">
-          {translateText(title)}
-        </Text>
+        <View className="flex-row items-start gap-2">
+          {isUnread ? <View className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary" /> : null}
+          <Text className="min-w-0 flex-1 text-lg font-bold leading-snug tracking-tight text-foreground">
+            {translateText(title)}
+          </Text>
+        </View>
         {description ? (
-          <Text
-            numberOfLines={3}
-            className="text-xs text-muted-foreground/90 leading-relaxed"
-          >
+          <Text numberOfLines={2} className="mt-1.5 text-sm font-medium leading-snug text-muted-foreground">
             {translateText(description)}
           </Text>
         ) : null}
       </TouchableOpacity>
 
-      {/* 3. High-Impact Media Canvas (Photo Cover or Themed Watermark) */}
+      {/* 3. Media (photo cover, or a quiet category well when there is no photo) */}
       <TouchableOpacity
         onPress={() => onPress(notice)}
         activeOpacity={0.9}
-        className="w-full relative overflow-hidden"
+        accessibilityRole="button"
+        className="w-full overflow-hidden"
       >
         {imageUrl ? (
-          <View className="h-52 w-full relative bg-muted">
+          <View className="relative h-52 w-full bg-muted">
             <Image
               source={{ uri: imageUrl }}
-              className="w-full h-full"
+              className="h-full w-full"
               resizeMode="cover"
             />
             {totalImages > 1 && (
-              <View className="absolute bottom-2.5 end-2.5 bg-black/70 px-2.5 py-1 rounded-full flex-row items-center gap-1 border border-white/20 shadow-xs">
-                <Camera size={11} color="#ffffff" />
-                <Text className="text-[10px] font-bold text-white">
+              <View className="absolute bottom-2.5 end-2.5 flex-row items-center gap-1 rounded-full bg-black/70 px-2.5 py-1">
+                <Camera size={12} color={colors.onNavy} />
+                <Text className="text-2xs font-bold text-white">
                   {t('photo_count_indicator', '1 of {{count}} photos', { count: totalImages })}
                 </Text>
               </View>
             )}
           </View>
         ) : (
-          <View className="h-32 w-full bg-muted/40 border-y border-border/40 px-4 py-3 flex-row items-center justify-between">
-            <View className="flex-1 pe-3">
-              <View
-                className={`self-start px-2 py-0.5 rounded-full mb-1.5 flex-row items-center gap-1 border ${catMeta.bg} ${catMeta.border}`}
-              >
-                <CategoryIcon size={11} className={catMeta.text} />
-                <Text className={`text-[10px] font-bold uppercase ${catMeta.text}`}>
+          <View className="mx-4 flex-row items-center gap-3 rounded-xl bg-muted p-3">
+            <View className="min-w-0 flex-1">
+              <View className="mb-1 flex-row items-center gap-1.5">
+                <Icon as={CategoryIcon} size={12} className={catMeta.text} />
+                <Text className={`shrink text-micro font-bold uppercase ${catMeta.text}`} numberOfLines={1}>
                   {t('official_category_update', 'Official {{category}} Update', {
                     category: t(category.toLowerCase(), category),
                   })}
@@ -307,26 +299,26 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
                 {t('official_notice_issued_to', 'Official notice issued to residents of {{audience}}.', { audience: audienceLabel })}
               </Text>
             </View>
-            <View className="w-16 h-16 rounded-2xl bg-card border border-border/60 items-center justify-center shadow-xs">
-              <CategoryIcon size={30} className={catMeta.text} />
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-card">
+              <Icon as={CategoryIcon} size={20} className={catMeta.text} />
             </View>
           </View>
         )}
       </TouchableOpacity>
 
       {/* 4. Context Specifications Row */}
-      <View className="px-4 py-2.5 flex-row flex-wrap items-center gap-1.5 border-b border-border/40 bg-card">
+      <View className="flex-row flex-wrap items-center gap-1.5 px-4 pb-1 pt-3">
         {/* Audience Pill */}
-        <View className="flex-row items-center gap-1 bg-secondary/80 px-2 py-0.5 rounded-md">
-          <Users size={11} className="text-muted-foreground" />
-          <Text className="text-[11px] font-medium text-foreground">{audienceLabel}</Text>
+        <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <Icon as={Users} size={12} className="text-muted-foreground" />
+          <Text className="text-2xs font-medium text-foreground">{audienceLabel}</Text>
         </View>
 
         {/* Expiry Pill */}
         {expiryCountdown && (
-          <View className="flex-row items-center gap-1 bg-secondary/80 px-2 py-0.5 rounded-md">
-            <Clock size={11} className="text-muted-foreground" />
-            <Text className="text-[11px] font-medium text-foreground">
+          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+            <Icon as={Clock} size={12} className="text-muted-foreground" />
+            <Text className="text-2xs font-medium text-foreground">
               {expiryCountdown}
             </Text>
           </View>
@@ -335,23 +327,21 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
         {/* Sign-off Compliance Pill */}
         {requiresAck && (
           <View
-            className={`flex-row items-center gap-1 px-2 py-0.5 rounded-md border ${
-              hasAcknowledged
-                ? 'bg-emerald-500/10 border-emerald-500/30'
-                : 'bg-amber-500/15 border-amber-500/30'
+            className={`flex-row items-center gap-1 rounded-md px-2 py-1 ${
+              hasAcknowledged ? 'bg-success-soft' : 'bg-warning-soft'
             }`}
           >
             {hasAcknowledged ? (
               <>
-                <CheckCircle2 size={11} className="text-emerald-600 dark:text-emerald-400" />
-                <Text className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                <Icon as={CheckCircle2} size={12} className="text-success" />
+                <Text className="text-2xs font-bold text-success">
                   {t('signed', 'Signed')}
                 </Text>
               </>
             ) : (
               <>
-                <AlertTriangle size={11} className="text-amber-600 dark:text-amber-400" />
-                <Text className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                <Icon as={AlertTriangle} size={12} className="text-warning" />
+                <Text className="text-2xs font-bold text-warning">
                   {t('signoff_required', 'Sign-off Required')}
                 </Text>
               </>
@@ -361,9 +351,9 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
 
         {/* Documents Pill */}
         {notice.attachments?.length > 0 && (
-          <View className="flex-row items-center gap-1 bg-secondary/80 px-2 py-0.5 rounded-md">
-            <FileText size={11} className="text-muted-foreground" />
-            <Text className="text-[11px] font-medium text-foreground">
+          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+            <Icon as={FileText} size={12} className="text-muted-foreground" />
+            <Text className="text-2xs font-medium text-foreground">
               {t('doc_count', '{{count}} Doc', { count: notice.attachments.length })}
             </Text>
           </View>
@@ -371,48 +361,48 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
       </View>
 
       {/* 5. Social Reactions & Share Bar */}
-      <View className="px-4 py-2 flex-row items-center justify-between bg-card">
+      <View className="flex-row items-center justify-between ps-4 pe-2">
         {/* Reaction & Comments stats */}
-        <View className="flex-row items-center gap-3">
-          <View className="flex-row items-center gap-1">
-            <Heart size={14} className="text-red-500" fill={totalReactions > 0 ? '#ef4444' : 'none'} />
-            <Text className="text-xs font-semibold text-foreground">
+        <View className="min-w-0 flex-1 flex-row items-center gap-4">
+          <View className="flex-row items-center gap-1.5">
+            <Heart size={16} color={colors.danger} fill={totalReactions > 0 ? colors.danger : 'none'} />
+            <Text className="text-xs font-semibold text-muted-foreground">
               {totalReactions > 0 ? totalReactions : t('like', 'Like')}
             </Text>
           </View>
 
-          <View className="flex-row items-center gap-1">
-            <MessageSquare size={14} className="text-muted-foreground" />
-            <Text className="text-xs font-semibold text-foreground">
+          <View className="min-w-0 shrink flex-row items-center gap-1.5">
+            <Icon as={MessageSquare} size={16} className="text-muted-foreground" />
+            <Text className="shrink text-xs font-semibold text-muted-foreground" numberOfLines={1}>
               {commentsCount > 0 ? t('comments_count', '{{count}} comments', { count: commentsCount }) : t('discuss', 'Discuss')}
             </Text>
           </View>
         </View>
 
         {/* Bookmark & Share Actions */}
-        <View className="flex-row items-center gap-2">
+        <View className="shrink-0 flex-row items-center">
           {onBookmarkToggle && (
             <TouchableOpacity
               onPress={() => onBookmarkToggle(id, !isBookmarked)}
-              className="p-1.5 rounded-full bg-muted/60"
+              className="h-touch w-touch items-center justify-center rounded-full"
               accessibilityRole="button"
               accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark notice'}
             >
               <Bookmark
-                size={14}
-                className={isBookmarked ? 'text-amber-500' : 'text-muted-foreground'}
-                fill={isBookmarked ? '#f59e0b' : 'none'}
+                size={18}
+                color={isBookmarked ? colors.primary : colors.mutedForeground}
+                fill={isBookmarked ? colors.primary : 'none'}
               />
             </TouchableOpacity>
           )}
 
           <TouchableOpacity
             onPress={handleShare}
-            className="p-1.5 rounded-full bg-muted/60"
+            className="h-touch w-touch items-center justify-center rounded-full"
             accessibilityRole="button"
             accessibilityLabel="Share notice"
           >
-            <Share2 size={14} className="text-muted-foreground" />
+            <Icon as={Share2} size={18} className="text-muted-foreground" />
           </TouchableOpacity>
         </View>
       </View>
@@ -421,8 +411,9 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
       <View className="px-4 pb-4 pt-1">
         {requiresAck && !hasAcknowledged ? (
           <Button
-            variant="default"
-            size="default"
+            variant="warning-solid"
+            size="sm"
+            leftIcon={AcknowledgeIcon}
             onPress={() => {
               if (onAcknowledge) {
                 onAcknowledge(id);
@@ -430,28 +421,25 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
                 onPress(notice);
               }
             }}
-            className="w-full h-11 rounded-2xl flex-row items-center justify-center gap-2 bg-amber-600 active:bg-amber-700"
-            accessibilityRole="button"
+            className="w-full rounded-xl"
+            textClassName="text-xs"
+            adjustsFontSizeToFit
             accessibilityLabel="Acknowledge notice"
           >
-            <AlertTriangle size={15} color="#ffffff" />
-            <Text className="text-xs font-bold text-white">
-              {t('acknowledge_and_discuss', 'Acknowledge Notice & Open Discussion')}
-            </Text>
+            {t('acknowledge_and_discuss', 'Acknowledge Notice & Open Discussion')}
           </Button>
         ) : (
           <Button
             variant="default"
-            size="default"
+            size="sm"
+            rightIcon={ViewIcon}
             onPress={() => onPress(notice)}
-            className="w-full h-11 rounded-2xl flex-row items-center justify-center gap-2"
-            accessibilityRole="button"
+            className="w-full rounded-xl"
+            textClassName="text-xs"
+            adjustsFontSizeToFit
             accessibilityLabel="View full announcement"
           >
-            <Text className="text-xs font-bold text-primary-foreground">
-              {t('view_full_announcement_discussion', 'View Full Announcement & Discussion')}
-            </Text>
-            <ArrowRight size={14} className="text-primary-foreground" />
+            {t('view_full_announcement_discussion', 'View Full Announcement & Discussion')}
           </Button>
         )}
       </View>

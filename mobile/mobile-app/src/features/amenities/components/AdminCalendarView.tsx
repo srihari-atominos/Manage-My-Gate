@@ -80,49 +80,52 @@ export function AdminCalendarView({
   }, [startDate, todayString]);
 
   return (
-    <View className={cn('bg-card rounded-2xl border border-border/80 p-2.5 shadow-2xs', className)}>
+    <View className={cn('rounded-2xl border border-border/60 bg-card p-3 shadow-xs', className)}>
       {/* Compact Month Navigation Bar */}
-      <View className="flex-row items-center justify-between mb-2">
+      <View className="mb-2 flex-row items-center justify-between">
         {/* Previous Month Button */}
         <Pressable
           onPress={onPrevDate}
-          className="p-1.5 rounded-full bg-muted/60 active:bg-muted"
+          className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
+          hitSlop={6}
           accessibilityRole="button"
           accessibilityLabel="Previous month"
         >
-          <Icon as={ChevronLeft} size={16} className="text-foreground" />
+          <Icon as={ChevronLeft} size={18} className="text-foreground" />
         </Pressable>
 
         {/* Date / Month Picker Trigger Pill */}
         <Pressable
           onPress={() => setIsDatePickerOpen(true)}
-          className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 active:bg-primary/20"
+          className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3.5 active:bg-primary/20"
+          hitSlop={4}
           accessibilityRole="button"
           accessibilityLabel={`Current view: ${monthYearLabel}. Tap to pick date.`}
         >
-          <Icon as={CalendarIcon} size={13} className="text-primary" />
-          <Text className="font-bold text-xs text-primary">{monthYearLabel}</Text>
+          <Icon as={CalendarIcon} size={14} className="text-primary-ink" />
+          <Text className="text-xs font-bold text-primary-ink">{monthYearLabel}</Text>
         </Pressable>
 
         {/* Next Month Button */}
         <Pressable
           onPress={onNextDate}
-          className="p-1.5 rounded-full bg-muted/60 active:bg-muted"
+          className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
+          hitSlop={6}
           accessibilityRole="button"
           accessibilityLabel="Next month"
         >
-          <Icon as={ChevronRight} size={16} className="text-foreground" />
+          <Icon as={ChevronRight} size={18} className="text-foreground" />
         </Pressable>
       </View>
 
       {/* COMPACT MONTH VIEW */}
       <View>
         {/* Weekday Headers */}
-        <View className="flex-row justify-between mb-1 border-b border-border/40 pb-1">
+        <View className="mb-1 flex-row justify-between pb-1">
           {DAYS_OF_WEEK.map((day) => (
             <Text
               key={day}
-              className="text-[10px] font-bold text-muted-foreground w-[14.28%] text-center uppercase"
+              className="w-[14.28%] text-center text-micro font-bold uppercase tracking-widest text-muted-foreground"
             >
               {day}
             </Text>
@@ -133,7 +136,7 @@ export function AdminCalendarView({
         <View className="flex-row flex-wrap justify-start">
           {/* Leading empty cells */}
           {Array.from({ length: firstDayIndex }).map((_, i) => (
-            <View key={`empty-${i}`} className="w-[14.28%] h-9 items-center justify-center" />
+            <View key={`empty-${i}`} className="h-11 w-[14.28%] items-center justify-center" />
           ))}
 
           {/* Days 1..N */}
@@ -150,43 +153,41 @@ export function AdminCalendarView({
             const count = bookingCountsByDate[dateString] || 0;
 
             // Compute cell border and background styling for range connection
-            let cellStyle = 'bg-card border-border/30 rounded-lg active:bg-muted/60';
+            let cellStyle = 'border-transparent rounded-lg active:bg-muted';
             let textStyle = 'text-foreground';
             let countBg = 'bg-primary/15';
-            let countText = 'text-primary';
+            let countText = 'text-primary-ink';
 
             if (isSingle) {
-              cellStyle = 'bg-primary border-primary rounded-lg shadow-xs';
+              cellStyle = 'bg-primary border-primary rounded-lg';
               textStyle = 'text-primary-foreground';
-              countBg = 'bg-white/30';
+              countBg = 'bg-primary-foreground/15';
               countText = 'text-primary-foreground';
             } else if (isRangeStart) {
-              cellStyle = 'bg-primary border-primary rounded-l-lg rounded-r-none shadow-xs';
+              cellStyle = 'bg-primary border-primary rounded-l-lg rounded-r-none';
               textStyle = 'text-primary-foreground';
-              countBg = 'bg-white/30';
+              countBg = 'bg-primary-foreground/15';
               countText = 'text-primary-foreground';
             } else if (isRangeEnd) {
-              cellStyle = 'bg-primary border-primary rounded-r-lg rounded-l-none shadow-xs';
+              cellStyle = 'bg-primary border-primary rounded-r-lg rounded-l-none';
               textStyle = 'text-primary-foreground';
-              countBg = 'bg-white/30';
+              countBg = 'bg-primary-foreground/15';
               countText = 'text-primary-foreground';
             } else if (isInRange) {
-              cellStyle = 'bg-primary/15 border-y border-primary/30 rounded-none';
-              textStyle = 'text-primary font-bold';
+              cellStyle = 'bg-primary/15 border-transparent rounded-none';
+              textStyle = 'text-foreground';
               countBg = 'bg-primary/25';
-              countText = 'text-primary';
+              countText = 'text-foreground';
             } else if (isToday) {
-              cellStyle = 'bg-primary/10 border-primary/40 rounded-lg';
-              textStyle = 'text-primary';
-              countBg = 'bg-primary/15';
-              countText = 'text-primary';
+              cellStyle = 'border-2 border-primary rounded-lg active:bg-muted';
+              textStyle = 'text-foreground';
             }
 
             return (
               <View
                 key={`month-day-${dayNum}`}
                 className={cn(
-                  'w-[14.28%] h-9 p-0.5 items-center justify-center',
+                  'h-11 w-[14.28%] items-center justify-center p-0.5',
                   (isRangeStart || isInRange) && 'pr-0',
                   (isRangeEnd || isInRange) && 'pl-0'
                 )}
@@ -198,7 +199,7 @@ export function AdminCalendarView({
                     isStart ? ', range start' : isEnd ? ', range end' : isInRange ? ', in range' : ''
                   }`}
                   className={cn(
-                    'w-full h-full items-center justify-center border flex-col',
+                    'h-full w-full flex-col items-center justify-center border',
                     cellStyle
                   )}
                 >
@@ -210,11 +211,11 @@ export function AdminCalendarView({
                   {count > 0 ? (
                     <View
                       className={cn(
-                        'px-1 py-0.2 rounded-full mt-0.5 items-center justify-center',
+                        'mt-0.5 items-center justify-center rounded-full px-1.5',
                         countBg
                       )}
                     >
-                      <Text className={cn('text-[9px] font-bold leading-tight', countText)}>
+                      <Text className={cn('text-micro font-bold', countText)}>
                         {count}
                       </Text>
                     </View>

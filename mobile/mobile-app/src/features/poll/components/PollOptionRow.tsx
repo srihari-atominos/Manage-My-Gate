@@ -3,7 +3,9 @@ import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { CheckCircle2, Circle } from 'lucide-react-native';
+import { cn } from '@/lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
+import { PollResultBar } from './PollResultBar';
 
 export interface PollOptionRowProps {
   text: string;
@@ -34,67 +36,51 @@ export function PollOptionRow({
       accessibilityRole="radio"
       accessibilityState={{ checked: isSelected, disabled: !isInteractive }}
       accessibilityLabel={`${text}, ${votesCount} votes, ${percentage} percent`}
-      className={`relative mb-2.5 overflow-hidden rounded-2xl border-2 p-3.5 transition-all ${
-        isSelected
-          ? 'border-emerald-500 bg-emerald-500/15 dark:bg-emerald-950/40 shadow-sm'
-          : 'border-border bg-card'
-      } ${disabled && !showResults ? 'opacity-60' : 'active:scale-[0.99]'}`}
+      className={cn(
+        'relative min-h-touch justify-center overflow-hidden rounded-xl border px-3.5 py-3',
+        isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card',
+        disabled && !showResults ? 'opacity-60' : 'active:opacity-80',
+      )}
     >
-      {/* Background Percentage Progress Fill when displaying results */}
+      {/* Result fill behind the label when displaying results */}
       {showResults && (
-        <View
-          className={`absolute inset-y-0 start-0 ${
-            isSelected ? 'bg-emerald-500/20 dark:bg-emerald-500/30' : 'bg-muted/70'
-          }`}
-          style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }}
+        <PollResultBar
+          percentage={percentage}
+          className={cn('absolute inset-y-0 start-0', isSelected ? 'bg-primary/25' : 'bg-muted')}
         />
       )}
 
-      <View className="relative z-10 flex-row items-center justify-between">
-        <View className="flex-1 flex-row items-center me-3">
-          {/* Radio / Selection Indicator */}
-          {(!showResults || isSelected) && (
-            <View className="me-2.5">
-              {isSelected ? (
-                <Icon as={CheckCircle2} size={20} color="#10b981" className="text-emerald-500" />
-              ) : (
-                <Icon as={Circle} size={20} color="#94a3b8" className="text-muted-foreground" />
-              )}
-            </View>
-          )}
+      <View className="relative z-10 flex-row items-center justify-between gap-3">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+          {/* Radio / selection indicator */}
+          {(!showResults || isSelected) &&
+            (isSelected ? (
+              <Icon as={CheckCircle2} size={20} className="shrink-0 text-primary" />
+            ) : (
+              <Icon as={Circle} size={20} className="shrink-0 text-muted-foreground" />
+            ))}
 
           <Text
-            className={`flex-1 text-sm ${
-              isSelected ? 'font-bold text-emerald-600 dark:text-emerald-400' : 'font-medium text-foreground'
-            }`}
+            className={cn(
+              'min-w-0 flex-1 text-sm text-foreground',
+              isSelected ? 'font-bold' : 'font-medium',
+            )}
           >
             {translateText(text)}
           </Text>
         </View>
 
-        {/* Dynamic Vote Count & Percentage Badge */}
+        {/* Vote share and count */}
         {showResults ? (
-          <View className="flex-row items-center gap-1.5">
+          <View className="shrink-0 items-end gap-1">
             {isSelected && (
-              <View className="bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                <Text className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                  Your Vote
-                </Text>
+              <View className="rounded-full bg-primary px-2 py-0.5">
+                <Text className="text-2xs font-bold text-primary-foreground">Your Vote</Text>
               </View>
             )}
-            <View
-              className={`flex-row items-center px-2.5 py-1 rounded-full border ${
-                isSelected ? 'bg-card/90 border-emerald-500/40' : 'bg-card/80 border-border/50'
-              }`}
-            >
-              <Text
-                className={`text-xs font-bold ${
-                  isSelected ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'
-                }`}
-              >
-                {percentage}%
-              </Text>
-              <Text className="text-[11px] text-muted-foreground ms-1.5 font-medium">
+            <View className="flex-row items-baseline gap-1.5">
+              <Text className="text-sm font-bold text-foreground">{percentage}%</Text>
+              <Text className="text-2xs font-medium text-muted-foreground">
                 ({votesCount} {votesCount === 1 ? 'vote' : 'votes'})
               </Text>
             </View>

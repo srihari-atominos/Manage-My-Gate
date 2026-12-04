@@ -1,8 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { View, TouchableOpacity, Pressable, Animated, Easing, Platform } from 'react-native';
+import { View, Animated, Easing } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { PressableScale } from '@/lib/theme/motion';
+import { palette } from '@/lib/theme/tokens';
 import {
   Wallet,
   ArrowDownLeft,
@@ -23,43 +26,38 @@ interface FinancialSummaryCardsProps {
   onOpenSimulator?: () => void;
 }
 
-/**
- * Card with a staggered 3D entrance (tilts up from the back) and a
- * press-down tilt when tappable.
- */
-const Card3D: React.FC<{
-  index: number;
-  className?: string;
+const TILE_CLASS = 'min-h-[124px] rounded-2xl border border-border/60 bg-card p-4 shadow-xs';
+
+/** Metric tile; tappable (with press feedback) when `onPress` is provided. */
+const SummaryTile: React.FC<{
   onPress?: () => void;
   accessibilityLabel?: string;
   children: React.ReactNode;
-}> = ({ className, onPress, accessibilityLabel, children }) => {
-  const body = <View className={className}>{children}</View>;
-
+}> = ({ onPress, accessibilityLabel, children }) => {
   if (onPress) {
     return (
-      <Pressable
+      <PressableScale
         onPress={onPress}
-        className="flex-1 active:opacity-80"
+        className={TILE_CLASS}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}>
-        {body}
-      </Pressable>
+        {children}
+      </PressableScale>
     );
   }
 
-  return body;
+  return <View className={TILE_CLASS}>{children}</View>;
 };
 
 const RUNWAY_MAX_MONTHS = 12;
 
-/** Extruded 3D progress bar that grows in; full bar = 12+ months of runway. */
+/** Progress bar that grows in; full bar = 12+ months of runway. */
 const RunwayBar: React.FC<{ months: number }> = ({ months }) => {
   const grow = useRef(new Animated.Value(0)).current;
   const pct = Math.max(0, Math.min(1, months / RUNWAY_MAX_MONTHS));
-  const barColor = months >= 6 ? '#10B981' : months >= 3 ? '#F59E0B' : '#F43F5E';
-  const edgeColor = months >= 6 ? '#047857' : months >= 3 ? '#B45309' : '#BE123C';
-  const topColor = months >= 6 ? '#6EE7B7' : months >= 3 ? '#FCD34D' : '#FDA4AF';
+  // The bar sits on the navy hero in both schemes, so it uses the dark-surface status tones.
+  const onNavy = palette.dark;
+  const barColor = months >= 6 ? onNavy.success : months >= 3 ? onNavy.warning : onNavy.danger;
 
   useEffect(() => {
     grow.setValue(0);
@@ -74,24 +72,20 @@ const RunwayBar: React.FC<{ months: number }> = ({ months }) => {
 
   return (
     <View>
-      <View className="h-3 rounded-full bg-border/50 overflow-hidden">
+      <View className="h-2 overflow-hidden rounded-full bg-navy-foreground/15">
         <Animated.View
           style={{
             height: '100%',
             width: grow.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
             backgroundColor: barColor,
-            borderTopWidth: 3,
-            borderTopColor: topColor,
-            borderBottomWidth: 2,
-            borderBottomColor: edgeColor,
             borderRadius: 999,
           }}
         />
       </View>
       <View className="flex-row justify-between mt-1.5">
-        <Text className="text-[11px] text-muted-foreground">0</Text>
-        <Text className="text-[11px] text-muted-foreground">6</Text>
-        <Text className="text-[11px] text-muted-foreground">12+ months</Text>
+        <Text className="text-2xs font-medium text-navy-foreground/70">0</Text>
+        <Text className="text-2xs font-medium text-navy-foreground/70">6</Text>
+        <Text className="text-2xs font-medium text-navy-foreground/70">12+ months</Text>
       </View>
     </View>
   );
@@ -161,124 +155,89 @@ export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
   const statusLabel = isDeficit ? 'Deficit' : isZero ? 'Balanced' : 'Surplus';
 
   return (
-    <View className="mb-5 gap-4">
+    <View className="mb-6 gap-3">
       {/* ── 1. Net Balance + Runway ── */}
-      <Card3D index={0} className="p-5 bg-card bg-white dark:bg-card border border-border/80 rounded-3xl shadow-sm">
-        <View className="flex-row items-center justify-between mb-3">
-          <View className="flex-row items-center gap-2.5 flex-1 me-2">
-            <View
-              className={`w-10 h-10 rounded-full items-center justify-center ${
-                isDeficit ? 'bg-rose-500/15' : 'bg-primary/15'
-              }`}>
-              <Icon
-                as={isDeficit ? TrendingDown : Wallet}
-                size={20}
-                className={isDeficit ? 'text-rose-600 dark:text-rose-400' : 'text-primary'}
-              />
+      <View className="rounded-3xl bg-navy p-5 shadow-sm">
+        <View className="mb-3 flex-row items-center justify-between">
+          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-navy-foreground/10">
+              <Icon as={isDeficit ? TrendingDown : Wallet} size={20} className="text-navy-foreground" />
             </View>
-            <Text className="text-base font-bold text-foreground font-sans tracking-tight">
+            <Text className="text-sm font-semibold text-navy-foreground/80" numberOfLines={1}>
               {isDeficit ? 'Net Deficit' : 'Net Balance'}
             </Text>
           </View>
-          <StatusBadge
-            label={statusLabel}
-            variant={statusVariant}
-            className="py-1 px-3 rounded-full shrink-0"
-          />
+          <StatusBadge label={statusLabel} variant={statusVariant} className="shrink-0" />
         </View>
 
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
-          className={`text-4xl font-extrabold tracking-tight ${
-            isDeficit ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'
-          }`}>
+          className="text-3xl font-extrabold tracking-tight text-navy-foreground">
           {formatINR(netSurplus)}
         </Text>
 
         {/* Runway strip */}
-        <View className="mt-5 p-4 rounded-2xl bg-muted/20 dark:bg-muted/40 border border-border/70">
-          <View className="flex-row items-center justify-between mb-3">
-            <View className="flex-row items-center gap-2">
-              <Icon as={ShieldCheck} size={16} className="text-emerald-600 dark:text-emerald-400" />
-              <Text className="text-sm font-bold text-foreground font-sans">Runway</Text>
-            </View>
-            
+        <View className="mt-5 rounded-2xl bg-navy-foreground/10 p-4">
+          <View className="mb-2 flex-row items-center gap-2">
+            <Icon as={ShieldCheck} size={16} className="text-navy-foreground/80" />
+            <Text className="text-xs font-semibold text-navy-foreground/80">Runway</Text>
           </View>
 
-          <Text className="text-2xl font-black text-foreground font-sans mb-3">{exactRunwayText}</Text>
+          <Text className="mb-3 text-xl font-bold tracking-tight text-navy-foreground">{exactRunwayText}</Text>
 
           <RunwayBar months={Number(rawMonths) || 0} />
 
-          <Text className="text-xs font-medium text-foreground/80 mt-3">
+          <Text className="mt-3 text-xs font-medium text-navy-foreground/80">
             {isSelfSustaining
               ? 'Collections exceed expenses'
               : `Funds cover about ${exactRunwayText} of expenses`}
           </Text>
         </View>
-      </Card3D>
+      </View>
 
-      {/* ── 2 & 3. Collections | Expenses ── */}
-      <View className="flex-row gap-4">
-        <Card3D
-          index={1}
-          onPress={onViewInflows}
-          accessibilityLabel="View Collections Ledger"
-          className="flex-1 p-4 bg-card bg-white dark:bg-card border border-border/80 rounded-2xl shadow-sm">
-          <View className="flex-row items-center justify-between mb-3">
-            <View className="w-9 h-9 rounded-full bg-emerald-500/15 items-center justify-center">
-              <Icon as={ArrowDownLeft} size={18} className="text-emerald-600 dark:text-emerald-400" />
+      {/* ── 2, 3 & 4. Collections | Expenses | Pending Dues ── */}
+      <AdaptiveGrid columns={{ phone: 2, tablet: 3, tabletLandscape: 4 }}>
+        <SummaryTile onPress={onViewInflows} accessibilityLabel="View Collections Ledger">
+          <View className="mb-3 flex-row items-center justify-between">
+            <View className="h-9 w-9 items-center justify-center rounded-xl bg-success-soft">
+              <Icon as={ArrowDownLeft} size={18} className="text-success" />
             </View>
-            <Icon as={ChevronRight} size={16} className="text-muted-foreground/50" />
+            <Icon as={ChevronRight} size={16} className="text-muted-foreground" />
           </View>
           <Text className="text-xs font-medium text-muted-foreground">Collections</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit className="text-xl font-bold text-foreground mt-0.5">
+          <Text numberOfLines={1} adjustsFontSizeToFit className="mt-0.5 text-lg font-bold tracking-tight text-foreground">
             {formatINR(totalIncome)}
           </Text>
-        </Card3D>
+        </SummaryTile>
 
-        <Card3D
-          index={2}
-          onPress={onViewOutflows}
-          accessibilityLabel="View Expenses Ledger"
-          className="flex-1 p-4 bg-card bg-white dark:bg-card border border-border/80 rounded-2xl shadow-sm">
-          <View className="flex-row items-center justify-between mb-3">
-            <View className="w-9 h-9 rounded-full bg-rose-500/15 items-center justify-center">
-              <Icon as={ArrowUpRight} size={18} className="text-rose-600 dark:text-rose-400" />
+        <SummaryTile onPress={onViewOutflows} accessibilityLabel="View Expenses Ledger">
+          <View className="mb-3 flex-row items-center justify-between">
+            <View className="h-9 w-9 items-center justify-center rounded-xl bg-danger-soft">
+              <Icon as={ArrowUpRight} size={18} className="text-danger" />
             </View>
-            <Icon as={ChevronRight} size={16} className="text-muted-foreground/50" />
+            <Icon as={ChevronRight} size={16} className="text-muted-foreground" />
           </View>
           <Text className="text-xs font-medium text-muted-foreground">Expenses</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit className="text-xl font-bold text-foreground mt-0.5">
+          <Text numberOfLines={1} adjustsFontSizeToFit className="mt-0.5 text-lg font-bold tracking-tight text-foreground">
             {formatINR(totalExpenses)}
           </Text>
           {overview.outstandingVendorLiabilities > 0 && (overview.reconciledExpensePayments ?? 0) === 0 && (
-            <Text className="text-[11px] text-amber-600 dark:text-amber-400 font-medium mt-0.5">
-              Pending payout
-            </Text>
+            <Text className="mt-0.5 text-2xs font-medium text-warning">Pending payout</Text>
           )}
-        </Card3D>
-      </View>
+        </SummaryTile>
 
-      {/* ── 4. Pending Dues ── */}
-      <Card3D
-        index={3}
-        className="px-4 py-4 bg-card bg-white dark:bg-card border border-border/80 rounded-2xl shadow-sm">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2.5 flex-1 me-3">
-            <View className="w-9 h-9 rounded-full bg-amber-500/15 items-center justify-center">
-              <Icon as={AlertCircle} size={18} className="text-amber-600 dark:text-amber-400" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-xs font-medium text-muted-foreground">Pending Dues</Text>
-              <Text className="text-xs text-muted-foreground/80 mt-0.5">Yet to be collected</Text>
-            </View>
+        <SummaryTile>
+          <View className="mb-3 h-9 w-9 items-center justify-center rounded-xl bg-warning-soft">
+            <Icon as={AlertCircle} size={18} className="text-warning" />
           </View>
-          <Text numberOfLines={1} adjustsFontSizeToFit className="text-xl font-bold text-foreground">
+          <Text className="text-xs font-medium text-muted-foreground">Pending Dues</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit className="mt-0.5 text-lg font-bold tracking-tight text-foreground">
             {formatINR(outstandingDues)}
           </Text>
-        </View>
-      </Card3D>
+          <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">Yet to be collected</Text>
+        </SummaryTile>
+      </AdaptiveGrid>
     </View>
   );
 };

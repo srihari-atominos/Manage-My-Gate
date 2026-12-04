@@ -13,6 +13,7 @@ import { Download, UploadCloud, CheckCircle, FileText, Trash2, User, Sparkles } 
 import { VillaPayload } from '../services/villaService';
 import { downloadCSVFile, downloadExcelFile } from '@/src/utils/downloadHelper';
 import { Platform, Alert } from 'react-native';
+import { useTheme } from '@/lib/theme';
 
 let LegacyFileSystem: any = null;
 try {
@@ -166,6 +167,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
   onDownloadTemplate,
   loading = false,
 }) => {
+  const { colors } = useTheme();
   const [selectedFile, setSelectedFile] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
   const [parsedData, setParsedData] = useState<VillaPayload[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -270,67 +272,67 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Bulk Upload Units Directory">
-      <View className="space-y-4 py-2">
+      <View className="gap-4 py-2">
         <Text variant="muted" className="text-xs text-start">
           Upload a CSV file to add multiple community units and optional resident invitations in bulk.
         </Text>
 
         {errorMsg && (
-          <View className="bg-destructive/10 border border-destructive/20 p-3 rounded-xl">
-            <Text className="text-xs font-semibold text-destructive text-start">{errorMsg}</Text>
+          <View accessibilityRole="alert" className="rounded-xl border border-danger/20 bg-danger-soft p-3">
+            <Text className="text-xs font-semibold text-danger text-start">{errorMsg}</Text>
           </View>
         )}
 
         {/* Template Download Trigger Button */}
         <TouchableOpacity
           onPress={handleDownloadTemplateClick}
-          className="flex-row items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-primary/10 border border-primary/20 active:opacity-80"
+          className="min-h-touch flex-row items-center justify-center gap-2 rounded-xl bg-secondary px-4 py-2.5 active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel="Download Excel Template"
         >
-          <Icon as={Download} size={16} className="text-primary" />
-          <Text className="text-xs font-bold text-primary">Download Excel Template</Text>
+          <Icon as={Download} size={16} className="text-secondary-foreground" />
+          <Text className="text-xs font-bold text-secondary-foreground">Download Excel Template</Text>
         </TouchableOpacity>
 
         {/* CSV Format Guide when no file selected */}
         {!selectedFile && (
-          <View className="bg-card border border-border rounded-2xl p-3.5 space-y-2.5">
+          <View className="gap-2.5 rounded-2xl border border-border/60 bg-card p-4">
             <View className="flex-row items-center gap-2">
               <Icon as={FileText} size={16} className="text-primary" />
               <Text className="text-xs font-bold text-foreground text-start">Template Format & Structure</Text>
             </View>
 
             {/* Easy-to-understand Example Data Preview Cards */}
-            <View className="space-y-2 bg-muted/40 p-2.5 rounded-xl border border-border/50">
-              <View className="flex-row items-center justify-between border-b border-border/40 pb-1.5">
-                <Text className="text-[11px] font-bold text-foreground">Unit #101 (Vacant Example)</Text>
+            <View className="gap-2 rounded-xl bg-muted p-3">
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="text-2xs font-bold text-foreground">Unit #101 (Vacant Example)</Text>
                 <StatusBadge label="Vacant" variant="success" size="sm" />
               </View>
-              <Text className="text-[11px] text-muted-foreground text-start">
+              <Text className="text-2xs text-muted-foreground text-start">
                 Block A • Floor 1 • Apartment • 1,200 sq.ft
               </Text>
 
-              <View className="flex-row items-center justify-between border-t border-border/40 pt-2 border-b pb-1.5">
-                <Text className="text-[11px] font-bold text-foreground">Unit #102 (Occupied + Resident)</Text>
+              <View className="flex-row items-center justify-between gap-2 border-t border-border pt-2">
+                <Text className="text-2xs font-bold text-foreground">Unit #102 (Occupied + Resident)</Text>
                 <StatusBadge label="Occupied" variant="info" size="sm" />
               </View>
-              <Text className="text-[11px] text-muted-foreground text-start">
+              <Text className="text-2xs text-muted-foreground text-start">
                 Block A • Floor 1 • 2 BHK • 1,350 sq.ft
               </Text>
-              <Text className="text-[11px] font-medium text-primary text-start">
+              <Text className="text-2xs font-medium text-primary-ink text-start">
                 ?? John Doe (john@example.com) • Resident Owner
               </Text>
             </View>
 
             {/* Supported Field Values Reference */}
-            <View className="space-y-1 pt-1 border-t border-border/40">
-              <Text className="text-[10px] text-muted-foreground text-start">
+            <View className="gap-1 border-t border-border pt-2">
+              <Text className="text-2xs text-muted-foreground text-start">
                 <Text className="font-bold text-foreground">Occupancy Status:</Text> Vacant, Occupied, Under Maintenance
               </Text>
-              <Text className="text-[10px] text-muted-foreground text-start">
+              <Text className="text-2xs text-muted-foreground text-start">
                 <Text className="font-bold text-foreground">Resident Type:</Text> Tenant, Resident Owner, Family Member, Household Staff (Maid, Driver, Cook, Gardener)
               </Text>
-              <Text className="text-[10px] text-muted-foreground text-start">
+              <Text className="text-2xs text-muted-foreground text-start">
                 <Text className="font-bold text-foreground">Unit Type:</Text> Apartment, Villa, Studio, Penthouse, 1 BHK, 2 BHK, 3 BHK, 4 BHK, Duplex
               </Text>
             </View>
@@ -341,33 +343,33 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
         {!selectedFile ? (
           <TouchableOpacity
             onPress={handlePickDocument}
-            className="border-2 border-dashed border-primary/40 bg-primary/5 p-5 rounded-2xl items-center justify-center space-y-2 active:opacity-80 mt-1"
+            className="mt-1 items-center justify-center gap-2 rounded-2xl border border-dashed border-input bg-muted p-5 active:opacity-80"
             accessibilityRole="button"
             accessibilityLabel="Tap to select CSV file"
           >
-            <View className="size-11 rounded-full bg-primary/10 border border-primary/20 items-center justify-center mb-0.5">
+            <View className="mb-0.5 size-11 items-center justify-center rounded-full bg-primary/10">
               <Icon as={UploadCloud} size={22} className="text-primary" />
             </View>
             <Text className="text-xs font-bold text-foreground text-center">
               Tap to select Excel/CSV spreadsheet
             </Text>
-            <Text variant="muted" className="text-[11px] text-center">
+            <Text variant="muted" className="text-2xs text-center">
               Supports .xlsx or .csv formatted spreadsheets
             </Text>
           </TouchableOpacity>
         ) : (
-          <View className="space-y-3">
+          <View className="gap-3">
             {/* Selected File Card */}
-            <View className="flex-row items-center justify-between bg-card border border-border p-3 rounded-xl">
-              <View className="flex-row items-center gap-2.5 flex-1 me-2">
-                <View className="size-9 rounded-lg bg-primary/10 items-center justify-center">
+            <View className="flex-row items-center justify-between rounded-xl border border-border/60 bg-card p-3">
+              <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
+                <View className="size-10 items-center justify-center rounded-lg bg-primary/10">
                   <Icon as={FileText} size={18} className="text-primary" />
                 </View>
-                <View className="flex-1">
+                <View className="min-w-0 flex-1">
                   <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
                     {selectedFile.name}
                   </Text>
-                  <Text variant="muted" className="text-[10px]">
+                  <Text variant="muted" className="text-2xs">
                     {((selectedFile.size || 0) / 1000).toFixed(1)} KB • {parsedData.length} units parsed
                   </Text>
                 </View>
@@ -375,31 +377,32 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
 
               <TouchableOpacity
                 onPress={handleClearFile}
-                className="p-2 rounded-lg bg-destructive/10 border border-destructive/20 active:opacity-80"
+                hitSlop={6}
+                className="h-9 w-9 items-center justify-center rounded-lg bg-danger-soft active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Clear file"
               >
-                <Icon as={Trash2} size={16} className="text-destructive" />
+                <Icon as={Trash2} size={16} className="text-danger" />
               </TouchableOpacity>
             </View>
 
             {/* Parsed Sample Data Preview (Strict 3 items limit per catalog rules) */}
             {parsedData.length > 0 && (
-              <View className="bg-card border border-border rounded-xl p-3 space-y-2">
-                <View className="flex-row items-center justify-between border-b border-border/40 pb-2">
-                  <View className="flex-row items-center gap-1.5">
-                    <Icon as={CheckCircle} size={15} className="text-status-success" />
+              <View className="gap-2 rounded-xl border border-border/60 bg-card p-3">
+                <View className="flex-row items-center justify-between gap-2 border-b border-border pb-2">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                    <Icon as={CheckCircle} size={15} className="text-success" />
                     <Text className="text-xs font-bold text-foreground text-start">
                       Parsed Preview (Top {Math.min(3, parsedData.length)} of {parsedData.length})
                     </Text>
                   </View>
-                  <Text className="text-[11px] font-semibold text-primary">
+                  <Text className="text-2xs font-semibold text-success">
                     Ready to Import
                   </Text>
                 </View>
 
                 {parsedData.slice(0, 3).map((item, index) => (
-                  <View key={index} className="bg-muted/40 p-2.5 rounded-lg space-y-1 border border-border/40">
+                  <View key={index} className="gap-1 rounded-lg bg-muted p-2.5">
                     <View className="flex-row items-center justify-between">
                       <Text className="text-xs font-bold text-foreground text-start">
                         Unit #{item.unitNumber}
@@ -411,7 +414,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
                       />
                     </View>
 
-                    <Text className="text-[11px] text-muted-foreground text-start">
+                    <Text className="text-2xs text-muted-foreground text-start">
                       {item.blockOrBuilding || 'Main Block'} • {item.type || 'Apartment'}
                       {(item.squareFeetArea || item.floorAreaSqFt) ? ` • ${item.squareFeetArea || item.floorAreaSqFt} sq.ft` : ''}
                       {item.floor ? ` • Floor ${item.floor}` : ''}
@@ -420,7 +423,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
                     {(item.name || item.email) && (
                       <View className="flex-row items-center gap-1 pt-1">
                         <Icon as={User} size={12} className="text-primary" />
-                        <Text className="text-[11px] font-medium text-primary text-start flex-1" numberOfLines={1}>
+                        <Text className="text-2xs font-medium text-primary-ink text-start flex-1" numberOfLines={1}>
                           {item.name || 'Resident'} {item.email ? `(${item.email})` : ''} {item.residentType ? `• ${item.residentType}` : ''}
                         </Text>
                       </View>
@@ -438,7 +441,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
             onPress={handleUpload}
             disabled={loading || parsedData.length === 0}
           >
-            {loading ? <ActivityIndicator color="#fff" /> : `Import ${parsedData.length} Units`}
+            {loading ? <ActivityIndicator color={colors.onPrimary} /> : `Import ${parsedData.length} Units`}
           </Button>
         </View>
       </View>

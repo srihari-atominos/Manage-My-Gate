@@ -271,8 +271,8 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                 >
                   {copied ? (
                     <>
-                      <Check size={15} className="text-emerald-600" />
-                      <Text className="font-bold text-emerald-600 text-xs">Copied</Text>
+                      <Check size={15} className="text-success" />
+                      <Text className="font-bold text-success text-xs">Copied</Text>
                     </>
                   ) : (
                     <>

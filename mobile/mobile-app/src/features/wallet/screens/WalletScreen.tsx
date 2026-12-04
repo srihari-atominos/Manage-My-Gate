@@ -235,7 +235,7 @@ export function WalletScreen() {
           </View>
         ) : null}
 
-        <View className="flex-1 px-4 pt-2">
+        <View className="flex-1 w-full max-w-[768px] self-center">
           <PaginatedList<any>
             data={history}
             renderItem={(tx: any) => (
@@ -253,9 +253,9 @@ export function WalletScreen() {
               <View className="mb-3">
                 {/* Gateway unconfigured notice */}
                 {!isGatewayReady && !isLoading ? (
-                  <View className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mb-3 flex-row items-center">
-                    <Icon as={AlertCircle} size={16} className="text-amber-600 dark:text-amber-400 me-2.5 shrink-0" />
-                    <Text className="text-xs text-amber-900 dark:text-amber-200 font-medium flex-1">
+                  <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 mb-3 flex-row items-center">
+                    <Icon as={AlertCircle} size={16} className="text-warning me-2.5 shrink-0" />
+                    <Text className="text-xs text-foreground font-medium flex-1">
                       Online Top-Up Disabled: Community administrator has not configured Razorpay in the Integration Hub.
                     </Text>
                   </View>
@@ -270,8 +270,8 @@ export function WalletScreen() {
                 />
 
                 {/* Transaction Statement Section Header */}
-                <View className="flex-row items-center justify-between px-0.5">
-                  <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <View className="flex-row items-center justify-between mt-2">
+                  <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
                     Transaction Statement ({history.length})
                   </Text>
                 </View>
@@ -293,21 +293,21 @@ export function WalletScreen() {
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="w-full">
             <View className="py-2 gap-4">
               {/* Apple Review Guideline 3.1.3(e) Goods and Services Outside of the App notice */}
-              <View className="bg-primary/5 border border-primary/20 rounded-xl p-3 flex-row items-center gap-2">
-                <Icon as={ShieldCheck} size={15} className="text-primary shrink-0" />
-                <Text className="text-[11px] text-muted-foreground flex-1 leading-relaxed">
+              <View className="bg-muted rounded-xl p-3 flex-row items-center gap-2.5">
+                <Icon as={ShieldCheck} size={16} className="text-primary shrink-0" />
+                <Text className="text-2xs font-medium text-muted-foreground flex-1">
                   Funds added to this wallet are strictly allocated toward real-world community maintenance assessments, utility fees, and amenity facility deposits.
                 </Text>
               </View>
               {!isGatewayReady ? (
-                <View className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
-                  <Text className="text-xs text-amber-900 dark:text-amber-200 font-semibold">
+                <View className="bg-warning-soft border border-warning/20 rounded-xl p-3">
+                  <Text className="text-xs text-foreground font-medium">
                     Online Top-Up Unavailable: Community management has not configured an online merchant account.
                   </Text>
                 </View>
               ) : null}
 
-              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <Text className="text-xs font-semibold text-foreground">
                 Select Top-Up Amount
               </Text>
 
@@ -318,11 +318,12 @@ export function WalletScreen() {
                   return (
                     <Button
                       key={preset}
-                      variant={isSelected ? 'default' : 'outline'}
+                      variant="outline"
                       onPress={() => setSelectedPreset(preset)}
-                      className="flex-1 h-12 rounded-xl"
+                      className={`flex-1 px-1 ${isSelected ? 'bg-foreground border-foreground active:bg-foreground' : ''}`}
+                      accessibilityState={{ selected: isSelected }}
                     >
-                      <Text className={`font-extrabold text-sm ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`}>
+                      <Text className={`font-bold text-sm ${isSelected ? 'text-background' : 'text-foreground'}`} numberOfLines={1}>
                         + ₹{preset.toLocaleString('en-IN')}
                       </Text>
                     </Button>
@@ -333,11 +334,12 @@ export function WalletScreen() {
               {/* Custom Top-Up Preset Option */}
               <View className="gap-2">
                 <Button
-                  variant={selectedPreset === 'CUSTOM' ? 'default' : 'outline'}
+                  variant="outline"
                   onPress={() => setSelectedPreset('CUSTOM')}
-                  className="w-full h-11 rounded-xl"
+                  className={`w-full ${selectedPreset === 'CUSTOM' ? 'bg-foreground border-foreground active:bg-foreground' : ''}`}
+                  accessibilityState={{ selected: selectedPreset === 'CUSTOM' }}
                 >
-                  <Text className={`font-bold text-xs ${selectedPreset === 'CUSTOM' ? 'text-primary-foreground' : 'text-foreground'}`}>
+                  <Text className={`font-bold text-sm ${selectedPreset === 'CUSTOM' ? 'text-background' : 'text-foreground'}`}>
                     Enter Custom Top-Up Amount
                   </Text>
                 </Button>
@@ -355,16 +357,16 @@ export function WalletScreen() {
               </View>
 
               {/* Expected Balance Preview */}
-              <View className="bg-muted/40 border border-border/60 rounded-xl p-3.5 flex-row items-center justify-between">
+              <View className="bg-muted rounded-xl p-3.5 flex-row items-center justify-between">
                 <View className="flex-1 min-w-0 me-2">
-                  <Text className="text-xs text-muted-foreground" numberOfLines={1}>{t('top_up_amount', 'Top-Up Amount')}</Text>
-                  <Text className="text-base font-extrabold text-status-success">
+                  <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>{t('top_up_amount', 'Top-Up Amount')}</Text>
+                  <Text className="text-base font-semibold text-success">
                     + ₹{topUpAmount.toLocaleString('en-IN')}
                   </Text>
                 </View>
                 <View className="items-end shrink-0">
-                  <Text className="text-xs text-muted-foreground" numberOfLines={1}>{t('balance_after_top_up', 'Balance After Top-Up')}</Text>
-                  <Text className="text-base font-bold text-foreground">
+                  <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>{t('balance_after_top_up', 'Balance After Top-Up')}</Text>
+                  <Text className="text-base font-semibold text-foreground">
                     ₹{expectedBalance.toLocaleString('en-IN')}
                   </Text>
                 </View>
@@ -374,7 +376,7 @@ export function WalletScreen() {
               <Button
                 variant="default"
                 size="lg"
-                className="w-full flex-row items-center justify-center bg-status-success active:bg-status-success/90 mt-2"
+                className="w-full flex-row items-center justify-center mt-2"
                 disabled={isTopUpInvalid || isProcessingTopUp || !isGatewayReady}
                 loading={isProcessingTopUp}
                 onPress={handleProceedTopUp}
@@ -408,23 +410,23 @@ export function WalletScreen() {
                 />
               ) : null}
 
-              <View className="bg-primary/10 border border-primary/20 rounded-2xl p-3.5 flex-row items-start">
-                <Icon as={RotateCcw} size={18} className="text-primary mt-0.5 me-2.5 shrink-0" />
+              <View className="bg-info-soft border border-info/20 rounded-xl p-3 flex-row items-start">
+                <Icon as={RotateCcw} size={18} className="text-info mt-0.5 me-2.5 shrink-0" />
                 <View className="flex-1">
-                  <Text className="font-bold text-sm text-foreground mb-1">{t('refund_to_paid_account', 'Refund to your paid account')}</Text>
-                  <Text className="text-xs leading-5 text-muted-foreground">
+                  <Text className="font-semibold text-sm text-foreground mb-1">{t('refund_to_paid_account', 'Refund to your paid account')}</Text>
+                  <Text className="text-xs font-medium text-muted-foreground">
                     {t('refund_policy_notice', `Refunds go only to the original UPI or card account used for the selected wallet top-up. Minimum refund: ₹${minimumRefundAmount}.`)}
                   </Text>
                 </View>
               </View>
 
-              <View className="bg-muted/40 border border-border/60 rounded-xl p-3 flex-row items-center justify-between">
-                <Text className="text-xs text-muted-foreground flex-1 min-w-0 me-2" numberOfLines={1}>{t('available_to_refund_now', 'Available to refund now')}</Text>
-                <Text className="text-base font-extrabold text-foreground shrink-0">₹{refundEligibleBalance.toLocaleString('en-IN')}</Text>
+              <View className="bg-muted rounded-xl p-3.5 flex-row items-center justify-between">
+                <Text className="text-xs font-medium text-muted-foreground flex-1 min-w-0 me-2" numberOfLines={1}>{t('available_to_refund_now', 'Available to refund now')}</Text>
+                <Text className="text-base font-semibold text-foreground shrink-0">₹{refundEligibleBalance.toLocaleString('en-IN')}</Text>
               </View>
 
               <View className="gap-2">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('choose_original_top_up', 'Choose original top-up')}</Text>
+                <Text className="text-xs font-semibold text-foreground">{t('choose_original_top_up', 'Choose original top-up')}</Text>
                 {refundableSources.map((source) => {
                   const isSelected = selectedRefundPaymentId === source.paymentId;
                   const paidDate = source.paidAt
@@ -433,17 +435,18 @@ export function WalletScreen() {
                   return (
                     <Button
                       key={source.paymentId}
-                      variant={isSelected ? 'navy' : 'outline'}
+                      variant="outline"
                       size="default"
                       onPress={() => setSelectedRefundPaymentId(source.paymentId)}
-                      className="w-full h-auto min-h-14 px-4"
+                      className={`w-full h-auto min-h-14 px-4 ${isSelected ? 'bg-foreground border-foreground active:bg-foreground' : ''}`}
+                      accessibilityState={{ selected: isSelected }}
                       accessibilityLabel={`Select wallet top-up of ₹${source.availableAmount.toLocaleString('en-IN')}`}
                     >
                       <View className="flex-1 items-start">
-                        <Text className={`font-bold text-sm ${isSelected ? 'text-white' : 'text-foreground'}`} numberOfLines={1}>
+                        <Text className={`font-semibold text-sm ${isSelected ? 'text-background' : 'text-foreground'}`} numberOfLines={1}>
                           {t('wallet_top_up', 'Wallet top-up')} • ₹{source.availableAmount.toLocaleString('en-IN')}
                         </Text>
-                        <Text className={`text-xs mt-0.5 ${isSelected ? 'text-white/75' : 'text-muted-foreground'}`} numberOfLines={1}>
+                        <Text className={`text-xs font-medium mt-0.5 ${isSelected ? 'text-background/75' : 'text-muted-foreground'}`} numberOfLines={1}>
                           {paidDate} • {t('original_payment_account', 'Original payment account')}
                         </Text>
                       </View>
@@ -472,7 +475,7 @@ export function WalletScreen() {
                 onPress={confirmWalletRefund}
                 accessibilityLabel={`Refund ₹${refundAmount || 0} to original payment account`}
               >
-                <Text className="font-bold text-base text-white">
+                <Text className="font-bold text-base text-primary-foreground">
                   {isProcessingRefund ? t('starting_refund', 'Starting Refund…') : t('refund_to_paid_account', 'Refund to Paid Account')}
                 </Text>
               </Button>

@@ -8,12 +8,9 @@ import {
   Keyboard,
   AppState,
   Dimensions,
-  StyleSheet,
 } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { useRouter, usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useColorScheme } from 'nativewind';
 import {
   Home,
   LayoutGrid,
@@ -29,6 +26,8 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
+import { elevation } from '../../lib/theme/tokens';
 import { useBottomNavScroll, useBottomNavCompact } from './BottomNavScrollContext';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
@@ -71,111 +70,18 @@ const TAB_ITEMS: TabItem[] = [
   },
 ];
 
-// Brand Theme Accent Active Color (matches global.css Ventorex theme)
-const THEME_ACTIVE_LIGHT = '#C2410C';
-const THEME_ACTIVE_DARK = '#FF8A3D';
-
 export interface BottomNavigationBarProps {
   scrollY?: SharedValue<number> | any;
   isMinimized?: boolean;
 }
 
-interface AndroidTabButtonProps {
-  item: TabItem;
-  isActive: boolean;
-  onPress?: () => void;
-  onPressIn?: () => void;
-  isDark: boolean;
-  isCompact?: boolean;
-}
-
 import { useTranslation } from '../../src/utils/i18n';
-
-const AndroidTabButton = React.memo(function AndroidTabButton({
-  item,
-  isActive,
-  onPress,
-  onPressIn,
-  isDark,
-}: AndroidTabButtonProps) {
-  const { t, language } = useTranslation();
-  const IconComponent = item.icon;
-  const activeScale = useSharedValue(1);
-  const activeColor = isDark ? THEME_ACTIVE_DARK : THEME_ACTIVE_LIGHT;
-  const iconColor = isActive ? activeColor : (isDark ? '#94A3B8' : '#64748B');
-  const labelColor = isActive ? activeColor : (isDark ? '#94A3B8' : '#64748B');
-  const isArabic = language === 'ar';
-  const isNarrowScreen = Dimensions.get('window').width <= 350;
-  const tabFontSize = isNarrowScreen ? 12 : isArabic ? 14.5 : 13.5;
-  const tabLineHeight = isNarrowScreen ? 16 : isArabic ? 19 : 17;
-  const translatedLabel = item.key === 'directory' ? t('directory', 'Directory') : t(item.key === 'dashboard' ? 'home' : item.key, item.label);
-
-  useEffect(() => {
-    activeScale.value = withTiming(isActive ? 1.06 : 1, { duration: 60 });
-  }, [activeScale, isActive]);
-
-  const activeAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: activeScale.value }],
-  }));
-  return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={onPressIn}
-      android_ripple={{
-        color: isDark ? 'rgba(255, 106, 0, 0.2)' : 'rgba(0, 0, 0, 0.08)',
-        borderless: true,
-        radius: 28,
-      }}
-      style={{
-        flex: 1,
-        minWidth: 0,
-        height: '100%',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 4,
-        zIndex: 1,
-      }}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: isActive }}
-      accessibilityLabel={translatedLabel}
-    >
-      <Animated.View
-        style={[activeAnimatedStyle, {
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: 3,
-        }]}
-      >
-        <IconComponent
-          size={22}
-          color={iconColor}
-          strokeWidth={isActive ? 2.4 : 1.8}
-        />
-      </Animated.View>
-
-      <Text
-        style={{
-          color: labelColor,
-          fontSize: tabFontSize,
-          lineHeight: tabLineHeight,
-          fontWeight: isActive ? '700' : '500',
-          textAlign: 'center',
-        }}
-        numberOfLines={1}
-        minimumFontScale={0.65}
-      >
-        {translatedLabel}
-      </Text>
-    </Pressable>
-  );
-});
 
 interface InsetTabButtonProps {
   item: TabItem;
   isActive: boolean;
   onPress?: () => void;
   onPressIn?: () => void;
-  isDark: boolean;
 }
 
 const InsetTabButton = React.memo(function InsetTabButton({
@@ -183,28 +89,24 @@ const InsetTabButton = React.memo(function InsetTabButton({
   isActive,
   onPress,
   onPressIn,
-  isDark,
 }: InsetTabButtonProps) {
   const { t, language } = useTranslation();
+  const { colors } = useTheme();
   const IconComponent = item.icon;
   const pressScale = useSharedValue(1.0);
   const isArabic = language === 'ar';
   const isNarrowScreen = Dimensions.get('window').width <= 350;
-  const tabFontSize = isNarrowScreen ? 12 : isArabic ? 14.5 : 13.5;
-  const tabLineHeight = isNarrowScreen ? 16 : isArabic ? 19 : 17;
+  const labelSizeClass = isNarrowScreen ? 'text-2xs' : isArabic ? 'text-sm' : 'text-xs';
   const animatedIconStyle = useAnimatedStyle(() => ({
     transform: [{ scale: pressScale.value }],
-    opacity: isActive ? 1 : 0.82,
   }));
 
   useEffect(() => {
     pressScale.value = withTiming(isActive ? 1.08 : 1, { duration: 60 });
   }, [isActive, pressScale]);
 
-  // Icons & labels: Active uses theme active color; inactive uses clear readable neutral
-  const activeColor = isDark ? THEME_ACTIVE_DARK : THEME_ACTIVE_LIGHT;
-  const iconColor = isActive ? activeColor : (isDark ? '#94A3B8' : '#64748B');
-  const labelColor = isActive ? activeColor : (isDark ? '#94A3B8' : '#64748B');
+  // Active: orange icon + orange-ink label. Inactive: muted.
+  const iconColor = isActive ? colors.primary : colors.mutedForeground;
   const translatedLabel = item.key === 'directory' ? t('directory', 'Directory') : t(item.key === 'dashboard' ? 'home' : item.key, item.label);
 
   return (
@@ -213,6 +115,7 @@ const InsetTabButton = React.memo(function InsetTabButton({
       onPressIn={onPressIn}
       style={{
         flex: 1,
+        minWidth: 0,
         alignItems: 'center',
         justifyContent: 'center',
         height: '100%',
@@ -222,34 +125,23 @@ const InsetTabButton = React.memo(function InsetTabButton({
       accessibilityState={{ selected: isActive }}
       accessibilityLabel={translatedLabel}
     >
-      <View className="items-center justify-center py-0.5 relative">
-        {/* Icon: Visibly bigger than label text */}
+      <View className="w-full items-center justify-center gap-0.5 px-1">
         <Animated.View style={animatedIconStyle} className="items-center justify-center">
-          <IconComponent
-            size={21}
-            color={iconColor}
-            strokeWidth={isActive ? 2.4 : 1.9}
-          />
+          <IconComponent size={22} color={iconColor} strokeWidth={isActive ? 2.4 : 2} />
         </Animated.View>
 
-        {/* Icon Name: Standard font size underneath */}
-        <View className="items-center justify-center mt-0.5">
-          <Text
-            style={{
-              color: labelColor,
-              fontSize: tabFontSize,
-              lineHeight: tabLineHeight,
-            }}
-            className={cn(
-              'tracking-tight text-center',
-              isActive ? 'font-bold' : 'font-medium'
-            )}
-            numberOfLines={1}
-            minimumFontScale={0.65}
-          >
-            {translatedLabel}
-          </Text>
-        </View>
+        <Text
+          className={cn(
+            'text-center tracking-tight',
+            labelSizeClass,
+            isActive ? 'font-bold text-primary-ink' : 'font-medium text-muted-foreground'
+          )}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
+        >
+          {translatedLabel}
+        </Text>
       </View>
     </Pressable>
   );
@@ -262,8 +154,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   const { width: SCREEN_WIDTH } = Dimensions.get('window');
   const pathname = usePathname() || '';
   const insets = useSafeAreaInsets();
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
   const isIOS = Platform.OS === 'ios';
   const isCompact = useBottomNavCompact();
   const { setIsCompact, scrollToTop } = useBottomNavScroll();
@@ -487,22 +378,8 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   // Safe area bottom inset support for all iPhone sizes and Android
   const bottomInset = Math.max(insets.bottom, isIOS ? 14 : 10) + 6;
 
-  // Theme-aware styles:
-  // Dark mode: velvety black-charcoal (#101114)
-  // Light mode: solid / frosted crisp white (#FFFFFF) with high visibility and contrast
-  const containerBg = isDark ? '#101114' : '#FFFFFF';
-  const containerBorder = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
-  const containerBorderTop = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.90)';
-  const containerBorderBottom = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.08)';
-
-  // Active capsule (switching option):
-  // Dark mode: contrasting dark charcoal capsule (#303238)
-  // Light mode: soft brand orange tint capsule
-  const activeCapsuleBg = isDark ? 'rgba(48, 50, 56, 0.92)' : 'rgba(255, 106, 0, 0.12)';
-  const activeCapsuleBorder = isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 106, 0, 0.22)';
-
-
-  // iOS UI: Preserved untouched floating pill design
+  // Floating bar: card surface, hairline border, navy-tinted floating shadow.
+  // The sliding capsule is the animated active-tab indicator.
   return (
     <View
       style={{
@@ -519,20 +396,13 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
             style={[
               {
                 height: 56,
-                overflow: 'hidden',
-                backgroundColor: isDark
-                  ? (isIOS ? 'rgba(16, 17, 20, 0.75)' : '#101114')
-                  : (isIOS ? 'rgba(255, 255, 255, 0.85)' : '#FFFFFF'),
-                borderColor: containerBorder,
-                borderTopColor: containerBorderTop,
-                borderBottomColor: containerBorderBottom,
-                borderWidth: 1.2,
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+                borderWidth: 1,
                 borderRadius: 28,
-                elevation: isDark ? 12 : 8,
-                shadowColor: '#000000',
-                shadowOffset: { width: 0, height: 6 },
-                shadowOpacity: isDark ? 0.50 : 0.12,
-                shadowRadius: isDark ? 22 : 16,
+                ...elevation.floating,
+                shadowColor: colors.shadow,
+                shadowOpacity: isDark ? 0.4 : elevation.floating.shadowOpacity,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -541,13 +411,6 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
               barAnimatedStyle,
             ]}
           >
-            {isIOS && (
-              <BlurView
-                intensity={isDark ? 60 : 80}
-                tint={isDark ? 'dark' : 'light'}
-                style={StyleSheet.absoluteFill}
-              />
-            )}
             {containerWidth > 0 && (
               <Animated.View
                 pointerEvents="none"
@@ -555,30 +418,13 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
                   {
                     position: 'absolute',
                     left: horizontalPadding,
-                    top: 4,
-                    bottom: 4,
-                    borderRadius: 24,
-                    backgroundColor: activeCapsuleBg,
-                    borderColor: activeCapsuleBorder,
-                    borderWidth: 1,
+                    top: 5,
+                    bottom: 5,
+                    borderRadius: 23,
+                    backgroundColor: colors.secondary,
                   },
                   slidingPillStyle,
                 ]}
-              />
-            )}
-            {/* Subtle Specular Top Highlight Line (Dark mode only) */}
-            {isDark && (
-              <View
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 20,
-                  right: 20,
-                  height: 1.2,
-                  backgroundColor: 'rgba(255, 255, 255, 0.12)',
-                  borderRadius: 1,
-                  pointerEvents: 'none',
-                }}
               />
             )}
 
@@ -590,7 +436,6 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
                 isActive={selectedTabKey === item.key}
                 onPress={() => handleTabPress(item)}
                 onPressIn={() => router.prefetch(item.route as any)}
-                isDark={isDark}
               />
             ))}
           </Animated.View>

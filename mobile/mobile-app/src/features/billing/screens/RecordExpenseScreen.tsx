@@ -18,6 +18,7 @@ import {
   RefreshCw,
 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/common/Button';
 import { TextInput } from '@/components/forms/TextInput';
@@ -436,6 +437,23 @@ export default function RecordExpenseScreen() {
 
   const hasReviewFields = Object.values(reviewFields).some(Boolean);
 
+  const sectionHeader = (IconComponent: typeof FileText, title: string, caption: string) => (
+    <View className="flex-row items-center gap-3">
+      <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+        <IconComponent size={20} className="text-primary" />
+      </View>
+      <View className="flex-1 min-w-0">
+        <Text accessibilityRole="header" className="text-base font-semibold text-foreground">{title}</Text>
+        <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
+          {caption}
+        </Text>
+      </View>
+    </View>
+  );
+
+  const feedbackTone =
+    ocrFeedback?.tone === 'error' ? 'danger' : ocrFeedback?.tone === 'success' ? 'success' : 'warning';
+
   return (
     <ScreenShell
       title="Record Expense"
@@ -447,71 +465,74 @@ export default function RecordExpenseScreen() {
       {/* =========================================================================
           TWO-SLIDE PAGE INDICATOR
          ========================================================================= */}
-      <View className="px-4 pt-2.5 pb-2.5 bg-card border-b border-border shadow-2xs">
-        <View className="flex-row items-center gap-2 mb-2">
-          {[0, 1].map((idx) => {
-            const isActive = idx === currentSlide;
-            const isCompleted = idx < currentSlide;
-            return (
-              <Pressable
-                key={idx}
-                onPress={() => {
-                  setCurrentSlide(idx as 0 | 1);
-                }}
-                className={`h-2 flex-1 rounded-full ${
-                  isCompleted || isActive ? 'bg-primary' : 'bg-muted'
-                }`}
-                accessibilityRole="button"
-                accessibilityLabel={`Go to Slide ${idx + 1}`}
-              />
-            );
-          })}
-        </View>
-        <View className="flex-row justify-between items-center">
-          <Text className="text-xs font-extrabold text-foreground">
-            {currentSlide === 0 ? '1. Upload Receipt & Scan' : '2. Extracted Details & Save'}
-          </Text>
-          <Text className="text-[11px] font-bold text-muted-foreground">
-            Step {currentSlide + 1} of 2
-          </Text>
-        </View>
+      <View className="bg-card border-b border-border py-3">
+        <ResponsiveContainer size="form">
+          <View className="flex-row items-center gap-2 mb-2">
+            {[0, 1].map((idx) => {
+              const isActive = idx === currentSlide;
+              const isCompleted = idx < currentSlide;
+              return (
+                <Pressable
+                  key={idx}
+                  onPress={() => {
+                    setCurrentSlide(idx as 0 | 1);
+                  }}
+                  hitSlop={{ top: 18, bottom: 18 }}
+                  className={`h-2 flex-1 rounded-full ${
+                    isCompleted || isActive ? 'bg-primary' : 'bg-muted'
+                  }`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Go to Slide ${idx + 1}`}
+                />
+              );
+            })}
+          </View>
+          <View className="flex-row justify-between items-center gap-2">
+            <Text className="text-sm font-semibold text-foreground flex-1 min-w-0" numberOfLines={1}>
+              {currentSlide === 0 ? '1. Upload Receipt & Scan' : '2. Extracted Details & Save'}
+            </Text>
+            <Text className="text-2xs font-semibold text-muted-foreground">
+              Step {currentSlide + 1} of 2
+            </Text>
+          </View>
+        </ResponsiveContainer>
       </View>
 
       <ScrollView
         ref={scrollViewRef}
-        className="flex-1 px-4"
-        contentContainerClassName="gap-4 pb-28 pt-3"
+        className="flex-1"
+        contentContainerClassName="pb-28 pt-4"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+        <ResponsiveContainer size="form" className="gap-4">
         {/* =========================================================================
             SLIDE 1: RECEIPT UPLOAD ONLY (PAGE 1)
            ========================================================================= */}
         {currentSlide === 0 && (
           <>
             {/* RECEIPT PROOF & OCR SCAN */}
-            <View className="rounded-2xl border border-border bg-card p-4 gap-4 shadow-2xs">
-              <View className="flex-row items-center gap-2 border-b border-border/60 pb-2.5">
-                <View className="h-7 w-7 rounded-lg bg-primary/10 items-center justify-center">
-                  <FileText size={16} className="text-primary" />
-                </View>
-                <View className="flex-1 min-w-0">
-                  <Text className="text-sm font-bold text-foreground">Receipt / Proof (Optional)</Text>
-                  <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
-                    Upload or capture a bill to auto-fill details via OCR
-                  </Text>
-                </View>
-              </View>
+            <View className="rounded-2xl border border-border/60 bg-card p-4 gap-4 shadow-xs">
+              {sectionHeader(
+                FileText,
+                'Receipt / Proof (Optional)',
+                'Upload or capture a bill to auto-fill details via OCR'
+              )}
 
               {receipt ? (
-                <View className="gap-2.5 rounded-xl border border-border/60 bg-muted/40 p-3">
+                <View className="gap-3 rounded-xl bg-muted p-3">
                   <View className="flex-row items-center justify-between">
                     <Text className="me-2 flex-1 text-xs font-semibold text-foreground" numberOfLines={1}>
                       {receipt.name}
                     </Text>
-                    <View className="flex-row gap-3">
-                      <Pressable onPress={() => setReplacingReceipt((value) => !value)} hitSlop={8}>
-                        <Text className="text-xs font-bold text-primary">Replace</Text>
+                    <View className="flex-row gap-4">
+                      <Pressable
+                        onPress={() => setReplacingReceipt((value) => !value)}
+                        hitSlop={12}
+                        accessibilityRole="button"
+                        className="active:opacity-70"
+                      >
+                        <Text className="text-xs font-bold text-primary-ink">Replace</Text>
                       </Pressable>
                       <Pressable
                         onPress={() => {
@@ -520,127 +541,93 @@ export default function RecordExpenseScreen() {
                           setOcrFeedback(null);
                           setReplacingReceipt(false);
                         }}
-                        hitSlop={8}
+                        hitSlop={12}
+                        accessibilityRole="button"
+                        className="active:opacity-70"
                       >
-                        <Text className="text-xs font-bold text-destructive">Remove</Text>
+                        <Text className="text-xs font-bold text-danger">Remove</Text>
                       </Pressable>
                     </View>
                   </View>
 
                   {replacingReceipt ? (
-                    <View className="flex-row gap-2 pt-1">
-                      <Button variant="outline" onPress={pick} className="flex-1 py-2.5">
-                        <View className="flex-row items-center justify-center gap-1.5">
-                          <UploadCloud size={14} className="text-foreground" />
-                          <Text className="text-xs font-bold text-foreground">Upload File</Text>
-                        </View>
+                    <View className="flex-row gap-2">
+                      <Button variant="outline" size="sm" onPress={pick} leftIcon={UploadCloud} className="flex-1" textClassName="text-xs">
+                        Upload File
                       </Button>
-                      <Button variant="outline" onPress={() => setCameraVisible(true)} className="flex-1 py-2.5">
-                        <View className="flex-row items-center justify-center gap-1.5">
-                          <Camera size={14} className="text-foreground" />
-                          <Text className="text-xs font-bold text-foreground">Take Photo</Text>
-                        </View>
+                      <Button variant="outline" size="sm" onPress={() => setCameraVisible(true)} leftIcon={Camera} className="flex-1" textClassName="text-xs">
+                        Take Photo
                       </Button>
                     </View>
                   ) : null}
 
                   {scanning ? (
-                    <Button loading disabled className="mt-1 bg-primary">
-                      <Text className="text-xs font-bold text-primary-foreground">
-                        Scanning & Extracting Data…
-                      </Text>
+                    <Button loading disabled size="sm" textClassName="text-xs">
+                      Scanning & Extracting Data…
                     </Button>
                   ) : ocr ? (
-                    <View className="flex-row gap-2 mt-1">
+                    <View className="flex-row gap-2">
                       <Button
                         variant="default"
+                        size="sm"
                         onPress={handleNextSlide}
-                        className="flex-1 bg-primary py-2.5"
+                        rightIcon={ArrowRight}
+                        className="flex-1"
+                        textClassName="text-xs"
                       >
-                        <View className="flex-row items-center justify-center gap-1.5">
-                          <Text className="text-xs font-bold text-primary-foreground">
-                            Review Extracted Details
-                          </Text>
-                          <ArrowRight size={14} className="text-primary-foreground" />
-                        </View>
+                        Review Extracted Details
                       </Button>
-                      <Button
-                        variant="outline"
-                        onPress={() => scan()}
-                        className="border-primary/30 py-2.5 px-3"
-                      >
-                        <View className="flex-row items-center justify-center gap-1">
-                          <RefreshCw size={13} className="text-primary" />
-                          <Text className="text-xs font-bold text-primary">Re-scan</Text>
-                        </View>
+                      <Button variant="outline" size="sm" onPress={() => scan()} leftIcon={RefreshCw} textClassName="text-xs">
+                        Re-scan
                       </Button>
                     </View>
                   ) : ocrFeedback && ocrFeedback.tone !== 'info' ? (
-                    <View className="flex-row gap-2 mt-1">
+                    <View className="flex-row gap-2">
                       <Button
                         variant="default"
+                        size="sm"
                         onPress={handleNextSlide}
-                        className="flex-1 bg-primary py-2.5"
+                        rightIcon={ArrowRight}
+                        className="flex-1"
+                        textClassName="text-xs"
                       >
-                        <View className="flex-row items-center justify-center gap-1.5">
-                          <Text className="text-xs font-bold text-primary-foreground">
-                            Proceed to Enter Details
-                          </Text>
-                          <ArrowRight size={14} className="text-primary-foreground" />
-                        </View>
+                        Proceed to Enter Details
                       </Button>
-                      <Button
-                        variant="outline"
-                        onPress={() => scan()}
-                        className="border-primary/30 py-2.5 px-3"
-                      >
-                        <View className="flex-row items-center justify-center gap-1">
-                          <RefreshCw size={13} className="text-primary" />
-                          <Text className="text-xs font-bold text-primary">Retry Scan</Text>
-                        </View>
+                      <Button variant="outline" size="sm" onPress={() => scan()} leftIcon={RefreshCw} textClassName="text-xs">
+                        Retry Scan
                       </Button>
                     </View>
                   ) : (
-                    <View className="flex-row gap-2 mt-1">
+                    <View className="flex-row gap-2">
                       <Button
                         variant="default"
+                        size="sm"
                         onPress={() => scan()}
-                        className="flex-1 bg-primary py-2.5"
+                        leftIcon={FileText}
+                        className="flex-1"
+                        textClassName="text-xs"
                       >
-                        <View className="flex-row items-center justify-center gap-1.5">
-                          <FileText size={14} className="text-primary-foreground" />
-                          <Text className="text-xs font-bold text-primary-foreground">
-                            Scan & Auto-Extract Details
-                          </Text>
-                        </View>
+                        Scan & Auto-Extract Details
                       </Button>
-                      <Button
-                        variant="outline"
-                        onPress={handleNextSlide}
-                        className="border-border py-2.5 px-3"
-                      >
-                        <Text className="text-xs font-bold text-foreground">Skip</Text>
+                      <Button variant="outline" size="sm" onPress={handleNextSlide} textClassName="text-xs">
+                        Skip
                       </Button>
                     </View>
                   )}
                 </View>
               ) : (
                 <View className="flex-row gap-2.5">
-                  <Button variant="outline" onPress={pick} className="flex-1 border-primary/30 bg-primary/5 py-3">
-                    <View className="flex-row items-center justify-center gap-2">
-                      <UploadCloud size={16} className="text-primary" />
-                      <Text className="text-xs font-bold text-primary">Upload Receipt</Text>
-                    </View>
+                  <Button variant="secondary" onPress={pick} leftIcon={UploadCloud} className="flex-1 px-2" textClassName="text-xs">
+                    Upload Receipt
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     onPress={() => setCameraVisible(true)}
-                    className="flex-1 border-primary/30 bg-primary/5 py-3"
+                    leftIcon={Camera}
+                    className="flex-1 px-2"
+                    textClassName="text-xs"
                   >
-                    <View className="flex-row items-center justify-center gap-2">
-                      <Camera size={16} className="text-primary" />
-                      <Text className="text-xs font-bold text-primary">Take Photo</Text>
-                    </View>
+                    Take Photo
                   </Button>
                 </View>
               )}
@@ -648,49 +635,42 @@ export default function RecordExpenseScreen() {
               {/* OCR Feedback Message */}
               {ocrFeedback ? (
                 <View
-                  className={`rounded-xl border p-3 gap-2 ${
-                    ocrFeedback.tone === 'error'
-                      ? 'border-destructive/30 bg-destructive/5'
-                      : ocrFeedback.tone === 'success'
-                      ? 'border-emerald-500/30 bg-emerald-500/10'
-                      : 'border-amber-500/30 bg-amber-500/10'
+                  className={`rounded-xl border p-3 ${
+                    feedbackTone === 'danger'
+                      ? 'border-danger/20 bg-danger-soft'
+                      : feedbackTone === 'success'
+                      ? 'border-success/20 bg-success-soft'
+                      : 'border-warning/20 bg-warning-soft'
                   }`}
                 >
-                  <View className="flex-row items-start gap-2">
+                  <View className="flex-row items-start gap-2.5">
                     {ocrFeedback.tone === 'success' ? (
-                      <CheckCircle2 size={16} className="text-emerald-600 mt-0.5 shrink-0" />
+                      <CheckCircle2 size={16} className="text-success mt-0.5 shrink-0" />
                     ) : (
                       <AlertTriangle
                         size={16}
                         className={
-                          ocrFeedback.tone === 'error' ? 'text-destructive mt-0.5 shrink-0' : 'text-amber-600 mt-0.5 shrink-0'
+                          ocrFeedback.tone === 'error' ? 'text-danger mt-0.5 shrink-0' : 'text-warning mt-0.5 shrink-0'
                         }
                       />
                     )}
                     <View className="flex-1 gap-1.5">
-                      <Text
-                        className={`text-xs font-medium leading-relaxed ${
-                          ocrFeedback.tone === 'error'
-                            ? 'text-destructive'
-                            : ocrFeedback.tone === 'success'
-                            ? 'text-emerald-800 dark:text-emerald-300 font-semibold'
-                            : 'text-amber-800 dark:text-amber-300'
-                        }`}
-                      >
+                      <Text className="text-xs font-medium text-foreground">
                         {ocrFeedback.message}
                       </Text>
                       <Pressable
                         onPress={handleNextSlide}
-                        className="flex-row items-center gap-1.5 pt-0.5"
-                        hitSlop={8}
+                        className="flex-row items-center gap-1.5 pt-0.5 active:opacity-70"
+                        hitSlop={12}
+                        accessibilityRole="button"
                       >
                         <Text
                           className={`text-xs font-bold underline ${
-                            ocrFeedback.tone === 'success'
-                              ? 'text-emerald-900 dark:text-emerald-200'
-                              : ocrFeedback.tone === 'error'
-                              ? 'text-destructive'
-                              : 'text-amber-900 dark:text-amber-200'
+                            feedbackTone === 'success'
+                              ? 'text-success'
+                              : feedbackTone === 'danger'
+                              ? 'text-danger'
+                              : 'text-warning'
                           }`}
                         >
                           {ocrFeedback.tone === 'success'
@@ -707,20 +687,17 @@ export default function RecordExpenseScreen() {
             {/* SLIDE 1 ACTION: NEXT STEP */}
             <View className="pt-2 pb-6">
               <Button
-                variant="default"
+                variant={receipt ? 'outline' : 'default'}
+                size="lg"
                 onPress={handleNextSlide}
-                className="w-full bg-primary h-12 shadow-sm"
+                rightIcon={ArrowRight}
+                className="w-full"
               >
-                <View className="flex-row items-center justify-center gap-2">
-                  <Text className="text-white font-bold text-base">
-                    {ocr
-                      ? 'Next: Review Extracted Details'
-                      : receipt
-                      ? 'Next: Enter Bill Details Manually'
-                      : 'Skip Receipt & Enter Manually'}
-                  </Text>
-                  <ArrowRight size={18} className="text-white" />
-                </View>
+                {ocr
+                  ? 'Next: Review Extracted Details'
+                  : receipt
+                  ? 'Next: Enter Bill Details Manually'
+                  : 'Skip Receipt & Enter Manually'}
               </Button>
             </View>
           </>
@@ -732,23 +709,17 @@ export default function RecordExpenseScreen() {
         {currentSlide === 1 && (
           <>
             {/* SECTION 1: EXTRACTED BILL SPECIFICATIONS */}
-            <View className="rounded-2xl border border-border bg-card p-4 gap-4 shadow-2xs">
-              <View className="flex-row items-center gap-2 border-b border-border/60 pb-2.5">
-                <View className="h-7 w-7 rounded-lg bg-primary/10 items-center justify-center">
-                  <DollarSign size={16} className="text-primary" />
-                </View>
-                <View className="flex-1 min-w-0">
-                  <Text className="text-sm font-bold text-foreground">Bill Specifications</Text>
-                  <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
-                    Vendor, document number, payment reference, date, and total
-                  </Text>
-                </View>
-              </View>
+            <View className="rounded-2xl border border-border/60 bg-card p-4 gap-4 shadow-xs">
+              {sectionHeader(
+                DollarSign,
+                'Bill Specifications',
+                'Vendor, document number, payment reference, date, and total'
+              )}
 
               {hasReviewFields && (
-                <View className="flex-row items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2.5">
-                  <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />
-                  <Text className="flex-1 text-[11px] leading-4 text-amber-800 dark:text-amber-300">
+                <View className="flex-row items-start gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+                  <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warning" />
+                  <Text className="flex-1 text-xs font-medium text-foreground">
                     OCR values are pre-filled. Please confirm fields highlighted in amber before saving.
                   </Text>
                 </View>
@@ -791,7 +762,7 @@ export default function RecordExpenseScreen() {
                   value={f.date}
                   onChange={(v) => v && set('date', v)}
                 />
-                {reviewFields.date && <Text className="text-[11px] leading-4 text-amber-700 dark:text-amber-300">OCR date detected — please verify.</Text>}
+                {reviewFields.date && <Text className="text-2xs font-medium text-warning">OCR date detected — please verify.</Text>}
               </View>
               {/* Total Amount (Required) */}
               <TextInput
@@ -817,18 +788,12 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 2: CLASSIFICATION & PURPOSE */}
-            <View className="rounded-2xl border border-border bg-card p-4 gap-4 shadow-2xs">
-              <View className="flex-row items-center gap-2 border-b border-border/60 pb-2.5">
-                <View className="h-7 w-7 rounded-lg bg-primary/10 items-center justify-center">
-                  <FileEdit size={16} className="text-primary" />
-                </View>
-                <View className="flex-1 min-w-0">
-                  <Text className="text-sm font-bold text-foreground">Classification</Text>
-                  <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
-                    Name and category for community accounting
-                  </Text>
-                </View>
-              </View>
+            <View className="rounded-2xl border border-border/60 bg-card p-4 gap-4 shadow-xs">
+              {sectionHeader(
+                FileEdit,
+                'Classification',
+                'Name and category for community accounting'
+              )}
 
               {/* Expense Name (Required) */}
               <TextInput
@@ -869,83 +834,70 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 3: PAYMENT & SETTLEMENT */}
-            <View className="rounded-2xl border border-border bg-card p-4 gap-4 shadow-2xs">
-              <View className="flex-row items-center gap-2 border-b border-border/60 pb-2.5">
-                <View className="h-7 w-7 rounded-lg bg-primary/10 items-center justify-center">
-                  <CreditCard size={16} className="text-primary" />
-                </View>
-                <View className="flex-1 min-w-0">
-                  <Text className="text-sm font-bold text-foreground">Payment & Settlement</Text>
-                  <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
-                    Method of transaction and payment status
-                  </Text>
-                </View>
-              </View>
+            <View className="rounded-2xl border border-border/60 bg-card p-4 gap-4 shadow-xs">
+              {sectionHeader(
+                CreditCard,
+                'Payment & Settlement',
+                'Method of transaction and payment status'
+              )}
 
-              {/* Responsive 50/50 Grid: Payment Method & Settlement */}
-              <View className="flex-row gap-2.5 items-start">
-                <View className="flex-1 min-w-0">
-                  <DropdownSelect
-                    label="Payment Method"
-                    required
-                    options={methods}
-                    value={f.method}
-                    onValueChange={(v) => set('method', v)}
-                  />
-                </View>
+              <DropdownSelect
+                label="Payment Method"
+                required
+                options={methods}
+                value={f.method}
+                onValueChange={(v) => set('method', v)}
+              />
 
-                <View className="flex-1 min-w-0">
-                  <Text className="text-xs font-bold text-foreground mb-1.5">Payment Status</Text>
-                  <View className="flex-row rounded-xl border border-border/80 bg-muted/40 p-1">
-                    <Pressable
-                      onPress={() => set('settlement', 'PAID')}
-                      className={`flex-1 flex-row items-center justify-center gap-1 rounded-lg py-2.5 transition-colors ${
-                        f.settlement === 'PAID'
-                          ? 'bg-emerald-600 shadow-2xs'
-                          : 'bg-transparent'
+              <View>
+                <Text className="text-xs font-semibold text-foreground mb-1.5">Payment Status</Text>
+                <View className="flex-row rounded-xl bg-muted p-1">
+                  <Pressable
+                    onPress={() => set('settlement', 'PAID')}
+                    className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-lg ${
+                      f.settlement === 'PAID' ? 'bg-success-soft' : 'bg-transparent'
+                    }`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: f.settlement === 'PAID' }}
+                    accessibilityLabel="Mark as Paid"
+                  >
+                    <Check size={14} className={f.settlement === 'PAID' ? 'text-success' : 'text-muted-foreground'} />
+                    <Text
+                      className={`text-xs font-bold ${
+                        f.settlement === 'PAID' ? 'text-success' : 'text-muted-foreground'
                       }`}
-                      accessibilityRole="button"
-                      accessibilityLabel="Mark as Paid"
                     >
-                      <Check size={12} className={f.settlement === 'PAID' ? 'text-white' : 'text-muted-foreground'} />
-                      <Text
-                        className={`text-xs font-bold ${
-                          f.settlement === 'PAID' ? 'text-white' : 'text-muted-foreground'
-                        }`}
-                      >
-                        Paid
-                      </Text>
-                    </Pressable>
+                      Paid
+                    </Text>
+                  </Pressable>
 
-                    <Pressable
-                      onPress={() => set('settlement', 'UNPAID')}
-                      className={`flex-1 flex-row items-center justify-center gap-1 rounded-lg py-2.5 transition-colors ${
-                        f.settlement === 'UNPAID'
-                          ? 'bg-amber-600 shadow-2xs'
-                          : 'bg-transparent'
+                  <Pressable
+                    onPress={() => set('settlement', 'UNPAID')}
+                    className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-lg ${
+                      f.settlement === 'UNPAID' ? 'bg-warning-soft' : 'bg-transparent'
+                    }`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: f.settlement === 'UNPAID' }}
+                    accessibilityLabel="Mark as Unpaid"
+                  >
+                    <Text
+                      className={`text-xs font-bold ${
+                        f.settlement === 'UNPAID' ? 'text-warning' : 'text-muted-foreground'
                       }`}
-                      accessibilityRole="button"
-                      accessibilityLabel="Mark as Unpaid"
                     >
-                      <Text
-                        className={`text-xs font-bold ${
-                          f.settlement === 'UNPAID' ? 'text-white' : 'text-muted-foreground'
-                        }`}
-                      >
-                        Unpaid
-                      </Text>
-                    </Pressable>
-                  </View>
+                      Unpaid
+                    </Text>
+                  </Pressable>
                 </View>
               </View>
             </View>
 
             {/* SLIDE 2 ACTIONS: BACK & SAVE */}
-            <View className="pt-2 pb-6 gap-2">
+            <View className="pt-2 pb-6 gap-3">
               {Object.keys(fieldErrors).length > 0 ? (
-                <View className="flex-row items-center gap-2 rounded-xl bg-destructive/10 border border-destructive/20 p-3 mb-1">
-                  <AlertTriangle size={16} className="text-destructive shrink-0" />
-                  <Text className="text-xs font-semibold text-destructive flex-1">
+                <View accessibilityRole="alert" className="flex-row items-center gap-2.5 rounded-xl bg-danger-soft border border-danger/20 p-3">
+                  <AlertTriangle size={16} className="text-danger shrink-0" />
+                  <Text className="text-xs font-semibold text-danger flex-1">
                     {Object.values(fieldErrors)[0]}
                   </Text>
                 </View>
@@ -954,30 +906,30 @@ export default function RecordExpenseScreen() {
               <View className="flex-row gap-3">
                 <Button
                   variant="outline"
+                  size="lg"
                   onPress={() => setCurrentSlide(0)}
-                  className="flex-1 border-border h-12"
+                  leftIcon={ArrowLeft}
+                  className="flex-1 px-2"
                 >
-                  <View className="flex-row items-center justify-center gap-1.5">
-                    <ArrowLeft size={16} className="text-foreground" />
-                    <Text className="text-foreground font-bold text-sm">Back</Text>
-                  </View>
+                  Back
                 </Button>
 
                 <Button
+                  size="lg"
                   loading={saving}
                   disabled={saving}
                   onPress={save}
                   leftIcon={Receipt}
-                  className="flex-[2] bg-emerald-600 h-12 shadow-sm"
+                  className="flex-[2] px-2"
+                  adjustsFontSizeToFit
                 >
-                  <Text className="text-white font-bold text-sm">
-                    Save Expense {Number(f.amount) > 0 ? `(₹${Number(f.amount).toFixed(2)})` : ''}
-                  </Text>
+                  {`Save Expense ${Number(f.amount) > 0 ? `(₹${Number(f.amount).toFixed(2)})` : ''}`}
                 </Button>
               </View>
             </View>
           </>
         )}
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* Live Camera Modal */}

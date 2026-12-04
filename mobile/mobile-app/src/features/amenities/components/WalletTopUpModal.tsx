@@ -68,14 +68,14 @@ export function WalletTopUpModal({
                 className={cn(
                   'flex-1 py-2.5 rounded-xl border items-center justify-center active:opacity-80',
                   isSelected
-                    ? 'bg-primary border-primary'
-                    : 'bg-card border-border hover:border-border/80'
+                    ? 'border-foreground bg-foreground'
+                    : 'border-border bg-card'
                 )}
               >
                 <Text
                   className={cn(
                     'font-bold text-sm',
-                    isSelected ? 'text-white' : 'text-foreground'
+                    isSelected ? 'text-background' : 'text-foreground'
                   )}
                 >
                   ₹{amt}
@@ -98,15 +98,15 @@ export function WalletTopUpModal({
 
         {/* Action Buttons */}
         <View className="flex-row gap-3 mt-2">
-          <Button variant="outline" onPress={onClose} disabled={loading} className="flex-1 border-border active:bg-secondary/60">
+          <Button variant="outline" onPress={onClose} disabled={loading} className="flex-1">
             <Text className="text-foreground">Cancel</Text>
           </Button>
           <Button
             onPress={handleConfirm}
             disabled={loading || selectedAmount <= 0}
-            className="flex-1 bg-emerald-600 active:bg-emerald-700"
+            className="flex-1"
           >
-            <Text className="text-white font-bold">
+            <Text className="font-bold text-primary-foreground">
               {loading ? 'Processing...' : `Add ₹${selectedAmount || 0}`}
             </Text>
           </Button>

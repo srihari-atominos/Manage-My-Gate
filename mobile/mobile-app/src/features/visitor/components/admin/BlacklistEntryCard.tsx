@@ -3,6 +3,7 @@ import { ListCard } from '@/components/ui/ListCard';
 import { IconButton } from '@/components/common/IconButton';
 import { Trash2 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 export interface BlacklistEntry {
   _id: string;
@@ -28,6 +29,7 @@ export function BlacklistEntryCard({
   onRemovePress,
 }: BlacklistEntryCardProps) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const subtitleParts: string[] = [];
   if (entry.reason) subtitleParts.push(`${t('reason', 'Reason')}: ${entry.reason}`);
   if (entry.phone) subtitleParts.push(`${t('ph', 'Ph')}: ${entry.phone}`);
@@ -39,7 +41,8 @@ export function BlacklistEntryCard({
       subtitle={subtitleParts.join(' • ')}
       timestamp={entry.createdAt}
       leftIcon="ShieldAlert"
-      leftIconBgColor="bg-destructive/15"
+      leftIconBgColor={colors.dangerSoft}
+      leftIconColor={colors.danger}
       status={{ label: t('restricted', 'RESTRICTED'), variant: 'danger' }}
       rightContent={
         <IconButton

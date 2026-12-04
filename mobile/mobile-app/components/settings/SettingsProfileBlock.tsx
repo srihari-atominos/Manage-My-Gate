@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Pressable, Image } from 'react-native';
-import { QrCode, ChevronRight, User as UserIcon } from 'lucide-react-native';
+import { QrCode, ChevronRight } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
@@ -33,24 +33,24 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
   return (
     <View
       className={cn(
-        'mx-4 mt-3.5 bg-card rounded-2xl border border-border p-4 shadow-xs',
+        'mx-4 mt-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs',
         className
       )}
     >
-      <View className="flex-row items-center gap-3.5">
+      <View className="flex-row items-center gap-3">
         {/* User Info Main Tap Area */}
         <Pressable
           onPress={onPressProfile}
-          className="flex-1 flex-row items-center gap-3.5 min-w-0 active:opacity-75"
+          className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-75"
           accessibilityRole="button"
           accessibilityLabel={`Profile, ${name}`}
         >
           {/* Large Circular Avatar */}
-          <View className="h-14 w-14 rounded-full bg-primary/15 border-2 border-primary/30 items-center justify-center overflow-hidden shrink-0">
+          <View className="h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
             {avatarUrl && avatarUrl.trim() ? (
               <Image source={{ uri: getImageUrl(avatarUrl) }} className="h-full w-full" resizeMode="cover" />
             ) : (
-              <Text className="text-primary font-black text-xl font-sans">
+              <Text skipTranslate className="text-xl font-bold text-secondary-foreground">
                 {avatarLetter.toUpperCase()}
               </Text>
             )}
@@ -58,19 +58,19 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
 
           {/* User Info */}
           <View className="flex-1 min-w-0">
-            <Text className="text-lg font-extrabold text-foreground font-sans tracking-tight" numberOfLines={1}>
+            <Text className="text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
               {name}
             </Text>
-            <View className="flex-row items-center gap-2 mt-1 flex-wrap">
+            <View className="mt-1 flex-row flex-wrap items-center gap-2">
               {unitId ? (
-                <View className="bg-primary/15 px-2.5 py-0.5 rounded-full border border-primary/25">
-                  <Text className="text-[11px] font-bold text-primary font-sans">
+                <View className="rounded-full bg-primary/10 px-2.5 py-0.5">
+                  <Text className="text-2xs font-bold text-primary-ink">
                     {unitId}
                   </Text>
                 </View>
               ) : null}
               {roleLabel ? (
-                <Text className="text-xs text-muted-foreground font-medium font-sans" numberOfLines={1}>
+                <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={1}>
                   {roleLabel}
                 </Text>
               ) : null}
@@ -79,21 +79,20 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
         </Pressable>
 
         {/* QR Button & Chevron */}
-        <View className="flex-row items-center gap-1.5 shrink-0">
+        <View className="shrink-0 flex-row items-center gap-1">
           {onPressQr ? (
             <Pressable
               onPress={onPressQr}
-              className="p-2 rounded-xl bg-secondary border border-border/80 active:bg-muted/60"
-              hitSlop={8}
+              className="h-touch w-touch items-center justify-center rounded-xl bg-secondary active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={t('quick_qr_pass', 'Quick Pass QR')}
             >
-              <Icon as={QrCode} size={18} className="text-foreground" />
+              <Icon as={QrCode} size={20} className="text-secondary-foreground" />
             </Pressable>
           ) : null}
           <Pressable
             onPress={onPressProfile}
-            hitSlop={8}
+            hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={`Open ${name} settings`}
             className="p-1 active:opacity-60"

@@ -1,6 +1,7 @@
 ﻿import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
 import { StaffMember } from '../services/staffService';
@@ -31,33 +32,33 @@ export const StaffProfileCard: React.FC<StaffProfileCardProps> = ({
   onOpenQrPass,
 }) => {
   return (
-    <View className="mb-4 rounded-3xl bg-card border border-border p-5 shadow-sm">
+    <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* Top Profile Summary */}
-      <View className="items-center pb-5 border-b border-border relative">
+      <View className="relative items-center border-b border-border/60 pb-4">
         {onOpenQrPass ? (
           <TouchableOpacity
             onPress={onOpenQrPass}
-            className="absolute right-0 top-0 h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 items-center justify-center active:opacity-70"
+            className="absolute right-0 top-0 z-10 h-touch w-touch items-center justify-center rounded-xl bg-primary/10 active:opacity-70"
             accessibilityRole="button"
             accessibilityLabel="Open digital gate QR pass"
           >
-            <QrCode size={19} className="text-primary" />
+            <Icon as={QrCode} size={20} className="text-primary" />
           </TouchableOpacity>
         ) : null}
-        <View className="mb-3 rounded-full border-2 border-primary/20">
+        <View className="mb-3 rounded-full border-2 border-primary/20 p-0.5">
           <StaffAvatar name={member.name} photoUrl={member.photoUrl} size={80} />
         </View>
 
-        <Text className="text-xl font-bold text-foreground text-center">
+        <Text accessibilityRole="header" className="text-center text-xl font-bold tracking-tight text-foreground">
           {member.name}
         </Text>
 
         {member.designation ? (
-          <Text className="text-sm font-medium text-muted-foreground text-center mt-0.5">
+          <Text className="mt-0.5 text-center text-sm font-medium text-muted-foreground">
             {member.designation}
           </Text>
         ) : (
-          <Text className="text-sm font-medium text-muted-foreground text-center mt-0.5">
+          <Text className="mt-0.5 text-center text-sm font-medium text-muted-foreground">
             {member.department}
           </Text>
         )}
@@ -69,9 +70,9 @@ export const StaffProfileCard: React.FC<StaffProfileCardProps> = ({
             size="md"
           />
           {member.staffCode ? (
-            <View className="px-2.5 py-1 rounded-full bg-muted border border-border flex-row items-center">
-              <ShieldCheck size={12} className="text-muted-foreground me-1" />
-              <Text className="text-xs font-semibold text-muted-foreground">
+            <View className="flex-row items-center gap-1 rounded-full bg-muted px-2.5 py-1">
+              <Icon as={ShieldCheck} size={12} className="text-muted-foreground" />
+              <Text className="text-2xs font-semibold text-muted-foreground">
                 {member.staffCode}
               </Text>
             </View>

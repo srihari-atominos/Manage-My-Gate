@@ -1,11 +1,5 @@
 import * as React from 'react';
-import {
-  View,
-  Pressable,
-  Modal,
-  Platform,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Pressable, Modal, Platform } from 'react-native';
 import { cva, type VariantProps } from 'class-variance-authority';
 import {
   Calendar,
@@ -16,7 +10,10 @@ import {
 } from 'lucide-react-native';
 import { Text } from './text';
 import { Icon } from './icon';
+import { Button } from './button';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 
 // Note: For native system date pickers, install: npx expo install @react-native-community/datetimepicker
 let DateTimePickerComponent: any = null;
@@ -69,7 +66,7 @@ const dateRangePickerVariants = cva('w-full flex-col', {
   variants: {
     variant: {
       default: '',
-      bordered: 'border border-border p-3 rounded-xl',
+      bordered: 'rounded-2xl border border-border/60 bg-card p-4',
     },
   },
   defaultVariants: {
@@ -78,12 +75,12 @@ const dateRangePickerVariants = cva('w-full flex-col', {
 });
 
 const dateTriggerVariants = cva(
-  'flex-1 flex-row items-center bg-muted border border-border rounded-xl p-3 active:opacity-80',
+  'min-h-[52px] flex-1 flex-row items-center rounded-xl border border-input bg-card px-3.5 py-3 active:bg-muted',
   {
     variants: {
       hasValue: {
-        true: 'bg-muted border-border',
-        false: 'bg-muted/70 border-border/80',
+        true: '',
+        false: '',
       },
     },
     defaultVariants: {
@@ -123,6 +120,8 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
     },
     ref
   ) => {
+    const { colors } = useTheme();
+    const { dialogMaxWidth } = useResponsive();
     const [modalVisible, setModalVisible] = React.useState(false);
     const [activeTarget, setActiveTarget] = React.useState<'start' | 'end' | null>(null);
 
@@ -241,7 +240,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
         {...props}
       >
         {label ? (
-          <Text variant="muted" className="text-xs font-medium text-muted-foreground mb-1.5">
+          <Text className="mb-1.5 text-xs font-semibold text-foreground">
             {label}
           </Text>
         ) : null}
@@ -253,12 +252,13 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
             accessibilityRole="button"
             accessibilityLabel={label || 'Select date'}
           >
-            <Icon as={Calendar} size={18} className="text-muted-foreground mr-2.5 shrink-0" />
+            <Icon as={Calendar} size={20} className="me-2.5 shrink-0 text-muted-foreground" />
             <Text
               className={cn(
-                'text-sm font-medium flex-1',
+                'min-w-0 flex-1 text-sm font-medium',
                 startDate ? 'text-foreground' : 'text-muted-foreground'
               )}
+              numberOfLines={1}
             >
               {formatDate(startDate, 'Select date')}
             </Text>
@@ -266,8 +266,8 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
         ) : (
           <View className="flex-row items-center gap-3">
             {/* Start Date Trigger */}
-            <View className="flex-1">
-              <Text className="text-[10px] uppercase font-semibold text-muted-foreground mb-1">
+            <View className="min-w-0 flex-1">
+              <Text className="mb-1.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 From
               </Text>
               <Pressable
@@ -276,10 +276,10 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                 accessibilityRole="button"
                 accessibilityLabel="Select start date"
               >
-                <Icon as={Calendar} size={16} className="text-muted-foreground mr-2 shrink-0" />
+                <Icon as={Calendar} size={16} className="me-2 shrink-0 text-muted-foreground" />
                 <Text
                   className={cn(
-                    'text-sm font-medium flex-1',
+                    'min-w-0 flex-1 text-sm font-medium',
                     startDate ? 'text-foreground' : 'text-muted-foreground'
                   )}
                   numberOfLines={1}
@@ -290,8 +290,8 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
             </View>
 
             {/* End Date Trigger */}
-            <View className="flex-1">
-              <Text className="text-[10px] uppercase font-semibold text-muted-foreground mb-1">
+            <View className="min-w-0 flex-1">
+              <Text className="mb-1.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 To
               </Text>
               <Pressable
@@ -300,10 +300,10 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                 accessibilityRole="button"
                 accessibilityLabel="Select end date"
               >
-                <Icon as={Calendar} size={16} className="text-muted-foreground mr-2 shrink-0" />
+                <Icon as={Calendar} size={16} className="me-2 shrink-0 text-muted-foreground" />
                 <Text
                   className={cn(
-                    'text-sm font-medium flex-1',
+                    'min-w-0 flex-1 text-sm font-medium',
                     endDate ? 'text-foreground' : 'text-muted-foreground'
                   )}
                   numberOfLines={1}
@@ -322,17 +322,20 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
           animationType="fade"
           onRequestClose={() => setModalVisible(false)}
         >
-          <View className="flex-1 justify-center items-center p-4">
+          <View className="flex-1 items-center justify-center p-4">
             <Pressable
-              className="absolute inset-0 bg-black/60"
+              className="absolute inset-0"
+              style={{ backgroundColor: colors.overlay }}
               onPress={() => setModalVisible(false)}
+              accessible={false}
             />
             <View
-              className="w-full max-w-sm bg-background border border-border rounded-2xl p-4 shadow-lg"
+              className="w-full rounded-3xl bg-popover p-5 shadow-2xl"
+              style={{ maxWidth: Math.min(dialogMaxWidth, 400) }}
             >
               {/* Header */}
-              <View className="flex-row items-center justify-between pb-3 border-b border-border mb-3">
-                <Text variant="large" className="text-base font-semibold text-foreground">
+              <View className="mb-3 flex-row items-center justify-between">
+                <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
                   {activeTarget === 'end'
                     ? 'Select End Date'
                     : activeTarget === 'start' && mode === 'range'
@@ -342,38 +345,33 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                 <Pressable
                   onPress={() => setModalVisible(false)}
                   hitSlop={8}
-                  className="p-1 rounded-full active:bg-muted"
+                  className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
                   accessibilityRole="button"
                   accessibilityLabel="Close date picker modal"
                 >
-                  <Icon as={X} size={18} className="text-muted-foreground" />
+                  <Icon as={X} size={18} className="text-foreground" />
                 </Pressable>
               </View>
 
               {/* Native DateTimePicker or Fallback Custom Calendar */}
               {DateTimePickerComponent ? (
-                <View className="py-2 items-center">
+                <View className="items-center py-2">
                   <DateTimePickerComponent
                     value={tempDate}
                     mode="date"
                     display={Platform.OS === 'ios' ? 'inline' : 'default'}
                     onChange={handleNativeChange}
                     minimumDate={activeTarget === 'end' && startDate ? startDate : minDate}
+                    accentColor={colors.primary}
                   />
                   {Platform.OS === 'ios' && (
-                    <View className="flex-row justify-end gap-2 w-full mt-4">
-                      <Pressable
-                        onPress={() => setModalVisible(false)}
-                        className="px-4 py-2 rounded-xl bg-muted active:opacity-80"
-                      >
-                        <Text className="text-sm font-medium text-foreground">Cancel</Text>
-                      </Pressable>
-                      <Pressable
-                        onPress={handleConfirmModal}
-                        className="px-4 py-2 rounded-xl bg-primary active:opacity-80"
-                      >
-                        <Text className="text-sm font-medium text-primary-foreground">Done</Text>
-                      </Pressable>
+                    <View className="mt-4 w-full flex-row justify-end gap-3">
+                      <Button variant="outline" size="sm" className="flex-1" onPress={() => setModalVisible(false)}>
+                        <Text>Cancel</Text>
+                      </Button>
+                      <Button size="sm" className="flex-1" onPress={handleConfirmModal}>
+                        <Text>Done</Text>
+                      </Button>
                     </View>
                   )}
                 </View>
@@ -381,23 +379,25 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                 /* Fallback Custom Calendar */
                 <View>
                   {/* Month Navigation */}
-                  <View className="flex-row items-center justify-between mb-3 px-1">
+                  <View className="mb-3 flex-row items-center justify-between">
                     <Pressable
                       onPress={handlePrevMonth}
-                      className="p-1.5 rounded-lg bg-muted active:bg-accent"
+                      hitSlop={6}
+                      className="h-9 w-9 items-center justify-center rounded-lg bg-muted active:opacity-80"
                       accessibilityRole="button"
                       accessibilityLabel="Previous month"
                     >
                       <Icon as={ChevronLeft} size={18} className="text-foreground" />
                     </Pressable>
 
-                    <Text className="text-sm font-semibold text-foreground">
+                    <Text className="text-base font-semibold text-foreground">
                       {MONTH_NAMES[viewMonth]} {viewYear}
                     </Text>
 
                     <Pressable
                       onPress={handleNextMonth}
-                      className="p-1.5 rounded-lg bg-muted active:bg-accent"
+                      hitSlop={6}
+                      className="h-9 w-9 items-center justify-center rounded-lg bg-muted active:opacity-80"
                       accessibilityRole="button"
                       accessibilityLabel="Next month"
                     >
@@ -406,11 +406,11 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                   </View>
 
                   {/* Day of Week Headers */}
-                  <View className="flex-row justify-between mb-1">
+                  <View className="mb-1 flex-row justify-between">
                     {DAY_NAMES.map((day) => (
                       <Text
                         key={day}
-                        className="w-[14.28%] text-center text-xs font-semibold text-muted-foreground"
+                        className="w-[14.28%] text-center text-2xs font-semibold text-muted-foreground"
                       >
                         {day}
                       </Text>
@@ -418,10 +418,10 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                   </View>
 
                   {/* Calendar Grid */}
-                  <View className="flex-row flex-wrap mb-4">
+                  <View className="mb-4 flex-row flex-wrap">
                     {calendarCells.map((day, idx) => {
                       if (day === null) {
-                        return <View key={`empty-${idx}`} className="w-[14.28%] h-9" />;
+                        return <View key={`empty-${idx}`} className="h-10 w-[14.28%]" />;
                       }
 
                       const cellDate = new Date(viewYear, viewMonth, day);
@@ -435,11 +435,11 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                           disabled={disabled}
                           onPress={() => setTempDate(cellDate)}
                           className={cn(
-                            'w-[14.28%] h-9 items-center justify-center rounded-lg my-0.5',
+                            'my-0.5 h-10 w-[14.28%] items-center justify-center rounded-lg',
                             isSelected
                               ? 'bg-primary'
                               : isTodayDate
-                              ? 'bg-accent border border-primary/40'
+                              ? 'border border-primary/50 bg-primary/10'
                               : 'active:bg-muted',
                             disabled && 'opacity-30'
                           )}
@@ -448,10 +448,8 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                         >
                           <Text
                             className={cn(
-                              'text-xs font-medium text-center',
-                              isSelected
-                                ? 'text-primary-foreground font-bold'
-                                : 'text-foreground'
+                              'text-center text-xs font-medium',
+                              isSelected ? 'font-bold text-primary-foreground' : 'text-foreground'
                             )}
                           >
                             {day}
@@ -462,30 +460,19 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                   </View>
 
                   {/* Footer Actions */}
-                  <View className="flex-row items-center justify-between pt-3 border-t border-border">
-                    <Pressable
-                      onPress={() => setTempDate(new Date())}
-                      className="px-3 py-1.5 rounded-lg bg-muted active:opacity-80"
-                    >
-                      <Text className="text-xs font-medium text-foreground">Today</Text>
-                    </Pressable>
+                  <View className="flex-row items-center justify-between gap-2 border-t border-border pt-4">
+                    <Button variant="ghost" size="sm" onPress={() => setTempDate(new Date())}>
+                      <Text>Today</Text>
+                    </Button>
 
                     <View className="flex-row items-center gap-2">
-                      <Pressable
-                        onPress={() => setModalVisible(false)}
-                        className="px-3 py-2 rounded-xl bg-muted active:opacity-80"
-                      >
-                        <Text className="text-xs font-medium text-foreground">Cancel</Text>
-                      </Pressable>
-                      <Pressable
-                        onPress={handleConfirmModal}
-                        className="px-4 py-2 rounded-xl bg-primary active:opacity-80 flex-row items-center gap-1"
-                      >
-                        <Icon as={Check} size={14} className="text-primary-foreground" />
-                        <Text className="text-xs font-semibold text-primary-foreground">
-                          Confirm
-                        </Text>
-                      </Pressable>
+                      <Button variant="outline" size="sm" onPress={() => setModalVisible(false)}>
+                        <Text>Cancel</Text>
+                      </Button>
+                      <Button size="sm" onPress={handleConfirmModal}>
+                        <Icon as={Check} size={16} className="text-primary-foreground" />
+                        <Text>Confirm</Text>
+                      </Button>
                     </View>
                   </View>
                 </View>

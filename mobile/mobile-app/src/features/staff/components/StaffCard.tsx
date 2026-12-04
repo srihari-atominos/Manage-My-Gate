@@ -1,10 +1,10 @@
 import React from 'react';
 import { View } from 'react-native';
-import { ListCard } from '@/components/ui/ListCard';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
 import { staffCategoryLabel, staffCategoryOf } from '../staffCategories';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { StaffMember } from '../services/staffService';
 import { Phone, Mail, Edit3, Trash2, Eye } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
@@ -48,33 +48,31 @@ export const StaffCard: React.FC<StaffCardProps> = ({
     : getDepartmentLabel(member);
 
   return (
-    <View className="mb-3 rounded-2xl bg-card border border-border p-3.5 shadow-sm">
-      <View className="flex-row items-center">
-        <View className="flex-row items-center flex-1 me-2">
-          <View className="me-3 shrink-0">
-            <StaffAvatar name={member.name} photoUrl={member.photoUrl} size={44} />
-          </View>
-          <View className="flex-1">
-            <View className="flex-row items-center flex-wrap gap-1.5">
-              <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
-                {member.name}
-              </Text>
-              {member.staffCode ? (
-                <View className="px-1.5 py-0.5 rounded bg-muted">
-                  <Text className="text-[10px] font-mono text-muted-foreground">
-                    {member.staffCode}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-            <Text className="text-xs text-muted-foreground mt-0.5" numberOfLines={1}>
-              {subtitle}
+    <View className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="flex-row items-center gap-3">
+        <View className="shrink-0">
+          <StaffAvatar name={member.name} photoUrl={member.photoUrl} size={48} />
+        </View>
+        <View className="min-w-0 flex-1">
+          <View className="flex-row flex-wrap items-center gap-1.5">
+            <Text className="shrink text-base font-semibold tracking-tight text-foreground" numberOfLines={1}>
+              {member.name}
             </Text>
+            {member.staffCode ? (
+              <View className="rounded-md bg-muted px-1.5 py-0.5">
+                <Text className="font-mono text-2xs font-semibold text-muted-foreground">
+                  {member.staffCode}
+                </Text>
+              </View>
+            ) : null}
           </View>
+          <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+            {subtitle}
+          </Text>
         </View>
       </View>
 
-      <View className="mt-2 flex-row flex-wrap gap-1.5">
+      <View className="mt-3 flex-row flex-wrap gap-1.5">
         <StatusBadge
           label={member.status}
           variant={getStatusVariant(member.status)}
@@ -93,17 +91,17 @@ export const StaffCard: React.FC<StaffCardProps> = ({
       </View>
 
       {/* Contact Info Row */}
-      <View className="mt-3 pt-2.5 border-t border-border/50 flex-row items-center flex-wrap gap-x-4 gap-y-1.5">
-        <View className="flex-row items-center">
-          <Phone size={13} className="text-muted-foreground me-1.5" />
-          <Text className="text-xs text-foreground font-medium">
+      <View className="mt-3 flex-row flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/60 pt-3">
+        <View className="flex-row items-center gap-1.5">
+          <Icon as={Phone} size={14} className="text-muted-foreground" />
+          <Text className="text-xs font-semibold text-foreground">
             {member.phone}
           </Text>
         </View>
         {member.email ? (
-          <View className="flex-row items-center flex-1 min-w-[120px]">
-            <Mail size={13} className="text-muted-foreground me-1.5" />
-            <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+          <View className="min-w-[120px] flex-1 flex-row items-center gap-1.5">
+            <Icon as={Mail} size={14} className="text-muted-foreground" />
+            <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
               {member.email}
             </Text>
           </View>
@@ -111,41 +109,38 @@ export const StaffCard: React.FC<StaffCardProps> = ({
       </View>
 
       {/* Action Buttons Row */}
-      <View className="mt-2.5 pt-2 border-t border-border/40 flex-row items-center justify-end gap-2">
+      <View className="mt-3 flex-row flex-wrap items-center justify-end gap-2">
         <Button
           size="sm"
           variant="ghost"
-          className="h-8 px-2.5"
+          leftIcon={Eye}
           onPress={() => onPress(member)}
           accessibilityLabel={`View details for ${member.name}`}
         >
-          <Eye size={14} className="text-foreground me-1.5" />
-          <Text className="text-xs font-medium text-foreground">{t('staff_card_view', 'View')}</Text>
+          {t('staff_card_view', 'View')}
         </Button>
 
         {canManage && onEdit ? (
           <Button
             size="sm"
             variant="outline"
-            className="h-8 px-2.5"
+            leftIcon={Edit3}
             onPress={() => onEdit(member)}
             accessibilityLabel={`Edit ${member.name}`}
           >
-            <Edit3 size={13} className="text-foreground me-1.5" />
-            <Text className="text-xs font-medium text-foreground">{t('staff_card_edit', 'Edit')}</Text>
+            {t('staff_card_edit', 'Edit')}
           </Button>
         ) : null}
 
         {canManage && onDelete ? (
           <Button
             size="sm"
-            variant="destructive"
-            className="h-8 px-2.5"
+            variant="destructive-outline"
+            leftIcon={Trash2}
             onPress={() => onDelete(member)}
             accessibilityLabel={`Delete ${member.name}`}
           >
-            <Trash2 size={13} className="text-destructive-foreground me-1.5" />
-            <Text className="text-xs font-medium text-destructive-foreground">{t('staff_card_delete', 'Delete')}</Text>
+            {t('staff_card_delete', 'Delete')}
           </Button>
         ) : null}
       </View>

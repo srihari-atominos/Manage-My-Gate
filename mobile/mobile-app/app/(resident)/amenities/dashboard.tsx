@@ -6,8 +6,9 @@ import { Text } from '@/components/ui/text';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
 import { type KPICardProps } from '@/components/ui/KPICard';
 import { Button } from '@/components/ui/button';
-import { FAB } from '@/components/ui/FAB';
-import { CalendarCheck, Plus, Compass } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { Compass } from 'lucide-react-native';
+import { EnterView, useResponsive } from '@/lib/theme';
 import { useAmenityDashboard } from '@/src/features/amenities/hooks/useAmenityDashboard';
 import { MobileQuickNavHub } from '@/src/features/amenities/components/MobileQuickNavHub';
 import { MobileLiveActivityWidget } from '@/src/features/amenities/components/MobileLiveActivityWidget';
@@ -36,6 +37,7 @@ export default function AmenityExecutiveDashboardScreen() {
   const { user } = useAuth();
   const { dashboardStats, loading, error, loadData } = useAmenityDashboard();
   const { t } = useTranslation();
+  const { gutter } = useResponsive();
 
   // Guard: Normal residents or non-admins must never land on the legacy executive analytics dashboard
   if (user && !isFeatureAllowedForUser({ id: 'amenities_dashboard', permission: 'amenities:dashboard' }, user)) {
@@ -138,24 +140,35 @@ export default function AmenityExecutiveDashboardScreen() {
           variant="default"
           size="sm"
           onPress={() => router.navigate('/(resident)/amenities/discover' as any)}
-          className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full shadow-2xs"
+          className="rounded-full px-3.5"
           accessibilityRole="button"
           accessibilityLabel="Discover Amenities"
         >
-          <Compass size={14} color="#ffffff" strokeWidth={2.4} />
+          <Icon as={Compass} size={16} className="text-primary-foreground" />
           <Text className="text-xs font-bold text-primary-foreground">{t('discover', 'Discover')}</Text>
         </Button>
       }
     >
-      <ScrollView className="flex-1 bg-background" showsVerticalScrollIndicator={false} contentContainerClassName="p-4 pb-28 gap-4">
+      <ScrollView
+        className="flex-1 bg-background"
+        showsVerticalScrollIndicator={false}
+        contentContainerClassName="gap-6 pb-28 pt-4"
+        contentContainerStyle={{ paddingHorizontal: gutter }}
+      >
         {/* Universal Top KPI Metrics Strip */}
-        <KPIDashboardStrip cards={kpiCards} loading={loading && !dashboardStats} />
+        <EnterView index={0}>
+          <KPIDashboardStrip cards={kpiCards} loading={loading && !dashboardStats} />
+        </EnterView>
 
         {/* 2. All Features Module Grid */}
-        <MobileQuickNavHub />
+        <EnterView index={1}>
+          <MobileQuickNavHub />
+        </EnterView>
 
         {/* 3. Live Gate Access Log Feed */}
-        <MobileLiveActivityWidget />
+        <EnterView index={2}>
+          <MobileLiveActivityWidget />
+        </EnterView>
       </ScrollView>
     </ScreenShell>
   );

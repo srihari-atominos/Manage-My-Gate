@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { CalendarCheck, Check } from 'lucide-react-native';
@@ -13,6 +15,7 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
   selectedWeekdays,
   onToggleWeekday,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const isAllSelected = selectedWeekdays.length === MOCK_WEEKDAYS.length;
 
   const toggleAll = () => {
@@ -28,7 +31,7 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
   };
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="flex-row items-center justify-between">
         <View className="gap-0.5">
           <Text variant="large" className="font-bold text-foreground">
@@ -39,25 +42,26 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
           </Text>
         </View>
 
-        <TouchableOpacity
+        <PressableScale
+          accessibilityRole="button"
           onPress={toggleAll}
-          activeOpacity={0.7}
           className="min-h-11 bg-primary/10 border border-primary/20 px-3 py-2 rounded-full items-center justify-center"
         >
-          <Text className="text-xs font-bold text-primary">
+          <Text className="text-xs font-bold text-primary-ink">
             {isAllSelected ? 'Deselect All' : 'Select All Days'}
           </Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
 
       <View className="gap-2.5">
         {MOCK_WEEKDAYS.map((day) => {
           const isSelected = selectedWeekdays.includes(day.id);
           return (
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               key={day.id}
               onPress={() => onToggleWeekday(day.id)}
-              activeOpacity={0.7}
               className={`p-3.5 rounded-xl border flex-row items-center justify-between ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
@@ -71,7 +75,7 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
                 />
                 <Text
                   className={`text-sm font-bold ${
-                    isSelected ? 'text-primary' : 'text-foreground'
+                    isSelected ? 'text-primary-ink' : 'text-foreground'
                   }`}
                 >
                   {day.fullLabel}
@@ -83,9 +87,9 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
                   isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/40'
                 }`}
               >
-                {isSelected ? <Check size={12} color="#fff" /> : null}
+                {isSelected ? <Check size={12} className="text-primary-foreground" /> : null}
               </View>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>

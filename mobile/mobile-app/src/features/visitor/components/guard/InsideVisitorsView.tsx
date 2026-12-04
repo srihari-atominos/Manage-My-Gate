@@ -12,9 +12,11 @@ import { useVisitorPass } from '../../hooks/useVisitorPass';
 import { ActiveVisitorLog } from '../../store/visitorPassSlice';
 import staffService, { StaffAttendanceRecord } from '@/src/features/staff/services/staffService';
 import { LogOut, Users, UserCheck, HardHat } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
 
 export const InsideVisitorsView: React.FC = () => {
   const activeOrgId = useSelector(selectActiveOrgId);
+  const { colors } = useTheme();
   const {
     activeVisitors,
     activeVisitorsStatus,
@@ -103,18 +105,20 @@ export const InsideVisitorsView: React.FC = () => {
       <View className="flex-row items-center gap-2 mb-3">
         <Pressable
           onPress={() => setActiveCategory('VISITORS')}
-          className={`flex-1 py-2 px-3 rounded-xl border flex-row items-center justify-center gap-2 ${
+          className={`flex-1 min-h-touch px-3 rounded-full border flex-row items-center justify-center gap-2 active:opacity-80 ${
             activeCategory === 'VISITORS'
-              ? 'bg-primary border-primary'
+              ? 'bg-foreground border-foreground'
               : 'bg-card border-border'
           }`}
           accessibilityRole="button"
+          accessibilityState={{ selected: activeCategory === 'VISITORS' }}
           accessibilityLabel="View Visitors Inside"
         >
-          <Users size={15} color={activeCategory === 'VISITORS' ? '#FFFFFF' : '#64748b'} />
+          <Users size={15} color={activeCategory === 'VISITORS' ? colors.background : colors.mutedForeground} />
           <Text
-            className={`text-xs font-bold ${
-              activeCategory === 'VISITORS' ? 'text-primary-foreground' : 'text-foreground'
+            numberOfLines={1}
+            className={`shrink text-xs font-semibold ${
+              activeCategory === 'VISITORS' ? 'text-background' : 'text-foreground'
             }`}
           >
             Visitors ({activeVisitors.length})
@@ -126,18 +130,20 @@ export const InsideVisitorsView: React.FC = () => {
             setActiveCategory('STAFF');
             fetchStaffLogs();
           }}
-          className={`flex-1 py-2 px-3 rounded-xl border flex-row items-center justify-center gap-2 ${
+          className={`flex-1 min-h-touch px-3 rounded-full border flex-row items-center justify-center gap-2 active:opacity-80 ${
             activeCategory === 'STAFF'
-              ? 'bg-primary border-primary'
+              ? 'bg-foreground border-foreground'
               : 'bg-card border-border'
           }`}
           accessibilityRole="button"
+          accessibilityState={{ selected: activeCategory === 'STAFF' }}
           accessibilityLabel="View Staff On Duty"
         >
-          <HardHat size={15} color={activeCategory === 'STAFF' ? '#FFFFFF' : '#64748b'} />
+          <HardHat size={15} color={activeCategory === 'STAFF' ? colors.background : colors.mutedForeground} />
           <Text
-            className={`text-xs font-bold ${
-              activeCategory === 'STAFF' ? 'text-primary-foreground' : 'text-foreground'
+            numberOfLines={1}
+            className={`shrink text-xs font-semibold ${
+              activeCategory === 'STAFF' ? 'text-background' : 'text-foreground'
             }`}
           >
             Staff On-Duty ({activeStaff.length})
@@ -146,18 +152,18 @@ export const InsideVisitorsView: React.FC = () => {
       </View>
 
       {/* Active Count Banner */}
-      <View className="flex-row items-center justify-between bg-card border border-border rounded-2xl p-3.5 mb-3">
-        <View className="flex-row items-center gap-2">
+      <View className="flex-row items-center justify-between gap-3 bg-card border border-border/60 rounded-2xl p-4 mb-3 shadow-xs">
+        <View className="flex-1 min-w-0 flex-row items-center gap-2">
           {activeCategory === 'VISITORS' ? (
-            <Users size={18} className="text-status-success" />
+            <Users size={18} className="text-success" />
           ) : (
-            <UserCheck size={18} className="text-emerald-500" />
+            <UserCheck size={18} className="text-success" />
           )}
-          <Text className="text-sm font-bold text-foreground">
+          <Text numberOfLines={1} className="shrink text-base font-semibold text-foreground">
             {activeCategory === 'VISITORS' ? 'Active Visitors Inside' : 'Active Staff Inside'}
           </Text>
         </View>
-        <Text className="text-xs font-extrabold text-status-success bg-status-success/15 px-3 py-1 rounded-full">
+        <Text className="text-2xs font-bold text-success bg-success-soft px-3 py-1 rounded-full overflow-hidden">
           {activeCategory === 'VISITORS' ? `${activeVisitors.length} On-Premises` : `${activeStaff.length} On-Duty`}
         </Text>
       </View>
@@ -206,18 +212,18 @@ export const InsideVisitorsView: React.FC = () => {
                 title={log.snapshot?.visitorName || log.visitorName || 'Visitor'}
                 subtitle={subtitle}
                 leftIcon="ShieldCheck"
-                leftIconBgColor="bg-status-success/15"
+                leftIconBgColor="bg-success-soft"
                 status={{ label: 'INSIDE', variant: 'success' }}
                 rightContent={
                   <Button
-                    variant="outline"
+                    variant="edit"
                     size="sm"
                     onPress={() => setSelectedLogId(log._id)}
-                    className="flex-row items-center gap-1 h-8 px-2.5 rounded-xl border-status-success/30 bg-status-success/10"
+                    className="px-3"
                     accessibilityLabel="Check Out Visitor"
                   >
-                    <LogOut size={13} className="text-status-success" />
-                    <Text className="text-xs font-bold text-status-success">Check Out</Text>
+                    <LogOut size={14} className="text-success" />
+                    <Text className="text-xs font-bold text-success">Check Out</Text>
                   </Button>
                 }
               />
@@ -263,18 +269,18 @@ export const InsideVisitorsView: React.FC = () => {
                 title={staffName}
                 subtitle={subtitle}
                 leftIcon="HardHat"
-                leftIconBgColor="bg-emerald-500/15"
+                leftIconBgColor="bg-success-soft"
                 status={{ label: 'ON-SITE', variant: 'success' }}
                 rightContent={
                   <Button
-                    variant="outline"
+                    variant="edit"
                     size="sm"
                     onPress={() => setSelectedStaffSessionId(session._id)}
-                    className="flex-row items-center gap-1 h-8 px-2.5 rounded-xl border-emerald-500/30 bg-emerald-500/10"
+                    className="px-3"
                     accessibilityLabel="Check Out Staff"
                   >
-                    <LogOut size={13} className="text-emerald-600 dark:text-emerald-400" />
-                    <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Check Out</Text>
+                    <LogOut size={14} className="text-success" />
+                    <Text className="text-xs font-bold text-success">Check Out</Text>
                   </Button>
                 }
               />

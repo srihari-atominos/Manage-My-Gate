@@ -3,10 +3,11 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
-import { ShieldAlert, User, Check, X, Phone, Car } from 'lucide-react-native';
+import { ShieldAlert, Check, X } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { NotificationItemData } from '../services/notificationService';
 
@@ -115,15 +116,15 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
       >
         <View className="gap-4 pb-6">
           {/* Header Warning Banner */}
-          <View className="bg-amber-500/15 border border-amber-500/30 p-3.5 rounded-2xl flex-row items-center gap-3">
-            <View className="w-9 h-9 rounded-full bg-amber-500/20 items-center justify-center">
-              <ShieldAlert size={20} className="text-amber-600" />
+          <View className="flex-row items-center gap-3 rounded-2xl border border-warning/20 bg-warning-soft p-3.5">
+            <View className="h-11 w-11 items-center justify-center rounded-xl bg-card">
+              <Icon as={ShieldAlert} size={20} className="text-warning" />
             </View>
-            <View className="flex-1">
+            <View className="min-w-0 flex-1">
               <Text className="text-sm font-bold text-foreground">
                 {t('visitor_at_gate', 'Visitor Waiting at Gate')}
               </Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">
+              <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {translateText(gateName)} • {t('action_required', 'Action Required')}
               </Text>
             </View>
@@ -131,7 +132,7 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
           </View>
 
           {/* Visitor Details */}
-          <View className="bg-card border border-border rounded-2xl p-3 gap-2">
+          <View className="gap-2 rounded-2xl border border-border/60 bg-card p-3 shadow-xs">
             <DetailRow
               label={t('visitor_name', 'Visitor Name')}
               value={visitorName}
@@ -168,21 +169,23 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
               onPress={() => setConfirmRejectOpen(true)}
               disabled={loading}
               loading={loading && actionType === 'REJECT'}
-              className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-1.5"
+              size="lg"
+              leftIcon={X}
+              className="flex-1"
             >
-              <X size={18} color="#fff" />
-              <Text className="text-white font-bold text-sm">{t('deny', 'Deny')}</Text>
+              {t('deny', 'Deny')}
             </Button>
 
             <Button
-              variant="default"
+              variant="success"
               onPress={handleApprovePress}
               disabled={loading}
               loading={loading && actionType === 'APPROVE'}
-              className="flex-1 h-12 rounded-xl bg-emerald-600 active:bg-emerald-700 flex-row items-center justify-center gap-1.5"
+              size="lg"
+              leftIcon={Check}
+              className="flex-1"
             >
-              <Check size={18} color="#fff" />
-              <Text className="text-white font-bold text-sm">{t('approve', 'Approve')}</Text>
+              {t('approve', 'Approve')}
             </Button>
           </View>
         </View>

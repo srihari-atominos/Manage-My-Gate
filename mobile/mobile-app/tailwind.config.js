@@ -3,15 +3,26 @@ const { hairlineWidth } = require('nativewind/theme');
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
-  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
+  // .js/.jsx are included: several routes (notices, polls, community-engagement) are
+  // plain JSX and their classes were previously never generated.
+  content: [
+    './app/**/*.{js,jsx,ts,tsx}',
+    './components/**/*.{js,jsx,ts,tsx}',
+    './src/**/*.{js,jsx,ts,tsx}',
+    './lib/**/*.{js,jsx,ts,tsx}',
+  ],
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      // Breakpoints (window width). Mirrors lib/theme/tokens.ts `breakpoints`.
       screens: {
         'phone-xs': '340px',
         'phone-sm': '360px',
         'phone-md': '390px',
         'phone-lg': '414px',
+        tablet: '600px',
+        'tablet-lg': '900px',
+        desktop: '1200px',
       },
       fontSize: {
         // Micro scale tokens for compact badges, timestamps, and secondary tags
@@ -45,7 +56,24 @@ module.exports = {
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
+          // Gradient partner / pressed tone for the brand orange.
+          strong: 'hsl(var(--primary-strong))',
+          // Orange that meets text contrast on the current surface. Use for
+          // orange *text* and links; keep `primary` for fills, icons and tints.
+          ink: 'hsl(var(--primary-ink))',
         },
+        navy: {
+          DEFAULT: 'hsl(var(--navy))',
+          soft: 'hsl(var(--navy-soft))',
+          foreground: 'hsl(var(--navy-foreground))',
+        },
+        sunken: 'hsl(var(--surface-sunken))',
+        // Theme-aware semantic colours. Prefer these over raw palette classes
+        // (emerald/amber/rose/blue): they flip correctly in dark mode.
+        success: { DEFAULT: 'hsl(var(--success))', soft: 'hsl(var(--success-soft))' },
+        warning: { DEFAULT: 'hsl(var(--warning))', soft: 'hsl(var(--warning-soft))' },
+        info: { DEFAULT: 'hsl(var(--info))', soft: 'hsl(var(--info-soft))' },
+        danger: { DEFAULT: 'hsl(var(--danger))', soft: 'hsl(var(--danger-soft))' },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
@@ -95,6 +123,36 @@ module.exports = {
       },
       borderWidth: {
         hairline: hairlineWidth(),
+      },
+      // Elevation scale. Shadows are tinted with the brand navy rather than
+      // black so depth reads as soft and warm on the ivory canvas.
+      // 2xs/xs: resting cards · sm/md: raised cards, sticky bars ·
+      // lg/xl: floating controls (FAB, nav bar) · 2xl: modals and sheets.
+      boxShadow: {
+        '2xs': '0 1px 2px rgba(16, 29, 53, 0.04)',
+        xs: '0 1px 3px rgba(16, 29, 53, 0.06)',
+        sm: '0 2px 8px rgba(16, 29, 53, 0.06)',
+        md: '0 4px 14px rgba(16, 29, 53, 0.08)',
+        lg: '0 8px 24px rgba(16, 29, 53, 0.10)',
+        xl: '0 12px 32px rgba(16, 29, 53, 0.12)',
+        '2xl': '0 20px 48px rgba(16, 29, 53, 0.16)',
+        // Brand glow reserved for the primary call to action.
+        cta: '0 8px 20px rgba(255, 138, 36, 0.28)',
+      },
+      // Layout rhythm tokens: px-screen, gap-section, min-h-touch, h-control…
+      spacing: {
+        screen: '16px',
+        section: '24px',
+        touch: '44px',
+        'control-sm': '40px',
+        control: '48px',
+        'control-lg': '54px',
+      },
+      transitionDuration: {
+        instant: '90ms',
+        fast: '160ms',
+        base: '240ms',
+        slow: '360ms',
       },
       keyframes: {
         'accordion-down': {

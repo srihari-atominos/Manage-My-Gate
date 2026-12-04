@@ -85,7 +85,7 @@ export function FacilityResourceStep({
             >
               <View className="flex-1 me-3">
                 <View className="flex-row items-center gap-2 mb-1">
-                  <Text className={`font-semibold text-sm ${isSelected ? 'text-primary' : 'text-foreground'}`}>
+                  <Text className={`font-semibold text-sm ${isSelected ? 'text-primary-ink' : 'text-foreground'}`}>
                     {res.name}
                   </Text>
                   <StatusBadge

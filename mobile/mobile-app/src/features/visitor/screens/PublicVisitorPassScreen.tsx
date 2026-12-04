@@ -288,7 +288,7 @@ export function PublicVisitorPassScreen() {
                     <Text className="text-foreground font-bold text-sm">
                       {passData.organizationName || 'Nahom'}
                     </Text>
-                    <Text className="text-muted-foreground text-[11px]">
+                    <Text className="text-muted-foreground text-2xs">
                       Official Verified Guest Pass
                     </Text>
                   </View>
@@ -311,7 +311,7 @@ export function PublicVisitorPassScreen() {
 
               {/* 6-Digit Passcode Box with Copy */}
               <View className="w-full bg-primary/5 border border-primary/20 rounded-2xl p-4 items-center justify-center gap-1.5 mt-3">
-                <Text className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   Entry Passcode
                 </Text>
                 <Text className="text-3xl font-extrabold text-primary font-mono tracking-widest">
@@ -326,7 +326,7 @@ export function PublicVisitorPassScreen() {
                   <Icon
                     as={copied ? Check : Copy}
                     size={13}
-                    className={copied ? 'text-emerald-600' : 'text-muted-foreground'}
+                    className={copied ? 'text-success' : 'text-muted-foreground'}
                   />
                   <Text className="text-xs font-semibold text-foreground">
                     {copied ? 'Passcode Copied' : 'Copy Passcode'}

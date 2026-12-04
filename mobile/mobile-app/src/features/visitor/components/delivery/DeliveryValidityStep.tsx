@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { View, ScrollView, TextInput } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Clock, Calendar, Plus, Trash2, Zap } from 'lucide-react-native';
@@ -62,6 +64,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
   data,
   onChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const usageType = data.usageType || 'ONE_TIME';
   const selectedWeekdays = data.selectedWeekdays || ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
   const timeSlots = data.timeSlots && data.timeSlots.length > 0 ? data.timeSlots : [{ startTime: '06:00 AM', endTime: '09:00 AM' }];
@@ -102,43 +105,43 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
       {/* Usage Type Segmented Toggle */}
       <View className="flex-row bg-muted/30 p-1 rounded-2xl border border-border">
-        <TouchableOpacity
+        <PressableScale
+          accessibilityRole="button"
           onPress={() => onChange({ ...data, usageType: 'ONE_TIME' })}
-          activeOpacity={0.7}
           className={`flex-1 py-2.5 rounded-xl items-center justify-center ${
             usageType === 'ONE_TIME' ? 'bg-card border border-border shadow-xs' : ''
           }`}
         >
           <Text
             className={`text-xs font-bold ${
-              usageType === 'ONE_TIME' ? 'text-primary' : 'text-muted-foreground'
+              usageType === 'ONE_TIME' ? 'text-primary-ink' : 'text-muted-foreground'
             }`}
           >
             One-time Delivery
           </Text>
-        </TouchableOpacity>
+        </PressableScale>
 
-        <TouchableOpacity
+        <PressableScale
+          accessibilityRole="button"
           onPress={() => onChange({ ...data, usageType: 'MULTI_USE' })}
-          activeOpacity={0.7}
           className={`flex-1 py-2.5 rounded-xl items-center justify-center ${
             usageType === 'MULTI_USE' ? 'bg-card border border-border shadow-xs' : ''
           }`}
         >
           <Text
             className={`text-xs font-bold ${
-              usageType === 'MULTI_USE' ? 'text-primary' : 'text-muted-foreground'
+              usageType === 'MULTI_USE' ? 'text-primary-ink' : 'text-muted-foreground'
             }`}
           >
             Recurring / Multi-Use
           </Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
 
       {usageType === 'ONE_TIME' ? (
@@ -156,10 +159,11 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
             {DELIVERY_VALIDITY_OPTIONS.map((opt) => {
               const isSelected = data.validityDuration === opt.id;
               return (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   key={opt.id}
                   onPress={() => onChange({ ...data, validityDuration: opt.id as any })}
-                  activeOpacity={0.7}
                   className={`p-4 rounded-2xl border flex-row items-center justify-between ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
@@ -169,7 +173,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
                   <View className="gap-0.5 flex-1 pe-2">
                     <Text
                       className={`text-sm font-bold ${
-                        isSelected ? 'text-primary' : 'text-foreground'
+                        isSelected ? 'text-primary-ink' : 'text-foreground'
                       }`}
                     >
                       {opt.label}
@@ -184,9 +188,9 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
                       isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/40'
                     }`}
                   >
-                    {isSelected ? <View className="w-2 h-2 rounded-full bg-white" /> : null}
+                    {isSelected ? <View className="w-2 h-2 rounded-full bg-primary-foreground" /> : null}
                   </View>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -231,15 +235,15 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
               </Text>
             </View>
 
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
               onPress={toggleAllWeekdays}
-              activeOpacity={0.7}
               className="min-h-11 bg-primary/10 border border-primary/20 px-3 py-2 rounded-full shrink-0 items-center justify-center"
             >
-              <Text className="text-xs font-bold text-primary">
+              <Text className="text-xs font-bold text-primary-ink">
                 {isAllSelected ? 'Deselect All' : 'Select All'}
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
 
           {/* Day Chips */}
@@ -247,10 +251,11 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
             {MOCK_WEEKDAYS.map((day) => {
               const isSelected = selectedWeekdays.includes(day.id);
               return (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   key={day.id}
                   onPress={() => toggleWeekday(day.id)}
-                  activeOpacity={0.7}
                   className={`flex-1 py-3 rounded-xl items-center justify-center border ${
                     isSelected
                       ? 'bg-primary border-primary shadow-xs'
@@ -259,12 +264,12 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
                 >
                   <Text
                     className={`text-xs font-bold ${
-                      isSelected ? 'text-white' : 'text-foreground'
+                      isSelected ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     {day.label}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -281,14 +286,14 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
                 </Text>
               </View>
 
-              <TouchableOpacity
+              <PressableScale
+                accessibilityRole="button"
                 onPress={addTimeSlot}
-                activeOpacity={0.7}
               className="min-h-11 flex-row items-center justify-center gap-1 bg-primary/10 border border-primary/20 px-3 py-2 rounded-full shrink-0"
               >
                 <Plus size={13} className="text-primary" />
-                <Text className="text-xs font-bold text-primary">Add Window</Text>
-              </TouchableOpacity>
+                <Text className="text-xs font-bold text-primary-ink">Add Window</Text>
+              </PressableScale>
             </View>
 
             {timeSlots.map((slot, index) => (
@@ -301,14 +306,14 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
                     </Text>
                   </View>
                   {timeSlots.length > 1 && (
-                    <TouchableOpacity
+                    <PressableScale
+                      accessibilityRole="button"
                       onPress={() => removeTimeSlot(index)}
-                      activeOpacity={0.7}
                       className="min-h-11 px-3 py-2 rounded-xl bg-destructive/10 border border-destructive/20 flex-row items-center justify-center gap-1"
                     >
                       <Trash2 size={12} className="text-destructive" />
                       <Text className="text-xs font-bold text-destructive">Remove</Text>
-                    </TouchableOpacity>
+                    </PressableScale>
                   )}
                 </View>
 

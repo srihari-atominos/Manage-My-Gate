@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, TouchableOpacity, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -22,6 +24,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
   options,
   onOptionsChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const { t } = useTranslation();
   const entryMode = options.entryMode || 'SINGLE';
 
@@ -29,7 +32,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
     <KeyboardAwareScrollView
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 pb-48 gap-4"
+      contentContainerClassName="p-4 pb-48 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
@@ -44,7 +47,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
             </Text>
           </View>
           <View className="bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
-            <Text className="text-[11px] font-bold text-primary">
+            <Text className="text-2xs font-bold text-primary-ink">
               {schedule.timeSlot === 'NOW' ? 'Arriving Now' : schedule.timeSlot}
             </Text>
           </View>
@@ -88,7 +91,9 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
             const isSelected = entryMode === mode.id;
             const IconComp = mode.icon;
             return (
-              <TouchableOpacity
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
                 key={mode.id}
                 onPress={() =>
                   onOptionsChange({
@@ -96,7 +101,6 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
                     entryMode: mode.id as any,
                   })
                 }
-                activeOpacity={0.7}
                 className={`flex-1 min-h-[58px] p-2.5 rounded-xl border gap-1 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
@@ -110,16 +114,16 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
                   />
                   <Text
                     className={`text-xs font-bold ${
-                      isSelected ? 'text-primary' : 'text-foreground'
+                      isSelected ? 'text-primary-ink' : 'text-foreground'
                     }`}
                   >
                     {mode.label}
                   </Text>
                 </View>
-                <Text variant="muted" className="text-[10px]">
+                <Text variant="muted" className="text-2xs">
                   {mode.desc}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
@@ -150,7 +154,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
           inputClassName="font-mono text-sm"
           leftIcon={<Car size={16} className="text-muted-foreground" />}
         />
-        <Text variant="muted" className="text-[11px]">
+        <Text variant="muted" className="text-2xs">
           Pre-registering license plate allows automatic boom barrier opening upon vehicle arrival.
         </Text>
       </View>

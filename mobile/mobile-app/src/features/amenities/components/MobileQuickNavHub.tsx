@@ -5,6 +5,7 @@ import { ActionGrid, type ActionGridItem } from '@/components/ui/ActionGrid';
 export interface QuickNavItem extends ActionGridItem {}
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
+import { useTheme } from '@/lib/theme';
 
 export interface MobileQuickNavHubProps {
   searchQuery?: string;
@@ -12,6 +13,7 @@ export interface MobileQuickNavHubProps {
 
 export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) {
   const { user } = useAuth();
+  const { colors } = useTheme();
   // Metrics are loaded once by the parent Amenity dashboard.
   const dashboardStats = useSelector((state: RootState) => (state as any).amenityBookings?.dashboardStats);
 
@@ -66,10 +68,10 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Amenity Master',
       route: '/(resident)/amenities/admin-master',
       iconName: 'SlidersHorizontal',
-      colorBg: 'bg-amber-500/10 dark:bg-amber-500/20',
-      colorIcon: '#EA8A00',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
       badge: totalAmenities > 0 ? String(totalAmenities) : undefined,
-      badgeColor: 'bg-amber-500',
+      badgeColor: 'bg-navy',
       permission: 'amenities:amenities',
     },
     {
@@ -77,8 +79,8 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Amenity Settings',
       route: '/(resident)/amenities/settings',
       iconName: 'SlidersHorizontal',
-      colorBg: 'bg-indigo-500/10 dark:bg-indigo-500/20',
-      colorIcon: '#6366F1',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
       permission: 'amenities:settings',
     },
     {
@@ -86,8 +88,8 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Booking Queue',
       route: '/(resident)/amenities/admin-bookings',
       iconName: 'ClipboardCheck',
-      colorBg: 'bg-amber-500/10 dark:bg-amber-500/20',
-      colorIcon: '#D97706',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
       permission: 'amenities:booking_queue',
     },
     {
@@ -95,10 +97,10 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Admin Calendar',
       route: '/(resident)/amenities/admin-calendar',
       iconName: 'CalendarCog',
-      colorBg: 'bg-purple-500/10 dark:bg-purple-500/20',
-      colorIcon: '#7C3AED',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
       badge: upcomingBookings > 0 ? String(upcomingBookings) : undefined,
-      badgeColor: 'bg-purple-500',
+      badgeColor: 'bg-navy',
       permission: 'amenities:admin_calander',
     },
     {
@@ -106,10 +108,10 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Ledgers',
       route: '/(resident)/amenities/ledgers',
       iconName: 'BookOpenCheck',
-      colorBg: 'bg-pink-500/10 dark:bg-pink-500/20',
-      colorIcon: '#C0267A',
+      colorBg: 'bg-success-soft',
+      colorIcon: colors.success,
       badge: monthlyRevenue > 0 ? formatRevenueBadge(monthlyRevenue) : undefined,
-      badgeColor: 'bg-pink-500',
+      badgeColor: 'bg-navy',
       permission: 'amenities:ledgers',
     },
     {
@@ -117,10 +119,10 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Maintenance',
       route: '/(resident)/amenities/maintenance',
       iconName: 'Wrench',
-      colorBg: 'bg-amber-500/10 dark:bg-amber-500/20',
-      colorIcon: '#EA8A00',
+      colorBg: 'bg-warning-soft',
+      colorIcon: colors.warning,
       badge: activeMaintenance > 0 ? String(activeMaintenance) : undefined,
-      badgeColor: 'bg-amber-500',
+      badgeColor: 'bg-navy',
       permission: 'amenities:maintenance',
     },
     {
@@ -128,8 +130,8 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Discover',
       route: '/(resident)/amenities/discover',
       iconName: 'Compass',
-      colorBg: 'bg-indigo-500/10 dark:bg-indigo-500/20',
-      colorIcon: '#6366F1',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
       permission: 'amenities:discover',
     },
     {
@@ -137,10 +139,10 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'My Bookings',
       route: '/(resident)/amenities/my-bookings',
       iconName: 'CalendarCheck',
-      colorBg: 'bg-blue-500/10 dark:bg-blue-500/20',
-      colorIcon: '#2563EB',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
       badge: myBookingsCount > 0 ? String(myBookingsCount) : undefined,
-      badgeColor: 'bg-blue-500',
+      badgeColor: 'bg-navy',
       permission: 'amenities:my_booking',
     },
     {
@@ -148,10 +150,10 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Security Scanner',
       route: '/(resident)/amenities/scanner',
       iconName: 'ScanQrCode',
-      colorBg: 'bg-teal-500/10 dark:bg-teal-500/20',
-      colorIcon: '#0F9F8F',
+      colorBg: 'bg-muted',
+      colorIcon: colors.foreground,
       badge: 'LIVE',
-      badgeColor: 'bg-teal-600',
+      badgeColor: 'bg-navy',
       permission: 'amenities:scanner',
     },
     {
@@ -159,10 +161,10 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
       name: 'Security Logs',
       route: '/(resident)/amenities/security-logs',
       iconName: 'ClipboardList',
-      colorBg: 'bg-slate-500/10 dark:bg-slate-500/20',
-      colorIcon: '#475569',
+      colorBg: 'bg-muted',
+      colorIcon: colors.foreground,
       badge: securityLogsCount > 0 ? String(securityLogsCount) : undefined,
-      badgeColor: 'bg-slate-600',
+      badgeColor: 'bg-navy',
       permission: 'amenities:security_logs',
     },
   ];

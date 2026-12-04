@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, Modal, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Modal, Pressable, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
-import { Building2, Check, X, Plus } from 'lucide-react-native';
+import { Building2, Plus } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { ConfirmHero, DetailRow, DetailWell, DialogSurface, OptionRow, OverlayHeader } from './SwitcherPrimitives';
 import { useRouter } from 'expo-router';
 
 import { useDispatch, useSelector } from 'react-redux';
@@ -123,191 +125,120 @@ export const OrgSwitchModal: React.FC<OrgSwitchModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/60 justify-center items-center p-4">
-        <View className="bg-card border border-border rounded-3xl w-full max-w-sm p-6 shadow-xl gap-3.5">
-          {pendingOrg ? (
-            /* Inline Confirmation View */
-            <View className="gap-4 py-1">
-              <View className="items-center gap-2">
-                <View className="bg-indigo-500/15 border border-indigo-500/25 p-3.5 rounded-2xl">
-                  <Building2 size={26} color="#6366f1" />
-                </View>
-                <Text className="text-base font-bold text-foreground text-center">
-                  {t('confirm_switch_org_title', 'Switch Community Workspace?')}
-                </Text>
-                <Text className="text-xs text-muted-foreground text-center px-2">
-                  {t('confirm_switch_org_msg', 'Are you sure you want to switch to')}{' '}
-                  <Text className="font-bold text-foreground">{pendingOrg.name}</Text>?
-                </Text>
-              </View>
+      <DialogSurface>
+        {pendingOrg ? (
+          /* Inline Confirmation View */
+          <View className="gap-5 pt-1">
+            <ConfirmHero icon={Building2} title={t('confirm_switch_org_title', 'Switch Community Workspace?')}>
+              <Text className="px-2 text-center text-sm font-medium text-muted-foreground">
+                {t('confirm_switch_org_msg', 'Are you sure you want to switch to')}{' '}
+                <Text className="text-sm font-bold text-foreground">{pendingOrg.name}</Text>?
+              </Text>
+            </ConfirmHero>
 
-              {/* Summary Details */}
-              <View className="bg-secondary/60 border border-border/80 rounded-2xl p-3.5 gap-2">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-xs text-muted-foreground">{t('community', 'Community')}</Text>
-                  <Text className="text-xs font-bold text-foreground">{pendingOrg.name}</Text>
-                </View>
-                {pendingOrg.roleName ? (
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-muted-foreground">{t('role', 'Role')}</Text>
-                    <Text className="text-xs font-semibold text-foreground">
-                      {tRole(pendingOrg.roleName, pendingOrg.roleName)}
+            {/* Summary Details */}
+            <DetailWell>
+              <DetailRow label={t('community', 'Community')} value={pendingOrg.name} strong />
+              {pendingOrg.roleName ? (
+                <DetailRow label={t('role', 'Role')} value={tRole(pendingOrg.roleName, pendingOrg.roleName)} />
+              ) : null}
+              {pendingOrg.villaNumber ? (
+                <DetailRow label={t('unit_label', 'Unit')} value={pendingOrg.villaNumber} />
+              ) : null}
+            </DetailWell>
+
+            <View className="gap-2.5">
+              <Button onPress={handleConfirmSwitch} loading={isSwitching}>
+                <Text>{t('yes_switch', 'Yes, Switch')}</Text>
+              </Button>
+              <Button
+                onPress={() => {
+                  if (isSwitching) return;
+                  setPendingOrg(null);
+                }}
+                variant="secondary"
+                disabled={isSwitching}
+              >
+                <Text>{t('no_cancel', 'No, Cancel')}</Text>
+              </Button>
+            </View>
+          </View>
+        ) : (
+          /* Workspaces List View */
+          <>
+            <OverlayHeader
+              icon={Building2}
+              title={t('switch_community', 'Switch Community')}
+              onClose={onClose}
+              closeLabel={t('close', 'Close')}
+            />
+
+            <Text className="text-xs font-medium text-muted-foreground">
+              {t('select_community_org_sub', 'Select a community organization to switch your workspace context:')}
+            </Text>
+
+            {/* Workspaces List */}
+            <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
+              <View className="gap-1.5">
+                {workspacesList.length === 0 ? (
+                  <View className="items-center justify-center py-6">
+                    <Text className="text-center text-xs font-medium text-muted-foreground">
+                      {t('no_workspaces_found', 'No other community workspaces found for this account.')}
                     </Text>
                   </View>
-                ) : null}
-                {pendingOrg.villaNumber ? (
-                  <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-muted-foreground">{t('unit_label', 'Unit')}</Text>
-                    <Text className="text-xs font-semibold text-foreground">{pendingOrg.villaNumber}</Text>
-                  </View>
-                ) : null}
-              </View>
-
-              <View className="gap-2 pt-1">
-                <Button
-                  onPress={handleConfirmSwitch}
-                  loading={isSwitching}
-                  className="h-11 bg-primary"
-                >
-                  <Text className="font-bold text-primary-foreground text-sm">
-                    {t('yes_switch', 'Yes, Switch')}
-                  </Text>
-                </Button>
-                <Button
-                  onPress={() => {
-                    if (isSwitching) return;
-                    setPendingOrg(null);
-                  }}
-                  variant="secondary"
-                  className="h-11"
-                  disabled={isSwitching}
-                >
-                  <Text className="font-bold text-foreground text-sm">
-                    {t('no_cancel', 'No, Cancel')}
-                  </Text>
-                </Button>
-              </View>
-            </View>
-          ) : (
-            /* Workspaces List View */
-            <>
-              {/* Header */}
-              <View className="flex-row justify-between items-center pb-2.5 border-b border-border/80">
-                <View className="flex-row items-center gap-2">
-                  <View className="bg-indigo-500/15 border border-indigo-500/25 p-2 rounded-xl">
-                    <Building2 size={19} color="#6366f1" />
-                  </View>
-                  <Text className="text-lg font-bold text-foreground">{t('switch_community', 'Switch Community')}</Text>
-                </View>
-                <TouchableOpacity
-                  onPress={onClose}
-                  activeOpacity={0.7}
-                  className="h-11 w-11 items-center justify-center rounded-full bg-secondary active:bg-muted"
-                  accessibilityRole="button"
-                  accessibilityLabel={t('close', 'Close')}
-                >
-                  <X size={16} className="text-muted-foreground" />
-                </TouchableOpacity>
-              </View>
-
-              <Text className="text-xs text-muted-foreground">
-                {t('select_community_org_sub', 'Select a community organization to switch your workspace context:')}
-              </Text>
-
-              {/* Workspaces List */}
-              <ScrollView className="max-h-60" showsVerticalScrollIndicator={false}>
-                <View className="gap-2.5">
-                  {workspacesList.length === 0 ? (
-                    <View className="py-6 items-center justify-center">
-                      <Text className="text-xs text-muted-foreground text-center">
-                        {t('no_workspaces_found', 'No other community workspaces found for this account.')}
-                      </Text>
-                    </View>
-                  ) : (
-                    workspacesList.map((ws, index) => {
+                ) : (
+                  workspacesList.map((ws, index) => {
                     const isOrgMatch = ws.orgId ? ws.orgId === activeOrgId : ws.name === activeCommunity;
-                    const isRoleMatch = !ws.roleName || !activeRole || 
-                      ws.roleName.toLowerCase().includes(activeRole.toLowerCase()) || 
+                    const isRoleMatch = !ws.roleName || !activeRole ||
+                      ws.roleName.toLowerCase().includes(activeRole.toLowerCase()) ||
                       activeRole.toLowerCase().includes(ws.roleName.toLowerCase());
                     const isSelected = isOrgMatch && isRoleMatch;
 
                     return (
-                      <TouchableOpacity
+                      <OptionRow
                         key={`${ws.orgId || 'ws'}-${ws.roleName || ''}-${index}`}
-                        onPress={() => handleSelect(ws)}
-                        activeOpacity={0.8}
-                        className={`flex-row items-center justify-between p-3.5 rounded-2xl border shadow-xs ${
-                          isSelected
-                            ? 'bg-primary/10 border-primary/40'
-                            : 'bg-card border-border/80 active:bg-secondary/50'
-                        }`}
-                      >
-                        <View className="flex-row items-center gap-3 flex-1">
-                          <View
-                            className={`p-2.5 rounded-xl border ${
-                              isSelected ? 'bg-primary/20 border-primary/30' : 'bg-secondary border-border/50'
-                            }`}
-                          >
-                            <Building2
-                              size={18}
-                              color={isSelected ? '#EA580C' : '#a1a1aa'}
-                            />
-                          </View>
-                          <View className="flex-1">
-                            <View className="flex-row items-center gap-2">
-                              <Text
-                                numberOfLines={1}
-                                ellipsizeMode="tail"
-                                className={`text-sm font-bold flex-1 ${
-                                  isSelected ? 'text-primary font-extrabold' : 'text-foreground'
-                                }`}
-                              >
-                                {ws.name}
-                              </Text>
-                              {ws.isPlatform && (
-                                <View className="bg-primary/15 border border-primary/25 px-1.5 py-0.5 rounded-md">
-                                  <Text className="text-primary text-[9px] font-bold">{t('platform_badge', 'Platform')}</Text>
-                                </View>
-                              )}
+                        icon={Building2}
+                        title={ws.name}
+                        titleAccessory={
+                          ws.isPlatform ? (
+                            <View className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5">
+                              <Text className="text-micro font-bold text-primary-ink">{t('platform_badge', 'Platform')}</Text>
                             </View>
-                            <Text className="text-[10px] text-muted-foreground mt-0.5">
-                              {t('role_label_prefix', 'Role:')} {tRole(ws.roleName, ws.roleName || 'Member')}{ws.villaNumber ? ` • ${t('unit_label', 'Unit')} ${ws.villaNumber}` : ''}
-                            </Text>
-                          </View>
-                        </View>
-
-                        {isSelected && <Check size={18} className="text-primary" />}
-                      </TouchableOpacity>
+                          ) : undefined
+                        }
+                        subtitle={`${t('role_label_prefix', 'Role:')} ${tRole(ws.roleName, ws.roleName || 'Member')}${ws.villaNumber ? ` • ${t('unit_label', 'Unit')} ${ws.villaNumber}` : ''}`}
+                        selected={isSelected}
+                        onPress={() => handleSelect(ws)}
+                      />
                     );
-                  }))}
-                </View>
-              </ScrollView>
+                  })
+                )}
+              </View>
+            </ScrollView>
 
-              {/* Joining another community happens by accepting its invitation */}
-              <TouchableOpacity
-                onPress={() => {
-                  onClose();
-                  router.push('/(auth)/pending-invitations' as any);
-                }}
-                activeOpacity={0.8}
-                className="flex-row min-h-11 items-center justify-center p-3 rounded-2xl border border-dashed border-primary/50 bg-primary/5 active:bg-primary/10 mt-1 gap-2"
-                accessibilityRole="button"
-                style={{ display: 'none' }}
-                accessibilityLabel={t('pending_invitations', 'Pending invitations')}
-              >
-                <Plus size={16} color="#03A9F4" />
-                <Text className="text-xs font-bold text-primary">
-                  {t('pending_invitations', 'Pending invitations')}
-                </Text>
-              </TouchableOpacity>
+            {/* Joining another community happens by accepting its invitation */}
+            <Pressable
+              onPress={() => {
+                onClose();
+                router.push('/(auth)/pending-invitations' as any);
+              }}
+              className="min-h-touch flex-row items-center justify-center gap-2 rounded-2xl bg-primary/10 p-3 active:opacity-80"
+              accessibilityRole="button"
+              style={{ display: 'none' }}
+              accessibilityLabel={t('pending_invitations', 'Pending invitations')}
+            >
+              <Icon as={Plus} size={16} className="text-primary" />
+              <Text className="text-xs font-bold text-primary-ink">
+                {t('pending_invitations', 'Pending invitations')}
+              </Text>
+            </Pressable>
 
-              <Button onPress={onClose} variant="secondary" className="mt-1 h-11">
-                <Text className="font-bold text-foreground text-sm">{t('cancel', 'Cancel')}</Text>
-              </Button>
-            </>
-          )}
-        </View>
-      </View>
+            <Button onPress={onClose} variant="secondary">
+              <Text>{t('cancel', 'Cancel')}</Text>
+            </Button>
+          </>
+        )}
+      </DialogSurface>
     </Modal>
   );
 };

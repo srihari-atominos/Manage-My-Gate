@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect, DropdownOption } from '@/components/forms/DropdownSelect';
 import { Icon } from '@/components/ui/icon';
-import { Calculator, Info } from 'lucide-react-native';
+import { Calculator } from 'lucide-react-native';
 
 const METHOD_OPTIONS: DropdownOption[] = [
   { label: 'Fixed Flat Rate per Unit (₹)', value: 'FLAT_RATE' },
@@ -64,8 +64,8 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 }) => {
   return (
     <View className="gap-4">
-      <View className="bg-primary/5 border border-primary/20 rounded-xl p-3.5 flex-row items-center gap-2.5">
-        <Icon as={Calculator} size={18} className="text-primary shrink-0" />
+      <View className="flex-row items-center gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3">
+        <Icon as={Calculator} size={16} className="shrink-0 text-info" />
         <Text className="text-xs text-foreground font-medium flex-1">
           Select how fee amounts will be calculated for each villa or resident unit.
         </Text>
@@ -82,8 +82,8 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── FLAT RATE ─────────────────────────────────────────────────── */}
       {calcMethod === 'FLAT_RATE' && (
-        <View className="bg-card border border-border rounded-xl p-4 gap-2">
-          <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
+        <View className="gap-2 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
             Fixed Flat Fee Configuration
           </Text>
           <TextInput
@@ -93,7 +93,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
             value={flatAmount}
             onChangeText={(text) => onChangeFlatAmount(sanitizeNumericInput(text))}
           />
-          <Text className="text-[11px] text-muted-foreground mt-1">
+          <Text className="mt-1 text-2xs font-medium text-muted-foreground">
             Every targeted villa or resident unit will be charged this exact amount.
           </Text>
         </View>
@@ -101,8 +101,8 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── PER SQ FT ─────────────────────────────────────────────────── */}
       {calcMethod === 'PER_SQ_FT' && (
-        <View className="bg-card border border-border rounded-xl p-4 gap-2">
-          <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
+        <View className="gap-2 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
             Area Multiplier Configuration
           </Text>
           <TextInput
@@ -112,7 +112,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
             value={ratePerSqFt}
             onChangeText={(text) => onChangeRatePerSqFt(sanitizeNumericInput(text))}
           />
-          <Text className="text-[11px] text-muted-foreground mt-1">
+          <Text className="mt-1 text-2xs font-medium text-muted-foreground">
             Calculated as Rate (₹/sqft) × Villa Unit Super Built-up Area (sq.ft).
           </Text>
         </View>
@@ -120,20 +120,20 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── TIERED BHK MATRIX GRID ───────────────────────────────────── */}
       {calcMethod === 'TIERED_BHK' && (
-        <View className="bg-card border border-border rounded-xl p-4 gap-3">
-          <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Floorplan Tiered BHK Rates (₹)
           </Text>
-          <Text className="text-xs text-muted-foreground">
+          <Text className="text-xs font-medium text-muted-foreground">
             Set custom flat fee amounts based on the building layout type. Words and letters are automatically stripped.
           </Text>
 
-          <View className="flex-row flex-wrap gap-2.5 mt-1">
+          <View className="mt-1 flex-row flex-wrap justify-between gap-y-3">
             {TIERED_FIELDS.map((item) => {
               const fieldKey = item.key as keyof TieredRatesMap;
               return (
-                <View key={item.key} className="w-[48%] bg-muted/40 p-2.5 rounded-xl border border-border">
-                  <Text className="text-xs font-extrabold text-foreground mb-1">{item.label}</Text>
+                <View key={item.key} className="w-[48%]">
+                  <Text className="mb-1.5 text-xs font-semibold text-foreground">{item.label}</Text>
                   <TextInput
                     placeholder="₹ 0"
                     keyboardType="decimal-pad"

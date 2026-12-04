@@ -50,13 +50,13 @@ export const MaintenanceFlowFooter: React.FC<MaintenanceFlowFooterProps> = ({
           className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-2"
           accessibilityLabel={labelText}
         >
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} className={`font-extrabold text-sm sm:text-base shrink min-w-0 text-center ${labelText === 'Continue' ? 'text-foreground' : 'text-white'}`}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} className={`font-extrabold text-sm sm:text-base shrink min-w-0 text-center ${labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'}`}>
             {labelText}
           </Text>
           {isLastStep ? (
-            <CheckCircle2 size={18} className={labelText === 'Continue' ? 'text-foreground' : 'text-white'} />
+            <CheckCircle2 size={18} className={labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'} />
           ) : (
-            <ArrowRight size={18} className={labelText === 'Continue' ? 'text-foreground' : 'text-white'} />
+            <ArrowRight size={18} className={labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'} />
           )}
         </Button>
       </View>

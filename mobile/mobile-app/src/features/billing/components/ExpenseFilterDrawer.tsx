@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Chip } from '@/components/common/Chip';
 import { GlobalFilterPanel, FilterCategoryConfig } from '@/components/ui/GlobalFilterPanel';
@@ -158,7 +158,7 @@ export const ExpenseFilterDrawer: React.FC<ExpenseFilterDrawerProps> = ({
       </View>
 
       {datePreset === 'CUSTOM' || startDate || endDate ? (
-        <View className="gap-2.5 pt-2 border-t border-border/40 mt-1">
+        <View className="gap-3 pt-3 border-t border-border mt-1">
           <DatePicker
             label={t('from_date', 'From Date')}
             value={startDate ? new Date(`${startDate}T00:00:00`) : null}

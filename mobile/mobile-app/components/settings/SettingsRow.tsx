@@ -42,8 +42,8 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         onPress={onPress}
         disabled={disabled || !onPress}
         className={cn(
-          'flex-row items-center px-4 py-3.5',
-          isDestructive ? 'active:bg-destructive/10' : 'active:bg-muted/40',
+          'min-h-14 flex-row items-center px-4 py-3',
+          isDestructive ? 'active:bg-danger-soft' : 'active:bg-muted',
           disabled && 'opacity-60',
           className
         )}
@@ -54,15 +54,15 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
           <View
             style={iconBgColor ? { backgroundColor: iconBgColor } : undefined}
             className={cn(
-              'h-9 w-9 rounded-full items-center justify-center me-3 shrink-0',
-              !iconBgColor && (isDestructive ? 'bg-destructive/10 border border-destructive/20' : 'bg-primary/10 border border-primary/20')
+              'me-3 h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+              !iconBgColor && (isDestructive ? 'bg-danger-soft' : 'bg-primary/10')
             )}
           >
             <Icon
               as={icon}
               size={18}
               color={iconColor}
-              className={cn(!iconColor && (isDestructive ? 'text-destructive' : 'text-primary'))}
+              className={cn(!iconColor && (isDestructive ? 'text-danger' : 'text-primary'))}
             />
           </View>
         ) : null}
@@ -71,21 +71,21 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
           <View className="flex-row items-center gap-2">
             <Text
               className={cn(
-                'text-sm font-semibold tracking-tight',
-                isDestructive ? 'text-destructive' : 'text-foreground'
+                'shrink text-sm font-semibold',
+                isDestructive ? 'text-danger' : 'text-foreground'
               )}
               numberOfLines={1}
             >
               {title}
             </Text>
             {badge ? (
-              <View className="bg-primary/15 px-2 py-0.5 rounded-full border border-primary/20">
-                <Text className="text-[10px] font-bold text-primary">{badge}</Text>
+              <View className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5">
+                <Text className="text-micro font-bold text-primary-ink">{badge}</Text>
               </View>
             ) : null}
           </View>
           {subtitle ? (
-            <Text className="text-xs text-muted-foreground mt-0.5 leading-4" numberOfLines={2}>
+            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
               {subtitle}
             </Text>
           ) : null}
@@ -98,7 +98,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         ) : null}
       </Pressable>
 
-      {!isLast && <View className="h-px bg-border/60 mx-4" />}
+      {!isLast && <View className={cn('h-px bg-border', icon ? 'ms-[68px]' : 'ms-4')} />}
     </>
   );
 };

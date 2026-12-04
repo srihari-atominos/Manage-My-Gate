@@ -11,7 +11,7 @@ import {
 
 const textVariants = cva(
   cn(
-    'text-foreground text-sm phone-md:text-base font-medium text-left',
+    'text-foreground font-medium text-left',
     Platform.select({
       web: 'select-text',
     })
@@ -19,7 +19,9 @@ const textVariants = cva(
   {
     variants: {
       variant: {
-        default: '',
+        default: 'text-sm phone-md:text-base',
+        // Internal: default styling without a size, used when the caller sets one.
+        unsized: '',
         h1: cn(
           'text-center text-2xl phone-md:text-3xl font-extrabold tracking-tight text-left',
           Platform.select({ web: 'scroll-m-20 text-balance' })
@@ -74,6 +76,15 @@ const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
 };
 
 const TextClassContext = React.createContext<string | undefined>(undefined);
+
+/**
+ * Matches an explicit font-size utility (text-xs, text-2xl, text-[15px] ...).
+ * The default variant carries a responsive size (`phone-md:text-base`), and a
+ * breakpoint class always beats a plain class. Without this check a screen's
+ * own `text-2xl` or `text-xs` was silently replaced by 17px on phones >= 390pt,
+ * flattening the type hierarchy. When the caller sets a size, theirs wins.
+ */
+const EXPLICIT_TEXT_SIZE = /(^|\s)([a-z-]+:)*text-(micro|caption|2xs|xs|sm|base|lg|xl|[2-9]xl|\[\d)/;
 
 function translateChildren(node: React.ReactNode): React.ReactNode {
   if (typeof node === 'string') {
@@ -166,7 +177,13 @@ function Text({
     <Component
       dir="ltr"
       className={cn(
-        textVariants({ variant }),
+        textVariants({
+          variant:
+            (variant ?? 'default') === 'default' &&
+            EXPLICIT_TEXT_SIZE.test(`${textClass ?? ''} ${className ?? ''}`)
+              ? 'unsized'
+              : variant,
+        }),
         isNonLatin && 'tracking-normal',
         textClass,
         className

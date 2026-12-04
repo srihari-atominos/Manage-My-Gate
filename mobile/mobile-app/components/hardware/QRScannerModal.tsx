@@ -7,6 +7,8 @@ import { QRScannerOverlay } from './QRScannerOverlay';
 import { FlashlightToggle } from './FlashlightToggle';
 import { ScanLine, X, CameraOff } from 'lucide-react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { brand } from '@/lib/theme/tokens';
 
 export interface QRScannerModalProps {
   visible: boolean;
@@ -29,6 +31,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
   instruction = 'Align QR Code inside Frame',
   barcodeTypes = ['qr', 'code128', 'code39'],
 }) => {
+  const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
@@ -63,43 +66,44 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 bg-black pt-12">
+        {/* White-on-black is intentional: the whole screen frames the live camera feed. */}
+        <View className="flex-1 bg-black" style={{ paddingTop: Math.max(insets.top, 12) + 8 }}>
           {/* Camera-first header */}
-          <View className="px-5 pb-4 flex-row items-center justify-between">
-            <View className="flex-row items-center gap-2">
-              <View className="w-10 h-10 rounded-full bg-primary items-center justify-center">
-                <ScanLine size={21} color="#FFFFFF" />
+          <View className="flex-row items-center justify-between gap-3 px-4 pb-4">
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary">
+                <ScanLine size={20} color={brand.navy} />
               </View>
-              <View>
-                <Text className="text-base font-extrabold text-white">{title}</Text>
-                <Text className="text-xs text-white/60">Point camera at the facility pass</Text>
+              <View className="min-w-0 flex-1">
+                <Text numberOfLines={1} className="text-lg font-bold tracking-tight text-white">{title}</Text>
+                <Text numberOfLines={1} className="text-xs font-medium text-white/70">Point camera at the facility pass</Text>
               </View>
             </View>
             <Pressable
               onPress={onClose}
-              className="p-2.5 rounded-full bg-white/15 active:bg-white/25"
+              className="h-touch w-touch shrink-0 items-center justify-center rounded-full bg-white/15 active:bg-white/25"
               accessibilityRole="button"
               accessibilityLabel="Close scanner"
             >
-              <X size={19} color="#FFFFFF" />
+              <X size={20} color={brand.white} />
             </Pressable>
           </View>
 
           {/* Full-width live viewfinder */}
-          <View className="flex-1 mx-4 mb-4 bg-zinc-900 rounded-3xl overflow-hidden relative border border-white/15 justify-center items-center">
+          <View className="relative mx-4 mb-4 flex-1 items-center justify-center overflow-hidden rounded-3xl bg-white/5">
             {!permission ? (
-              <Text className="text-white text-xs">Checking camera status...</Text>
+              <Text className="text-xs font-medium text-white">Checking camera status...</Text>
             ) : !permission.granted ? (
-              <View className="p-4 items-center justify-center gap-2 text-center">
-                <View className="w-14 h-14 rounded-full bg-white/10 items-center justify-center mb-1">
-                  <CameraOff size={28} color="#ffffff" />
+              <View className="items-center justify-center gap-2 p-6">
+                <View className="mb-1 h-14 w-14 items-center justify-center rounded-full bg-white/10">
+                  <CameraOff size={28} color={brand.white} />
                 </View>
-                <Text className="text-white font-bold text-center">Camera Access Needed</Text>
-                <Text className="text-white/60 text-xs text-center px-4">
+                <Text className="text-center text-base font-bold text-white">Camera Access Needed</Text>
+                <Text className="px-4 text-center text-xs font-medium text-white/70">
                   Camera access is needed to scan and verify QR codes or barcodes.
                 </Text>
                 <Button variant="default" size="sm" onPress={requestPermission} className="mt-2">
-                  <Text className="text-white font-bold text-xs">Continue</Text>
+                  Continue
                 </Button>
               </View>
             ) : (
@@ -126,22 +130,25 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
           </View>
 
           {/* Manual fallback stays outside the camera frame and above the keyboard. */}
-          <View className="bg-card rounded-t-3xl px-5 pt-4 pb-8 gap-2 border-t border-border">
+          <View
+            className="gap-2 rounded-t-3xl bg-popover px-4 pt-4"
+            style={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
+          >
             <Text className="text-xs font-semibold text-muted-foreground">Having trouble scanning?</Text>
             <View className="flex-row items-center gap-2">
-              <View className="flex-1 min-w-0">
-              <TextInput
-                value={manualCode}
-                onChangeText={setManualCode}
-                placeholder="Or enter pass/ref code..."
-                autoCapitalize="characters"
-              />
+              <View className="min-w-0 flex-1">
+                <TextInput
+                  value={manualCode}
+                  onChangeText={setManualCode}
+                  placeholder="Or enter pass/ref code..."
+                  autoCapitalize="characters"
+                />
               </View>
               <Button
                 variant="default"
                 onPress={handleManualScan}
                 disabled={!manualCode.trim()}
-                className="h-11 px-4 rounded-xl"
+                className="px-4"
                 accessibilityRole="button"
                 accessibilityLabel="Verify code manually"
               >

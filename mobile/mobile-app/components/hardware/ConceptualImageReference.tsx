@@ -23,7 +23,7 @@ export const ConceptualImageReference = ({
     <View
       style={{ width: width as any, height: height as any }}
       className={cn(
-        'overflow-hidden rounded-xl border border-border bg-muted',
+        'overflow-hidden rounded-2xl border border-border/60 bg-muted',
         className
       )}
     >
@@ -36,11 +36,11 @@ export const ConceptualImageReference = ({
         />
       ) : (
         <View className="flex-1 items-center justify-center p-4">
-          <FileImage size={40} className="mb-2 text-slate-300 dark:text-slate-700" />
-          <Text className="text-center text-sm font-medium text-slate-500 dark:text-slate-400">
+          <FileImage size={32} className="mb-2 text-muted-foreground/50" />
+          <Text className="text-center text-xs font-semibold text-muted-foreground">
             [Image Reference]
           </Text>
-          <Text className="mt-1 text-center text-xs text-slate-400 dark:text-slate-500">
+          <Text className="mt-1 text-center text-2xs font-medium text-muted-foreground">
             {altText}
           </Text>
         </View>

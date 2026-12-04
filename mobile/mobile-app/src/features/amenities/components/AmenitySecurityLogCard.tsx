@@ -87,7 +87,7 @@ export const AmenitySecurityLogCard: React.FC<AmenitySecurityLogCardProps> = ({
           {bookingRef ? (
             <View className="flex-row items-center gap-1 bg-muted/40 px-2 py-0.5 rounded-md border border-border/30">
               <Hash size={11} className="text-muted-foreground" />
-              <Text className="text-[10px] font-mono font-bold text-foreground">
+              <Text className="text-2xs font-mono font-bold text-foreground">
                 {bookingRef.slice(0, 10)}
               </Text>
             </View>
@@ -96,7 +96,7 @@ export const AmenitySecurityLogCard: React.FC<AmenitySecurityLogCardProps> = ({
 
         {Boolean(log.reason || log.remarks) && (
           <View className="mt-1 bg-destructive/10 p-2 rounded-lg border border-destructive/20">
-            <Text className="text-[11px] font-medium text-destructive">
+            <Text className="text-2xs font-medium text-destructive">
               Reason: {log.reason || log.remarks}
             </Text>
           </View>

@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Modal,
-  TouchableOpacity,
-  Pressable,
-  Platform,
-} from 'react-native';
+import { View, Modal, TouchableOpacity, Pressable } from 'react-native';
 import { ChevronDown, Check, X } from 'lucide-react-native';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface RowsPerPageDropdownProps {
   value: number;
@@ -27,6 +22,7 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
   className,
 }) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const displayLabel = label ?? t('rows_per_page', 'Rows per page');
 
@@ -41,18 +37,18 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
       <TouchableOpacity
         onPress={() => setIsOpen(true)}
         activeOpacity={0.7}
-        className="flex-row min-h-11 items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-card border border-border/80 shadow-2xs hover:border-primary/50 transition-colors"
+        className="min-h-11 flex-row items-center gap-2 rounded-xl border border-input bg-card px-3 py-1.5"
         accessibilityRole="button"
         accessibilityLabel={`${displayLabel}: ${value}`}
       >
-        <Text className="text-[11px] font-medium text-muted-foreground font-sans">
+        <Text className="text-2xs font-medium text-muted-foreground">
           {displayLabel}
         </Text>
-        <View className="flex-row items-center gap-1 px-1.5 py-0.5 rounded-md bg-muted/60 border border-border/40">
-          <Text className="text-xs font-bold text-foreground font-sans">
+        <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-0.5">
+          <Text className="text-xs font-bold text-foreground">
             {value}
           </Text>
-          <ChevronDown size={12} className="text-muted-foreground" />
+          <ChevronDown size={14} color={colors.mutedForeground} />
         </View>
       </TouchableOpacity>
 
@@ -64,30 +60,32 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
         onRequestClose={() => setIsOpen(false)}
       >
         <Pressable
-          className="flex-1 bg-black/50 justify-center items-center p-4"
+          className="flex-1 items-center justify-center p-4"
+          style={{ backgroundColor: colors.overlay }}
           onPress={() => setIsOpen(false)}
         >
           <Pressable
-            className="w-full max-w-[260px] bg-card border border-border/90 rounded-2xl p-3 shadow-2xl overflow-hidden"
+            className="w-full max-w-[280px] overflow-hidden rounded-3xl bg-popover p-4 shadow-2xl"
             onPress={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <View className="flex-row items-center justify-between pb-2 mb-1 border-b border-border/60">
-              <Text className="text-xs font-bold text-foreground font-sans uppercase tracking-wider">
+            <View className="mb-2 flex-row items-center justify-between">
+              <Text className="text-base font-bold tracking-tight text-foreground" accessibilityRole="header">
                 {displayLabel}
               </Text>
               <TouchableOpacity
                 onPress={() => setIsOpen(false)}
-                className="p-1 rounded-full bg-secondary active:opacity-70"
-                hitSlop={10}
+                className="h-8 w-8 items-center justify-center rounded-full bg-muted active:opacity-70"
+                hitSlop={8}
+                accessibilityRole="button"
                 accessibilityLabel="Close"
               >
-                <X size={12} className="text-muted-foreground" />
+                <X size={16} color={colors.foreground} />
               </TouchableOpacity>
             </View>
 
             {/* Options List */}
-            <View className="gap-1 py-1">
+            <View className="gap-1">
               {options.map((opt) => {
                 const isSelected = opt === value;
                 return (
@@ -96,10 +94,8 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
                     onPress={() => handleSelect(opt)}
                     activeOpacity={0.7}
                     className={cn(
-                      'flex-row min-h-11 items-center justify-between px-3 py-2 rounded-xl transition-colors',
-                      isSelected
-                        ? 'bg-primary/10 border border-primary/30'
-                        : 'active:bg-muted/50'
+                      'min-h-11 flex-row items-center justify-between rounded-xl px-3 py-2',
+                      isSelected ? 'bg-primary/10' : 'active:bg-muted'
                     )}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: isSelected }}
@@ -107,16 +103,14 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
                   >
                     <Text
                       className={cn(
-                        'text-xs font-sans',
-                        isSelected
-                          ? 'font-bold text-primary'
-                          : 'font-medium text-foreground'
+                        'text-sm',
+                        isSelected ? 'font-semibold text-primary-ink' : 'font-medium text-foreground'
                       )}
                     >
                       {opt} {t('rows', 'rows')}
                     </Text>
                     {isSelected && (
-                      <Check size={14} className="text-primary" strokeWidth={2.5} />
+                      <Check size={18} color={colors.primary} strokeWidth={2.5} />
                     )}
                   </TouchableOpacity>
                 );

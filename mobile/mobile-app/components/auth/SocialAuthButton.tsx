@@ -4,6 +4,8 @@ import { Text } from '@/components/ui/text';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useColorScheme } from 'nativewind';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { useTheme } from '@/lib/theme/useTheme';
+import { radius } from '@/lib/theme/tokens';
 
 export interface SocialAuthButtonProps {
   provider: 'google' | 'apple' | 'microsoft';
@@ -66,6 +68,7 @@ export const SocialAuthButton = ({
   disabled = false,
 }: SocialAuthButtonProps) => {
   const { colorScheme } = useColorScheme();
+  const { colors } = useTheme();
   const [modalVisible, setModalVisible] = React.useState(false);
   const pressScale = React.useRef(new Animated.Value(1)).current;
 
@@ -135,15 +138,10 @@ export const SocialAuthButton = ({
               : isGoogle
               ? {
                   height: 52,
-                  backgroundColor: '#FFFFFF',
-                  borderColor: '#E2E8F0',
-                  borderWidth: 1.5,
-                  borderRadius: 28,
-                  shadowColor: '#64748B',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.08,
-                  shadowRadius: 6,
-                  elevation: 2,
+                  backgroundColor: colors.card,
+                  borderColor: colors.input,
+                  borderWidth: 1,
+                  borderRadius: radius.xl,
                 }
               : undefined
           }
@@ -178,7 +176,7 @@ export const SocialAuthButton = ({
                 isNavy
                   ? { color: '#FFFFFF', fontSize: 14.5, fontWeight: '600' }
                   : isGoogle
-                  ? { color: '#0F172A', fontSize: 14.5, fontWeight: '600', lineHeight: 20, includeFontPadding: false, textAlignVertical: 'center' }
+                  ? { color: colors.foreground, fontSize: 15.5, fontWeight: '600', lineHeight: 21, includeFontPadding: false, textAlignVertical: 'center' }
                   : undefined
               }
               className={`text-sm font-semibold ${isNavy ? 'text-white font-sans' : isGoogle ? 'text-center font-sans' : `font-sans ${contentClass}`}`}

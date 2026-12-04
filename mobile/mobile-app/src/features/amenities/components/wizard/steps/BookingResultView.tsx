@@ -93,29 +93,29 @@ export function BookingResultView({
       <View
         className={`items-center rounded-3xl border p-6 text-center ${
           isPayAtGatePending
-            ? 'border-amber-500/30 bg-amber-500/10'
+            ? 'border-warning/20 bg-warning-soft'
             : isConfirmed
-            ? 'border-emerald-500/30 bg-emerald-500/10'
+            ? 'border-success/20 bg-success-soft'
             : isPendingApproval
-              ? 'border-amber-500/30 bg-amber-500/10'
+              ? 'border-warning/20 bg-warning-soft'
               : 'border-destructive/30 bg-destructive/10'
         }`}>
         <View
           className={`mb-3 h-14 w-14 items-center justify-center rounded-full ${
             isPayAtGatePending
-              ? 'bg-amber-500/20'
+              ? 'bg-warning-soft'
               : isConfirmed
-              ? 'bg-emerald-500/20'
+              ? 'bg-success-soft'
               : isPendingApproval
-                ? 'bg-amber-500/20'
+                ? 'bg-warning-soft'
                 : 'bg-destructive/20'
           }`}>
           {isPayAtGatePending ? (
-            <Clock size={32} className="text-amber-600 dark:text-amber-400" />
+            <Clock size={32} className="text-warning" />
           ) : isConfirmed ? (
-            <CheckCircle2 size={32} className="text-emerald-600 dark:text-emerald-400" />
+            <CheckCircle2 size={32} className="text-success" />
           ) : isPendingApproval ? (
-            <Clock size={32} className="text-amber-600 dark:text-amber-400" />
+            <Clock size={32} className="text-warning" />
           ) : (
             <AlertCircle size={32} className="text-destructive" />
           )}
@@ -156,7 +156,7 @@ export function BookingResultView({
               onPress={handleSharePass}
               className="flex-row items-center gap-1.5 h-8 px-3 rounded-full border-primary/40 bg-primary/5 active:bg-primary/10">
               <Share2 size={13} className="text-primary" />
-              <Text className="text-xs font-bold text-primary">Share</Text>
+              <Text className="text-xs font-bold text-primary-ink">Share</Text>
             </Button>
           </View>
 
@@ -175,7 +175,7 @@ export function BookingResultView({
           <View className="mt-1 flex-row items-center gap-2">
             <StatusBadge label={primaryPass?.status || 'ACTIVE'} variant="success" dot />
             {primaryPass?.validUntil ? (
-              <Text variant="muted" className="text-[11px]">
+              <Text variant="muted" className="text-2xs">
                 Valid until: {new Date(primaryPass.validUntil).toLocaleTimeString()}
               </Text>
             ) : null}

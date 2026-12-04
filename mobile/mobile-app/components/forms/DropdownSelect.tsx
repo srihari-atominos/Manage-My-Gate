@@ -14,6 +14,9 @@ import {
 import { ChevronDown, Check, AlertCircle, Search } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 import { useTranslation } from '../../src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface DropdownOption {
   label: string;
@@ -53,6 +56,9 @@ export const DropdownSelect = ({
   searchable = true,
 }: DropdownSelectProps) => {
   const { translateText, t } = useTranslation();
+  const { colors } = useTheme();
+  const { sheetMaxWidth } = useResponsive();
+  const insets = useSafeAreaInsets();
   const [modalVisible, setModalVisible] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -84,19 +90,19 @@ export const DropdownSelect = ({
       style={inline && isOpen ? { zIndex: 1000 } : undefined}
     >
       {Boolean(label) && (
-        <Text className="mb-1.5 text-[13.5px] font-bold font-sans text-foreground">
+        <Text className="mb-1.5 font-sans text-xs font-semibold text-foreground">
           {translateText(label || '')}
           {required && !label?.includes('*') && (
-            <Text className="text-destructive font-bold"> *</Text>
+            <Text className="font-semibold text-danger"> *</Text>
           )}
         </Text>
       )}
 
       <Pressable
         className={cn(
-          'flex-row items-center justify-between rounded-2xl border bg-card px-3.5 py-3 shadow-2xs active:bg-secondary/70 transition-colors',
-          'border-border/80',
-          Boolean(error) && 'border-destructive bg-destructive/5 shadow-sm'
+          'min-h-[52px] flex-row items-center justify-between gap-2 rounded-xl border border-input bg-card px-3.5 py-3 active:bg-muted',
+          (modalVisible || isOpen) && !error && 'border-[1.5px] border-primary',
+          Boolean(error) && 'border-[1.5px] border-danger'
         )}
         onPress={handlePress}
         accessibilityRole="button"
@@ -105,30 +111,31 @@ export const DropdownSelect = ({
         <Text
           numberOfLines={1}
           className={cn(
-            'text-[14.5px] font-sans flex-1 me-1',
-            selectedOption ? 'text-foreground font-semibold' : 'text-muted-foreground'
+            'min-w-0 flex-1 font-sans text-sm font-medium',
+            selectedOption ? 'text-foreground' : 'text-muted-foreground'
           )}
+          style={selectedOption ? undefined : { color: colors.subtle }}
         >
           {selectedOption ? translateText(selectedOption.label) : translateText(placeholder)}
         </Text>
-        <ChevronDown size={16} className="text-muted-foreground shrink-0" />
+        <ChevronDown size={20} color={colors.mutedForeground} />
       </Pressable>
 
       {Boolean(error) && (
-        <View className="flex-row items-center mt-1 ms-1 gap-1">
-          <AlertCircle size={12} className="text-destructive shrink-0" />
-          <Text className="text-xs text-destructive font-semibold">{translateText(error || '')}</Text>
+        <View className="mt-1.5 ms-0.5 flex-row items-center gap-1.5" accessibilityRole="alert">
+          <AlertCircle size={14} color={colors.danger} />
+          <Text className="min-w-0 flex-1 font-sans text-xs font-medium text-danger">{translateText(error || '')}</Text>
         </View>
       )}
 
       {!error && Boolean(helperText) && (
-        <Text className="mt-1 text-[11.5px] text-muted-foreground ms-1">{translateText(helperText || '')}</Text>
+        <Text className="mt-1.5 ms-0.5 font-sans text-xs font-medium text-muted-foreground">{translateText(helperText || '')}</Text>
       )}
 
       {/* Inline Dropdown List overlay */}
       {isInline && isOpen && (
         <View
-          className="absolute left-0 right-0 z-[1000] bg-card border border-border rounded-xl shadow-lg mt-1 overflow-hidden"
+          className="absolute left-0 right-0 z-[1000] mt-1 overflow-hidden rounded-xl border border-border bg-popover shadow-lg"
           style={{
             top: '100%',
             maxHeight: 200,
@@ -137,8 +144,8 @@ export const DropdownSelect = ({
         >
           <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
             {options.length === 0 ? (
-              <View className="px-4 py-4 items-center justify-center">
-                <Text className="text-sm text-muted-foreground italic">{t('no_options_available', 'No options available')}</Text>
+              <View className="items-center justify-center px-4 py-4">
+                <Text className="font-sans text-sm text-muted-foreground">{t('no_options_available', 'No options available')}</Text>
               </View>
             ) : (
               options.map((item) => {
@@ -147,9 +154,11 @@ export const DropdownSelect = ({
                   <Pressable
                     key={item.value}
                     className={cn(
-                      'flex-row items-center justify-between px-4 py-3 border-b border-border/50 last:border-b-0',
+                      'min-h-touch flex-row items-center justify-between gap-2 px-4 py-3 active:bg-muted',
                       isSelected && 'bg-primary/10'
                     )}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
                     onPress={() => {
                       onValueChange(item.value);
                       setIsOpen(false);
@@ -157,13 +166,13 @@ export const DropdownSelect = ({
                   >
                     <Text
                       className={cn(
-                        'text-sm font-sans',
-                        isSelected ? 'font-bold text-primary' : 'text-foreground'
+                        'min-w-0 flex-1 font-sans text-sm',
+                        isSelected ? 'font-semibold text-primary-ink' : 'font-medium text-foreground'
                       )}
                     >
                       {translateText(item.label)}
                     </Text>
-                    {isSelected && <Check size={16} className="text-primary" />}
+                    {isSelected && <Check size={16} color={colors.primary} />}
                   </Pressable>
                 );
               })
@@ -184,30 +193,36 @@ export const DropdownSelect = ({
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={{ flex: 1 }}
         >
-          <View className="flex-1 justify-end bg-black/60">
+          <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
             <Pressable
-              className="absolute top-0 bottom-0 left-0 right-0"
+              className="absolute bottom-0 left-0 right-0 top-0"
               onPress={() => setModalVisible(false)}
+              accessible={false}
             />
-            <View className="max-h-[75%] rounded-t-3xl bg-card border-t border-border p-4 shadow-xl">
-              <Text className="mb-3 text-center text-lg font-bold font-sans text-foreground">
+            <View
+              className="max-h-[75%] w-full rounded-t-3xl bg-popover px-4 pt-3 shadow-2xl"
+              style={{ maxWidth: sheetMaxWidth }}
+            >
+              <View className="mb-3 h-1 w-10 self-center rounded-full bg-border" />
+              <Text
+                className="mb-3 text-center font-sans text-lg font-bold tracking-tight text-foreground"
+                accessibilityRole="header"
+              >
                 {label ? translateText(label) : t('select_option', 'Select Option')}
               </Text>
 
               {/* In-modal search bar when options > 5 */}
               {(searchable || options.length > 5) && (
-                <View className="mb-3 rounded-2xl border border-border/40 bg-card p-2 shadow-sm">
-                  <View className="h-11 flex-row items-center rounded-xl border border-border/80 bg-background/70 px-3.5 shadow-2xs">
-                    <Search size={18} className="text-muted-foreground me-2.5" />
-                    <RNTextInput
-                      value={searchQuery}
-                      onChangeText={setSearchQuery}
-                      placeholder={t('search_options', 'Search options...')}
-                      placeholderTextColor="#737c88"
-                      className="h-full min-w-0 flex-1 p-0 font-sans text-[13px] font-medium text-foreground"
-                      style={{ outlineStyle: 'none' } as any}
-                    />
-                  </View>
+                <View className="mb-3 min-h-[48px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5">
+                  <Search size={20} color={colors.mutedForeground} />
+                  <RNTextInput
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
+                    placeholder={t('search_options', 'Search options...')}
+                    placeholderTextColor={colors.subtle}
+                    className="h-full min-w-0 flex-1 p-0 font-sans text-sm font-medium text-foreground"
+                    style={{ outlineStyle: 'none' } as any}
+                  />
                 </View>
               )}
 
@@ -226,8 +241,8 @@ export const DropdownSelect = ({
                 }}
                 keyboardShouldPersistTaps="handled"
                 ListEmptyComponent={() => (
-                  <View className="py-6 items-center justify-center">
-                    <Text className="text-base text-muted-foreground italic">{t('no_options_found', 'No options found')}</Text>
+                  <View className="items-center justify-center py-8">
+                    <Text className="font-sans text-sm text-muted-foreground">{t('no_options_found', 'No options found')}</Text>
                   </View>
                 )}
                 renderItem={({ item }) => {
@@ -235,41 +250,43 @@ export const DropdownSelect = ({
                   return (
                     <Pressable
                       className={cn(
-                        'flex-row items-center justify-between rounded-xl px-4 py-3.5 mb-1',
+                        'mb-1 min-h-[48px] flex-row items-center justify-between rounded-xl px-3.5 py-3 active:bg-muted',
                         isSelected && 'bg-primary/10'
                       )}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
                       onPress={() => {
                         onValueChange(item.value);
                         setModalVisible(false);
                       }}
                     >
-                      <View className="flex-row items-center flex-1 me-3">
+                      <View className="me-3 min-w-0 flex-1 flex-row items-center">
                         {item.imageUrl ? (
-                          <Image source={{ uri: item.imageUrl }} className="h-10 w-10 rounded-full bg-muted me-3" />
+                          <Image source={{ uri: item.imageUrl }} className="me-3 h-10 w-10 rounded-full bg-muted" />
                         ) : null}
-                        <View className="flex-1">
+                        <View className="min-w-0 flex-1">
                           <Text
                             className={cn(
-                              'text-base font-sans',
-                              isSelected ? 'font-bold text-primary' : 'text-foreground'
+                              'font-sans text-sm',
+                              isSelected ? 'font-semibold text-primary-ink' : 'font-medium text-foreground'
                             )}
                             numberOfLines={1}
                           >
                             {translateText(item.label)}
                           </Text>
                           {item.description ? (
-                            <Text className="text-xs text-muted-foreground mt-0.5" numberOfLines={1}>
+                            <Text className="mt-0.5 font-sans text-xs text-muted-foreground" numberOfLines={1}>
                               {translateText(item.description)}
                             </Text>
                           ) : null}
                         </View>
                       </View>
-                      {isSelected && <Check size={18} className="text-primary" />}
+                      {isSelected && <Check size={20} color={colors.primary} />}
                     </Pressable>
                   );
                 }}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 24 }}
+                contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
               />
             </View>
           </View>

@@ -21,9 +21,9 @@ describe('Button (Common)', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('announces loading actions as disabled and busy, rendering loading text and blocking clicks', async () => {
+  it('announces loading actions as disabled and busy, rendering a loader and blocking clicks', async () => {
     const onPress = jest.fn();
-    const { getByRole, getByText } = await render(
+    const { getByRole } = await render(
       <Button accessibilityLabel="Submitting application" loading onPress={onPress}>
         Submit
       </Button>
@@ -31,7 +31,8 @@ describe('Button (Common)', () => {
 
     const button = getByRole('button', { name: 'Submitting application' });
     expect(button.props.accessibilityState).toEqual({ disabled: true, busy: true });
-    expect(getByText('Loading...')).toBeTruthy();
+    // common/Button is the canonical ui/button: loading shows the shared AppLoader.
+    expect(getByRole('progressbar')).toBeTruthy();
 
     fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();

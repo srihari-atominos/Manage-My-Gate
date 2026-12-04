@@ -60,7 +60,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
           Target Facility *
         </Text>
         {isEditing || selectedAmenity ? (
-          <View className="p-3 bg-muted/40 border border-border/80 rounded-2xl flex-row items-center gap-2.5">
+          <View className="p-3 bg-muted/40 border border-border/60 rounded-2xl flex-row items-center gap-2.5">
             <Building2 size={18} className="text-primary" />
             <View className="flex-1">
               <Text className="text-sm font-bold text-foreground">
@@ -98,13 +98,13 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
                 className={`px-3 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
-                    : 'bg-card border-border/80'
+                    : 'bg-card border-border/60'
                 }`}
               >
-                <IconComponent size={14} color={isSelected ? '#2563eb' : '#64748b'} />
+                <IconComponent size={14} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-primary font-bold' : 'text-foreground'
+                    isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                   }`}
                 >
                   {typeItem.label}

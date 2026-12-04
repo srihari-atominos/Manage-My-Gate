@@ -4,7 +4,6 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { TextInput } from '@/components/forms/TextInput';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { Icon } from '@/components/ui/icon';
 import { KeyRound, Search, X } from 'lucide-react-native';
 
 export interface ManualCodeEntrySheetProps {
@@ -53,30 +52,27 @@ export const ManualCodeEntrySheet: React.FC<ManualCodeEntrySheetProps> = ({
     <BottomSheet visible={visible} onClose={handleClose} title={title}>
       <View className="gap-4 pb-2">
         {Boolean(description) && (
-          <Text className="text-xs text-muted-foreground leading-relaxed">
+          <Text className="text-xs font-medium text-muted-foreground">
             {description}
           </Text>
         )}
 
-        {/* Input Card Container */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
-          <TextInput
-            label={label}
-            placeholder={placeholder}
-            value={code}
-            onChangeText={(val) => {
-              setCode(val);
-              if (inputError) setInputError(undefined);
-            }}
-            error={inputError}
-            keyboardType={keyboardType}
-            autoCapitalize="characters"
-            leftIcon={KeyRound}
-            inputClassName="font-mono text-base tracking-widest uppercase font-bold"
-            returnKeyType="done"
-            onSubmitEditing={handleSubmit}
-          />
-        </View>
+        <TextInput
+          label={label}
+          placeholder={placeholder}
+          value={code}
+          onChangeText={(val) => {
+            setCode(val);
+            if (inputError) setInputError(undefined);
+          }}
+          error={inputError}
+          keyboardType={keyboardType}
+          autoCapitalize="characters"
+          leftIcon={KeyRound}
+          inputClassName="font-mono text-base tracking-widest uppercase font-bold"
+          returnKeyType="done"
+          onSubmitEditing={handleSubmit}
+        />
 
         {/* Actions */}
         <View className="gap-2.5 pt-1">
@@ -84,26 +80,24 @@ export const ManualCodeEntrySheet: React.FC<ManualCodeEntrySheetProps> = ({
             variant="default"
             onPress={handleSubmit}
             disabled={!code.trim() || loading}
-            className="w-full h-12 bg-primary flex-row items-center justify-center gap-2"
+            leftIcon={Search}
+            className="w-full"
             accessibilityRole="button"
             accessibilityLabel="Verify Pass Code"
           >
-            <Icon as={Search} size={16} className="text-primary-foreground" />
-            <Text className="text-sm font-bold text-primary-foreground">
-              {loading ? 'Verifying Code...' : 'Verify Pass Code'}
-            </Text>
+            {loading ? 'Verifying Code...' : 'Verify Pass Code'}
           </Button>
 
           <Button
             variant="outline"
             onPress={handleClose}
             disabled={loading}
-            className="w-full h-12 flex-row items-center justify-center gap-2"
+            leftIcon={X}
+            className="w-full"
             accessibilityRole="button"
             accessibilityLabel="Cancel Manual Entry"
           >
-            <Icon as={X} size={16} className="text-foreground" />
-            <Text className="text-sm font-bold text-foreground">Cancel</Text>
+            Cancel
           </Button>
         </View>
       </View>

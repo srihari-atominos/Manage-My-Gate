@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, TextInput as RNTextInput } from 'react-native';
+import { View, Pressable, TextInput as RNTextInput } from 'react-native';
 import {
   Calendar,
   Clock,
@@ -15,6 +15,10 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { StatusBadge } from '@/components/ui';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme';
 
 export interface BookingTemplateSlot {
   id: string;
@@ -60,6 +64,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
   onNavigate,
   onSubmitBooking,
 }) => {
+  const { colors } = useTheme();
   const datePresets = template.datePresets || ['Today', 'Tomorrow', 'This Saturday', 'This Sunday'];
   const availableSlots = template.availableSlots || [];
   const maxCapacity = template.maxUsersPerSlot || template.capacity || 4;
@@ -162,18 +167,28 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
   const rate = template.ratePerHour !== undefined ? template.ratePerHour : 0;
   const priceDisplay = template.pricingDisplay || (rate === 0 ? 'Free' : `₹${rate}/hourly`);
 
+  const chipBase = 'min-h-[36px] justify-center rounded-full border px-3.5';
+  const chipIdle = 'bg-card border-border active:bg-muted';
+  const chipSelected = 'bg-foreground border-foreground';
+  const sectionLabel = 'text-2xs font-bold uppercase tracking-wider text-foreground';
+  const fieldCaption = 'text-2xs font-semibold uppercase text-muted-foreground';
+  const inputClass = 'min-h-touch rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground';
+
   return (
     <View
       testID="ai-amenity-booking-template-card"
-      className="mt-2 bg-card border border-primary/30 rounded-2xl p-3.5 sm:p-4 gap-3.5 shadow-sm w-full"
+      className="mt-2 w-full gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
     >
       {/* 1. Header with Facility Info */}
-      <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
-        <View className="flex-1 pe-2">
-          <Text className="text-base font-bold text-foreground">
+      <View className="flex-row items-start gap-3">
+        <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+          <Icon as={Calendar} size={20} className="text-primary" />
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text className="text-base font-bold tracking-tight text-foreground" numberOfLines={2}>
             {template.amenityName}
           </Text>
-          <View className="flex-row items-center gap-1.5 mt-1 flex-wrap">
+          <View className="mt-1 flex-row flex-wrap items-center gap-1.5">
             {template.archetype && (
               <StatusBadge
                 label={template.archetype.replace(/_/g, ' ')}
@@ -181,35 +196,37 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 size="sm"
               />
             )}
-            <Text className="text-[11px] text-muted-foreground">
+            <Text className="text-2xs font-medium text-muted-foreground">
               {template.operatingHours || '06:00 - 22:00'} • Max {maxCapacity} users
             </Text>
           </View>
         </View>
-        <View className="items-end shrink-0">
-          <Text className="text-[10px] text-muted-foreground uppercase font-semibold">Rate</Text>
-          <Text className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+        <View className="shrink-0 items-end">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">Rate</Text>
+          <Text className="text-sm font-bold text-success">
             {priceDisplay}
           </Text>
         </View>
       </View>
 
+      <View className="h-px bg-border" />
+
       {/* 2. Date Selection (Presets + Active Display) */}
-      <View className="gap-2">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1.5">
-            <Calendar size={13} className="text-primary" />
-            <Text className="text-xs font-semibold text-foreground uppercase tracking-wider">
+      <View className="gap-2.5">
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <Icon as={Calendar} size={16} className="text-primary" />
+            <Text className={sectionLabel} numberOfLines={1}>
               1. Date Selection
             </Text>
           </View>
-          <Text className="text-xs font-medium text-primary">
+          <Text className="text-xs font-semibold text-primary-ink">
             {customDate || selectedDate}
           </Text>
         </View>
 
         {/* Date Presets */}
-        <View className="flex-row flex-wrap gap-1.5">
+        <View className="flex-row flex-wrap gap-2">
           {datePresets.map((preset) => {
             const isSelected = selectedDate === preset;
             return (
@@ -217,16 +234,12 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 key={preset}
                 disabled={disabled}
                 onPress={() => handleDatePresetPress(preset)}
-                className={`px-3 py-1.5 rounded-lg border min-h-[32px] justify-center ${
-                  isSelected
-                    ? 'bg-primary/15 border-primary text-primary'
-                    : 'bg-secondary/70 border-border/60 text-foreground'
-                }`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected, disabled }}
+                className={`${chipBase} ${isSelected ? chipSelected : chipIdle}`}
               >
                 <Text
-                  className={`text-xs ${
-                    isSelected ? 'font-bold text-primary' : 'font-medium text-foreground'
-                  }`}
+                  className={`text-xs font-semibold ${isSelected ? 'text-background' : 'text-foreground'}`}
                 >
                   {preset}
                 </Text>
@@ -236,28 +249,30 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         </View>
       </View>
 
+      <View className="h-px bg-border" />
+
       {/* 3. Bookable Time Slots (Only Open Slots Shown, Full Slots Hidden) */}
-      <View className="gap-2 border-t border-border/40 pt-3">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1.5">
-            <Clock size={13} className="text-primary" />
-            <Text className="text-xs font-semibold text-foreground uppercase tracking-wider">
+      <View className="gap-2.5">
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <Icon as={Clock} size={16} className="text-primary" />
+            <Text className={sectionLabel} numberOfLines={1}>
               2. Open Time Slots
             </Text>
           </View>
-          <Text className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+          <Text className="text-2xs font-medium text-success">
             ● Full Slots Hidden
           </Text>
         </View>
 
         {availableSlots.length === 0 ? (
-          <View className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5">
-            <Text className="text-xs text-amber-600 dark:text-amber-400">
+          <View className="rounded-xl border border-warning/20 bg-warning-soft p-3">
+            <Text className="text-xs font-medium text-foreground">
               All slots for this facility on {selectedDate} are currently booked out. Please pick another date.
             </Text>
           </View>
         ) : (
-          <View className="gap-1.5 w-full">
+          <View className="w-full gap-2">
             {availableSlots.map((slot) => {
               const isSelected = selectedSlot === slot.startTime;
               return (
@@ -265,21 +280,22 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                   key={slot.id || slot.startTime}
                   disabled={disabled}
                   onPress={() => handleSlotPress(slot)}
-                  className={`w-full px-3 py-2.5 rounded-xl border flex-row items-center justify-between ${
-                    isSelected
-                      ? 'bg-primary/15 border-primary shadow-2xs'
-                      : 'bg-secondary/70 border-border/60'
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected, disabled }}
+                  className={`min-h-touch w-full flex-row items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
+                    isSelected ? chipSelected : chipIdle
                   }`}
                 >
                   <Text
-                    className={`text-xs ${
-                      isSelected ? 'font-bold text-primary' : 'font-medium text-foreground'
+                    className={`min-w-0 flex-1 text-xs font-semibold ${
+                      isSelected ? 'text-background' : 'text-foreground'
                     }`}
+                    numberOfLines={1}
                   >
                     {slot.label || `${slot.startTime} - ${slot.endTime}`}
                   </Text>
-                  <View className="bg-emerald-500/15 border border-emerald-500/20 px-2 py-0.5 rounded-md">
-                    <Text className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <View className="shrink-0 rounded-md bg-success-soft px-2 py-0.5">
+                    <Text className="text-2xs font-semibold text-success">
                       {slot.badge || `${slot.remainingCapacity} spots left`}
                     </Text>
                   </View>
@@ -290,21 +306,23 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         )}
       </View>
 
+      <View className="h-px bg-border" />
+
       {/* 4. Headcount & Maximum Users Per Slot */}
-      <View className="gap-2 border-t border-border/40 pt-3">
-        <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1.5">
-            <Users size={13} className="text-primary" />
-            <Text className="text-xs font-semibold text-foreground uppercase tracking-wider">
+      <View className="gap-2.5">
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <Icon as={Users} size={16} className="text-primary" />
+            <Text className={sectionLabel} numberOfLines={1}>
               3. Participants (Max {maxCapacity})
             </Text>
           </View>
-          <Text className="text-xs font-medium text-primary">
+          <Text className="text-xs font-semibold text-primary-ink">
             {headcount} {headcount === 1 ? 'Player' : 'Players'}
           </Text>
         </View>
 
-        <View className="flex-row items-center gap-1.5 flex-wrap">
+        <View className="flex-row flex-wrap items-center gap-2">
           {headcountPresets.map((cnt) => {
             const isSelected = headcount === cnt;
             const isExceeded = cnt > remainingForSlot;
@@ -313,18 +331,14 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 key={cnt}
                 disabled={disabled || isExceeded}
                 onPress={() => handleHeadcountPresetPress(cnt)}
-                className={`px-3 py-1.5 rounded-lg border min-h-[32px] justify-center ${
-                  isSelected
-                    ? 'bg-primary/15 border-primary'
-                    : isExceeded
-                    ? 'opacity-40 bg-secondary/30 border-border/40'
-                    : 'bg-secondary/70 border-border/60'
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected, disabled: disabled || isExceeded }}
+                className={`${chipBase} ${
+                  isSelected ? chipSelected : isExceeded ? 'opacity-40 bg-muted border-border' : chipIdle
                 }`}
               >
                 <Text
-                  className={`text-xs ${
-                    isSelected ? 'font-bold text-primary' : 'font-medium text-foreground'
-                  }`}
+                  className={`text-xs font-semibold ${isSelected ? 'text-background' : 'text-foreground'}`}
                 >
                   {cnt === 1 ? '1 Solo' : `${cnt} Players`}
                 </Text>
@@ -334,49 +348,47 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         </View>
 
         {isOverSlotCapacity && (
-          <View className="flex-row items-center gap-1 bg-amber-500/10 p-2 rounded-lg border border-amber-500/20">
-            <AlertCircle size={13} className="text-amber-500" />
-            <Text className="text-[11px] text-amber-600 dark:text-amber-400">
+          <View className="flex-row items-center gap-2 rounded-xl border border-warning/20 bg-warning-soft p-3">
+            <Icon as={AlertCircle} size={16} className="text-warning" />
+            <Text className="flex-1 text-2xs font-medium text-foreground">
               Only {remainingForSlot} spot(s) remain for this slot. Please choose {remainingForSlot} or fewer.
             </Text>
           </View>
         )}
       </View>
 
+      <View className="h-px bg-border" />
+
       {/* 5. Custom Edit & Fill Details (Directly accessible on mobile) */}
-      <View className="gap-2 border-t border-border/40 pt-3">
+      <View className="gap-2">
         <Pressable
           disabled={disabled}
           onPress={() => setIsCustomEditExpanded(!isCustomEditExpanded)}
-          className="flex-row items-center justify-between py-1 active:opacity-75"
+          className="min-h-touch flex-row items-center justify-between gap-2 active:opacity-75"
           accessibilityRole="button"
           accessibilityLabel="Toggle custom edit inputs"
         >
-          <View className="flex-row items-center gap-1.5">
-            <Pencil size={13} className="text-primary" />
-            <Text className="text-xs font-semibold text-foreground uppercase tracking-wider">
+          <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <Icon as={Pencil} size={16} className="text-primary" />
+            <Text className={sectionLabel} numberOfLines={1}>
               4. Custom Details & Notes
             </Text>
           </View>
-          <View className="flex-row items-center gap-1">
-            <Text className="text-[11px] font-semibold text-primary">
+          <View className="shrink-0 flex-row items-center gap-1">
+            <Text className="text-2xs font-semibold text-primary-ink">
               {isCustomEditExpanded ? 'Collapse' : 'Fill Custom'}
             </Text>
-            {isCustomEditExpanded ? (
-              <ChevronUp size={13} className="text-primary" />
-            ) : (
-              <ChevronDown size={13} className="text-primary" />
-            )}
+            <Icon as={isCustomEditExpanded ? ChevronUp : ChevronDown} size={16} className="text-primary" />
           </View>
         </Pressable>
 
         {isCustomEditExpanded && (
-          <View className="bg-secondary/30 p-3 rounded-xl border border-border/60 gap-3 mt-1">
+          <View className="gap-3 rounded-xl bg-muted p-3">
             {/* Custom Date Input */}
-            <View className="gap-1">
-              <View className="flex-row items-center gap-1">
-                <Calendar size={11} className="text-muted-foreground" />
-                <Text className="text-[10px] font-semibold text-muted-foreground uppercase">
+            <View className="gap-1.5">
+              <View className="flex-row items-center gap-1.5">
+                <Icon as={Calendar} size={14} className="text-muted-foreground" />
+                <Text className={fieldCaption}>
                   Custom Date (YYYY-MM-DD):
                 </Text>
               </View>
@@ -388,16 +400,16 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                   if (txt.trim()) setSelectedDate(txt.trim());
                 }}
                 placeholder="YYYY-MM-DD (e.g. 2026-11-15)"
-                placeholderTextColor="#94a3b8"
-                className="bg-card border border-border/80 rounded-lg px-3 py-2 text-xs text-foreground min-h-[38px]"
+                placeholderTextColor={colors.subtle}
+                className={inputClass}
               />
             </View>
 
             {/* Custom Start Time */}
-            <View className="gap-1">
-              <View className="flex-row items-center gap-1">
-                <Clock size={11} className="text-muted-foreground" />
-                <Text className="text-[10px] font-semibold text-muted-foreground uppercase">
+            <View className="gap-1.5">
+              <View className="flex-row items-center gap-1.5">
+                <Icon as={Clock} size={14} className="text-muted-foreground" />
+                <Text className={fieldCaption}>
                   Custom Start Time:
                 </Text>
               </View>
@@ -409,21 +421,21 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                   if (txt.trim()) setSelectedSlot(txt.trim());
                 }}
                 placeholder="HH:mm (e.g. 18:30)"
-                placeholderTextColor="#94a3b8"
-                className="bg-card border border-border/80 rounded-lg px-3 py-2 text-xs text-foreground min-h-[38px]"
+                placeholderTextColor={colors.subtle}
+                className={inputClass}
               />
             </View>
 
             {/* Custom Headcount with Touch Stepper */}
-            <View className="gap-1">
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center gap-1">
-                  <Users size={11} className="text-muted-foreground" />
-                  <Text className="text-[10px] font-semibold text-muted-foreground uppercase">
+            <View className="gap-1.5">
+              <View className="flex-row items-center justify-between gap-2">
+                <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                  <Icon as={Users} size={14} className="text-muted-foreground" />
+                  <Text className={fieldCaption} numberOfLines={1}>
                     Custom Headcount:
                   </Text>
                 </View>
-                <Text className="text-[11px] font-bold text-primary">
+                <Text className="text-2xs font-bold text-primary-ink">
                   {headcount} / {remainingForSlot} spots
                 </Text>
               </View>
@@ -431,16 +443,16 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 <Pressable
                   disabled={disabled || headcount <= 1}
                   onPress={decrementHeadcount}
-                  className={`w-10 h-10 rounded-lg border items-center justify-center ${
-                    headcount <= 1 ? 'opacity-40 bg-secondary/40 border-border/40' : 'bg-card border-border active:bg-secondary'
+                  className={`h-touch w-touch items-center justify-center rounded-xl border ${
+                    headcount <= 1 ? 'opacity-40 bg-muted border-border' : 'bg-card border-input active:bg-muted'
                   }`}
                   accessibilityRole="button"
                   accessibilityLabel="Decrease headcount"
                 >
-                  <Minus size={14} className="text-foreground" />
+                  <Icon as={Minus} size={16} className="text-foreground" />
                 </Pressable>
 
-                <View className="flex-1 bg-card border border-border/80 rounded-lg h-10 items-center justify-center">
+                <View className="h-touch flex-1 items-center justify-center rounded-xl border border-input bg-card">
                   <Text className="text-sm font-bold text-foreground">
                     {headcount} {headcount === 1 ? 'person' : 'people'}
                   </Text>
@@ -449,24 +461,24 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 <Pressable
                   disabled={disabled || headcount >= remainingForSlot || headcount >= maxCapacity}
                   onPress={incrementHeadcount}
-                  className={`w-10 h-10 rounded-lg border items-center justify-center ${
+                  className={`h-touch w-touch items-center justify-center rounded-xl border ${
                     headcount >= remainingForSlot || headcount >= maxCapacity
-                      ? 'opacity-40 bg-secondary/40 border-border/40'
-                      : 'bg-card border-border active:bg-secondary'
+                      ? 'opacity-40 bg-muted border-border'
+                      : 'bg-card border-input active:bg-muted'
                   }`}
                   accessibilityRole="button"
                   accessibilityLabel="Increase headcount"
                 >
-                  <Plus size={14} className="text-foreground" />
+                  <Icon as={Plus} size={16} className="text-foreground" />
                 </Pressable>
               </View>
             </View>
 
             {/* Custom Notes Input */}
-            <View className="gap-1">
-              <View className="flex-row items-center gap-1">
-                <FileText size={11} className="text-muted-foreground" />
-                <Text className="text-[10px] font-semibold text-muted-foreground uppercase">
+            <View className="gap-1.5">
+              <View className="flex-row items-center gap-1.5">
+                <Icon as={FileText} size={14} className="text-muted-foreground" />
+                <Text className={`${fieldCaption} flex-1`}>
                   Booking Purpose / Special Request:
                 </Text>
               </View>
@@ -475,49 +487,43 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 value={customNotes}
                 onChangeText={setCustomNotes}
                 placeholder="e.g. Practice match, please keep lights on"
-                placeholderTextColor="#94a3b8"
-                className="bg-card border border-border/80 rounded-lg px-3 py-2 text-xs text-foreground min-h-[38px]"
+                placeholderTextColor={colors.subtle}
+                className={inputClass}
               />
             </View>
           </View>
         )}
       </View>
 
+      <View className="h-px bg-border" />
+
       {/* 6. Pricing & Final Pay Page Notice (NO In-Chat Payment Options) */}
-      <View className="border-t border-border/40 pt-3 gap-1">
+      <View className="gap-2.5">
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs text-muted-foreground">Estimated Fee:</Text>
-          <Text className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+          <Text className="text-xs font-medium text-muted-foreground">Estimated Fee:</Text>
+          <Text className="text-sm font-bold text-success">
             {priceDisplay}
           </Text>
         </View>
-        <View className="bg-primary/10 border border-primary/20 rounded-lg p-2.5 mt-1">
-          <Text className="text-[11px] text-foreground leading-relaxed">
-            💳 Payment method (<Text className="font-semibold text-primary">Digital Wallet</Text> or <Text className="font-semibold text-primary">Pay Online</Text>) will be chosen on the final payment page.
+        <View className="rounded-xl bg-secondary p-3">
+          <Text className="text-2xs font-medium leading-relaxed text-secondary-foreground">
+            💳 Payment method (<Text className="text-2xs font-semibold text-primary-ink">Digital Wallet</Text> or <Text className="text-2xs font-semibold text-primary-ink">Pay Online</Text>) will be chosen on the final payment page.
           </Text>
         </View>
       </View>
 
       {/* 7. Action Button: Confirm & Proceed to Payment Page */}
-      <View className="pt-1">
-        <Pressable
-          disabled={disabled || isOverSlotCapacity || availableSlots.length === 0}
-          onPress={handleSubmit}
-          className={`h-12 px-4 rounded-xl flex-row items-center justify-center gap-2 ${
-            disabled || isOverSlotCapacity || availableSlots.length === 0
-              ? 'bg-muted opacity-50'
-              : 'bg-primary active:bg-primary/90'
-          }`}
-          accessibilityRole="button"
-          accessibilityLabel="Confirm and proceed to payment page"
-        >
-          <CheckCircle2 size={16} color="white" />
-          <Text className="text-sm font-bold text-primary-foreground">
-            Confirm & Proceed to Payment
-          </Text>
-          <ChevronRight size={15} color="white" />
-        </Pressable>
-      </View>
+      <Button
+        disabled={disabled || isOverSlotCapacity || availableSlots.length === 0}
+        onPress={handleSubmit}
+        leftIcon={CheckCircle2}
+        rightIcon={ChevronRight}
+        adjustsFontSizeToFit
+        className="w-full"
+        accessibilityLabel="Confirm and proceed to payment page"
+      >
+        Confirm & Proceed to Payment
+      </Button>
     </View>
   );
 };

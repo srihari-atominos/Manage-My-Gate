@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import {
   Shield,
   Users,
@@ -15,6 +15,8 @@ import {
   Link2,
 } from 'lucide-react-native';
 import { Checkbox } from '@/components/forms/Checkbox';
+import { Icon } from '@/components/ui/icon';
+import { Text } from '@/components/ui/text';
 
 const formatPermissionLabel = (permissionString: string) => {
   const exactLabels: Record<string, string> = {
@@ -363,14 +365,16 @@ const PermissionMatrixGrid = ({
 
   if (categories.length === 0) {
     return (
-      <View className="items-center justify-center p-4">
-        <Text className="text-muted-foreground">No permissions found in the system matrix.</Text>
+      <View className="items-center justify-center rounded-2xl bg-muted p-4">
+        <Text skipTranslate className="text-center text-xs font-medium text-muted-foreground">
+          No permissions found in the system matrix.
+        </Text>
       </View>
     );
   }
 
   return (
-    <View className="flex-col gap-4">
+    <View className="flex-col gap-3">
       {categories.map((category) => {
         let perms = [...(normalizedGroupedPermissions[category] || [])];
 
@@ -493,18 +497,23 @@ const PermissionMatrixGrid = ({
         const CategoryIcon = getCategoryIcon(category);
 
         return (
-          <View key={category} className="gap-2">
+          <View
+            key={category}
+            className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
             {/* Category Header */}
-            <View className="flex-row items-center justify-between px-1">
-              <View className="flex-row items-center gap-2">
-                <View className="h-6 w-6 items-center justify-center rounded-lg border border-primary/20 bg-primary/10">
-                  <CategoryIcon size={13} className="text-primary" />
+            <View className="flex-row items-center justify-between gap-2 border-b border-border/60 px-3.5 py-3">
+              <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+                <View className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                  <Icon as={CategoryIcon} size={18} className="text-primary" />
                 </View>
-                <Text className="font-bold text-xs text-foreground">
-                  {getCategoryDisplayName(category)}
-                </Text>
-                <View className="py-0.2 rounded-full bg-primary/15 px-1.5">
-                  <Text className="font-extrabold text-xs text-primary">
+                <View className="min-w-0 flex-1">
+                  <Text
+                    skipTranslate
+                    accessibilityRole="header"
+                    className="text-sm font-bold tracking-tight text-foreground">
+                    {getCategoryDisplayName(category)}
+                  </Text>
+                  <Text skipTranslate className="text-2xs font-semibold text-muted-foreground">
                     {selectedGroupCount}/{groupCodes.length}
                   </Text>
                 </View>
@@ -513,15 +522,17 @@ const PermissionMatrixGrid = ({
               <TouchableOpacity
                 onPress={() => onSelectAllGroup(groupCodes, !isAllGroupSelected)}
                 activeOpacity={0.7}
-                className="rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1">
-                <Text className="font-bold text-xs text-primary">
+                accessibilityRole="button"
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                className="min-h-[32px] justify-center rounded-full bg-secondary px-3">
+                <Text skipTranslate className="text-2xs font-bold text-secondary-foreground">
                   {isAllGroupSelected ? 'Deselect All' : 'Select All'}
                 </Text>
               </TouchableOpacity>
             </View>
 
-            {/* Permission Group Container */}
-            <View className="flex-row flex-wrap gap-2">
+            {/* Permission rows */}
+            <View>
               {perms.map((perm, idx) => {
                 const permValue = perm.name || perm.code || perm._id || '';
                 const isChecked = isPermissionSelected(perm, selectedIds);
@@ -533,26 +544,25 @@ const PermissionMatrixGrid = ({
                     key={permValue}
                     onPress={() => onTogglePermission(permValue, !isChecked)}
                     activeOpacity={0.7}
-                    className={`flex-row items-center self-start rounded-xl border p-2.5 ${
-                      isChecked
-                        ? 'shadow-xs border-primary/40 bg-primary/10'
-                        : 'shadow-2xs border-border/80 bg-card'
-                    }`}>
-                    <View className="me-2.5">
+                    className={`min-h-[52px] flex-row items-center px-3.5 py-2.5 ${
+                      idx > 0 ? 'border-t border-border/60' : ''
+                    } ${isChecked ? 'bg-secondary' : ''}`}>
+                    <View className="me-3">
                       <Checkbox
                         checked={isChecked}
                         onCheckedChange={(val) => onTogglePermission(permValue, !!val)}
                       />
                     </View>
-                    <View className="flex-1">
+                    <View className="min-w-0 flex-1">
                       <Text
-                        className={`text-start text-[11px] ${
-                          isChecked ? 'font-bold text-primary' : 'font-semibold text-foreground'
+                        skipTranslate
+                        className={`text-start text-xs text-foreground ${
+                          isChecked ? 'font-bold' : 'font-semibold'
                         }`}>
                         {label}
                       </Text>
                       {description ? (
-                        <Text className="mt-0.5 text-[10px] text-muted-foreground">
+                        <Text skipTranslate className="mt-0.5 text-2xs font-medium text-muted-foreground">
                           {description}
                         </Text>
                       ) : null}

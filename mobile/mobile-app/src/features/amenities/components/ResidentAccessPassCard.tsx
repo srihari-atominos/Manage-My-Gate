@@ -289,7 +289,7 @@ export function ResidentAccessPassCard({
             </Text>
           ) : null}
           {(activePass as any).gateId ? (
-            <Text variant="muted" className="text-center text-[11px] text-muted-foreground">
+            <Text variant="muted" className="text-center text-2xs text-muted-foreground">
               Gate: {(activePass as any).gateId}
             </Text>
           ) : null}

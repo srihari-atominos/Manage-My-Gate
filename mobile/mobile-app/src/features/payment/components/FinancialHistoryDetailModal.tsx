@@ -66,13 +66,13 @@ export function FinancialHistoryDetailModal({
     <BottomSheet visible={visible} onClose={onClose} title={item.title}>
       <ScrollView className="py-2 pb-4">
         {/* Header Hero Amount Card */}
-        <View className="bg-muted/30 border border-border rounded-2xl p-5 items-center justify-center mb-4">
-          <Text className="text-xs text-muted-foreground uppercase tracking-widest font-semibold mb-1">
+        <View className="bg-muted rounded-2xl p-5 items-center justify-center mb-4">
+          <Text className="text-micro text-muted-foreground uppercase tracking-widest font-semibold mb-1">
             {item.isCredit ? t('credit_amount', 'Credit Amount') : t('transaction_amount', 'Transaction Amount')}
           </Text>
           <Text
-            className={`text-3xl font-black ${
-              item.isCredit ? 'text-status-success' : 'text-foreground'
+            className={`text-3xl font-extrabold ${
+              item.isCredit ? 'text-success' : 'text-foreground'
             }`}
           >
             {item.isCredit ? '+' : ''}₹{absAmount.toLocaleString('en-IN')}
@@ -85,13 +85,13 @@ export function FinancialHistoryDetailModal({
         {/* Domain-Specific Details Grid */}
         <View className="bg-card border border-border rounded-2xl p-4 gap-3 mb-4">
           {/* Common Date Row */}
-          <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+          <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
             <Text className="text-xs text-muted-foreground shrink-0">{t('date_and_time', 'Date & Time')}</Text>
             <Text className="text-xs font-semibold text-foreground text-right flex-1 min-w-0 truncate">{dateFormatted}</Text>
           </View>
 
           {/* Common ID Row */}
-          <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+          <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
             <Text className="text-xs text-muted-foreground shrink-0">{t('reference_id', 'Reference ID')}</Text>
             <Text className="text-xs font-mono font-bold text-foreground text-right flex-1 min-w-0 truncate">{item.id}</Text>
           </View>
@@ -99,26 +99,26 @@ export function FinancialHistoryDetailModal({
           {/* Invoice Domain Fields */}
           {item.type === 'INVOICE' && (
             <>
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('invoice_number', 'Invoice Number')}</Text>
                 <Text className="text-xs font-bold text-foreground text-right flex-1 min-w-0 truncate">#{item.invoiceNumber}</Text>
               </View>
 
               {item.unitNumber && (
-                <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+                <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                   <Text className="text-xs text-muted-foreground shrink-0">{t('unit_villa', 'Unit / Villa')}</Text>
                   <Text className="text-xs font-semibold text-foreground text-right flex-1 min-w-0 truncate">Villa {item.unitNumber}</Text>
                 </View>
               )}
 
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('amount_paid', 'Amount Paid')}</Text>
-                <Text className="text-xs font-bold text-status-success text-right flex-1 min-w-0 truncate">
+                <Text className="text-xs font-bold text-success text-right flex-1 min-w-0 truncate">
                   ₹{item.paidAmount.toLocaleString('en-IN')}
                 </Text>
               </View>
 
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('remaining_balance', 'Remaining Balance')}</Text>
                 <Text className="text-xs font-bold text-foreground text-right flex-1 min-w-0 truncate">
                   ₹{item.outstandingAmount.toLocaleString('en-IN')}
@@ -133,8 +133,8 @@ export function FinancialHistoryDetailModal({
               )}
 
               {item.status === 'VERIFICATION_PENDING' ? (
-                <View className="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                  <Text className="text-xs text-amber-700 dark:text-amber-300 font-medium">
+                <View className="mt-2 p-2.5 rounded-xl bg-warning-soft border border-warning/20">
+                  <Text className="text-xs text-warning font-medium">
                     {t('offline_payment_submitted_pending', 'Offline payment submitted. Pending management verification.')}
                   </Text>
                 </View>
@@ -145,31 +145,31 @@ export function FinancialHistoryDetailModal({
           {/* Amenity Domain Fields */}
           {item.type === 'AMENITY' && (
             <>
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('facility', 'Facility')}</Text>
                 <Text className="text-xs font-bold text-foreground text-right flex-1 min-w-0 truncate">{item.facilityName}</Text>
               </View>
 
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('booking_id', 'Booking ID')}</Text>
                 <Text className="text-xs font-mono font-bold text-foreground text-right flex-1 min-w-0 truncate">#{item.bookingId}</Text>
               </View>
 
               {item.bookingDate && (
-                <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+                <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                   <Text className="text-xs text-muted-foreground shrink-0">{t('reserved_date', 'Reserved Date')}</Text>
                   <Text className="text-xs font-semibold text-foreground text-right flex-1 min-w-0 truncate">{item.bookingDate}</Text>
                 </View>
               )}
 
               {item.timeSlot && (
-                <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+                <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                   <Text className="text-xs text-muted-foreground shrink-0">{t('time_window', 'Time Window')}</Text>
                   <Text className="text-xs font-semibold text-foreground text-right flex-1 min-w-0 truncate">{item.timeSlot}</Text>
                 </View>
               )}
 
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('booking_status', 'Booking Status')}</Text>
                 <StatusBadge label={item.bookingStatus} variant={getStatusVariant(item.bookingStatus)} />
               </View>
@@ -180,7 +180,7 @@ export function FinancialHistoryDetailModal({
               </View>
 
               {item.paymentMethod && (
-                <View className="flex-row justify-between items-center pt-2 border-t border-border/50 gap-2">
+                <View className="flex-row justify-between items-center pt-2 border-t border-border gap-2">
                   <Text className="text-xs text-muted-foreground shrink-0">{t('payment_method', 'Payment Method')}</Text>
                   <Text className="text-xs font-semibold text-foreground text-right flex-1 min-w-0 truncate">
                     {item.paymentMethod === 'PAY_AT_GATE' ? `${t('status_pay_at_gate', 'Pay at Gate')} (${t('cash', 'Cash')})` : item.paymentMethod}
@@ -189,8 +189,8 @@ export function FinancialHistoryDetailModal({
               )}
 
               {item.paymentMethod === 'PAY_AT_GATE' && item.paymentStatus === 'PENDING' ? (
-                <View className="mt-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                  <Text className="text-xs text-amber-700 dark:text-amber-300 font-medium">
+                <View className="mt-2 p-2.5 rounded-xl bg-warning-soft border border-warning/20">
+                  <Text className="text-xs text-warning font-medium">
                     {t('cash_collection_pending_notice', 'Cash collection pending. Present your access pass at the gate or counter to pay.')}
                   </Text>
                 </View>
@@ -201,18 +201,18 @@ export function FinancialHistoryDetailModal({
           {/* Wallet Domain Fields */}
           {item.type === 'WALLET_TRANSACTION' && (
             <>
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('transaction_type', 'Transaction Type')}</Text>
                 <Text className="text-xs font-bold text-foreground text-right flex-1 min-w-0 truncate">{item.direction}</Text>
               </View>
 
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('category', 'Category')}</Text>
                 <Text className="text-xs font-semibold text-foreground text-right flex-1 min-w-0 truncate">{item.referenceType}</Text>
               </View>
 
               {item.referenceId && (
-                <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+                <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                   <Text className="text-xs text-muted-foreground shrink-0">{t('associated_reference', 'Associated Reference')}</Text>
                   <Text className="text-xs font-mono text-foreground text-right flex-1 min-w-0 truncate">#{item.referenceId.slice(-8)}</Text>
                 </View>
@@ -230,14 +230,14 @@ export function FinancialHistoryDetailModal({
           {/* Refund Domain Fields */}
           {item.type === 'REFUND' && (
             <>
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('refund_source', 'Refund Source')}</Text>
                 <Text className="text-xs font-bold text-foreground text-right flex-1 min-w-0 truncate">{item.sourceDomain}</Text>
               </View>
 
-              <View className="flex-row justify-between items-center pb-2 border-b border-border/50 gap-2">
+              <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
                 <Text className="text-xs text-muted-foreground shrink-0">{t('refunded_amount', 'Refunded Amount')}</Text>
-                <Text className="text-xs font-bold text-status-success text-right flex-1 min-w-0 truncate">
+                <Text className="text-xs font-bold text-success text-right flex-1 min-w-0 truncate">
                   +₹{item.refundAmount.toLocaleString('en-IN')}
                 </Text>
               </View>

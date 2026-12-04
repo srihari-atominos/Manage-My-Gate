@@ -1,5 +1,5 @@
 ﻿import React, { useState, useMemo, useEffect } from 'react';
-import { View, ScrollView, RefreshControl, Alert, TouchableOpacity } from 'react-native';
+import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
@@ -11,6 +11,11 @@ import { SkeletonLoader } from '@/components/feedback/SkeletonLoader';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { PressableScale } from '@/lib/theme/motion';
+import { useTheme } from '@/lib/theme/useTheme';
+import { useResponsive } from '@/lib/theme/responsive';
 import { useStaffManagement } from '../hooks/useStaffManagement';
 import { StaffAttendanceCard } from '../components/StaffAttendanceCard';
 import { StaffMemberAttendanceModal } from '../components/StaffMemberAttendanceModal';
@@ -29,6 +34,8 @@ import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils
 
 export const StaffAttendanceScreen: React.FC = () => {
   const router = useRouter();
+  const { colors } = useTheme();
+  const { isTablet } = useResponsive();
   const user = useSelector((state: RootState) => state.auth.user);
 
   const canAccess = useMemo(() => {
@@ -227,67 +234,64 @@ export const StaffAttendanceScreen: React.FC = () => {
         <Button
           size="icon"
           variant="ghost"
-          className="h-9 w-9 rounded-full"
+          className="rounded-full"
           onPress={handleRefresh}
           disabled={isAttendanceLoading}
           accessibilityLabel="Refresh attendance"
         >
-          <RotateCw size={18} className={`text-foreground ${isAttendanceLoading ? 'animate-spin' : ''}`} />
+          <Icon as={RotateCw} size={18} className={`text-foreground ${isAttendanceLoading ? 'animate-spin' : ''}`} />
         </Button>
       }
     >
       {/* Attendance Summary Metrics */}
-      <View className="flex-row gap-2 px-4 py-2">
-        <View className="flex-1 py-2 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
-          <Text className="text-[11px] font-medium text-muted-foreground text-center" numberOfLines={1}>
-            Total
-          </Text>
-          <Text className="text-sm font-bold text-foreground mt-0.5" numberOfLines={1}>
-            {attendanceStats?.totalSessions ?? 0}
-          </Text>
-        </View>
-        <View className="flex-1 py-2 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
-          <Text className="text-[11px] font-medium text-muted-foreground text-center" numberOfLines={1}>
-            On-Site
-          </Text>
-          <Text className="text-sm font-bold text-amber-600 dark:text-amber-400 mt-0.5" numberOfLines={1}>
-            {attendanceStats?.openSessions ?? 0}
-          </Text>
-        </View>
-        <View className="flex-1 py-2 px-1 rounded-xl bg-card border border-border items-center justify-center min-w-0">
-          <Text className="text-[11px] font-medium text-muted-foreground text-center" numberOfLines={1}>
-            Completed
-          </Text>
-          <Text className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5" numberOfLines={1}>
-            {attendanceStats?.closedSessions ?? 0}
-          </Text>
-        </View>
-        <View
-          className={`flex-1 py-2 px-1 rounded-xl border items-center justify-center min-w-0 ${
-            (attendanceStats?.missingCheckoutSessions ?? 0) > 0
-              ? 'bg-destructive/10 border-destructive/30'
-              : 'bg-card border-border'
-          }`}
-        >
-          <Text
-            className={`text-[11px] font-medium text-center ${
-              (attendanceStats?.missingCheckoutSessions ?? 0) > 0
-                ? 'text-destructive font-semibold'
-                : 'text-muted-foreground'
-            }`}
-            numberOfLines={1}
-          >
-            Exceptions
-          </Text>
-          <Text
-            className={`text-sm font-bold mt-0.5 ${
-              (attendanceStats?.missingCheckoutSessions ?? 0) > 0
-                ? 'text-destructive'
-                : 'text-foreground'
-            }`}
-          >
-            {attendanceStats?.missingCheckoutSessions ?? 0}
-          </Text>
+      <View className="px-4 py-2">
+        <View className="flex-row items-stretch rounded-2xl border border-border/60 bg-card py-3 shadow-xs">
+          <View className="min-w-0 flex-1 items-center justify-center px-1">
+            <Text className="text-base font-bold tracking-tight text-foreground" numberOfLines={1}>
+              {attendanceStats?.totalSessions ?? 0}
+            </Text>
+            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              Total
+            </Text>
+          </View>
+          <View className="w-px bg-border" />
+          <View className="min-w-0 flex-1 items-center justify-center px-1">
+            <Text className="text-base font-bold tracking-tight text-warning" numberOfLines={1}>
+              {attendanceStats?.openSessions ?? 0}
+            </Text>
+            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              On-Site
+            </Text>
+          </View>
+          <View className="w-px bg-border" />
+          <View className="min-w-0 flex-1 items-center justify-center px-1">
+            <Text className="text-base font-bold tracking-tight text-success" numberOfLines={1}>
+              {attendanceStats?.closedSessions ?? 0}
+            </Text>
+            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+              Completed
+            </Text>
+          </View>
+          <View className="w-px bg-border" />
+          <View className="min-w-0 flex-1 items-center justify-center px-1">
+            <Text
+              className={`text-base font-bold tracking-tight ${
+                (attendanceStats?.missingCheckoutSessions ?? 0) > 0 ? 'text-danger' : 'text-foreground'
+              }`}
+            >
+              {attendanceStats?.missingCheckoutSessions ?? 0}
+            </Text>
+            <Text
+              className={`mt-0.5 text-center text-2xs ${
+                (attendanceStats?.missingCheckoutSessions ?? 0) > 0
+                  ? 'font-semibold text-danger'
+                  : 'font-medium text-muted-foreground'
+              }`}
+              numberOfLines={1}
+            >
+              Exceptions
+            </Text>
+          </View>
         </View>
       </View>
 
@@ -301,14 +305,14 @@ export const StaffAttendanceScreen: React.FC = () => {
       />
 
       {/* Export Toolbar & Quick Actions */}
-      <View className="flex-row items-center justify-between px-4 mb-2">
-        <View className="flex-row items-center gap-1.5">
-          <Text className="text-xs text-muted-foreground font-medium">
+      <View className="mb-2 flex-row items-center justify-between gap-2 px-4">
+        <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-1.5">
+          <Text className="text-xs font-medium text-muted-foreground">
             {attendanceRecords.length} record{attendanceRecords.length === 1 ? '' : 's'} displayed
           </Text>
           {activeAttendanceFilterCount > 0 ? (
-            <View className="px-2 py-0.5 rounded-full bg-primary/10">
-              <Text className="text-[10px] font-bold text-primary">
+            <View className="rounded-full bg-primary/10 px-2 py-0.5">
+              <Text className="text-2xs font-bold text-primary-ink">
                 {activeAttendanceFilterCount} filter{activeAttendanceFilterCount === 1 ? '' : 's'} active
               </Text>
             </View>
@@ -316,35 +320,38 @@ export const StaffAttendanceScreen: React.FC = () => {
         </View>
 
         {/* Single Export Button with CSV & Excel Options */}
-        <TouchableOpacity
+        <Button
+          variant="outline"
+          size="sm"
+          leftIcon={FileDown}
           onPress={() => setShowExportSheet(true)}
           disabled={isExporting}
-          className="h-9 px-3 rounded-xl border border-border bg-card flex-row items-center justify-center gap-1.5 active:opacity-80"
-          accessibilityRole="button"
           accessibilityLabel="Export Attendance Records"
         >
-          <FileDown size={15} className="text-primary" />
-          <Text className="text-xs font-semibold text-foreground">Export</Text>
-        </TouchableOpacity>
+          Export
+        </Button>
       </View>
 
       {/* Main Attendance Record List */}
       <ScrollView
         className="flex-1"
-        contentContainerClassName="p-4 pt-1 gap-3 pb-24"
+        contentContainerClassName="p-4 pt-1 pb-24"
         refreshControl={
           <RefreshControl
             refreshing={isAttendanceLoading}
             onRefresh={handleRefresh}
-            tintColor="#2563EB"
-            colors={['#2563EB']}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
           />
         }
       >
         {/* Error Banner */}
         {attendanceError ? (
-          <View className="mb-2 p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex-row items-center justify-between">
-            <Text className="text-xs text-destructive font-medium flex-1 mr-2">{attendanceError}</Text>
+          <View
+            accessibilityRole="alert"
+            className="mb-3 flex-row items-center rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-3"
+          >
+            <Text className="min-w-0 flex-1 text-xs font-medium text-danger">{attendanceError}</Text>
           </View>
         ) : null}
 
@@ -364,33 +371,34 @@ export const StaffAttendanceScreen: React.FC = () => {
             onAction={activeAttendanceFilterCount > 0 ? handleResetAttendanceFilters : undefined}
           />
         ) : (
-          attendanceRecords.map((record) => {
-            const staffObj = typeof record.technicianId === 'object' && record.technicianId ? record.technicianId : null;
-            const sName = staffObj?.name || record.staffCode || 'Staff Member';
-            const sDept = staffObj?.department || 'General';
-            const sId = staffObj?._id || String(record.technicianId);
+          <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }} gap={isTablet ? 12 : 0}>
+            {attendanceRecords.map((record) => {
+              const staffObj = typeof record.technicianId === 'object' && record.technicianId ? record.technicianId : null;
+              const sName = staffObj?.name || record.staffCode || 'Staff Member';
+              const sDept = staffObj?.department || 'General';
+              const sId = staffObj?._id || String(record.technicianId);
 
-            return (
-              <TouchableOpacity
-                key={record._id}
-                onPress={() => {
-                  const memberRecords = attendanceRecords.filter((r) => {
-                    const targetId = typeof r.technicianId === 'object' && r.technicianId ? r.technicianId._id : String(r.technicianId);
-                    return targetId === sId;
-                  });
-                  setAttendanceReportMember({
-                    member: { _id: sId, name: sName, department: sDept },
-                    records: memberRecords,
-                  });
-                }}
-                activeOpacity={0.8}
-                accessibilityRole="button"
-                accessibilityLabel={`View full attendance dossier for ${sName}`}
-              >
-                <StaffAttendanceCard record={record} />
-              </TouchableOpacity>
-            );
-          })
+              return (
+                <PressableScale
+                  key={record._id}
+                  onPress={() => {
+                    const memberRecords = attendanceRecords.filter((r) => {
+                      const targetId = typeof r.technicianId === 'object' && r.technicianId ? r.technicianId._id : String(r.technicianId);
+                      return targetId === sId;
+                    });
+                    setAttendanceReportMember({
+                      member: { _id: sId, name: sName, department: sDept },
+                      records: memberRecords,
+                    });
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`View full attendance dossier for ${sName}`}
+                >
+                  <StaffAttendanceCard record={record} />
+                </PressableScale>
+              );
+            })}
+          </AdaptiveGrid>
         )}
       </ScrollView>
 
@@ -420,65 +428,72 @@ export const StaffAttendanceScreen: React.FC = () => {
         onClose={() => setShowExportSheet(false)}
         title="Export Attendance Records"
       >
-        <View className="p-4 gap-3">
-          <Text className="text-xs text-muted-foreground mb-1">
+        <View className="gap-3 p-4">
+          <Text className="mb-1 text-xs font-medium leading-snug text-muted-foreground">
             Choose your preferred format to download the filtered staff gate attendance records:
           </Text>
 
           {/* CSV Option Card */}
-          <TouchableOpacity
+          <PressableScale
             onPress={() => {
               setShowExportSheet(false);
               handleExportCSV();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-border bg-card flex-row items-center gap-3 active:opacity-80"
+            className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4"
             accessibilityRole="button"
             accessibilityLabel="Download CSV report"
           >
-            <View className="h-10 w-10 rounded-xl bg-primary/10 items-center justify-center">
-              <FileDown size={20} className="text-primary" />
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <Icon as={FileDown} size={20} className="text-primary" />
             </View>
-            <View className="flex-1">
+            <View className="min-w-0 flex-1">
               <Text className="text-sm font-bold text-foreground">CSV Spreadsheet (.csv)</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">
+              <Text className="mt-0.5 text-xs font-medium leading-snug text-muted-foreground">
                 Comma-separated file suitable for imports, text editors, and data pipelines.
               </Text>
             </View>
-          </TouchableOpacity>
+          </PressableScale>
 
           {/* Excel Option Card */}
-          <TouchableOpacity
+          <PressableScale
             onPress={() => {
               setShowExportSheet(false);
               handleExportExcel();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 flex-row items-center gap-3 active:opacity-80"
+            className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4"
             accessibilityRole="button"
             accessibilityLabel="Download Excel workbook"
           >
-            <View className="h-10 w-10 rounded-xl bg-emerald-500/10 items-center justify-center">
-              <FileSpreadsheet size={20} className="text-emerald-600 dark:text-emerald-400" />
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success-soft">
+              <Icon as={FileSpreadsheet} size={20} className="text-success" />
             </View>
-            <View className="flex-1">
+            <View className="min-w-0 flex-1">
               <Text className="text-sm font-bold text-foreground">Microsoft Excel (.xlsx)</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">
+              <Text className="mt-0.5 text-xs font-medium leading-snug text-muted-foreground">
                 Formatted workbook with styled columns for Excel, Numbers, and Google Sheets.
               </Text>
             </View>
-          </TouchableOpacity>
+          </PressableScale>
 
-          <TouchableOpacity
+          <PressableScale
             onPress={() => { setShowExportSheet(false); handleExportPDF(); }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-rose-500/30 bg-rose-50/50 dark:bg-rose-950/20 flex-row items-center gap-3 active:opacity-80"
+            className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4"
             accessibilityRole="button"
             accessibilityLabel="Download PDF report"
           >
-            <View className="h-10 w-10 rounded-xl bg-rose-500/10 items-center justify-center"><FileText size={20} className="text-rose-600 dark:text-rose-400" /></View>
-            <View className="flex-1"><Text className="text-sm font-bold text-foreground">PDF Document (.pdf)</Text><Text className="text-xs text-muted-foreground mt-0.5">Printable attendance report using the selected filters.</Text></View>
-          </TouchableOpacity>
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft">
+              <Icon as={FileText} size={20} className="text-danger" />
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text className="text-sm font-bold text-foreground">PDF Document (.pdf)</Text>
+              <Text className="mt-0.5 text-xs font-medium leading-snug text-muted-foreground">
+                Printable attendance report using the selected filters.
+              </Text>
+            </View>
+          </PressableScale>
           <Button
             variant="outline"
             className="mt-2 w-full"

@@ -4,6 +4,8 @@ import { TextInput, TextInputProps } from './TextInput';
 import { Eye, EyeOff, Check, X } from 'lucide-react-native';
 import { validatePassword } from '../../src/utils/validation';
 import { useTranslation } from '../../src/utils/i18n';
+import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface PasswordInputProps extends TextInputProps {
   showRequirements?: boolean;
@@ -12,11 +14,19 @@ export interface PasswordInputProps extends TextInputProps {
 
 export const PasswordInput = forwardRef<any, PasswordInputProps>(
   ({ showRequirements = false, confirmValue, value, ...props }, ref) => {
-    const { t, translateText } = useTranslation();
+    const { t } = useTranslation();
+    const { colors } = useTheme();
     const [isSecure, setIsSecure] = useState(true);
 
     const stringVal = typeof value === 'string' ? value : '';
-    const { requirements, satisfiedCount } = validatePassword(stringVal);
+    const { requirements } = validatePassword(stringVal);
+
+    const requirementChips = [
+      { key: 'length', met: requirements.length, label: t('req_8_chars', '8+ chars') },
+      { key: 'uppercase', met: requirements.uppercase, label: t('req_uppercase', 'Uppercase') },
+      { key: 'lowercase', met: requirements.lowercase, label: t('req_lowercase', 'Lowercase') },
+      { key: 'number', met: requirements.number, label: t('req_number', 'Number') },
+    ];
 
     // Confirm match check
     const isConfirmMismatch =
@@ -29,81 +39,45 @@ export const PasswordInput = forwardRef<any, PasswordInputProps>(
       <View className="w-full">
         <FormWrapper style={Platform.OS === 'web' ? { width: '100%', margin: 0, padding: 0 } : undefined}>
           <TextInput
-          ref={ref}
-          value={value}
-          secureTextEntry={isSecure}
-          rightIcon={isSecure ? EyeOff : Eye}
-          onRightIconPress={() => setIsSecure(!isSecure)}
-          autoComplete={Platform.select({ web: 'current-password', default: 'password' })}
-          textContentType="password"
-          importantForAutofill="yes"
-          accessibilityLabel={props.label || t('password', 'Password')}
-          error={isConfirmMismatch ? t('passwords_not_match', 'Passwords do not match.') : props.error}
-          {...props}
-        />
+            ref={ref}
+            value={value}
+            secureTextEntry={isSecure}
+            rightIcon={isSecure ? EyeOff : Eye}
+            onRightIconPress={() => setIsSecure(!isSecure)}
+            autoComplete={Platform.select({ web: 'current-password', default: 'password' })}
+            textContentType="password"
+            importantForAutofill="yes"
+            accessibilityLabel={props.label || t('password', 'Password')}
+            error={isConfirmMismatch ? t('passwords_not_match', 'Passwords do not match.') : props.error}
+            {...props}
+          />
         </FormWrapper>
 
         {showRequirements && Boolean(stringVal) && (
-          <View className="flex-row flex-wrap gap-1.5 mt-2 ms-1">
-            <View
-              className={`flex-row items-center px-2 py-0.5 rounded-md border ${
-                requirements.length
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600'
-                  : 'bg-muted border-border text-muted-foreground'
-              }`}
-            >
-              {requirements.length ? (
-                <Check size={10} className="text-emerald-600 me-1" />
-              ) : (
-                <X size={10} className="text-muted-foreground me-1" />
-              )}
-              <Text className="text-[10px] font-medium text-foreground">{t('req_8_chars', '8+ chars')}</Text>
-            </View>
-
-            <View
-              className={`flex-row items-center px-2 py-0.5 rounded-md border ${
-                requirements.uppercase
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600'
-                  : 'bg-muted border-border text-muted-foreground'
-              }`}
-            >
-              {requirements.uppercase ? (
-                <Check size={10} className="text-emerald-600 me-1" />
-              ) : (
-                <X size={10} className="text-muted-foreground me-1" />
-              )}
-              <Text className="text-[10px] font-medium text-foreground">{t('req_uppercase', 'Uppercase')}</Text>
-            </View>
-
-            <View
-              className={`flex-row items-center px-2 py-0.5 rounded-md border ${
-                requirements.lowercase
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600'
-                  : 'bg-muted border-border text-muted-foreground'
-              }`}
-            >
-              {requirements.lowercase ? (
-                <Check size={10} className="text-emerald-600 me-1" />
-              ) : (
-                <X size={10} className="text-muted-foreground me-1" />
-              )}
-              <Text className="text-[10px] font-medium text-foreground">{t('req_lowercase', 'Lowercase')}</Text>
-            </View>
-
-            <View
-              className={`flex-row items-center px-2 py-0.5 rounded-md border ${
-                requirements.number
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600'
-                  : 'bg-muted border-border text-muted-foreground'
-              }`}
-            >
-              {requirements.number ? (
-                <Check size={10} className="text-emerald-600 me-1" />
-              ) : (
-                <X size={10} className="text-muted-foreground me-1" />
-              )}
-              <Text className="text-[10px] font-medium text-foreground">{t('req_number', 'Number')}</Text>
-            </View>
+          <View className="mt-2 flex-row flex-wrap gap-1.5">
+            {requirementChips.map((chip) => (
+              <View
+                key={chip.key}
+                className={cn(
+                  'flex-row items-center gap-1 rounded-md px-2 py-1',
+                  chip.met ? 'bg-success-soft' : 'bg-muted'
+                )}
+              >
+                {chip.met ? (
+                  <Check size={12} color={colors.success} />
+                ) : (
+                  <X size={12} color={colors.mutedForeground} />
+                )}
+                <Text
+                  className={cn(
+                    'font-sans text-2xs font-medium',
+                    chip.met ? 'text-success' : 'text-muted-foreground'
+                  )}
+                >
+                  {chip.label}
+                </Text>
+              </View>
+            ))}
           </View>
         )}
       </View>

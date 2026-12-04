@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { cn } from '../../lib/utils';
 
 export interface CalendarProps {
@@ -38,27 +39,31 @@ export const Calendar = ({
   const monthName = displayDate.toLocaleDateString('default', { month: 'long', year: 'numeric' });
 
   return (
-    <View className={cn('rounded-2xl border border-border bg-card p-4 shadow-xs', className)}>
-      <View className="mb-3 flex-row justify-between items-center">
-        <Text className="text-base font-bold text-foreground">
+    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+      <View className="mb-3 flex-row items-center justify-between">
+        <Text skipTranslate accessibilityRole="header" className="text-base font-bold tracking-tight text-foreground">
           {monthName}
         </Text>
       </View>
 
       {/* Weekday headers */}
-      <View className="flex-row justify-between mb-2 border-b border-border/40 pb-2">
+      <View className="mb-1 flex-row">
         {daysOfWeek.map((day) => (
-          <Text key={day} className="text-xs font-bold text-muted-foreground w-8 text-center uppercase">
+          <Text
+            key={day}
+            skipTranslate
+            className="w-[14.28%] text-center text-micro font-bold uppercase tracking-widest text-muted-foreground"
+          >
             {day}
           </Text>
         ))}
       </View>
 
       {/* Days Grid */}
-      <View className="flex-row flex-wrap justify-start gap-y-2">
+      <View className="flex-row flex-wrap justify-start gap-y-1">
         {/* Leading empty cells */}
         {Array.from({ length: firstDayIndex }).map((_, i) => (
-          <View key={`empty-${i}`} className="w-[14.28%] h-8 items-center justify-center" />
+          <View key={`empty-${i}`} className="h-10 w-[14.28%]" />
         ))}
 
         {/* Days 1..N */}
@@ -79,23 +84,26 @@ export const Calendar = ({
                 onPress={() => onSelectDate && onSelectDate(currentCellDate)}
                 accessibilityRole="button"
                 accessibilityLabel={`${monthName} ${dayNum}`}
+                accessibilityState={{ selected: Boolean(isSelected), disabled: Boolean(isDisabled) }}
+                hitSlop={2}
                 className={cn(
-                  'w-8 h-8 items-center justify-center rounded-full border',
+                  'h-10 w-10 items-center justify-center rounded-full',
                   isSelected
-                    ? 'bg-primary border-primary shadow-xs'
+                    ? 'bg-primary'
                     : isToday
-                    ? 'bg-primary/15 border-primary/40'
-                    : 'bg-card border-border/40 active:bg-muted',
+                    ? 'bg-primary/10'
+                    : 'active:bg-muted',
                   isDisabled && 'opacity-30'
                 )}
               >
                 <Text
+                  skipTranslate
                   className={cn(
                     'text-xs font-semibold',
                     isSelected
                       ? 'text-primary-foreground font-bold'
                       : isToday
-                      ? 'text-primary font-bold'
+                      ? 'text-primary-ink font-bold'
                       : 'text-foreground'
                   )}
                 >

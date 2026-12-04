@@ -23,52 +23,52 @@ export const AgenticStateTracker = ({
 }: AgenticStateTrackerProps) => {
   const getStateColor = () => {
     switch (state) {
-      case 'running': return 'bg-blue-500';
-      case 'completed': return 'bg-emerald-500';
-      case 'failed': return 'bg-red-500';
-      default: return 'bg-slate-400';
+      case 'running': return 'bg-info';
+      case 'completed': return 'bg-success';
+      case 'failed': return 'bg-danger';
+      default: return 'bg-muted-foreground';
     }
   };
 
   const StateIcon = () => {
     switch (state) {
-      case 'running': return <Activity size={16} className="text-blue-500" />;
-      case 'completed': return <CheckCircle size={16} className="text-emerald-500" />;
-      case 'failed': return <XCircle size={16} className="text-red-500" />;
-      default: return <Clock size={16} className="text-slate-400" />;
+      case 'running': return <Activity size={20} className="text-info" />;
+      case 'completed': return <CheckCircle size={20} className="text-success" />;
+      case 'failed': return <XCircle size={20} className="text-danger" />;
+      default: return <Clock size={20} className="text-muted-foreground" />;
     }
   };
 
   return (
-    <View className={cn('rounded-2xl border border-border bg-card p-4 shadow-xs', className)}>
-      <View className="flex-row items-center justify-between mb-3">
-        <View className="flex-row items-center">
-          <View className="me-2.5 p-2 bg-secondary rounded-xl border border-border">
+    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+      <View className="flex-row items-center justify-between gap-3">
+        <View className="min-w-0 flex-1 flex-row items-center gap-3">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-muted">
             <StateIcon />
           </View>
-          <View>
-            <Text className="text-sm font-bold font-sans text-foreground">
+          <View className="min-w-0 flex-1">
+            <Text numberOfLines={1} className="text-base font-semibold text-foreground">
               {agentName}
             </Text>
             {lastActive && (
-              <Text className="text-xs font-sans text-muted-foreground">
+              <Text numberOfLines={1} className="mt-0.5 text-2xs font-medium text-muted-foreground">
                 Last active: {lastActive}
               </Text>
             )}
           </View>
         </View>
-        <View className="flex-row items-center rounded-full bg-secondary border border-border px-2.5 py-1">
-          <View className={cn('me-1.5 h-2 w-2 rounded-full', getStateColor())} />
-          <Text className="text-xs font-semibold font-sans text-foreground capitalize">
+        <View className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-muted px-2.5 py-1">
+          <View className={cn('h-2 w-2 rounded-full', getStateColor())} />
+          <Text className="text-2xs font-semibold capitalize text-foreground">
             {state}
           </Text>
         </View>
       </View>
 
       {logs.length > 0 && (
-        <View className="rounded-xl bg-black/80 border border-border p-3">
+        <View className="mt-3 gap-1 rounded-xl bg-navy p-3">
           {logs.map((log, index) => (
-            <Text key={index} className="text-xs font-mono text-emerald-400 mb-1">
+            <Text key={index} className="font-mono text-2xs text-navy-foreground">
               &gt; {log}
             </Text>
           ))}

@@ -27,43 +27,40 @@ export const RadioGroup = ({
     <View
       className={cn(
         'flex',
-        orientation === 'horizontal' ? 'flex-row flex-wrap gap-4' : 'flex-col gap-3',
+        orientation === 'horizontal' ? 'flex-row flex-wrap gap-x-6 gap-y-1' : 'flex-col gap-1',
         className
       )}
       accessibilityRole="radiogroup"
     >
       {options.map((option) => {
         const isSelected = value === option.value;
-        
+
         return (
           <Pressable
             key={option.value}
             className={cn(
-              'flex-row items-center',
-              orientation === 'horizontal' && 'mr-2'
+              'min-h-touch flex-row items-center active:opacity-80',
+              orientation === 'vertical' && 'w-full'
             )}
             onPress={() => onValueChange(option.value)}
             accessibilityRole="radio"
             accessibilityState={{ checked: isSelected }}
+            accessibilityLabel={option.label}
           >
             <View
               className={cn(
-                'h-5 w-5 items-center justify-center rounded-full border-2',
-                isSelected
-                  ? 'border-primary'
-                  : 'border-border'
+                'h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] bg-card',
+                isSelected ? 'border-primary' : 'border-input'
               )}
             >
-              {isSelected && (
-                <View className="h-2.5 w-2.5 rounded-full bg-primary" />
-              )}
+              {isSelected && <View className="h-3 w-3 rounded-full bg-primary" />}
             </View>
-            <View className="ms-3">
-              <Text className="text-[15px] font-medium font-sans text-foreground">
+            <View className={cn('ms-3', orientation === 'vertical' && 'min-w-0 flex-1')}>
+              <Text className="font-sans text-sm font-medium text-foreground">
                 {option.label}
               </Text>
               {option.description && (
-                <Text className="mt-0.5 text-xs text-muted-foreground">
+                <Text className="mt-0.5 font-sans text-xs text-muted-foreground">
                   {option.description}
                 </Text>
               )}

@@ -5,6 +5,7 @@ import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AmenitySlot } from '../store/amenitySlice';
 import { formatTo12Hour } from '../utils/amenityStateHelpers';
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 export interface TimeSlotSelectorProps {
@@ -33,6 +34,7 @@ export function TimeSlotSelector({
   loading = false,
   selectedDate,
 }: TimeSlotSelectorProps) {
+  const { colors } = useTheme();
   if (loading) {
     return (
       <View className="py-4 items-center justify-center">
@@ -66,12 +68,12 @@ export function TimeSlotSelector({
 
   if (visibleSlots.length === 0) {
     return (
-      <View className="p-5 bg-muted/30 rounded-2xl border border-border/50 items-center justify-center my-3">
-        <Clock size={24} className="text-muted-foreground/60 mb-2" />
-        <Text variant="small" className="font-semibold text-foreground text-center">
+      <View className="my-3 items-center justify-center rounded-2xl bg-muted p-5">
+        <Clock size={24} color={colors.subtle} />
+        <Text variant="small" className="mt-2 text-center text-sm font-semibold text-foreground">
           No Remaining Time Slots
         </Text>
-        <Text variant="muted" className="text-center text-xs mt-1 text-muted-foreground">
+        <Text variant="muted" className="mt-1 text-center text-xs font-medium text-muted-foreground">
           All time slots for this date have finished or are unavailable. Please select a future date.
         </Text>
       </View>
@@ -81,15 +83,15 @@ export function TimeSlotSelector({
   return (
     <View className="my-1">
       {/* Section Title */}
-      <View className="flex-row items-center justify-between mb-2">
-        <Text variant="small" className="font-bold text-foreground">
+      <View className="mb-3 flex-row items-center justify-between">
+        <Text variant="small" className="text-base font-semibold text-foreground">
           Select Time Slot
         </Text>
 
         {/* Top Legend Indicator */}
         <View className="flex-row items-center">
-          <View className="w-2 h-2 rounded-full bg-emerald-500 me-1.5" />
-          <Text className="text-[11px] font-semibold text-muted-foreground">
+          <View className="me-1.5 h-2 w-2 rounded-full bg-success" />
+          <Text className="text-2xs font-semibold text-muted-foreground">
             {visibleSlots.length} Available
           </Text>
         </View>
@@ -133,26 +135,28 @@ export function TimeSlotSelector({
               key={slotId}
               disabled={!isAvailable}
               onPress={() => onSlotSelect(slot)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: !!isSelected, disabled: !isAvailable }}
               className={cn(
-                'w-[48.5%] rounded-xl p-2.5 border flex-col justify-between min-h-[78px] active:scale-[0.97] transition-all bg-card',
+                'w-[48.5%] min-h-[78px] flex-col justify-between rounded-xl border p-2.5 active:opacity-80',
                 isSelected
-                  ? 'border-2 border-primary bg-primary/10 dark:bg-primary/20 shadow-xs'
+                  ? 'border-foreground bg-foreground'
                   : isUnderMaintenance
-                  ? 'border-dashed border-amber-500/50 bg-amber-500/10'
+                  ? 'border-dashed border-warning/40 bg-warning-soft'
                   : isAvailable
-                  ? 'border-border shadow-2xs'
-                  : 'border-dashed border-border/70 bg-muted/40 opacity-50'
+                  ? 'border-border bg-card'
+                  : 'border-transparent bg-muted'
               )}
             >
               {/* Top Row: Start Time & Checkmark if selected */}
               <View className="flex-row items-center justify-between">
                 <Text
                   className={cn(
-                    'text-base font-black tracking-tight text-start leading-5',
+                    'text-start text-base font-bold tracking-tight',
                     isSelected
-                      ? 'text-primary font-extrabold'
+                      ? 'text-background'
                       : isUnderMaintenance
-                      ? 'text-amber-600 line-through'
+                      ? 'text-warning line-through'
                       : !isAvailable
                       ? 'text-muted-foreground line-through'
                       : 'text-foreground'
@@ -163,33 +167,25 @@ export function TimeSlotSelector({
 
                 {isSelected && (
                   <View className="h-4 w-4 items-center justify-center rounded-full bg-primary">
-                    <Check size={10} className="text-primary-foreground" strokeWidth={3} />
+                    <Check size={10} color={colors.onPrimary} strokeWidth={3} />
                   </View>
                 )}
               </View>
 
               {/* Middle Row: End Time & Duration */}
-              <View className="flex-row items-center my-0.5">
+              <View className="my-0.5 flex-row items-center">
                 <Text
                   className={cn(
-                    'text-[10px] font-semibold me-1.5',
-                    isUnderMaintenance
-                      ? 'text-amber-600/70'
-                      : !isAvailable
-                      ? 'text-muted-foreground/60'
-                      : 'text-muted-foreground'
+                    'me-1.5 text-2xs font-semibold',
+                    isSelected ? 'text-background' : isUnderMaintenance ? 'text-warning' : 'text-muted-foreground'
                   )}
                 >
                   {formatTo12Hour(slotEndTime)}
                 </Text>
                 <Text
                   className={cn(
-                    'text-[10px] font-medium',
-                    isUnderMaintenance
-                      ? 'text-amber-600/70'
-                      : !isAvailable
-                      ? 'text-muted-foreground/40'
-                      : 'text-muted-foreground'
+                    'text-2xs font-medium',
+                    isSelected ? 'text-background' : isUnderMaintenance ? 'text-warning' : 'text-muted-foreground'
                   )}
                 >
                   {duration}

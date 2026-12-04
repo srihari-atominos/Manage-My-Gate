@@ -8,9 +8,12 @@ import Animated, {
   withSequence,
   withTiming,
   Easing,
+  useReducedMotion,
 } from 'react-native-reanimated';
-import { MapPin } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
+import { ChevronDown, MapPin } from 'lucide-react-native';
+import { Icon } from '../ui/icon';
+import { cn } from '../../lib/utils';
+import { useResponsive } from '../../lib/theme/responsive';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { getUserRoleName } from '../../src/utils/rbac';
 import { useTranslation } from '../../src/utils/i18n';
@@ -28,8 +31,13 @@ export interface RoleBasedGreetingProps {
  */
 const WavingHand: React.FC = () => {
   const rotation = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reduceMotion) {
+      rotation.value = 0;
+      return;
+    }
     rotation.value = withRepeat(
       withSequence(
         withTiming(18, { duration: 170, easing: Easing.inOut(Easing.quad) }),
@@ -43,7 +51,7 @@ const WavingHand: React.FC = () => {
       -1,
       false
     );
-  }, [rotation]);
+  }, [rotation, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ rotateZ: `${rotation.value}deg` }],
@@ -51,7 +59,7 @@ const WavingHand: React.FC = () => {
 
   return (
     <Animated.View style={animatedStyle} className="items-center justify-center">
-      <Text className="text-[18px] leading-none">{'\uD83D\uDC4B'}</Text>
+      <Text className="text-xl">{'\uD83D\uDC4B'}</Text>
     </Animated.View>
   );
 };
@@ -275,8 +283,7 @@ export const RoleBasedGreeting: React.FC<RoleBasedGreetingProps> = ({
 }) => {
   const { user } = useAuth();
   const { t, translateText, language } = useTranslation();
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { isCompact } = useResponsive();
   const [villaModalVisible, setVillaModalVisible] = React.useState(false);
   const [assignmentModalVisible, setAssignmentModalVisible] = React.useState(false);
 
@@ -357,49 +364,55 @@ export const RoleBasedGreeting: React.FC<RoleBasedGreetingProps> = ({
     }
   };
 
+  const locationPillContent = localizedLocation ? (
+    <>
+      <Icon as={MapPin} size={14} className="text-primary" />
+      <Text numberOfLines={1} className="shrink text-xs font-semibold text-secondary-foreground">
+        {localizedLocation}
+      </Text>
+      {canPressPill ? <Icon as={ChevronDown} size={14} className="text-muted-foreground" /> : null}
+    </>
+  ) : null;
+
+  const locationPillClass = cn(
+    'min-h-touch flex-row items-center gap-1.5 rounded-full border border-border/60 bg-secondary px-3.5',
+    isCompact ? 'self-start' : 'max-w-[46%] shrink-0'
+  );
+
   return (
     <>
-      <View className="flex-row items-start justify-between pt-1 pb-2.5 px-1">
-        {/* Left: Salutation & Subtitle */}
-        <View className="flex-1 pe-2">
-          <View className="flex-row items-center flex-wrap gap-1.5">
+      <View className={cn('gap-3', isCompact ? 'flex-col' : 'flex-row items-start justify-between')}>
+        {/* Salutation & subtitle */}
+        <View className={cn('min-w-0 gap-1', !isCompact && 'flex-1')}>
+          <View className="flex-row flex-wrap items-center gap-1.5">
             <Text
-              className="text-[22px] sm:text-[23px] font-black font-sans text-foreground tracking-tight leading-snug"
-              style={{ fontWeight: '900' }}
+              accessibilityRole="header"
+              className="shrink text-2xl font-bold tracking-tight text-foreground"
             >
               {t(timeGreeting.key, timeGreeting.defaultText)}, {displayName}
             </Text>
             <WavingHand />
           </View>
-          <Text className="text-[13.5px] font-semibold font-sans text-muted-foreground mt-0.5 tracking-tight">
+          <Text className="text-sm font-medium text-muted-foreground">
             {t('welcome_back_sub', 'Welcome back to your community hub')}
           </Text>
         </View>
 
-        {/* Right: Location / Villa Badge Pill adopting Navy Blue UI color with location symbol */}
+        {/* Location / unit pill */}
         {localizedLocation ? (
           canPressPill ? (
             <TouchableOpacity
               onPress={handlePillPress}
               activeOpacity={0.75}
-              className="flex-row min-h-11 items-center gap-1.5 border border-primary/30 bg-primary/10 px-3.5 py-1.5 rounded-full shadow-2xs shrink-0"
+              className={locationPillClass}
               accessibilityRole="button"
               accessibilityLabel={`Current location: ${localizedLocation}. Tap to switch.`}
             >
-              <MapPin size={13} color={isDark ? '#FF8A3D' : '#C2410C'} strokeWidth={2.4} />
-              <Text className="text-[12px] font-bold font-sans text-primary">
-                {localizedLocation}
-              </Text>
+              {locationPillContent}
             </TouchableOpacity>
           ) : (
-            <View
-              className="flex-row items-center gap-1.5 border border-primary/30 bg-primary/10 px-3.5 py-1.5 rounded-full shadow-2xs shrink-0"
-              accessibilityLabel={`Current location: ${localizedLocation}`}
-            >
-              <MapPin size={13} color={isDark ? '#FF8A3D' : '#C2410C'} strokeWidth={2.4} />
-              <Text className="text-[12px] font-bold font-sans text-primary">
-                {localizedLocation}
-              </Text>
+            <View className={locationPillClass} accessibilityLabel={`Current location: ${localizedLocation}`}>
+              {locationPillContent}
             </View>
           )
         ) : null}

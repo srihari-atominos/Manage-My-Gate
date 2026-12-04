@@ -15,33 +15,33 @@ export const SurplusTrendChart: React.FC<SurplusTrendChartProps> = ({ data }) =>
   const maxAbs = Math.max(...data.map((d) => Math.abs(Number(d.netSurplus || 0))), 1);
 
   return (
-    <Card className="p-4 mb-5 rounded-3xl border border-border/80 bg-card shadow-2xs">
-      <View className="flex-row items-center justify-between flex-wrap gap-2 mb-3">
-        <View className="flex-row items-center gap-2.5">
-          <View className="size-8 rounded-2xl bg-emerald-500/10 items-center justify-center shrink-0">
-            <Icon as={TrendingUp} size={17} className="text-emerald-600 dark:text-emerald-400" />
+    <Card className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2">
+        <View className="min-w-0 flex-1 flex-row items-center gap-3">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success-soft">
+            <Icon as={TrendingUp} size={20} className="text-success" />
           </View>
-          <View>
-            <Text className="text-sm font-bold text-foreground">Surplus & Deficit Trajectory</Text>
-            <Text className="text-[11px] text-muted-foreground">Net Period Cash Variance</Text>
+          <View className="min-w-0 flex-1">
+            <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Surplus & Deficit Trajectory</Text>
+            <Text className="text-2xs font-medium text-muted-foreground">Net Period Cash Variance</Text>
           </View>
         </View>
 
-        <View className="flex-row items-center gap-3 shrink-0 bg-muted/40 px-2.5 py-1 rounded-full border border-border/40">
+        <View className="shrink-0 flex-row items-center gap-3">
           <View className="flex-row items-center gap-1.5">
-            <View className="size-2 rounded-full bg-emerald-500" />
-            <Text className="text-[11px] text-foreground font-semibold">Surplus</Text>
+            <View className="size-2 rounded-full bg-success" />
+            <Text className="text-2xs font-semibold text-muted-foreground">Surplus</Text>
           </View>
           <View className="flex-row items-center gap-1.5">
-            <View className="size-2 rounded-full bg-rose-500" />
-            <Text className="text-[11px] text-foreground font-semibold">Deficit</Text>
+            <View className="size-2 rounded-full bg-danger" />
+            <Text className="text-2xs font-semibold text-muted-foreground">Deficit</Text>
           </View>
         </View>
       </View>
 
       {data.length === 0 ? (
-        <View className="py-10 items-center justify-center bg-muted/20 rounded-2xl">
-          <Text className="text-xs text-muted-foreground font-medium">
+        <View className="items-center justify-center rounded-xl bg-muted px-4 py-10">
+          <Text className="text-center text-xs font-medium text-muted-foreground">
             No net cash movement recorded for this period.
           </Text>
         </View>
@@ -57,33 +57,29 @@ export const SurplusTrendChart: React.FC<SurplusTrendChartProps> = ({ data }) =>
               const barHeight = Math.min(100, Math.max(8, (Math.abs(point.netSurplus) / maxAbs) * 100));
 
               return (
-                <View key={point.periodKey} className="items-center px-2 min-w-[58px]">
+                <View key={point.periodKey} className="items-center px-2 min-w-[72px]">
                   {/* Floating Metric on Top */}
                   <Text
-                    className={`text-[9px] font-bold font-mono mb-1 ${
-                      isNegative ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'
-                    }`}
+                    className={`mb-1 text-2xs font-semibold ${isNegative ? 'text-danger' : 'text-success'}`}
                     numberOfLines={1}>
                     {formatINR(point.netSurplus)}
                   </Text>
 
                   {/* Vertical Container */}
-                  <View className="h-28 w-5 justify-end items-center bg-muted/30 rounded-full overflow-hidden p-0.5">
+                  <View className="h-28 w-5 justify-end items-center overflow-hidden rounded-full bg-muted p-0.5">
                     <View
-                      className={`w-full rounded-full ${
-                        isNegative ? 'bg-rose-500' : 'bg-emerald-500'
-                      }`}
+                      className={`w-full rounded-full ${isNegative ? 'bg-danger' : 'bg-success'}`}
                       style={{ height: `${barHeight}%` }}
                       accessibilityLabel={`${point.label}: ${formatINR(point.netSurplus)}`}
                     />
                   </View>
 
                   {/* Divider line */}
-                  <View className="w-full h-px bg-border/80 my-1.5" />
+                  <View className="my-1.5 h-px w-full bg-border" />
 
                   {/* Period Label */}
                   <Text
-                    className="text-[10px] text-muted-foreground font-semibold text-center"
+                    className="text-center text-2xs font-medium text-muted-foreground"
                     numberOfLines={1}>
                     {point.label}
                   </Text>

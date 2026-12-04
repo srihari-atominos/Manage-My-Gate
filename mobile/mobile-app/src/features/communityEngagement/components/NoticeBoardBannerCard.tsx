@@ -4,6 +4,7 @@ import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
 import { Megaphone, Vote, PlusCircle } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 interface NoticeBoardBannerCardProps {
   showQuickPills?: boolean;
@@ -18,6 +19,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
 }) => {
   const router = useRouter();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const cardWidth = Math.min(windowWidth - 32, 560);
   const cardHeight = Math.round((cardWidth - 8) * (732 / 1600));
@@ -34,11 +36,12 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
         activeOpacity={0.92}
         onPress={handlePress}
         disabled={!onExplorePress}
+        accessibilityRole="button"
         style={{ width: cardWidth, alignSelf: 'center' }}
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="rounded-3xl overflow-hidden border border-border/70 shadow-xs bg-card relative self-center"
+          className="relative self-center overflow-hidden rounded-3xl border border-border/60 bg-card shadow-xs"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_notices.png')}
@@ -52,33 +55,33 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
 
       {/* Quick Action Navigation Strip */}
       {showQuickPills && (
-        <View className="flex-row items-center justify-between gap-2 mt-2 px-1">
+        <View className="mt-2 flex-row items-center justify-between gap-2 px-1">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/notices/active-board' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Resident Notices Feed"
           >
-            <Megaphone size={14} className="text-pink-600 dark:text-pink-400" />
-            <Text className="text-xs font-bold text-foreground">Notices</Text>
+            <Megaphone size={16} color={colors.danger} />
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Notices</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/community-engagement' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Live Polls & Votes"
           >
-            <Vote size={14} className="text-primary" />
-            <Text className="text-xs font-bold text-foreground">Polls</Text>
+            <Vote size={16} color={colors.primary} />
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Polls</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/community-engagement/create' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Publish Broadcast"
           >
-            <PlusCircle size={14} className="text-emerald-600 dark:text-emerald-400" />
-            <Text className="text-xs font-bold text-foreground">Broadcast</Text>
+            <PlusCircle size={16} color={colors.success} />
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Broadcast</Text>
           </TouchableOpacity>
         </View>
       )}

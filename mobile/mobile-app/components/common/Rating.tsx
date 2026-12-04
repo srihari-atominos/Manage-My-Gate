@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Star } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme/useTheme';
 import { cn } from '../../lib/utils';
 
 export interface RatingProps {
@@ -20,6 +21,10 @@ export const Rating = ({
   readOnly = false,
   className,
 }: RatingProps) => {
+  const { colors } = useTheme();
+  // Stars stay visually compact; hitSlop tops the target up to 44pt.
+  const slop = Math.max(0, Math.ceil((44 - (size + 8)) / 2));
+
   const renderStars = () => {
     const stars = [];
     for (let i = 1; i <= maxRating; i++) {
@@ -29,13 +34,16 @@ export const Rating = ({
           key={i}
           disabled={readOnly}
           onPress={() => !readOnly && onRatingChange && onRatingChange(i)}
-          className="p-1"
+          className="p-1 active:opacity-70"
+          hitSlop={{ top: slop, bottom: slop }}
           accessibilityRole={readOnly ? 'image' : 'button'}
           accessibilityLabel={`Rate ${i} stars`}
+          accessibilityState={readOnly ? undefined : { selected: isFilled }}
         >
           <Star
             size={size}
-            className={cn(isFilled ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-700')}
+            color={isFilled ? colors.primary : colors.input}
+            fill={isFilled ? colors.primary : 'transparent'}
           />
         </Pressable>
       );

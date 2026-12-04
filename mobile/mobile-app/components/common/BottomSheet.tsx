@@ -1,6 +1,8 @@
 import React, { forwardRef } from 'react';
-import { View, Text } from 'react-native';
 import GorhomBottomSheet, { BottomSheetView, BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme/useTheme';
+import { radius } from '@/lib/theme/tokens';
 import { cn } from '../../lib/utils';
 
 /**
@@ -19,6 +21,7 @@ export interface BottomSheetProps {
  */
 export const BottomSheet = forwardRef<GorhomBottomSheet, BottomSheetProps>(
   ({ snapPoints = ['50%', '90%'], children, title, className, onChange }, ref) => {
+    const { colors } = useTheme();
     return (
       <GorhomBottomSheet
         ref={ref}
@@ -29,12 +32,16 @@ export const BottomSheet = forwardRef<GorhomBottomSheet, BottomSheetProps>(
         backdropComponent={(props) => (
           <BottomSheetBackdrop {...props} disappearsOnIndex={-1} appearsOnIndex={0} />
         )}
-        backgroundStyle={{ backgroundColor: 'transparent' }}
-        handleIndicatorStyle={{ backgroundColor: '#94a3b8' }}
+        backgroundStyle={{
+          backgroundColor: colors.popover,
+          borderTopLeftRadius: radius['3xl'],
+          borderTopRightRadius: radius['3xl'],
+        }}
+        handleIndicatorStyle={{ backgroundColor: colors.input, width: 40, height: 4 }}
       >
-        <BottomSheetView className={cn('flex-1 px-4 pb-8 bg-card rounded-t-3xl', className)}>
+        <BottomSheetView className={cn('flex-1 px-4 pb-8', className)}>
           {Boolean(title) && (
-            <Text className="mb-4 text-xl font-bold text-foreground">
+            <Text skipTranslate accessibilityRole="header" className="mb-4 text-lg font-bold tracking-tight text-foreground">
               {title}
             </Text>
           )}
@@ -47,4 +54,3 @@ export const BottomSheet = forwardRef<GorhomBottomSheet, BottomSheetProps>(
 BottomSheet.displayName = 'BottomSheet';
 
 export default BottomSheet;
-

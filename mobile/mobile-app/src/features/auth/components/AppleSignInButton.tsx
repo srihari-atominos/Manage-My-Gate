@@ -5,6 +5,8 @@ import { Text } from '@/components/ui/text';
 import { AppleIcon } from '@/components/auth/SocialAuthButton';
 import { useAppleAuthSession } from '../hooks/useAppleAuthSession';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { useTheme } from '@/lib/theme/useTheme';
+import { radius } from '@/lib/theme/tokens';
 
 export interface AppleSignInButtonProps {
   inviteToken?: string;
@@ -19,8 +21,10 @@ export interface AppleSignInButtonProps {
 export function AppleSignInButton(props: AppleSignInButtonProps = {}) {
   const { disabled = false, variant = 'glass', className = '', style, ...authOptions } = props;
   const { handleAppleSignIn, loading, isAvailable } = useAppleAuthSession(authOptions);
+  const { colors, isDark } = useTheme();
   const isNavy = variant === 'navy';
-  const buttonHeight = isNavy ? 52 : variant === 'compact' ? 44 : 48;
+  // Matches the Google button so the two social options read as a pair.
+  const buttonHeight = 52;
   const isDisabled = disabled || loading;
 
   // Keep the entry point visible on every platform. Only supported iOS
@@ -44,28 +48,23 @@ export function AppleSignInButton(props: AppleSignInButtonProps = {}) {
               }
             : {
                 height: 52,
-                backgroundColor: '#FFFFFF',
-                borderColor: '#E2E8F0',
-                borderWidth: 1.5,
-                borderRadius: 28,
-                shadowColor: '#64748B',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.08,
-                shadowRadius: 6,
-                elevation: 2,
+                backgroundColor: colors.card,
+                borderColor: colors.input,
+                borderWidth: 1,
+                borderRadius: radius.xl,
               },
           style,
         ]}
-        className={`flex-1 flex-row items-center justify-center gap-2 rounded-full px-3 ${isDisabled ? 'opacity-60' : ''} ${className}`}
+        className={`flex-1 flex-row items-center justify-center gap-2 px-3 ${isDisabled ? 'opacity-60' : ''} ${className}`}
       >
-        <AppleIcon size={20} color={isNavy ? '#FFFFFF' : '#0F172A'} />
+        <AppleIcon size={20} color={isNavy ? '#FFFFFF' : colors.foreground} />
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit={!isNavy}
           minimumFontScale={0.8}
           style={{
-            color: isNavy ? '#FFFFFF' : '#0F172A',
-            fontSize: 14.5,
+            color: isNavy ? '#FFFFFF' : colors.foreground,
+            fontSize: 15.5,
             fontWeight: '600',
             flexShrink: 1,
             lineHeight: 20,
@@ -86,19 +85,19 @@ export function AppleSignInButton(props: AppleSignInButtonProps = {}) {
       style={[
         {
           height: buttonHeight,
-          borderRadius: 28,
+          borderRadius: isNavy ? 28 : radius.xl,
           borderColor: isNavy ? 'rgba(255, 255, 255, 0.22)' : undefined,
           borderWidth: isNavy ? 1.2 : 0,
           backgroundColor: isNavy ? 'rgba(0, 0, 0, 0.45)' : undefined,
         },
         style,
       ]}
-      className={`w-full flex-1 overflow-hidden rounded-full ${isDisabled ? 'opacity-60' : ''} ${className}`}
+      className={`w-full flex-1 overflow-hidden ${isDisabled ? 'opacity-60' : ''} ${className}`}
     >
       <AppleAuthentication.AppleAuthenticationButton
         buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-        buttonStyle={isNavy ? AppleAuthentication.AppleAuthenticationButtonStyle.BLACK : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
-        cornerRadius={28}
+        buttonStyle={isNavy ? AppleAuthentication.AppleAuthenticationButtonStyle.BLACK : isDark ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
+        cornerRadius={isNavy ? 28 : radius.xl}
         style={{ width: '100%', height: buttonHeight, opacity: loading ? 0.6 : 1 }}
         onPress={() => {
           if (!isDisabled) void handleAppleSignIn();

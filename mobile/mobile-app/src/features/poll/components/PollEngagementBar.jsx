@@ -7,22 +7,22 @@ export const POLL_REACTIONS = [
     type: 'HELPFUL',
     emoji: '👍',
     label: 'Helpful',
-    activeBg: 'bg-blue-500/15 border-blue-500/40',
-    activeText: 'text-blue-600 dark:text-blue-400',
+    activeBg: 'bg-info-soft border-info/40',
+    activeText: 'text-info',
   },
   {
     type: 'IMPORTANT',
     emoji: '❤️',
     label: 'Important',
-    activeBg: 'bg-rose-500/15 border-rose-500/40',
-    activeText: 'text-rose-600 dark:text-rose-400',
+    activeBg: 'bg-danger-soft border-danger/40',
+    activeText: 'text-danger',
   },
   {
     type: 'THANKS',
     emoji: '🙏',
     label: 'Thanks',
-    activeBg: 'bg-amber-500/15 border-amber-500/40',
-    activeText: 'text-amber-600 dark:text-amber-400',
+    activeBg: 'bg-warning-soft border-warning/40',
+    activeText: 'text-warning',
   },
 ];
 
@@ -70,8 +70,8 @@ export function PollEngagementBar({
   };
 
   return (
-    <View className={`bg-card rounded-2xl border border-border p-3.5 my-3 ${className}`}>
-      <View className="flex-row items-center justify-between mb-2">
+    <View className={`mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}>
+      <View className="mb-3 flex-row items-center justify-between">
         <Text className="text-xs font-semibold text-muted-foreground">
           Community Reactions
         </Text>
@@ -89,12 +89,11 @@ export function PollEngagementBar({
               onPress={() => handlePress(item.type)}
               disabled={loading}
               activeOpacity={0.7}
-              className={`flex-row items-center py-1.5 px-3 rounded-full border transition-all ${
-                isActive
-                  ? `${item.activeBg} shadow-xs`
-                  : 'bg-muted/70 border-border/70 hover:bg-muted'
+              className={`min-h-touch flex-row items-center rounded-full border px-3.5 ${
+                isActive ? item.activeBg : 'border-transparent bg-muted'
               }`}
               accessibilityRole="button"
+              accessibilityState={{ selected: isActive, disabled: loading }}
               accessibilityLabel={`${item.label} reaction, count ${count}`}
             >
               <Text className="text-sm me-1.5">{item.emoji}</Text>

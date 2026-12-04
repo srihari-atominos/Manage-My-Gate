@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, Switch } from 'react-native';
 import { cn } from '../../lib/utils';
+import { brand } from '../../lib/theme/tokens';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface ToggleSwitchProps {
   label?: string;
@@ -19,17 +21,18 @@ export const ToggleSwitch = ({
   disabled = false,
   className,
 }: ToggleSwitchProps) => {
+  const { colors } = useTheme();
   return (
-    <View className={cn('flex-row items-center justify-between py-2', className)}>
+    <View className={cn('min-h-touch flex-row items-center justify-between py-2', className)}>
       {(label || description) ? (
-        <View className="flex-1 pe-4">
+        <View className={cn('min-w-0 flex-1 pe-4', disabled && 'opacity-50')}>
           {label && (
-            <Text className={cn('text-base font-medium text-foreground', disabled && 'opacity-50')}>
+            <Text className="font-sans text-sm font-semibold text-foreground">
               {label}
             </Text>
           )}
           {description && (
-            <Text className={cn('mt-0.5 text-sm text-muted-foreground', disabled && 'opacity-50')}>
+            <Text className="mt-0.5 font-sans text-xs text-muted-foreground">
               {description}
             </Text>
           )}
@@ -39,8 +42,10 @@ export const ToggleSwitch = ({
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ false: '#374151', true: '#16a34a' }}
-        thumbColor="#ffffff"
+        trackColor={{ false: colors.input, true: colors.primary }}
+        thumbColor={brand.white}
+        ios_backgroundColor={colors.input}
+        accessibilityLabel={label}
       />
     </View>
   );

@@ -6,6 +6,8 @@ import { getLucideIcon } from './iconRegistry';
 import * as React from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useTranslation } from '../../src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
+import type { ThemePalette } from '../../lib/theme/tokens';
 
 export interface KPICardProps {
   title: string;
@@ -20,59 +22,49 @@ export interface KPICardProps {
   className?: string;
 }
 
-const variantStyles: Record<string, { card: string; iconContainer: string; iconColor: string }> = {
-  default: {
-    card: 'bg-card border-border/70 shadow-2xs',
-    iconContainer: 'bg-primary/10 border border-primary/20',
-    iconColor: '#EA580C',
-  },
-  primary: {
-    card: 'bg-primary/10 border-primary/25 shadow-2xs',
-    iconContainer: 'bg-primary',
-    iconColor: '#ffffff',
-  },
-  success: {
-    card: 'bg-emerald-500/10 border-emerald-500/20 shadow-2xs',
-    iconContainer: 'bg-emerald-500',
-    iconColor: '#ffffff',
-  },
-  destructive: {
-    card: 'bg-destructive/10 border-destructive/20 shadow-2xs',
-    iconContainer: 'bg-destructive',
-    iconColor: '#ffffff',
-  },
-  warning: {
-    card: 'bg-amber-500/10 border-amber-500/20 shadow-2xs',
-    iconContainer: 'bg-amber-500',
-    iconColor: '#ffffff',
-  },
-  info: {
-    card: 'bg-sky-500/10 border-sky-500/20 shadow-2xs',
-    iconContainer: 'bg-sky-500',
-    iconColor: '#ffffff',
-  },
-  secondary: {
-    card: 'bg-secondary/60 border-border/70 shadow-2xs',
-    iconContainer: 'bg-secondary',
-    iconColor: '#64748b',
-  },
-  accent: {
-    card: 'bg-purple-500/10 border-purple-500/20 shadow-2xs',
-    iconContainer: 'bg-purple-500',
-    iconColor: '#ffffff',
-  },
-  muted: {
-    card: 'bg-muted/40 border-border/50 shadow-2xs',
-    iconContainer: 'bg-muted',
-    iconColor: '#94a3b8',
-  },
+type KPIVariant = NonNullable<KPICardProps['variant']>;
+
+/** Every variant shares the card surface; the variant only tints the icon tile. */
+const iconTileClass: Record<KPIVariant, string> = {
+  default: 'bg-primary/10',
+  primary: 'bg-primary',
+  success: 'bg-success-soft',
+  destructive: 'bg-danger-soft',
+  warning: 'bg-warning-soft',
+  info: 'bg-info-soft',
+  secondary: 'bg-secondary',
+  accent: 'bg-navy',
+  muted: 'bg-muted',
+};
+
+const iconTone = (variant: KPIVariant, colors: ThemePalette): string => {
+  switch (variant) {
+    case 'primary':
+      return colors.onPrimary;
+    case 'success':
+      return colors.success;
+    case 'destructive':
+      return colors.danger;
+    case 'warning':
+      return colors.warning;
+    case 'info':
+      return colors.info;
+    case 'secondary':
+      return colors.secondaryForeground;
+    case 'accent':
+      return colors.onNavy;
+    case 'muted':
+      return colors.mutedForeground;
+    default:
+      return colors.primary;
+  }
 };
 
 const kpiCardVariants = cva(
   cn(
-    'w-[150px] rounded-2xl p-3 phone-md:p-3.5 border justify-between active:bg-secondary/70 shadow-2xs min-h-[118px] phone-md:min-h-[124px]',
+    'min-h-[124px] w-[150px] justify-between rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs',
     Platform.select({
-      web: 'transition-all duration-200 hover:border-border cursor-pointer select-none',
+      web: 'cursor-pointer select-none transition-all duration-200 hover:border-border',
     })
   ),
   {
@@ -104,6 +96,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
     ref
   ) => {
     const { translateText } = useTranslation();
+    const { colors } = useTheme();
 
     // Safe Dynamic Lucide icon lookup
     const IconComponent = React.useMemo(() => {
@@ -111,49 +104,50 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
       return getLucideIcon(iconName);
     }, [iconName]);
 
-    const activeStyle = variantStyles[variant] || variantStyles.default;
-    const effectiveIconColor = iconColor || activeStyle.iconColor;
+    const activeVariant: KPIVariant = variant in iconTileClass ? variant : 'default';
+    const effectiveIconColor = iconColor || iconTone(activeVariant, colors);
+    const translatedTitle = translateText(title);
 
     return (
       <Pressable
         ref={ref}
         onPress={onPress}
         disabled={!onPress}
-        className={cn(
-          kpiCardVariants(),
-          activeStyle.card,
-          onPress && 'active:opacity-75',
-          className
-        )}
+        accessibilityRole={onPress ? 'button' : undefined}
+        accessibilityLabel={`${translatedTitle}: ${value}`}
+        className={cn(kpiCardVariants(), onPress && 'active:bg-muted', className)}
       >
-        {/* Top Section: Icon Circle & Trend Indicator */}
-        <View className="flex-row items-center justify-between mb-1">
+        {/* Top Section: Icon tile & Trend Indicator */}
+        <View className="mb-2 flex-row items-center justify-between">
           {IconComponent ? (
             <View
               className={cn(
-                'w-7 h-7 rounded-full items-center justify-center',
-                activeStyle.iconContainer
+                'h-9 w-9 items-center justify-center rounded-lg',
+                iconTileClass[activeVariant]
               )}
             >
-              <IconComponent size={14} color={effectiveIconColor} />
+              <IconComponent size={18} color={effectiveIconColor} />
             </View>
           ) : (
             <View />
           )}
 
           {trend ? (
-            <View className="flex-row items-center gap-0.5">
+            <View
+              className={cn(
+                'flex-row items-center gap-1 rounded-full px-1.5 py-0.5',
+                trend.direction === 'up' ? 'bg-success-soft' : 'bg-danger-soft'
+              )}
+            >
               {trend.direction === 'up' ? (
-                <TrendingUp size={13} color="#16a34a" />
+                <TrendingUp size={12} color={colors.success} />
               ) : (
-                <TrendingDown size={13} color="#dc2626" />
+                <TrendingDown size={12} color={colors.danger} />
               )}
               <Text
                 className={cn(
-                  'text-micro font-semibold',
-                  trend.direction === 'up'
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-red-600 dark:text-red-400'
+                  'text-2xs font-semibold',
+                  trend.direction === 'up' ? 'text-success' : 'text-danger'
                 )}
               >
                 {translateText(trend.value)}
@@ -163,32 +157,29 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
         </View>
 
         {/* Middle & Bottom Info Container */}
-        <View className="justify-end min-h-[58px]">
-          {/* Metric Value */}
+        <View className="min-h-[58px] justify-end">
           <Text
-            className="text-base phone-md:text-lg font-bold text-foreground tracking-tight"
+            className="text-xl font-bold tracking-tight text-foreground"
             numberOfLines={1}
             adjustsFontSizeToFit
-            minimumFontScale={0.8}
+            minimumFontScale={0.7}
           >
             {value}
           </Text>
 
-          {/* Metric Title (fitted cleanly on 1 line without breaking) */}
           <Text
-            className="text-xs font-semibold text-muted-foreground mt-0.5 leading-snug"
+            className="mt-0.5 text-xs font-medium text-muted-foreground"
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.82}
             style={Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as any) : undefined}
           >
-            {translateText(title)}
+            {translatedTitle}
           </Text>
 
-          {/* Subtitle Line (fitted cleanly on 1 line without breaking) */}
           {subtitle ? (
             <Text
-              className="text-[11px] phone-md:text-xs text-muted-foreground/80 mt-0.5 font-medium leading-normal"
+              className="mt-0.5 text-2xs font-medium text-muted-foreground"
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.85}

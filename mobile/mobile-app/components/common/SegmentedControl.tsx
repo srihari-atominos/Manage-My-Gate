@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '../ui/text';
 import { cn } from '../../lib/utils';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { getStatusSemanticType, getStatusTabStyle } from '@/components/ui/statusTabColors';
 
 export interface SegmentItem {
@@ -17,6 +17,7 @@ export interface SegmentedControlProps {
   className?: string;
 }
 
+/** Muted track with a raised card thumb (same look as the sign-in method selector). */
 export const SegmentedControl = ({
   segments,
   activeSegment,
@@ -35,15 +36,11 @@ export const SegmentedControl = ({
   });
 
   return (
-    <View
-      className={cn(
-        'rounded-xl bg-secondary border border-border p-1',
-        className
-      )}
-    >
-      <View className="relative flex-row items-center w-full" style={{ position: 'relative' }}>
+    <View className={cn('rounded-xl bg-muted p-1', className)} accessibilityRole="tablist">
+      <View className="relative w-full flex-row items-center">
         <Animated.View
-          className="rounded-lg bg-card border border-border shadow-xs"
+          pointerEvents="none"
+          className="rounded-lg bg-card shadow-xs"
           style={[
             {
               position: 'absolute',
@@ -64,12 +61,17 @@ export const SegmentedControl = ({
             <Pressable
               key={segment.key}
               onPress={() => onChange(segment.key)}
-              className="flex-1 items-center justify-center py-2 z-10"
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              hitSlop={{ top: 4, bottom: 4 }}
+              className="z-10 min-h-10 flex-1 items-center justify-center rounded-lg px-2 py-2"
               style={{ zIndex: 1 }}
             >
               <Text
+                numberOfLines={1}
                 className={cn(
-                  'text-[13px] font-semibold font-sans',
+                  'text-center text-xs',
+                  isActive ? 'font-bold' : 'font-semibold',
                   isActive
                     ? isStatusSegment && statusStyle
                       ? statusStyle.textClass

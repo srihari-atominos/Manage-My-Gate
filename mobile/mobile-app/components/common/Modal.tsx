@@ -3,6 +3,7 @@ import { Modal as RNModal, View, Pressable, ModalProps as RNModalProps } from 'r
 import { Text } from '../ui/text';
 import { X } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
 import { IconButton } from './IconButton';
 
 export interface ModalProps extends RNModalProps {
@@ -14,6 +15,7 @@ export interface ModalProps extends RNModalProps {
   contentClassName?: string;
 }
 
+/** Centred dialog. Capped at 480pt wide so it never stretches on tablets. */
 export const Modal = ({
   visible,
   onClose,
@@ -23,6 +25,8 @@ export const Modal = ({
   contentClassName,
   ...props
 }: ModalProps) => {
+  const { colors } = useTheme();
+
   return (
     <RNModal
       visible={visible}
@@ -33,20 +37,25 @@ export const Modal = ({
       {...props}
     >
       <View className={cn('flex-1 items-center justify-center p-4', className)}>
-        <Pressable 
-          className="absolute inset-0 bg-black/50" 
+        <Pressable
+          className="absolute inset-0"
+          style={{ backgroundColor: colors.overlay }}
           onPress={onClose}
           testID="modal-backdrop"
         />
         <View
+          accessibilityViewIsModal
           className={cn(
-            'w-full max-w-sm rounded-2xl bg-card border border-border p-5 shadow-xl',
+            'w-full max-w-[480px] rounded-3xl bg-popover p-5 shadow-2xl',
             contentClassName
           )}
         >
           {Boolean(title) && (
-            <View className="mb-4 flex-row items-center justify-between">
-              <Text className="text-xl font-bold font-sans text-foreground">
+            <View className="mb-3 flex-row items-center justify-between gap-3">
+              <Text
+                accessibilityRole="header"
+                className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground"
+              >
                 {title}
               </Text>
               <IconButton
@@ -56,6 +65,8 @@ export const Modal = ({
                 onPress={onClose}
                 testID="modal-close-button"
                 accessibilityLabel="Close modal"
+                className="-me-2 -mt-1"
+                iconClassName="text-muted-foreground"
               />
             </View>
           )}

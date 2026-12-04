@@ -8,7 +8,6 @@ import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/common/Button';
-import { Card } from '@/components/common/Card';
 import { StatusBadge, getStatusVariant } from '@/components/ui/StatusBadge';
 import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
@@ -16,6 +15,8 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { SkeletonLoader } from '@/components/feedback/SkeletonLoader';
 import { ProgressBar } from '@/components/common/ProgressBar';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView } from '@/lib/theme';
 import {
   Receipt,
   Calendar,
@@ -56,40 +57,40 @@ const getMethodMeta = (method?: string) => {
       return {
         label: 'Cheque Payment',
         icon: FileSpreadsheet,
-        badgeBg: 'bg-blue-500/10 border-blue-500/30',
-        textColor: 'text-blue-900 dark:text-blue-200',
-        subTextColor: 'text-blue-800 dark:text-blue-300',
-        iconColor: 'text-blue-600 dark:text-blue-400',
+        badgeBg: 'bg-info-soft border-info/20',
+        textColor: 'text-foreground',
+        subTextColor: 'text-muted-foreground',
+        iconColor: 'text-info',
         refLabel: 'Cheque #',
       };
     case 'UPI':
       return {
         label: 'UPI / QR Payment',
         icon: QrCode,
-        badgeBg: 'bg-purple-500/10 border-purple-500/30',
-        textColor: 'text-purple-900 dark:text-purple-200',
-        subTextColor: 'text-purple-800 dark:text-purple-300',
-        iconColor: 'text-purple-600 dark:text-purple-400',
+        badgeBg: 'bg-info-soft border-info/20',
+        textColor: 'text-foreground',
+        subTextColor: 'text-muted-foreground',
+        iconColor: 'text-info',
         refLabel: 'UPI / UTR Ref',
       };
     case 'DEMAND_DRAFT':
       return {
         label: 'Demand Draft (DD)',
         icon: CreditCard,
-        badgeBg: 'bg-indigo-500/10 border-indigo-500/30',
-        textColor: 'text-indigo-900 dark:text-indigo-200',
-        subTextColor: 'text-indigo-800 dark:text-indigo-300',
-        iconColor: 'text-indigo-600 dark:text-indigo-400',
+        badgeBg: 'bg-info-soft border-info/20',
+        textColor: 'text-foreground',
+        subTextColor: 'text-muted-foreground',
+        iconColor: 'text-info',
         refLabel: 'DD Number',
       };
     case 'CASH':
       return {
         label: 'Cash Payment',
         icon: Banknote,
-        badgeBg: 'bg-emerald-500/10 border-emerald-500/30',
-        textColor: 'text-emerald-900 dark:text-emerald-200',
-        subTextColor: 'text-emerald-800 dark:text-emerald-300',
-        iconColor: 'text-emerald-600 dark:text-emerald-400',
+        badgeBg: 'bg-success-soft border-success/20',
+        textColor: 'text-foreground',
+        subTextColor: 'text-muted-foreground',
+        iconColor: 'text-success',
         refLabel: 'Cash Receipt Ref',
       };
     case 'BANK_TRANSFER':
@@ -98,10 +99,10 @@ const getMethodMeta = (method?: string) => {
       return {
         label: 'Bank Transfer (NEFT/IMPS)',
         icon: Landmark,
-        badgeBg: 'bg-amber-500/10 border-amber-500/30',
-        textColor: 'text-amber-900 dark:text-amber-200',
-        subTextColor: 'text-amber-800 dark:text-amber-300',
-        iconColor: 'text-amber-600 dark:text-amber-400',
+        badgeBg: 'bg-warning-soft border-warning/20',
+        textColor: 'text-foreground',
+        subTextColor: 'text-muted-foreground',
+        iconColor: 'text-warning',
         refLabel: 'Transaction Reference (UTR)',
       };
   }
@@ -360,8 +361,8 @@ export function InvoiceDetailsScreen() {
               size="sm"
               leftIcon={QrCode}
               onPress={() => setShowQR(true)}
-              className="border-border bg-card px-2.5 h-8 shrink-0 shadow-2xs"
-              textClassName="text-xs font-bold text-primary"
+              className="px-2.5 shrink-0"
+              textClassName="text-xs font-semibold text-foreground"
               accessibilityRole="button"
               accessibilityLabel="Show Invoice QR Pass"
             >
@@ -385,8 +386,7 @@ export function InvoiceDetailsScreen() {
           </View>
         ) : (
           <ScrollView
-            className="flex-1 px-4 pt-2"
-            contentContainerClassName="gap-4"
+            className="flex-1 pt-2"
             contentContainerStyle={{
               paddingBottom: !isPaid && !isCancelled && !isPendingVerification && remainingDue > 0 ? 96 + Math.max(insets.bottom, 16) : 40,
             }}
@@ -397,52 +397,56 @@ export function InvoiceDetailsScreen() {
               />
             }
           >
-            {/* Hero Invoice Summary Card using canonical Card */}
-            <Card className="p-4 sm:p-5 shadow-sm mb-0">
-              <View className="flex-row items-center justify-between mb-4">
-                <View className="flex-row items-center flex-1 me-2 min-w-0">
-                  <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center me-3 shrink-0">
-                    <Icon as={Receipt} size={20} className="text-primary" />
+            <ResponsiveContainer size="reading" className="gap-4">
+            {/* Invoice hero: amount on the navy brand surface */}
+            <EnterView index={0} className="bg-navy rounded-3xl p-5 shadow-md">
+              <View className="flex-row items-center justify-between mb-4 gap-2">
+                <View className="flex-row items-center flex-1 min-w-0">
+                  <View className="w-11 h-11 rounded-xl bg-navy-foreground/10 items-center justify-center me-3 shrink-0">
+                    <Icon as={Receipt} size={20} className="text-navy-foreground" />
                   </View>
                   <View className="flex-1 min-w-0">
-                    <Text className="text-foreground font-bold text-base truncate" numberOfLines={1}>
+                    <Text className="text-navy-foreground font-semibold text-base" numberOfLines={1}>
                       {snapshot.assessmentName || (invoice as any)?.assessmentName || 'Maintenance Assessment'}
                     </Text>
-                    <Text className="text-muted-foreground text-xs truncate" numberOfLines={1}>{unitStr} • {periodStr}</Text>
+                    <Text className="text-navy-foreground/70 text-xs font-medium" numberOfLines={1}>{unitStr} • {periodStr}</Text>
                   </View>
                 </View>
 
-                <StatusBadge label={statusLabel} variant={statusVariant} dot />
+                <StatusBadge label={statusLabel} variant={statusVariant} dot className="shrink-0" />
               </View>
 
-              {/* Outstanding / Total Amount Hero Box */}
-              <View className="bg-muted/40 border border-border/60 rounded-xl p-4 mb-3">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
-                  {isPaid ? 'Total Settled Amount' : 'Remaining Outstanding Liability'}
-                </Text>
-                <Text className="text-3xl font-extrabold text-foreground tracking-tight">
-                  ₹{(isPaid ? totalDue : remainingDue).toLocaleString('en-IN')}
-                </Text>
-                <View className="flex-row items-center justify-between flex-wrap gap-2 mt-3 pt-2.5 border-t border-border/40">
-                  <View className="flex-row items-center min-w-0">
-                    <Icon as={Calendar} size={13} className="text-muted-foreground me-1.5 shrink-0" />
-                    <Text className="text-xs text-muted-foreground font-medium">Due: {dueDateStr}</Text>
-                  </View>
-                  <View className="flex-row items-center min-w-0">
-                    <Icon as={Clock} size={13} className="text-muted-foreground me-1.5 shrink-0" />
-                    <Text className="text-xs text-muted-foreground font-medium">Billed: {invoiceDateStr}</Text>
-                  </View>
+              <Text className="text-micro font-bold text-navy-foreground/70 uppercase tracking-widest mb-1">
+                {isPaid ? 'Total Settled Amount' : 'Remaining Outstanding Liability'}
+              </Text>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+                className="text-3xl font-extrabold text-navy-foreground tracking-tight"
+              >
+                ₹{(isPaid ? totalDue : remainingDue).toLocaleString('en-IN')}
+              </Text>
+
+              <View className="flex-row items-center justify-between flex-wrap gap-2 mt-4 pt-3 border-t border-navy-foreground/15">
+                <View className="flex-row items-center min-w-0">
+                  <Icon as={Calendar} size={14} className="text-navy-foreground/70 me-1.5 shrink-0" />
+                  <Text className="text-xs text-navy-foreground/80 font-medium">Due: {dueDateStr}</Text>
+                </View>
+                <View className="flex-row items-center min-w-0">
+                  <Icon as={Clock} size={14} className="text-navy-foreground/70 me-1.5 shrink-0" />
+                  <Text className="text-xs text-navy-foreground/80 font-medium">Billed: {invoiceDateStr}</Text>
                 </View>
               </View>
 
               {/* Payment Settlement Progress Bar */}
               {isPartial || paidAmount > 0 ? (
-                <View className="mb-4">
+                <View className="mt-4">
                   <View className="flex-row items-center justify-between mb-1.5">
-                    <Text className="text-xs font-semibold text-muted-foreground">Settlement Progress</Text>
-                    <Text className="text-xs font-extrabold text-primary">{paidPercentage}%</Text>
+                    <Text className="text-xs font-medium text-navy-foreground/70">Settlement Progress</Text>
+                    <Text className="text-xs font-bold text-navy-foreground">{paidPercentage}%</Text>
                   </View>
-                  <View className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                  <View className="h-2 w-full bg-navy-foreground/15 rounded-full overflow-hidden">
                     <View
                       className="h-full bg-primary rounded-full"
                       style={{ width: `${paidPercentage}%` }}
@@ -450,45 +454,43 @@ export function InvoiceDetailsScreen() {
                   </View>
                 </View>
               ) : null}
+            </EnterView>
 
-              {/* Action Buttons: Share & Download PDF */}
-              <View className="flex-row items-center gap-2.5 pt-3 border-t border-border/40">
-                <Button
-                  variant="outline"
-                  size="default"
-                  leftIcon={Share2}
-                  onPress={() => handleExportPdf('print')}
-                  className="flex-1 h-10 border-border bg-card px-2 min-w-0"
-                  textClassName="text-xs font-semibold text-foreground"
-                  accessibilityLabel="Share Statement"
-                >
-                  Share
-                </Button>
-                <Button
-                  variant="default"
-                  size="default"
-                  leftIcon={isExporting ? FileText : Download}
-                  onPress={() => handleExportPdf('download')}
-                  disabled={isExporting}
-                  loading={isExporting}
-                  className="flex-1 h-10 px-2 min-w-0 shadow-2xs"
-                  textClassName="text-xs font-semibold text-primary-foreground"
-                  accessibilityLabel="Download PDF Invoice"
-                >
-                  Download PDF
-                </Button>
-              </View>
-            </Card>
+            {/* Action Buttons: Share & Download PDF */}
+            <View className="flex-row items-center gap-3">
+              <Button
+                variant="outline"
+                size="default"
+                leftIcon={Share2}
+                onPress={() => handleExportPdf('print')}
+                className="flex-1 px-2 min-w-0"
+                accessibilityLabel="Share Statement"
+              >
+                Share
+              </Button>
+              <Button
+                variant="secondary"
+                size="default"
+                leftIcon={isExporting ? FileText : Download}
+                onPress={() => handleExportPdf('download')}
+                disabled={isExporting}
+                loading={isExporting}
+                className="flex-1 px-2 min-w-0"
+                accessibilityLabel="Download PDF Invoice"
+              >
+                Download PDF
+              </Button>
+            </View>
 
             {/* Verification Pending Info Banner */}
             {isPendingVerification ? (
-              <View className={`border rounded-xl p-4 flex-row items-start ${methodMeta.badgeBg}`}>
+              <View className={`border rounded-xl p-3 flex-row items-start ${methodMeta.badgeBg}`}>
                 <Icon as={methodMeta.icon} size={20} className={`me-3 mt-0.5 ${methodMeta.iconColor}`} />
                 <View className="flex-1">
-                  <Text className={`text-sm font-bold ${methodMeta.textColor}`}>
+                  <Text className={`text-sm font-semibold ${methodMeta.textColor}`}>
                     {`${methodMeta.label} Verification Pending`}
                   </Text>
-                  <Text className={`text-xs mt-1 ${methodMeta.subTextColor}`}>
+                  <Text className={`text-xs font-medium mt-1 ${methodMeta.subTextColor}`}>
                     Your offline payment reference (#{invoice?.offlineReference || '—'}) has been submitted. The admin team is currently verifying the receipt and clearing the dues.
                   </Text>
                 </View>
@@ -497,16 +499,16 @@ export function InvoiceDetailsScreen() {
 
             {/* Rejection Info Banner */}
             {((invoice as any)?.rejectionReason || (invoice as any)?.auditHistory?.some((a: any) => a.action === 'OFFLINE_PAYMENT_REJECTED')) && !isPendingVerification ? (
-              <View className="border border-destructive/30 bg-destructive/10 rounded-xl p-4 flex-row items-start">
-                <Icon as={AlertCircle} size={20} className="me-3 mt-0.5 text-destructive" />
+              <View className="border border-danger/20 bg-danger-soft rounded-xl p-3 flex-row items-start">
+                <Icon as={AlertCircle} size={20} className="me-3 mt-0.5 text-danger" />
                 <View className="flex-1">
-                  <Text className="text-sm font-bold text-destructive">
+                  <Text accessibilityRole="alert" className="text-sm font-semibold text-danger">
                     Previous Payment Submission Rejected
                   </Text>
-                  <Text className="text-xs mt-1 text-destructive/90">
+                  <Text className="text-xs font-medium mt-1 text-foreground">
                     Reason: {(invoice as any)?.rejectionReason || (invoice as any)?.auditHistory?.find((a: any) => a.action === 'OFFLINE_PAYMENT_REJECTED')?.reason || 'Payment details could not be verified by the admin.'}
                   </Text>
-                  <Text className="text-[11px] mt-1 text-muted-foreground">
+                  <Text className="text-2xs font-medium mt-1 text-muted-foreground">
                     Please submit a fresh payment request with valid transaction proof or pay using Digital Wallet / Online.
                   </Text>
                 </View>
@@ -541,10 +543,12 @@ export function InvoiceDetailsScreen() {
                             Linking.openURL(fullUrl);
                           }
                         }}
-                        className="flex-row items-center gap-1 bg-primary/10 px-2.5 py-1 rounded-md"
+                        className="flex-row items-center gap-1 bg-primary/10 px-2.5 py-1.5 rounded-md"
+                        accessibilityRole="button"
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
-                        <Icon as={isImageProof(invoice.paymentScreenshot) ? Eye : ExternalLink} size={13} className="text-primary" />
-                        <Text className="text-xs font-bold text-primary">
+                        <Icon as={isImageProof(invoice.paymentScreenshot) ? Eye : ExternalLink} size={14} className="text-primary-ink" />
+                        <Text className="text-xs font-semibold text-primary-ink">
                           {isImageProof(invoice.paymentScreenshot) ? 'Preview Proof' : 'Open Document'}
                         </Text>
                       </TouchableOpacity>
@@ -554,7 +558,9 @@ export function InvoiceDetailsScreen() {
                       <TouchableOpacity
                         activeOpacity={0.9}
                         onPress={() => setPreviewProofUrl(getImageUrl(invoice.paymentScreenshot))}
-                        className="rounded-lg overflow-hidden border border-border/70 bg-muted/40 items-center justify-center h-44"
+                        className="rounded-xl overflow-hidden bg-muted items-center justify-center h-44"
+                        accessibilityRole="imagebutton"
+                        accessibilityLabel="Tap to Zoom"
                       >
                         <RNImage
                           source={{ uri: getImageUrl(invoice.paymentScreenshot) }}
@@ -563,22 +569,23 @@ export function InvoiceDetailsScreen() {
                         />
                         <View className="absolute bottom-2 right-2 bg-black/70 px-2.5 py-1 rounded-md flex-row items-center gap-1">
                           <Icon as={Eye} size={12} color="#ffffff" />
-                          <Text className="text-white text-[10px] font-bold">Tap to Zoom</Text>
+                          <Text className="text-white text-2xs font-semibold">Tap to Zoom</Text>
                         </View>
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
                         onPress={() => Linking.openURL(getImageUrl(invoice.paymentScreenshot))}
-                        className="flex-row items-center gap-3 p-3 bg-muted/40 rounded-lg border border-border/70"
+                        className="flex-row items-center gap-3 p-3 bg-muted rounded-xl"
+                        accessibilityRole="button"
                       >
-                        <View className="w-10 h-10 rounded-lg bg-primary/10 items-center justify-center">
+                        <View className="w-11 h-11 rounded-xl bg-primary/10 items-center justify-center">
                           <Icon as={FileText} size={20} className="text-primary" />
                         </View>
-                        <View className="flex-1">
-                          <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
+                        <View className="flex-1 min-w-0">
+                          <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
                             {invoice.paymentScreenshot.split('/').pop() || 'Proof_Document.pdf'}
                           </Text>
-                          <Text className="text-[10px] text-muted-foreground">Attached Document • Tap to Open</Text>
+                          <Text className="text-2xs font-medium text-muted-foreground">Attached Document • Tap to Open</Text>
                         </View>
                         <Icon as={ExternalLink} size={16} className="text-muted-foreground" />
                       </TouchableOpacity>
@@ -658,19 +665,20 @@ export function InvoiceDetailsScreen() {
                 />
               ) : null}
             </DetailSection>
+            </ResponsiveContainer>
           </ScrollView>
         )}
 
         {/* Sticky Bottom Payment Action Bar */}
         {!isPaid && !isCancelled && !isPendingVerification && remainingDue > 0 && !['Community Admin', 'Super Admin', 'Platform Super Admin', 'Finance Admin'].includes((user as any)?.role) ? (
           <View
-            className="absolute bottom-0 left-0 right-0 bg-card/95 border-t border-border px-4 pt-3 shadow-lg"
+            className="absolute bottom-0 left-0 right-0 bg-card border-t border-border px-4 pt-3 shadow-md"
             style={{ paddingBottom: Math.max(insets.bottom, 16) }}
           >
             <Button
               variant="default"
               size="lg"
-              className="w-full h-12 shadow-md"
+              className="w-full max-w-[520px] self-center"
               rightIcon={ChevronRight}
               onPress={() => setShowCheckout(true)}
               accessibilityRole="button"
@@ -759,20 +767,23 @@ export function InvoiceDetailsScreen() {
         {/* Fullscreen Proof Preview Modal */}
         <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewProofUrl} transparent animationType="fade">
           <View className="flex-1 bg-black/90 items-center justify-center p-4">
-            <View className="absolute top-12 left-6 right-6 flex-row justify-between items-center z-10">
+            <View className="absolute left-6 right-6 flex-row justify-between items-center z-10" style={{ top: Math.max(insets.top, 16) + 8 }}>
               <TouchableOpacity
                 onPress={() => {
                   if (previewProofUrl) Linking.openURL(previewProofUrl);
                 }}
-                className="flex-row items-center gap-1 bg-white/20 px-3 py-2 rounded-full"
+                className="min-h-touch flex-row items-center gap-1 bg-white/20 px-3 py-2 rounded-full"
+                accessibilityRole="button"
               >
                 <Icon as={ExternalLink} size={16} color="#ffffff" />
-                <Text className="text-white text-xs font-bold">Open Original</Text>
+                <Text className="text-white text-xs font-semibold">Open Original</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={() => setPreviewProofUrl(null)}
-                className="p-2 rounded-full bg-white/20"
+                className="h-touch w-touch items-center justify-center rounded-full bg-white/20"
+                accessibilityRole="button"
+                accessibilityLabel="Close"
               >
                 <Icon as={X} size={22} color="#ffffff" />
               </TouchableOpacity>

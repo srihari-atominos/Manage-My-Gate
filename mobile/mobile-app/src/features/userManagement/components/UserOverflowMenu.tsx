@@ -1,20 +1,19 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, Pressable } from 'react-native';
 import {
   Key,
   Eye,
   Send,
   Power,
   Trash2,
-  Shield,
-  Home,
-  Phone,
-  Mail,
+  type LucideIcon,
 } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { cn } from '@/lib/utils';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
-import { useTranslation, i18n } from '@/src/utils/i18n';
+import { useTranslation } from '@/src/utils/i18n';
 import { UserData } from '../services/userService';
 
 export interface UserOverflowMenuProps {
@@ -28,6 +27,52 @@ export interface UserOverflowMenuProps {
   onToggleStatus?: (user: UserData) => void;
   onDeleteUser: (user: UserData) => void;
 }
+
+type MenuTone = 'info' | 'neutral' | 'success' | 'warning' | 'danger';
+
+const MENU_TONE: Record<MenuTone, { tile: string; icon: string; label: string }> = {
+  info: { tile: 'bg-info-soft', icon: 'text-info', label: 'text-foreground' },
+  neutral: { tile: 'bg-muted', icon: 'text-muted-foreground', label: 'text-foreground' },
+  success: { tile: 'bg-success-soft', icon: 'text-success', label: 'text-success' },
+  warning: { tile: 'bg-warning-soft', icon: 'text-warning', label: 'text-foreground' },
+  danger: { tile: 'bg-card', icon: 'text-danger', label: 'text-danger' },
+};
+
+interface MenuRowProps {
+  icon: LucideIcon;
+  tone: MenuTone;
+  label: string;
+  description: string;
+  onPress: () => void;
+  disabled?: boolean;
+  first?: boolean;
+}
+
+const MenuRow: React.FC<MenuRowProps> = ({ icon, tone, label, description, onPress, disabled, first }) => {
+  const styles = MENU_TONE[tone];
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      className={cn(
+        'min-h-[56px] flex-row items-center gap-3 px-3.5 py-3 active:bg-muted',
+        !first && 'border-t border-border/60',
+        disabled && 'opacity-40'
+      )}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+    >
+      <View className={cn('h-10 w-10 shrink-0 items-center justify-center rounded-xl', styles.tile)}>
+        <Icon as={icon} size={18} className={styles.icon} />
+      </View>
+      <View className="min-w-0 flex-1">
+        <Text className={cn('text-sm font-semibold', styles.label)}>{label}</Text>
+        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">{description}</Text>
+      </View>
+    </Pressable>
+  );
+};
 
 export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
   visible,
@@ -77,30 +122,30 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
       onClose={onClose}
       title={t('user_actions', 'User Actions')}
     >
-      <View className="py-2 gap-4">
+      <View className="gap-4 py-2">
         {/* User Mini Profile Header */}
-        <View className="flex-row items-center p-3 rounded-2xl bg-muted/40 border border-border/60">
-          <View className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 items-center justify-center me-3">
-            <Text className="text-sm font-bold text-primary font-sans">
+        <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-3">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <Text className="text-sm font-bold text-primary-ink">
               {getInitials(user.name)}
             </Text>
           </View>
-          <View className="flex-1">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-sm font-bold text-foreground font-sans" numberOfLines={1}>
+          <View className="min-w-0 flex-1">
+            <View className="flex-row items-center justify-between gap-2">
+              <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1}>
                 {user.name}
               </Text>
               <StatusBadge
                 label={user.status || 'Active'}
                 variant={mapStatusVariant(user.status)}
-                className="py-0.5 px-2"
+                size="sm"
               />
             </View>
-            <Text className="text-xs text-muted-foreground font-sans" numberOfLines={1}>
+            <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>
               {user.email}
             </Text>
             {user.phone ? (
-              <Text className="text-[11px] text-muted-foreground font-sans mt-0.5">
+              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
                 {user.phone}
               </Text>
             ) : null}
@@ -108,137 +153,67 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
         </View>
 
         {/* Menu Options List */}
-        <View className="gap-1.5">
+        <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
           {/* 1. Manage Roles */}
-          <TouchableOpacity
+          <MenuRow
+            icon={Key}
+            tone="info"
+            label={t('role_manage_roles', 'Manage Roles')}
+            description={t('assign_permissions_and_access', 'Assign roles & community permissions')}
             onPress={() => handleAction(() => onManageRoles(user))}
             disabled={isSelf}
-            activeOpacity={0.7}
-            className={`flex-row items-center justify-between p-3.5 rounded-xl border border-border/70 ${
-              isSelf ? 'opacity-40 bg-muted/20' : 'bg-card active:bg-secondary/60'
-            }`}
-            accessibilityRole="button"
-            accessibilityLabel={t('role_manage_roles', 'Manage Roles')}
-          >
-            <View className="flex-row items-center gap-3">
-              <View className="w-8 h-8 rounded-lg bg-blue-500/10 items-center justify-center">
-                <Key size={16} color="#6366f1" />
-              </View>
-              <View>
-                <Text className="text-xs font-bold text-foreground font-sans">
-                  {t('role_manage_roles', 'Manage Roles')}
-                </Text>
-                <Text className="text-[11px] text-muted-foreground font-sans">
-                  {t('assign_permissions_and_access', 'Assign roles & community permissions')}
-                </Text>
-              </View>
-            </View>
-          </TouchableOpacity>
+            first
+          />
 
           {/* 2. View Details / Summary */}
           {onViewDetails ? (
-            <TouchableOpacity
+            <MenuRow
+              icon={Eye}
+              tone="neutral"
+              label={t('view_details', 'View Details')}
+              description={t('view_user_account_info', 'View full user and unit information')}
               onPress={() => handleAction(() => onViewDetails(user))}
-              activeOpacity={0.7}
-              className="flex-row items-center justify-between p-3.5 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
-              accessibilityRole="button"
-              accessibilityLabel={t('view_details', 'View Details')}
-            >
-              <View className="flex-row items-center gap-3">
-                <View className="w-8 h-8 rounded-lg bg-slate-500/10 items-center justify-center">
-                  <Eye size={16} color="#64748b" />
-                </View>
-                <View>
-                  <Text className="text-xs font-bold text-foreground font-sans">
-                    {t('view_details', 'View Details')}
-                  </Text>
-                  <Text className="text-[11px] text-muted-foreground font-sans">
-                    {t('view_user_account_info', 'View full user and unit information')}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
+            />
           ) : null}
 
           {/* 3. Resend Invite (Conditional) */}
           {(isPending || isRejected) && onResendInvite ? (
-            <TouchableOpacity
+            <MenuRow
+              icon={Send}
+              tone="success"
+              label={t('resend_invitation', 'Resend Invitation')}
+              description={t('send_new_invite_email', 'Send a new onboarding invitation token')}
               onPress={() => handleAction(() => onResendInvite(user))}
-              activeOpacity={0.7}
-              className="flex-row items-center justify-between p-3.5 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
-              accessibilityRole="button"
-              accessibilityLabel={t('resend_invitation', 'Resend Invitation')}
-            >
-              <View className="flex-row items-center gap-3">
-                <View className="w-8 h-8 rounded-lg bg-emerald-500/10 items-center justify-center">
-                  <Send size={16} color="#10b981" />
-                </View>
-                <View>
-                  <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-sans">
-                    {t('resend_invitation', 'Resend Invitation')}
-                  </Text>
-                  <Text className="text-[11px] text-muted-foreground font-sans">
-                    {t('send_new_invite_email', 'Send a new onboarding invitation token')}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
+            />
           ) : null}
 
           {/* 4. Deactivate / Activate (if supported) */}
           {onToggleStatus && !isSelf ? (
-            <TouchableOpacity
+            <MenuRow
+              icon={Power}
+              tone="warning"
+              label={isActive ? t('deactivate_user', 'Deactivate User') : t('activate_user', 'Activate User')}
+              description={
+                isActive
+                  ? t('suspend_account_access', 'Temporarily suspend community access')
+                  : t('restore_account_access', 'Restore full community access')
+              }
               onPress={() => handleAction(() => onToggleStatus(user))}
-              activeOpacity={0.7}
-              className="flex-row items-center justify-between p-3.5 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
-              accessibilityRole="button"
-              accessibilityLabel={isActive ? t('deactivate_user', 'Deactivate User') : t('activate_user', 'Activate User')}
-            >
-              <View className="flex-row items-center gap-3">
-                <View className="w-8 h-8 rounded-lg bg-amber-500/10 items-center justify-center">
-                  <Power size={16} color="#f59e0b" />
-                </View>
-                <View>
-                  <Text className="text-xs font-bold text-foreground font-sans">
-                    {isActive ? t('deactivate_user', 'Deactivate User') : t('activate_user', 'Activate User')}
-                  </Text>
-                  <Text className="text-[11px] text-muted-foreground font-sans">
-                    {isActive
-                      ? t('suspend_account_access', 'Temporarily suspend community access')
-                      : t('restore_account_access', 'Restore full community access')}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
+            />
           ) : null}
+        </View>
 
-          {/* 5. Delete User (Destructive) */}
-          <TouchableOpacity
+        {/* 5. Delete User (Destructive) */}
+        <View className="overflow-hidden rounded-2xl border border-danger/20 bg-danger-soft">
+          <MenuRow
+            icon={Trash2}
+            tone="danger"
+            label={t('delete_user', 'Delete User')}
+            description={t('permanently_remove_account', 'Remove user profile and unit bindings')}
             onPress={() => handleAction(() => onDeleteUser(user))}
             disabled={isSelf}
-            activeOpacity={0.7}
-            className={`flex-row items-center justify-between p-3.5 rounded-xl border ${
-              isSelf
-                ? 'opacity-40 bg-muted/20 border-border/50'
-                : 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40 active:bg-rose-100/60'
-            }`}
-            accessibilityRole="button"
-            accessibilityLabel={t('delete_user', 'Delete User')}
-          >
-            <View className="flex-row items-center gap-3">
-              <View className="w-8 h-8 rounded-lg bg-rose-500/10 items-center justify-center">
-                <Trash2 size={16} color="#ef4444" />
-              </View>
-              <View>
-                <Text className="text-xs font-bold text-rose-600 dark:text-rose-400 font-sans">
-                  {t('delete_user', 'Delete User')}
-                </Text>
-                <Text className="text-[11px] text-muted-foreground font-sans">
-                  {t('permanently_remove_account', 'Remove user profile and unit bindings')}
-                </Text>
-              </View>
-            </View>
-          </TouchableOpacity>
+            first
+          />
         </View>
       </View>
     </BottomSheet>

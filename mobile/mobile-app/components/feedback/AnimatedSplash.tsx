@@ -1,15 +1,19 @@
 import * as React from 'react';
-import { Dimensions, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
+  ReduceMotion,
   runOnJS,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useSelector } from 'react-redux';
+import { brand, fontFamily, fontSize } from '@/lib/theme/tokens';
+import { useTheme } from '@/lib/theme/useTheme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -19,23 +23,27 @@ const ZOOM_DURATION = 180;   // Wordmark zooms into the camera fast
 const FLASH_IN_DELAY = 80;   // Flash strikes quickly at peak momentum
 const FLASH_IN_MS = 90;
 const REVEAL_MS = 150;       // Flash & splash overlay dissolve away into dashboard quickly
+const GLOW_OPACITY = 0.17;   // Peak opacity of the brand-orange glow behind the wordmark
 
 /**
  * Nahom District + Flipkart Inspired Animated Splash Screen
  * 
  * Flow:
- * 1. Dark canvas (#0D1015) with soft ambient orange glow.
+ * 1. Brand navy canvas with a soft ambient orange glow.
  * 2. Authentic brand wordmark springs in (0.6x -> 1.0x) with overshoot bounce:
  *    - Modern 'N' & chevron 'A'
- *    - Signature orange House 'H' symbol with 4 glowing amber window panes
+ *    - Signature orange House 'H' symbol with 4 white window panes
  *    - Glowing orange ring 'O'
  *    - Modern 'M'
  *    - Hairline District architectural CAD/drafting lines cutting through.
  * 3. "CONNECTED COMMUNITY" subtitle unfurls below in wide tracking.
  * 4. On auth readiness:
  *    - Brand Wordmark surges forward into the camera (1.0x -> 4.5x).
- *    - Bright white flash ignites at peak scale.
+ *    - A flash in the app canvas colour ignites at peak scale.
  *    - Flash dissolves cleanly to unveil the live resident dashboard.
+ *
+ * With Reduce Motion on, the wordmark is shown at rest and the splash simply
+ * cross-fades away: no spring, zoom or flash.
  */
 export function AnimatedSplash() {
   const isInitialized = useSelector((state: any) => !!state.auth?.isInitialized);
@@ -43,6 +51,8 @@ export function AnimatedSplash() {
   const [minElapsed, setMinElapsed] = React.useState(false);
   const [maxElapsed, setMaxElapsed] = React.useState(false);
   const exiting = React.useRef(false);
+  const reduceMotion = useReducedMotion();
+  const { colors } = useTheme();
 
   // Reanimated shared values
   const brandScale = useSharedValue(0.6);
@@ -60,27 +70,38 @@ export function AnimatedSplash() {
 
   // Entrance Sequence
   React.useEffect(() => {
-    // 1. Brand Wordmark Springs in with bounce
-    brandScale.value = withTiming(1, {
-      duration: 650,
-      easing: Easing.out(Easing.back(1.3)),
-    });
-    brandOpacity.value = withTiming(1, { duration: 500 });
-    brandTranslateY.value = withTiming(0, {
-      duration: 550,
-      easing: Easing.out(Easing.quad),
-    });
+    if (reduceMotion) {
+      // Static brand lockup: no spring, slide or bloom.
+      brandScale.value = 1;
+      brandOpacity.value = 1;
+      brandTranslateY.value = 0;
+      ambientScale.value = 1;
+      ambientOpacity.value = GLOW_OPACITY;
+      subTranslateY.value = 0;
+      subOpacity.value = 1;
+    } else {
+      // 1. Brand Wordmark Springs in with bounce
+      brandScale.value = withTiming(1, {
+        duration: 650,
+        easing: Easing.out(Easing.back(1.3)),
+      });
+      brandOpacity.value = withTiming(1, { duration: 500 });
+      brandTranslateY.value = withTiming(0, {
+        duration: 550,
+        easing: Easing.out(Easing.quad),
+      });
 
-    // 2. Ambient glow blooms
-    ambientScale.value = withTiming(1, { duration: 650 });
-    ambientOpacity.value = withTiming(0.85, { duration: 600 });
+      // 2. Ambient glow blooms
+      ambientScale.value = withTiming(1, { duration: 650 });
+      ambientOpacity.value = withTiming(GLOW_OPACITY, { duration: 600 });
 
-    // 3. "CONNECTED COMMUNITY" subtitle follows
-    subTranslateY.value = withDelay(
-      350,
-      withTiming(0, { duration: 450, easing: Easing.out(Easing.quad) })
-    );
-    subOpacity.value = withDelay(350, withTiming(1, { duration: 450 }));
+      // 3. "CONNECTED COMMUNITY" subtitle follows
+      subTranslateY.value = withDelay(
+        350,
+        withTiming(0, { duration: 450, easing: Easing.out(Easing.quad) })
+      );
+      subOpacity.value = withDelay(350, withTiming(1, { duration: 450 }));
+    }
 
     const t1 = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
     const t2 = setTimeout(() => setMaxElapsed(true), MAX_VISIBLE_MS);
@@ -97,6 +118,7 @@ export function AnimatedSplash() {
     ambientOpacity,
     subTranslateY,
     subOpacity,
+    reduceMotion,
   ]);
 
   const unmount = React.useCallback(() => setMounted(false), []);
@@ -113,6 +135,25 @@ export function AnimatedSplash() {
   React.useEffect(() => {
     if (exiting.current || !((isInitialized && minElapsed) || maxElapsed)) return;
     exiting.current = true;
+
+    // Failsafe safety timer: guarantees unmount even if native frame is interrupted
+    const failsafeTimer = setTimeout(() => {
+      unmount();
+    }, FLASH_IN_DELAY + FLASH_IN_MS + REVEAL_MS + 300);
+
+    if (reduceMotion) {
+      // A plain cross-fade is the only movement; it must still run with Reduce Motion on.
+      overlayOpacity.value = withTiming(
+        0,
+        { duration: FLASH_IN_DELAY + FLASH_IN_MS + REVEAL_MS, reduceMotion: ReduceMotion.Never },
+        () => {
+          runOnJS(unmount)();
+        }
+      );
+      return () => {
+        clearTimeout(failsafeTimer);
+      };
+    }
 
     // 1. Brand Wordmark surges forward into camera (1.0x -> 4.5x)
     brandScale.value = withTiming(4.5, {
@@ -133,11 +174,6 @@ export function AnimatedSplash() {
       })
     );
 
-    // Failsafe safety timer: guarantees unmount even if native frame is interrupted
-    const failsafeTimer = setTimeout(() => {
-      unmount();
-    }, FLASH_IN_DELAY + FLASH_IN_MS + REVEAL_MS + 300);
-
     return () => {
       clearTimeout(failsafeTimer);
     };
@@ -150,8 +186,10 @@ export function AnimatedSplash() {
     subTranslateY,
     subOpacity,
     flashOpacity,
+    overlayOpacity,
     startReveal,
     unmount,
+    reduceMotion,
   ]);
 
   // Animated Styles
@@ -210,7 +248,7 @@ export function AnimatedSplash() {
             <Svg width={24} height={30} viewBox="0 0 24 30" fill="none">
               <Path
                 d="M 3 28 L 12 3 L 21 28"
-                stroke="#FFFFFF"
+                stroke={brand.white}
                 strokeWidth={4.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -218,13 +256,13 @@ export function AnimatedSplash() {
             </Svg>
           </View>
 
-          {/* Signature House 'H' Symbol with 4 Glowing Amber Windows */}
+          {/* Signature House 'H' Symbol with 4 window panes */}
           <View style={styles.houseH}>
             <Svg width={34} height={38} viewBox="0 0 34 38" fill="none">
               {/* Pitched Gable Roof */}
               <Path
                 d="M 2 15 L 17 3 L 32 15"
-                stroke="#FF5E00"
+                stroke={brand.orange}
                 strokeWidth={3.8}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -232,30 +270,30 @@ export function AnimatedSplash() {
               {/* Left Vertical Pillar Leg */}
               <Path
                 d="M 6 13 L 6 34"
-                stroke="#FF5E00"
+                stroke={brand.orange}
                 strokeWidth={3.8}
                 strokeLinecap="round"
               />
               {/* Right Vertical Pillar Leg */}
               <Path
                 d="M 28 13 L 28 34"
-                stroke="#FF5E00"
+                stroke={brand.orange}
                 strokeWidth={3.8}
                 strokeLinecap="round"
               />
               {/* Horizontal Crossbar of 'H' */}
               <Path
                 d="M 6 24 L 28 24"
-                stroke="#FF5E00"
+                stroke={brand.orange}
                 strokeWidth={2.5}
                 strokeLinecap="round"
                 opacity={0.6}
               />
-              {/* 4-Pane Amber Glowing Window */}
-              <Rect x={12} y={10} width={4} height={4} rx={0.5} fill="#FFA500" />
-              <Rect x={18} y={10} width={4} height={4} rx={0.5} fill="#FFA500" />
-              <Rect x={12} y={16} width={4} height={4} rx={0.5} fill="#FFA500" />
-              <Rect x={18} y={16} width={4} height={4} rx={0.5} fill="#FFA500" />
+              {/* 4-Pane Window */}
+              <Rect x={12} y={10} width={4} height={4} rx={0.5} fill={brand.white} />
+              <Rect x={18} y={10} width={4} height={4} rx={0.5} fill={brand.white} />
+              <Rect x={12} y={16} width={4} height={4} rx={0.5} fill={brand.white} />
+              <Rect x={18} y={16} width={4} height={4} rx={0.5} fill={brand.white} />
             </Svg>
           </View>
 
@@ -274,10 +312,10 @@ export function AnimatedSplash() {
         </Animated.View>
       </View>
 
-      {/* Fullscreen White Flash Wipe */}
+      {/* Fullscreen flash wipe in the canvas colour, so it dissolves straight into the app */}
       <Animated.View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, flashStyle, styles.flashOverlay]}
+        style={[StyleSheet.absoluteFill, flashStyle, styles.flashOverlay, { backgroundColor: colors.background }]}
       />
     </Animated.View>
   );
@@ -285,7 +323,7 @@ export function AnimatedSplash() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#0D1015',
+    backgroundColor: brand.navy,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 9999,
@@ -299,7 +337,7 @@ const styles = StyleSheet.create({
     width: 320,
     height: 320,
     borderRadius: 160,
-    backgroundColor: 'rgba(255, 94, 0, 0.2)',
+    backgroundColor: brand.orange,
   },
   wordmarkRow: {
     position: 'relative',
@@ -316,7 +354,8 @@ const styles = StyleSheet.create({
     width: SCREEN_WIDTH * 0.7,
     left: -SCREEN_WIDTH * 0.1,
     top: '50%',
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: brand.white,
+    opacity: 0.18,
     pointerEvents: 'none',
   },
   sketchLineDiagonal1: {
@@ -326,7 +365,8 @@ const styles = StyleSheet.create({
     left: '25%',
     top: -20,
     transform: [{ rotate: '24deg' }],
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: brand.white,
+    opacity: 0.18,
     pointerEvents: 'none',
   },
   sketchLineDiagonal2: {
@@ -336,25 +376,16 @@ const styles = StyleSheet.create({
     left: '75%',
     top: -24,
     transform: [{ rotate: '-18deg' }],
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: brand.white,
+    opacity: 0.18,
     pointerEvents: 'none',
   },
   letterWhite: {
-    fontSize: 34,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    fontSize: fontSize['4xl'],
+    fontFamily: fontFamily.extrabold,
+    color: brand.white,
     lineHeight: 38,
     letterSpacing: 1,
-    ...Platform.select({
-      web: {
-        textShadow: '0px 2px 10px rgba(255, 255, 255, 0.35)',
-      } as any,
-      default: {
-        textShadowColor: 'rgba(255, 255, 255, 0.35)',
-        textShadowOffset: { width: 0, height: 2 },
-        textShadowRadius: 10,
-      },
-    }),
   },
   letterA: {
     width: 26,
@@ -368,7 +399,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: 2,
-    shadowColor: '#FF5E00',
+    shadowColor: brand.orange,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 10,
@@ -379,9 +410,9 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     borderWidth: 4.8,
-    borderColor: '#FF5E00',
+    borderColor: brand.orange,
     marginHorizontal: 2,
-    shadowColor: '#FF5E00',
+    shadowColor: brand.orange,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.7,
     shadowRadius: 12,
@@ -394,18 +425,17 @@ const styles = StyleSheet.create({
     zIndex: 5,
   },
   subText: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: fontSize.micro,
+    fontFamily: fontFamily.extrabold,
     letterSpacing: 5,
-    color: 'rgba(255, 255, 255, 0.5)',
+    color: 'rgba(255, 255, 255, 0.72)',
     textTransform: 'uppercase',
   },
   subAccent: {
-    color: '#FF5E00',
+    color: brand.orange,
     letterSpacing: 4,
   },
   flashOverlay: {
-    backgroundColor: '#FFFFFF',
     zIndex: 50,
   },
 });

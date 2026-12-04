@@ -18,6 +18,7 @@ import {
 } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 export interface AdminGateLogItem {
   _id: string;
@@ -55,6 +56,7 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
   className,
 }) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const visitorName = log.visitorName || log.rawPass?.visitorName || 'Visitor';
   const passType = (log.passType || log.category || log.rawPass?.passType || 'GUEST').toUpperCase();
   const shortKey = log.code || log.shortKey || log.rawPass?.shortKey || log.rawPass?.code || 'N/A';
@@ -83,15 +85,15 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
   // Icon configuration
   const getIconConfig = () => {
     if (log.isBlacklisted || status === 'BLOCKED' || status === 'DENIED') {
-      return { icon: ShieldAlert, bg: 'bg-destructive/15' };
+      return { icon: ShieldAlert, bg: colors.dangerSoft, fg: colors.danger };
     }
-    if (passType === 'CAB') return { icon: Car, bg: 'bg-primary/15' };
-    if (passType === 'DELIVERY') return { icon: Package, bg: 'bg-status-warning/15' };
-    if (passType === 'SERVICE') return { icon: Wrench, bg: 'bg-status-info/15' };
-    return { icon: User, bg: 'bg-primary/10' };
+    if (passType === 'CAB') return { icon: Car, bg: colors.secondary, fg: colors.primary };
+    if (passType === 'DELIVERY') return { icon: Package, bg: colors.warningSoft, fg: colors.warning };
+    if (passType === 'SERVICE') return { icon: Wrench, bg: colors.infoSoft, fg: colors.info };
+    return { icon: User, bg: colors.secondary, fg: colors.primary };
   };
 
-  const { icon: LeftIconComponent, bg: iconBgClass } = getIconConfig();
+  const { icon: LeftIconComponent, bg: iconBg, fg: iconFg } = getIconConfig();
 
   // Duration calculation
   const formatDuration = () => {
@@ -112,69 +114,67 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
       title={visitorName}
       subtitle={`Pass #${shortKey} • ${passType}${log.provider ? ` (${log.provider})` : ''}`}
       leftIcon={LeftIconComponent}
-      leftIconBgColor={iconBgClass}
+      leftIconBgColor={iconBg}
+      leftIconColor={iconFg}
       status={{
         label: statusLabel,
         variant: statusVariant,
       }}
       className={cn('mb-3', className)}
     >
-      <View className="gap-2.5 pt-2 border-t border-border/40">
-        {/* Metadata Details Grid */}
-        <View className="flex-row flex-wrap items-center justify-between gap-y-1.5 bg-muted/20 p-2.5 rounded-xl border border-border/30">
-          <View className="flex-row items-center gap-1.5">
-            <ShieldCheck size={13} className="text-muted-foreground" />
-            <Text className="text-xs text-muted-foreground">
-              {guard} • <Text className="font-semibold text-foreground">{gate}</Text>
-            </Text>
+      <View className="gap-3 pt-3">
+        {/* Metadata well */}
+        <View className="gap-2 rounded-xl bg-muted p-3">
+          <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+            <View className="min-w-0 shrink flex-row items-center gap-1.5">
+              <ShieldCheck size={14} className="shrink-0 text-muted-foreground" />
+              <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                {guard} • <Text className="text-xs font-semibold text-foreground">{gate}</Text>
+              </Text>
+            </View>
+
+            {villa ? (
+              <View className="flex-row items-center gap-1">
+                <MapPin size={14} className="text-muted-foreground" />
+                <Text className="text-xs font-semibold text-foreground">Villa {villa}</Text>
+              </View>
+            ) : null}
           </View>
 
-          {villa ? (
-            <View className="flex-row items-center gap-1">
-              <MapPin size={13} className="text-muted-foreground" />
-              <Text className="text-xs font-semibold text-foreground">Villa {villa}</Text>
-            </View>
-          ) : null}
-
           {vehicleNo ? (
-            <View className="w-full flex-row items-center justify-between pt-1 border-t border-border/20">
-              <Text className="text-[11px] text-muted-foreground">{t('vehicle_plate', 'Vehicle Plate:')}</Text>
-              <Text className="text-[11px] font-mono font-bold text-foreground">{vehicleNo}</Text>
+            <View className="flex-row items-center justify-between gap-3 border-t border-border pt-2">
+              <Text className="text-2xs font-medium text-muted-foreground">{t('vehicle_plate', 'Vehicle Plate:')}</Text>
+              <Text className="font-mono text-2xs font-bold text-foreground">{vehicleNo}</Text>
             </View>
           ) : null}
 
           {durationStr && isInside ? (
-            <View className="w-full flex-row items-center justify-between pt-1 border-t border-border/20">
-              <View className="flex-row items-center gap-1">
-                <Clock size={12} className="text-status-success" />
-                <Text className="text-[11px] font-medium text-status-success">{t('duration_inside', 'Duration Inside:')}</Text>
+            <View className="flex-row items-center justify-between gap-3 border-t border-border pt-2">
+              <View className="flex-row items-center gap-1.5">
+                <Clock size={13} className="text-success" />
+                <Text className="text-2xs font-semibold text-success">{t('duration_inside', 'Duration Inside:')}</Text>
               </View>
-              <Text className="text-[11px] font-bold text-foreground">{durationStr}</Text>
+              <Text className="text-2xs font-bold text-foreground">{durationStr}</Text>
             </View>
           ) : null}
         </View>
 
         {/* Action Button Row */}
-        <View className="flex-row items-center justify-end gap-2 pt-1">
+        <View className="flex-row flex-wrap items-center justify-end gap-2">
           {isInside && onForceCheckout ? (
             <Button
               variant="destructive"
               size="sm"
               onPress={() => onForceCheckout(log)}
-              className="h-8 px-3 rounded-lg flex-row items-center gap-1"
             >
-              <LogOut size={13} color="#fff" />
+              <LogOut size={15} color={colors.onDestructive} />
               <Text className="text-xs font-bold text-destructive-foreground">{t('force_check_out', 'Force Check-Out')}</Text>
             </Button>
           ) : null}
 
-          <Button
-            variant="outline"
-            size="sm"
-                  className="h-8 px-3 rounded-lg flex-row items-center gap-1"
-          >
+          <Button variant="outline" size="sm">
             <Text className="text-xs font-semibold text-foreground">{t('inspect_trail', 'Inspect Trail')}</Text>
-            <ChevronRight size={13} className="text-muted-foreground" />
+            <ChevronRight size={15} className="text-muted-foreground" />
           </Button>
         </View>
       </View>

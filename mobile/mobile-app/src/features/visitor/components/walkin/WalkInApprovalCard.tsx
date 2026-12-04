@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { WalkInApprovalItem } from '../../mocks/visitorMocks';
 import { ShieldAlert, Clock, Check, X, Car, User, PackageCheck, Camera } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme, brand } from '@/lib/theme';
 
 export interface WalkInApprovalCardProps {
   item: WalkInApprovalItem;
@@ -23,37 +24,41 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
   onPressDetails,
 }) => {
   const { t, translateText } = useTranslation();
+  const { colors } = useTheme();
   return (
-    <View className="bg-card border border-amber-500/30 rounded-2xl p-4 gap-3 shadow-sm shadow-black/5">
+    <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
       {/* Clickable Header Banner & Visitor Info */}
       <TouchableOpacity
         onPress={() => onPressDetails(item)}
         activeOpacity={0.8}
+        accessibilityRole="button"
         className="gap-3"
       >
         {/* Header Banner */}
-        <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
-          <View className="flex-row items-center gap-2">
-            <View className="w-8 h-8 rounded-full bg-amber-500/15 items-center justify-center">
-              <ShieldAlert size={16} className="text-amber-600" />
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+            <View className="w-9 h-9 rounded-xl bg-warning-soft items-center justify-center shrink-0">
+              <ShieldAlert size={16} className="text-warning" />
             </View>
-            <View>
-              <Text className="text-[11px] font-bold font-sans text-amber-600 uppercase tracking-wider">
+            <View className="flex-1 min-w-0">
+              <Text numberOfLines={1} className="text-micro font-bold uppercase tracking-widest text-warning">
                 {t('gate_walkin_request', 'Gate Walk-In Request')}
               </Text>
-              <Text variant="muted" className="text-[12px] font-sans">
+              <Text numberOfLines={1} className="text-2xs font-medium text-muted-foreground">
                 {translateText(item.gateName)}
               </Text>
             </View>
           </View>
 
-          <View className="flex-row items-center gap-1.5 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
-            <Clock size={12} className="text-amber-600" />
-            <Text className="text-[11px] font-bold font-sans text-amber-600">
+          <View className="flex-row items-center gap-1.5 bg-warning-soft px-2.5 py-1 rounded-full shrink-0">
+            <Clock size={12} className="text-warning" />
+            <Text className="text-2xs font-bold text-warning">
               {t('waiting', 'Waiting')} {item.waitingDurationMinutes}{t('mins_unit', 'm')}
             </Text>
           </View>
         </View>
+
+        <View className="h-px bg-border" />
 
         {/* Visitor Info */}
         <View className="flex-row items-center gap-3">
@@ -61,30 +66,30 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
             <View className="relative">
               <Image
                 source={{ uri: item.photoUrl }}
-                className="w-12 h-12 rounded-xl bg-muted border border-border"
+                className="w-14 h-14 rounded-xl bg-muted"
                 resizeMode="cover"
               />
-              <View className="absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-primary items-center justify-center border border-card">
-                <Camera size={9} color="#ffffff" />
+              <View className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-primary items-center justify-center border-2 border-card">
+                <Camera size={10} color={colors.onPrimary} />
               </View>
             </View>
           ) : (
-            <View className="w-12 h-12 rounded-xl bg-primary/10 items-center justify-center border border-primary/10">
-              <User size={22} className="text-primary" />
+            <View className="w-14 h-14 rounded-xl bg-primary/10 items-center justify-center">
+              <User size={24} className="text-primary" />
             </View>
           )}
 
-          <View className="flex-1 gap-1">
-            <Text className="text-[16px] font-bold font-sans text-foreground">
+          <View className="flex-1 min-w-0 gap-0.5">
+            <Text numberOfLines={1} className="text-lg font-bold tracking-tight text-foreground">
               {item.visitorName}
             </Text>
-            <Text variant="muted" className="text-[13px] font-sans">
+            <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
               {item.phone} • {translateText(item.purpose)}
             </Text>
             {item.vehicleNo ? (
               <View className="flex-row items-center gap-1 mt-0.5">
                 <Car size={14} className="text-muted-foreground" />
-                <Text className="text-[12px] font-medium font-sans text-foreground">
+                <Text className="text-xs font-semibold text-foreground">
                   {item.vehicleNo}
                 </Text>
               </View>
@@ -96,33 +101,33 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
       </TouchableOpacity>
 
       {/* Quick Action Buttons */}
-      <View className="flex-row items-center gap-2 pt-2">
+      <View className="flex-row items-center gap-2 pt-1">
         <Button
           variant="destructive"
           onPress={() => onReject(item)}
-          className="flex-1 min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1"
+          className="flex-1 px-2 gap-1"
         >
-          <X size={16} color="#fff" />
+          <X size={18} color={colors.onDestructive} />
           <Text>{t('deny', 'Deny')}</Text>
         </Button>
 
         {onLeaveAtGate ? (
           <Button
-            variant="secondary"
+            variant="warning"
             onPress={() => onLeaveAtGate(item)}
-            className="flex-1 min-h-11 h-auto py-2 px-2 rounded-xl flex-row items-center justify-center gap-1 bg-amber-500/15 border border-amber-500/30 active:bg-amber-500/25"
+            className="flex-1 px-2 gap-1"
           >
-            <PackageCheck size={16} className="text-amber-600 dark:text-amber-400" />
-            <Text className="text-amber-700 dark:text-amber-300 font-bold text-[13px]">{t('at_gate', 'At Gate')}</Text>
+            <PackageCheck size={18} className="text-warning" />
+            <Text>{t('at_gate', 'At Gate')}</Text>
           </Button>
         ) : null}
 
         <Button
           variant="success"
           onPress={() => onApprove(item)}
-          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1"
+          className="flex-1 px-2 gap-1"
         >
-          <Check size={16} color="#fff" />
+          <Check size={18} color={brand.white} />
           <Text>{t('approve', 'Approve')}</Text>
         </Button>
       </View>

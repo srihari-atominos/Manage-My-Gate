@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Image, ImageSourcePropType, ViewProps } from 'react-native';
+import { View, Image, ImageSourcePropType, ViewProps } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { cn } from '../../lib/utils';
 import { User } from 'lucide-react-native';
 
@@ -23,7 +24,7 @@ export const Avatar = ({
 }: AvatarProps) => {
   const sizeClasses = {
     sm: 'h-8 w-8',
-    md: 'h-10 w-10',
+    md: 'h-11 w-11',
     lg: 'h-12 w-12',
     xl: 'h-16 w-16',
   };
@@ -36,7 +37,7 @@ export const Avatar = ({
   };
 
   const textSizes = {
-    sm: 'text-xs',
+    sm: 'text-2xs',
     md: 'text-sm',
     lg: 'text-base',
     xl: 'text-xl',
@@ -45,7 +46,7 @@ export const Avatar = ({
   return (
     <View
       className={cn(
-        'items-center justify-center overflow-hidden rounded-full bg-primary/10 border border-primary/20',
+        'items-center justify-center overflow-hidden rounded-full bg-secondary',
         sizeClasses[size],
         className
       )}
@@ -59,8 +60,9 @@ export const Avatar = ({
         />
       ) : fallback ? (
         <Text
+          skipTranslate
           className={cn(
-            'font-bold font-sans uppercase text-primary',
+            'font-bold uppercase text-secondary-foreground',
             textSizes[size],
             fallbackClassName
           )}

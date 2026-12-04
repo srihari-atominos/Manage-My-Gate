@@ -2,7 +2,8 @@ import * as React from 'react';
 import { Animated, PanResponder, Pressable, View } from 'react-native';
 import { Mail, Phone } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
-import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
+import { useTheme } from '@/lib/theme/useTheme';
+import { elevation, radius } from '@/lib/theme/tokens';
 
 type AuthMode = 'basic' | 'phone';
 
@@ -14,6 +15,7 @@ export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, redu
   reduceMotion: boolean;
   disabled?: boolean;
 }) {
+  const { colors } = useTheme();
   const [width, setWidth] = React.useState(0);
   const position = React.useRef(new Animated.Value(value === 'basic' ? 0 : 1)).current;
   const segmentWidth = Math.max(0, (width - 8) / 2);
@@ -57,10 +59,8 @@ export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, redu
       style={{
         flexDirection: 'row',
         padding: 4,
-        borderRadius: 28,
-        backgroundColor: '#F1F5F9',
-        borderWidth: 1.2,
-        borderColor: '#E2E8F0',
+        borderRadius: radius.xl,
+        backgroundColor: colors.muted,
         opacity: disabled ? 0.6 : 1,
       }}
     >
@@ -72,33 +72,18 @@ export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, redu
           top: 4,
           bottom: 4,
           width: segmentWidth,
-          borderRadius: 28,
-          overflow: 'hidden',
-          shadowColor: '#FF7A1A',
-          shadowOffset: { width: 0, height: 3 },
-          shadowOpacity: 0.35,
-          shadowRadius: 8,
-          elevation: 4,
+          borderRadius: radius.lg,
+          backgroundColor: colors.card,
+          ...elevation.card,
           transform: [{ translateX: position.interpolate({ inputRange: [0, 1], outputRange: [0, segmentWidth] }) }],
         }}
       >
-        <Svg width="100%" height="100%" preserveAspectRatio="none">
-          <Defs>
-            <LinearGradient id="toggleActiveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <Stop offset="0%" stopColor="#1E293B" />
-              <Stop offset="30%" stopColor="#334155" />
-              <Stop offset="75%" stopColor="#EA580C" />
-              <Stop offset="100%" stopColor="#FF7A1A" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" rx={28} fill="url(#toggleActiveGrad)" />
-        </Svg>
       </Animated.View>
 
       {(['basic', 'phone'] as const).map((mode) => {
         const isSelected = value === mode;
-        const textColor = isSelected ? '#FFFFFF' : '#475569';
-        const iconColor = isSelected ? '#FFFFFF' : '#64748B';
+        const textColor = isSelected ? colors.foreground : colors.mutedForeground;
+        const iconColor = isSelected ? colors.primary : colors.mutedForeground;
 
         return (
           <Pressable
@@ -110,11 +95,11 @@ export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, redu
             accessibilityLabel={mode === 'basic' ? emailLabel : otpLabel}
             style={{
               flex: 1,
-              minHeight: 46,
+              minHeight: 44,
               alignItems: 'center',
               justifyContent: 'center',
               paddingHorizontal: 4,
-              borderRadius: 28,
+              borderRadius: radius.lg,
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 0 }}>
@@ -130,7 +115,7 @@ export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, redu
                 style={{
                   color: textColor,
                   fontSize: 13.5,
-                  fontWeight: isSelected ? '700' : '500',
+                  fontWeight: isSelected ? '700' : '600',
                   textAlign: 'center',
                   flexShrink: 1,
                 }}

@@ -28,7 +28,7 @@ export const DirectoryCategoryTabs = ({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="px-0.5 gap-2"
+        contentContainerClassName="gap-2 px-0.5"
         className="flex-row"
       >
         {categories.map((cat) => {
@@ -38,15 +38,18 @@ export const DirectoryCategoryTabs = ({
               key={cat.key}
               onPress={() => onTabChange(cat.key)}
               activeOpacity={0.7}
-              className={`px-3.5 h-9 rounded-xl border flex-row items-center justify-center ${
+              hitSlop={{ top: 4, bottom: 4 }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
+              className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 ${
                 isActive
-                  ? 'bg-primary border-primary shadow-xs'
-                  : 'bg-card border-border active:bg-muted/40'
+                  ? 'border-foreground bg-foreground'
+                  : 'border-border bg-card active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs ${
-                  isActive ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                  isActive ? 'font-bold text-background' : 'font-semibold text-foreground'
                 }`}
               >
                 {cat.label}

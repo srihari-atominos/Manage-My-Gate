@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Image, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 import { Users, UserCheck, CalendarClock } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
@@ -34,11 +35,13 @@ export const StaffBannerCard: React.FC<StaffBannerCardProps> = ({
         activeOpacity={0.92}
         onPress={handlePress}
         disabled={!onExplorePress}
+        accessibilityRole={onExplorePress ? 'button' : 'image'}
+        accessibilityLabel={t('banner_staff_title', 'Staff & Services')}
         style={{ width: cardWidth, alignSelf: 'center' }}
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="rounded-3xl overflow-hidden border border-border/70 shadow-xs bg-card relative self-center"
+          className="relative self-center overflow-hidden rounded-3xl border border-border/60 bg-card shadow-xs"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_staff.png')}
@@ -52,33 +55,33 @@ export const StaffBannerCard: React.FC<StaffBannerCardProps> = ({
 
       {/* Quick Action Navigation Strip */}
       {showQuickPills && (
-        <View className="flex-row items-center justify-between gap-2 mt-2 px-1">
+        <View className="mt-3 flex-row items-center justify-between gap-2">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/staff/my-staff' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Household Staff"
           >
-            <UserCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
-            <Text className="text-xs font-bold text-foreground">My Staff</Text>
+            <Icon as={UserCheck} size={16} className="text-success" />
+            <Text className="shrink text-xs font-bold text-foreground" numberOfLines={1}>My Staff</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/admin/staff/directory' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Staff Directory"
           >
-            <Users size={14} className="text-primary" />
-            <Text className="text-xs font-bold text-foreground">Directory</Text>
+            <Icon as={Users} size={16} className="text-primary" />
+            <Text className="shrink text-xs font-bold text-foreground" numberOfLines={1}>Directory</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/admin/staff/attendance' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Staff Attendance"
           >
-            <CalendarClock size={14} className="text-blue-600 dark:text-blue-400" />
-            <Text className="text-xs font-bold text-foreground">Attendance</Text>
+            <Icon as={CalendarClock} size={16} className="text-info" />
+            <Text className="shrink text-xs font-bold text-foreground" numberOfLines={1}>Attendance</Text>
           </TouchableOpacity>
         </View>
       )}

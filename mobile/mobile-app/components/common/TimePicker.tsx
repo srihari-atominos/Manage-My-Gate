@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { View, Pressable, Platform, Modal, TouchableOpacity, TextInput } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
 import { Clock, X, Minus, Plus } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme/useTheme';
 import { cn } from '../../lib/utils';
 
 export interface TimePickerProps {
@@ -24,6 +26,7 @@ export const TimePicker = ({
   error,
   className,
 }: TimePickerProps) => {
+  const { colors } = useTheme();
   const [modalVisible, setModalVisible] = useState(false);
   const isValidDate = value && !isNaN(value.getTime());
 
@@ -36,16 +39,16 @@ export const TimePicker = ({
     return (
       <View className={cn('w-full', className)}>
         {label && (
-          <Text className="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+          <Text className="mb-1.5 text-xs font-semibold text-foreground">
             {label}
           </Text>
         )}
-        <View className="flex-row items-center rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
-          <Clock size={20} className="me-2 text-slate-400" />
+        <View className="min-h-[52px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5 py-2">
+          <Clock size={18} className="text-muted-foreground" />
           <input
             type="time"
             step="60"
-            className="flex-1 bg-transparent border-0 text-base font-semibold text-slate-900 dark:text-slate-100 focus:outline-none cursor-pointer py-1 font-sans"
+            className="flex-1 bg-transparent border-0 text-sm font-semibold text-foreground focus:outline-none cursor-pointer py-1 font-sans"
             value={formattedWebValue}
             onChange={(e) => {
               if (e.target.value) {
@@ -57,7 +60,7 @@ export const TimePicker = ({
             }}
           />
         </View>
-        {error && <Text className="mt-1.5 text-xs text-red-500">{error}</Text>}
+        {error && <Text className="ms-1 mt-1.5 text-2xs font-medium text-danger">{error}</Text>}
       </View>
     );
   }
@@ -120,36 +123,48 @@ export const TimePicker = ({
     setModalVisible(false);
   };
 
+  const displayValue = isValidDate
+    ? value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : placeholder;
+  const optionClass = (isSelected: boolean) =>
+    cn('items-center justify-center rounded-lg', isSelected ? 'bg-primary' : 'bg-muted');
+  const optionTextClass = (isSelected: boolean) =>
+    cn('text-xs font-bold', isSelected ? 'text-primary-foreground' : 'text-foreground');
+
   return (
     <View className={cn('w-full', className)}>
       {Boolean(label) && (
-        <Text className="mb-1.5 text-sm font-medium text-foreground">
+        <Text className="mb-1.5 text-xs font-semibold text-foreground">
           {label}
         </Text>
       )}
 
       <Pressable
         testID="time-picker-pressable"
+        accessibilityRole="button"
         className={cn(
-          'flex-row items-center rounded-xl border border-border bg-card px-3.5 py-3',
-          Boolean(error) && 'border-destructive bg-destructive/5'
+          'min-h-[52px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5 py-3 active:bg-muted',
+          Boolean(error) && 'border-danger'
         )}
         onPress={handleOpenModal}
       >
-        <Clock size={18} className="me-2.5 text-muted-foreground" />
+        <Clock size={18} className="text-muted-foreground" />
         <Text
+          numberOfLines={1}
           className={cn(
-            'flex-1 text-[15px] font-sans',
-            isValidDate ? 'font-semibold text-foreground' : 'text-muted-foreground'
+            'min-w-0 flex-1 text-sm',
+            isValidDate ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'
           )}
         >
-          {isValidDate
-            ? value.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            : placeholder}
+          {displayValue}
         </Text>
       </Pressable>
 
-      {Boolean(error) && <Text className="mt-1 text-xs text-destructive font-medium ms-1">{error}</Text>}
+      {Boolean(error) && (
+        <Text accessibilityRole="alert" className="ms-1 mt-1.5 text-2xs font-medium text-danger">
+          {error}
+        </Text>
+      )}
 
       {/* Interactive Mobile Time Selection Modal */}
       <Modal
@@ -159,50 +174,55 @@ export const TimePicker = ({
         animationType="fade"
         onRequestClose={() => setModalVisible(false)}
       >
-        <View className="flex-1 bg-black/60 justify-center items-center p-4">
-          <View className="bg-card rounded-3xl p-5 w-full max-w-sm border border-border shadow-2xl gap-4">
+        <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
+          <View className="w-full max-w-[480px] gap-4 rounded-3xl bg-popover p-5 shadow-2xl">
             {/* Header */}
             <View className="flex-row items-center justify-between">
-              <Text className="text-base font-extrabold font-sans text-foreground">
+              <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
                 Select Time
               </Text>
-              <TouchableOpacity onPress={() => setModalVisible(false)} className="p-1">
-                <X size={18} className="text-muted-foreground" />
+              <TouchableOpacity
+                onPress={() => setModalVisible(false)}
+                className="-me-2 h-touch w-touch items-center justify-center rounded-full"
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+              >
+                <X size={20} className="text-muted-foreground" />
               </TouchableOpacity>
             </View>
 
             {/* Live Time Display */}
-            <View className="bg-primary/10 border border-primary/25 rounded-2xl py-3 px-4 flex-row items-center justify-center gap-2">
-              <Clock size={18} className="text-primary me-1" />
-              <Text className="text-2xl font-black font-mono text-primary">
+            <View className="flex-row items-end justify-center gap-2 rounded-2xl bg-secondary px-4 py-4">
+              <Text
+                className="text-3xl font-extrabold tracking-tight text-foreground"
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
                 {String(selectedHour).padStart(2, '0')}:{String(selectedMinute || '00').padStart(2, '0')}
               </Text>
-              <Text className="text-base font-extrabold font-sans text-primary ms-1">
+              <Text className="mb-1 text-sm font-bold text-primary-ink">
                 {selectedAmPm}
               </Text>
             </View>
 
             {/* Hour Picker */}
-            <View className="gap-1.5">
-              <Text className="text-xs font-bold font-sans text-muted-foreground">Hour (1 – 12):</Text>
-              <View className="flex-row flex-wrap gap-1.5 justify-start">
+            <View className="gap-2">
+              <Text className="text-xs font-semibold text-muted-foreground">Hour (1 – 12):</Text>
+              <View className="-m-1 flex-row flex-wrap">
                 {HOURS.map((h) => {
                   const isSelected = selectedHour === h;
                   return (
-                    <TouchableOpacity
-                      key={h}
-                      onPress={() => setSelectedHour(h)}
-                      className={cn(
-                        'w-10 h-10 rounded-xl items-center justify-center border',
-                        isSelected
-                          ? 'bg-primary border-primary'
-                          : 'bg-secondary border-border'
-                      )}
-                    >
-                      <Text className={cn('text-xs font-bold font-sans', isSelected ? 'text-primary-foreground' : 'text-foreground')}>
-                        {h}
-                      </Text>
-                    </TouchableOpacity>
+                    <View key={h} className="w-1/6 p-1">
+                      <TouchableOpacity
+                        onPress={() => setSelectedHour(h)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isSelected }}
+                        className={cn('h-10', optionClass(isSelected))}
+                      >
+                        <Text className={optionTextClass(isSelected)}>
+                          {h}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
                   );
                 })}
               </View>
@@ -210,9 +230,9 @@ export const TimePicker = ({
 
             {/* Minute Picker */}
             <View className="gap-2">
-              <View className="flex-row items-center justify-between">
-                <Text className="text-xs font-bold font-sans text-muted-foreground">Minute (00 – 59):</Text>
-                <Text className="text-[11px] text-muted-foreground font-medium">Pick or type custom</Text>
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="text-xs font-semibold text-muted-foreground">Minute (00 – 59):</Text>
+                <Text className="text-2xs font-medium text-muted-foreground">Pick or type custom</Text>
               </View>
 
               {/* Quick Presets */}
@@ -223,14 +243,11 @@ export const TimePicker = ({
                     <TouchableOpacity
                       key={m}
                       onPress={() => setSelectedMinute(m)}
-                      className={cn(
-                        'flex-1 py-2 rounded-xl items-center justify-center border',
-                        isSelected
-                          ? 'bg-primary border-primary'
-                          : 'bg-secondary border-border'
-                      )}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      className={cn('h-10 flex-1', optionClass(isSelected))}
                     >
-                      <Text className={cn('text-xs font-bold font-sans', isSelected ? 'text-primary-foreground' : 'text-foreground')}>
+                      <Text className={optionTextClass(isSelected)}>
                         :{m}
                       </Text>
                     </TouchableOpacity>
@@ -239,8 +256,8 @@ export const TimePicker = ({
               </View>
 
               {/* Custom Minute Stepper & Input */}
-              <View className="flex-row items-center justify-between bg-muted/30 border border-border rounded-xl p-2 px-3 gap-2">
-                <Text className="text-xs font-semibold text-foreground flex-1">
+              <View className="flex-row items-center justify-between gap-2 rounded-xl bg-muted p-1.5 ps-3">
+                <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
                   Custom Minute:
                 </Text>
 
@@ -248,11 +265,12 @@ export const TimePicker = ({
                   <TouchableOpacity
                     onPress={() => handleMinuteStep(-1)}
                     activeOpacity={0.7}
-                    className="w-8 h-8 rounded-lg bg-card border border-border items-center justify-center active:bg-muted"
+                    className="h-10 w-10 items-center justify-center rounded-lg bg-card"
+                    hitSlop={{ top: 2, bottom: 2, left: 2 }}
                     accessibilityRole="button"
                     accessibilityLabel="Decrease minute"
                   >
-                    <Minus size={14} className="text-foreground" />
+                    <Minus size={16} className="text-foreground" />
                   </TouchableOpacity>
 
                   <TextInput
@@ -262,18 +280,20 @@ export const TimePicker = ({
                     keyboardType="number-pad"
                     maxLength={2}
                     placeholder="00"
-                    placeholderTextColor="#94a3b8"
-                    className="w-14 h-8 bg-card border border-border rounded-lg text-center font-mono font-bold text-sm text-foreground p-0"
+                    placeholderTextColor={colors.subtle}
+                    className="h-10 w-14 rounded-lg border border-input bg-card p-0 text-center text-sm font-bold text-foreground"
+                    style={{ fontVariant: ['tabular-nums'] }}
                   />
 
                   <TouchableOpacity
                     onPress={() => handleMinuteStep(1)}
                     activeOpacity={0.7}
-                    className="w-8 h-8 rounded-lg bg-card border border-border items-center justify-center active:bg-muted"
+                    className="h-10 w-10 items-center justify-center rounded-lg bg-card"
+                    hitSlop={{ top: 2, bottom: 2, right: 2 }}
                     accessibilityRole="button"
                     accessibilityLabel="Increase minute"
                   >
-                    <Plus size={14} className="text-foreground" />
+                    <Plus size={16} className="text-foreground" />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -287,14 +307,11 @@ export const TimePicker = ({
                   <TouchableOpacity
                     key={period}
                     onPress={() => setSelectedAmPm(period)}
-                    className={cn(
-                      'flex-1 py-2.5 rounded-xl items-center justify-center border',
-                      isSelected
-                        ? 'bg-primary border-primary'
-                        : 'bg-secondary border-border'
-                    )}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    className={cn('h-touch flex-1', optionClass(isSelected))}
                   >
-                    <Text className={cn('text-xs font-extrabold font-sans', isSelected ? 'text-primary-foreground' : 'text-foreground')}>
+                    <Text className={optionTextClass(isSelected)}>
                       {period}
                     </Text>
                   </TouchableOpacity>
@@ -303,12 +320,9 @@ export const TimePicker = ({
             </View>
 
             {/* Confirm CTA */}
-            <TouchableOpacity
-              onPress={handleConfirmTime}
-              className="bg-primary rounded-xl py-3 items-center mt-1 active:opacity-90"
-            >
-              <Text className="text-primary-foreground font-bold font-sans text-sm">Set Time</Text>
-            </TouchableOpacity>
+            <Button onPress={handleConfirmTime} className="mt-1">
+              Set Time
+            </Button>
           </View>
         </View>
       </Modal>

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Shield, Lock, Plug, MoreVertical, Users } from 'lucide-react-native';
+import { Lock, Plug, MoreVertical, Users } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { useTranslation, i18n } from '@/src/utils/i18n';
 import { RoleData } from '../services/roleService';
@@ -91,118 +92,107 @@ export const RoleCard: React.FC<RoleCardProps> = ({
     }
   };
 
+  const scopeInfo = getScopeBadge();
+
   return (
     <>
       <View
-        className={`mb-3 p-3.5 bg-card border border-border/80 rounded-2xl shadow-2xs ${className}`}
+        className={`mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}
       >
-        {/* Top Header: Avatar + Title & Description (Left) and Scope Badge + Overflow Menu (Right) */}
-        <View className="flex-row items-start justify-between">
-          {/* Left: Avatar + Title + Description */}
-          <View className="flex-row items-start flex-1 me-2">
-            {/* Circular Avatar */}
-            <View className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 items-center justify-center me-3 shrink-0 mt-0.5">
-              <Text className="text-xs font-bold text-primary">
-                {getInitials(role?.name)}
-              </Text>
-            </View>
-
-            {/* Title & Description */}
-            <View className="flex-1">
-              <Text
-                className="text-sm phone-md:text-base font-bold text-foreground tracking-tight"
-                numberOfLines={1}
-              >
-                {i18n.tRole(role?.name, role?.name || t('unnamed_role', 'Unnamed Role'))}
-              </Text>
-
-              <Text
-                className="text-2xs phone-md:text-xs text-muted-foreground mt-0.5"
-                numberOfLines={2}
-              >
-                {role?.description || t('no_description_provided', 'No description provided.')}
-              </Text>
-            </View>
+        {/* Top Header: Avatar + Title & Description (Left) and Overflow Menu (Right) */}
+        <View className="flex-row items-start gap-3">
+          {/* Circular Avatar */}
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <Text className="text-xs font-bold text-primary-ink">
+              {getInitials(role?.name)}
+            </Text>
           </View>
 
-          {/* Right: Scope Badge & Single ⋯ Overflow Menu */}
-          <View className="flex-row items-center gap-2 shrink-0">
-            {(() => {
-              const scopeInfo = getScopeBadge();
-              return (
-                <StatusBadge
-                  label={scopeInfo.label}
-                  variant={scopeInfo.variant}
-                  className="py-0.5 px-2"
-                />
-              );
-            })()}
+          {/* Title & Description */}
+          <View className="min-w-0 flex-1">
+            <Text
+              className="text-base font-semibold tracking-tight text-foreground"
+              numberOfLines={1}
+            >
+              {i18n.tRole(role?.name, role?.name || t('unnamed_role', 'Unnamed Role'))}
+            </Text>
 
-            {canEdit || canDelete ? (
+            <Text
+              className="mt-0.5 text-xs text-muted-foreground"
+              numberOfLines={2}
+            >
+              {role?.description || t('no_description_provided', 'No description provided.')}
+            </Text>
+          </View>
+
+          {canEdit || canDelete ? (
             <TouchableOpacity
               onPress={handleMenuPress}
               activeOpacity={0.7}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              className="w-8 h-8 rounded-full items-center justify-center bg-secondary/80 border border-border/60 active:bg-secondary"
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={`More options for ${role?.name}`}
             >
-              <MoreVertical size={16} className="text-foreground" />
+              <Icon as={MoreVertical} size={18} className="text-foreground" />
             </TouchableOpacity>
-            ) : null}
-          </View>
+          ) : null}
         </View>
 
-        {/* Bottom Section: Permissions & Metadata Badges */}
-        <View className="mt-3 pt-2.5 border-t border-border/50 flex-row items-center justify-between flex-wrap gap-2">
-          <View className="flex-row items-center gap-1.5 flex-wrap">
-            {/* Permissions Badge */}
-            <View className="flex-row items-center gap-1 bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full">
-              <Lock size={10} className="text-primary" />
-              <Text className="text-micro font-bold text-primary">
-                {permissionsCount} {permissionsCount === 1 ? t('permission_singular', 'Permission') : t('permissions_plural', 'Permissions')}
+        {/* Bottom Section: Scope, Permissions & Metadata Badges */}
+        <View className="mt-3 flex-row flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">
+          <StatusBadge
+            label={scopeInfo.label}
+            variant={scopeInfo.variant}
+            className="py-0.5 px-2"
+          />
+
+          {/* Permissions Badge */}
+          <View className="flex-row items-center gap-1 rounded-full bg-primary/10 px-2 py-1">
+            <Icon as={Lock} size={12} className="text-primary-ink" />
+            <Text className="text-2xs font-bold text-primary-ink">
+              {permissionsCount} {permissionsCount === 1 ? t('permission_singular', 'Permission') : t('permissions_plural', 'Permissions')}
+            </Text>
+          </View>
+
+          {/* Staff Role Badge (only if role is actually staff scoped) */}
+          {isStaff ? (
+            <View className="flex-row items-center gap-1 rounded-full bg-warning-soft px-2 py-1">
+              <Text className="text-2xs font-bold text-warning">
+                {t('staff_role_badge', 'Staff Member')}
               </Text>
             </View>
+          ) : null}
 
-            {/* Staff Role Badge (only if role is actually staff scoped) */}
-            {isStaff ? (
-              <View className="flex-row items-center gap-1 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
-                <Text className="text-micro font-bold text-amber-600 dark:text-amber-400">
-                  {t('staff_role_badge', 'Staff Member')}
-                </Text>
-              </View>
-            ) : null}
+          {/* Shared roles belong to the platform and are read-only here */}
+          {role?.isShared ? (
+            <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
+              <Icon as={Lock} size={12} className="text-muted-foreground" />
+              <Text className="text-2xs font-bold text-muted-foreground">
+                {t('shared_role_badge', 'Shared')}
+              </Text>
+            </View>
+          ) : null}
 
-            {/* Shared roles belong to the platform and are read-only here */}
-            {role?.isShared ? (
-              <View className="flex-row items-center gap-1 bg-slate-500/10 border border-slate-500/20 px-2 py-0.5 rounded-full">
-                <Lock size={10} className="text-muted-foreground" />
-                <Text className="text-micro font-bold text-muted-foreground">
-                  {t('shared_role_badge', 'Shared')}
-                </Text>
-              </View>
-            ) : null}
+          {/* Integrations Badge */}
+          {mappingsCount > 0 ? (
+            <View className="flex-row items-center gap-1 rounded-full bg-success-soft px-2 py-1">
+              <Icon as={Plug} size={12} className="text-success" />
+              <Text className="text-2xs font-bold text-success">
+                {mappingsCount} {mappingsCount === 1 ? t('integration_singular', 'Integration') : t('integrations_plural', 'Integrations')}
+              </Text>
+            </View>
+          ) : null}
 
-            {/* Integrations Badge */}
-            {mappingsCount > 0 ? (
-              <View className="flex-row items-center gap-1 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                <Plug size={10} color="#10b981" />
-                <Text className="text-micro font-bold text-emerald-600 dark:text-emerald-400">
-                  {mappingsCount} {mappingsCount === 1 ? t('integration_singular', 'Integration') : t('integrations_plural', 'Integrations')}
-                </Text>
-              </View>
-            ) : null}
-
-            {/* Users Count Badge (if available) */}
-            {typeof usersCount === 'number' ? (
-              <View className="flex-row items-center gap-1 bg-muted/60 border border-border/60 px-2 py-0.5 rounded-full">
-                <Users size={10} className="text-muted-foreground" />
-                <Text className="text-micro font-semibold text-muted-foreground">
-                  {usersCount} {usersCount === 1 ? t('user_singular', 'User') : t('users_plural', 'Users')}
-                </Text>
-              </View>
-            ) : null}
-          </View>
+          {/* Users Count Badge (if available) */}
+          {typeof usersCount === 'number' ? (
+            <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
+              <Icon as={Users} size={12} className="text-muted-foreground" />
+              <Text className="text-2xs font-semibold text-muted-foreground">
+                {usersCount} {usersCount === 1 ? t('user_singular', 'User') : t('users_plural', 'Users')}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </View>
 

@@ -34,6 +34,7 @@ import {
   StateData,
 } from '../data/locationData';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { useTheme } from '@/lib/theme';
 
 export interface LocationPickerModalProps {
   visible: boolean;
@@ -50,6 +51,7 @@ export function LocationPickerModal({
   currentValue = '',
   onSelectLocation,
 }: LocationPickerModalProps) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
 
   const [step, setStep] = useState<PickerStep>('country');
@@ -219,34 +221,37 @@ export function LocationPickerModal({
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 justify-end bg-black/60"
+        className="flex-1 justify-end"
+        style={{ backgroundColor: colors.overlay }}
       >
         <Pressable className="absolute inset-0" onPress={onClose} />
 
-        <View className="bg-card rounded-t-3xl border-t border-border overflow-hidden max-h-[90%] shrink shadow-2xl">
+        <View className="max-h-[90%] w-full max-w-[640px] shrink self-center overflow-hidden rounded-t-3xl bg-popover shadow-2xl">
           <SheetGrabHandle onClose={onClose} />
 
           {/* Modal Header */}
-          <View className="px-5 pt-1 pb-3 flex-row items-center justify-between border-b border-border/60">
-            <View className="flex-row items-center gap-2.5 flex-1 me-2">
+          <View className="flex-row items-center justify-between border-b border-border px-5 pb-3 pt-1">
+            <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
               {step !== 'country' ? (
                 <Pressable
                   onPress={() => {
                     if (step === 'city') setStep('state');
                     else if (step === 'state') setStep('country');
                   }}
-                  className="p-1.5 rounded-xl bg-secondary/80 active:bg-secondary border border-border/60"
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  className="size-9 items-center justify-center rounded-full bg-muted active:bg-secondary"
                   accessibilityLabel="Go Back"
                 >
                   <ArrowLeft size={16} className="text-foreground" />
                 </Pressable>
               ) : (
-                <View className="size-8 rounded-xl bg-primary/10 items-center justify-center border border-primary/20">
+                <View className="size-9 items-center justify-center rounded-xl bg-primary/10">
                   <MapPin size={18} className="text-primary" />
                 </View>
               )}
               <View className="flex-1">
-                <Text className="text-base font-bold text-foreground">
+                <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
                   {step === 'country' && t('select_country', 'Select Country')}
                   {step === 'state' && `${selectedCountry?.flag || ''} ${t('select_state', 'Select State / Region')}`}
                   {step === 'city' && t('select_city', 'Select City / Area')}
@@ -261,7 +266,9 @@ export function LocationPickerModal({
 
             <Pressable
               onPress={onClose}
-              className="size-8 rounded-full bg-secondary/80 items-center justify-center active:bg-secondary border border-border/60"
+              hitSlop={8}
+              accessibilityRole="button"
+              className="size-9 items-center justify-center rounded-full bg-muted active:bg-secondary"
               accessibilityLabel="Close"
             >
               <X size={16} className="text-muted-foreground" />
@@ -269,12 +276,12 @@ export function LocationPickerModal({
           </View>
 
           {/* Breadcrumb Steps Navigation */}
-          <View className="flex-row items-center px-5 py-2 bg-muted/20 border-b border-border/40 gap-1.5">
+          <View className="flex-row items-center gap-1.5 border-b border-border px-5 py-2">
             <Pressable
               onPress={() => setStep('country')}
-              className={`px-2.5 py-1 rounded-lg ${step === 'country' ? 'bg-primary/15 border border-primary/30' : 'bg-transparent'}`}
+              className={`px-2.5 py-1 rounded-lg ${step === 'country' ? 'bg-secondary' : 'bg-transparent'}`}
             >
-              <Text className={`text-xs font-semibold ${step === 'country' ? 'text-primary' : 'text-muted-foreground'}`}>
+              <Text className={`text-xs font-semibold ${step === 'country' ? 'text-primary-ink' : 'text-muted-foreground'}`}>
                 1. {selectedCountry ? selectedCountry.name : t('country', 'Country')}
               </Text>
             </Pressable>
@@ -284,17 +291,17 @@ export function LocationPickerModal({
             <Pressable
               disabled={!selectedCountry}
               onPress={() => setStep('state')}
-              className={`px-2.5 py-1 rounded-lg ${step === 'state' ? 'bg-primary/15 border border-primary/30' : 'bg-transparent'}`}
+              className={`px-2.5 py-1 rounded-lg ${step === 'state' ? 'bg-secondary' : 'bg-transparent'}`}
             >
-              <Text className={`text-xs font-semibold ${step === 'state' ? 'text-primary' : selectedCountry ? 'text-foreground' : 'text-muted-foreground/40'}`}>
+              <Text className={`text-xs font-semibold ${step === 'state' ? 'text-primary-ink' : selectedCountry ? 'text-foreground' : 'text-muted-foreground/40'}`}>
                 2. {selectedState ? selectedState.name : t('state', 'State')}
               </Text>
             </Pressable>
 
             <ChevronRight size={12} className="text-muted-foreground/60" />
 
-            <View className={`px-2.5 py-1 rounded-lg ${step === 'city' ? 'bg-primary/15 border border-primary/30' : 'bg-transparent'}`}>
-              <Text className={`text-xs font-semibold ${step === 'city' ? 'text-primary' : 'text-muted-foreground/40'}`}>
+            <View className={`px-2.5 py-1 rounded-lg ${step === 'city' ? 'bg-secondary' : 'bg-transparent'}`}>
+              <Text className={`text-xs font-semibold ${step === 'city' ? 'text-primary-ink' : 'text-muted-foreground/40'}`}>
                 3. {selectedCity ? selectedCity : t('city', 'City')}
               </Text>
             </View>
@@ -305,10 +312,11 @@ export function LocationPickerModal({
             <Pressable
               onPress={handleDetectCurrentLocation}
               disabled={isDetectingLocation}
-              className="flex-row items-center justify-between p-3 rounded-2xl bg-primary/10 border border-primary/30 active:bg-primary/20 shadow-2xs"
+              accessibilityRole="button"
+              className="min-h-[52px] flex-row items-center justify-between rounded-2xl bg-secondary p-3 active:opacity-80"
             >
-              <View className="flex-row items-center gap-2.5 flex-1 me-2">
-                <View className="size-9 rounded-xl bg-primary/20 items-center justify-center border border-primary/30">
+              <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
+                <View className="size-10 items-center justify-center rounded-xl bg-card">
                   {isDetectingLocation ? (
                     <AppLoader variant="inline" />
                   ) : (
@@ -330,15 +338,15 @@ export function LocationPickerModal({
             </Pressable>
 
             {locationError && (
-              <View className="mt-2 p-2.5 bg-destructive/10 border border-destructive/20 rounded-xl">
-                <Text className="text-xs text-destructive font-medium">{locationError}</Text>
+              <View accessibilityRole="alert" className="mt-2 rounded-xl border border-danger/20 bg-danger-soft p-2.5">
+                <Text className="text-xs font-medium text-danger">{locationError}</Text>
               </View>
             )}
           </View>
 
           {/* Quick Popular Locations Section */}
           <View className="px-5 py-2">
-            <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-2">
               {t('popular_locations', 'Popular Locations')}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-1.5 pb-1">
@@ -361,7 +369,7 @@ export function LocationPickerModal({
 
           {/* Search Bar */}
           <View className="px-5 py-2">
-            <View className="flex-row items-center bg-secondary/60 rounded-xl border border-border/80 px-3 py-2">
+            <View className="min-h-touch flex-row items-center rounded-xl border border-input bg-card px-3 py-2">
               <Search size={16} className="text-muted-foreground me-2" />
               <RNTextInput
                 value={searchQuery}
@@ -373,12 +381,12 @@ export function LocationPickerModal({
                     ? t('search_state', 'Search state / province...')
                     : t('search_city', 'Search city / locality...')
                 }
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor={colors.subtle}
                 className="flex-1 text-sm text-foreground py-0.5 outline-none font-medium"
                 autoCapitalize="none"
               />
               {searchQuery ? (
-                <Pressable onPress={() => setSearchQuery('')} className="p-1">
+                <Pressable onPress={() => setSearchQuery('')} hitSlop={12} accessibilityRole="button" className="p-1">
                   <X size={14} className="text-muted-foreground" />
                 </Pressable>
               ) : null}
@@ -395,7 +403,7 @@ export function LocationPickerModal({
             {/* If searching globally and has direct multi-tier matches */}
             {searchQuery.trim().length >= 2 && directSearchMatches.length > 0 && (
               <View className="mb-4">
-                <Text className="text-xs font-bold text-primary uppercase tracking-wider mb-2">
+                <Text className="mb-2 text-micro font-bold uppercase tracking-widest text-primary-ink">
                   {t('search_results', 'Instant Location Results')} ({directSearchMatches.length})
                 </Text>
                 <View className="gap-1.5">
@@ -403,9 +411,10 @@ export function LocationPickerModal({
                     <Pressable
                       key={`${item.formatted}-${idx}`}
                       onPress={() => handleSelectQuickLocation(item.formatted)}
-                      className="flex-row items-center justify-between p-3 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
+                      accessibilityRole="button"
+                      className="min-h-[52px] flex-row items-center justify-between rounded-xl border border-border/60 bg-card p-3 active:bg-secondary"
                     >
-                      <View className="flex-row items-center gap-2.5 flex-1 me-2">
+                      <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
                         <MapPin size={15} className="text-primary shrink-0" />
                         <View className="flex-1">
                           <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
@@ -426,7 +435,7 @@ export function LocationPickerModal({
             {/* STEP 1: Country Selection */}
             {step === 'country' && (
               <View className="gap-1.5 pb-4">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
                   {t('all_countries', 'All Countries')} ({filteredCountries.length})
                 </Text>
                 {filteredCountries.map((c) => {
@@ -435,10 +444,11 @@ export function LocationPickerModal({
                     <Pressable
                       key={c.code}
                       onPress={() => handleSelectCountry(c)}
-                      className={`flex-row items-center justify-between p-3 rounded-xl border ${
+                      accessibilityRole="button"
+                      className={`min-h-[52px] flex-row items-center justify-between p-3 rounded-xl border ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
-                          : 'bg-card border-border/70 active:bg-secondary/60'
+                          : 'bg-card border-border/60 active:bg-secondary'
                       }`}
                     >
                       <View className="flex-row items-center gap-3">
@@ -463,7 +473,7 @@ export function LocationPickerModal({
             {step === 'state' && selectedCountry && (
               <View className="gap-1.5 pb-4">
                 <View className="flex-row items-center justify-between mb-1">
-                  <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                     {selectedCountry.flag} {selectedCountry.name} {t('states_provinces', 'States / Provinces')}
                   </Text>
                   <Text className="text-xs text-muted-foreground font-medium">
@@ -477,10 +487,11 @@ export function LocationPickerModal({
                     <Pressable
                       key={s.name}
                       onPress={() => handleSelectState(s)}
-                      className={`flex-row items-center justify-between p-3 rounded-xl border ${
+                      accessibilityRole="button"
+                      className={`min-h-[52px] flex-row items-center justify-between p-3 rounded-xl border ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
-                          : 'bg-card border-border/70 active:bg-secondary/60'
+                          : 'bg-card border-border/60 active:bg-secondary'
                       }`}
                     >
                       <View className="flex-row items-center gap-2.5">
@@ -504,7 +515,7 @@ export function LocationPickerModal({
             {/* STEP 3: City Selection + Custom City input */}
             {step === 'city' && selectedState && selectedCountry && (
               <View className="gap-2.5 pb-4">
-                <View className="p-3 bg-secondary/50 rounded-xl border border-border/80">
+                <View className="rounded-xl bg-muted p-3">
                   <Text className="text-xs font-bold text-foreground mb-1">
                     {t('enter_custom_city', 'Enter Specific City / Town / Locality')}
                   </Text>
@@ -513,8 +524,8 @@ export function LocationPickerModal({
                       value={customCity}
                       onChangeText={setCustomCity}
                       placeholder={t('eg_locality', 'e.g. Indiranagar, Whitefield, Downtown')}
-                      placeholderTextColor="#9ca3af"
-                      className="flex-1 bg-card rounded-xl px-3 py-2 text-sm text-foreground border border-border"
+                      placeholderTextColor={colors.subtle}
+                      className="min-h-touch flex-1 rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground"
                     />
                     <Button
                       size="sm"
@@ -523,12 +534,12 @@ export function LocationPickerModal({
                       onPress={handleConfirmCustomCity}
                       className="px-3"
                     >
-                      <Text className="text-xs font-bold text-white">{t('apply', 'Apply')}</Text>
+                      <Text className="text-xs font-bold text-primary-foreground">{t('apply', 'Apply')}</Text>
                     </Button>
                   </View>
                 </View>
 
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mt-1">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mt-1">
                   {t('popular_cities_in', 'Major Cities in')} {selectedState.name}
                 </Text>
 
@@ -539,10 +550,11 @@ export function LocationPickerModal({
                       <Pressable
                         key={city}
                         onPress={() => handleSelectCity(city)}
-                        className={`flex-row items-center justify-between p-3 rounded-xl border ${
+                        accessibilityRole="button"
+                      className={`min-h-[52px] flex-row items-center justify-between p-3 rounded-xl border ${
                           isSelected
                             ? 'bg-primary/10 border-primary'
-                            : 'bg-card border-border/70 active:bg-secondary/60'
+                            : 'bg-card border-border/60 active:bg-secondary'
                         }`}
                       >
                         <View className="flex-row items-center gap-2.5">
@@ -565,7 +577,7 @@ export function LocationPickerModal({
           </ScrollView>
 
           {/* Footer action row if a selection is in progress */}
-          <View className="px-4 pt-4 pb-10 border-t border-border/60 bg-card flex-row items-center justify-between gap-2">
+          <View className="flex-row items-center justify-between gap-2 border-t border-border bg-popover px-4 pb-10 pt-4">
             <Button
               variant="outline"
               size="default"

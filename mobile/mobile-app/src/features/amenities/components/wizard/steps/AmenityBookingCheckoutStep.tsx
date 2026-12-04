@@ -133,7 +133,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
               <Clock size={18} className={isHoldExpired ? 'text-destructive' : 'text-primary'} />
-              <Text className={`font-bold text-xs ${isHoldExpired ? 'text-destructive' : 'text-primary'}`}>
+              <Text className={`font-bold text-xs ${isHoldExpired ? 'text-destructive' : 'text-primary-ink'}`}>
                 {isHoldExpired
                   ? t('amenity_booking_hold_expired', 'Hold expired')
                   : t('amenity_booking_hold_active', 'Your time is held')}
@@ -192,13 +192,13 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
 
       {/* Approval Required Warning */}
       {requiresApproval && (
-        <View className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex-row items-center gap-3">
-          <AlertCircle size={20} className="text-amber-600 dark:text-amber-400 shrink-0" />
+        <View className="p-3.5 rounded-2xl bg-warning-soft border border-warning/20 flex-row items-center gap-3">
+          <AlertCircle size={20} className="text-warning shrink-0" />
           <View className="flex-1">
-            <Text className="text-xs font-bold text-amber-800 dark:text-amber-300">
+            <Text className="text-xs font-bold text-warning">
               {t('approval_required', 'Requires Community Approval')}
             </Text>
-            <Text className="text-[11px] text-amber-700 dark:text-amber-400 mt-0.5">
+            <Text className="text-2xs text-warning mt-0.5">
               {t('approval_required_desc', 'Your booking will be reviewed by community management before access passes are released.')}
             </Text>
           </View>
@@ -257,7 +257,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
             <DetailRow
               label={t('total', 'Total Amount')}
               value={
-                <Text className="font-bold text-sm text-primary">
+                <Text className="font-bold text-sm text-primary-ink">
                   {pricingSnapshot.totalAmount === 0
                     ? t('free_access', 'Free Access')
                     : money(pricingSnapshot.totalAmount, currency)}

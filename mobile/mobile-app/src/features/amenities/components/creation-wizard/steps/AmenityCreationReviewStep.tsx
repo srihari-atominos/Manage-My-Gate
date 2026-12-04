@@ -86,13 +86,13 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
       {/* Prominent Publish Error Banner */}
       {publishError ? (
-        <View className="bg-destructive/15 border border-destructive/40 rounded-2xl p-4 flex-row items-start gap-3 shadow-xs">
-          <AlertCircle size={20} className="text-destructive shrink-0 mt-0.5" />
+        <View accessibilityRole="alert" className="bg-danger-soft border border-danger/20 rounded-xl p-3.5 flex-row items-start gap-3">
+          <AlertCircle size={20} className="text-danger shrink-0 mt-0.5" />
           <View className="flex-1 gap-1">
-            <Text className="text-sm font-bold text-destructive">
+            <Text className="text-sm font-bold text-danger">
               Unable to Publish Facility
             </Text>
-            <Text className="text-xs text-destructive font-medium leading-relaxed">
+            <Text className="text-xs text-foreground font-medium">
               {publishError}
             </Text>
           </View>
@@ -101,28 +101,28 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
       {/* Warning Banner if Location is missing */}
       {!form.location?.trim() && (
-        <View className="bg-destructive/10 border border-destructive/30 rounded-2xl p-3.5 flex-row items-center gap-2.5">
-          <AlertCircle size={18} className="text-destructive shrink-0" />
-          <Text className="text-xs text-destructive font-semibold flex-1">
+        <View className="bg-danger-soft border border-danger/20 rounded-xl p-3.5 flex-row items-center gap-2.5">
+          <AlertCircle size={18} className="text-danger shrink-0" />
+          <Text className="text-xs text-foreground font-semibold flex-1">
             Location / Zone is required to publish this facility. Return to Basic Information to enter location.
           </Text>
         </View>
       )}
 
       {/* Main Review Card */}
-      <View className="bg-card rounded-3xl border border-border overflow-hidden shadow-xs">
+      <View className="bg-card rounded-2xl border border-border/60 overflow-hidden shadow-xs">
         {/* Cover Photo / Header Banner */}
         {form.imageUrl ? (
-          <View className="h-36 w-full relative">
+          <View className="h-44 w-full relative">
             <Image
               source={{ uri: form.imageUrl }}
               className="w-full h-full"
               resizeMode="cover"
             />
-            <View className="absolute inset-0 bg-black/40" />
-            <View className="absolute bottom-3 start-4 end-4 flex-row items-center justify-between">
-              <View className="gap-0.5">
-                <Text className="text-lg font-bold text-white shadow-xs">
+            <View className="absolute inset-0 bg-navy/45" />
+            <View className="absolute bottom-3 start-4 end-4 flex-row items-end justify-between gap-3">
+              <View className="flex-1 min-w-0 gap-0.5">
+                <Text className="text-lg font-bold tracking-tight text-white" numberOfLines={2}>
                   {form.name || 'Unnamed Facility'}
                 </Text>
                 <Text className="text-xs text-white/90">
@@ -130,22 +130,22 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
                 </Text>
               </View>
 
-              <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-primary-foreground">
-                <IconComp size={12} color="#fff" />
-                <Text className="text-xs font-bold text-white">
+              <View className="shrink-0 flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-primary">
+                <IconComp size={12} className="text-primary-foreground" />
+                <Text className="text-xs font-bold text-primary-foreground">
                   {archetypeMeta.label}
                 </Text>
               </View>
             </View>
           </View>
         ) : (
-          <View className="p-4 pb-2 flex-row items-start justify-between border-b border-border/60">
-            <View className="gap-1 flex-1">
-              <Text className="text-xl font-bold text-foreground">
+          <View className="p-4 pb-3 flex-row items-start justify-between gap-3 border-b border-border/60">
+            <View className="gap-1 flex-1 min-w-0">
+              <Text className="text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
                 {form.name || 'Unnamed Facility'}
               </Text>
               <View className="flex-row items-center gap-2">
-                <Text className="text-xs font-semibold text-primary">
+                <Text className="text-xs font-semibold text-primary-ink">
                   {form.code || 'NO-CODE'}
                 </Text>
                 <Text variant="muted" className="text-xs">•</Text>
@@ -155,9 +155,9 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
               </View>
             </View>
 
-            <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20">
+            <View className="shrink-0 flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10">
               <IconComp size={13} className="text-primary" />
-              <Text className="text-xs font-bold text-primary">
+              <Text className="text-xs font-bold text-primary-ink">
                 {archetypeMeta.label}
               </Text>
             </View>
@@ -166,24 +166,24 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
         <View className="p-4 gap-4">
           {/* Location & Status Row */}
-          <View className="flex-row items-center justify-between py-2 border-b border-border/60">
-            <View className="flex-row items-center gap-2">
+          <View className="flex-row items-center justify-between gap-3 pb-3 border-b border-border/60">
+            <View className="flex-1 min-w-0 flex-row items-center gap-2">
               <MapPin
                 size={16}
-                className={form.location?.trim() ? 'text-muted-foreground' : 'text-destructive'}
+                className={form.location?.trim() ? 'text-muted-foreground' : 'text-danger'}
               />
               <Text
                 className={cn(
-                  'text-xs font-semibold',
-                  form.location?.trim() ? 'text-foreground' : 'text-destructive font-bold'
+                  'flex-1 text-xs font-semibold',
+                  form.location?.trim() ? 'text-foreground' : 'text-danger font-bold'
                 )}
               >
                 {form.location?.trim() || 'Location / Zone Required *'}
               </Text>
             </View>
 
-            <View className="px-2.5 py-0.5 rounded-full bg-muted border border-border">
-              <Text className="text-[11px] font-bold text-foreground capitalize">
+            <View className="px-2.5 py-0.5 rounded-full bg-muted">
+              <Text className="text-2xs font-bold text-foreground capitalize">
                 {form.status}
               </Text>
             </View>
@@ -199,7 +199,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
               <Text className="text-xs text-muted-foreground">
                 {form.openTime || '06:00'} to {form.closeTime || '22:00'}
               </Text>
-              <Text className="text-[11px] text-primary/80 font-medium">
+              <Text className="text-2xs text-primary-ink font-medium">
                 Active on: {activeDayNames || 'All Days'}
               </Text>
             </View>
@@ -301,7 +301,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
           )}
 
           {/* Pricing & Deposit */}
-          <View className="flex-row items-start gap-3 pt-2 border-t border-border/60">
+          <View className="flex-row items-start gap-3 pt-4 border-t border-border/60">
             <CircleDollarSign size={18} className="text-primary mt-0.5 shrink-0" />
             <View className="flex-1 gap-0.5">
               <Text className="text-xs font-bold text-foreground">
@@ -344,9 +344,9 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
       </View>
 
       {/* Confirmation Readiness Note */}
-      <View className="bg-emerald-500/10 p-4 rounded-3xl border border-emerald-500/20 flex-row gap-3 items-center">
-        <Check size={20} className="text-emerald-600 shrink-0" />
-        <Text className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex-1 leading-4">
+      <View className="bg-success-soft p-3.5 rounded-xl border border-success/20 flex-row gap-3 items-center">
+        <Check size={20} className="text-success shrink-0" />
+        <Text className="text-xs font-semibold text-foreground flex-1">
           All specifications validated. Tap 'Publish Facility' to make this amenity live in the resident catalog.
         </Text>
       </View>

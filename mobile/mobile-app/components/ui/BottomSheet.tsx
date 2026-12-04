@@ -17,6 +17,8 @@ import { SheetGrabHandle } from './SheetGrabHandle';
 import { KeyboardAwareScrollView } from '../layout/KeyboardAwareScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboard } from '../layout/useKeyboard';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 
 export interface AppBottomSheetProps {
   visible: boolean;
@@ -32,14 +34,12 @@ export interface AppBottomSheetProps {
 }
 
 const bottomSheetHeaderVariants = cva(
-  'w-full pb-2.5 border-b border-border/80 items-center justify-between flex-row px-5 py-3.5'
+  'w-full flex-row items-center justify-between border-b border-border px-4 pb-3 pt-1'
 );
 
 const bottomSheetTitleVariants = cva(
-  'text-[17px] font-bold font-sans text-foreground tracking-tight'
+  'text-lg font-bold tracking-tight text-foreground'
 );
-
-const bottomSheetContentVariants = cva('px-4 pb-6');
 
 function BottomSheet({
   visible,
@@ -56,6 +56,8 @@ function BottomSheet({
   const screenHeight = Dimensions.get('screen')?.height || windowHeight;
   const insets = useSafeAreaInsets();
   const { keyboardShown, keyboardHeight } = useKeyboard();
+  const { colors } = useTheme();
+  const { sheetMaxWidth } = useResponsive();
   if (!visible) return null;
 
   // On Android with statusBarTranslucent={false}, windowHeight shrinks automatically on keyboard open (adjustResize).
@@ -123,12 +125,13 @@ function BottomSheet({
         }}
       >
         {/* Backdrop */}
-        <Pressable 
-          className="absolute inset-0 bg-black/60" 
-          style={{ zIndex: 1 }}
-          onPress={handleClose} 
+        <Pressable
+          className="absolute inset-0"
+          style={{ zIndex: 1, backgroundColor: colors.overlay }}
+          onPress={handleClose}
+          accessible={false}
         />
-        
+
         {/* Content Box */}
         <View
           style={[
@@ -136,13 +139,13 @@ function BottomSheet({
               height: resolvedHeight,
               maxHeight: effectiveMaxHeight,
               minHeight: Math.min(280, effectiveMaxHeight),
-              maxWidth: '100%',
+              maxWidth: sheetMaxWidth ?? '100%',
               zIndex: 10,
               elevation: 10,
             },
             contentContainerStyle,
           ]}
-          className="bg-card border-t border-border/80 rounded-t-3xl sm:rounded-3xl sm:border sm:mb-4 shadow-2xl overflow-hidden flex-col w-full max-w-md mx-auto"
+          className="mx-auto w-full flex-col overflow-hidden rounded-t-3xl bg-popover shadow-2xl"
         >
           {/* Top grab handle */}
           <SheetGrabHandle onClose={handleClose} />
@@ -151,21 +154,22 @@ function BottomSheet({
           {Boolean(title) && (
             <View className={bottomSheetHeaderVariants()}>
               <Text
-                className={`${bottomSheetTitleVariants()} flex-1 min-w-0 me-3`}
+                className={`${bottomSheetTitleVariants()} me-3 min-w-0 flex-1`}
                 numberOfLines={1}
                 minimumFontScale={0.75}
+                accessibilityRole="header"
               >
                 {title}
               </Text>
               <TouchableOpacity
                 onPress={handleClose}
                 activeOpacity={0.7}
-                className="p-1.5 rounded-full bg-secondary border border-border/60"
-                hitSlop={10}
+                className="h-9 w-9 items-center justify-center rounded-full bg-muted"
+                hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Close"
               >
-                <X size={16} className="text-foreground" />
+                <X size={18} color={colors.foreground} />
               </TouchableOpacity>
             </View>
           )}
@@ -176,7 +180,7 @@ function BottomSheet({
               style={{ flex: 1 }}
               extraScrollHeight={48}
               contentContainerStyle={[
-                { paddingHorizontal: 16, paddingTop: 12, paddingBottom: Math.max(insets.bottom + 24, 48), flexGrow: 1 },
+                { paddingHorizontal: 16, paddingTop: 16, paddingBottom: Math.max(insets.bottom + 24, 48), flexGrow: 1 },
                 contentContainerStyle,
               ]}
               showsVerticalScrollIndicator={true}
@@ -192,14 +196,14 @@ function BottomSheet({
           ) : (
             <View
               style={[{ flex: 1, paddingHorizontal: 12, paddingTop: 8 }, contentContainerStyle]}
-              className="flex-1 flex-col overflow-hidden w-full"
+              className="w-full flex-1 flex-col overflow-hidden"
             >
               {children}
             </View>
           )}
           {footer && (
             <View
-              className="pt-3 px-4 border-t border-border/80 bg-card"
+              className="border-t border-border bg-popover px-4 pt-3"
               style={{ paddingBottom: Math.max(insets.bottom, 16) }}
             >
               {footer}

@@ -1,10 +1,12 @@
 import React from 'react';
-import { View, TouchableOpacity, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { User, Users, Car, Package, Wrench, ChevronRight } from 'lucide-react-native';
 import { PassTypeKey } from '../../mocks/visitorMocks';
 import { useTranslation } from '@/src/utils/i18n';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { PressableScale } from '@/lib/theme';
 
 export interface InvitationOption {
   type: PassTypeKey;
@@ -64,51 +66,51 @@ export const VisitorInvitationTypeSheet: React.FC<VisitorInvitationTypeSheetProp
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('select_invitation_type', 'Select Invitation Type')}>
-      <View className="gap-2.5 sm:gap-3 pb-8">
-        <Text variant="muted" className="text-xs text-muted-foreground px-1 leading-relaxed mb-0.5">
+      <View className="gap-3 pb-8">
+        <Text className="text-xs font-medium text-muted-foreground px-1 leading-snug">
           {t('select_visitor_pass_type_desc', 'Choose the type of visitor pass to generate the appropriate multi-step entry approval.')}
         </Text>
 
+        <AdaptiveGrid columns={{ phone: 1, tablet: 2 }} gap={12}>
         {INVITATION_OPTIONS.map((option) => {
           const IconComp = option.icon;
           return (
-            <TouchableOpacity
+            <PressableScale
               key={option.type}
               onPress={() => {
                 onSelectType(option.type);
                 onClose();
               }}
-              activeOpacity={0.7}
-              className="flex-row items-start bg-card border border-border/80 rounded-2xl p-3.5 sm:p-4 gap-3 sm:gap-3.5 active:bg-muted/30 shadow-2xs"
+              accessibilityRole="button"
+              className="min-h-[76px] flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs active:bg-muted/40"
             >
-              <View className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 items-center justify-center shrink-0 mt-0.5">
+              <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
                 <IconComp size={20} className="text-primary" />
               </View>
 
-              <View className="flex-1 min-w-0 gap-1">
-                <View className="flex-row items-center flex-wrap gap-1.5 sm:gap-2">
-                  <Text className="text-sm sm:text-base font-bold text-foreground">
+              <View className="flex-1 min-w-0 gap-0.5">
+                <View className="flex-row flex-wrap items-center gap-2">
+                  <Text className="text-base font-semibold text-foreground">
                     {translateText(option.title)}
                   </Text>
                   {option.badge ? (
-                    <View className="bg-secondary px-2 py-0.5 rounded-full border border-border shrink-0">
-                      <Text className="text-[10px] font-semibold text-secondary-foreground">
+                    <View className="shrink-0 rounded-full bg-secondary px-2 py-0.5">
+                      <Text className="text-2xs font-semibold text-secondary-foreground">
                         {translateText(option.badge)}
                       </Text>
                     </View>
                   ) : null}
                 </View>
-                <Text variant="muted" className="text-xs text-muted-foreground leading-5">
+                <Text className="text-xs font-medium leading-snug text-muted-foreground">
                   {translateText(option.description)}
                 </Text>
               </View>
 
-              <View className="self-center shrink-0 ms-1">
-                <ChevronRight size={18} className="text-muted-foreground" />
-              </View>
-            </TouchableOpacity>
+              <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
+            </PressableScale>
           );
         })}
+        </AdaptiveGrid>
       </View>
     </BottomSheet>
   );

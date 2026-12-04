@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { MOCK_SERVICE_TYPES } from '../../mocks/visitorMocks';
 import { Wrench, Check } from 'lucide-react-native';
@@ -13,8 +15,9 @@ export const ServiceTypeStep: React.FC<ServiceTypeStepProps> = ({
   selectedService,
   onSelectService,
 }) => {
+  const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Select Service Category
@@ -28,10 +31,11 @@ export const ServiceTypeStep: React.FC<ServiceTypeStepProps> = ({
         {MOCK_SERVICE_TYPES.map((service) => {
           const isSelected = selectedService === service.id;
           return (
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               key={service.id}
               onPress={() => onSelectService(service.id)}
-              activeOpacity={0.7}
               className={`w-[47%] p-4 rounded-2xl border items-center justify-center gap-2 ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
@@ -43,17 +47,17 @@ export const ServiceTypeStep: React.FC<ServiceTypeStepProps> = ({
               </View>
               <Text
                 className={`text-xs font-bold text-center ${
-                  isSelected ? 'text-primary' : 'text-foreground'
+                  isSelected ? 'text-primary-ink' : 'text-foreground'
                 }`}
               >
                 {service.label}
               </Text>
               {isSelected ? (
                 <View className="w-5 h-5 rounded-full bg-primary items-center justify-center">
-                  <Check size={12} color="#fff" />
+                  <Check size={12} className="text-primary-foreground" />
                 </View>
               ) : null}
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>

@@ -22,11 +22,14 @@ import { OfflineSettleSheet } from '../components/OfflineSettleSheet';
 import { PaymentReceiptModal } from '../components/PaymentReceiptModal';
 import { InvoiceQRModal } from '../components/InvoiceQRModal';
 import FinancialSuiteBannerCard from '../components/FinancialSuiteBannerCard';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView, useTheme } from '@/lib/theme';
 
 export function ResidentMyDuesScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { colors } = useTheme();
   const residentVillaNumber =
     (user as any)?.villaNumber ||
     (user as any)?.activeVillaNumber ||
@@ -148,43 +151,51 @@ export function ResidentMyDuesScreen() {
             <RefreshControl
               refreshing={loadingStates.fetchDues}
               onRefresh={handleRefresh}
-              tintColor="#6366f1"
+              tintColor={colors.primary}
             />
           }
         >
+          <ResponsiveContainer size="reading" noGutter>
           {/* Financial Suite High-Resolution Feature Banner */}
           <View className="px-4 pt-3 pb-0">
             <FinancialSuiteBannerCard showQuickPills={false} />
           </View>
 
-          {/* Portfolio Liability Hero Banner */}
-          <View className="p-4 pb-2">
-            <View className="bg-card border border-border rounded-2xl p-5">
+          {/* Portfolio Liability Hero */}
+          <EnterView index={0} className="px-4 pt-4 pb-2 gap-3">
+            <View className="bg-navy rounded-3xl p-5 shadow-md">
               <View className="flex-row items-center justify-between mb-2 gap-2">
-                <Text numberOfLines={1} className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex-1 min-w-0">
+                <Text numberOfLines={1} className="text-micro font-bold text-navy-foreground/70 uppercase tracking-widest flex-1 min-w-0">
                   {t('total_outstanding_dues', 'Total Outstanding Dues')}
                 </Text>
-                <View className="flex-row items-center bg-primary/10 px-2.5 py-1 rounded-full shrink-0">
-                  <Icon as={CreditCard} size={12} className="text-primary me-1 shrink-0" />
-                  <Text className="text-xs font-semibold text-primary">{t('active_portfolio', 'Active Portfolio')}</Text>
+                <View className="flex-row items-center bg-navy-foreground/10 px-2.5 py-1 rounded-full shrink-0">
+                  <Icon as={CreditCard} size={12} className="text-navy-foreground me-1 shrink-0" />
+                  <Text className="text-2xs font-semibold text-navy-foreground">{t('active_portfolio', 'Active Portfolio')}</Text>
                 </View>
               </View>
 
-              <Text className="text-3xl font-extrabold text-foreground tracking-tight mb-4">
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+                className="text-3xl font-extrabold text-navy-foreground tracking-tight"
+              >
                 ₹{totalPortfolioDue.toLocaleString('en-IN')}
               </Text>
+            </View>
 
-              {/* Digital Wallet Pill Widget */}
-              <View className="flex-row items-center justify-between bg-muted/50 border border-border/60 rounded-xl p-3 gap-2">
+            {/* Wallet and history shortcuts */}
+            <View className="bg-card border border-border/60 rounded-2xl px-4 shadow-xs">
+              <View className="flex-row items-center justify-between py-3 gap-2">
                 <View className="flex-row items-center flex-1 min-w-0 me-2">
-                  <View className="w-8 h-8 rounded-lg bg-emerald-500/10 items-center justify-center me-2.5 shrink-0">
-                    <Icon as={Wallet} size={18} className="text-emerald-600 dark:text-emerald-400" />
+                  <View className="w-11 h-11 rounded-xl bg-success-soft items-center justify-center me-3 shrink-0">
+                    <Icon as={Wallet} size={20} className="text-success" />
                   </View>
                   <View className="flex-1 min-w-0">
-                    <Text numberOfLines={1} className="text-xs text-muted-foreground font-medium truncate">
+                    <Text numberOfLines={1} className="text-xs text-muted-foreground font-medium">
                       {t('digital_wallet', 'Digital Wallet')}
                     </Text>
-                    <Text numberOfLines={1} className="text-sm font-bold text-foreground">
+                    <Text numberOfLines={1} className="text-base font-semibold text-foreground">
                       ₹{walletBalance.toLocaleString('en-IN')}
                     </Text>
                   </View>
@@ -196,28 +207,30 @@ export function ResidentMyDuesScreen() {
                   onPress={handleOpenWalletScreen}
                   accessibilityLabel={t('manage_digital_wallet', 'Manage Digital Wallet')}
                   accessibilityRole="button"
-                  className="shrink-0 px-3 h-9"
+                  className="shrink-0 px-3"
                 >
                   {t('view_wallet', 'View Wallet')}
                 </Button>
               </View>
 
+              <View className="h-px bg-border" />
+
               {/* Payment & Invoice History Button */}
               <Pressable
                 onPress={handleOpenPaymentHistory}
-                className="mt-3 flex-row items-center justify-between bg-muted/40 border border-border/50 rounded-xl p-3 active:bg-muted/70 gap-2"
+                className="flex-row items-center justify-between py-3 active:opacity-80 gap-2"
                 accessibilityRole="button"
                 accessibilityLabel={t('payment_and_invoice_history', 'View Payment and Invoice History')}
               >
                 <View className="flex-row items-center flex-1 min-w-0 me-2">
-                  <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center me-2.5 shrink-0">
-                    <Icon as={Receipt} size={18} className="text-primary" />
+                  <View className="w-11 h-11 rounded-xl bg-primary/10 items-center justify-center me-3 shrink-0">
+                    <Icon as={Receipt} size={20} className="text-primary" />
                   </View>
                   <View className="flex-1 min-w-0">
-                    <Text numberOfLines={1} className="text-xs font-bold text-foreground truncate">
+                    <Text numberOfLines={1} className="text-sm font-semibold text-foreground">
                       {t('payment_and_invoice_history', 'Payment & Invoice History')}
                     </Text>
-                    <Text numberOfLines={1} className="text-xs text-muted-foreground mt-0.5 truncate">
+                    <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground mt-0.5">
                       {t('view_past_receipts_and_settled_fees', 'View past receipts & settled fees')}
                     </Text>
                   </View>
@@ -225,18 +238,18 @@ export function ResidentMyDuesScreen() {
                 <Icon as={ChevronRight} size={16} className="text-muted-foreground shrink-0" />
               </Pressable>
             </View>
-          </View>
+          </EnterView>
 
           {/* Pending Verification Clearing Banner */}
           {isClearing ? (
             <View className="px-4 py-2">
-              <View className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex-row items-center">
-                <Icon as={Clock} size={20} className="text-blue-600 dark:text-blue-400 me-3 shrink-0" />
+              <View className="bg-info-soft border border-info/20 rounded-xl p-3 flex-row items-center">
+                <Icon as={Clock} size={20} className="text-info me-3 shrink-0" />
                 <View className="flex-1 min-w-0">
-                  <Text className="text-xs font-bold text-blue-900 dark:text-blue-200">
+                  <Text className="text-xs font-semibold text-foreground">
                     {t('payment_clearance_in_progress', 'Payment Clearance In Progress')}
                   </Text>
-                  <Text className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
+                  <Text className="text-xs font-medium text-muted-foreground mt-0.5">
                     Payment of ₹{clearingAmount.toLocaleString('en-IN')} is clearing via Reference {clearingRef}. {t('awaiting_admin_verification', 'Awaiting admin verification.')}
                   </Text>
                 </View>
@@ -245,9 +258,9 @@ export function ResidentMyDuesScreen() {
           ) : null}
 
           {/* Active Maintenance Dues Section */}
-          <View className="px-4 pt-2">
+          <View className="px-4 pt-4">
             <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
                 {t('maintenance_invoices', 'Maintenance Invoices')} ({duesList.length})
               </Text>
             </View>
@@ -291,7 +304,7 @@ export function ResidentMyDuesScreen() {
                   return (
                     <View
                       key={invoiceId}
-                      className="bg-card border border-border rounded-xl p-4"
+                      className="bg-card border border-border/60 rounded-2xl p-4 shadow-xs"
                     >
                       <Pressable
                         onPress={() => handleViewInvoiceDetails(invoiceId)}
@@ -300,14 +313,14 @@ export function ResidentMyDuesScreen() {
                         className="flex-row items-start justify-between mb-3 gap-2 active:opacity-75"
                       >
                         <View className="flex-row items-center flex-1 min-w-0 me-2">
-                          <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center me-3 shrink-0">
+                          <View className="w-11 h-11 rounded-xl bg-primary/10 items-center justify-center me-3 shrink-0">
                             <Icon as={Receipt} size={20} className="text-primary" />
                           </View>
                           <View className="flex-1 min-w-0">
-                            <Text numberOfLines={1} className="text-foreground font-bold text-base truncate">
+                            <Text numberOfLines={1} className="text-foreground font-semibold text-base">
                               {item.assessmentName || 'Maintenance Assessment'}
                             </Text>
-                            <Text numberOfLines={1} className="text-muted-foreground text-xs font-medium mt-0.5 truncate">
+                            <Text numberOfLines={1} className="text-muted-foreground text-xs font-medium mt-0.5">
                               #{invNo} • {unitStr} • {periodStr}
                             </Text>
                           </View>
@@ -316,15 +329,15 @@ export function ResidentMyDuesScreen() {
                         <StatusBadge label={statusLabel} variant={statusVariant} dot className="shrink-0" />
                       </Pressable>
 
-                      <View className="border-t border-border/50 pt-3 gap-3">
+                      <View className="border-t border-border pt-3 gap-3">
                         <Pressable
                           onPress={() => handleViewInvoiceDetails(invoiceId)}
                           accessibilityRole="button"
                           accessibilityLabel={`View Liability Details for invoice ${invNo}`}
                           className="active:opacity-75"
                         >
-                          <Text className="text-xs text-muted-foreground">{t('remaining_liability', 'Remaining Liability')}</Text>
-                          <Text className="text-lg font-extrabold text-foreground">
+                          <Text className="text-2xs font-medium text-muted-foreground">{t('remaining_liability', 'Remaining Liability')}</Text>
+                          <Text className="text-lg font-bold tracking-tight text-foreground mt-0.5">
                             {formattedDue}
                           </Text>
                         </Pressable>
@@ -335,17 +348,17 @@ export function ResidentMyDuesScreen() {
                             size="sm"
                             onPress={() => setQrInvoice(mappedInvoice)}
                             accessibilityLabel={`Show QR for invoice ${invNo}`}
-                            className="flex-1 min-w-0 h-10 px-2"
+                            className="flex-1 min-w-0 px-2"
                           >
-                            <Icon as={QrCode} size={14} className="text-primary me-1" />
-                            <Text className="text-xs font-semibold text-primary">{t('qr', 'QR')}</Text>
+                            <Icon as={QrCode} size={14} className="text-foreground me-1" />
+                            <Text className="text-xs font-semibold text-foreground">{t('qr', 'QR')}</Text>
                           </Button>
 
                           <Button
                             variant="secondary"
                             size="sm"
                             onPress={() => handleViewInvoiceDetails(invoiceId)}
-                            className="flex-1 min-w-0 h-10"
+                            className="flex-1 min-w-0"
                           >
                             {t('details', 'Details')}
                           </Button>
@@ -355,13 +368,13 @@ export function ResidentMyDuesScreen() {
                               variant="default"
                               size="sm"
                               onPress={() => setCheckoutInvoice(mappedInvoice)}
-                              className="flex-[1.35] min-w-0 h-10"
+                              className="flex-[1.35] min-w-0"
                             >
                               {t('pay_now', 'Pay Now')}
                             </Button>
                           ) : (
-                            <View className="bg-blue-500/10 px-2.5 py-1 rounded-lg shrink-0">
-                              <Text className="text-blue-600 dark:text-blue-400 text-xs font-semibold">
+                            <View className="bg-info-soft px-2.5 py-1.5 rounded-lg shrink-0">
+                              <Text className="text-info text-xs font-semibold">
                                 {t('status_pending', 'Pending')}
                               </Text>
                             </View>
@@ -377,30 +390,30 @@ export function ResidentMyDuesScreen() {
 
           {/* Tenant Compliance Arrears Section */}
           {activeDues?.secondaryCompliance && activeDues.secondaryCompliance.length > 0 ? (
-            <View className="px-4 pt-4">
-              <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <View className="px-4 pt-6">
+              <View className="flex-row items-center justify-between mb-3">
+                <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
                   {t('tenant_arrears', 'Tenant Arrears')} ({activeDues.secondaryCompliance.length})
                 </Text>
               </View>
 
-              <View className="bg-card border border-border rounded-xl p-4 gap-3">
+              <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
                 {activeDues.secondaryCompliance.map((arrear: any, idx: number) => (
                   <View key={arrear._id || idx} className="flex-row items-center justify-between">
                     <View className="flex-row items-center flex-1 min-w-0 me-2">
-                      <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center me-3 shrink-0">
-                        <Text className="font-bold text-primary text-sm">
+                      <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center me-3 shrink-0">
+                        <Text className="font-bold text-primary-ink text-sm">
                           {(arrear.tenantName || 'T').charAt(0)}
                         </Text>
                       </View>
                       <View className="flex-1 min-w-0">
-                        <Text numberOfLines={1} className="font-bold text-sm text-foreground truncate">{arrear.tenantName}</Text>
-                        <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">{arrear.unit || arrear.unitNumber || t('leased_unit', 'Leased Unit')}</Text>
+                        <Text numberOfLines={1} className="font-semibold text-sm text-foreground">{arrear.tenantName}</Text>
+                        <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{arrear.unit || arrear.unitNumber || t('leased_unit', 'Leased Unit')}</Text>
                       </View>
                     </View>
 
-                    <View className="items-end shrink-0">
-                      <Text className="font-extrabold text-sm text-foreground">
+                    <View className="items-end shrink-0 gap-1">
+                      <Text className="font-semibold text-sm text-danger">
                         ₹{(arrear.amountDue || arrear.amount || 0).toLocaleString('en-IN')}
                       </Text>
                       <StatusBadge label={arrear.status || 'UNPAID'} variant="danger" />
@@ -408,15 +421,16 @@ export function ResidentMyDuesScreen() {
                   </View>
                 ))}
 
-                <View className="border-t border-border/50 pt-2.5 flex-row items-center">
-                  <Icon as={ShieldAlert} size={14} className="text-amber-600 dark:text-amber-400 me-2 shrink-0" />
-                  <Text className="text-xs text-muted-foreground flex-1">
+                <View className="border-t border-border pt-3 flex-row items-center">
+                  <Icon as={ShieldAlert} size={14} className="text-warning me-2 shrink-0" />
+                  <Text className="text-xs font-medium text-muted-foreground flex-1">
                     {t('tenant_arrears_owner_notice', 'As the owner, you may be held liable if tenant dues remain unpaid beyond 30 days.')}
                   </Text>
                 </View>
               </View>
             </View>
           ) : null}
+          </ResponsiveContainer>
         </ScrollView>
 
         {/* Payment Checkout Sheet */}

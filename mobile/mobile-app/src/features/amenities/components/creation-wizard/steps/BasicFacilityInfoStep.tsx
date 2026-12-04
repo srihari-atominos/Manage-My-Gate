@@ -135,7 +135,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       </View>
 
       {/* 1. TOP: General Facility Information */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3.5">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           General Specifications
         </Text>
@@ -188,23 +188,23 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       </View>
 
       {/* 2. BOTTOM: Facility Cover Photo Dropzone */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-2.5">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-2.5">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Facility Cover Photo (Optional)
         </Text>
 
         {data.imageUrl ? (
-          <View className="h-36 w-full rounded-2xl border-2 border-primary/20 bg-muted/10 relative overflow-hidden">
+          <View className="h-40 w-full rounded-xl bg-muted relative overflow-hidden">
             <Image
               source={{ uri: data.imageUrl }}
-              className="w-full h-full rounded-2xl"
+              className="w-full h-full"
               resizeMode="cover"
             />
-            <View className="absolute inset-0 bg-black/20 items-center justify-center">
+            <View className="absolute inset-0 bg-navy/20 items-center justify-center">
               <TouchableOpacity
                 onPress={handlePickImage}
                 activeOpacity={0.8}
-                className="bg-black/60 px-3.5 py-1.5 rounded-full flex-row items-center gap-1.5"
+                className="bg-navy/70 px-4 min-h-touch rounded-full flex-row items-center gap-1.5"
                 accessibilityRole="button"
                 accessibilityLabel="Change photo"
               >
@@ -217,7 +217,8 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
               variant="destructive"
               size="icon"
               onPress={() => updateField('imageUrl', '')}
-              className="absolute top-2 end-2 h-7 w-7 rounded-full z-10"
+              className="absolute top-2 end-2 h-9 w-9 rounded-full z-10"
+              hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel="Remove photo"
             >
@@ -228,7 +229,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
           <TouchableOpacity
             onPress={handlePickImage}
             activeOpacity={0.7}
-            className="h-36 w-full rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 items-center justify-center p-3 overflow-hidden active:bg-primary/10"
+            className="h-40 w-full rounded-xl border border-dashed border-primary/40 bg-primary/5 items-center justify-center p-3 overflow-hidden active:bg-primary/10"
             accessibilityRole="button"
             accessibilityLabel="Upload facility cover photo"
           >
@@ -237,9 +238,9 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
                 <Icon as={UploadCloud} size={22} className="text-primary" />
               </View>
               <Text className="text-sm font-semibold text-foreground text-center">
-                Tap to upload photo or <Text className="text-primary font-bold">browse</Text>
+                Tap to upload photo or <Text className="text-primary-ink font-bold">browse</Text>
               </Text>
-              <Text className="text-[11px] text-muted-foreground mt-0.5">
+              <Text className="text-2xs text-muted-foreground mt-0.5">
                 JPG, PNG supported (Displayed on resident card)
               </Text>
             </View>

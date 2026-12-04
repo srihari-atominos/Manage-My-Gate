@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
 import { Text } from '@/components/ui/text';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { AssessmentFlowHeader } from './AssessmentFlowHeader';
 import { AssessmentStepIndicator, AssessmentStepDef } from './AssessmentStepIndicator';
 import { AssessmentFlowFooter } from './AssessmentFlowFooter';
@@ -328,7 +329,7 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
 
   return (
     <View
-      className="absolute inset-0 z-50 bg-card flex-col"
+      className="absolute inset-0 z-50 flex-col bg-background"
       style={{
         paddingTop: Math.max(insets.top, 16),
         paddingBottom: Math.max(insets.bottom, 12),
@@ -354,7 +355,13 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
           <AssessmentStepIndicator steps={WIZARD_STEPS} currentStepIndex={currentStepIndex} />
 
           {/* Form Content Area */}
-          <ScrollView className="flex-1 p-5" showsVerticalScrollIndicator={false}>
+          <ScrollView
+            className="flex-1"
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ paddingVertical: 20 }}
+          >
+            <ResponsiveContainer size="form">
             {formError ? (
               <View className="mb-4">
                 <ErrorBanner message={formError} onDismiss={() => setFormError(null)} />
@@ -469,6 +476,7 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
             )}
 
             <View className="h-8" />
+            </ResponsiveContainer>
           </ScrollView>
 
           {/* Sticky Footer */}

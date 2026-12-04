@@ -71,11 +71,11 @@ export function InvoiceCard({ invoice, onPress, className = '' }: InvoiceCardPro
       className={className}
       rightContent={
         <View className="items-end ms-2">
-          <Text className="text-foreground font-bold text-base">
+          <Text className="text-foreground font-semibold text-base">
             {formattedAmount}
           </Text>
           {isPartial && totalAmount > outstandingAmount ? (
-            <Text className="text-muted-foreground text-[10px]">
+            <Text className="text-muted-foreground text-2xs font-medium">
               Due of ₹{totalAmount.toLocaleString('en-IN')}
             </Text>
           ) : null}

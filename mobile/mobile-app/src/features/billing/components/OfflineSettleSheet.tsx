@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Alert, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import { View, Alert, Pressable, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -19,14 +19,10 @@ import {
   Banknote,
   Building2,
   FileText,
-  Clock,
   AlertCircle,
   ChevronRight,
   Check,
   CheckCircle2,
-  Download,
-  Printer,
-  Copy,
 } from 'lucide-react-native';
 import { useBilling } from '../hooks/useBilling';
 import { useMobilePayment } from '../hooks/useMobilePayment';
@@ -269,8 +265,6 @@ export function OfflineSettleSheet({
     }
   };
 
-
-
   const handleDone = () => {
     onClose();
     if (invoice._id) {
@@ -289,27 +283,25 @@ export function OfflineSettleSheet({
           {/* Post Submission Success View */}
           {submittedResult ? (
             <View className="gap-4">
-              <View className="bg-status-success/10 border border-status-success/30 rounded-2xl p-5 items-center justify-center">
-                <View className="w-12 h-12 rounded-full bg-status-success/20 items-center justify-center mb-2">
-                  <Icon as={CheckCircle2} size={28} className="text-status-success" />
+              <View className="items-center justify-center rounded-2xl bg-muted p-5">
+                <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-success-soft">
+                  <Icon as={CheckCircle2} size={28} className="text-success" />
                 </View>
-                <Text className="font-extrabold text-lg text-foreground text-center">
+                <Text className="text-center text-lg font-bold tracking-tight text-foreground">
                   Payment Request Submitted!
                 </Text>
-                <Text className="text-xs text-muted-foreground text-center mt-1">
+                <Text className="mt-1 text-center text-xs font-medium text-muted-foreground">
                   {currentOption.label} of ₹{amountToSubmit.toLocaleString('en-IN')} (Ref: #{offlineReference || 'OFFLINE-REQ'}) submitted for verification.
                 </Text>
-                <View className="mt-3 flex-row items-center gap-2">
+                <View className="mt-3 flex-row flex-wrap items-center justify-center gap-2">
                   <StatusBadge label="VERIFICATION PENDING" variant="warning" />
                   {remainingAfterPayment > 0 ? (
-                    <Text className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                    <Text className="text-xs font-semibold text-warning">
                       Remaining: ₹{remainingAfterPayment.toLocaleString('en-IN')}
                     </Text>
                   ) : null}
                 </View>
               </View>
-
-
 
               <Button
                 variant="secondary"
@@ -319,7 +311,7 @@ export function OfflineSettleSheet({
                 accessibilityRole="button"
                 accessibilityLabel="View Invoice Details"
               >
-                <Text className="font-bold text-sm text-foreground">View Invoice Details</Text>
+                <Text className="text-sm font-bold text-secondary-foreground">View Invoice Details</Text>
               </Button>
             </View>
           ) : (
@@ -327,9 +319,9 @@ export function OfflineSettleSheet({
             <View className="gap-4">
               {/* Submission Blocked Guard */}
               {isSubmissionBlocked ? (
-                <View className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3.5 flex-row items-center">
-                  <Icon as={AlertCircle} size={18} className="text-amber-600 dark:text-amber-400 me-2.5" />
-                  <Text className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex-1">
+                <View className="flex-row items-center gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+                  <Icon as={AlertCircle} size={16} className="text-warning" />
+                  <Text className="flex-1 text-xs font-medium text-foreground">
                     {isPaid
                       ? 'This invoice has already been fully settled.'
                       : isPending
@@ -347,16 +339,21 @@ export function OfflineSettleSheet({
               ) : null}
 
               {/* 1. Settlement Amount Summary (Pre-selected from checkout; duplicate selection removed) */}
-              <View className="bg-muted/40 border border-border/60 rounded-xl p-3.5 flex-row items-center justify-between">
-                <View>
-                  <Text className="text-xs text-muted-foreground font-medium">Settlement Amount</Text>
-                  <Text className="text-xl font-extrabold text-primary">
+              <View className="flex-row items-end justify-between gap-3 rounded-2xl bg-muted p-4">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-xs font-medium text-muted-foreground">Settlement Amount</Text>
+                  <Text
+                    className="mt-0.5 text-2xl font-extrabold tracking-tight text-foreground"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                  >
                     ₹{amountToSubmit.toLocaleString('en-IN')}
                   </Text>
                 </View>
-                <View className="items-end">
-                  <Text className="text-xs text-muted-foreground font-medium">Remaining Liability</Text>
-                  <Text className="text-base font-bold text-foreground">
+                <View className="shrink-0 items-end">
+                  <Text className="text-xs font-medium text-muted-foreground">Remaining Liability</Text>
+                  <Text className="mt-0.5 text-base font-semibold text-foreground">
                     ₹{remainingAfterPayment.toLocaleString('en-IN')}
                   </Text>
                 </View>
@@ -364,7 +361,7 @@ export function OfflineSettleSheet({
 
               {/* 2. Select Offline Payment Type */}
               <View className="gap-2">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   1. Select Payment Method
                 </Text>
                 <View className="gap-2">
@@ -372,21 +369,22 @@ export function OfflineSettleSheet({
                     const isSelected = paymentMethod === method.key;
                     const MethodIcon = method.icon;
                     return (
-                      <TouchableOpacity
+                      <Pressable
                         key={method.key}
                         onPress={() => {
                           setPaymentMethod(method.key);
                           setOfflineReference('');
                         }}
-                        activeOpacity={0.8}
-                        className={`p-3 rounded-xl border flex-row items-center justify-between ${
-                          isSelected ? 'bg-primary/10 border-primary' : 'bg-card border-border'
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: isSelected }}
+                        className={`min-h-touch flex-row items-center justify-between gap-3 rounded-xl border p-3 active:opacity-80 ${
+                          isSelected ? 'border-foreground bg-muted' : 'border-border bg-card'
                         }`}
                       >
-                        <View className="flex-row items-center gap-3">
+                        <View className="min-w-0 flex-1 flex-row items-center gap-3">
                           <View
-                            className={`w-9 h-9 rounded-xl items-center justify-center ${
-                              isSelected ? 'bg-primary/20' : 'bg-muted'
+                            className={`h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                              isSelected ? 'bg-primary/10' : 'bg-muted'
                             }`}
                           >
                             <Icon
@@ -395,20 +393,20 @@ export function OfflineSettleSheet({
                               className={isSelected ? 'text-primary' : 'text-muted-foreground'}
                             />
                           </View>
-                          <View>
-                            <Text className="font-bold text-sm text-foreground">{method.label}</Text>
-                            <Text className="text-xs text-muted-foreground">{method.sublabel}</Text>
+                          <View className="min-w-0 flex-1">
+                            <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{method.label}</Text>
+                            <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>{method.sublabel}</Text>
                           </View>
                         </View>
 
                         <View
-                          className={`w-5 h-5 rounded-full border items-center justify-center ${
-                            isSelected ? 'border-primary bg-primary' : 'border-muted-foreground'
+                          className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                            isSelected ? 'border-foreground bg-foreground' : 'border-input'
                           }`}
                         >
-                          {isSelected ? <Check size={12} className="text-primary-foreground" /> : null}
+                          {isSelected ? <Icon as={Check} size={12} className="text-background" /> : null}
                         </View>
-                      </TouchableOpacity>
+                      </Pressable>
                     );
                   })}
                 </View>
@@ -416,7 +414,7 @@ export function OfflineSettleSheet({
 
               {/* 3. Reference and Date Details */}
               <View className="gap-2.5">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   2. Reference & Date Details
                 </Text>
 
@@ -455,10 +453,10 @@ export function OfflineSettleSheet({
 
               {/* 4. Receipt / Proof Attachment */}
               <View className="gap-1.5">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   3. Receipt / Document Proof
                 </Text>
-                <Text className="text-xs text-muted-foreground mb-1">
+                <Text className="mb-1 text-xs font-medium text-muted-foreground">
                   Attach screenshot, bank transfer receipt, or cheque photo (Images or PDF)
                 </Text>
                 <AttachmentPicker
@@ -472,7 +470,7 @@ export function OfflineSettleSheet({
 
               {/* 5. Payer Remarks / Description */}
               <View className="gap-1.5">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   4. Payer Description / Notes (Optional)
                 </Text>
                 <TextInput

@@ -381,7 +381,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
               !watch('isRecurring') ? 'bg-primary shadow-xs' : 'bg-transparent'
             }`}
           >
-            <Calendar size={15} color={!watch('isRecurring') ? '#FFFFFF' : '#888888'} />
+            <Calendar size={15} className={!watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
             <Text
               className={`text-xs font-bold ${
                 !watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'
@@ -398,7 +398,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
               watch('isRecurring') ? 'bg-primary shadow-xs' : 'bg-transparent'
             }`}
           >
-            <Repeat size={15} color={watch('isRecurring') ? '#FFFFFF' : '#888888'} />
+            <Repeat size={15} className={watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
             <Text
               className={`text-xs font-bold ${
                 watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'
@@ -488,7 +488,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
 
         {/* ===================== RECURRING CONTROLS (AMENITY UPKEEP SCHEDULE) ===================== */}
         {watch('isRecurring') ? (
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3.5">
+          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
             <View className="flex-row items-center justify-between border-b border-border/60 pb-2.5">
               <View className="flex-row items-center gap-1.5">
                 <Repeat size={15} className="text-primary" />
@@ -496,7 +496,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                   Recurring Upkeep Schedule
                 </Text>
               </View>
-              <Text className="text-xs font-extrabold text-primary">
+              <Text className="text-xs font-extrabold text-primary-ink">
                 {watch('frequency') || 'WEEKLY'}
               </Text>
             </View>
@@ -525,7 +525,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                     className={`flex-1 py-2 rounded-xl border items-center justify-center ${
                       isSelected
                         ? 'bg-primary border-primary'
-                        : 'bg-secondary/60 border-border/80'
+                        : 'bg-secondary/60 border-border/60'
                     }`}
                   >
                     <Text
@@ -544,10 +544,10 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {watch('frequency') === 'WEEKLY' && (
               <View className="gap-1.5">
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-[11px] font-bold text-muted-foreground">
+                  <Text className="text-2xs font-bold text-muted-foreground">
                     Repeat on Days:
                   </Text>
-                  <Text className="text-[11px] font-semibold text-primary">
+                  <Text className="text-2xs font-semibold text-primary-ink">
                     {(watch('selectedDays') || []).length} selected
                   </Text>
                 </View>
@@ -590,7 +590,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {/* If Monthly: Day of Month */}
             {watch('frequency') === 'MONTHLY' && (
               <View className="gap-2">
-                <Text className="text-[11px] font-bold text-muted-foreground">
+                <Text className="text-2xs font-bold text-muted-foreground">
                   Repeat on Day of Month:
                 </Text>
                 <View className="flex-row gap-1.5">
@@ -684,7 +684,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {watch('frequency') === 'YEARLY' && (
               <View className="p-2.5 bg-secondary/50 rounded-xl border border-border/70 flex-row items-center gap-2">
                 <Calendar size={14} className="text-primary shrink-0" />
-                <Text className="text-[11px] text-muted-foreground flex-1">
+                <Text className="text-2xs text-muted-foreground flex-1">
                   Anniversary recurrence scheduled on <Text className="font-bold text-foreground">{getFormattedAnniversary(startDateVal)}</Text> each year.
                 </Text>
               </View>
@@ -707,7 +707,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {/* Live Recurrence Plain-English Summary */}
             <View className="p-3 bg-primary/5 rounded-xl border border-primary/20 flex-row items-center gap-2">
               <CheckCircle2 size={15} className="text-primary shrink-0" />
-              <Text className="text-xs text-primary font-semibold flex-1 leading-relaxed">
+              <Text className="text-xs text-primary-ink font-semibold flex-1 leading-relaxed">
                 {(() => {
                   const freq = watch('frequency');
                   const startDate = startDateVal || todayStr;
@@ -750,14 +750,14 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                 className="flex-row items-center gap-1 px-2.5 py-1.5 bg-primary/10 rounded-xl border border-primary/20"
               >
                 <Plus size={13} className="text-primary" />
-                <Text className="text-xs font-bold text-primary">+ Add Date Window</Text>
+                <Text className="text-xs font-bold text-primary-ink">+ Add Date Window</Text>
               </TouchableOpacity>
             </View>
 
             {windows.map((w, idx) => (
               <View
                 key={w.id}
-                className="bg-card border border-border rounded-2xl p-3 gap-2.5"
+                className="rounded-2xl border border-border/60 bg-card p-3 shadow-xs gap-2.5"
               >
                 <View className="flex-row items-center justify-between pb-1 border-b border-border/50">
                   <Text className="text-xs font-bold text-foreground">
@@ -838,8 +838,8 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                         }`}
                       >
                         <Text
-                          className={`text-[10px] font-medium ${
-                            isActive ? 'text-primary font-bold' : 'text-muted-foreground'
+                          className={`text-2xs font-medium ${
+                            isActive ? 'text-primary-ink font-bold' : 'text-muted-foreground'
                           }`}
                         >
                           {preset.label}
@@ -907,8 +907,8 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                   }`}
                 >
                   <Text
-                    className={`text-[11px] font-medium ${
-                      isActive ? 'text-primary font-bold' : 'text-muted-foreground'
+                    className={`text-2xs font-medium ${
+                      isActive ? 'text-primary-ink font-bold' : 'text-muted-foreground'
                     }`}
                   >
                     {preset.label}

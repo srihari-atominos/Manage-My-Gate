@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { View, ScrollView, TouchableOpacity, Animated } from 'react-native';
+import { View, ScrollView, Pressable, Animated } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { BarChart3, TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { BarChart3, TrendingUp, TrendingDown, ChevronLeft } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme/useTheme';
 import { type TimeSeriesPoint } from '../types';
 import { formatINR } from '../utils/financeFormatters';
 
@@ -18,7 +19,7 @@ interface IncomeExpenseChartProps {
   onGroupingChange?: (grouping: ChartTimeframe) => void;
 }
 
-const CHART_HEIGHT = 92; // Target 3D bar height in pixels
+const CHART_HEIGHT = 92; // Target bar height in pixels
 
 /**
  * Aggregates raw time series points dynamically by daily, monthly, yearly, or all
@@ -129,6 +130,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   initialGrouping = 'daily',
   onGroupingChange,
 }) => {
+  const { colors } = useTheme();
   const [activeGrouping, setActiveGrouping] = useState<ChartTimeframe>(initialGrouping);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
@@ -164,7 +166,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const isInitialScrollDone = useRef(false);
 
-  // Smooth 3D Extrusion Entrance Animation
+  // Smooth bar-growth entrance animation
   const animProgress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -213,35 +215,35 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   // Responsive column dimensions adapted for phone viewports
   const isCompactLayout = displayData.length <= 4;
   const columnWidth = isCompactLayout ? 18 : displayData.length <= 8 ? 15 : 12;
-  const itemMinWidth = isCompactLayout ? 76 : displayData.length <= 8 ? 64 : 56;
-  const groundShadowWidth = isCompactLayout ? 42 : displayData.length <= 8 ? 34 : 26;
+  const itemMinWidth = isCompactLayout ? 76 : displayData.length <= 8 ? 68 : 64;
+  const baselineWidth = isCompactLayout ? 42 : displayData.length <= 8 ? 34 : 26;
 
   return (
-    <View className="p-5 mb-5 bg-card border border-border/50 rounded-2xl">
+    <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* ── 1. Header ── */}
-      <View className="flex-row items-center gap-2.5 mb-1">
-        <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center">
-          <Icon as={BarChart3} size={18} className="text-primary" />
+      <View className="mb-2 flex-row items-center gap-3">
+        <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+          <Icon as={BarChart3} size={20} className="text-primary" />
         </View>
-        <Text className="text-base font-bold text-foreground font-sans tracking-tight">
+        <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
           Cash Flow Trend
         </Text>
       </View>
 
       {/* Legend */}
-      <View className="flex-row items-center gap-4 mb-4 ms-0.5">
+      <View className="mb-4 flex-row items-center gap-4">
         <View className="flex-row items-center gap-1.5">
-          <View className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
-          <Text className="text-xs text-muted-foreground font-medium">Collections</Text>
+          <View className="h-2.5 w-2.5 rounded-sm bg-success" />
+          <Text className="text-xs font-medium text-muted-foreground">Collections</Text>
         </View>
         <View className="flex-row items-center gap-1.5">
-          <View className="w-2.5 h-2.5 rounded-sm bg-slate-500" />
-          <Text className="text-xs text-muted-foreground font-medium">Expenses</Text>
+          <View className="h-2.5 w-2.5 rounded-sm bg-muted-foreground" />
+          <Text className="text-xs font-medium text-muted-foreground">Expenses</Text>
         </View>
       </View>
 
       {/* ── 2. Timeframe Selector Tabs (Daily, Monthly, Yearly, All) ── */}
-      <View className="flex-row items-center justify-between p-1 bg-muted/30 rounded-xl border border-border/40 mb-4">
+      <View className="mb-4 flex-row items-center justify-between rounded-xl bg-muted p-1">
         {(['daily', 'monthly', 'yearly', 'all'] as const).map((mode) => {
           const isActive = activeGrouping === mode;
           const label =
@@ -254,47 +256,44 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
               : 'All';
 
           return (
-            <TouchableOpacity
+            <Pressable
               key={mode}
               onPress={() => handleGroupingChange(mode)}
-              activeOpacity={0.7}
               accessibilityRole="button"
+              accessibilityState={{ selected: isActive }}
               accessibilityLabel={`View ${label} Cash Flow Trend`}
-              className={`flex-1 py-2 rounded-lg items-center justify-center ${
-                isActive
-                  ? 'bg-primary shadow-xs'
-                  : 'active:bg-muted/50'
+              className={`min-h-touch flex-1 items-center justify-center rounded-lg ${
+                isActive ? 'bg-card shadow-xs' : 'active:opacity-70'
               }`}>
               <Text
+                numberOfLines={1}
                 className={`text-xs ${
-                  isActive
-                    ? 'font-bold text-primary-foreground'
-                    : 'font-medium text-muted-foreground'
+                  isActive ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground'
                 }`}>
                 {label}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           );
         })}
       </View>
 
-      {/* ── 3. Interactive 3D Inspection Banner ── */}
+      {/* ── 3. Inspection Banner ── */}
       {activePoint ? (
-        <View className="mb-3 px-3 py-2.5 rounded-xl bg-muted/30 border border-border/40 flex-row items-center justify-between">
-          <View className="flex-row items-center gap-2">
+        <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2.5">
+          <View className="min-w-0 shrink flex-row flex-wrap items-center gap-2">
             <Text className="text-xs font-bold text-foreground">
               {activePoint.label}
             </Text>
-            <View className="h-3 w-px bg-border/60" />
+            <View className="h-3 w-px bg-border" />
             <View className="flex-row items-center gap-1">
-              <View className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <View className="h-1.5 w-1.5 rounded-full bg-success" />
+              <Text className="text-xs font-semibold text-success">
                 {formatINR(activePoint.income)}
               </Text>
             </View>
             <View className="flex-row items-center gap-1">
-              <View className="w-1.5 h-1.5 rounded-full bg-slate-500" />
-              <Text className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <View className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
+              <Text className="text-xs font-semibold text-foreground">
                 {formatINR(activePoint.expense)}
               </Text>
             </View>
@@ -302,23 +301,17 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
 
           {/* Net Pill */}
           <View
-            className={`flex-row items-center gap-1 px-2 py-0.5 rounded-full ${
-              activePoint.netSurplus >= 0 ? 'bg-emerald-500/10' : 'bg-rose-500/10'
+            className={`flex-row items-center gap-1 rounded-full px-2 py-0.5 ${
+              activePoint.netSurplus >= 0 ? 'bg-success-soft' : 'bg-danger-soft'
             }`}>
             <Icon
               as={activePoint.netSurplus >= 0 ? TrendingUp : TrendingDown}
-              size={11}
-              className={
-                activePoint.netSurplus >= 0
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-rose-600 dark:text-rose-400'
-              }
+              size={12}
+              className={activePoint.netSurplus >= 0 ? 'text-success' : 'text-danger'}
             />
             <Text
-              className={`text-[10px] font-bold ${
-                activePoint.netSurplus >= 0
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-rose-600 dark:text-rose-400'
+              className={`text-2xs font-bold ${
+                activePoint.netSurplus >= 0 ? 'text-success' : 'text-danger'
               }`}>
               {formatINR(activePoint.netSurplus)}
             </Text>
@@ -328,40 +321,40 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
 
       {/* Side-Scroll Notice if list has many items */}
       {isScrollable && (
-        <View className="flex-row items-center justify-between px-1 mb-1">
-          <View className="flex-row items-center gap-1">
-            <Icon as={ChevronLeft} size={11} className="text-muted-foreground/70" />
-            <Text className="text-[10px] text-muted-foreground/70 font-medium">
+        <View className="mb-1 flex-row items-center justify-between gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center gap-1">
+            <Icon as={ChevronLeft} size={12} className="text-muted-foreground" />
+            <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">
               Swipe left to view earlier {activeGrouping === 'daily' ? 'days' : activeGrouping === 'monthly' ? 'months' : 'years'}
             </Text>
           </View>
-          <Text className="text-[10px] text-muted-foreground/60 font-medium">
+          <Text className="text-2xs font-medium text-muted-foreground">
             {displayData.length} records
           </Text>
         </View>
       )}
 
-      {/* ── 4. Chart Visual Area with 3D Extrusion & Horizontal Side-Scroll ── */}
+      {/* ── 4. Chart Visual Area with Horizontal Side-Scroll ── */}
       {displayData.length === 0 ? (
-        <View className="py-8 px-4 items-center justify-center bg-muted/15 rounded-xl border border-dashed border-border/60">
-          <Text className="text-sm text-center text-muted-foreground font-medium">
+        <View className="items-center justify-center rounded-xl bg-muted px-4 py-8">
+          <Text className="text-center text-sm font-medium text-muted-foreground">
             No cash flow records available for this timeframe.
           </Text>
         </View>
       ) : (
         <View className="relative pt-1">
-          {/* Subtle Background Perspective Guide Gridlines */}
+          {/* Background guide gridlines */}
           <View
             pointerEvents="none"
             style={{ height: CHART_HEIGHT }}
             className="absolute left-0 right-0 top-1 justify-between">
-            <View className="w-full border-b border-dashed border-border/25 flex-row justify-end pr-1">
-              <Text className="text-[9px] text-muted-foreground/50">{formatINR(maxVal)}</Text>
+            <View className="w-full flex-row justify-end border-b border-dashed border-border pe-1">
+              <Text className="text-2xs text-muted-foreground">{formatINR(maxVal)}</Text>
             </View>
-            <View className="w-full border-b border-dashed border-border/20 flex-row justify-end pr-1">
-              <Text className="text-[9px] text-muted-foreground/40">{formatINR(Math.round(maxVal / 2))}</Text>
+            <View className="w-full flex-row justify-end border-b border-dashed border-border pe-1">
+              <Text className="text-2xs text-muted-foreground">{formatINR(Math.round(maxVal / 2))}</Text>
             </View>
-            <View className="w-full border-b border-border/40" />
+            <View className="w-full border-b border-border" />
           </View>
 
           <ScrollView
@@ -393,7 +386,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
                   ? Math.max(8, Math.min(CHART_HEIGHT, Math.round((rawExpense / maxVal) * CHART_HEIGHT)))
                   : 4; // subtle baseline cap
 
-              // Animated height interpolation for smooth 3D growth
+              // Animated height interpolation for smooth growth
               const incomeAnimatedHeight = animProgress.interpolate({
                 inputRange: [0, 1],
                 outputRange: [4, targetIncomeHeight],
@@ -405,89 +398,60 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
               });
 
               return (
-                <TouchableOpacity
+                <Pressable
                   key={point.periodKey}
                   onPress={() => setSelectedKey(point.periodKey)}
-                  activeOpacity={0.8}
                   accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   accessibilityLabel={`${point.label}: Collections ${formatINR(rawIncome)}, Expenses ${formatINR(rawExpense)}`}
                   style={{ minWidth: itemMinWidth }}
-                  className="items-center px-1">
-                  {/* Dual 3D Extruded Columns */}
+                  className="items-center px-1 active:opacity-80">
+                  {/* Paired columns */}
                   <View
                     style={{ height: CHART_HEIGHT }}
-                    className="flex-row items-end justify-center gap-1.5 w-full">
-                    {/* 3D Income Column (Collections) */}
-                    <View className="items-center justify-end">
-                      <Animated.View
-                        style={{
-                          height: incomeAnimatedHeight,
-                          width: columnWidth,
-                          backgroundColor: '#10B981',
-                          borderTopWidth: 3,
-                          borderTopColor: '#6EE7B7', // 3D Top Highlight
-                          borderRightWidth: 2,
-                          borderRightColor: '#047857', // 3D Side Shadow
-                          borderLeftWidth: 1,
-                          borderLeftColor: '#34D399',
-                          borderTopLeftRadius: 4,
-                          borderTopRightRadius: 4,
-                          shadowColor: '#047857',
-                          shadowOffset: { width: 0, height: 1.5 },
-                          shadowOpacity: 0.3,
-                          shadowRadius: 2.5,
-                          elevation: 3,
-                        }}
-                      />
-                    </View>
+                    className="w-full flex-row items-end justify-center gap-1.5">
+                    {/* Income column (Collections) */}
+                    <Animated.View
+                      style={{
+                        height: incomeAnimatedHeight,
+                        width: columnWidth,
+                        backgroundColor: colors.success,
+                        borderTopLeftRadius: 4,
+                        borderTopRightRadius: 4,
+                        opacity: isSelected ? 1 : 0.75,
+                      }}
+                    />
 
-                    {/* 3D Expense Column */}
-                    <View className="items-center justify-end">
-                      <Animated.View
-                        style={{
-                          height: expenseAnimatedHeight,
-                          width: columnWidth,
-                          backgroundColor: '#64748B',
-                          borderTopWidth: 3,
-                          borderTopColor: '#E2E8F0', // 3D Top Highlight
-                          borderRightWidth: 2,
-                          borderRightColor: '#334155', // 3D Side Shadow
-                          borderLeftWidth: 1,
-                          borderLeftColor: '#94A3B8',
-                          borderTopLeftRadius: 4,
-                          borderTopRightRadius: 4,
-                          shadowColor: '#1E293B',
-                          shadowOffset: { width: 0, height: 1.5 },
-                          shadowOpacity: 0.3,
-                          shadowRadius: 2.5,
-                          elevation: 3,
-                        }}
-                      />
-                    </View>
+                    {/* Expense column */}
+                    <Animated.View
+                      style={{
+                        height: expenseAnimatedHeight,
+                        width: columnWidth,
+                        backgroundColor: colors.mutedForeground,
+                        borderTopLeftRadius: 4,
+                        borderTopRightRadius: 4,
+                        opacity: isSelected ? 1 : 0.75,
+                      }}
+                    />
                   </View>
 
-                  {/* 3D Ground Shadow / Baseline Ellipse */}
+                  {/* Baseline marker */}
                   <View
-                    style={{ width: groundShadowWidth }}
-                    className={`h-1.5 rounded-full mt-1 ${
-                      isSelected ? 'bg-primary/50' : 'bg-border/60'
-                    }`}
+                    style={{ width: baselineWidth }}
+                    className={`mt-1 h-1 rounded-full ${isSelected ? 'bg-foreground' : 'bg-border'}`}
                   />
 
                   {/* Period Date Label with Selection Pill */}
-                  <View
-                    className={`mt-1.5 px-2 py-0.5 rounded-md ${
-                      isSelected ? 'bg-primary/15 border border-primary/30' : ''
-                    }`}>
+                  <View className={`mt-1.5 rounded-md px-2 py-0.5 ${isSelected ? 'bg-foreground' : ''}`}>
                     <Text
-                      className={`text-[10px] text-center font-medium ${
-                        isSelected ? 'font-bold text-primary' : 'text-muted-foreground'
+                      className={`text-center text-2xs ${
+                        isSelected ? 'font-bold text-background' : 'font-medium text-muted-foreground'
                       }`}
                       numberOfLines={1}>
                       {point.label}
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </ScrollView>

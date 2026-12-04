@@ -1,5 +1,4 @@
 import React from 'react';
-import { View } from 'react-native';
 import { Skeleton, SkeletonProps } from '@/components/ui/Skeleton';
 
 export interface SkeletonLoaderProps extends SkeletonProps {

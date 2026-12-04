@@ -7,6 +7,7 @@ import { OtpInputField } from '@/components/auth/OtpInputField';
 import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { useTranslation } from '@/src/utils/i18n';
 import authService from '@/src/features/auth/services/authService';
+import { useTheme } from '@/lib/theme';
 
 interface ContactChangeWizardModalProps {
   visible: boolean;
@@ -21,6 +22,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
   onClose,
   onSuccess,
 }) => {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -137,49 +139,49 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
       onRequestClose={handleClose}
       statusBarTranslucent
     >
-      <View className="flex-1 justify-end bg-black/50">
+      <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <View className="bg-card rounded-t-3xl pt-2 pb-8 px-6 shadow-xl max-h-[90%] min-h-[50%]">
+          <View className="max-h-[90%] min-h-[50%] w-full max-w-[640px] self-center rounded-t-3xl bg-popover px-5 pb-8 pt-2 shadow-2xl">
             <SheetGrabHandle onClose={handleClose} />
             
             <View className="flex-row items-center justify-between mt-4 mb-2">
-              <Text className="text-xl font-bold text-foreground">
+              <Text className="text-xl font-bold tracking-tight text-foreground" accessibilityRole="header">
                 {isEmail ? 'Change Email Address' : 'Change Phone Number'}
               </Text>
             </View>
 
             {errorMsg && (
-              <View className="bg-red-50 p-3 rounded-lg border border-red-100 mb-4">
-                <Text className="text-red-600 text-sm">{errorMsg}</Text>
+              <View accessibilityRole="alert" className="mb-4 rounded-xl border border-danger/20 bg-danger-soft p-3">
+                <Text className="text-xs font-medium text-danger">{errorMsg}</Text>
               </View>
             )}
 
             {step === 1 && (
               <View className="mt-4 gap-4">
-                <Text className="text-base text-muted-foreground mb-4">
+                <Text className="mb-2 text-sm font-medium text-muted-foreground">
                   For security, we need to verify your current contact information before you can make changes.
                 </Text>
                 <Button variant="default" onPress={handleRequestCurrentOtp} disabled={loading}>
-                  {loading ? <ActivityIndicator color="#fff" /> : 'Send OTP to Current Contact'}
+                  {loading ? <ActivityIndicator color={colors.onPrimary} /> : 'Send OTP to Current Contact'}
                 </Button>
               </View>
             )}
 
             {step === 2 && (
               <View className="mt-4 gap-6">
-                <Text className="text-base text-muted-foreground text-center">
+                <Text className="text-center text-sm font-medium text-muted-foreground">
                   Enter the OTP sent to your current {isEmail ? 'email address' : 'phone number'}.
                 </Text>
                 <OtpInputField value={currentOtp} onValueChange={setCurrentOtp} length={6}  />
                 <Button variant="default" onPress={handleVerifyCurrentOtp} disabled={loading}>
-                  {loading ? <ActivityIndicator color="#fff" /> : 'Verify Current Contact'}
+                  {loading ? <ActivityIndicator color={colors.onPrimary} /> : 'Verify Current Contact'}
                 </Button>
               </View>
             )}
 
             {step === 3 && (
               <View className="mt-4 gap-4">
-                <Text className="text-base text-muted-foreground mb-2">
+                <Text className="text-sm font-medium text-muted-foreground">
                   Enter your new {isEmail ? 'email address' : 'phone number'}.
                 </Text>
                 <TextInput
@@ -191,19 +193,19 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
                   editable={!loading}
                 />
                 <Button variant="default" onPress={handleRequestNewOtp} disabled={loading}>
-                  {loading ? <ActivityIndicator color="#fff" /> : 'Send Verification OTP'}
+                  {loading ? <ActivityIndicator color={colors.onPrimary} /> : 'Send Verification OTP'}
                 </Button>
               </View>
             )}
 
             {step === 4 && (
               <View className="mt-4 gap-6">
-                <Text className="text-base text-muted-foreground text-center">
+                <Text className="text-center text-sm font-medium text-muted-foreground">
                   Enter the verification OTP sent to your NEW {isEmail ? 'email' : 'phone'}.
                 </Text>
                 <OtpInputField value={newOtp} onValueChange={setNewOtp} length={6}  />
                 <Button variant="default" onPress={handleFinalSubmit} disabled={loading}>
-                  {loading ? <ActivityIndicator color="#fff" /> : 'Update Profile'}
+                  {loading ? <ActivityIndicator color={colors.onPrimary} /> : 'Update Profile'}
                 </Button>
               </View>
             )}

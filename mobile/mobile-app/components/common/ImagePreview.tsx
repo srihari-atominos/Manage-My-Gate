@@ -25,7 +25,7 @@ export const ImagePreview = ({
     <View
       style={{ width: width as any, height: height as any }}
       className={cn(
-        'overflow-hidden rounded-xl border border-border bg-muted items-center justify-center',
+        'overflow-hidden rounded-2xl border border-border/60 bg-muted items-center justify-center',
         className
       )}
     >
@@ -35,15 +35,15 @@ export const ImagePreview = ({
           style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
           accessibilityLabel={altText}
-          onError={(e) => {
+          onError={() => {
             console.error('ImagePreview load error for:', source);
             setHasError(true);
           }}
         />
       ) : (
         <View className="items-center justify-center p-4">
-          <ImageIcon size={32} className="mb-1.5 text-muted-foreground/40" />
-          <Text className="text-center text-xs font-medium text-muted-foreground">
+          <ImageIcon size={28} className="mb-2 text-muted-foreground/50" />
+          <Text className="text-center text-2xs font-medium text-muted-foreground">
             Image Preview Unavailable
           </Text>
         </View>

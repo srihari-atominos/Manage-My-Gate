@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, Modal, TouchableOpacity, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { View, ScrollView, Modal, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Key, Check } from 'lucide-react-native';
 import { Button } from '@/components/common/Button';
 import { UserData } from '../services/userService';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { cn } from '@/lib/utils';
+import { useTheme, useResponsive } from '@/lib/theme';
 
 interface ManageRolesModalProps {
   visible: boolean;
@@ -24,6 +28,9 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
 }) => {
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const { colors } = useTheme();
+  const { sheetMaxWidth } = useResponsive();
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     if (visible && user) {
@@ -67,78 +74,87 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 justify-end bg-black/50">
+        <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable className="flex-1" onPress={onClose} />
-          <View className="bg-card rounded-t-3xl p-5 border-t border-border max-h-[85%]">
+          <View
+            className="max-h-[85%] w-full self-center rounded-t-3xl bg-popover px-5 pt-4 shadow-2xl"
+            style={{ maxWidth: sheetMaxWidth, paddingBottom: Math.max(insets.bottom, 16) }}
+          >
             {/* Header */}
-            <View className="flex-row items-center justify-between pb-3 border-b border-border mb-4">
-              <View className="flex-row items-center">
-                <Key size={20} color="#6366f1" className="me-2" />
-                <View>
-                  <Text className="text-base font-bold text-foreground text-start">
+            <View className="mb-4 flex-row items-center justify-between gap-3 border-b border-border/60 pb-4">
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                  <Icon as={Key} size={18} className="text-primary" />
+                </View>
+                <View className="min-w-0 flex-1">
+                  <Text
+                    accessibilityRole="header"
+                    className="text-start text-lg font-bold tracking-tight text-foreground"
+                    numberOfLines={1}
+                  >
                     Manage Access Roles
                   </Text>
-                  <Text className="text-xs text-muted-foreground text-start">
+                  <Text className="text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
                     User: {user?.name || ''} {unit ? `(Unit ${unit.villaNumber})` : ''}
                   </Text>
                 </View>
               </View>
 
-              <TouchableOpacity onPress={onClose} className="p-1 rounded-full bg-muted">
-                <X size={18} color="#6b7280" />
-              </TouchableOpacity>
+              <Pressable
+                onPress={onClose}
+                hitSlop={8}
+                className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+              >
+                <Icon as={X} size={18} className="text-muted-foreground" />
+              </Pressable>
             </View>
 
             {/* Multi-Role Selection List */}
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }} className="mb-4">
-              <Text className="text-xs font-semibold text-muted-foreground text-start mb-2">
+              <Text className="mb-2.5 text-start text-xs font-semibold text-muted-foreground">
                 Select user access roles:
               </Text>
 
               {availableRoles.length === 0 ? (
-                <Text className="text-xs text-muted-foreground text-start py-4">
+                <Text className="py-4 text-start text-xs font-medium text-muted-foreground">
                   No roles defined in the system.
                 </Text>
               ) : (
                 availableRoles.map((roleName) => {
                   const isSelected = selectedRoles.includes(roleName);
                   return (
-                    <TouchableOpacity
+                    <Pressable
                       key={roleName}
                       onPress={() => toggleRoleSelect(roleName)}
-                      className={`flex-row items-center justify-between p-3 rounded-xl mb-2 border ${
-                        isSelected
-                          ? 'bg-primary/10 border-primary'
-                          : 'bg-muted/30 border-border'
-                      }`}
+                      className={cn(
+                        'mb-2 min-h-[52px] flex-row items-center justify-between gap-3 rounded-xl border px-3.5 py-3 active:opacity-80',
+                        isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                      )}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: isSelected }}
                     >
-                      <Text
-                        className={`text-sm font-semibold text-start ${
-                          isSelected ? 'text-primary' : 'text-foreground'
-                        }`}
-                      >
+                      <Text className="min-w-0 flex-1 text-start text-sm font-semibold text-foreground">
                         {roleName}
                       </Text>
 
                       <View
-                        className={`w-5 h-5 rounded-md items-center justify-center border ${
-                          isSelected
-                            ? 'bg-primary border-primary'
-                            : 'bg-background border-border'
-                        }`}
+                        className={cn(
+                          'h-5 w-5 items-center justify-center rounded-md border',
+                          isSelected ? 'border-primary bg-primary' : 'border-input bg-card'
+                        )}
                       >
-                        {isSelected ? <Check size={14} color="#ffffff" strokeWidth={3} /> : null}
+                        {isSelected ? <Check size={14} color={colors.onPrimary} strokeWidth={3} /> : null}
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   );
                 })
               )}
             </ScrollView>
 
             {/* Footer Actions */}
-            <View className="flex-row items-center justify-end gap-3 pt-3 border-t border-border">
+            <View className="flex-row items-center justify-end gap-3 border-t border-border/60 pt-4">
               <Button variant="outline" onPress={onClose} disabled={submitting}>
                 Cancel
               </Button>

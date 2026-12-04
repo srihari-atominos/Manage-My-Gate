@@ -25,7 +25,7 @@ export interface DetailSectionProps {
 }
 
 const detailSectionVariants = cva(
-  'bg-card rounded-2xl border border-border/80 p-4 mb-3 shadow-xs',
+  'mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs',
   {
     variants: {
       collapsible: {
@@ -51,7 +51,7 @@ const DetailSection = React.forwardRef<React.ComponentRef<typeof View>, DetailSe
     },
     ref
   ) => {
-    const { translateText, language } = useTranslation();
+    const { translateText } = useTranslation();
     const [isExpanded, setIsExpanded] = React.useState(defaultExpanded);
     const rotation = useSharedValue(defaultExpanded ? 0 : -180);
 
@@ -81,22 +81,27 @@ const DetailSection = React.forwardRef<React.ComponentRef<typeof View>, DetailSe
           onPress={toggleExpand}
           disabled={!collapsible}
           className={cn(
-            'flex-row items-center gap-2',
-            collapsible && 'active:opacity-70 cursor-pointer'
+            'flex-row items-center gap-3',
+            collapsible && 'min-h-touch cursor-pointer active:opacity-70'
           )}
           accessibilityRole={collapsible ? 'button' : undefined}
           accessibilityState={collapsible ? { expanded: isExpanded } : undefined}
         >
           {IconComponent ? (
-            <Icon as={IconComponent} size={20} className="text-muted-foreground" />
+            <View className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+              <Icon as={IconComponent} size={18} className="text-primary" />
+            </View>
           ) : null}
 
-          <Text variant="default" className="font-bold text-[16.5px] text-foreground flex-1 tracking-tight">
+          <Text
+            className="min-w-0 flex-1 text-base font-bold tracking-tight text-foreground"
+            accessibilityRole="header"
+          >
             {translateText(title)}
           </Text>
 
           {collapsible ? (
-            <Animated.View style={chevronAnimatedStyle} className="ml-auto">
+            <Animated.View style={chevronAnimatedStyle} className="ms-auto">
               <Icon as={ChevronDown} size={20} className="text-muted-foreground" />
             </Animated.View>
           ) : null}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Image, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { useRouter } from 'expo-router';
 import { PlusCircle, ListTodo, Wrench } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
@@ -34,11 +35,13 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
         activeOpacity={0.92}
         onPress={handlePress}
         disabled={!onExplorePress}
+        accessibilityRole="button"
+        accessibilityLabel={t('banner_complaints_title', 'Complaints & Helpdesk')}
         style={{ width: cardWidth, alignSelf: 'center' }}
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="rounded-3xl overflow-hidden border border-border/70 shadow-xs bg-card relative self-center"
+          className="relative self-center overflow-hidden rounded-3xl border border-border/60 bg-card shadow-xs"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_complaints.png')}
@@ -52,33 +55,33 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
 
       {/* Quick Action Navigation Strip */}
       {showQuickPills && (
-        <View className="flex-row items-center justify-between gap-2 mt-2 px-1">
+        <View className="mt-2 flex-row items-center justify-between gap-2 px-1">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/raise-ticket' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Raise Support Ticket"
           >
-            <PlusCircle size={14} className="text-orange-600 dark:text-orange-400" />
-            <Text className="text-xs font-bold text-foreground">Raise Ticket</Text>
+            <Icon as={PlusCircle} size={14} className="text-primary" />
+            <Text numberOfLines={1} className="shrink text-xs font-semibold text-foreground">Raise Ticket</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/my-tickets' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Track My Tickets"
           >
-            <ListTodo size={14} className="text-primary" />
-            <Text className="text-xs font-bold text-foreground">My Tickets</Text>
+            <Icon as={ListTodo} size={14} className="text-info" />
+            <Text numberOfLines={1} className="shrink text-xs font-semibold text-foreground">My Tickets</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/dashboard' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="View SLA Dashboard"
           >
-            <Wrench size={14} className="text-amber-600 dark:text-amber-400" />
-            <Text className="text-xs font-bold text-foreground">SLA Hub</Text>
+            <Icon as={Wrench} size={14} className="text-warning" />
+            <Text numberOfLines={1} className="shrink text-xs font-semibold text-foreground">SLA Hub</Text>
           </TouchableOpacity>
         </View>
       )}

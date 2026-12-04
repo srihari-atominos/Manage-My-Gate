@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface CheckboxProps {
   checked: boolean;
@@ -34,9 +35,11 @@ export const Checkbox = ({
   boxStyle,
   labelStyle,
 }: CheckboxProps) => {
+  const { colors } = useTheme();
   return (
     <Pressable
       className={cn('flex-row items-start', disabled && 'opacity-50', className)}
+      hitSlop={10}
       onPress={() => !disabled && onCheckedChange(!checked)}
       disabled={disabled}
       accessibilityRole="checkbox"
@@ -54,13 +57,13 @@ export const Checkbox = ({
           boxStyle,
         ]}
         className={cn(
-          'mt-0.5 h-5 w-5 items-center justify-center rounded-md border',
+          'mt-0.5 h-[22px] w-[22px] items-center justify-center rounded-md border-[1.5px]',
           checked
             ? !checkedColor && 'border-primary bg-primary'
-            : !uncheckedBorderColor && 'border-border bg-card'
+            : !uncheckedBorderColor && 'border-input bg-card'
         )}
       >
-        {checked && <Check size={14} color="#ffffff" strokeWidth={3} />}
+        {checked && <Check size={14} color={checkedColor ? '#FFFFFF' : colors.onPrimary} strokeWidth={3} />}
       </View>
       {(Boolean(label) || Boolean(description)) && (
         <View className="ms-2 flex-1 justify-center">

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Plus, BarChart3, CheckCircle, Clock, CheckSquare } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { TabBar } from '@/components/ui/TabBar';
@@ -11,6 +11,7 @@ import { ActionGrid } from '@/components/ui/ActionGrid';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { contentWidth, sizes, useResponsive, useTheme } from '@/lib/theme';
 
 import { usePolls } from '../hooks/usePolls.js';
 import { usePollSocket } from '../hooks/usePollSocket';
@@ -29,6 +30,8 @@ import { checkIsAdmin } from '@/src/utils/rbac';
  */
 export default function PollDashboardScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const { isTablet, gutter } = useResponsive();
   const [activeTab, setActiveTab] = useState('active');
   const [pageByTab, setPageByTab] = useState({ active: 1, closed: 1, my: 1 });
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -237,37 +240,37 @@ export default function PollDashboardScreen() {
       id: 'active_polls',
       name: 'Active Polls',
       iconName: 'BarChart3',
-      colorBg: activeTab === 'active' ? 'bg-blue-500/20' : 'bg-blue-500/10',
-      colorIcon: '#3b82f6',
+      colorBg: activeTab === 'active' ? 'bg-info/20' : 'bg-info-soft',
+      colorIcon: colors.info,
       badge: activeTotal > 0 ? activeTotal : undefined,
-      badgeColor: 'bg-blue-600',
+      badgeColor: 'bg-navy',
       onPress: () => setActiveTab('active'),
     },
     {
       id: 'closed_polls',
       name: 'Closed Polls',
       iconName: 'Clock',
-      colorBg: activeTab === 'closed' ? 'bg-slate-500/20' : 'bg-slate-500/10',
-      colorIcon: '#64748b',
+      colorBg: activeTab === 'closed' ? 'bg-muted-foreground/20' : 'bg-muted',
+      colorIcon: colors.mutedForeground,
       badge: closedTotal > 0 ? closedTotal : undefined,
-      badgeColor: 'bg-slate-600',
+      badgeColor: 'bg-navy',
       onPress: () => setActiveTab('closed'),
     },
     {
       id: 'my_polls',
       name: 'My Polls',
       iconName: 'CheckSquare',
-      colorBg: activeTab === 'my' ? 'bg-purple-500/20' : 'bg-purple-500/10',
-      colorIcon: '#8b5cf6',
+      colorBg: activeTab === 'my' ? 'bg-primary/20' : 'bg-primary/10',
+      colorIcon: colors.primary,
       badge: myTotal > 0 ? myTotal : undefined,
-      badgeColor: 'bg-purple-600',
+      badgeColor: 'bg-navy',
       onPress: () => setActiveTab('my'),
     },
-  ], [activeTab, activeTotal, closedTotal, myTotal]);
+  ], [activeTab, activeTotal, closedTotal, myTotal, colors]);
 
   // Visitor Management style ListHeaderComponent
   const renderHeader = () => (
-    <View className="gap-3 mb-3">
+    <View className="mb-1 gap-4">
       {/* Universal KPI Statistics Strip */}
       <KPIDashboardStrip cards={pollKpis} />
 
@@ -292,7 +295,7 @@ export default function PollDashboardScreen() {
       {/* Section Header */}
       <SectionHeader
         title={!isCommunityAdmin || activeTab === 'active' ? 'Active Polls' : activeTab === 'closed' ? 'Closed Polls' : 'My Created Polls'}
-        className="px-0 bg-transparent dark:bg-transparent"
+        className="bg-transparent px-0"
       />
     </View>
   );
@@ -308,11 +311,11 @@ export default function PollDashboardScreen() {
             variant="default"
             size="sm"
             onPress={() => router.navigate('/(resident)/community-engagement/create?type=POLL')}
-            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full"
+            leftIcon={Plus}
+            className="rounded-full"
             accessibilityRole="button"
             accessibilityLabel="Create Poll"
           >
-            <Plus size={15} color="#ffffff" />
             <Text className="text-xs font-bold text-primary-foreground">Create Poll</Text>
           </Button>
         ) : undefined
@@ -346,7 +349,14 @@ export default function PollDashboardScreen() {
               ? 'There are no closed community polls to display.'
               : 'You have not created any polls yet.'
           }
-          contentContainerClassName="px-4 pt-3 pb-28 gap-3"
+          contentContainerClassName="pt-3 gap-3"
+          contentContainerStyle={{
+            width: '100%',
+            alignSelf: 'center',
+            paddingHorizontal: gutter,
+            paddingBottom: sizes.bottomNavClearance,
+            maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined,
+          }}
           pagination={{
             currentPage: currentPagination.currentPage,
             totalPages: currentPagination.totalPages,

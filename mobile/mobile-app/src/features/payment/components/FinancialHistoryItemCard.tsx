@@ -49,8 +49,8 @@ export function FinancialHistoryItemCard({
     case 'WALLET_TRANSACTION':
       if (item.isCredit) {
         icon = ArrowDownLeft;
-        iconBgClass = 'bg-status-success/15';
-        iconTextClass = 'text-status-success';
+        iconBgClass = 'bg-success-soft';
+        iconTextClass = 'text-success';
       } else {
         icon = ArrowUpRight;
         iconBgClass = 'bg-muted';
@@ -59,8 +59,8 @@ export function FinancialHistoryItemCard({
       break;
     case 'REFUND':
       icon = RotateCcw;
-      iconBgClass = 'bg-status-info/15';
-      iconTextClass = 'text-status-info';
+      iconBgClass = 'bg-info-soft';
+      iconTextClass = 'text-info';
       break;
     case 'PAYMENT':
       icon = CreditCard;
@@ -104,8 +104,8 @@ export function FinancialHistoryItemCard({
       rightContent={
         <View className="items-end justify-center ms-2 shrink-0">
           <Text
-            className={`text-base font-extrabold ${
-              item.isCredit ? 'text-status-success' : 'text-foreground'
+            className={`text-base font-semibold ${
+              item.isCredit ? 'text-success' : 'text-danger'
             }`}
           >
             {formattedAmount}

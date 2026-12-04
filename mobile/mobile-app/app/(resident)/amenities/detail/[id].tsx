@@ -6,6 +6,7 @@
 
 import React, { useEffect } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useResidentAmenities } from '@/src/features/amenities/hooks/useResidentAmenities';
 import { ResidentAmenityDetailView } from '@/src/features/amenities/components/ResidentAmenityDetailView';
@@ -13,6 +14,7 @@ import { getArchetypeMeta } from '@/src/features/amenities/utils/amenityPresenta
 
 export default function AmenityDetailScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const {
@@ -62,6 +64,7 @@ export default function AmenityDetailScreen() {
         resources={resources}
         onBookClick={navigateToBooking}
         scrollable={true}
+        bottomInset={Math.max(insets.bottom + 70, 84) + 12}
       />
     </ScreenShell>
   );

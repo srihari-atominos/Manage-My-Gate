@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { DatePicker } from '@/components/common/DatePicker';
 import { Calendar, AlertCircle } from 'lucide-react-native';
@@ -26,6 +28,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
   data,
   onChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const isInvalidDateRange =
     data.startDate &&
     data.endDate &&
@@ -50,7 +53,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
@@ -77,14 +80,14 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
         <Text className="text-xs font-bold text-muted-foreground">Quick Duration Presets</Text>
         <View className="flex-row items-center gap-2">
           {DURATION_PRESETS.map((preset) => (
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
               key={preset.label}
               onPress={() => applyDurationPreset(preset.months)}
-              activeOpacity={0.7}
               className="flex-1 py-2 bg-primary/10 border border-primary/20 rounded-xl items-center justify-center"
             >
-              <Text className="text-xs font-bold text-primary">{preset.label}</Text>
-            </TouchableOpacity>
+              <Text className="text-xs font-bold text-primary-ink">{preset.label}</Text>
+            </PressableScale>
           ))}
         </View>
       </View>

@@ -67,35 +67,35 @@ export function PaymentReceiptCard({
       className={`mb-3 ${className}`}
     >
       {/* Financial Figures Breakdown Grid */}
-      <View className="bg-muted/40 border border-border/50 rounded-xl p-3 my-2 flex-row items-center justify-between">
+      <View className="bg-muted rounded-xl p-3 my-2 flex-row items-center justify-between gap-2">
         <View>
-          <Text className="text-xs text-muted-foreground">Total Billed</Text>
-          <Text className="text-sm font-bold text-foreground mt-0.5">
+          <Text className="text-2xs font-medium text-muted-foreground">Total Billed</Text>
+          <Text className="text-sm font-semibold text-foreground mt-0.5">
             ₹{totalBilled.toLocaleString('en-IN')}
           </Text>
         </View>
 
         <View className="items-center">
-          <Text className="text-xs text-muted-foreground">Amount Paid</Text>
-          <Text className="text-sm font-bold text-status-success mt-0.5">
+          <Text className="text-2xs font-medium text-muted-foreground">Amount Paid</Text>
+          <Text className="text-sm font-semibold text-success mt-0.5">
             ₹{paidAmount.toLocaleString('en-IN')}
           </Text>
         </View>
 
         <View className="items-end">
-          <Text className="text-xs text-muted-foreground">Remaining</Text>
-          <Text className="text-sm font-bold text-foreground mt-0.5">
+          <Text className="text-2xs font-medium text-muted-foreground">Remaining</Text>
+          <Text className="text-sm font-semibold text-foreground mt-0.5">
             ₹{remainingBalance.toLocaleString('en-IN')}
           </Text>
         </View>
       </View>
 
       {/* Action Row: Payment Method / Date & Receipt Trigger */}
-      <View className="flex-row items-center justify-between pt-1 border-t border-border/60">
-        <View className="flex-row items-center">
+      <View className="flex-row items-center justify-between gap-3 pt-3 border-t border-border">
+        <View className="flex-1 min-w-0 flex-row items-center">
           {invoice.paymentMethod ? (
             <Text className="text-xs text-muted-foreground font-medium">
-              Method: <Text className="font-bold text-foreground">{invoice.paymentMethod}</Text>
+              Method: <Text className="text-xs font-semibold text-foreground">{invoice.paymentMethod}</Text>
             </Text>
           ) : (
             <Text className="text-xs text-muted-foreground font-medium">

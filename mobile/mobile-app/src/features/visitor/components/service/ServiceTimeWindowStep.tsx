@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { TimePicker } from '@/components/common/TimePicker';
 import { Clock, Sun, Sunset, Moon } from 'lucide-react-native';
@@ -45,6 +47,7 @@ export const ServiceTimeWindowStep: React.FC<ServiceTimeWindowStepProps> = ({
   data,
   onChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const handleSelectPreset = (preset: any) => {
     onChange({
       preset: preset.id,
@@ -56,7 +59,7 @@ export const ServiceTimeWindowStep: React.FC<ServiceTimeWindowStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
@@ -74,10 +77,11 @@ export const ServiceTimeWindowStep: React.FC<ServiceTimeWindowStepProps> = ({
           const isSelected = data.preset === slot.id;
           const IconComp = slot.icon;
           return (
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               key={slot.id}
               onPress={() => handleSelectPreset(slot)}
-              activeOpacity={0.7}
               className={`p-4 rounded-2xl border flex-row items-center justify-between ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
@@ -91,7 +95,7 @@ export const ServiceTimeWindowStep: React.FC<ServiceTimeWindowStepProps> = ({
                 />
                 <Text
                   className={`text-xs font-bold ${
-                    isSelected ? 'text-primary' : 'text-foreground'
+                    isSelected ? 'text-primary-ink' : 'text-foreground'
                   }`}
                 >
                   {slot.label}
@@ -103,9 +107,9 @@ export const ServiceTimeWindowStep: React.FC<ServiceTimeWindowStepProps> = ({
                   isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/40'
                 }`}
               >
-                {isSelected ? <View className="w-2 h-2 rounded-full bg-white" /> : null}
+                {isSelected ? <View className="w-2 h-2 rounded-full bg-primary-foreground" /> : null}
               </View>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>

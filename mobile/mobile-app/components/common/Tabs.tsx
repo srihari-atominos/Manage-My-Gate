@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import { View, Pressable, ScrollView } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { cn } from '../../lib/utils';
 import { getStatusUnderlineTabStyle } from '@/components/ui/statusTabColors';
 
@@ -24,8 +25,13 @@ export const Tabs = ({
   tabClassName,
 }: TabsProps) => {
   return (
-    <View className={cn('border-b border-slate-200 dark:border-slate-800', className)}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16 }}>
+    <View className={cn('border-b border-border', className)}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 24 }}
+        accessibilityRole="tablist"
+      >
         {tabs.map((tab) => {
           const isActive = tab.key === activeTab;
           const statusStyle = getStatusUnderlineTabStyle(tab.key || tab.label, isActive);
@@ -33,15 +39,20 @@ export const Tabs = ({
             <Pressable
               key={tab.key}
               onPress={() => onChange(tab.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
               className={cn(
-                'mr-6 py-4 border-b-2',
+                'min-h-touch justify-center border-b-2 py-3 active:opacity-70',
                 statusStyle.borderClass,
                 tabClassName
               )}
             >
               <Text
+                skipTranslate
+                numberOfLines={1}
                 className={cn(
-                  'text-sm font-semibold',
+                  'text-xs',
+                  isActive ? 'font-bold' : 'font-semibold',
                   statusStyle.textClass
                 )}
               >

@@ -28,35 +28,40 @@ export const MetricCard = ({
 
   const getTrendColor = () => {
     switch (direction) {
-      case 'up': return 'text-emerald-500';
-      case 'down': return 'text-red-500';
-      case 'neutral': return 'text-slate-400';
+      case 'up': return 'text-success';
+      case 'down': return 'text-danger';
+      case 'neutral': return 'text-muted-foreground';
     }
   };
 
   const getTrendIcon = () => {
     switch (direction) {
-      case 'up': return <TrendingUp size={16} className="text-emerald-500 mr-1" />;
-      case 'down': return <TrendingDown size={16} className="text-red-500 mr-1" />;
-      case 'neutral': return <Minus size={16} className="text-slate-400 mr-1" />;
+      case 'up': return <TrendingUp size={16} className="text-success" />;
+      case 'down': return <TrendingDown size={16} className="text-danger" />;
+      case 'neutral': return <Minus size={16} className="text-muted-foreground" />;
     }
   };
 
   return (
-    <View className={cn('rounded-2xl border border-border bg-card p-4 shadow-xs', className)}>
-      <Text className="text-xs font-semibold font-sans text-muted-foreground uppercase tracking-wider mb-2">
+    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+      <Text numberOfLines={1} className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">
         {title}
       </Text>
-      
-      <View className="flex-row items-end justify-between">
-        <Text className="text-3xl font-bold font-mono text-foreground">
+
+      <View className="flex-row items-end justify-between gap-2">
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          className="min-w-0 flex-1 text-3xl font-extrabold tracking-tight text-foreground"
+          style={{ fontVariant: ['tabular-nums'] }}
+        >
           {value}
         </Text>
-        
+
         {trend !== undefined && (
-          <View className="flex-row items-center mb-1">
+          <View className="mb-1 shrink-0 flex-row items-center gap-1">
             {getTrendIcon()}
-            <Text className={cn('text-xs font-bold font-sans', getTrendColor())}>
+            <Text className={cn('text-xs font-bold', getTrendColor())}>
               {Math.abs(trend)}%
             </Text>
           </View>

@@ -81,7 +81,7 @@ export function ScheduleDateNavigator({
         accessibilityLabel={`Selected date: ${formattedDisplay}. Tap to choose another date.`}
       >
         <Icon as={CalendarIcon} size={16} className="text-primary" />
-        <Text className="font-bold text-xs text-primary">{formattedDisplay}</Text>
+        <Text className="font-bold text-xs text-primary-ink">{formattedDisplay}</Text>
       </Pressable>
 
       {/* Quick Today & Next Date Actions */}

@@ -17,6 +17,7 @@ import { normalizeFacilityFromApi } from '@/src/features/amenities/utils/amenity
 import { AmenityBookingWizard } from '@/src/features/amenities/components/wizard/AmenityBookingWizard';
 import { AlertTriangle, ArrowLeft } from 'lucide-react-native';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { useTheme } from '@/lib/theme';
 
 export default function AmenityBookingRoute() {
   // `date` (YYYY-MM-DD) pre-selects a day, e.g. when arriving from the calendar.
@@ -37,6 +38,7 @@ export default function AmenityBookingRoute() {
     [residentId, residentName]
   );
   const router = useRouter();
+  const { colors } = useTheme();
 
   const [facility, setFacility] = useState<AmenityFacility | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -84,7 +86,7 @@ export default function AmenityBookingRoute() {
       <ScreenShell title="Reserve Facility" subtitle="Loading facility..." loading>
         <View className="flex-1 items-center justify-center p-6">
           <AppLoader variant="block" />
-          <Text variant="muted" className="text-sm mt-3">Fetching facility details...</Text>
+          <Text variant="muted" className="mt-3 text-sm font-medium">Fetching facility details...</Text>
         </View>
       </ScreenShell>
     );
@@ -95,20 +97,17 @@ export default function AmenityBookingRoute() {
     return (
       <ScreenShell title="Reserve Facility" subtitle="Facility unavailable" error={error}>
         <View className="flex-1 items-center justify-center p-6 gap-3">
-          <AlertTriangle size={36} className="text-destructive" />
-          <Text className="font-bold text-base text-foreground text-center">
+          <View className="h-16 w-16 items-center justify-center rounded-3xl bg-danger-soft">
+            <AlertTriangle size={28} color={colors.danger} />
+          </View>
+          <Text className="text-center text-lg font-bold tracking-tight text-foreground">
             Unable to Open Booking Wizard
           </Text>
-          <Text variant="muted" className="text-xs text-center text-muted-foreground max-w-xs">
+          <Text variant="muted" className="max-w-xs text-center text-xs font-medium text-muted-foreground">
             {error || 'The requested facility does not exist or could not be loaded.'}
           </Text>
-          <Button
-            variant="outline"
-            onPress={() => router.back()}
-            className="mt-2 h-11 px-4 rounded-xl flex-row items-center gap-1.5"
-          >
-            <ArrowLeft size={16} className="text-foreground" />
-            <Text className="font-semibold text-foreground">Return to Catalog</Text>
+          <Button variant="outline" onPress={() => router.back()} leftIcon={ArrowLeft} className="mt-2">
+            Return to Catalog
           </Button>
         </View>
       </ScreenShell>
@@ -120,12 +119,12 @@ export default function AmenityBookingRoute() {
     return (
       <ScreenShell title={facility.name} subtitle="Booking unavailable">
         <View className="flex-1 items-center justify-center p-6 gap-4">
-          <View className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 items-center w-full max-w-sm gap-2">
-            <AlertTriangle size={32} className="text-amber-600 dark:text-amber-400" />
-            <Text className="font-bold text-sm text-amber-800 dark:text-amber-200 text-center">
+          <View className="w-full max-w-sm items-center gap-2 rounded-2xl border border-warning/20 bg-warning-soft p-5">
+            <AlertTriangle size={32} color={colors.warning} />
+            <Text className="text-center text-base font-semibold text-foreground">
               Facility Not Open for Reservations
             </Text>
-            <Text className="text-xs text-amber-700 dark:text-amber-300 text-center leading-relaxed">
+            <Text className="text-center text-xs font-medium text-muted-foreground">
               This facility is currently {facility.status.toLowerCase()}. Reservations are only allowed when the facility is in ACTIVE status.
             </Text>
             <StatusBadge
@@ -134,13 +133,8 @@ export default function AmenityBookingRoute() {
             />
           </View>
 
-          <Button
-            variant="outline"
-            onPress={() => router.back()}
-            className="h-11 px-4 rounded-xl flex-row items-center gap-1.5"
-          >
-            <ArrowLeft size={16} className="text-foreground" />
-            <Text className="font-semibold text-foreground">Back to Amenities</Text>
+          <Button variant="outline" onPress={() => router.back()} leftIcon={ArrowLeft}>
+            Back to Amenities
           </Button>
         </View>
       </ScreenShell>

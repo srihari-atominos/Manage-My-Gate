@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, TouchableOpacity, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
@@ -58,6 +60,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
   validityData,
   onValidityChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const { t } = useTranslation();
   const validityDuration = validityData.validityDuration || 'ONE_HOUR';
   const deliveryAction = detailsData.deliveryAction || 'DOORSTEP';
@@ -66,14 +69,14 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
     <KeyboardAwareScrollView
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 sm:p-5 pb-52 gap-5"
+      contentContainerClassName="p-4 pb-52 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
     >
       {/* Banner */}
-      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-3.5 sm:p-4 flex-row items-center gap-3 sm:gap-3.5">
-        <View className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex-row items-center gap-3">
+        <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
           <Package size={20} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
@@ -87,7 +90,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
       </View>
 
       {/* Card 1: Partner Selection */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('delivery_partner', '1. Delivery Partner')}
@@ -101,10 +104,11 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
           {MOCK_DELIVERY_PARTNERS.map((partner) => {
             const isSelected = selectedPartner === partner.id;
             return (
-              <TouchableOpacity
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
                 key={partner.id}
                 onPress={() => onSelectPartner(partner.id)}
-                activeOpacity={0.7}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
@@ -117,17 +121,17 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                 />
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-primary font-bold' : 'text-foreground'
+                    isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                   }`}
                 >
                   {partner.label}
                 </Text>
                 {isSelected ? (
                   <View className="w-4 h-4 rounded-full bg-primary items-center justify-center ms-0.5">
-                    <Check size={10} color="#fff" />
+                    <Check size={10} className="text-primary-foreground" />
                   </View>
                 ) : null}
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
@@ -146,7 +150,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
       </View>
 
       {/* Card 2: Drop-Off Preference & Order Info */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('dropoff_details', '2. Delivery & Drop-off Instructions')}
         </Text>
@@ -170,7 +174,9 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
             const isSelected = deliveryAction === action.id;
             const IconComp = action.icon;
             return (
-              <TouchableOpacity
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
                 key={action.id}
                 onPress={() =>
                   onDetailsChange({
@@ -178,8 +184,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                     deliveryAction: action.id as any,
                   })
                 }
-                activeOpacity={0.7}
-                className={`flex-1 min-h-[60px] p-2.5 sm:p-3 rounded-xl border gap-1 justify-center ${
+                className={`flex-1 min-h-[60px] p-2.5 tablet:p-3 rounded-xl border gap-1 justify-center ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -195,16 +200,16 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                     adjustsFontSizeToFit
                     minimumFontScale={0.8}
                     className={`text-xs font-bold flex-1 ${
-                      isSelected ? 'text-primary' : 'text-foreground'
+                      isSelected ? 'text-primary-ink' : 'text-foreground'
                     }`}
                   >
                     {action.label}
                   </Text>
                 </View>
-                <Text numberOfLines={1} variant="muted" className="text-[10px]">
+                <Text numberOfLines={1} variant="muted" className="text-2xs">
                   {action.desc}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
@@ -235,7 +240,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
       </View>
 
       {/* Card 3: Pass Validity Window */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-3.5 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3.5 shadow-xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('pass_validity', '3. Pass Validity')}
         </Text>
@@ -245,7 +250,9 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
             {DELIVERY_VALIDITY_PRESETS.map((preset) => {
               const isSelected = validityDuration === preset.id;
               return (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   key={preset.id}
                   onPress={() =>
                     onValidityChange({
@@ -253,7 +260,6 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                       validityDuration: preset.id as any,
                     })
                   }
-                  activeOpacity={0.7}
                   className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
@@ -268,8 +274,8 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                     numberOfLines={2}
                     adjustsFontSizeToFit
                     minimumFontScale={0.85}
-                    className={`text-[11px] sm:text-[11.5px] font-semibold text-center leading-tight ${
-                      isSelected ? 'text-primary font-bold' : 'text-foreground'
+                    className={`text-2xs font-semibold text-center leading-tight ${
+                      isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                     }`}
                   >
                     {preset.label}
@@ -277,11 +283,11 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                   <Text
                     numberOfLines={1}
                     variant="muted"
-                    className="text-[10px] text-center leading-3"
+                    className="text-2xs text-center"
                   >
                     {preset.subtitle}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>

@@ -45,10 +45,12 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { getImageUrl } from '@/src/utils/imageUrl';
+import { brand, useTheme } from '@/lib/theme';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const { scrollHandlerProps } = useBottomNavScroll();
 
   useFocusEffect(
@@ -304,7 +306,7 @@ export default function SettingsScreen() {
       {/* 1. Header: Back (left), Title (center), Help (right) */}
       <View
         style={{ paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 20) }}
-        className="bg-card border-b border-border shadow-2xs"
+        className="border-b border-border/60 bg-card"
       >
         <View className="flex-row items-center justify-between px-4 pb-3 min-h-[48px]">
           <Pressable
@@ -312,7 +314,7 @@ export default function SettingsScreen() {
               if (router.canGoBack()) router.back();
               else router.replace('/(resident)/dashboard' as any);
             }}
-            className="p-2 rounded-full active:bg-muted/60 -ms-2"
+            className="-ms-2 h-11 w-11 items-center justify-center rounded-full active:bg-muted"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('back', 'Back')}
@@ -320,15 +322,15 @@ export default function SettingsScreen() {
             <Icon as={ChevronLeft} size={22} className="text-foreground" />
           </Pressable>
 
-          <View className="flex-1 items-center">
-            <Text className="text-xl font-extrabold text-foreground font-sans tracking-tight">
+          <View className="flex-1 min-w-0 items-center">
+            <Text accessibilityRole="header" numberOfLines={1} className="text-xl font-bold tracking-tight text-foreground">
               {t('settings', 'Settings')}
             </Text>
           </View>
 
           <Pressable
             onPress={handleOpenSupport}
-            className="p-2 rounded-full active:bg-muted/60 -me-2"
+            className="-me-2 h-11 w-11 items-center justify-center rounded-full active:bg-muted"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('support_help', 'Help & Support')}
@@ -381,7 +383,7 @@ export default function SettingsScreen() {
             onSelectMode={setThemeMode}
             t={t}
           />
-          <View className="h-px bg-border/60 mx-4" />
+          <View className="mx-4 h-px bg-border" />
           <LanguageSelector
             currentLanguage={currentLanguageLabel}
             onPress={() => setLanguageModalOpen(true)}
@@ -402,8 +404,8 @@ export default function SettingsScreen() {
         <SettingsCard title={t('help_support_group', 'Help & Support')}>
           <SettingsRow
             icon={Sparkles}
-            iconColor="#6366F1"
-            iconBgColor="rgba(99, 102, 241, 0.12)"
+            iconColor={colors.info}
+            iconBgColor={colors.infoSoft}
             title={t('ai_data_sharing_title', 'AI Assistant data sharing')}
             subtitle={
               aiConsentGranted
@@ -416,16 +418,16 @@ export default function SettingsScreen() {
               <Switch
                 value={aiConsentGranted}
                 onValueChange={handleAiConsentRow}
-                trackColor={{ false: themeMode === 'dark' ? '#374151' : '#CBD5E1', true: '#6366F1' }}
-                thumbColor="#FFFFFF"
+                trackColor={{ false: colors.input, true: colors.primary }}
+                thumbColor={brand.white}
                 accessibilityLabel="AI Assistant data sharing toggle"
               />
             }
           />
           <SettingsRow
             icon={HelpCircle}
-            iconColor="#f59e0b"
-            iconBgColor="rgba(245, 158, 11, 0.12)"
+            iconColor={colors.warning}
+            iconBgColor={colors.warningSoft}
             title={t('report_an_issue', 'Contact Support')}
             subtitle={t('report_an_issue_desc', 'Report a problem or suggest an improvement')}
             onPress={() => router.navigate('/(resident)/settings/report-issue' as any)}
@@ -437,8 +439,8 @@ export default function SettingsScreen() {
         <SettingsCard title={t('account_actions_group', 'Account Management')}>
           <SettingsRow
             icon={Trash2}
-            iconColor="#d97706"
-            iconBgColor="rgba(217, 119, 6, 0.12)"
+            iconColor={colors.warning}
+            iconBgColor={colors.warningSoft}
             title={t('clear_cache', 'Clear Application Cache')}
             subtitle={t('free_storage', 'Free up temporary storage')}
             showChevron={false}
@@ -446,8 +448,8 @@ export default function SettingsScreen() {
           />
           <SettingsRow
             icon={LogOut}
-            iconColor="#ef4444"
-            iconBgColor="rgba(239, 68, 68, 0.12)"
+            iconColor={colors.danger}
+            iconBgColor={colors.dangerSoft}
             title={t('sign_out', 'Sign Out')}
             subtitle={t('log_out_desc', 'Log out of your account')}
             isDestructive={true}
@@ -456,8 +458,8 @@ export default function SettingsScreen() {
           />
           <SettingsRow
             icon={UserX}
-            iconColor="#ef4444"
-            iconBgColor="rgba(239, 68, 68, 0.12)"
+            iconColor={colors.danger}
+            iconBgColor={colors.dangerSoft}
             title={t('delete_account', 'Delete Account')}
             subtitle={t('delete_account_desc', 'Permanently delete your account & data')}
             isDestructive={true}
@@ -485,14 +487,14 @@ export default function SettingsScreen() {
           animationType="slide"
           onRequestClose={() => setLanguageModalOpen(false)}
         >
-          <View className="flex-1 justify-end bg-black/50">
+          <View className="flex-1 justify-end bg-navy/50">
             <Pressable
               className="absolute inset-0"
               onPress={() => setLanguageModalOpen(false)}
             />
-            <View className="bg-card rounded-t-3xl overflow-hidden">
+            <View className="w-full max-w-[640px] self-center overflow-hidden rounded-t-3xl bg-popover">
               <SheetGrabHandle onClose={() => setLanguageModalOpen(false)} />
-              <Text className="text-base font-bold text-foreground text-center py-2 font-sans">
+              <Text accessibilityRole="header" className="py-2 text-center text-lg font-bold tracking-tight text-foreground">
                 {t('select_language', 'Select Language')}
               </Text>
               <View className="px-5 pb-6 gap-2">
@@ -505,16 +507,18 @@ export default function SettingsScreen() {
                         setLanguageCode(item.code);
                         setLanguageModalOpen(false);
                       }}
-                      className={`flex-row items-center justify-between px-4 py-3.5 rounded-xl ${
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      className={`min-h-[52px] flex-row items-center justify-between rounded-xl border px-4 py-3 ${
                         isSelected
-                          ? 'bg-primary/10 border border-primary'
-                          : 'bg-muted/30 border border-border active:bg-muted/60'
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border bg-card active:bg-muted'
                       }`}
                     >
                       <Text
                         skipTranslate
-                        className={`text-sm font-sans ${
-                          isSelected ? 'font-bold text-primary' : 'font-medium text-foreground'
+                        className={`text-sm ${
+                          isSelected ? 'font-bold text-primary-ink' : 'font-medium text-foreground'
                         }`}
                       >
                         {item.label}

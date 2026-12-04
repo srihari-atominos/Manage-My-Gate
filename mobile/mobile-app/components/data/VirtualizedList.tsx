@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import React from 'react';
-import { FlatList, FlatListProps, View, Text } from 'react-native';
+import { FlatList, FlatListProps, View } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { cn } from '../../lib/utils';
 import { ProgressLoader } from '../feedback/ProgressLoader';
 
@@ -20,7 +21,7 @@ export const VirtualizedList = <T extends any>({
 }: VirtualizedListProps<T>) => {
   const EmptyComponent = () => (
     <View className="flex-1 items-center justify-center p-8 min-h-[200px]">
-      <Text className="text-center text-slate-500 dark:text-slate-400">
+      <Text skipTranslate className="text-center text-sm font-medium text-muted-foreground">
         {emptyMessage}
       </Text>
     </View>

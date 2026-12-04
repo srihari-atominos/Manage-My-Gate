@@ -40,18 +40,19 @@ export const AmenityArchetypeSheet: React.FC<AmenityArchetypeSheetProps> = ({
               }}
               activeOpacity={0.7}
               className={cn(
-                'flex-row items-center bg-card border rounded-2xl p-3.5 gap-3.5 transition-all',
+                'flex-row items-center bg-card border rounded-2xl p-4 gap-3',
                 isSelected
-                  ? 'border-primary bg-primary/5 shadow-xs'
-                  : 'border-border active:bg-muted/40'
+                  ? 'border-primary bg-primary/5'
+                  : 'border-border/60 active:bg-muted'
               )}
               accessibilityRole="button"
               accessibilityLabel={`Select archetype ${option.label}`}
+              accessibilityState={{ selected: isSelected }}
             >
               <View
                 className={cn(
                   'w-11 h-11 rounded-xl items-center justify-center',
-                  isSelected ? 'bg-primary text-primary-foreground' : 'bg-primary/10'
+                  isSelected ? 'bg-primary' : 'bg-primary/10'
                 )}
               >
                 <IconComp
@@ -60,14 +61,14 @@ export const AmenityArchetypeSheet: React.FC<AmenityArchetypeSheetProps> = ({
                 />
               </View>
 
-              <View className="flex-1 gap-1">
-                <View className="flex-row items-center gap-2">
-                  <Text className="text-base font-bold text-foreground">
+              <View className="flex-1 min-w-0 gap-1">
+                <View className="flex-row flex-wrap items-center gap-2">
+                  <Text className="text-base font-semibold text-foreground">
                     {option.label}
                   </Text>
                   {option.badge ? (
-                    <View className="bg-secondary px-2 py-0.5 rounded-full border border-border">
-                      <Text className="text-[10px] font-semibold text-secondary-foreground">
+                    <View className="bg-secondary px-2 py-0.5 rounded-full">
+                      <Text className="text-2xs font-semibold text-secondary-foreground">
                         {option.badge}
                       </Text>
                     </View>
@@ -78,7 +79,7 @@ export const AmenityArchetypeSheet: React.FC<AmenityArchetypeSheetProps> = ({
                   {option.hint}
                 </Text>
 
-                <Text className="text-[11px] text-primary/80 font-medium">
+                <Text className="text-2xs font-medium text-primary-ink">
                   e.g. {option.examples}
                 </Text>
               </View>

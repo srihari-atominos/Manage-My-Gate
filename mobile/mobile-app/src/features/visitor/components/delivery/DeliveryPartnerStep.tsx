@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { MOCK_DELIVERY_PARTNERS } from '../../mocks/visitorMocks';
@@ -18,8 +20,9 @@ export const DeliveryPartnerStep: React.FC<DeliveryPartnerStepProps> = ({
   customPartnerName,
   onCustomPartnerChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Select Delivery Partner
@@ -33,10 +36,11 @@ export const DeliveryPartnerStep: React.FC<DeliveryPartnerStepProps> = ({
         {MOCK_DELIVERY_PARTNERS.map((partner) => {
           const isSelected = selectedPartner === partner.id;
           return (
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               key={partner.id}
               onPress={() => onSelectPartner(partner.id)}
-              activeOpacity={0.7}
               className={`w-[47%] p-4 rounded-2xl border items-center justify-center gap-2 ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
@@ -48,24 +52,24 @@ export const DeliveryPartnerStep: React.FC<DeliveryPartnerStepProps> = ({
               </View>
               <Text
                 className={`text-sm font-bold text-center ${
-                  isSelected ? 'text-primary' : 'text-foreground'
+                  isSelected ? 'text-primary-ink' : 'text-foreground'
                 }`}
               >
                 {partner.label}
               </Text>
               {isSelected ? (
                 <View className="w-5 h-5 rounded-full bg-primary items-center justify-center">
-                  <Check size={12} color="#fff" />
+                  <Check size={12} className="text-primary-foreground" />
                 </View>
               ) : null}
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>
 
       {selectedPartner === 'other' && (
         <View className="gap-2 bg-card border border-primary/40 rounded-2xl p-4 mt-1">
-          <Text className="text-xs font-bold text-primary">Specify Delivery Company / Brand Name</Text>
+          <Text className="text-xs font-bold text-primary-ink">Specify Delivery Company / Brand Name</Text>
           <Input
             placeholder="e.g. Country Delight, Daily Milk, Local Courier"
             value={customPartnerName || ''}

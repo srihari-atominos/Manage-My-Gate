@@ -1,6 +1,11 @@
 import React from 'react';
 import { View, Text as RNText, Image, Dimensions, Animated, Easing } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
+import { ShieldCheck, Wifi, Sparkles, BellRing } from 'lucide-react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+import { Text } from '@/components/ui/text';
+import { brand } from '@/lib/theme/tokens';
+import { useTheme } from '@/lib/theme/useTheme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -15,15 +20,15 @@ export interface NahomHouseHProps {
 export const NahomHouseH: React.FC<NahomHouseHProps> = ({
   width = 26,
   height = 30,
-  color = '#FF7A1A',
-  windowColor = '#FFFFFF',
+  color = brand.orange,
+  windowColor = brand.white,
 }) => {
   return (
     <View
       style={{
         width,
         height,
-        shadowColor: '#000000',
+        shadowColor: brand.night,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.75,
         shadowRadius: 4,
@@ -84,8 +89,8 @@ export const NahomThemedTitle: React.FC<{
 }> = ({
   fontSize = 28,
   variant = 'house',
-  textColor = '#FFFFFF',
-  orangeColor = '#FF8C1A',
+  textColor = brand.white,
+  orangeColor = brand.orange,
 }) => {
   const houseWidth = Math.round(fontSize * (26 / 26));
   const houseHeight = Math.round(fontSize * (29 / 26));
@@ -138,7 +143,7 @@ export const NahomThemedTitle: React.FC<{
       {/* H - house symbol - Orange color */}
       {variant === 'house' ? (
         <View style={{ marginHorizontal: 2, marginBottom: 1 }}>
-          <NahomHouseH width={houseWidth} height={houseHeight} color={orangeColor} windowColor="#FFFFFF" />
+          <NahomHouseH width={houseWidth} height={houseHeight} color={orangeColor} windowColor={brand.white} />
         </View>
       ) : (
         <RNText
@@ -313,17 +318,18 @@ export const NahomBrandLogo: React.FC<NahomBrandLogoProps> = ({ size = 140 }) =>
   );
 };
 
-import { ShieldCheck, Wifi, Sparkles, BellRing } from 'lucide-react-native';
-import { Text } from '@/components/ui/text';
-
-// 7. Compact Jumping / Juggling Multi-Color Bottom 4 Feature Trust Badges
+// 7. Compact bottom row of four feature trust badges (hops gently unless Reduce Motion is on)
 export const NahomTrustBadges: React.FC = () => {
+  const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   const jump1 = React.useRef(new Animated.Value(0)).current;
   const jump2 = React.useRef(new Animated.Value(0)).current;
   const jump3 = React.useRef(new Animated.Value(0)).current;
   const jump4 = React.useRef(new Animated.Value(0)).current;
 
   React.useEffect(() => {
+    if (reduceMotion) return;
+
     const createHop = (anim: Animated.Value) => {
       return Animated.sequence([
         Animated.timing(anim, {
@@ -354,67 +360,33 @@ export const NahomTrustBadges: React.FC = () => {
     juggleLoop.start();
 
     return () => juggleLoop.stop();
-  }, []);
+  }, [reduceMotion]);
+
+  const badges = [
+    { label: 'Secure', icon: ShieldCheck, jump: jump1, tint: 'bg-success-soft', text: 'text-success', color: colors.success },
+    { label: 'Connected', icon: Wifi, jump: jump2, tint: 'bg-info-soft', text: 'text-info', color: colors.info },
+    { label: 'Convenient', icon: Sparkles, jump: jump3, tint: 'bg-warning-soft', text: 'text-warning', color: colors.warning },
+    { label: 'Alert', icon: BellRing, jump: jump4, tint: 'bg-danger-soft', text: 'text-danger', color: colors.danger },
+  ];
 
   return (
-    <View className="bg-white/95 dark:bg-[#111827]/95 px-2.5 py-1.5 rounded-full border border-white/80 dark:border-white/20 shadow-xs flex-row items-center justify-between w-full max-w-[305px] self-center">
-      {/* SECURE */}
-      <Animated.View
-        style={{ transform: [{ translateY: jump1 }] }}
-        className="flex-row items-center gap-1"
-      >
-        <View className="size-4.5 rounded-full bg-emerald-500/15 dark:bg-emerald-500/25 items-center justify-center p-0.5">
-          <ShieldCheck size={10} color="#059669" strokeWidth={2.5} />
-        </View>
-        <Text className="text-[8.5px] font-black text-[#059669] dark:text-[#34D399] tracking-tight uppercase">
-          Secure
-        </Text>
-      </Animated.View>
-
-      <View className="h-3 w-px bg-border/80" />
-
-      {/* CONNECTED */}
-      <Animated.View
-        style={{ transform: [{ translateY: jump2 }] }}
-        className="flex-row items-center gap-1"
-      >
-        <View className="size-4.5 rounded-full bg-blue-500/15 dark:bg-blue-500/25 items-center justify-center p-0.5">
-          <Wifi size={10} color="#2563EB" strokeWidth={2.5} />
-        </View>
-        <Text className="text-[8.5px] font-black text-[#2563EB] dark:text-[#60A5FA] tracking-tight uppercase">
-          Connected
-        </Text>
-      </Animated.View>
-
-      <View className="h-3 w-px bg-border/80" />
-
-      {/* CONVENIENT */}
-      <Animated.View
-        style={{ transform: [{ translateY: jump3 }] }}
-        className="flex-row items-center gap-1"
-      >
-        <View className="size-4.5 rounded-full bg-amber-500/15 dark:bg-amber-500/25 items-center justify-center p-0.5">
-          <Sparkles size={10} color="#D97706" strokeWidth={2.5} />
-        </View>
-        <Text className="text-[8.5px] font-black text-[#D97706] dark:text-[#FBBF24] tracking-tight uppercase">
-          Convenient
-        </Text>
-      </Animated.View>
-
-      <View className="h-3 w-px bg-border/80" />
-
-      {/* ALERT */}
-      <Animated.View
-        style={{ transform: [{ translateY: jump4 }] }}
-        className="flex-row items-center gap-1"
-      >
-        <View className="size-4.5 rounded-full bg-rose-500/15 dark:bg-rose-500/25 items-center justify-center p-0.5">
-          <BellRing size={10} color="#E11D48" strokeWidth={2.5} />
-        </View>
-        <Text className="text-[8.5px] font-black text-[#E11D48] dark:text-[#FB7185] tracking-tight uppercase">
-          Alert
-        </Text>
-      </Animated.View>
+    <View className="w-full max-w-sm flex-row items-center justify-between self-center rounded-full border border-border/60 bg-card px-3 py-2 shadow-xs">
+      {badges.map((badge, index) => (
+        <React.Fragment key={badge.label}>
+          {index > 0 && <View className="h-3 w-px bg-border" />}
+          <Animated.View
+            style={{ transform: [{ translateY: badge.jump }] }}
+            className="flex-row items-center gap-1"
+          >
+            <View className={`h-5 w-5 items-center justify-center rounded-full ${badge.tint}`}>
+              <badge.icon size={11} color={badge.color} strokeWidth={2.5} />
+            </View>
+            <Text className={`text-micro font-bold uppercase tracking-tight ${badge.text}`}>
+              {badge.label}
+            </Text>
+          </Animated.View>
+        </React.Fragment>
+      ))}
     </View>
   );
 };

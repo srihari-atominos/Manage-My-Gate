@@ -16,7 +16,7 @@ export const CommunityEngagementStepIndicator: React.FC<CommunityEngagementStepI
   onStepPress,
 }) => {
   return (
-    <View className="bg-card border-b border-border/60 px-4 py-2.5">
+    <View className="border-b border-border/60 bg-card px-4 py-3">
       {/* Horizontal Progress Bars */}
       <View className="flex-row items-center gap-1.5">
         {steps.map((step, idx) => {
@@ -30,6 +30,7 @@ export const CommunityEngagementStepIndicator: React.FC<CommunityEngagementStepI
               disabled={isUpcoming || !onStepPress}
               onPress={() => onStepPress && onStepPress(idx)}
               activeOpacity={0.7}
+              hitSlop={{ top: 16, bottom: 16 }}
               className="flex-1 py-1"
               accessibilityRole="button"
               accessibilityLabel={`Step ${idx + 1}: ${step.title}. ${
@@ -38,11 +39,11 @@ export const CommunityEngagementStepIndicator: React.FC<CommunityEngagementStepI
             >
               <View
                 className={cn(
-                  'h-1.5 rounded-full transition-all',
+                  'h-1.5 rounded-full',
                   isCompleted
                     ? 'bg-primary'
                     : isActive
-                    ? 'bg-primary shadow-xs'
+                    ? 'bg-primary'
                     : 'bg-muted'
                 )}
               />
@@ -52,11 +53,11 @@ export const CommunityEngagementStepIndicator: React.FC<CommunityEngagementStepI
       </View>
 
       {/* Active step name and step count indicator */}
-      <View className="flex-row items-center justify-between mt-1">
-        <Text className="text-[11px] font-semibold text-primary">
+      <View className="mt-1.5 flex-row items-center justify-between gap-3">
+        <Text className="min-w-0 flex-1 text-2xs font-semibold text-primary-ink" numberOfLines={1}>
           {steps[currentStepIndex]?.title}
         </Text>
-        <Text className="text-[10px] text-muted-foreground font-medium">
+        <Text className="text-2xs font-medium text-muted-foreground">
           {currentStepIndex + 1} of {steps.length}
         </Text>
       </View>

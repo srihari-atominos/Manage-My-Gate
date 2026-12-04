@@ -18,12 +18,12 @@ export interface DetailRowProps {
 }
 
 const detailRowVariants = cva(
-  'flex-row items-center py-2.5',
+  'min-h-[44px] flex-row items-center py-3',
   {
     variants: {
       isLast: {
         true: '',
-        false: 'border-b border-border/50',
+        false: 'border-b border-border',
       },
     },
     defaultVariants: {
@@ -44,7 +44,7 @@ const DetailRow = React.forwardRef<React.ComponentRef<typeof View>, DetailRowPro
     },
     ref
   ) => {
-    const { translateText, language } = useTranslation();
+    const { translateText } = useTranslation();
     const [copied, setCopied] = React.useState(false);
 
     const handleCopy = React.useCallback(() => {
@@ -85,21 +85,20 @@ const DetailRow = React.forwardRef<React.ComponentRef<typeof View>, DetailRowPro
           <Icon
             as={IconComponent}
             size={16}
-            className="text-muted-foreground mr-2 shrink-0"
+            className="me-2.5 shrink-0 text-muted-foreground"
           />
         ) : null}
 
         {/* Label */}
-        <Text variant="muted" className="text-sm flex-1 me-2" numberOfLines={2}>
+        <Text className="me-3 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={2}>
           {translateText(label)}
         </Text>
 
         {/* Value Container */}
-        <View className="flex-row items-center justify-end shrink min-w-0 max-w-[65%]">
+        <View className="min-w-0 max-w-[65%] shrink flex-row items-center justify-end">
           {isPrimitiveValue ? (
             <Text
-              variant="default"
-              className="text-sm font-medium text-right text-foreground shrink"
+              className="shrink text-right text-sm font-semibold text-foreground"
               numberOfLines={2}
             >
               {renderedValue}
@@ -112,18 +111,15 @@ const DetailRow = React.forwardRef<React.ComponentRef<typeof View>, DetailRowPro
           {copyable && isPrimitiveValue ? (
             <Pressable
               onPress={handleCopy}
-              className="ms-1.5 p-1 rounded active:opacity-60 shrink-0"
+              className="ms-2 h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted active:opacity-60"
+              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={`Copy ${label}`}
             >
               <Icon
                 as={copied ? Check : Copy}
-                size={14}
-                className={
-                  copied
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-muted-foreground'
-                }
+                size={16}
+                className={copied ? 'text-success' : 'text-muted-foreground'}
               />
             </Pressable>
           ) : null}

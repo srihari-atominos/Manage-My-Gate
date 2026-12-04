@@ -35,23 +35,23 @@ export const EmptyState = ({
   }
 
   return (
-    <View className={cn('items-center justify-center py-10 px-4', className)}>
+    <View className={cn('items-center justify-center px-6 py-10', className)}>
       {RawIcon && (
-        <View className="mb-4 h-16 w-16 items-center justify-center rounded-3xl bg-primary/10 border border-primary/20 shadow-2xs">
+        <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-secondary">
           <UIIcon as={RawIcon} size={28} className="text-primary" />
         </View>
       )}
-      <Text className="mb-1 text-center text-[18px] font-bold font-sans text-foreground tracking-tight">
+      <Text accessibilityRole="header" className="text-center text-lg font-bold tracking-tight text-foreground">
         {translateText(title)}
       </Text>
       {description && (
-        <Text className="mb-6 text-center text-[13.5px] font-sans text-muted-foreground max-w-xs leading-snug">
+        <Text className="mt-1.5 max-w-xs text-center text-sm font-medium text-muted-foreground">
           {translateText(description)}
         </Text>
       )}
       {actionLabel && onAction && (
-        <Button onPress={onAction} className="px-6 rounded-2xl shadow-2xs">
-          <Text className="font-bold text-primary-foreground">{translateText(actionLabel)}</Text>
+        <Button onPress={onAction} className="mt-6">
+          {translateText(actionLabel)}
         </Button>
       )}
     </View>

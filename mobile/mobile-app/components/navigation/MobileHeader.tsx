@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { Bell, Home, Building2, ChevronDown, Sun, Moon, User, Sparkles } from 'lucide-react-native';
 import {
   useVoiceAssistant,
@@ -25,6 +26,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import useSettings from '@/src/features/settings/hooks/useSettings';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { cn } from '../../lib/utils';
+import { useResponsive } from '../../lib/theme/responsive';
 
 interface MobileHeaderProps {
   unitName?: string | null;
@@ -245,48 +247,51 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
 
   const insets = useSafeAreaInsets();
 
+  // Small phones: drop the leading pill icons so unit and community names keep their room.
+  const { isCompact } = useResponsive();
+  const pillClass = cn(
+    'min-h-touch flex-row items-center gap-1.5 rounded-full border border-border/60 bg-card shadow-xs',
+    isCompact ? 'px-2.5' : 'px-3'
+  );
+  const iconButtonClass =
+    'h-touch w-touch items-center justify-center rounded-full border border-border/60 bg-card shadow-xs';
+
+  const villaPillContent = (
+    <>
+      {isCompact ? null : <Icon as={Home} size={16} className="shrink-0 text-primary" />}
+      <Text numberOfLines={1} className="shrink text-xs font-semibold text-foreground">
+        {activeVilla}
+      </Text>
+    </>
+  );
+
   return (
     <>
-      <View 
+      <View
         style={{ paddingTop: Math.max(insets.top, 16) + 4 }}
         className={cn(
-          transparent
-            ? 'bg-transparent'
-            : 'bg-card border-b border-border/70 shadow-2xs',
-          'px-4 pb-4 flex-row items-center justify-between'
+          transparent ? 'bg-transparent' : 'border-b border-border/60 bg-card',
+          'flex-row items-center justify-between gap-2 px-screen pb-3 tablet:px-6'
         )}
       >
         {/* Left Section: Community & Villa Context Switchers */}
-        <View className="flex-row items-center gap-1.5 flex-1 max-w-[68%] me-2">
+        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
           {/* Villa / Unit Switcher Pill (Resident roles only) */}
           {hasUnit && activeVilla ? (
             hasMultipleUnits ? (
               <TouchableOpacity
                 onPress={() => setVillaModalVisible(true)}
                 activeOpacity={0.75}
-                className="flex-row min-h-11 items-center gap-1 bg-secondary/90 border border-border/70 px-2.5 py-1.5 rounded-full shadow-2xs shrink-0"
+                className={cn(pillClass, 'max-w-[50%] shrink')}
                 accessibilityRole="button"
                 accessibilityLabel={`Unit ${activeVilla}. Tap to switch villa unit.`}
               >
-                <View className="p-1 rounded-full bg-primary/20 items-center justify-center shrink-0">
-                  <Home size={11} color="#03A9F4" strokeWidth={2.4} />
-                </View>
-                <Text numberOfLines={1} className="text-[13px] font-bold text-foreground">
-                  {activeVilla}
-                </Text>
-                <ChevronDown size={11} className="text-muted-foreground shrink-0" />
+                {villaPillContent}
+                <Icon as={ChevronDown} size={14} className="shrink-0 text-muted-foreground" />
               </TouchableOpacity>
             ) : (
-              <View
-                className="flex-row items-center gap-1 bg-secondary/90 border border-border/70 px-2.5 py-1.5 rounded-full shadow-2xs shrink-0"
-                accessibilityLabel={`Unit ${activeVilla}`}
-              >
-                <View className="p-1 rounded-full bg-primary/20 items-center justify-center shrink-0">
-                  <Home size={11} color="#03A9F4" strokeWidth={2.4} />
-                </View>
-                <Text numberOfLines={1} className="text-[13px] font-bold text-foreground">
-                  {activeVilla}
-                </Text>
+              <View className={cn(pillClass, 'max-w-[50%] shrink')} accessibilityLabel={`Unit ${activeVilla}`}>
+                {villaPillContent}
               </View>
             )
           ) : null}
@@ -298,41 +303,31 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             }}
             activeOpacity={hasMultipleOrgs ? 0.75 : 1}
             disabled={!hasMultipleOrgs}
-            className="flex-row min-h-11 items-center gap-1.5 bg-secondary/90 border border-border/70 px-2.5 py-1.5 rounded-full shadow-2xs flex-1 min-w-0"
+            className={cn(pillClass, 'min-w-0 shrink')}
             accessibilityRole={hasMultipleOrgs ? 'button' : 'none'}
             accessibilityLabel={`Community ${activeCommunity}.${hasMultipleOrgs ? ' Tap to switch community.' : ''}`}
           >
-            <View className="p-1 rounded-full bg-indigo-500/20 items-center justify-center shrink-0">
-              <Building2 size={11} color="#6366f1" strokeWidth={2.4} />
-            </View>
-            <Text
-              numberOfLines={1}
-              ellipsizeMode="tail"
-              className="text-[12.5px] font-semibold text-foreground flex-1"
-            >
+            {isCompact ? null : <Icon as={Building2} size={16} className="shrink-0 text-muted-foreground" />}
+            <Text numberOfLines={1} ellipsizeMode="tail" className="shrink text-xs font-semibold text-foreground">
               {activeCommunity ? translateText(activeCommunity) : t('community', 'Community')}
             </Text>
             {hasMultipleOrgs ? (
-              <ChevronDown size={11} className="text-muted-foreground shrink-0" />
+              <Icon as={ChevronDown} size={14} className="shrink-0 text-muted-foreground" />
             ) : null}
           </TouchableOpacity>
         </View>
 
-        {/* Right Section: Theme Toggle, Notification Bell & Profile Avatar */}
-        <View className="flex-row items-center gap-1.5 shrink-0">
+        {/* Right Section: Theme Toggle, AI, Notification Bell & Profile Avatar */}
+        <View className="shrink-0 flex-row items-center gap-1.5">
           {/* Theme Shift Toggle Icon Button */}
           <TouchableOpacity
             onPress={toggleTheme}
             activeOpacity={0.7}
-            className="size-11 rounded-full bg-card border border-border items-center justify-center active:bg-secondary shadow-2xs"
+            className={iconButtonClass}
             accessibilityRole="button"
             accessibilityLabel="Toggle Light and Dark Theme"
           >
-            {colorScheme === 'dark' ? (
-              <Sun size={18} color="#F59E0B" strokeWidth={2.6} />
-            ) : (
-              <Moon size={18} color="#000000" strokeWidth={2.6} />
-            )}
+            <Icon as={colorScheme === 'dark' ? Sun : Moon} size={20} className="text-foreground" />
           </TouchableOpacity>
 
           {/* AI Assistant Trigger Icon Button (Gated strictly for Residents & Admins) */}
@@ -340,11 +335,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             <TouchableOpacity
               onPress={handleAiPress}
               activeOpacity={0.7}
-              className="size-11 rounded-full bg-card border border-border items-center justify-center active:bg-secondary shadow-2xs"
+              className={iconButtonClass}
               accessibilityRole="button"
               accessibilityLabel="Open AI Assistant"
             >
-              <Sparkles size={18} color="#6366F1" strokeWidth={2.4} />
+              <Icon as={Sparkles} size={20} className="text-primary" />
             </TouchableOpacity>
           ) : null}
 
@@ -352,15 +347,15 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           <TouchableOpacity
             onPress={handleBellPress}
             activeOpacity={0.7}
-            className="size-11 rounded-full bg-card border border-border items-center justify-center relative active:bg-secondary shadow-2xs"
+            className={cn(iconButtonClass, 'relative')}
             accessibilityRole="button"
             accessibilityLabel="Notifications"
           >
-            <Bell size={18} color={colorScheme === 'dark' ? '#FFFFFF' : '#000000'} strokeWidth={2.6} />
+            <Icon as={Bell} size={20} className="text-foreground" />
             {liveUnreadCount > 0 ? (
-              <View className="absolute -top-1 -right-1 bg-primary rounded-full min-w-[20px] h-[20px] px-1.5 items-center justify-center border-[1.5px] border-card shadow-xs z-20">
+              <View className="absolute -right-1 -top-1 z-20 h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-primary px-1">
                 <Text
-                  className="text-[10px] font-extrabold font-sans text-white text-center"
+                  className="text-center text-micro font-bold text-primary-foreground"
                   style={{ includeFontPadding: false, textAlignVertical: 'center', lineHeight: Platform.OS === 'android' ? 12 : undefined }}
                 >
                   {liveUnreadCount > 99 ? '99+' : liveUnreadCount}
@@ -376,7 +371,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               router.navigate('/(resident)/profile' as any);
             }}
             activeOpacity={0.7}
-            className="size-11 rounded-full bg-card border border-border items-center justify-center active:bg-secondary shadow-2xs overflow-hidden"
+            className={cn(iconButtonClass, 'overflow-hidden')}
             accessibilityRole="button"
             accessibilityLabel={t('profile', 'Profile')}
           >
@@ -387,7 +382,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                 onError={() => setImageError(true)}
               />
             ) : (
-              <User size={19} color={colorScheme === 'dark' ? '#FFFFFF' : '#000000'} strokeWidth={2.4} />
+              <Icon as={User} size={20} className="text-foreground" />
             )}
           </TouchableOpacity>
         </View>

@@ -50,14 +50,11 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
       if (layout === 'grid') {
         return (
           <View
-            className={cn(
-              'w-full flex-row flex-wrap ps-4 pe-4 gap-x-3 gap-y-3',
-              className
-            )}
+            className={cn('w-full flex-row flex-wrap gap-3 px-4', className)}
           >
             {Array.from({ length: skeletonCount }).map((_, index) => (
-              <View key={index} className="flex-1 min-w-[140px]">
-                <Skeleton variant="kpi" className="w-full h-24 rounded-xl" />
+              <View key={index} className="min-w-[140px] flex-1">
+                <Skeleton variant="kpi" className="h-[124px] w-full rounded-2xl" />
               </View>
             ))}
           </View>
@@ -70,7 +67,7 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerClassName={cn(
-            'flex-row items-center ps-4 pe-4 gap-x-3',
+            'flex-row items-stretch gap-x-3 px-4',
             contentContainerClassName
           )}
           contentContainerStyle={{
@@ -81,7 +78,7 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
           className={cn(kpiRowVariants({ layout }), className)}
         >
           {Array.from({ length: skeletonCount }).map((_, index) => (
-            <Skeleton key={index} variant="kpi" className="w-[150px] h-24 rounded-xl" />
+            <Skeleton key={index} variant="kpi" className="h-[124px] w-[150px] rounded-2xl" />
           ))}
         </ScrollView>
       );
@@ -90,13 +87,10 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
     if (layout === 'grid') {
       return (
         <View
-          className={cn(
-            'w-full flex-row flex-wrap ps-4 pe-4 gap-x-3 gap-y-3',
-            className
-          )}
+          className={cn('w-full flex-row flex-wrap gap-3 px-4', className)}
         >
           {cards.map((card, index) => (
-            <View key={index} className="flex-1 min-w-[140px]">
+            <View key={index} className="min-w-[140px] flex-1">
               <KPICard
                 key={index}
                 variant={card.variant || 'default'}
@@ -115,7 +109,7 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerClassName={cn(
-          'flex-row items-center ps-4 pe-4 gap-x-3',
+          'flex-row items-stretch gap-x-3 px-4',
           contentContainerClassName
         )}
         contentContainerStyle={{

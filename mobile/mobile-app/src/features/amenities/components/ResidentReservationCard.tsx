@@ -202,8 +202,6 @@ export function ResidentReservationCard({
       title={facilityName}
       subtitle={subtitle}
       leftIcon="QrCode"
-      leftIconBgColor="rgba(234, 88, 12, 0.12)"
-      leftIconColor="#EA580C"
       status={{
         label: formatBookingStatusLabel(reservation.bookingStatus),
         variant: getBookingStatusVariant(reservation.bookingStatus),
@@ -234,7 +232,7 @@ export function ResidentReservationCard({
             accessibilityRole="button"
             accessibilityLabel={`View Pass Code for ${facilityName}`}
           >
-            <QrCode size={14} color="#245fa8" />
+            <QrCode size={14} className="text-info" />
             <Text>{t('pass_code', 'Pass Code')}</Text>
           </Button>
         ) : undefined

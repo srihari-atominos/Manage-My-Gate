@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { Text } from '@/components/ui/text';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { ListCard } from '@/components/ui/ListCard';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import { QrCode, ArrowRight, ShieldCheck } from 'lucide-react-native';
+import { ArrowRight, ShieldCheck } from 'lucide-react-native';
 import { useSecurityLogs } from '../hooks/useSecurityLogs';
 import { SecurityLogDetailModal } from './SecurityLogDetailModal';
 import { FullActivityLogsModal } from './FullActivityLogsModal';
@@ -183,7 +184,7 @@ export function MobileLiveActivityWidget() {
         title="Recent Activity"
         actionLabel="View All"
         onAction={() => router.navigate('/(resident)/amenities/security-logs' as any)}
-        className="px-0 bg-transparent dark:bg-transparent"
+        className="px-0 bg-transparent"
       />
       {activeLogs.length === 0 ? (
         <EmptyState
@@ -194,8 +195,8 @@ export function MobileLiveActivityWidget() {
           onAction={() => router.navigate('/(resident)/amenities/security-logs' as any)}
         />
       ) : (
-        <View className="bg-card p-4 rounded-2xl border border-border/70 shadow-xs">
-          <View className="gap-2.5 mb-2">
+        <View className="gap-2">
+          <View className="gap-3">
             {activeLogs.map((item: any, idx: number) => (
               <ListCard
                 key={item.key || `${item.id}-${idx}`}
@@ -208,18 +209,15 @@ export function MobileLiveActivityWidget() {
                 }}
                 onPress={() => setSelectedLog(item.rawLog)}
                 variant="card"
-                className="mb-0 bg-muted/30 dark:bg-muted/20 border-border/50"
+                className="mb-0"
               />
             ))}
           </View>
 
-          <Pressable
-            onPress={() => setIsFullLogsOpen(true)}
-            className="flex-row items-center justify-center gap-2 pt-3 border-t border-border/50 active:opacity-75"
-          >
-            <Text className="text-xs font-bold text-primary">View Full Activity Logs</Text>
-            <ArrowRight size={14} className="text-primary" />
-          </Pressable>
+          <Button variant="ghost" size="sm" onPress={() => setIsFullLogsOpen(true)}>
+            <Text className="text-xs font-bold text-primary-ink">View Full Activity Logs</Text>
+            <Icon as={ArrowRight} size={14} className="text-primary-ink" />
+          </Button>
         </View>
       )}
 

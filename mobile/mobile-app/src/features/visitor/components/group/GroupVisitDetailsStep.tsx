@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { PartyPopper, Tag, Ticket } from 'lucide-react-native';
@@ -27,6 +28,7 @@ export const GroupVisitDetailsStep: React.FC<GroupVisitDetailsStepProps> = ({
   onChange,
   errors = {},
 }) => {
+  const formContentStyle = useFormContentStyle();
   const updateField = (field: keyof GroupVisitDetailsData, value: any) => {
     onChange({
       ...data,
@@ -37,7 +39,7 @@ export const GroupVisitDetailsStep: React.FC<GroupVisitDetailsStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >

@@ -70,19 +70,16 @@ export const FinancialRunwayCard: React.FC<FinancialRunwayCardProps> = ({ runway
     Math.max(0, (coverageMonths / targetReserveMonths) * 100)
   );
 
+  const toneText = isHealthyOrSurplus ? 'text-success' : isCaution ? 'text-warning' : 'text-danger';
+  const toneSoft = isHealthyOrSurplus ? 'bg-success-soft' : isCaution ? 'bg-warning-soft' : 'bg-danger-soft';
+  const toneFill = isHealthyOrSurplus ? 'bg-success' : isCaution ? 'bg-warning' : 'bg-danger';
+
   return (
-    <View className="p-3.5 mb-3.5 bg-card border border-border/40 rounded-2xl shadow-xs">
+    <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* ── 1. Header ── */}
-      <View className="flex-row items-center justify-between mb-2.5 pb-2.5 border-b border-border/30">
-        <View className="flex-row items-center gap-2.5">
-          <View
-            className={`w-8 h-8 rounded-full items-center justify-center ${
-              isHealthyOrSurplus
-                ? 'bg-emerald-500/10'
-                : isCaution
-                ? 'bg-amber-500/10'
-                : 'bg-rose-500/10'
-            }`}>
+      <View className="mb-3 flex-row items-center justify-between gap-2">
+        <View className="min-w-0 flex-1 flex-row items-center gap-3">
+          <View className={`h-11 w-11 shrink-0 items-center justify-center rounded-xl ${toneSoft}`}>
             <Icon
               as={
                 isHealthyOrSurplus
@@ -91,61 +88,50 @@ export const FinancialRunwayCard: React.FC<FinancialRunwayCardProps> = ({ runway
                   ? AlertTriangle
                   : ShieldAlert
               }
-              size={16}
-              className={
-                isHealthyOrSurplus
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : isCaution
-                  ? 'text-amber-600 dark:text-amber-400'
-                  : 'text-rose-600 dark:text-rose-400'
-              }
+              size={20}
+              className={toneText}
             />
           </View>
-          <Text className="text-sm font-bold text-foreground font-sans tracking-tight">
+          <Text
+            accessibilityRole="header"
+            numberOfLines={2}
+            className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
             Reserve & Cash Flow Health
           </Text>
         </View>
 
-        <StatusBadge
-          label={statusLabel}
-          variant={statusVariant}
-          className="py-0.5 px-2.5 rounded-full shrink-0"
-        />
+        <StatusBadge label={statusLabel} variant={statusVariant} className="shrink-0" />
       </View>
 
       {/* ── 2. Plain English Explanation ── */}
-      <View className="mb-3">
+      <View className="mb-4">
         {isSelfSustaining ? (
-          <View className="flex-row items-start gap-1.5">
-            <Icon
-              as={Sparkles}
-              size={13}
-              className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
-            />
-            <Text className="text-xs text-foreground font-medium leading-relaxed">
+          <View className="flex-row items-start gap-2">
+            <Icon as={Sparkles} size={16} className="mt-0.5 shrink-0 text-success" />
+            <Text className="flex-1 text-xs font-medium text-foreground">
               Collections exceed expenses with an estimated net surplus of{' '}
-              <Text className="font-bold text-emerald-600 dark:text-emerald-400">
+              <Text className="text-xs font-bold text-success">
                 {formatINR(Math.abs(netMonthlyBurn))}/mo
               </Text>
               . Current reserves can cover{' '}
-              <Text className="font-bold text-foreground">
+              <Text className="text-xs font-bold text-foreground">
                 {coverageMonths} months
               </Text>{' '}
               of operating costs with zero new income.
             </Text>
           </View>
         ) : isCritical ? (
-          <Text className="text-xs text-rose-700 dark:text-rose-400 font-medium leading-relaxed">
+          <Text className="text-xs font-medium text-danger">
             Expenses exceed collections and society reserves are low. Collecting pending maintenance dues will stabilize the cash flow.
           </Text>
         ) : (
-          <Text className="text-xs text-foreground font-medium leading-relaxed">
+          <Text className="text-xs font-medium text-foreground">
             Expenses currently exceed collections by{' '}
-            <Text className="font-bold text-rose-600 dark:text-rose-400">
+            <Text className="text-xs font-bold text-danger">
               {formatINR(netMonthlyBurn)}/mo
             </Text>
             . Existing reserves will sustain normal operations for approximately{' '}
-            <Text className="font-bold text-foreground">
+            <Text className="text-xs font-bold text-foreground">
               {coverageMonths} months
             </Text>
             {projectedDepletionDate ? ` (projected until ${projectedDepletionDate})` : ''}.
@@ -154,49 +140,47 @@ export const FinancialRunwayCard: React.FC<FinancialRunwayCardProps> = ({ runway
       </View>
 
       {/* ── 3. Simple Monthly Cash Flow Benchmarks ── */}
-      <View className="flex-row items-center justify-between p-2.5 bg-muted/30 rounded-xl mb-3">
+      <View className="mb-4 flex-row items-center justify-between rounded-xl bg-muted p-3">
         {/* Monthly Collections */}
-        <View className="flex-1 items-center">
-          <View className="flex-row items-center gap-1 mb-0.5">
-            <Icon as={ArrowDownLeft} size={11} className="text-emerald-600 dark:text-emerald-400" />
-            <Text className="text-[10px] text-muted-foreground font-medium">Monthly In</Text>
+        <View className="min-w-0 flex-1 items-center">
+          <View className="mb-0.5 flex-row items-center gap-1">
+            <Icon as={ArrowDownLeft} size={12} className="text-success" />
+            <Text className="text-2xs font-medium text-muted-foreground">Monthly In</Text>
           </View>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
-            className="text-xs font-bold text-foreground">
+            className="text-sm font-semibold text-foreground">
             {formatINR(averageMonthlyCollections)}
           </Text>
         </View>
 
-        <View className="h-6 w-px bg-border/40" />
+        <View className="h-8 w-px bg-border" />
 
         {/* Monthly Expenses */}
-        <View className="flex-1 items-center">
-          <View className="flex-row items-center gap-1 mb-0.5">
-            <Icon as={ArrowUpRight} size={11} className="text-rose-600 dark:text-rose-400" />
-            <Text className="text-[10px] text-muted-foreground font-medium">Monthly Out</Text>
+        <View className="min-w-0 flex-1 items-center">
+          <View className="mb-0.5 flex-row items-center gap-1">
+            <Icon as={ArrowUpRight} size={12} className="text-danger" />
+            <Text className="text-2xs font-medium text-muted-foreground">Monthly Out</Text>
           </View>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
-            className="text-xs font-bold text-foreground">
+            className="text-sm font-semibold text-foreground">
             {formatINR(averageMonthlyExpenses)}
           </Text>
         </View>
 
-        <View className="h-6 w-px bg-border/40" />
+        <View className="h-8 w-px bg-border" />
 
         {/* Net Flow */}
-        <View className="flex-1 items-center">
-          <Text className="text-[10px] text-muted-foreground font-medium mb-0.5">Net Monthly</Text>
+        <View className="min-w-0 flex-1 items-center">
+          <Text className="mb-0.5 text-2xs font-medium text-muted-foreground">Net Monthly</Text>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
-            className={`text-xs font-bold ${
-              isSelfSustaining || netMonthlyBurn <= 0
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-rose-600 dark:text-rose-400'
+            className={`text-sm font-semibold ${
+              isSelfSustaining || netMonthlyBurn <= 0 ? 'text-success' : 'text-danger'
             }`}>
             {netMonthlyBurn <= 0
               ? `+${formatINR(Math.abs(netMonthlyBurn))}`
@@ -206,8 +190,8 @@ export const FinancialRunwayCard: React.FC<FinancialRunwayCardProps> = ({ runway
       </View>
 
       {/* ── 4. Reserve Coverage Progress Bar ── */}
-      <View className="pt-1">
-        <View className="flex-row items-center justify-between mb-1.5">
+      <View>
+        <View className="mb-2 flex-row items-center justify-between">
           <Text className="text-xs font-semibold text-foreground">
             Reserve Coverage
           </Text>
@@ -216,24 +200,15 @@ export const FinancialRunwayCard: React.FC<FinancialRunwayCardProps> = ({ runway
           </Text>
         </View>
 
-        <View className="h-2 w-full bg-muted/60 rounded-full overflow-hidden border border-border/30">
-          <View
-            style={{ width: `${progressPercent}%` }}
-            className={`h-full rounded-full ${
-              isHealthyOrSurplus
-                ? 'bg-emerald-500'
-                : isCaution
-                ? 'bg-amber-500'
-                : 'bg-rose-500'
-            }`}
-          />
+        <View className="h-2 w-full overflow-hidden rounded-full bg-muted">
+          <View style={{ width: `${progressPercent}%` }} className={`h-full rounded-full ${toneFill}`} />
         </View>
 
-        <View className="flex-row items-center justify-between mt-1.5">
-          <Text className="text-[10px] text-muted-foreground">
+        <View className="mt-2 flex-row items-center justify-between gap-2">
+          <Text className="shrink text-2xs font-medium text-muted-foreground">
             Target: 6.0 Months Reserve Fund
           </Text>
-          <Text className="text-[10px] text-muted-foreground">
+          <Text className="text-2xs font-medium text-muted-foreground">
             {progressPercent >= 100 ? 'Fully Funded' : `${Math.round(progressPercent)}% of target`}
           </Text>
         </View>

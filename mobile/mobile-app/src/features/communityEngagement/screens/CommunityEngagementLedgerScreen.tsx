@@ -6,7 +6,6 @@ import { ScreenShell } from '@/components/ui/ScreenShell';
 import { SearchFilterBar, SortOption } from '@/components/ui/SearchFilterBar';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
-import { Text } from '@/components/ui/text';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { CommunityEngagementTypeSheet } from '../components/CommunityEngagementTypeSheet';
 import { CommunityEngagementFilterDrawer } from '../components/CommunityEngagementFilterDrawer';
@@ -20,6 +19,7 @@ import {
 import * as noticeBoardService from '@/src/features/noticeBoard/services/noticeBoardService';
 import { pollApi } from '@/src/features/poll/services/pollApi';
 import { useTranslation } from '@/src/utils/i18n';
+import { contentWidth, sizes, useResponsive } from '@/lib/theme';
 
 const DEFAULT_FILTERS: CommunityEngagementFilterValues = {
   datePreset: 'ALL_TIME',
@@ -39,6 +39,9 @@ export function CommunityEngagementLedgerScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ tab?: string; status?: string; priority?: string }>();
+  const { isTablet } = useResponsive();
+  // Tablets: keep the feed and its controls in one centred column instead of stretching.
+  const feedWidthStyle = isTablet ? { maxWidth: contentWidth.reading + 32 } : undefined;
 
   // Row 4: Perspective mode state ('ALL' | 'NOTICES' | 'POLLS')
   const [perspectiveMode, setPerspectiveMode] = useState<EngagementPerspectiveMode>(
@@ -407,26 +410,28 @@ export function CommunityEngagementLedgerScreen() {
           </View>
         ) : null}
 
-        {/* 1. Search Bar First */}
-        <SearchFilterBar
-          searchValue={searchInput}
-          onSearchChange={setSearchInput}
-          searchPlaceholder={t('search_engagements_placeholder', 'Search notices, polls, keywords...')}
-          sortOptions={statusSortOptions}
-          currentSort={selectedStatus}
-          onSortChange={(val) => setSelectedStatus(val as any)}
-          onFilterPress={() => setFilterDrawerVisible(true)}
-          activeFilterCount={activeFilterCount}
-          className="px-4 py-2"
-        />
+        <View className="w-full self-center" style={feedWidthStyle}>
+          {/* 1. Search Bar First */}
+          <SearchFilterBar
+            searchValue={searchInput}
+            onSearchChange={setSearchInput}
+            searchPlaceholder={t('search_engagements_placeholder', 'Search notices, polls, keywords...')}
+            sortOptions={statusSortOptions}
+            currentSort={selectedStatus}
+            onSortChange={(val) => setSelectedStatus(val as any)}
+            onFilterPress={() => setFilterDrawerVisible(true)}
+            activeFilterCount={activeFilterCount}
+            className="px-4 py-2"
+          />
 
-        {/* 2. Below Search Bar: Perspective Grouping Boxes */}
-        <EngagementGroupingToggle
-          mode={perspectiveMode}
-          onModeChange={setPerspectiveMode}
-          noticeCount={rawNotices.length}
-          pollCount={rawPolls.length}
-        />
+          {/* 2. Below Search Bar: Perspective Grouping Boxes */}
+          <EngagementGroupingToggle
+            mode={perspectiveMode}
+            onModeChange={setPerspectiveMode}
+            noticeCount={rawNotices.length}
+            pollCount={rawPolls.length}
+          />
+        </View>
 
         {/* 3. Paginated Record Feed */}
         <PaginatedList<EngagementCardItem>
@@ -444,8 +449,8 @@ export function CommunityEngagementLedgerScreen() {
               : t('no_engagements_yet')
           }
           keyExtractor={(item) => `${item.type}-${item.id}`}
-          contentContainerClassName="px-4 pt-2 pb-28 gap-2.5"
-          contentContainerStyle={{ paddingBottom: 110 }}
+          contentContainerClassName="w-full self-center px-4 pt-2 gap-3"
+          contentContainerStyle={[{ paddingBottom: sizes.bottomNavClearance }, feedWidthStyle]}
           renderItem={(item) => (
             <EngagementCard
               key={`${item.type}-${item.id}`}

@@ -3,6 +3,8 @@ import { cn } from '../../lib/utils';
 import { cva } from 'class-variance-authority';
 import * as React from 'react';
 import { View } from 'react-native';
+import { palette, type ThemePalette } from '../../lib/theme/tokens';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface TimelineItemProps {
   senderName: string;
@@ -29,9 +31,20 @@ export function formatTime(date: string): string {
 }
 
 export const DOT_COLORS: Record<NonNullable<TimelineItemProps['type']>, string> = {
-  comment: '#2563eb',
-  status_change: '#16a34a',
-  system: '#737373',
+  comment: palette.light.info,
+  status_change: palette.light.success,
+  system: palette.light.mutedForeground,
+};
+
+const dotColorFor = (type: NonNullable<TimelineItemProps['type']>, colors: ThemePalette): string => {
+  switch (type) {
+    case 'status_change':
+      return colors.success;
+    case 'system':
+      return colors.mutedForeground;
+    default:
+      return colors.info;
+  }
 };
 
 const timelineItemVariants = cva(
@@ -62,7 +75,8 @@ const TimelineItem = React.forwardRef<React.ComponentRef<typeof View>, TimelineI
     },
     ref
   ) => {
-    const dotColor = DOT_COLORS[type] || DOT_COLORS.comment;
+    const { colors } = useTheme();
+    const dotColor = dotColorFor(type, colors);
     const formattedTime = formatTime(timestamp);
 
     return (
@@ -71,25 +85,25 @@ const TimelineItem = React.forwardRef<React.ComponentRef<typeof View>, TimelineI
         className={cn(timelineItemVariants({ type }), className)}
       >
         {/* Left Indicator Column: Circle dot & vertical line connector */}
-        <View className="items-center shrink-0">
+        <View className="w-3 shrink-0 items-center">
           <View
-            className="w-2 h-2 rounded-full mt-1.5"
+            className="mt-1.5 h-2.5 w-2.5 rounded-full border-2 border-card"
             style={{ backgroundColor: dotColor }}
           />
           {!isLast ? (
-            <View className="w-[2px] bg-border flex-1 mt-1" />
+            <View className="mt-1 w-px flex-1 bg-border" />
           ) : null}
         </View>
 
         {/* Right Side Content */}
-        <View className="ml-3 flex-1 pb-4">
-          <Text variant="default" className="font-semibold text-sm">
+        <View className="ms-3 min-w-0 flex-1 pb-5">
+          <Text className="text-sm font-semibold text-foreground">
             {senderName}
           </Text>
-          <Text variant="default" className="text-sm text-foreground mt-1">
+          <Text className="mt-1 text-sm font-medium text-foreground">
             {content}
           </Text>
-          <Text variant="muted" className="text-xs mt-1">
+          <Text className="mt-1 text-2xs font-medium text-muted-foreground">
             {formattedTime}
           </Text>
         </View>

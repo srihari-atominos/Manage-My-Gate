@@ -11,8 +11,6 @@ import {
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
-import { DetailSection } from '@/components/ui/DetailSection';
-import { DetailRow } from '@/components/ui/DetailRow';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { Button } from '@/components/common/Button';
@@ -23,19 +21,11 @@ import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import {
-  SlidersHorizontal,
   Play,
-  Send,
   ShieldAlert,
   Landmark,
-  Calendar,
-  Layers,
-  CheckCircle2,
   Clock,
   Plus,
-  Trash2,
-  Pencil,
-  Filter,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react-native';
@@ -46,6 +36,9 @@ import { AssessmentWizardModal } from '../components/wizard';
 import { AssessmentRuleCard } from '../components/AssessmentRuleCard';
 import { AssessmentDetailModal } from '../components/AssessmentDetailModal';
 import { checkIsAdmin } from '@/src/utils/rbac';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { useTheme } from '@/lib/theme/useTheme';
+import { useResponsive } from '@/lib/theme/responsive';
 
 function extractPeriodFromTitle(title?: string, billingCycle?: string): string | null {
   if (!title) return null;
@@ -157,6 +150,8 @@ function shiftPeriod(current: string, billingCycle: string, delta: number): stri
 
 export function AssessmentManagementScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const { gutter, isTablet, gridGap } = useResponsive();
   const params = useLocalSearchParams<{ create?: string; ruleId?: string }>();
   const { loadingStates, error, triggerManualRun, resetBillingError, activeOrgId } = useBilling();
 
@@ -399,13 +394,15 @@ export function AssessmentManagementScreen() {
         }>
         {!hasAssessmentPermission ? (
           <View className="flex-1 items-center justify-center bg-background p-6">
-            <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-              <Icon as={ShieldAlert} size={32} className="text-destructive" />
+            <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-danger-soft">
+              <Icon as={ShieldAlert} size={32} className="text-danger" />
             </View>
-            <Text className="mb-2 text-center font-bold text-xl text-foreground">
+            <Text
+              accessibilityRole="header"
+              className="mb-2 text-center text-xl font-bold tracking-tight text-foreground">
               Access Denied
             </Text>
-            <Text className="mb-6 px-4 text-center text-sm text-muted-foreground">
+            <Text className="mb-6 max-w-sm px-4 text-center text-sm font-medium text-muted-foreground">
               You do not have the required administrative permission (
               <Text className="font-bold font-mono text-xs">billing:assessments</Text>) to manage
               assessment rules or execute billing runs.
@@ -422,7 +419,7 @@ export function AssessmentManagementScreen() {
         ) : (
           <>
             {/* CANONICAL SEARCH FILTER BAR WITH MOVEABLE STATUS SLIDE PILLS */}
-            <View className="px-4 pb-1 pt-3">
+            <View className="pb-1 pt-3" style={{ paddingHorizontal: gutter }}>
               <SearchFilterBar
                 searchValue={searchQuery}
                 onSearchChange={setSearchQuery}
@@ -440,7 +437,7 @@ export function AssessmentManagementScreen() {
               />
 
               <View className="flex-row items-center pb-1 pt-2">
-                <Text className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   Assessment Rules ({filteredAssessments.length} of {assessments.length})
                 </Text>
               </View>
@@ -450,15 +447,16 @@ export function AssessmentManagementScreen() {
             <ScrollView
               className="flex-1 bg-background"
               contentContainerStyle={{
-                paddingVertical: 16,
-                paddingHorizontal: 16,
+                paddingTop: 12,
+                paddingHorizontal: gutter,
                 paddingBottom: 120,
               }}
               refreshControl={
                 <RefreshControl
                   refreshing={isLoading}
                   onRefresh={fetchAssessments}
-                  colors={['#6366f1']}
+                  colors={[colors.primary]}
+                  tintColor={colors.primary}
                 />
               }>
               {/* Error Banner */}
@@ -470,14 +468,16 @@ export function AssessmentManagementScreen() {
 
               {/* Assessments Rules List */}
               {filteredAssessments.length === 0 && !isLoading ? (
-                <View className="my-4 items-center rounded-xl border border-border bg-card p-6">
-                  <Icon as={Landmark} size={32} className="mb-2 text-muted-foreground" />
-                  <Text className="mb-1 font-bold text-base text-foreground">
+                <View className="my-4 items-center rounded-2xl border border-border/60 bg-card p-6 shadow-xs">
+                  <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-muted">
+                    <Icon as={Landmark} size={26} className="text-muted-foreground" />
+                  </View>
+                  <Text className="mb-1 text-center text-base font-semibold text-foreground">
                     {searchQuery || typeFilter !== 'ALL'
                       ? 'No Matching Rules Found'
                       : 'No Assessment Rules Found'}
                   </Text>
-                  <Text className="mb-4 text-center text-xs text-muted-foreground">
+                  <Text className="mb-4 text-center text-xs font-medium text-muted-foreground">
                     {searchQuery || typeFilter !== 'ALL'
                       ? `No rules match "${searchQuery}" with filter "${typeFilter}". Try resetting your search.`
                       : 'No active maintenance assessment calculation formulas exist for this community.'}
@@ -495,12 +495,14 @@ export function AssessmentManagementScreen() {
                   ) : null}
                 </View>
               ) : (
-                filteredAssessments.map((rule) => {
+                <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 2 }} gap={isTablet ? gridGap : 0}>
+                {filteredAssessments.map((rule) => {
                   const ruleId = rule._id || rule.id;
                   return (
                     <AssessmentRuleCard
                       key={ruleId}
                       rule={rule}
+                      className={isTablet ? 'mb-0' : undefined}
                       onPress={(r) => {
                         setSelectedDetailAssessment(r);
                         setShowDetailModal(true);
@@ -516,7 +518,8 @@ export function AssessmentManagementScreen() {
                       }}
                     />
                   );
-                })
+                })}
+                </AdaptiveGrid>
               )}
             </ScrollView>
           </>
@@ -568,18 +571,21 @@ export function AssessmentManagementScreen() {
           if (!isExecutingRun) setShowRunConfirmModal(false);
         }}>
         <Pressable
-          className="flex-1 items-center justify-center bg-black/60 p-4"
+          className="flex-1 items-center justify-center p-4"
+          style={{ backgroundColor: colors.overlay }}
           onPress={() => !isExecutingRun && setShowRunConfirmModal(false)}>
           <Pressable
-            className="w-full max-w-md gap-4 rounded-2xl border border-border bg-card p-5 shadow-xl"
+            className="w-full max-w-[480px] gap-4 rounded-3xl bg-popover p-5 shadow-2xl"
             onPress={(e) => e.stopPropagation()}>
             {/* Header */}
-            <View className="flex-row items-center justify-between border-b border-border pb-3">
-              <View className="me-2 flex-1">
-                <Text className="font-extrabold text-base text-foreground">
+            <View className="flex-row items-center justify-between gap-3">
+              <View className="min-w-0 flex-1">
+                <Text
+                  accessibilityRole="header"
+                  className="text-lg font-bold tracking-tight text-foreground">
                   Execute Manual Billing Run
                 </Text>
-                <Text className="mt-0.5 text-xs text-muted-foreground" numberOfLines={1}>
+                <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
                   {selectedAssessment?.name || 'Assessment Rule'}
                 </Text>
               </View>
@@ -588,13 +594,14 @@ export function AssessmentManagementScreen() {
                 variant="info"
               />
             </View>
+            <View className="h-px bg-border" />
 
             {/* Assessment Rule Details */}
-            <View className="gap-1.5 rounded-xl border border-primary/20 bg-primary/5 p-3">
-              <Text className="font-bold text-xs text-primary">
+            <View className="gap-1.5 rounded-xl bg-muted p-3">
+              <Text className="text-xs font-bold text-foreground">
                 📊 Rule: {selectedAssessment?.name}
               </Text>
-              <Text className="text-xs text-muted-foreground">
+              <Text className="text-xs font-medium text-muted-foreground">
                 This action will calculate and generate maintenance invoices for all targeted
                 community units in the specified billing period.
               </Text>
@@ -602,10 +609,12 @@ export function AssessmentManagementScreen() {
 
             {/* Period String Input with Steppers & Preset Quick Chips */}
             <View className="gap-2">
-              <View className="flex-row items-center justify-between">
-                <Text className="font-bold text-xs text-foreground">Billing Period Code *</Text>
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
+                  Billing Period Code *
+                </Text>
                 {/* Stepper Buttons */}
-                <View className="flex-row items-center gap-1.5">
+                <View className="flex-row items-center gap-2">
                   <TouchableOpacity
                     onPress={() =>
                       setBillingPeriodString((prev) =>
@@ -613,11 +622,12 @@ export function AssessmentManagementScreen() {
                       )
                     }
                     activeOpacity={0.7}
-                    className="flex-row items-center gap-1 rounded-lg border border-border bg-muted/50 px-2 py-1 active:bg-muted"
+                    hitSlop={{ top: 6, bottom: 6 }}
+                    className="min-h-[36px] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
                     accessibilityRole="button"
                     accessibilityLabel="Previous billing period">
                     <Icon as={ChevronLeft} size={14} className="text-foreground" />
-                    <Text className="font-semibold text-[11px] text-foreground">Prev</Text>
+                    <Text className="text-xs font-semibold text-foreground">Prev</Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
@@ -627,10 +637,11 @@ export function AssessmentManagementScreen() {
                       )
                     }
                     activeOpacity={0.7}
-                    className="flex-row items-center gap-1 rounded-lg border border-border bg-muted/50 px-2 py-1 active:bg-muted"
+                    hitSlop={{ top: 6, bottom: 6 }}
+                    className="min-h-[36px] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
                     accessibilityRole="button"
                     accessibilityLabel="Next billing period">
-                    <Text className="font-semibold text-[11px] text-foreground">Next</Text>
+                    <Text className="text-xs font-semibold text-foreground">Next</Text>
                     <Icon as={ChevronRight} size={14} className="text-foreground" />
                   </TouchableOpacity>
                 </View>
@@ -654,7 +665,7 @@ export function AssessmentManagementScreen() {
                 }
               />
 
-              <Text className="ms-1 text-[11px] text-muted-foreground">
+              <Text className="ms-1 text-2xs font-medium text-muted-foreground">
                 {selectedAssessment?.billingCycle === 'WEEKLY'
                   ? '💡 Tip: ISO Week code format YYYY-Wxx (e.g. 2026-W36)'
                   : selectedAssessment?.billingCycle === 'QUARTERLY'
@@ -665,13 +676,13 @@ export function AssessmentManagementScreen() {
 
             {/* Cycle Already Run Warning */}
             {selectedAssessment?.lastBilledPeriod === billingPeriodString.trim() ? (
-              <View className="flex-row items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3">
-                <Icon as={Clock} size={16} className="mt-0.5 text-amber-600 dark:text-amber-400" />
-                <View className="flex-1">
-                  <Text className="font-bold text-xs text-amber-900 dark:text-amber-200">
+              <View className="flex-row items-start gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+                <Icon as={Clock} size={16} className="mt-0.5 text-warning" />
+                <View className="min-w-0 flex-1">
+                  <Text className="text-xs font-bold text-foreground">
                     Cycle {billingPeriodString.trim()} was already executed
                   </Text>
-                  <Text className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">
+                  <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
                     {selectedAssessment?.lastRunStats?.created !== undefined
                       ? `${selectedAssessment.lastRunStats.created} homes were already invoiced.`
                       : 'This cycle was already processed.'}{' '}
@@ -682,10 +693,10 @@ export function AssessmentManagementScreen() {
             ) : null}
 
             {/* Action Buttons */}
-            <View className="flex-row gap-3 pt-2">
+            <View className="flex-row gap-3 pt-1">
               <Button
                 variant="outline"
-                className="flex-1 border-border"
+                className="flex-1"
                 onPress={() => setShowRunConfirmModal(false)}
                 disabled={isExecutingRun}
                 accessibilityRole="button"
@@ -695,18 +706,16 @@ export function AssessmentManagementScreen() {
 
               <Button
                 variant="default"
-                className="flex-1 bg-primary"
+                className="flex-1"
+                leftIcon={Play}
                 onPress={handleExecuteRun}
                 loading={isExecutingRun || loadingStates.triggerRun}
                 disabled={!isPeriodValid || isExecutingRun}
                 accessibilityRole="button"
                 accessibilityLabel="Execute Billing Run">
-                <Icon as={Play} size={14} className="me-1.5 text-white" />
-                <Text className="font-bold text-xs text-white">
-                  {selectedAssessment?.lastBilledPeriod === billingPeriodString.trim()
-                    ? 'Re-run (Skip Existing)'
-                    : 'Execute Run'}
-                </Text>
+                {selectedAssessment?.lastBilledPeriod === billingPeriodString.trim()
+                  ? 'Re-run (Skip Existing)'
+                  : 'Execute Run'}
               </Button>
             </View>
           </Pressable>

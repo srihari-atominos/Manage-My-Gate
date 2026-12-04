@@ -74,9 +74,9 @@ export function AdminBookingActionsSheet({
         </View>
 
         {review ? (
-          <View className="bg-status-warning/10 border border-status-warning/30 p-3 rounded-2xl">
+          <View className="rounded-xl border border-warning/20 bg-warning-soft p-3">
             <Text className="text-sm font-semibold text-foreground">{t('amenity_admin_review_title', 'Needs a staff decision')}</Text>
-            <Text variant="muted" className="text-xs mt-0.5">{t(review[0], review[1])}</Text>
+            <Text className="mt-0.5 text-xs font-medium text-muted-foreground">{t(review[0], review[1])}</Text>
           </View>
         ) : null}
 
@@ -110,11 +110,11 @@ export function AdminBookingActionsSheet({
         <View className="gap-2.5">
           {pendingApproval ? (
             <View className="flex-row gap-3">
-              <Button variant="outline" className="flex-1 border-destructive/40" disabled={loading} onPress={onReject} testID="admin-booking-reject">
-                <Text className="font-semibold text-sm text-destructive">{t('amenity_admin_reject', 'Reject')}</Text>
+              <Button variant="destructive-outline" className="flex-1" disabled={loading} onPress={onReject} testID="admin-booking-reject">
+                <Text className="text-sm font-bold text-danger">{t('amenity_admin_reject', 'Reject')}</Text>
               </Button>
               <Button variant="success" className="flex-1" disabled={loading} onPress={onApprove} testID="admin-booking-approve">
-                <Text className="font-bold text-sm text-primary-foreground">{t('amenity_admin_approve', 'Approve')}</Text>
+                <Text className="text-sm font-bold text-white">{t('amenity_admin_approve', 'Approve')}</Text>
               </Button>
             </View>
           ) : null}
@@ -127,15 +127,15 @@ export function AdminBookingActionsSheet({
 
           {active && !pendingApproval && balance > 0 && !needsDecision ? (
             <Button variant="outline" disabled={loading} onPress={onCollectCash} testID="admin-booking-collect">
-              <Text className="font-semibold text-sm">
+              <Text className="text-sm font-bold text-foreground">
                 {t('amenity_admin_collect_cash', 'Record {amount} paid in cash', { amount: formatAmenityAmount(balance) })}
               </Text>
             </Button>
           ) : null}
 
           {active && notStarted && !needsDecision ? (
-            <Button variant="outline" className="border-destructive/40" disabled={loading} onPress={onCancel} testID="admin-booking-cancel">
-              <Text className="font-semibold text-sm text-destructive">{t('amenity_admin_cancel_booking', 'Cancel booking')}</Text>
+            <Button variant="destructive-outline" disabled={loading} onPress={onCancel} testID="admin-booking-cancel">
+              <Text className="text-sm font-bold text-danger">{t('amenity_admin_cancel_booking', 'Cancel booking')}</Text>
             </Button>
           ) : null}
         </View>

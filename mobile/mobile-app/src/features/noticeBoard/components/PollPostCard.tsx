@@ -4,11 +4,12 @@ import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
+import { PollResultBar } from '@/src/features/poll/components/PollResultBar';
 import {
   BarChart3,
   Clock,
   Users,
-  CheckCircle2,
   Lock,
   Globe,
   Share2,
@@ -23,6 +24,7 @@ export interface PollPostCardProps {
 
 export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => {
   const { t, translateText } = useTranslation();
+  const { colors } = useTheme();
   if (!poll) return null;
 
   const id = poll._id || poll.id;
@@ -88,30 +90,31 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
   };
 
   return (
-    <View className="bg-card rounded-2xl border border-border/80 dark:border-border/60 overflow-hidden mb-3 shadow-2xs">
+    <View className="mb-3 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
       {/* 1. Publisher & Category Header */}
       <TouchableOpacity
         onPress={() => onPress(poll)}
         activeOpacity={0.85}
-        className="p-3.5 pb-2 flex-row items-center justify-between"
+        accessibilityRole="button"
+        className="flex-row items-center justify-between p-4 pb-2"
       >
-        <View className="flex-row items-center gap-2.5 flex-1 me-2 min-w-0">
-          <View className="w-10 h-10 rounded-xl bg-[#00A6A6]/10 items-center justify-center border border-[#00A6A6]/20 shrink-0">
-            <BarChart3 size={18} color="#00A6A6" />
+        <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-info-soft">
+            <BarChart3 size={20} color={colors.info} />
           </View>
 
-          <View className="flex-1">
-            <View className="flex-row items-center gap-1.5 flex-wrap">
+          <View className="min-w-0 flex-1">
+            <View className="flex-row flex-wrap items-center gap-1.5">
               <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                 {t('community_poll_survey', 'Community Poll & Survey')}
               </Text>
-              <View className="bg-[#00A6A6]/10 px-1.5 py-0.5 rounded-md border border-[#00A6A6]/20">
-                <Text className="text-[10px] font-bold text-[#00A6A6]">
+              <View className="rounded-md bg-info-soft px-1.5 py-0.5">
+                <Text className="text-micro font-bold text-info">
                   {t('vote_action', 'VOTE')}
                 </Text>
               </View>
             </View>
-            <Text className="text-xs text-muted-foreground mt-0.5">
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {formatRelativeTime(poll.createdAt)} • {t('official_ballot', 'Official Ballot')}
             </Text>
           </View>
@@ -129,20 +132,21 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
       <TouchableOpacity
         onPress={() => onPress(poll)}
         activeOpacity={0.85}
+        accessibilityRole="button"
         className="px-4 pb-3"
       >
-        <Text className="text-base font-bold text-foreground tracking-tight leading-snug mb-1.5">
+        <Text className="mb-1.5 text-base font-bold leading-snug tracking-tight text-foreground">
           {translateText(question)}
         </Text>
         {description ? (
-          <Text numberOfLines={2} className="text-xs text-muted-foreground/90 leading-relaxed">
+          <Text numberOfLines={2} className="text-xs font-medium leading-relaxed text-muted-foreground">
             {translateText(description)}
           </Text>
         ) : null}
       </TouchableOpacity>
 
       {/* 3. Live Ballot Options Preview */}
-      <View className="px-4 pb-3 gap-2">
+      <View className="gap-2 px-4 pb-3">
         {options.slice(0, 3).map((option: any, index: number) => {
           const optText = typeof option === 'string' ? option : option?.text || `Option ${index + 1}`;
           const optVotes = typeof option === 'object' ? Number(option?.votes) || 0 : 0;
@@ -151,30 +155,30 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
           return (
             <View
               key={index}
-              className="bg-muted/50 rounded-xl p-2.5 border border-border/50 relative overflow-hidden"
+              className="relative overflow-hidden rounded-xl bg-muted p-3"
             >
               {/* Live progress fill */}
               {totalVotes > 0 && (
-                <View
-                  style={{ width: `${percentage}%` }}
-                  className="absolute inset-y-0 start-0 bg-[#00A6A6]/15"
+                <PollResultBar
+                  percentage={percentage}
+                  className="absolute inset-y-0 start-0 bg-primary/20"
                 />
               )}
 
-              <View className="flex-row items-center justify-between z-10">
-                <View className="flex-row items-center gap-2 flex-1 me-2">
-                  <View className="w-5 h-5 rounded-full bg-card items-center justify-center border border-border">
-                    <Text className="text-[10px] font-bold text-muted-foreground">
+              <View className="z-10 flex-row items-center justify-between">
+                <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2">
+                  <View className="h-6 w-6 items-center justify-center rounded-full bg-card">
+                    <Text className="text-micro font-bold text-muted-foreground">
                       {String.fromCharCode(65 + index)}
                     </Text>
                   </View>
-                  <Text className="text-xs font-semibold text-foreground flex-1" numberOfLines={1}>
+                  <Text className="flex-1 text-xs font-semibold text-foreground" numberOfLines={1}>
                     {translateText(optText)}
                   </Text>
                 </View>
 
                 {totalVotes > 0 && (
-                  <Text className="text-xs font-bold text-[#00A6A6]">
+                  <Text className="text-xs font-bold text-foreground">
                     {percentage}%
                   </Text>
                 )}
@@ -184,37 +188,37 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
         })}
 
         {options.length > 3 && (
-          <Text className="text-[11px] text-muted-foreground font-medium text-center">
+          <Text className="text-center text-2xs font-medium text-muted-foreground">
             {t('more_options_on_ballot', '+{{count}} more options on ballot', { count: options.length - 3 })}
           </Text>
         )}
       </View>
 
       {/* 4. Ballot Context Chips */}
-      <View className="px-4 py-2 flex-row flex-wrap items-center gap-1.5 border-t border-border/40 bg-card">
+      <View className="flex-row flex-wrap items-center gap-1.5 border-t border-border/60 px-4 py-3">
         {isAnonymous ? (
-          <View className="flex-row items-center gap-1 bg-secondary/80 px-2 py-0.5 rounded-md">
-            <Lock size={11} className="text-muted-foreground" />
-            <Text className="text-[11px] font-medium text-foreground">{t('anonymous', 'Anonymous')}</Text>
+          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+            <Lock size={12} color={colors.mutedForeground} />
+            <Text className="text-2xs font-medium text-foreground">{t('anonymous', 'Anonymous')}</Text>
           </View>
         ) : (
-          <View className="flex-row items-center gap-1 bg-secondary/80 px-2 py-0.5 rounded-md">
-            <Globe size={11} className="text-muted-foreground" />
-            <Text className="text-[11px] font-medium text-foreground">{t('public_ballot', 'Public Ballot')}</Text>
+          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+            <Globe size={12} color={colors.mutedForeground} />
+            <Text className="text-2xs font-medium text-foreground">{t('public_ballot', 'Public Ballot')}</Text>
           </View>
         )}
 
-        <View className="flex-row items-center gap-1 bg-secondary/80 px-2 py-0.5 rounded-md">
-          <CheckSquare size={11} className="text-muted-foreground" />
-          <Text className="text-[11px] font-medium text-foreground">
+        <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <CheckSquare size={12} color={colors.mutedForeground} />
+          <Text className="text-2xs font-medium text-foreground">
             {choiceType === 'MULTIPLE_CHOICE' ? t('multi_choice', 'Multi-Choice') : t('single_choice', 'Single Choice')}
           </Text>
         </View>
 
         {closingCountdown && (
-          <View className="flex-row items-center gap-1 bg-secondary/80 px-2 py-0.5 rounded-md">
-            <Clock size={11} className="text-muted-foreground" />
-            <Text className="text-[11px] font-medium text-foreground">
+          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+            <Clock size={12} color={colors.mutedForeground} />
+            <Text className="text-2xs font-medium text-foreground">
               {closingCountdown}
             </Text>
           </View>
@@ -222,17 +226,13 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
 
         {quorumPercentage > 0 && (
           <View
-            className={`flex-row items-center gap-1 px-2 py-0.5 rounded-md border ${
-              quorumMet
-                ? 'bg-emerald-500/10 border-emerald-500/30'
-                : 'bg-muted border-border'
+            className={`flex-row items-center gap-1 rounded-md px-2 py-1 ${
+              quorumMet ? 'bg-success-soft' : 'bg-muted'
             }`}
           >
             <Text
-              className={`text-[10px] font-bold ${
-                quorumMet
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-muted-foreground'
+              className={`text-2xs font-bold ${
+                quorumMet ? 'text-success' : 'text-muted-foreground'
               }`}
             >
               {quorumMet ? t('quorum_met', 'Quorum Met') : `${quorumPercentage}% ${t('quorum', 'Quorum')}`}
@@ -242,21 +242,21 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
       </View>
 
       {/* 5. Votes Stats & Share */}
-      <View className="px-4 py-2 flex-row items-center justify-between bg-card">
-        <View className="flex-row items-center gap-1.5">
-          <Users size={13} color="#00A6A6" />
-          <Text className="text-xs font-semibold text-foreground">
+      <View className="flex-row items-center justify-between px-4 pb-1">
+        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+          <Users size={16} color={colors.mutedForeground} />
+          <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
             {t('votes_recorded', '{{count}} votes recorded', { count: totalVotes })}
           </Text>
         </View>
 
         <TouchableOpacity
           onPress={handleShare}
-          className="p-1.5 rounded-full bg-muted/60"
+          className="h-touch w-touch items-center justify-center rounded-full"
           accessibilityRole="button"
           accessibilityLabel="Share poll"
         >
-          <Share2 size={14} className="text-muted-foreground" />
+          <Share2 size={18} color={colors.mutedForeground} />
         </TouchableOpacity>
       </View>
 
@@ -266,16 +266,15 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
           variant="default"
           size="default"
           onPress={() => onPress(poll)}
-          className="w-full h-11 rounded-2xl flex-row items-center justify-center gap-2 bg-[#00A6A6] active:bg-[#008f8f]"
-          style={{ backgroundColor: '#00A6A6' }}
+          className="w-full"
           accessibilityRole="button"
           accessibilityLabel="Cast vote or view results"
         >
-          <BarChart3 size={15} color="#ffffff" />
-          <Text className="text-xs font-bold text-white">
+          <BarChart3 size={16} color={colors.onPrimary} />
+          <Text className="text-sm font-bold text-primary-foreground">
             {hasVoted ? t('view_live_ballot_results', 'View Live Ballot Results') : t('cast_your_vote_now', 'Cast Your Vote Now')}
           </Text>
-          <ArrowRight size={14} color="#ffffff" />
+          <ArrowRight size={16} color={colors.onPrimary} />
         </Button>
       </View>
     </View>

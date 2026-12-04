@@ -140,7 +140,7 @@ export function GuestQuantityStep({
                 <View className="flex-1">
                   <Text className="font-medium text-xs text-foreground">{g.name}</Text>
                   {g.phone ? (
-                    <Text variant="muted" className="text-[11px] font-mono">
+                    <Text variant="muted" className="text-2xs font-mono">
                       {g.phone}
                     </Text>
                   ) : null}

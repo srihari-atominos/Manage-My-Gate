@@ -19,7 +19,7 @@ import {
   formatFacilityPricing,
   isFacilityBookable,
 } from '../utils/amenityPresentation';
-import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme';
 import {
   MapPin,
   Users,
@@ -45,6 +45,7 @@ export function AmenityCatalogCard({
   onBookClick,
 }: AmenityCatalogCardProps) {
   const { t, translateText } = useTranslation();
+  const { colors } = useTheme();
 
   // Normalize facility fields
   const facility = amenity as AmenityFacility;
@@ -95,37 +96,48 @@ export function AmenityCatalogCard({
   // Location
   const locationDisplay = legacyAmenity.location || 'Community Facilities';
 
+  const bookLabel =
+    rawStatus === 'MAINTENANCE'
+      ? t('under_maintenance', 'Under Maintenance')
+      : rawStatus === 'INACTIVE' || rawStatus === 'DECOMMISSIONED'
+      ? t('facility_inactive', 'Facility Inactive')
+      : t('reserve_book_slot', 'Reserve & Book Slot');
+
   return (
-    <View className="bg-card rounded-3xl border border-border/80 overflow-hidden mb-4 shadow-sm">
+    <View className="mb-4 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
       {/* 1. Clickable Card Area */}
       <Pressable
         onPress={() => onPress(amenity)}
         accessibilityRole="button"
         accessibilityLabel={`View ${amenity.name} details`}
-        className="active:opacity-95"
+        className="active:opacity-90"
       >
-        {/* Hero Cover Image with Floating Glass Badges */}
-        <View className="h-40 w-full relative bg-muted overflow-hidden">
+        {/* Image-led hero: photo, soft navy scrim, name and availability */}
+        <View className="relative h-44 w-full overflow-hidden bg-navy">
           {imageUrl ? (
-            <Image source={{ uri: imageUrl }} className="w-full h-full" resizeMode="cover" />
+            <Image source={{ uri: imageUrl }} className="h-full w-full" resizeMode="cover" />
           ) : (
-            <View className="w-full h-full items-center justify-center bg-primary/10">
-              <Building2 size={40} className="text-primary/50" />
+            <View className="h-full w-full items-center justify-center opacity-40">
+              <Building2 size={40} color={colors.onNavy} />
             </View>
           )}
 
+          {/* Soft navy scrim keeps the overlaid text legible on any photo */}
+          <View pointerEvents="none" className="absolute inset-0 bg-navy/20" />
+          <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-24 bg-navy/55" />
+
           {/* Top Badges Row */}
-          <View className="absolute top-3 inset-x-3 flex-row justify-between items-center gap-2 z-10">
+          <View className="absolute inset-x-3 top-3 z-10 flex-row items-center justify-between gap-2">
             {/* Archetype Pill */}
-            <View className="flex-1 min-w-0 bg-black/60 px-2.5 py-1 rounded-full flex-row items-center gap-1.5 border border-white/20 shadow-xs">
+            <View className="min-w-0 shrink flex-row items-center gap-1.5 rounded-full bg-navy/70 px-2.5 py-1">
               {rawArchetype === 'INVENTORY_TOOLS' ? (
-                <Wrench size={11} color="#10b981" />
+                <Wrench size={12} color={colors.onNavy} />
               ) : rawArchetype === 'ROOM_RESOURCE' ? (
-                <DoorOpen size={11} color="#a855f7" />
+                <DoorOpen size={12} color={colors.onNavy} />
               ) : (
-                <Sparkles size={11} color="#f59e0b" />
+                <Sparkles size={12} color={colors.onNavy} />
               )}
-              <Text className="flex-1 min-w-0 text-[11px] font-bold text-white uppercase tracking-wider" numberOfLines={1}>
+              <Text className="min-w-0 shrink text-micro font-bold uppercase tracking-widest text-white" numberOfLines={1}>
                 {translateText(archetypeMeta.label)}
               </Text>
             </View>
@@ -140,77 +152,73 @@ export function AmenityCatalogCard({
             />
           </View>
 
-          {/* Bottom-End Price Tag Pill */}
-          <View className="absolute bottom-2.5 end-2.5 z-10">
-            <View className="bg-card/95 px-2.5 py-1 rounded-lg border border-border/70 shadow-sm flex-row items-center gap-1">
-              <Text className="text-[10.5px] font-semibold text-muted-foreground">{t('fee', 'Fee')}:</Text>
-              <Text className="text-[11.5px] font-extrabold text-primary">
-                {pricingFormatted.displayRate}
+          {/* Title, location and fee over the scrim */}
+          <View className="absolute inset-x-3 bottom-3 z-10 flex-row items-end gap-3">
+            <View className="min-w-0 flex-1">
+              <Text className="text-lg font-bold tracking-tight text-white" numberOfLines={2}>
+                {translateText(amenity.name)}
               </Text>
+              <View className="mt-0.5 min-w-0 flex-row items-center gap-1">
+                <MapPin size={12} color={colors.onNavy} />
+                <Text className="min-w-0 flex-1 text-2xs font-medium text-white/90" numberOfLines={1}>
+                  {translateText(locationDisplay)}
+                </Text>
+              </View>
+            </View>
+            <View className="shrink-0 flex-row items-center gap-1 rounded-lg bg-card px-2.5 py-1">
+              <Text className="text-2xs font-medium text-muted-foreground">{t('fee', 'Fee')}:</Text>
+              <Text className="text-2xs font-bold text-foreground">{pricingFormatted.displayRate}</Text>
             </View>
           </View>
         </View>
 
         {/* 2. Card Content & Metadata Body */}
-        <View className="p-3.5 pb-2">
-          {/* Title & Location */}
-          <View className="mb-1.5">
-            <Text className="text-base font-bold text-foreground tracking-tight" numberOfLines={2}>
-              {translateText(amenity.name)}
-            </Text>
-            <View className="flex-row items-center gap-1 mt-0.5 min-w-0">
-              <MapPin size={12} className="text-muted-foreground shrink-0" />
-              <Text className="flex-1 min-w-0 text-xs font-medium text-muted-foreground" numberOfLines={1}>
-                {translateText(locationDisplay)}
-              </Text>
-            </View>
-          </View>
-
+        <View className="gap-3 p-4 pb-3">
           {/* Optional Description Snippet */}
           {amenity.description ? (
-            <Text numberOfLines={2} className="text-xs text-muted-foreground/90 leading-relaxed mb-3">
+            <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
               {translateText(amenity.description)}
             </Text>
           ) : null}
 
           {/* Spec Chips Row */}
-          <View className="flex-row flex-wrap items-center gap-2 pt-2.5 border-t border-border/40">
+          <View className="flex-row flex-wrap items-center gap-2">
             {/* Capacity Chip */}
-            <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
-              <Users size={12} className="text-muted-foreground" />
-              <Text className="text-[11px] font-semibold text-foreground">
+            <View className="flex-row items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+              <Users size={12} color={colors.mutedForeground} />
+              <Text className="text-2xs font-semibold text-foreground">
                 {t('max', 'Max')} {maxCapacity} {maxHeadcount ? `(Per res: ${maxHeadcount})` : t('persons', 'persons')}
               </Text>
             </View>
 
             {/* Operating Hours Chip */}
-            <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
-              <Clock size={12} className="text-muted-foreground" />
-              <Text className="text-[11px] font-semibold text-foreground">
+            <View className="flex-row items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+              <Clock size={12} color={colors.mutedForeground} />
+              <Text className="text-2xs font-semibold text-foreground">
                 {hoursDisplay}
               </Text>
             </View>
 
             {/* Slot Duration Chip */}
-            <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
-              <Timer size={12} className="text-muted-foreground" />
-              <Text className="text-[11px] font-semibold text-foreground">
+            <View className="flex-row items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+              <Timer size={12} color={colors.mutedForeground} />
+              <Text className="text-2xs font-semibold text-foreground">
                 {slotDuration}m {t('slots', 'slots')}
               </Text>
             </View>
 
             {/* Resource Indicator Chip for ROOM_RESOURCE / INVENTORY_TOOLS */}
             {rawArchetype === 'INVENTORY_TOOLS' ? (
-              <View className="flex-row items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
-                <Wrench size={11} className="text-emerald-600 dark:text-emerald-400" />
-                <Text className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <View className="flex-row items-center gap-1.5 rounded-md bg-success-soft px-2.5 py-1">
+                <Wrench size={12} color={colors.success} />
+                <Text className="text-2xs font-semibold text-success">
                   Tool Checkout
                 </Text>
               </View>
             ) : rawArchetype === 'ROOM_RESOURCE' ? (
-              <View className="flex-row items-center gap-1.5 bg-purple-500/10 px-2.5 py-1 rounded-lg border border-purple-500/20">
-                <DoorOpen size={11} className="text-purple-600 dark:text-purple-400" />
-                <Text className="text-[11px] font-semibold text-purple-600 dark:text-purple-400">
+              <View className="flex-row items-center gap-1.5 rounded-md bg-info-soft px-2.5 py-1">
+                <DoorOpen size={12} color={colors.info} />
+                <Text className="text-2xs font-semibold text-info">
                   Room Resources
                 </Text>
               </View>
@@ -221,35 +229,18 @@ export function AmenityCatalogCard({
 
       {/* 3. Primary Action Footer CTA */}
       {onBookClick ? (
-        <View className="px-3.5 pb-3.5 pt-1.5">
+        <View className="px-4 pb-4">
           <Button
             variant={bookableCheck.canBook ? 'default' : 'outline'}
-            size="default"
+            size="sm"
             disabled={!bookableCheck.canBook}
             onPress={() => onBookClick(amenity._id)}
-            className={cn(
-              'w-full h-9 rounded-xl flex-row items-center justify-center gap-2 shadow-xs',
-              bookableCheck.canBook && 'bg-emerald-600 active:bg-emerald-700 border-0'
-            )}
+            leftIcon={CalendarCheck}
+            className="w-full"
             accessibilityRole="button"
             accessibilityLabel={`Book ${amenity.name}`}
           >
-            <CalendarCheck
-              size={15}
-              className={bookableCheck.canBook ? 'text-white' : 'text-muted-foreground'}
-            />
-            <Text
-              className={cn(
-                'text-xs font-bold',
-                bookableCheck.canBook ? 'text-white' : 'text-muted-foreground'
-              )}
-            >
-              {rawStatus === 'MAINTENANCE'
-                ? t('under_maintenance', 'Under Maintenance')
-                : rawStatus === 'INACTIVE' || rawStatus === 'DECOMMISSIONED'
-                ? t('facility_inactive', 'Facility Inactive')
-                : t('reserve_book_slot', 'Reserve & Book Slot')}
-            </Text>
+            {bookLabel}
           </Button>
         </View>
       ) : null}

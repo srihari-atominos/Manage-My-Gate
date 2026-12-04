@@ -106,7 +106,7 @@ export function BookingHoldPaymentStep({
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
               <Clock size={18} className={isHoldExpired ? 'text-destructive' : 'text-primary'} />
-              <Text className={`font-bold text-xs ${isHoldExpired ? 'text-destructive' : 'text-primary'}`}>
+              <Text className={`font-bold text-xs ${isHoldExpired ? 'text-destructive' : 'text-primary-ink'}`}>
                 {isHoldExpired
                   ? t('amenity_booking_hold_expired', 'Hold expired')
                   : t('amenity_booking_hold_active', 'Your time is held')}

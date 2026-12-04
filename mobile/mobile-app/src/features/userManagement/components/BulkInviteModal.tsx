@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
-import { View, ScrollView, Modal, TouchableOpacity, ActivityIndicator, Platform, Alert, KeyboardAvoidingView, Pressable, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Modal, Platform, Alert, KeyboardAvoidingView, Pressable, useWindowDimensions } from 'react-native';
 import { X, Users, Upload, Plus, Trash2, CheckCircle2, AlertTriangle, FileSpreadsheet, Download, FileText } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as XLSX from 'xlsx';
@@ -21,6 +21,10 @@ import { PhoneInput } from '@/components/forms/PhoneInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Button } from '@/components/common/Button';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { AppLoader } from '@/components/ui/AppLoader';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { downloadCSVFile, downloadExcelFile } from '@/src/utils/downloadHelper';
 import { validateEmail, validatePhone, parseBackendError } from '@/src/utils/validation';
@@ -59,6 +63,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
   onBulkInvite,
   orgId,
 }) => {
+  const { colors } = useTheme();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const isNarrowPhone = windowWidth < 390;
   const sheetHeight = Math.min(Math.round(windowHeight * 0.92), Platform.OS === 'web' ? 720 : windowHeight);
@@ -396,33 +401,41 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 justify-end items-center bg-black/50">
+        <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable className="absolute inset-0" onPress={onClose} />
           <View
             style={{ height: sheetHeight, width: '100%', maxWidth: 560 }}
-            className="bg-card rounded-t-3xl px-4 pt-4 pb-3 sm:px-5 sm:pt-5 border-t sm:border border-border flex-col sm:rounded-3xl sm:mb-4"
+            className="flex-col rounded-t-3xl bg-popover px-4 pb-3 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
           >
           {/* Header */}
-          <View className="flex-row items-center justify-between pb-3 border-b border-border mb-3">
-            <View className="flex-row items-center flex-1 min-w-0 pe-2">
-              <Users size={20} color="#6366f1" className="me-2" />
-              <View className="flex-1 min-w-0">
-                <Text className="text-lg font-bold text-foreground text-start" numberOfLines={1}>Bulk Invite Users</Text>
-                <Text className="text-[11px] text-muted-foreground text-start" numberOfLines={2}>Upload CSV or add multiple users</Text>
+          <View className="mb-3 flex-row items-center justify-between gap-3 border-b border-border/60 pb-4">
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                <Icon as={Users} size={18} className="text-primary" />
+              </View>
+              <View className="min-w-0 flex-1">
+                <Text accessibilityRole="header" className="text-start text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>Bulk Invite Users</Text>
+                <Text className="text-start text-2xs font-medium text-muted-foreground" numberOfLines={2}>Upload CSV or add multiple users</Text>
               </View>
             </View>
-            <TouchableOpacity onPress={onClose} className="p-1 rounded-full bg-muted">
-              <X size={18} color="#6b7280" />
-            </TouchableOpacity>
+            <Pressable
+              onPress={onClose}
+              hitSlop={8}
+              className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+            >
+              <Icon as={X} size={18} className="text-muted-foreground" />
+            </Pressable>
           </View>
 
           {/* Success Result View */}
           {successResults ? (
             <View className="py-6 items-center">
-              <View className="w-14 h-14 rounded-full bg-emerald-500/10 items-center justify-center mb-3 border border-emerald-500/30">
-                <CheckCircle2 size={32} color="#10b981" />
+              <View className="mb-3 h-16 w-16 items-center justify-center rounded-full bg-success-soft">
+                <Icon as={CheckCircle2} size={28} className="text-success" />
               </View>
-              <Text className="text-base font-bold text-foreground mb-1 text-center">
+              <Text className="mb-1 text-center text-lg font-bold tracking-tight text-foreground">
                 Bulk Invitations Processed
               </Text>
               {(() => {
@@ -432,15 +445,15 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                 const failures: any[] = Array.isArray(result.failures) ? result.failures : [];
                 return (
                   <View className="w-full px-2 mb-4 gap-2">
-                    <Text testID="bulk-invite-sent-count" className="text-xs text-muted-foreground text-center">
+                    <Text testID="bulk-invite-sent-count" className="text-center text-xs font-medium text-muted-foreground">
                       {`${sent} invitation(s) sent${failures.length ? `, ${failures.length} not sent` : ''}.`}
                     </Text>
                     {failures.map((f, i) => (
-                      <View key={`${f.row ?? i}-${f.email}`} className="p-2.5 bg-destructive/5 border border-destructive/20 rounded-xl">
+                      <View key={`${f.row ?? i}-${f.email}`} className="rounded-xl border border-danger/20 bg-danger-soft p-3">
                         <Text className="text-xs font-semibold text-foreground">
                           {f.row ? `Row ${f.row}: ` : ''}{f.email}
                         </Text>
-                        <Text className="text-[11px] text-destructive">{f.error}</Text>
+                        <Text className="mt-0.5 text-2xs font-medium text-danger">{f.error}</Text>
                       </View>
                     ))}
                   </View>
@@ -453,30 +466,34 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
           ) : (
             <>
               {/* Tab Selector: Upload CSV vs Manual Entries */}
-              <View className="flex-row p-1 bg-muted/40 rounded-xl mb-3 border border-border/40">
-                <TouchableOpacity
+              <View className="mb-3 flex-row rounded-xl bg-muted p-1">
+                <Pressable
                   onPress={() => setActiveTab('upload')}
-                  className={`flex-1 py-1.5 rounded-lg items-center ${activeTab === 'upload' ? 'bg-card shadow-xs' : ''}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: activeTab === 'upload' }}
+                  className={cn('min-h-[40px] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'upload' && 'bg-card shadow-xs')}
                 >
-                  <Text className={`text-xs font-semibold ${activeTab === 'upload' ? 'text-primary font-bold' : 'text-muted-foreground'}`}>
+                  <Text numberOfLines={1} className={cn('text-xs', activeTab === 'upload' ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground')}>
                     Upload File
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
 
-                <TouchableOpacity
+                <Pressable
                   onPress={() => setActiveTab('manual')}
-                  className={`flex-1 py-1.5 rounded-lg items-center ${activeTab === 'manual' ? 'bg-card shadow-xs' : ''}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: activeTab === 'manual' }}
+                  className={cn('min-h-[40px] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'manual' && 'bg-card shadow-xs')}
                 >
-                  <Text className={`text-xs font-semibold ${activeTab === 'manual' ? 'text-primary font-bold' : 'text-muted-foreground'}`}>
+                  <Text numberOfLines={1} className={cn('text-xs', activeTab === 'manual' ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground')}>
                     Manual Entries ({rows.length})
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
 
               {errorMsg ? (
-                <View className="p-3 mb-3 bg-destructive/10 border border-destructive/20 rounded-xl flex-row items-start">
-                  <AlertTriangle size={16} color="#ef4444" className="me-2 mt-0.5" />
-                  <Text className="text-xs text-destructive font-semibold flex-1 text-start">{errorMsg}</Text>
+                <View accessibilityRole="alert" className="mb-3 flex-row items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3">
+                  <Icon as={AlertTriangle} size={16} className="mt-0.5 text-danger" />
+                  <Text className="flex-1 text-start text-xs font-semibold text-danger">{errorMsg}</Text>
                 </View>
               ) : null}
 
@@ -489,58 +506,54 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
               >
                 {loadingOptions ? (
                   <View className="py-8 items-center justify-center">
-                    <ActivityIndicator size="small" color="#6366f1" />
-                    <Text className="text-xs text-muted-foreground mt-2">Loading roles...</Text>
+                    <AppLoader variant="inline" />
+                    <Text className="mt-2 text-xs font-medium text-muted-foreground">Loading roles...</Text>
                   </View>
                 ) : activeTab === 'upload' ? (
                   /* Upload CSV File Tab */
-                  <View className="space-y-3">
+                  <View>
                     {/* Document Picker Drop Zone Card */}
-                    <TouchableOpacity
+                    <Pressable
                       onPress={handlePickDocument}
-                      activeOpacity={0.8}
-                      className="p-6 bg-primary/5 border-2 border-dashed border-primary/40 rounded-2xl items-center justify-center mb-3"
+                      accessibilityRole="button"
+                      className="mb-3 items-center justify-center rounded-2xl border border-dashed border-primary/40 bg-secondary p-6 active:opacity-80"
                     >
-                      <View className="w-12 h-12 rounded-full bg-primary/10 items-center justify-center mb-2">
-                        <FileSpreadsheet size={24} color="#6366f1" />
+                      <View className="mb-3 h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                        <Icon as={FileSpreadsheet} size={24} className="text-primary" />
                       </View>
-                      <Text className="text-sm font-bold text-foreground mb-1 text-center">
+                      <Text className="mb-1 text-center text-base font-semibold text-foreground">
                         {selectedFileName ? selectedFileName : 'Tap to Choose CSV File'}
                       </Text>
-                      <Text className="text-xs text-muted-foreground text-center mb-3">
+                      <Text className="mb-4 text-center text-xs font-medium text-muted-foreground">
                         {selectedFileName ? 'CSV Loaded! Check Entries tab to review.' : 'Supports .csv, .txt files formatted with columns'}
                       </Text>
 
-                      <View className="px-4 py-2 bg-primary rounded-xl flex-row items-center shadow-xs">
-                        <Upload size={14} color="#ffffff" className="me-1.5" />
-                        <Text className="text-xs font-bold text-white">
+                      <View className="min-h-[40px] flex-row items-center gap-2 rounded-xl bg-primary px-4 shadow-xs">
+                        <Icon as={Upload} size={16} className="text-primary-foreground" />
+                        <Text className="text-xs font-bold text-primary-foreground">
                           {selectedFileName ? 'Choose Different File' : 'Browse CSV File'}
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
 
                     {/* Download Sample Template Card */}
-                    <View className="p-3 bg-muted/20 border border-border/60 rounded-2xl flex-row items-center justify-between">
-                      <View className="flex-row items-center flex-1 me-2">
-                        <FileText size={18} color="#6366f1" className="me-2" />
-                        <View className="flex-1">
-                          <Text className="text-xs font-bold text-foreground text-start">Need a CSV template?</Text>
-                          <Text className="text-[10px] text-muted-foreground text-start">Download formatted CSV sample file</Text>
+                    <View className="flex-row items-center justify-between gap-3 rounded-2xl bg-muted p-3">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                        <Icon as={FileText} size={20} className="text-muted-foreground" />
+                        <View className="min-w-0 flex-1">
+                          <Text className="text-start text-xs font-semibold text-foreground">Need a CSV template?</Text>
+                          <Text className="text-start text-2xs font-medium text-muted-foreground">Download formatted CSV sample file</Text>
                         </View>
                       </View>
 
-                      <TouchableOpacity
-                        onPress={handleDownloadSample}
-                        className="px-3 py-1.5 rounded-xl bg-card border border-border/80 flex-row items-center active:opacity-70"
-                      >
-                        <Download size={12} color="#6366f1" className="me-1" />
-                        <Text className="text-xs font-semibold text-primary">Sample</Text>
-                      </TouchableOpacity>
+                      <Button variant="outline" size="sm" leftIcon={Download} onPress={handleDownloadSample}>
+                        Sample
+                      </Button>
                     </View>
                   </View>
                 ) : (
                   /* Manual Entries Review Tab */
-                  <View className="space-y-3">
+                  <View>
                     {rows.map((row, index) => {
                       const selectedRoleObj = roles.find((r) => r.name === row.roleName);
                       const isTenantRole = selectedRoleObj ? !!selectedRoleObj.isTenantRole : false;
@@ -549,33 +562,36 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                       return (
                         <View
                           key={row.id}
-                          className="p-3.5 bg-card border border-border/80 rounded-2xl mb-3 shadow-xs"
+                          className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
                         >
-                          <View className="flex-row items-center justify-between mb-2">
-                            <View className="flex-row items-center gap-2">
-                              <Text className="text-xs font-bold text-foreground">
+                          <View className="mb-3 flex-row items-center justify-between gap-2">
+                            <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
+                              <Text className="text-sm font-semibold text-foreground">
                                 Entry #{index + 1}
                               </Text>
                               {row.isValid ? (
-                                <StatusBadge label="Valid" variant="success" />
+                                <StatusBadge label="Valid" variant="success" size="sm" />
                               ) : (
-                                <StatusBadge label={row.error || 'Incomplete'} variant="warning" />
+                                <StatusBadge label={row.error || 'Incomplete'} variant="warning" size="sm" />
                               )}
                             </View>
 
                             {rows.length > 1 && (
-                              <TouchableOpacity
+                              <Pressable
                                 onPress={() => handleRemoveRow(row.id)}
-                                className="p-1.5 rounded-xl bg-destructive/10 border border-destructive/20 active:opacity-70"
+                                hitSlop={6}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Remove entry ${index + 1}`}
+                                className="h-9 w-9 items-center justify-center rounded-lg bg-danger-soft active:opacity-70"
                               >
-                                <Trash2 size={14} color="#ef4444" />
-                              </TouchableOpacity>
+                                <Icon as={Trash2} size={16} className="text-danger" />
+                              </Pressable>
                             )}
                           </View>
 
                           {/* Full Name Field */}
-                          <View className="mb-2.5">
-                            <Text className="text-[11px] font-semibold text-muted-foreground mb-1 text-start">Full Name</Text>
+                          <View className="mb-3">
+                            <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">Full Name</Text>
                             <TextInput
                               placeholder="e.g. John Doe"
                               value={row.name || ''}
@@ -585,8 +601,8 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                           </View>
 
                           {/* Email Field */}
-                          <View className="mb-2.5">
-                            <Text className="text-[11px] font-semibold text-muted-foreground mb-1 text-start">Email Address *</Text>
+                          <View className="mb-3">
+                            <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">Email Address *</Text>
                             <TextInput
                               placeholder="user@domain.com"
                               value={row.email}
@@ -597,8 +613,8 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                           </View>
 
                           {/* Phone Field */}
-                          <View className="mb-2.5">
-                            <Text className="text-[11px] font-semibold text-muted-foreground mb-1 text-start">Phone Number *</Text>
+                          <View className="mb-3">
+                            <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">Phone Number *</Text>
                             <TextInput
                               placeholder="+1234567890"
                               value={row.phone}
@@ -608,8 +624,8 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                           </View>
 
                           {/* Role Selection */}
-                          <View className="mb-2.5">
-                            <Text className="text-[11px] font-semibold text-muted-foreground mb-1 text-start">Assigned Role *</Text>
+                          <View className="mb-3">
+                            <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">Assigned Role *</Text>
                             <DropdownSelect
                               options={roleOptions}
                               value={row.roleName || null}
@@ -619,8 +635,8 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                           </View>
 
                           {isTenantRole || isStaff ? (
-                            <View className="mb-2.5">
-                              <Text className="text-[11px] font-semibold text-muted-foreground mb-1 text-start">
+                            <View className="mb-3">
+                              <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
                                 {isStaff ? 'Assigned Unit (Optional for Staff)' : 'Unit Number *'}
                               </Text>
                               <DropdownSelect
@@ -636,15 +652,15 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                                 placeholder="-- Select Unit Number --"
                               />
                               {isStaff && (
-                                <Text className="text-[10px] text-primary/80 mt-1 text-start">
+                                <Text className="mt-1.5 text-start text-2xs font-medium text-muted-foreground">
                                   Configures unit-specific household staff or community-wide access. Automatically synced to Staff Management.
                                 </Text>
                               )}
                             </View>
                           ) : (
-                            <View className="mb-2.5 p-2.5 bg-muted/20 border border-border/60 rounded-xl">
-                              <Text className="text-[11px] text-muted-foreground text-start">
-                                Unit Number: <Text className="font-semibold text-foreground">Not Required (Global Role)</Text>
+                            <View className="rounded-xl bg-muted p-3">
+                              <Text className="text-start text-2xs font-medium text-muted-foreground">
+                                Unit Number: <Text className="text-2xs font-semibold text-foreground">Not Required (Global Role)</Text>
                               </Text>
                             </View>
                           )}
@@ -658,8 +674,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                       size="sm"
                       leftIcon={Plus}
                       onPress={handleAddRow}
-                      className="mt-1 bg-white border-neutral-300"
-                      textClassName="text-black font-bold"
+                      className="mt-1"
                     >
                       Add Another User Entry
                     </Button>
@@ -670,10 +685,10 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
               {/* Footer */}
               <View
                 style={{ flexDirection: isNarrowPhone ? 'column' : 'row', alignItems: isNarrowPhone ? 'stretch' : 'center' }}
-                className="justify-between gap-2 pt-3 border-t border-border mt-3"
+                className="mt-3 justify-between gap-2 border-t border-border/60 pt-3"
               >
                 <Text className="text-xs font-semibold text-muted-foreground">
-                  Valid: <Text className="font-bold text-foreground">{validCount}</Text> of {rows.length}
+                  Valid: <Text className="text-xs font-bold text-foreground">{validCount}</Text> of {rows.length}
                 </Text>
 
                 <View className="flex-row items-center justify-end gap-2">
@@ -681,13 +696,11 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                     Cancel
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="default"
                     size="sm"
                     onPress={handleSubmit}
                     loading={submitting}
                     disabled={validCount === 0 || submitting}
-                    className="bg-white border-neutral-300"
-                    textClassName="text-black font-bold"
                   >
                     {`Send (${validCount}) Invites`}
                   </Button>

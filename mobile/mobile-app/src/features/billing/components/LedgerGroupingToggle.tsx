@@ -22,7 +22,7 @@ export const LedgerGroupingToggle: React.FC<LedgerGroupingToggleProps> = ({
   onModeChange,
 }) => {
   return (
-    <View className="px-4 py-2.5 border-b border-border/60 bg-card/40">
+    <View className="px-4 py-2.5 border-b border-border bg-card/40">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {MODES.map((item) => (
           <Chip

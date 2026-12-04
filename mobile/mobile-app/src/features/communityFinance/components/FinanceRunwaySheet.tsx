@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -92,35 +92,38 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
       onClose={onClose}
       title="Runway & Cash Flow Details"
       footer={
-        <View className="px-4 pt-2 pb-4">
+        <View className="px-4 pb-4 pt-2">
           <Button
             variant="default"
-            className="w-full shadow-xs active:opacity-90"
+            className="w-full"
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel="Close runway details">
-            <Text className="text-sm font-semibold text-primary-foreground">Done</Text>
+            <Text className="text-sm font-bold text-primary-foreground">Done</Text>
           </Button>
         </View>
       }>
       <View className="py-1">
-        <View className="gap-3 pb-2">
-          {/* ── 1. Hero 3D Financial Health Status Card ── */}
-          <View className="p-3.5 rounded-2xl border-t-2 border-t-emerald-400 border border-emerald-500/25 bg-emerald-500/5 shadow-xs">
-            <View className="flex-row items-center justify-between mb-2">
-              <View className="flex-row items-center gap-2.5">
-                <View className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 items-center justify-center shadow-2xs">
+        <View className="gap-4 pb-2">
+          {/* ── 1. Financial Health Status ── */}
+          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="mb-3 flex-row items-center justify-between gap-2">
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                <View
+                  className={`h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                    isSelfSustaining ? 'bg-success-soft' : 'bg-warning-soft'
+                  }`}>
                   <Icon
                     as={isSelfSustaining ? ShieldCheck : AlertTriangle}
-                    size={18}
-                    className={isSelfSustaining ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600'}
+                    size={20}
+                    className={isSelfSustaining ? 'text-success' : 'text-warning'}
                   />
                 </View>
-                <View>
-                  <Text className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                     Cash Flow Status
                   </Text>
-                  <Text className="text-base font-extrabold text-foreground tracking-tight">
+                  <Text numberOfLines={1} className="text-lg font-bold tracking-tight text-foreground">
                     {statusLabel}
                   </Text>
                 </View>
@@ -128,11 +131,11 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
               <StatusBadge label={isSelfSustaining ? 'Surplus' : 'Deficit'} variant={statusVariant} />
             </View>
 
-            <Text className="text-xs text-muted-foreground font-medium leading-relaxed">
+            <Text className="text-xs font-medium text-muted-foreground">
               {isSelfSustaining ? (
                 <>
                   Monthly collections exceed expenses by{' '}
-                  <Text className="font-bold text-emerald-600 dark:text-emerald-400">
+                  <Text className="text-xs font-bold text-success">
                     +{formatINR(netMonthlyFlow)}
                   </Text>
                   , keeping operations fully funded each month.
@@ -140,7 +143,7 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
               ) : (
                 <>
                   Monthly expenses exceed collections by{' '}
-                  <Text className="font-bold text-rose-600 dark:text-rose-400">
+                  <Text className="text-xs font-bold text-danger">
                     {formatINR(Math.abs(netMonthlyFlow))}
                   </Text>
                   . Current reserves sustain {formatINR(currentBalance)}.
@@ -149,103 +152,82 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
             </Text>
           </View>
 
-          {/* ── 2. User-Friendly 2x2 Financial Metrics Grid (3D Elevated Tiles) ── */}
-          <View className="gap-2">
-            <View className="flex-row gap-2">
+          {/* ── 2. 2x2 Financial Metrics Grid ── */}
+          <View className="gap-3">
+            <View className="flex-row gap-3">
               {/* Reserve Balance */}
-              <View className="flex-1 p-3 rounded-2xl border-t-2 border-t-primary border border-border/50 bg-card shadow-2xs">
-                <View className="flex-row items-center gap-1.5 mb-1">
-                  <View className="w-5 h-5 rounded-md bg-primary/10 items-center justify-center">
-                    <Icon as={Wallet} size={11} className="text-primary" />
-                  </View>
-                  <Text className="text-[11px] text-muted-foreground font-medium">Reserve Fund</Text>
+              <View className="min-w-0 flex-1 rounded-xl bg-muted p-3">
+                <View className="mb-1 flex-row items-center gap-1.5">
+                  <Icon as={Wallet} size={14} className="text-primary" />
+                  <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">Reserve Fund</Text>
                 </View>
-                <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-extrabold text-foreground">
+                <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold text-foreground">
                   {formatINR(currentBalance)}
                 </Text>
-                <Text className="text-[10px] text-muted-foreground mt-0.5">Liquid balance</Text>
+                <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">Liquid balance</Text>
               </View>
 
               {/* Net Monthly Flow */}
-              <View className="flex-1 p-3 rounded-2xl border-t-2 border-t-emerald-400 border border-border/50 bg-card shadow-2xs">
-                <View className="flex-row items-center gap-1.5 mb-1">
-                  <View className="w-5 h-5 rounded-md bg-emerald-500/10 items-center justify-center">
-                    <Icon
-                      as={netMonthlyFlow >= 0 ? TrendingUp : TrendingDown}
-                      size={11}
-                      className={netMonthlyFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600'}
-                    />
-                  </View>
-                  <Text className="text-[11px] text-muted-foreground font-medium">Net Monthly</Text>
+              <View className="min-w-0 flex-1 rounded-xl bg-muted p-3">
+                <View className="mb-1 flex-row items-center gap-1.5">
+                  <Icon as={netMonthlyFlow >= 0 ? TrendingUp : TrendingDown} size={14} className={netMonthlyFlow >= 0 ? 'text-success' : 'text-danger'} />
+                  <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">Net Monthly</Text>
                 </View>
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  className={`text-base font-extrabold ${
-                    netMonthlyFlow >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
-                  }`}>
+                <Text numberOfLines={1} adjustsFontSizeToFit className={`text-base font-bold ${netMonthlyFlow >= 0 ? 'text-success' : 'text-danger'}`}>
                   {netMonthlyFlow >= 0 ? `+${formatINR(netMonthlyFlow)}` : `-${formatINR(Math.abs(netMonthlyFlow))}`}
                 </Text>
-                <Text className="text-[10px] text-muted-foreground mt-0.5">Added to reserves</Text>
+                <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">Added to reserves</Text>
               </View>
             </View>
 
-            <View className="flex-row gap-2">
+            <View className="flex-row gap-3">
               {/* Monthly Collections */}
-              <View className="flex-1 p-3 rounded-2xl border-t-2 border-t-emerald-400 border border-border/50 bg-card shadow-2xs">
-                <View className="flex-row items-center gap-1.5 mb-1">
-                  <View className="w-5 h-5 rounded-md bg-emerald-500/10 items-center justify-center">
-                    <Icon as={ArrowDownLeft} size={11} className="text-emerald-600 dark:text-emerald-400" />
-                  </View>
-                  <Text className="text-[11px] text-muted-foreground font-medium">Monthly In</Text>
+              <View className="min-w-0 flex-1 rounded-xl bg-muted p-3">
+                <View className="mb-1 flex-row items-center gap-1.5">
+                  <Icon as={ArrowDownLeft} size={14} className="text-success" />
+                  <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">Monthly In</Text>
                 </View>
-                <Text numberOfLines={1} adjustsFontSizeToFit className="text-sm font-extrabold text-foreground">
+                <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold text-foreground">
                   +{formatINR(monthlyCollections)}
                 </Text>
-                <Text className="text-[10px] text-muted-foreground mt-0.5">Maintenance & dues</Text>
+                <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">Maintenance & dues</Text>
               </View>
 
               {/* Monthly Expenses */}
-              <View className="flex-1 p-3 rounded-2xl border-t-2 border-t-slate-400 border border-border/50 bg-card shadow-2xs">
-                <View className="flex-row items-center gap-1.5 mb-1">
-                  <View className="w-5 h-5 rounded-md bg-slate-500/10 items-center justify-center">
-                    <Icon as={ArrowUpRight} size={11} className="text-slate-600 dark:text-slate-400" />
-                  </View>
-                  <Text className="text-[11px] text-muted-foreground font-medium">Monthly Out</Text>
+              <View className="min-w-0 flex-1 rounded-xl bg-muted p-3">
+                <View className="mb-1 flex-row items-center gap-1.5">
+                  <Icon as={ArrowUpRight} size={14} className="text-danger" />
+                  <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">Monthly Out</Text>
                 </View>
-                <Text numberOfLines={1} adjustsFontSizeToFit className="text-sm font-extrabold text-foreground">
+                <Text numberOfLines={1} adjustsFontSizeToFit className="text-base font-bold text-foreground">
                   -{formatINR(monthlyExpenses)}
                 </Text>
-                <Text className="text-[10px] text-muted-foreground mt-0.5">Staff, AMC & utilities</Text>
+                <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">Staff, AMC & utilities</Text>
               </View>
             </View>
           </View>
 
-          {/* ── 3. 3D Coverage Ratio Bar ── */}
-          <View className="p-3.5 rounded-2xl border border-border/40 bg-card shadow-2xs">
-            <View className="flex-row items-center justify-between mb-1.5">
-              <View className="flex-row items-center gap-1.5">
-                <Icon as={Sparkles} size={13} className="text-emerald-600 dark:text-emerald-400" />
-                <Text className="text-xs font-bold text-foreground">Collections vs Expenses</Text>
+          {/* ── 3. Coverage Ratio Bar ── */}
+          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="mb-2 flex-row items-center justify-between gap-2">
+              <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                <Icon as={Sparkles} size={16} className="text-success" />
+                <Text numberOfLines={1} className="flex-1 text-xs font-semibold text-foreground">
+                  Collections vs Expenses
+                </Text>
               </View>
-              <Text className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+              <Text className="text-xs font-bold text-success">
                 {coverageRatio}% Covered
               </Text>
             </View>
 
-            {/* Layered 3D Bar */}
-            <View className="h-2 w-full bg-muted/60 rounded-full overflow-hidden border border-border/40 shadow-inner">
+            <View className="h-2 w-full overflow-hidden rounded-full bg-muted">
               <View
-                style={{
-                  width: `${Math.min(100, coverageRatio)}%`,
-                  backgroundColor: '#10B981',
-                  borderTopWidth: 1,
-                  borderTopColor: '#6EE7B7',
-                }}
-                className="h-full rounded-full"
+                style={{ width: `${Math.min(100, coverageRatio)}%` }}
+                className="h-full rounded-full bg-success"
               />
             </View>
-            <Text className="text-[10px] text-muted-foreground mt-1 text-end">
+            <Text className="mt-2 text-end text-2xs font-medium text-muted-foreground">
               Inflows comfortably cover 100% of recurring society costs.
             </Text>
           </View>

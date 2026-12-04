@@ -4,7 +4,8 @@ import { Card } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Text } from '@/components/ui/text';
-import { AlertTriangle, CheckCircle2, Clock, ShieldAlert } from 'lucide-react-native';
+import { CheckCircle2, Clock, ShieldAlert } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
 
 /**
  * NoticeAcknowledgementCard
@@ -17,6 +18,7 @@ export function NoticeAcknowledgementCard({
   isAdmin = false,
 }) {
   const [confirming, setConfirming] = useState(false);
+  const { colors } = useTheme();
 
   if (!notice || !notice.requiresAcknowledgement) {
     return null;
@@ -68,15 +70,15 @@ export function NoticeAcknowledgementCard({
   };
 
   return (
-    <Card className={`border-2 p-4 mb-4 rounded-xl ${hasAcknowledged ? 'border-success/30 bg-success/5' : isPastDeadline ? 'border-destructive/40 bg-destructive/5' : 'border-warning/40 bg-warning/5'}`}>
-      <View className="flex-row items-center justify-between mb-2">
-        <View className="flex-row items-center">
+    <Card className={`mb-4 p-4 shadow-none ${hasAcknowledged ? 'border-success/20 bg-success-soft' : isPastDeadline ? 'border-danger/20 bg-danger-soft' : 'border-warning/20 bg-warning-soft'}`}>
+      <View className="mb-2 flex-row items-center justify-between gap-2">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2">
           {hasAcknowledged ? (
-            <CheckCircle2 size={20} color="#16a34a" className="me-2" />
+            <CheckCircle2 size={20} color={colors.success} />
           ) : (
-            <ShieldAlert size={20} color={isPastDeadline ? '#dc2626' : '#d97706'} className="me-2" />
+            <ShieldAlert size={20} color={isPastDeadline ? colors.danger : colors.warning} />
           )}
-          <Text className="text-foreground font-bold text-base">
+          <Text className="min-w-0 flex-1 text-base font-bold text-foreground">
             {hasAcknowledged ? 'Acknowledged' : 'Action Required: Acknowledge'}
           </Text>
         </View>
@@ -87,16 +89,16 @@ export function NoticeAcknowledgementCard({
         />
       </View>
 
-      <Text className="text-muted-foreground text-sm mb-3 text-start">
+      <Text className="mb-3 text-start text-sm font-medium leading-snug text-foreground">
         {hasAcknowledged
           ? (formattedAckDate && formattedAckTime ? `You acknowledged this notice on ${formattedAckDate} at ${formattedAckTime}.` : 'You have formally acknowledged this critical notice. Your confirmation has been recorded.')
           : 'This is a mandatory compliance notice requiring explicit acknowledgement from residents.'}
       </Text>
 
       {formattedDeadline && (
-        <View className="flex-row items-center mb-3">
-          <Clock size={14} color="#737373" className="me-1.5" />
-          <Text className="text-xs text-muted-foreground">
+        <View className="mb-3 flex-row items-center gap-1.5">
+          <Clock size={14} color={colors.mutedForeground} />
+          <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">
             {isPastDeadline ? 'Deadline passed on: ' : 'Acknowledgement Deadline: '}
             <Text className="font-semibold text-foreground">{formattedDeadline}</Text>
           </Text>
@@ -105,8 +107,8 @@ export function NoticeAcknowledgementCard({
 
       {/* Admin overview progress */}
       {isAdmin && notice.acknowledgementCount !== undefined && (
-        <View className="bg-muted p-2.5 rounded-lg mb-3">
-          <Text className="text-xs text-muted-foreground">
+        <View className="mb-3 rounded-lg bg-card p-3">
+          <Text className="text-xs font-medium text-muted-foreground">
             Total Community Acknowledgements:{' '}
             <Text className="font-bold text-foreground">{notice.acknowledgementCount}</Text>
           </Text>

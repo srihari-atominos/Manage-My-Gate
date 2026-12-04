@@ -1,6 +1,8 @@
 import React, { useCallback } from 'react';
 import { View, ScrollView, Switch, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { brand, useTheme } from '@/lib/theme';
 import { DatePicker } from '@/components/common/DatePicker';
 import { AttachmentPicker } from '@/components/ui/AttachmentPicker';
 import { LocalAttachment } from '../../types/communityEngagement.types';
@@ -35,6 +37,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
   onChangeField,
   error,
 }) => {
+  const { colors } = useTheme();
   const handleAddAttachments = useCallback(
     (newFiles: any[]) => {
       const formatted: LocalAttachment[] = newFiles.map((file) => ({
@@ -62,24 +65,27 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
 
   return (
     <ScrollView
-      className="flex-1 px-4 py-3"
+      className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
-      <View className="gap-4">
+      <ResponsiveContainer size="form" className="gap-5 py-4">
         {/* Error banner */}
         {error ? (
-          <View className="flex-row items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-xl">
-            <AlertCircle size={18} className="text-destructive" />
-            <Text className="text-xs text-destructive flex-1 font-medium">{error}</Text>
+          <View
+              accessibilityRole="alert"
+              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            >
+            <AlertCircle size={18} className="text-danger" />
+            <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
 
         <View>
-          <Text className="text-base font-bold text-foreground">
+          <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
             Notice Engagement & Attachments
           </Text>
           <Text variant="muted" className="text-xs mt-0.5">
@@ -88,15 +94,15 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Resident Interactions Section */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-4">
-          <Text className="text-xs font-bold text-muted-foreground tracking-wider uppercase">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-4">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Resident Interaction
           </Text>
 
           {/* Allow Comments */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
-              <View className="w-9 h-9 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+              <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
                 <MessageSquare size={18} className="text-primary" />
               </View>
               <View className="flex-1 min-w-0">
@@ -109,15 +115,15 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
             <Switch
               value={allowComments}
               onValueChange={(val: boolean) => onChangeField('allowComments', val)}
-              trackColor={{ false: '#374151', true: '#16a34a' }}
-              thumbColor="#ffffff"
+              trackColor={{ false: colors.input, true: colors.success }}
+              thumbColor={brand.white}
             />
           </View>
 
           {/* Allow Reactions */}
-          <View className="flex-row items-center justify-between pt-2 border-t border-border/50">
+          <View className="flex-row items-center justify-between pt-2 border-t border-border/60">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
-              <View className="w-9 h-9 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+              <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
                 <Smile size={18} className="text-primary" />
               </View>
               <View className="flex-1 min-w-0">
@@ -130,23 +136,23 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
             <Switch
               value={allowReactions}
               onValueChange={(val: boolean) => onChangeField('allowReactions', val)}
-              trackColor={{ false: '#374151', true: '#16a34a' }}
-              thumbColor="#ffffff"
+              trackColor={{ false: colors.input, true: colors.success }}
+              thumbColor={brand.white}
             />
           </View>
         </View>
 
         {/* Governance & Sign-off Section */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-4">
-          <Text className="text-xs font-bold text-muted-foreground tracking-wider uppercase">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-4">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Compliance & Alerts
           </Text>
 
           {/* Requires Acknowledgement */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
-              <View className="w-9 h-9 rounded-xl bg-blue-500/10 items-center justify-center shrink-0">
-                <CheckSquare size={18} className="text-blue-500" />
+              <View className="h-11 w-11 rounded-xl bg-info-soft items-center justify-center shrink-0">
+                <CheckSquare size={18} className="text-info" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-bold text-foreground">
@@ -162,14 +168,14 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
               onValueChange={(val: boolean) =>
                 onChangeField('requiresAcknowledgement', val)
               }
-              trackColor={{ false: '#374151', true: '#16a34a' }}
-              thumbColor="#ffffff"
+              trackColor={{ false: colors.input, true: colors.success }}
+              thumbColor={brand.white}
             />
           </View>
 
           {/* Conditional Sign-off Deadline */}
           {requiresAcknowledgement && (
-            <View className="pt-2 border-t border-border/50 gap-2">
+            <View className="pt-2 border-t border-border/60 gap-2">
               <View className="flex-row items-center gap-2">
                 <Calendar size={15} className="text-primary" />
                 <Text className="text-xs font-semibold text-foreground">Sign-off Deadline</Text>
@@ -183,10 +189,10 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
           )}
 
           {/* Critical Emergency Broadcast */}
-          <View className="flex-row items-center justify-between pt-2 border-t border-border/50">
+          <View className="flex-row items-center justify-between pt-2 border-t border-border/60">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
-              <View className="w-9 h-9 rounded-xl bg-destructive/10 items-center justify-center shrink-0">
-                <ShieldAlert size={18} className="text-destructive" />
+              <View className="h-11 w-11 rounded-xl bg-danger-soft items-center justify-center shrink-0">
+                <ShieldAlert size={18} className="text-danger" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-bold text-foreground">
@@ -200,14 +206,14 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
             <Switch
               value={isCritical}
               onValueChange={(val: boolean) => onChangeField('isCritical', val)}
-              trackColor={{ false: '#374151', true: '#16a34a' }}
-              thumbColor="#ffffff"
+              trackColor={{ false: colors.input, true: colors.success }}
+              thumbColor={brand.white}
             />
           </View>
         </View>
 
         {/* Photos & Document Attachments (Details first, media at bottom) */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
           <View className="flex-row items-center gap-2">
             <Paperclip size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">
@@ -225,7 +231,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
             maxFiles={5}
           />
         </View>
-      </View>
+      </ResponsiveContainer>
     </ScrollView>
   );
 };

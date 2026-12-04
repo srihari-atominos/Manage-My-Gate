@@ -213,7 +213,7 @@ export function PaymentResultScreen() {
     >
       <View className="flex-1 bg-background justify-between">
         {/* Scrollable Receipt Body with pb-32 Bottom Clearance */}
-        <ScrollView className="flex-1" contentContainerClassName="p-4 gap-4 pb-32">
+        <ScrollView className="flex-1" contentContainerClassName="p-4 gap-4 pb-8 w-full max-w-[752px] self-center">
           {/* Domain Hero Outcome Card */}
           <PaymentResultHeroCard
             status={status}
@@ -247,7 +247,7 @@ export function PaymentResultScreen() {
         </ScrollView>
 
         {/* Sticky Bottom Completion CTAs */}
-        <View className="gap-2.5 p-4 pt-2 pb-6 border-t border-border bg-background">
+        <View className="border-t border-border bg-card"><View className="gap-2.5 px-4 pt-3 pb-6 w-full max-w-[552px] self-center">
           {isChecking ? (
             <Button
               variant="default"
@@ -318,7 +318,7 @@ export function PaymentResultScreen() {
           >
             <Text className="font-semibold text-base text-secondary-foreground">Return to My Dues</Text>
           </Button>
-        </View>
+        </View></View>
       </View>
     </ScreenShell>
   );

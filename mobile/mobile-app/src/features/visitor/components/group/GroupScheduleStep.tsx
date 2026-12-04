@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Calendar, Clock, Sun, Sunset, Sparkles } from 'lucide-react-native';
@@ -25,6 +27,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
   onChange,
   errors = {},
 }) => {
+  const formContentStyle = useFormContentStyle();
   const updateField = (field: keyof GroupVisitDetailsData, value: any) => {
     onChange({
       ...data,
@@ -44,7 +47,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
@@ -76,10 +79,11 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
               const isSelected = (data.timePreset || 'FULL_DAY') === preset.id;
               const IconComp = preset.icon;
               return (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   key={preset.id}
                   onPress={() => handleSelectPreset(preset)}
-                  activeOpacity={0.7}
                   className={`p-3.5 rounded-xl border flex-row items-center justify-between ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
@@ -94,12 +98,12 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
                     <View>
                       <Text
                         className={`text-xs font-bold ${
-                          isSelected ? 'text-primary' : 'text-foreground'
+                          isSelected ? 'text-primary-ink' : 'text-foreground'
                         }`}
                       >
                         {preset.label}
                       </Text>
-                      <Text variant="muted" className="text-[11px]">
+                      <Text variant="muted" className="text-2xs">
                         {preset.timeRange}
                       </Text>
                     </View>
@@ -110,9 +114,9 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
                       isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/40'
                     }`}
                   >
-                    {isSelected ? <View className="w-1.5 h-1.5 rounded-full bg-white" /> : null}
+                    {isSelected ? <View className="w-1.5 h-1.5 rounded-full bg-primary-foreground" /> : null}
                   </View>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -133,17 +137,18 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
             {/* Quick Time Pills for Start Time */}
             <View className="flex-row flex-wrap gap-2">
               {TIME_PILLS.map((pill) => (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
                   key={`start-${pill}`}
                   onPress={() => updateField('startTime', pill)}
                   className={`px-3 py-1.5 rounded-lg border text-xs ${
                     data.startTime === pill ? 'bg-primary border-primary' : 'bg-background border-border'
                   }`}
                 >
-                  <Text className={`text-xs font-semibold ${data.startTime === pill ? 'text-white' : 'text-foreground'}`}>
+                  <Text className={`text-xs font-semibold ${data.startTime === pill ? 'text-primary-foreground' : 'text-foreground'}`}>
                     {pill}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               ))}
             </View>
 
@@ -159,17 +164,18 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
             {/* Quick Time Pills for End Time */}
             <View className="flex-row flex-wrap gap-2">
               {TIME_PILLS.map((pill) => (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
                   key={`end-${pill}`}
                   onPress={() => updateField('endTime', pill)}
                   className={`px-3 py-1.5 rounded-lg border text-xs ${
                     data.endTime === pill ? 'bg-primary border-primary' : 'bg-background border-border'
                   }`}
                 >
-                  <Text className={`text-xs font-semibold ${data.endTime === pill ? 'text-white' : 'text-foreground'}`}>
+                  <Text className={`text-xs font-semibold ${data.endTime === pill ? 'text-primary-foreground' : 'text-foreground'}`}>
                     {pill}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               ))}
             </View>
           </View>

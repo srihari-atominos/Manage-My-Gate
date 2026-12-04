@@ -35,28 +35,28 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
       animationType="fade"
       onRequestClose={loading ? undefined : onDismiss}
     >
-      <View className="flex-1 justify-center items-center bg-black/60 p-4">
+      <View className="flex-1 justify-center items-center bg-navy/60 p-4">
         <View
           className={cn(
-            'bg-card rounded-3xl p-6 mx-4 w-full max-w-md shadow-2xl border border-border/80',
+            'bg-card rounded-3xl p-6 mx-4 w-full max-w-md shadow-2xl border border-border/60',
             Platform.select({
               web: 'transition-all duration-200',
             })
           )}
         >
           {/* Header Warning Icon */}
-          <View className="w-14 h-14 rounded-full items-center justify-center self-center bg-amber-500/10 border border-amber-500/20">
-            <Icon as={AlertTriangle} size={28} className="text-amber-600 dark:text-amber-400" />
+          <View className="w-14 h-14 rounded-full items-center justify-center self-center bg-warning-soft border border-warning/20">
+            <Icon as={AlertTriangle} size={28} className="text-warning" />
           </View>
 
           {/* Title & Description */}
-          <Text className="text-center mt-4 text-[18px] font-bold font-sans text-foreground">
+          <Text className="text-center mt-4 text-lg font-bold font-sans text-foreground">
             Active Bookings Conflict
           </Text>
 
-          <Text variant="muted" className="text-center mt-2 text-[14px] font-sans text-muted-foreground leading-5">
+          <Text variant="muted" className="text-center mt-2 text-xs font-sans text-muted-foreground leading-5">
             <Text className="font-semibold text-foreground">"{facility.name}"</Text> has{' '}
-            <Text className="font-bold text-amber-600 dark:text-amber-400">
+            <Text className="font-bold text-warning">
               {bookingsCount || 1} upcoming confirmed booking{bookingsCount === 1 ? '' : 's'}
             </Text>
             . How would you like to handle existing reservations upon deactivation?
@@ -68,14 +68,14 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
             <Pressable
               disabled={loading}
               onPress={onHonorExisting}
-              className="p-4 rounded-2xl border border-blue-500/30 bg-blue-500/5 active:bg-blue-500/10"
+              className="p-4 rounded-2xl border border-info/20 bg-info-soft active:bg-info/20"
             >
               <View className="flex-row items-start">
-                <View className="w-10 h-10 rounded-xl items-center justify-center bg-blue-500/10 border border-blue-500/20 me-3 mt-0.5">
-                  <Icon as={CalendarCheck} size={20} className="text-blue-600 dark:text-blue-400" />
+                <View className="w-10 h-10 rounded-xl items-center justify-center bg-info-soft border border-info/20 me-3 mt-0.5">
+                  <Icon as={CalendarCheck} size={20} className="text-info" />
                 </View>
                 <View className="flex-1">
-                  <Text className="font-bold text-foreground text-[15px]">
+                  <Text className="font-bold text-foreground text-sm">
                     Honor Existing Bookings
                   </Text>
                   <Text className="text-xs text-muted-foreground mt-1 leading-4">
@@ -89,9 +89,9 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
                 disabled={loading}
                 loading={loading}
                 onPress={onHonorExisting}
-                className="mt-3 bg-blue-600 active:bg-blue-700"
+                className="mt-3"
               >
-                <Text className="text-white font-semibold text-xs">Honor & Deactivate</Text>
+                <Text className="text-xs font-bold text-primary-foreground">Honor & Deactivate</Text>
               </Button>
             </Pressable>
 
@@ -99,14 +99,14 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
             <Pressable
               disabled={loading}
               onPress={onCancelAndRefund}
-              className="p-4 rounded-2xl border border-rose-500/30 bg-rose-500/5 active:bg-rose-500/10"
+              className="p-4 rounded-2xl border border-danger/20 bg-danger-soft active:bg-danger/20"
             >
               <View className="flex-row items-start">
-                <View className="w-10 h-10 rounded-xl items-center justify-center bg-rose-500/10 border border-rose-500/20 me-3 mt-0.5">
-                  <Icon as={RotateCcw} size={20} className="text-rose-600 dark:text-rose-400" />
+                <View className="w-10 h-10 rounded-xl items-center justify-center bg-danger-soft border border-danger/20 me-3 mt-0.5">
+                  <Icon as={RotateCcw} size={20} className="text-danger" />
                 </View>
                 <View className="flex-1">
-                  <Text className="font-bold text-destructive text-[15px]">
+                  <Text className="font-bold text-destructive text-sm">
                     Cancel & Refund All
                   </Text>
                   <Text className="text-xs text-muted-foreground mt-1 leading-4">
@@ -120,7 +120,7 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
                 disabled={loading}
                 loading={loading}
                 onPress={onCancelAndRefund}
-                className="mt-3 bg-rose-600 active:bg-rose-700"
+                className="mt-3"
               >
                 <Text className="text-white font-semibold text-xs">Cancel, Refund & Deactivate</Text>
               </Button>

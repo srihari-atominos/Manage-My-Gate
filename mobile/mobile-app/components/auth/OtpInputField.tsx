@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
+import { fontFamily, radius } from '../../lib/theme/tokens';
 
 export interface OtpInputFieldProps {
   length?: number;
@@ -28,10 +30,11 @@ export const OtpInputField = ({
     inputRef.current?.focus();
   };
 
-  const isLight = variant === 'light';
+  const { colors } = useTheme();
+  // 'navy' sits on a dark hero surface; 'card' and 'light' follow the theme.
   const isNavy = variant === 'navy';
-  const cellWidth = length >= 6 ? 46 : 56;
-  const cellHeight = length >= 6 ? 52 : 56;
+  const cellWidth = length >= 6 ? 48 : 60;
+  const cellHeight = 56;
 
   const renderCells = () => {
     const cells = [];
@@ -40,55 +43,48 @@ export const OtpInputField = ({
     for (let i = 0; i < length; i++) {
       const char = safeValue[i] || '';
       const isCurrentFocus = safeValue.length === i && isFocused;
+      const isFilled = Boolean(char);
+
+      const borderColor = error
+        ? colors.destructive
+        : isCurrentFocus
+        ? colors.primary
+        : isNavy
+        ? 'rgba(255, 255, 255, 0.22)'
+        : isFilled
+        ? colors.foreground
+        : colors.input;
 
       cells.push(
         <View
           key={i}
           style={{
-            width: cellWidth,
+            // Cells share the row evenly and shrink on narrow phones instead of overflowing.
+            flex: 1,
+            maxWidth: cellWidth,
             height: cellHeight,
-            minWidth: cellWidth,
-            minHeight: cellHeight,
             alignItems: 'center',
             justifyContent: 'center',
-            borderRadius: isNavy ? 16 : 14,
-            backgroundColor: isNavy ? 'rgba(0, 0, 0, 0.55)' : isLight ? '#FFFFFF' : undefined,
-            borderWidth: isCurrentFocus ? (isNavy ? 1.5 : 2) : 1,
-            borderColor: error
-              ? '#EF4444'
-              : isCurrentFocus
-              ? isNavy ? '#FF8C1A' : '#172B4D'
-              : isNavy
-              ? 'rgba(255, 255, 255, 0.22)'
-              : isLight
-              ? '#E2E8F0'
-              : undefined,
-            shadowColor: isNavy && isCurrentFocus ? '#FF8C1A' : '#000000',
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: isNavy ? 0.2 : isLight ? 0.08 : 0.04,
-            shadowRadius: 3,
-            elevation: isLight || isNavy ? 2 : 1,
+            borderRadius: radius.lg,
+            backgroundColor: isNavy
+              ? 'rgba(255, 255, 255, 0.08)'
+              : error
+              ? colors.dangerSoft
+              : colors.card,
+            borderWidth: isCurrentFocus ? 2 : 1.5,
+            borderColor,
           }}
-          className={cn(
-            !isLight && !isNavy && 'border border-border bg-card shadow-xs',
-            !isLight && !isNavy && isCurrentFocus && 'border-[#172B4D] shadow-sm bg-primary/5',
-            !isLight && !isNavy && error && 'border-destructive bg-destructive/10',
-            cellClassName
-          )}
+          className={cellClassName}
         >
           <Text
             style={{
               fontSize: length >= 6 ? 22 : 25,
-              fontWeight: '700',
-              color: isNavy ? '#FFFFFF' : isLight ? '#0F172A' : undefined,
+              fontFamily: fontFamily.bold,
+              color: isNavy ? '#FFFFFF' : colors.foreground,
               textAlign: 'center',
-              lineHeight: length >= 6 ? 26 : 30,
+              lineHeight: length >= 6 ? 28 : 32,
               includeFontPadding: false,
             }}
-            className={cn(
-              'font-bold font-sans text-center',
-              !isLight && !isNavy && 'text-foreground'
-            )}
           >
             {char}
           </Text>
@@ -103,7 +99,7 @@ export const OtpInputField = ({
       className={cn('flex-row items-center justify-between relative w-full', className)}
       onPress={handlePress}
     >
-      <View pointerEvents="none" className="flex-row items-center justify-between w-full">
+      <View pointerEvents="none" className="flex-row items-center justify-between w-full gap-2">
         {renderCells()}
       </View>
 
@@ -113,6 +109,7 @@ export const OtpInputField = ({
         onChangeText={onValueChange}
         maxLength={length}
         keyboardType="number-pad"
+        accessibilityLabel={`Enter ${length}-digit verification code`}
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
         style={{

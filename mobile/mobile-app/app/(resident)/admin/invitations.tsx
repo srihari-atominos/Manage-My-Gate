@@ -17,12 +17,17 @@ import {
 } from '@/src/features/userManagement/services/userService';
 import { useTranslation } from '@/src/utils/i18n';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { useResponsive, useTheme } from '@/lib/theme';
 
 const STATUS_FILTERS = ['ALL', 'PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED'];
 
 export default function InvitationsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { colors } = useTheme();
+  const responsive = useResponsive();
+  const listColumns = responsive.columns({ phone: 1, tablet: 2, tabletLandscape: 3 });
 
   const [invitations, setInvitations] = useState<InvitationItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -143,18 +148,18 @@ export default function InvitationsScreen() {
     const isActionLoading = actionLoadingId === item._id;
 
     return (
-      <View className="bg-card border border-border rounded-xl p-4 mb-3 shadow-xs">
+      <View className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
         {/* Header Row */}
-        <View className="flex-row items-center justify-between mb-2">
-          <View className="flex-row items-center flex-1 me-2">
-            <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center me-2">
-              <Mail size={16} className="text-primary" />
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="min-w-0 flex-1 flex-row items-center">
+            <View className="me-3 h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+              <Icon as={Mail} size={20} className="text-primary" />
             </View>
-            <View className="flex-1">
+            <View className="min-w-0 flex-1">
               <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
                 {item.recipient?.name || item.recipient?.username || 'Invited User'}
               </Text>
-              <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+              <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
                 {item.recipient?.email || 'No email provided'}
               </Text>
             </View>
@@ -163,35 +168,35 @@ export default function InvitationsScreen() {
         </View>
 
         {/* Details Grid */}
-        <View className="bg-muted/40 rounded-lg p-2.5 my-2 space-y-1.5">
+        <View className="mt-3 gap-2 rounded-xl bg-muted p-3">
           {item.role?.name ? (
             <View className="flex-row items-center">
-              <Shield size={13} className="text-muted-foreground me-1.5" />
-              <Text className="text-xs text-muted-foreground me-1">{t('role_label', 'Role:')}</Text>
-              <Text className="text-xs font-medium text-foreground">{item.role.name}</Text>
+              <Icon as={Shield} size={14} className="text-muted-foreground me-1.5" />
+              <Text className="me-1 text-2xs font-medium text-muted-foreground">{t('role_label', 'Role:')}</Text>
+              <Text className="shrink text-2xs font-semibold text-foreground" numberOfLines={1}>{item.role.name}</Text>
             </View>
           ) : null}
 
           <View className="flex-row items-center">
-            <User size={13} className="text-muted-foreground me-1.5" />
-            <Text className="text-xs text-muted-foreground me-1">{t('inviter_label', 'Inviter:')}</Text>
-            <Text className="text-xs text-foreground">
+            <Icon as={User} size={14} className="text-muted-foreground me-1.5" />
+            <Text className="me-1 text-2xs font-medium text-muted-foreground">{t('inviter_label', 'Inviter:')}</Text>
+            <Text className="shrink text-2xs font-semibold text-foreground" numberOfLines={1}>
               {item.inviter?.name || item.inviter?.email || t('system_admin', 'System Admin')}
             </Text>
           </View>
 
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <View className="flex-row items-center">
-              <Calendar size={13} className="text-muted-foreground me-1.5" />
-              <Text className="text-xs text-muted-foreground me-1">{t('sent_label', 'Sent:')}</Text>
-              <Text className="text-xs text-foreground">
+              <Icon as={Calendar} size={14} className="text-muted-foreground me-1.5" />
+              <Text className="me-1 text-2xs font-medium text-muted-foreground">{t('sent_label', 'Sent:')}</Text>
+              <Text className="text-2xs font-semibold text-foreground">
                 {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '—'}
               </Text>
             </View>
             <View className="flex-row items-center">
-              <Clock size={13} className="text-muted-foreground me-1.5" />
-              <Text className="text-xs text-muted-foreground me-1">{t('expires_label', 'Expires:')}</Text>
-              <Text className="text-xs text-foreground">
+              <Icon as={Clock} size={14} className="text-muted-foreground me-1.5" />
+              <Text className="me-1 text-2xs font-medium text-muted-foreground">{t('expires_label', 'Expires:')}</Text>
+              <Text className="text-2xs font-semibold text-foreground">
                 {item.expiresAt ? new Date(item.expiresAt).toLocaleDateString() : '—'}
               </Text>
             </View>
@@ -200,7 +205,7 @@ export default function InvitationsScreen() {
 
         {/* Action Buttons Row */}
         {(status === 'PENDING' || status === 'EXPIRED') && (
-          <View className="flex-row items-center justify-end gap-2 mt-2 pt-2 border-t border-border/50">
+          <View className="mt-3 flex-row items-center justify-end gap-2 border-t border-border pt-3">
             {/* Resend: PENDING or EXPIRED */}
             <Button
               variant="outline"
@@ -235,7 +240,7 @@ export default function InvitationsScreen() {
       subtitle={`${totalRecords} ${t('invitations_registered', 'invitations registered')}`}
       onBackPress={() => router.back()}
     >
-      <View className="flex-1 px-4 pt-2">
+      <View className="flex-1 pt-2" style={{ paddingHorizontal: responsive.gutter }}>
         {/* Search Bar */}
         <SearchFilterBar
           searchValue={search}
@@ -244,22 +249,25 @@ export default function InvitationsScreen() {
         />
 
         {/* Status Filter Chips */}
-        <View className="flex-row py-2.5 overflow-x-auto">
+        <View className="flex-row flex-wrap gap-2 py-2.5">
           {STATUS_FILTERS.map((s) => {
             const isSelected = selectedStatus === s;
             return (
               <TouchableOpacity
                 key={s}
                 onPress={() => setSelectedStatus(s)}
-                className={`px-3 py-1.5 rounded-full me-2 border ${
+                hitSlop={{ top: 4, bottom: 4 }}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isSelected }}
+                className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                   isSelected
-                    ? 'bg-primary border-primary'
+                    ? 'bg-foreground border-foreground'
                     : 'bg-card border-border'
                 }`}
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-primary-foreground' : 'text-foreground'
+                    isSelected ? 'text-background' : 'text-foreground'
                   }`}
                 >
                   {t(s, s)}
@@ -279,11 +287,24 @@ export default function InvitationsScreen() {
           />
         ) : (
           <FlatList
+            key={`invitations-${listColumns}`}
             data={invitations}
             keyExtractor={(item) => item._id}
-            renderItem={renderInvitationCard}
+            numColumns={listColumns}
+            columnWrapperStyle={listColumns > 1 ? { gap: responsive.gridGap } : undefined}
+            renderItem={(info) => (
+              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+                {renderInvitationCard(info)}
+              </View>
+            )}
+            showsVerticalScrollIndicator={false}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                colors={[colors.primary]}
+                tintColor={colors.primary}
+              />
             }
             onEndReached={handleLoadMore}
             onEndReachedThreshold={0.3}

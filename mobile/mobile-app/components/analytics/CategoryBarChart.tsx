@@ -41,7 +41,7 @@ export const CategoryBarChart: React.FC<CategoryBarChartProps> = ({
         className={cn('items-center justify-center py-6', className)}
         style={{ height: typeof containerHeight === 'number' ? containerHeight : undefined }}
       >
-        <Text className="text-xs text-muted-foreground">No category data available</Text>
+        <Text className="text-xs font-medium text-muted-foreground">No category data available</Text>
       </View>
     );
   }
@@ -55,17 +55,15 @@ export const CategoryBarChart: React.FC<CategoryBarChartProps> = ({
         const heightPercent = Math.min(100, Math.max(12, (count / maxCategoryCount) * 100));
         return (
           <View key={category} className="flex-1 items-center justify-end h-full">
-            <Text className="text-[10px] font-bold text-foreground mb-1">
+            <Text className="mb-1 text-2xs font-bold text-foreground">
               {count}
             </Text>
             <View
-              className="w-full bg-primary/20 rounded-t-md justify-end overflow-hidden"
+              className="w-full rounded-t-md bg-primary"
               style={{ height: `${heightPercent}%` }}
-            >
-              <View className="w-full bg-primary rounded-t-md h-full" />
-            </View>
+            />
             <Text
-              className="text-[10px] font-semibold text-muted-foreground mt-2 text-center"
+              className="mt-2 text-center text-micro font-semibold text-muted-foreground"
               numberOfLines={1}
             >
               {category}

@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Modal, TouchableOpacity, Pressable, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Modal, TouchableOpacity, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/text';
+import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -10,7 +15,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { GestureDetector, Gesture, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { X } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
 import { SearchFilterBar } from '../ui/SearchFilterBar';
 import CustomiseAvailableZone from './CustomiseAvailableZone';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
@@ -48,8 +52,9 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
   const SHEET_HEIGHT = Math.round(windowHeight * 0.85);
   const { user } = useAuth();
   const { t } = useTranslation();
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors } = useTheme();
+  const { sheetMaxWidth } = useResponsive();
+  const insets = useSafeAreaInsets();
 
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -144,46 +149,48 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className="flex-1 bg-black/60 justify-end">
+        <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
           {/* Backdrop dismiss touchable */}
           <TouchableOpacity
-            style={{ flex: 1 }}
+            style={StyleSheet.absoluteFill}
             activeOpacity={1}
             onPress={onClose}
+            accessibilityLabel={t('close', 'Close')}
           />
 
-          {/* Bottom Sheet Container with guaranteed height */}
+          {/* Bottom sheet with guaranteed height; centred at a max width on tablets */}
           <Animated.View
             style={[
-              {
-                height: SHEET_HEIGHT,
-                backgroundColor: isDark ? '#1C1917' : '#FFFFFF',
-              },
+              { height: SHEET_HEIGHT, maxWidth: sheetMaxWidth },
               animatedSheetStyle,
             ]}
-            className="border-t border-border rounded-t-3xl shadow-2xl overflow-hidden flex-col"
+            className="w-full flex-col overflow-hidden rounded-t-3xl bg-popover shadow-2xl"
           >
             {/* Keep the drag gesture on the handle only, so the close control remains tappable. */}
-            <View style={{ backgroundColor: isDark ? '#1C1917' : '#FFFFFF' }} className="bg-card">
+            <View className="bg-popover">
               <GestureDetector gesture={headerPanGesture}>
-                <View className="items-center pt-2.5 pb-1">
-                  <View className="w-10 h-1.5 rounded-full bg-muted-foreground/30" />
+                <View className="items-center pb-1 pt-2.5">
+                  <View className="h-1.5 w-10 rounded-full bg-border" />
                 </View>
               </GestureDetector>
 
-              <View className="px-5 pt-3 pb-3 border-b border-border gap-3">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-[20px] leading-7 font-extrabold text-foreground tracking-tight">
+              <View className="gap-3 px-screen pb-3 pt-2">
+                <View className="flex-row items-center justify-between gap-3">
+                  <Text
+                    accessibilityRole="header"
+                    numberOfLines={2}
+                    className="min-w-0 flex-1 text-xl font-bold tracking-tight text-foreground"
+                  >
                     {t('customise_quick_actions', 'Customise Quick Actions')}
                   </Text>
                   <Pressable
                     onPress={handleClose}
-                    className="size-9 rounded-full bg-secondary/80 items-center justify-center active:bg-secondary border border-border/60"
+                    className="h-touch w-touch shrink-0 items-center justify-center rounded-full bg-muted active:opacity-70"
                     accessibilityRole="button"
                     accessibilityLabel={t('close', 'Close')}
-                    hitSlop={12}
+                    hitSlop={8}
                   >
-                    <X size={20} className="text-foreground" strokeWidth={2.5} />
+                    <Icon as={X} size={18} className="text-foreground" />
                   </Pressable>
                 </View>
 
@@ -195,13 +202,15 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
                   className="px-0 py-0"
                 />
               </View>
+              <View className="h-px bg-border" />
             </View>
 
             {/* One grid: starred tiles are selected Quick Actions; all other actions remain selectable here. */}
             <ScrollView
-              style={{ flex: 1, backgroundColor: isDark ? '#1C1917' : '#F5F3EF' }}
-              contentContainerStyle={{ paddingBottom: 18, backgroundColor: isDark ? '#1C1917' : '#F5F3EF' }}
+              style={{ flex: 1, backgroundColor: colors.background }}
+              contentContainerStyle={{ paddingBottom: 18 }}
               showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
             >
               <CustomiseAvailableZone
                 features={availableFeaturesForUser}
@@ -210,23 +219,21 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
               />
             </ScrollView>
 
-            <View className="flex-row gap-3 border-t border-border bg-card px-4 py-3">
-              <TouchableOpacity
+            <View
+              className="flex-row gap-3 border-t border-border bg-popover px-screen pt-3"
+              style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+            >
+              <Button
+                variant="outline"
                 onPress={() => setSelectedIds(defaultRoleQuickActions)}
-                className="h-12 flex-1 items-center justify-center rounded-2xl border border-border active:bg-secondary"
-                accessibilityRole="button"
+                className="flex-1"
                 accessibilityLabel={t('reset', 'Reset')}
               >
-                <Text className="text-sm font-bold text-foreground">{t('reset', 'Reset')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleSave}
-                className="h-12 flex-1 items-center justify-center rounded-2xl bg-primary active:bg-primary/90"
-                accessibilityRole="button"
-                accessibilityLabel={t('save', 'Save')}
-              >
-                <Text className="text-sm font-bold text-primary-foreground">{t('save', 'Save')}</Text>
-              </TouchableOpacity>
+                {t('reset', 'Reset')}
+              </Button>
+              <Button onPress={handleSave} className="flex-1" accessibilityLabel={t('save', 'Save')}>
+                {t('save', 'Save')}
+              </Button>
             </View>
           </Animated.View>
         </View>

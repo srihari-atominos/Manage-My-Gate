@@ -17,6 +17,8 @@ import {
   Minus,
 } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { useTheme } from '@/lib/theme';
 import visitorService from '@/src/features/visitor/services/visitorService';
 
 export type VisitorArchetypeKey = 'GUEST' | 'CAB' | 'DELIVERY' | 'SERVICE' | 'GROUP';
@@ -163,6 +165,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
   onCreatedSuccess,
   onCancel,
 }) => {
+  const { colors } = useTheme();
   // Current Archetype
   const [passType, setPassType] = useState<VisitorArchetypeKey>(template.passType || 'GUEST');
 
@@ -424,16 +427,16 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
   const getArchetypeIcon = () => {
     switch (passType) {
       case 'CAB':
-        return <Car size={16} className="text-primary" />;
+        return <Icon as={Car} size={16} className="text-primary" />;
       case 'DELIVERY':
-        return <Package size={16} className="text-primary" />;
+        return <Icon as={Package} size={16} className="text-primary" />;
       case 'SERVICE':
-        return <Wrench size={16} className="text-primary" />;
+        return <Icon as={Wrench} size={16} className="text-primary" />;
       case 'GROUP':
-        return <Users size={16} className="text-primary" />;
+        return <Icon as={Users} size={16} className="text-primary" />;
       case 'GUEST':
       default:
-        return <ShieldCheck size={16} className="text-primary" />;
+        return <Icon as={ShieldCheck} size={16} className="text-primary" />;
     }
   };
 
@@ -448,31 +451,31 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
     return (
       <View
         testID="ai-visitor-pass-success-card"
-        className="mt-3 p-4 rounded-2xl bg-card border border-emerald-500/40 shadow-sm w-full"
+        className="mt-3 w-full rounded-2xl border border-success/30 bg-card p-4 shadow-xs"
       >
         <View className="flex-row items-center gap-2 mb-3">
-          <View className="w-8 h-8 rounded-full bg-emerald-500/10 items-center justify-center border border-emerald-500/20">
-            <CheckCircle2 size={18} className="text-emerald-500" />
+          <View className="h-9 w-9 items-center justify-center rounded-full bg-success-soft">
+            <Icon as={CheckCircle2} size={18} className="text-success" />
           </View>
           <View className="flex-1">
             <Text className="text-xs font-bold text-foreground">
               {getArchetypeTitle(passType)} Issued
             </Text>
-            <Text className="text-[11px] text-muted-foreground">
+            <Text className="text-2xs text-muted-foreground">
               Pre-approved for gated community security gate entry
             </Text>
           </View>
         </View>
 
         {/* Pass Code Badge */}
-        <View className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 items-center mb-3">
-          <Text className="text-[10px] font-semibold text-emerald-600 uppercase tracking-widest">
+        <View className="mb-3 items-center rounded-xl bg-success-soft p-3.5">
+          <Text className="text-2xs font-semibold text-success uppercase tracking-widest">
             GATE ACCESS PASS CODE
           </Text>
           <Text className="text-xl font-extrabold text-foreground tracking-wider my-0.5">
             {passCode}
           </Text>
-          <Text className="text-[10px] text-muted-foreground">
+          <Text className="text-2xs text-muted-foreground">
             Valid on {getResolvedDateString()} from {getResolvedTimeString()}
           </Text>
         </View>
@@ -480,30 +483,32 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
         {/* Actions */}
         <View className="flex-row items-center gap-2">
           <Pressable
+            accessibilityRole="button"
             testID="copy-pass-code-btn"
             onPress={() => setCopiedCode(true)}
-            className="flex-1 py-2.5 px-3 rounded-xl border border-border/80 bg-secondary flex-row items-center justify-center gap-1.5 active:bg-secondary/70"
+            className="min-h-touch flex-1 py-2.5 px-3 rounded-xl bg-secondary flex-row items-center justify-center gap-1.5 active:bg-secondary/70"
           >
             {copiedCode ? (
               <>
-                <Check size={14} className="text-emerald-500" />
-                <Text className="text-xs font-medium text-emerald-500">Copied!</Text>
+                <Icon as={Check} size={14} className="text-success" />
+                <Text className="text-xs font-medium text-success">Copied!</Text>
               </>
             ) : (
               <>
-                <Copy size={14} className="text-muted-foreground" />
+                <Icon as={Copy} size={14} className="text-muted-foreground" />
                 <Text className="text-xs font-medium text-foreground">Copy Code</Text>
               </>
             )}
           </Pressable>
 
           <Pressable
+            accessibilityRole="button"
             testID="view-passes-btn"
             onPress={() => onNavigate?.('/(resident)/visitor/passes')}
-            className="flex-1 py-2.5 px-3 rounded-xl bg-primary flex-row items-center justify-center gap-1.5 active:opacity-90"
+            className="min-h-touch flex-1 py-2.5 px-3 rounded-xl bg-primary flex-row items-center justify-center gap-1.5 active:opacity-90"
           >
             <Text className="text-xs font-semibold text-primary-foreground">View Pass</Text>
-            <ArrowUpRight size={14} color="white" />
+            <Icon as={ArrowUpRight} size={14} className="text-primary-foreground" />
           </Pressable>
         </View>
       </View>
@@ -514,19 +519,19 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
   return (
     <View
       testID="ai-visitor-pass-template-card"
-      className="mt-3 p-4 rounded-2xl bg-card border border-border/80 shadow-sm w-full"
+      className="mt-3 w-full rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
     >
       {/* Header & Archetype Indicator */}
-      <View className="flex-row items-center justify-between pb-3 border-b border-border/50">
-        <View className="flex-row items-center gap-2">
-          <View className="w-7 h-7 rounded-lg bg-primary/10 items-center justify-center">
+      <View className="flex-row items-center justify-between pb-3 border-b border-border">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+          <View className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
             {getArchetypeIcon()}
           </View>
-          <View>
-            <Text className="text-xs font-bold text-foreground">
+          <View className="min-w-0 flex-1">
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
               {getArchetypeTitle(passType)}
             </Text>
-            <Text className="text-[10px] text-muted-foreground">Pre-approved entry pass for security gate</Text>
+            <Text className="text-2xs text-muted-foreground" numberOfLines={2}>Pre-approved entry pass for security gate</Text>
           </View>
         </View>
       </View>
@@ -537,6 +542,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
           const isSelected = passType === type;
           return (
             <Pressable
+              accessibilityRole="button"
               key={type}
               testID={`archetype-chip-${type}`}
               disabled={disabled || isSubmitting}
@@ -544,15 +550,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                 setPassType(type);
                 setErrorMessage(null);
               }}
-              className={`px-2.5 py-1 rounded-full border ${
+              className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                 isSelected
-                  ? 'bg-primary border-primary'
-                  : 'bg-card border-border/80 active:bg-secondary'
+                  ? 'bg-foreground border-foreground'
+                  : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
-                className={`text-[11px] font-medium ${
-                  isSelected ? 'text-primary-foreground font-semibold' : 'text-foreground'
+                className={`text-xs font-semibold ${
+                  isSelected ? 'text-background' : 'text-foreground'
                 }`}
               >
                 {getArchetypeChipLabel(type)}
@@ -567,51 +573,52 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
       {passType === 'GUEST' && (
         <View className="gap-2.5 mb-3">
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">
-              Visitor Full Name <Text className="text-rose-500 font-bold">*</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">
+              Visitor Full Name <Text className="text-danger font-bold">*</Text>
             </Text>
             <RNTextInput
               testID="input-visitor-name"
               placeholder="e.g. Ramesh Chandra, Priya Sharma"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               value={visitorName}
               onChangeText={(text) => {
                 setVisitorName(text);
                 if (errorMessage) setErrorMessage(null);
               }}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
             />
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">Contact Phone (Optional)</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">Contact Phone (Optional)</Text>
             <RNTextInput
               testID="input-phone"
               placeholder="10-digit mobile number"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               keyboardType="phone-pad"
               value={phone}
               onChangeText={setPhone}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
             />
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">Purpose of Visit</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">Purpose of Visit</Text>
             <View className="flex-row flex-wrap gap-1.5">
               {PURPOSE_PRESETS.map((p) => (
                 <Pressable
+                  accessibilityRole="button"
                   key={p}
                   onPress={() => setPurpose(p)}
-                  className={`px-2 py-1 rounded-lg border ${
-                    purpose === p ? 'bg-primary/10 border-primary' : 'bg-card border-border/70'
+                  className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
+                    purpose === p ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
                   }`}
                 >
                   <Text
-                    className={`text-[10px] ${
-                      purpose === p ? 'text-primary font-bold' : 'text-foreground'
+                    className={`text-xs font-semibold ${
+                      purpose === p ? 'text-background' : 'text-foreground'
                     }`}
                   >
                     {p}
@@ -627,14 +634,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
       {passType === 'CAB' && (
         <View className="gap-2.5 mb-3">
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">
-              Cab Provider <Text className="text-rose-500 font-bold">*</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">
+              Cab Provider <Text className="text-danger font-bold">*</Text>
             </Text>
             <View className="flex-row flex-wrap gap-1.5 mb-1.5">
               {cabProviders.map((prov) => {
                 const isSelected = !isCustomCab && vendor === prov;
                 return (
                   <Pressable
+                    accessibilityRole="button"
                     key={prov}
                     testID={`cab-provider-chip-${prov}`}
                     disabled={disabled || isSubmitting}
@@ -651,15 +659,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                       }
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className={`px-2.5 py-1 rounded-lg border ${
+                    className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                       isSelected
-                        ? 'bg-primary border-primary'
-                        : 'bg-card border-border/80 active:bg-secondary'
+                        ? 'bg-foreground border-foreground'
+                        : 'bg-card border-border active:bg-muted'
                     }`}
                   >
                     <Text
-                      className={`text-[11px] ${
-                        isSelected ? 'text-primary-foreground font-semibold' : 'text-foreground'
+                      className={`text-xs font-semibold ${
+                        isSelected ? 'text-background' : 'text-foreground'
                       }`}
                     >
                       {prov}
@@ -673,43 +681,43 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               <RNTextInput
                 testID="input-custom-cab-vendor"
                 placeholder="Type provider name (e.g. Local City Taxi)..."
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor={colors.subtle}
                 value={customCabText}
                 onChangeText={(text) => {
                   setCustomCabText(text);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs mt-1"
+                className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm mt-1"
               />
             )}
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">Driver Name</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">Driver Name</Text>
             <RNTextInput
               testID="input-cab-driver-name"
               placeholder="e.g. Uber Driver or driver name"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               value={driverName}
               onChangeText={setDriverName}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
             />
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">
+            <Text className="text-xs font-semibold text-foreground mb-1.5">
               Vehicle Registration No (Recommended for Auto-Barrier Lift)
             </Text>
             <RNTextInput
               testID="input-cab-vehicle"
               placeholder="e.g. KA01AB1234"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               autoCapitalize="characters"
               value={vehicleNumber}
               onChangeText={setVehicleNumber}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs uppercase"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm uppercase"
             />
           </View>
         </View>
@@ -719,14 +727,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
       {passType === 'DELIVERY' && (
         <View className="gap-2.5 mb-3">
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">
-              Delivery Partner <Text className="text-rose-500 font-bold">*</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">
+              Delivery Partner <Text className="text-danger font-bold">*</Text>
             </Text>
             <View className="flex-row flex-wrap gap-1.5 mb-1.5">
               {deliveryPartners.map((partner) => {
                 const isSelected = !isCustomDelivery && deliveryPartner === partner;
                 return (
                   <Pressable
+                    accessibilityRole="button"
                     key={partner}
                     testID={`delivery-partner-chip-${partner}`}
                     disabled={disabled || isSubmitting}
@@ -743,15 +752,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                       }
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className={`px-2.5 py-1 rounded-lg border ${
+                    className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                       isSelected
-                        ? 'bg-primary border-primary'
-                        : 'bg-card border-border/80 active:bg-secondary'
+                        ? 'bg-foreground border-foreground'
+                        : 'bg-card border-border active:bg-muted'
                     }`}
                   >
                     <Text
-                      className={`text-[11px] ${
-                        isSelected ? 'text-primary-foreground font-semibold' : 'text-foreground'
+                      className={`text-xs font-semibold ${
+                        isSelected ? 'text-background' : 'text-foreground'
                       }`}
                     >
                       {partner}
@@ -765,44 +774,45 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               <RNTextInput
                 testID="input-custom-delivery-partner"
                 placeholder="Type delivery platform or courier name..."
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor={colors.subtle}
                 value={customDeliveryText}
                 onChangeText={(text) => {
                   setCustomDeliveryText(text);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs mt-1"
+                className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm mt-1"
               />
             )}
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">Agent / Delivery Name</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">Agent / Delivery Name</Text>
             <RNTextInput
               testID="input-delivery-agent-name"
               placeholder="e.g. Swiggy Delivery"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               value={agentName}
               onChangeText={setAgentName}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
             />
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">Drop-off Instruction</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">Drop-off Instruction</Text>
             <View className="flex-row flex-wrap gap-1.5">
               {['Leave at Door', 'Meet at Gate', 'Handover'].map((action) => (
                 <Pressable
+                  accessibilityRole="button"
                   key={action}
                   onPress={() => setDeliveryAction(action)}
-                  className={`px-2.5 py-1 rounded-lg border ${
-                    deliveryAction === action ? 'bg-primary/10 border-primary' : 'bg-card border-border/70'
+                  className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
+                    deliveryAction === action ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
                   }`}
                 >
                   <Text
-                    className={`text-[10px] ${
-                      deliveryAction === action ? 'text-primary font-bold' : 'text-foreground'
+                    className={`text-xs font-semibold ${
+                      deliveryAction === action ? 'text-background' : 'text-foreground'
                     }`}
                   >
                     {action}
@@ -818,14 +828,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
       {passType === 'SERVICE' && (
         <View className="gap-2.5 mb-3">
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">
-              Service Trade / Category <Text className="text-rose-500 font-bold">*</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">
+              Service Trade / Category <Text className="text-danger font-bold">*</Text>
             </Text>
             <View className="flex-row flex-wrap gap-1.5 mb-1.5">
               {serviceCategories.map((cat) => {
                 const isSelected = !isCustomService && serviceCategory === cat;
                 return (
                   <Pressable
+                    accessibilityRole="button"
                     key={cat}
                     testID={`service-cat-chip-${cat}`}
                     disabled={disabled || isSubmitting}
@@ -839,15 +850,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                       }
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className={`px-2.5 py-1 rounded-lg border ${
+                    className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                       isSelected
-                        ? 'bg-primary border-primary'
-                        : 'bg-card border-border/80 active:bg-secondary'
+                        ? 'bg-foreground border-foreground'
+                        : 'bg-card border-border active:bg-muted'
                     }`}
                   >
                     <Text
-                      className={`text-[11px] ${
-                        isSelected ? 'text-primary-foreground font-semibold' : 'text-foreground'
+                      className={`text-xs font-semibold ${
+                        isSelected ? 'text-background' : 'text-foreground'
                       }`}
                     >
                       {cat}
@@ -861,46 +872,46 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               <RNTextInput
                 testID="input-custom-service-cat"
                 placeholder="Type service category (e.g. AC Mechanic)..."
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor={colors.subtle}
                 value={customServiceText}
                 onChangeText={(text) => {
                   setCustomServiceText(text);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs mt-1"
+                className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm mt-1"
               />
             )}
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">
-              Staff / Technician Name <Text className="text-rose-500 font-bold">*</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">
+              Staff / Technician Name <Text className="text-danger font-bold">*</Text>
             </Text>
             <RNTextInput
               testID="input-service-staff-name"
               placeholder="e.g. Suresh Kumar"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               value={staffName}
               onChangeText={(text) => {
                 setStaffName(text);
                 if (errorMessage) setErrorMessage(null);
               }}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
             />
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">Staff Phone (Optional)</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">Staff Phone (Optional)</Text>
             <RNTextInput
               testID="input-service-phone"
               placeholder="10-digit mobile number"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               keyboardType="phone-pad"
               value={phone}
               onChangeText={setPhone}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
             />
           </View>
         </View>
@@ -910,32 +921,33 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
       {passType === 'GROUP' && (
         <View className="gap-2.5 mb-3">
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">
-              Group / Event Title <Text className="text-rose-500 font-bold">*</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">
+              Group / Event Title <Text className="text-danger font-bold">*</Text>
             </Text>
             <RNTextInput
               testID="input-group-title"
               placeholder="e.g. Birthday Party Guests, Family Gathering"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               value={groupTitle}
               onChangeText={(text) => {
                 setGroupTitle(text);
                 if (errorMessage) setErrorMessage(null);
               }}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
             />
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">
-              Expected Number of Guests <Text className="text-rose-500 font-bold">*</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">
+              Expected Number of Guests <Text className="text-danger font-bold">*</Text>
             </Text>
             <View className="flex-row items-center gap-2 mb-1.5">
               {[2, 5, 10, 15, 20].map((cnt) => {
                 const isSelected = visitorCount === cnt;
                 return (
                   <Pressable
+                    accessibilityRole="button"
                     key={cnt}
                     testID={`guest-count-chip-${cnt}`}
                     disabled={disabled || isSubmitting}
@@ -943,15 +955,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                       setVisitorCount(cnt);
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className={`px-3 py-1.5 rounded-lg border ${
+                    className={`min-h-[36px] min-w-[44px] items-center justify-center rounded-full border px-3 ${
                       isSelected
-                        ? 'bg-primary border-primary'
-                        : 'bg-card border-border/80 active:bg-secondary'
+                        ? 'bg-foreground border-foreground'
+                        : 'bg-card border-border active:bg-muted'
                     }`}
                   >
                     <Text
-                      className={`text-xs ${
-                        isSelected ? 'text-primary-foreground font-bold' : 'text-foreground'
+                      className={`text-xs font-semibold ${
+                        isSelected ? 'text-background' : 'text-foreground'
                       }`}
                     >
                       {cnt}
@@ -964,48 +976,50 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
             {/* Stepper for custom counts */}
             <View className="flex-row items-center gap-2 mt-1">
               <Pressable
+                accessibilityRole="button"
                 testID="btn-decrement-guests"
                 onPress={() => setVisitorCount((prev) => Math.max(2, prev - 1))}
                 className="w-8 h-8 rounded-lg border border-border/80 bg-secondary items-center justify-center active:bg-secondary/70"
               >
-                <Minus size={14} className="text-foreground" />
+                <Icon as={Minus} size={14} className="text-foreground" />
               </Pressable>
               <Text className="text-xs font-semibold text-foreground px-2">
                 {visitorCount} Total Guests
               </Text>
               <Pressable
+                accessibilityRole="button"
                 testID="btn-increment-guests"
                 onPress={() => setVisitorCount((prev) => prev + 1)}
                 className="w-8 h-8 rounded-lg border border-border/80 bg-secondary items-center justify-center active:bg-secondary/70"
               >
-                <Plus size={14} className="text-foreground" />
+                <Icon as={Plus} size={14} className="text-foreground" />
               </Pressable>
             </View>
           </View>
 
           <View>
-            <Text className="text-[11px] font-semibold text-foreground mb-1">Event Purpose (Optional)</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">Event Purpose (Optional)</Text>
             <RNTextInput
               testID="input-group-purpose"
               placeholder="e.g. Anniversary Celebration"
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={colors.subtle}
               value={purpose}
               onChangeText={setPurpose}
               editable={!disabled && !isSubmitting}
-              className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+              className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
             />
           </View>
         </View>
       )}
 
       {/* UNIVERSAL DATE & TIME SECTION */}
-      <View className="pt-3 border-t border-border/50 gap-3">
+      <View className="pt-3 border-t border-border gap-3">
         {/* Visit Date */}
         <View>
           <View className="flex-row items-center gap-1.5 mb-1.5">
-            <Calendar size={13} className="text-primary" />
-            <Text className="text-[11px] font-bold text-foreground">
-              Visit Date <Text className="text-rose-500 font-bold">*</Text>
+            <Icon as={Calendar} size={14} className="text-primary" />
+            <Text className="text-xs font-semibold text-foreground">
+              Visit Date <Text className="text-danger font-bold">*</Text>
             </Text>
           </View>
 
@@ -1014,6 +1028,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               const isSelected = !isCustomDate && datePreset === preset;
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={preset}
                   testID={`date-preset-chip-${preset}`}
                   disabled={disabled || isSubmitting}
@@ -1022,15 +1037,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                     setDatePreset(preset);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  className={`px-2.5 py-1 rounded-lg border ${
+                  className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                     isSelected
-                      ? 'bg-primary border-primary'
-                      : 'bg-card border-border/80 active:bg-secondary'
+                      ? 'bg-foreground border-foreground'
+                      : 'bg-card border-border active:bg-muted'
                   }`}
                 >
                   <Text
-                    className={`text-[10px] ${
-                      isSelected ? 'text-primary-foreground font-bold' : 'text-foreground'
+                    className={`text-xs font-semibold ${
+                      isSelected ? 'text-background' : 'text-foreground'
                     }`}
                   >
                     {preset}
@@ -1041,21 +1056,22 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
 
             {/* Custom Date Pill */}
             <Pressable
+              accessibilityRole="button"
               testID="date-preset-chip-custom"
               disabled={disabled || isSubmitting}
               onPress={() => {
                 setIsCustomDate(true);
                 if (errorMessage) setErrorMessage(null);
               }}
-              className={`px-2.5 py-1 rounded-lg border ${
+              className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                 isCustomDate
-                  ? 'bg-primary border-primary'
-                  : 'bg-card border-border/80 active:bg-secondary'
+                  ? 'bg-foreground border-foreground'
+                  : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
-                className={`text-[10px] ${
-                  isCustomDate ? 'text-primary-foreground font-bold' : 'text-foreground'
+                className={`text-xs font-semibold ${
+                  isCustomDate ? 'text-background' : 'text-foreground'
                 }`}
               >
                 Custom Date...
@@ -1068,15 +1084,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               <RNTextInput
                 testID="input-custom-date"
                 placeholder="YYYY-MM-DD (e.g. 2026-11-12)"
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor={colors.subtle}
                 value={customDateInput}
                 onChangeText={(text) => {
                   setCustomDateInput(text);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                className="px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+                className="min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
               />
-              <Text className="text-[10px] text-muted-foreground mt-0.5 ms-1">
+              <Text className="text-2xs text-muted-foreground mt-0.5 ms-1">
                 Selected date: {getResolvedDateString()}
               </Text>
             </View>
@@ -1086,9 +1102,9 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
         {/* Arrival Time */}
         <View>
           <View className="flex-row items-center gap-1.5 mb-1.5">
-            <Clock size={13} className="text-primary" />
-            <Text className="text-[11px] font-bold text-foreground">
-              Arrival Time <Text className="text-rose-500 font-bold">*</Text>
+            <Icon as={Clock} size={14} className="text-primary" />
+            <Text className="text-xs font-semibold text-foreground">
+              Arrival Time <Text className="text-danger font-bold">*</Text>
             </Text>
           </View>
 
@@ -1097,6 +1113,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               const isSelected = !isCustomTime && timePreset === preset;
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={preset}
                   testID={`time-preset-chip-${preset}`}
                   disabled={disabled || isSubmitting}
@@ -1105,15 +1122,15 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                     setTimePreset(preset);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  className={`px-2.5 py-1 rounded-lg border ${
+                  className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                     isSelected
-                      ? 'bg-primary border-primary'
-                      : 'bg-card border-border/80 active:bg-secondary'
+                      ? 'bg-foreground border-foreground'
+                      : 'bg-card border-border active:bg-muted'
                   }`}
                 >
                   <Text
-                    className={`text-[10px] ${
-                      isSelected ? 'text-primary-foreground font-bold' : 'text-foreground'
+                    className={`text-xs font-semibold ${
+                      isSelected ? 'text-background' : 'text-foreground'
                     }`}
                   >
                     {preset}
@@ -1124,21 +1141,22 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
 
             {/* Custom Time Pill */}
             <Pressable
+              accessibilityRole="button"
               testID="time-preset-chip-custom"
               disabled={disabled || isSubmitting}
               onPress={() => {
                 setIsCustomTime(true);
                 if (errorMessage) setErrorMessage(null);
               }}
-              className={`px-2.5 py-1 rounded-lg border ${
+              className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                 isCustomTime
-                  ? 'bg-primary border-primary'
-                  : 'bg-card border-border/80 active:bg-secondary'
+                  ? 'bg-foreground border-foreground'
+                  : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
-                className={`text-[10px] ${
-                  isCustomTime ? 'text-primary-foreground font-bold' : 'text-foreground'
+                className={`text-xs font-semibold ${
+                  isCustomTime ? 'text-background' : 'text-foreground'
                 }`}
               >
                 Custom Time...
@@ -1151,38 +1169,40 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               <RNTextInput
                 testID="input-custom-time"
                 placeholder="e.g. 05:30 or 17:30"
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor={colors.subtle}
                 value={customTimeInput}
                 onChangeText={(text) => {
                   setCustomTimeInput(text);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                className="flex-1 px-3 py-2 rounded-xl border border-border/80 bg-background text-foreground text-xs"
+                className="flex-1 min-h-touch px-3 py-2 rounded-xl border border-input bg-card text-foreground text-sm"
               />
 
               {/* AM/PM switcher */}
               <View className="flex-row rounded-lg border border-border/80 bg-secondary overflow-hidden">
                 <Pressable
+                  accessibilityRole="button"
                   testID="meridian-am"
                   onPress={() => setTimeMeridian('AM')}
-                  className={`px-2.5 py-1.5 ${timeMeridian === 'AM' ? 'bg-primary' : 'bg-transparent'}`}
+                  className={`px-2.5 py-1.5 ${timeMeridian === 'AM' ? 'bg-foreground' : 'bg-transparent'}`}
                 >
                   <Text
-                    className={`text-[10px] font-bold ${
-                      timeMeridian === 'AM' ? 'text-primary-foreground' : 'text-foreground'
+                    className={`text-xs font-semibold ${
+                      timeMeridian === 'AM' ? 'text-background' : 'text-foreground'
                     }`}
                   >
                     AM
                   </Text>
                 </Pressable>
                 <Pressable
+                  accessibilityRole="button"
                   testID="meridian-pm"
                   onPress={() => setTimeMeridian('PM')}
-                  className={`px-2.5 py-1.5 ${timeMeridian === 'PM' ? 'bg-primary' : 'bg-transparent'}`}
+                  className={`px-2.5 py-1.5 ${timeMeridian === 'PM' ? 'bg-foreground' : 'bg-transparent'}`}
                 >
                   <Text
-                    className={`text-[10px] font-bold ${
-                      timeMeridian === 'PM' ? 'text-primary-foreground' : 'text-foreground'
+                    className={`text-xs font-semibold ${
+                      timeMeridian === 'PM' ? 'text-background' : 'text-foreground'
                     }`}
                   >
                     PM
@@ -1198,30 +1218,31 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
       {errorMessage && (
         <View
           testID="visitor-pass-error-alert"
-          className="flex-row items-center gap-1.5 mt-3 p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30"
+          className="mt-4 flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
         >
-          <AlertCircle size={14} className="text-rose-500 shrink-0" />
-          <Text className="text-[11px] font-medium text-rose-600 flex-1 leading-tight">
+          <Icon as={AlertCircle} size={14} className="text-danger shrink-0" />
+          <Text className="text-2xs font-medium text-danger flex-1 leading-tight">
             {errorMessage}
           </Text>
         </View>
       )}
 
       {/* ACTION CTAs */}
-      <View className="pt-3 mt-3 border-t border-border/50 gap-2">
+      <View className="pt-3 mt-3 border-t border-border gap-2">
         <Pressable
+          accessibilityRole="button"
           testID="btn-generate-security-pass"
           disabled={disabled || isSubmitting}
           onPress={handleGeneratePass}
-          className={`w-full py-3 rounded-xl flex-row items-center justify-center gap-2 ${
+          className={`min-h-touch w-full py-3 rounded-xl flex-row items-center justify-center gap-2 ${
             disabled || isSubmitting ? 'bg-primary/50' : 'bg-primary active:opacity-90'
           }`}
         >
           {isSubmitting ? (
-            <ActivityIndicator size="small" color="white" />
+            <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
             <>
-              <ShieldCheck size={15} color="white" />
+              <Icon as={ShieldCheck} size={15} className="text-primary-foreground" />
               <Text className="text-xs font-bold text-primary-foreground">
                 Generate Security Pass
               </Text>
@@ -1232,24 +1253,28 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
         <View className="flex-row items-center justify-between px-1">
           {onCancel && (
             <Pressable
+              accessibilityRole="button"
               testID="btn-cancel-pass-card"
               disabled={disabled || isSubmitting}
               onPress={onCancel}
+              hitSlop={12}
               className="py-1 active:opacity-75"
             >
-              <Text className="text-[11px] font-medium text-muted-foreground">Cancel</Text>
+              <Text className="text-2xs font-medium text-muted-foreground">Cancel</Text>
             </Pressable>
           )}
 
           {onNavigate && (
             <Pressable
+              accessibilityRole="button"
               testID="btn-open-full-wizard"
               disabled={disabled || isSubmitting}
               onPress={() => onNavigate(`/(resident)/visitor/invite?type=${passType.toLowerCase()}`)}
+              hitSlop={12}
               className="py-1 flex-row items-center gap-1 active:opacity-75 ms-auto"
             >
-              <Text className="text-[11px] font-semibold text-primary">Open 5-Step Wizard</Text>
-              <ArrowUpRight size={12} className="text-primary" />
+              <Text className="text-2xs font-semibold text-primary-ink">Open 5-Step Wizard</Text>
+              <Icon as={ArrowUpRight} size={14} className="text-primary" />
             </Pressable>
           )}
         </View>

@@ -8,18 +8,13 @@ import { StatusBadge, getStatusVariant } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 import {
   Pin,
   Globe,
   Archive,
   Edit,
   Trash2,
-  Users,
-  Calendar,
-  Clock,
-  ShieldAlert,
-  CheckCircle2,
-  FileText,
   ExternalLink,
 } from 'lucide-react-native';
 
@@ -35,7 +30,8 @@ export function NoticeDetailsModal({
   canDelete = false,
 }) {
   const router = useRouter();
-  const { t, translateText } = useTranslation();
+  const { t } = useTranslation();
+  const { colors } = useTheme();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   if (!notice) return null;
@@ -92,13 +88,13 @@ export function NoticeDetailsModal({
           contentContainerClassName="gap-4 pb-6"
         >
           {/* Header Card / Title + Status */}
-          <View className="bg-muted/40 p-4 rounded-2xl border border-border/60 gap-2.5">
+          <View className="gap-2.5 rounded-2xl bg-muted p-4">
             <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center gap-1.5 flex-1 me-2">
+              <View className="me-2 flex-1 flex-row items-center gap-1.5">
                 {isPinned && (
-                  <View className="bg-primary/15 px-2 py-0.5 rounded-md flex-row items-center gap-1">
-                    <Pin size={12} className="text-primary" />
-                    <Text className="text-[11px] font-bold text-primary">{t('pinned', 'PINNED')}</Text>
+                  <View className="flex-row items-center gap-1 rounded-md bg-primary/15 px-2 py-1">
+                    <Pin size={12} color={colors.primary} />
+                    <Text className="text-2xs font-bold text-primary-ink">{t('pinned', 'PINNED')}</Text>
                   </View>
                 )}
               </View>
@@ -109,28 +105,28 @@ export function NoticeDetailsModal({
               />
             </View>
 
-            <Text className="text-lg font-bold text-foreground text-start">
+            <Text className="text-start text-lg font-bold leading-snug tracking-tight text-foreground">
               {notice.title}
             </Text>
 
             {notice.description ? (
-              <Text className="text-sm text-muted-foreground leading-relaxed text-start">
+              <Text className="text-start text-sm font-medium leading-relaxed text-muted-foreground">
                 {notice.description}
               </Text>
             ) : null}
           </View>
 
           {/* Quick Admin Actions Row */}
-          <View className="p-1 bg-muted/60 rounded-2xl flex-row gap-1">
+          <View className="flex-row flex-wrap gap-2">
             {canPin && (
               <Button
                 variant={isPinned ? 'default' : 'outline'}
                 size="sm"
                 onPress={() => onPinToggle?.(notice._id, isPinned)}
-                className="flex-1 flex-row items-center justify-center py-2 px-2 rounded-xl gap-1"
+                className="min-w-[88px] flex-1 gap-1 px-2"
                 accessibilityLabel="Toggle Pin"
               >
-                <Pin size={13} className={isPinned ? 'text-primary-foreground' : 'text-foreground'} />
+                <Pin size={16} color={isPinned ? colors.onPrimary : colors.foreground} />
                 <Text className={`text-xs font-bold ${isPinned ? 'text-primary-foreground' : 'text-foreground'}`}>
                   {isPinned ? t('unpin', 'Unpin') : t('pin', 'Pin')}
                 </Text>
@@ -142,10 +138,10 @@ export function NoticeDetailsModal({
                 variant="outline"
                 size="sm"
                 onPress={() => onStatusChange?.(notice._id, 'Published')}
-                className="flex-1 flex-row items-center justify-center py-2 px-2 rounded-xl gap-1"
+                className="min-w-[88px] flex-1 gap-1 px-2"
                 accessibilityLabel="Publish Notice"
               >
-                <Globe size={13} className="text-foreground" />
+                <Globe size={16} color={colors.foreground} />
                 <Text className="text-xs font-bold text-foreground">{t('publish', 'Publish')}</Text>
               </Button>
             )}
@@ -155,10 +151,10 @@ export function NoticeDetailsModal({
                 variant="outline"
                 size="sm"
                 onPress={() => onStatusChange?.(notice._id, 'Archived')}
-                className="flex-1 flex-row items-center justify-center py-2 px-2 rounded-xl gap-1"
+                className="min-w-[88px] flex-1 gap-1 px-2"
                 accessibilityLabel="Archive Notice"
               >
-                <Archive size={13} className="text-foreground" />
+                <Archive size={16} color={colors.foreground} />
                 <Text className="text-xs font-bold text-foreground">{t('archive', 'Archive')}</Text>
               </Button>
             )}
@@ -174,10 +170,10 @@ export function NoticeDetailsModal({
                     params: { id: notice._id },
                   });
                 }}
-                className="flex-1 flex-row items-center justify-center py-2 px-2 rounded-xl gap-1"
+                className="min-w-[88px] flex-1 gap-1 px-2"
                 accessibilityLabel="Edit Notice"
               >
-                <Edit size={13} className="text-foreground" />
+                <Edit size={16} color={colors.foreground} />
                 <Text className="text-xs font-bold text-foreground">{t('edit', 'Edit')}</Text>
               </Button>
             )}
@@ -187,18 +183,18 @@ export function NoticeDetailsModal({
                 variant="destructive"
                 size="sm"
                 onPress={() => setDeleteConfirmOpen(true)}
-                className="flex-1 flex-row items-center justify-center py-2 px-2 rounded-xl gap-1"
+                className="min-w-[88px] flex-1 gap-1 px-2"
                 accessibilityLabel="Delete Notice"
               >
-                <Trash2 size={13} color="#ffffff" />
+                <Trash2 size={16} color={colors.onDestructive} />
                 <Text className="text-xs font-bold text-white">{t('delete', 'Delete')}</Text>
               </Button>
             )}
           </View>
 
           {/* Specification Details */}
-          <View className="bg-card border border-border/70 rounded-2xl p-4 gap-1">
-            <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+          <View className="gap-1 rounded-2xl border border-border/60 bg-card p-4">
+            <Text className="mb-2 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('notice_details', 'Notice Details')}
             </Text>
             <DetailRow
@@ -264,7 +260,7 @@ export function NoticeDetailsModal({
             accessibilityLabel="View Full Screen Notice"
           >
             <Text className="text-sm font-semibold text-foreground">{t('open_fullscreen_notice', 'Open Full Screen Notice')}</Text>
-            <ExternalLink size={15} className="text-foreground" />
+            <ExternalLink size={16} color={colors.foreground} />
           </Button>
         </ScrollView>
       </BottomSheet>

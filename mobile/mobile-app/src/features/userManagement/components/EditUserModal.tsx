@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { View, Modal, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
-import { X, User as UserIcon, Phone, Mail } from 'lucide-react-native';
+import { View, Modal, Pressable, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { X, User as UserIcon, Mail } from 'lucide-react-native';
 import { UserData } from '../services/userService';
 import { TextInput } from '@/components/forms/TextInput';
 import { Button } from '@/components/common/Button';
 import { useTranslation } from '@/src/utils/i18n';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { useTheme, useResponsive } from '@/lib/theme';
 
 interface EditUserModalProps {
   visible: boolean;
@@ -16,6 +19,9 @@ interface EditUserModalProps {
 
 export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalProps) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { sheetMaxWidth } = useResponsive();
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -54,70 +60,83 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 justify-end bg-black/60">
-          <View className="bg-card rounded-t-3xl border-t border-border/50 max-h-[90%] shadow-2xl">
+        <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
+          <View
+            className="max-h-[90%] w-full self-center rounded-t-3xl bg-popover shadow-2xl"
+            style={{ maxWidth: sheetMaxWidth }}
+          >
             {/* Header */}
-            <View className="flex-row items-center justify-between p-5 border-b border-border/40">
-              <View className="flex-row items-center">
-                <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center me-3">
-                  <UserIcon size={16} className="text-primary" />
+            <View className="flex-row items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                  <Icon as={UserIcon} size={18} className="text-primary" />
                 </View>
-                <Text className="text-lg font-extrabold text-foreground tracking-tight">Edit Profile</Text>
+                <Text
+                  accessibilityRole="header"
+                  className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground"
+                  numberOfLines={1}
+                >
+                  Edit Profile
+                </Text>
               </View>
-              <TouchableOpacity
+              <Pressable
                 onPress={onClose}
-                className="w-8 h-8 rounded-full bg-muted/50 items-center justify-center active:bg-muted"
+                hitSlop={8}
+                className="h-9 w-9 items-center justify-center rounded-full bg-muted active:opacity-80"
+                accessibilityRole="button"
                 accessibilityLabel="Close modal"
               >
-                <X size={18} className="text-muted-foreground" />
-              </TouchableOpacity>
+                <Icon as={X} size={18} className="text-muted-foreground" />
+              </Pressable>
             </View>
 
             {/* Form Body */}
-            <ScrollView className="p-5" contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-              
+            <ScrollView className="px-5 pt-5" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+
               {/* Readonly Email */}
               <View className="mb-5">
-                <Text className="text-xs font-bold text-muted-foreground mb-2 uppercase tracking-widest">{t('email_label', 'Email Address')}</Text>
-                <View className="flex-row items-center px-4 py-3 bg-muted/30 rounded-xl border border-border/30">
-                  <Mail size={16} className="text-muted-foreground me-2" />
-                  <Text className="text-[14px] text-muted-foreground font-medium">{user.email}</Text>
+                <Text className="mb-1.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('email_label', 'Email Address')}</Text>
+                <View className="min-h-[52px] flex-row items-center gap-2.5 rounded-xl bg-muted px-3.5">
+                  <Icon as={Mail} size={16} className="text-muted-foreground" />
+                  <Text className="min-w-0 flex-1 text-sm font-medium text-muted-foreground" numberOfLines={1}>{user.email}</Text>
                 </View>
-                <Text className="text-[10px] text-muted-foreground mt-1.5 ms-1">Email cannot be changed.</Text>
+                <Text className="mt-1.5 text-2xs font-medium text-muted-foreground">Email cannot be changed.</Text>
               </View>
 
               {/* Name Input */}
               <View className="mb-5">
-                <Text className="text-xs font-bold text-foreground mb-2">{t('name_label', 'Full Name')} <Text className="text-red-500">*</Text></Text>
+                <Text className="mb-1.5 text-xs font-semibold text-foreground">{t('name_label', 'Full Name')} <Text className="text-xs font-semibold text-danger">*</Text></Text>
                 <TextInput
                   value={name}
                   onChangeText={setName}
                   placeholder={t('enter_name', 'Enter full name')}
                   autoCapitalize="words"
-                  className="bg-card rounded-xl border border-border/80"
                 />
               </View>
 
               {/* Phone Input */}
-              <View className="mb-6">
-                <Text className="text-xs font-bold text-foreground mb-2">{t('phone_label', 'Phone Number')}</Text>
+              <View className="mb-2">
+                <Text className="mb-1.5 text-xs font-semibold text-foreground">{t('phone_label', 'Phone Number')}</Text>
                 <TextInput
                   value={phone}
                   onChangeText={setPhone}
                   placeholder={t('enter_phone', 'Enter phone number')}
                   keyboardType="phone-pad"
-                  className="bg-card rounded-xl border border-border/80"
                 />
               </View>
             </ScrollView>
 
             {/* Footer */}
-            <View className="p-5 border-t border-border/40 bg-muted/10">
+            <View
+              className="border-t border-border/60 px-5 pt-4"
+              style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+            >
               <Button
                 variant="default"
+                size="lg"
                 onPress={handleSave}
                 isLoading={isSaving}
-                className="w-full rounded-2xl py-3.5 shadow-sm"
+                className="w-full"
               >
                 {t('save_changes', 'Save Changes')}
               </Button>

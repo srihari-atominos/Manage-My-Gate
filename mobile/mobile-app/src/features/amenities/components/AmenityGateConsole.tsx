@@ -257,7 +257,7 @@ export function AmenityGateConsole() {
 
               <Button
                 variant="outline"
-                className="flex-row items-center justify-center gap-2 h-11 rounded-xl border-amber-500/40 bg-amber-500/10"
+                className="flex-row items-center justify-center gap-2 h-11 rounded-xl border-warning/20 bg-warning-soft"
                 onPress={() => {
                   resetScanner();
                   setQrScannerOpen(true);
@@ -265,7 +265,7 @@ export function AmenityGateConsole() {
                 accessibilityLabel="Open Camera QR Scanner"
               >
                 <QrCode size={18} className="text-status-warning" />
-                <Text className="text-xs font-bold text-amber-700 dark:text-amber-400">
+                <Text className="text-xs font-bold text-warning">
                   Open Camera QR Scanner
                 </Text>
               </Button>

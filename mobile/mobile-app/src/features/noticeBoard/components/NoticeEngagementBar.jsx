@@ -2,29 +2,16 @@ import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { MessageSquare } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme';
+
+// The emoji carries each reaction's identity; the selected state uses one shared tone.
+const ACTIVE_BG = 'bg-secondary border-primary/40';
+const ACTIVE_TEXT = 'text-foreground';
 
 export const NOTICE_REACTIONS = [
-  {
-    type: 'HELPFUL',
-    emoji: '👍',
-    label: 'Helpful',
-    activeBg: 'bg-blue-500/15 border-blue-500/40',
-    activeText: 'text-blue-600 dark:text-blue-400',
-  },
-  {
-    type: 'IMPORTANT',
-    emoji: '❤️',
-    label: 'Important',
-    activeBg: 'bg-rose-500/15 border-rose-500/40',
-    activeText: 'text-rose-600 dark:text-rose-400',
-  },
-  {
-    type: 'THANKS',
-    emoji: '🙏',
-    label: 'Thanks',
-    activeBg: 'bg-amber-500/15 border-amber-500/40',
-    activeText: 'text-amber-600 dark:text-amber-400',
-  },
+  { type: 'HELPFUL', emoji: '👍', label: 'Helpful', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
+  { type: 'IMPORTANT', emoji: '❤️', label: 'Important', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
+  { type: 'THANKS', emoji: '🙏', label: 'Thanks', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
 ];
 
 /**
@@ -46,6 +33,8 @@ export function NoticeEngagementBar({
   loading = false,
   className = '',
 }) {
+  const { colors } = useTheme();
+
   if (!allowComments && !allowReactions) {
     return null;
   }
@@ -79,32 +68,32 @@ export function NoticeEngagementBar({
   };
 
   return (
-    <View className={`py-3 border-t border-b border-border my-4 gap-2.5 ${className}`}>
+    <View className={`my-4 gap-2 border-y border-border py-3 ${className}`}>
       {/* Top Row: Comments Count & Header */}
       <View className="flex-row items-center justify-between">
         {allowComments ? (
           <TouchableOpacity
             onPress={onCommentPress}
             activeOpacity={0.7}
-            className="flex-row items-center py-1 px-1 rounded-lg"
+            className="min-h-touch flex-row items-center gap-2 rounded-lg pe-2"
             accessibilityRole="button"
             accessibilityLabel={`${commentCount} comments`}
           >
-            <MessageSquare size={17} color="#737373" className="me-2" />
-            <Text className="text-foreground text-sm font-semibold">
+            <MessageSquare size={18} color={colors.mutedForeground} />
+            <Text className="text-sm font-semibold text-foreground">
               {commentCount} {commentCount === 1 ? 'Comment' : 'Comments'}
             </Text>
           </TouchableOpacity>
         ) : (
-          <View className="flex-row items-center py-1 px-1 opacity-50">
-            <MessageSquare size={17} color="#a3a3a3" className="me-2" />
-            <Text className="text-muted-foreground text-xs font-medium">
+          <View className="min-h-touch flex-row items-center gap-2">
+            <MessageSquare size={18} color={colors.subtle} />
+            <Text className="text-xs font-medium text-muted-foreground">
               Comments disabled
             </Text>
           </View>
         )}
 
-        <Text className="text-xs font-semibold text-muted-foreground">
+        <Text className="text-2xs font-semibold text-muted-foreground">
           Community Reactions
         </Text>
       </View>
@@ -122,12 +111,11 @@ export function NoticeEngagementBar({
                 onPress={() => handleReaction(item.type)}
                 disabled={loading}
                 activeOpacity={0.7}
-                className={`flex-row items-center py-1.5 px-3 rounded-full border transition-all ${
-                  isActive
-                    ? `${item.activeBg} shadow-xs`
-                    : 'bg-muted/70 border-border/70 hover:bg-muted'
+                className={`min-h-touch flex-row items-center rounded-full border px-3.5 ${
+                  isActive ? item.activeBg : 'border-border bg-card'
                 }`}
                 accessibilityRole="button"
+                accessibilityState={{ selected: isActive, disabled: loading }}
                 accessibilityLabel={`${item.label} reaction, count ${count}`}
               >
                 <Text className="text-sm me-1.5">{item.emoji}</Text>
@@ -140,8 +128,8 @@ export function NoticeEngagementBar({
                 </Text>
                 {count > 0 && (
                   <Text
-                    className={`text-xs font-bold ms-1.5 ${
-                      isActive ? item.activeText : 'text-muted-foreground'
+                    className={`ms-1.5 text-xs font-bold ${
+                      isActive ? 'text-primary-ink' : 'text-muted-foreground'
                     }`}
                   >
                     {count}
@@ -153,7 +141,7 @@ export function NoticeEngagementBar({
         </View>
       ) : (
         <View className="py-1">
-          <Text className="text-xs text-muted-foreground font-medium">
+          <Text className="text-xs font-medium text-muted-foreground">
             Reactions disabled for this notice
           </Text>
         </View>

@@ -98,35 +98,37 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
         onClose={onClose}
         title="Walk in Invite"
       >
-        <View className="gap-3.5 pb-4">
+        <View className="gap-4 pb-4">
           {error && (
-            <View className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex-row items-center gap-2">
-              <ShieldAlert size={16} className="text-destructive shrink-0" />
-              <Text className="text-xs font-semibold text-destructive flex-1">{error}</Text>
+            <View accessibilityRole="alert" className="p-3 bg-danger-soft border border-danger/20 rounded-xl flex-row items-center gap-2.5">
+              <ShieldAlert size={16} className="text-danger shrink-0" />
+              <Text className="text-xs font-semibold text-danger flex-1">{error}</Text>
             </View>
           )}
 
           {/* Target Villa & Resident Selection */}
           <View>
-            <Text className="text-xs font-semibold text-muted-foreground mb-1">Target Resident Host & Villa *</Text>
+            <Text className="text-xs font-semibold text-foreground mb-1.5">Target Resident Host & Villa *</Text>
             <TouchableOpacity
               onPress={() => setVillaSheetOpen(true)}
-              className="bg-card border border-border rounded-xl p-3 flex-row items-center justify-between"
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              className="min-h-[52px] bg-card border border-input rounded-xl px-3.5 py-2.5 flex-row items-center justify-between"
             >
-              <View className="flex-row items-center gap-2 flex-1 me-2">
-                <Building2 size={16} className="text-primary" />
-                <View className="flex-1">
-                  <Text className={`text-sm font-semibold ${villaId ? 'text-foreground' : 'text-muted-foreground'}`}>
+              <View className="flex-row items-center gap-2.5 flex-1 min-w-0 me-2">
+                <Building2 size={18} className="text-primary shrink-0" />
+                <View className="flex-1 min-w-0">
+                  <Text numberOfLines={1} className={`text-sm font-semibold ${villaId ? 'text-foreground' : 'text-muted-foreground'}`}>
                     {residentName ? residentName : villaName}
                   </Text>
                   {residentName && (
-                    <Text className="text-[11px] text-primary font-medium">
+                    <Text className="text-2xs text-muted-foreground font-medium">
                       Host User selected for gate push notification
                     </Text>
                   )}
                 </View>
               </View>
-              <Text className="text-xs font-bold text-primary">Choose Host</Text>
+              <Text className="text-xs font-bold text-primary-ink shrink-0">Choose Host</Text>
             </TouchableOpacity>
           </View>
 
@@ -174,12 +176,12 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
           />
 
           {/* Action Buttons */}
-          <View className="flex-row gap-3 pt-4">
-            <Button variant="outline" className="flex-1 h-12 rounded-xl border border-border bg-background" onPress={onClose} disabled={loading}>
-              <Text className="text-sm font-bold text-foreground">Cancel</Text>
+          <View className="flex-row gap-3 pt-2">
+            <Button variant="outline" className="flex-1" onPress={onClose} disabled={loading}>
+              <Text className="text-base font-semibold text-foreground">Cancel</Text>
             </Button>
-            <Button variant="default" className="flex-1 h-12 rounded-xl bg-primary shadow-sm shadow-orange-500/20" onPress={handleSubmit} disabled={loading} loading={loading}>
-              <Text className="text-sm font-bold text-white">Continue</Text>
+            <Button variant="default" className="flex-1" onPress={handleSubmit} disabled={loading} loading={loading}>
+              <Text className="text-base font-bold text-primary-foreground">Continue</Text>
             </Button>
           </View>
         </View>

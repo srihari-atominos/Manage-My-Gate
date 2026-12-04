@@ -6,11 +6,11 @@ import { Icon } from './icon';
 import { cn } from '../../lib/utils';
 import { getStatusSemanticType, getStatusTabStyle } from './statusTabColors';
 
-const tabBarVariants = cva('flex-row my-1', {
+const tabBarVariants = cva('my-1 flex-row', {
   variants: {
     variant: {
-      pill: 'bg-secondary border border-border/80 rounded-2xl p-1',
-      underline: 'border-b border-border/80',
+      pill: 'rounded-xl bg-muted p-1',
+      underline: 'border-b border-border',
     },
   },
   defaultVariants: {
@@ -20,14 +20,14 @@ const tabBarVariants = cva('flex-row my-1', {
 
 const tabItemVariants = cva(
   cn(
-    'flex-1 items-center justify-center relative flex-row px-2',
+    'relative flex-1 flex-row items-center justify-center px-2',
     Platform.select({ web: 'cursor-pointer select-none transition-colors' })
   ),
   {
     variants: {
       variant: {
-        pill: 'py-2 rounded-xl',
-        underline: 'py-3 border-b-2 -mb-[1px]',
+        pill: 'min-h-[40px] rounded-lg py-2',
+        underline: '-mb-px min-h-touch border-b-2 py-3',
       },
       isActive: {
         true: '',
@@ -38,12 +38,12 @@ const tabItemVariants = cva(
       {
         variant: 'pill',
         isActive: true,
-        className: 'bg-card border border-border/60 shadow-xs',
+        className: 'bg-card shadow-xs',
       },
       {
         variant: 'pill',
         isActive: false,
-        className: 'bg-transparent active:bg-card/40',
+        className: 'bg-transparent active:bg-card/50',
       },
       {
         variant: 'underline',
@@ -53,7 +53,7 @@ const tabItemVariants = cva(
       {
         variant: 'underline',
         isActive: false,
-        className: 'border-transparent active:bg-secondary/40',
+        className: 'border-transparent active:bg-muted',
       },
     ],
     defaultVariants: {
@@ -63,7 +63,7 @@ const tabItemVariants = cva(
   }
 );
 
-const tabTextVariants = cva('text-sm text-center', {
+const tabTextVariants = cva('text-center text-xs', {
   variants: {
     variant: {
       pill: '',
@@ -132,9 +132,9 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
               onPress={() => onTabChange(tab.key)}
               className={cn(
                 tabItemVariants({ variant, isActive }),
-                isScrollable && variant === 'pill' && 'flex-none px-4 py-2 shrink-0 min-w-[56px]',
+                isScrollable && variant === 'pill' && 'min-w-[56px] flex-none shrink-0 px-4 py-2',
                 Platform.select({ web: isScrollable ? 'whitespace-nowrap shrink-0' : undefined }),
-                isStatusTab && variant === 'pill' && isActive && `${statusStyle?.containerClass} shadow-xs`
+                isStatusTab && variant === 'pill' && isActive && `border ${statusStyle?.containerClass} shadow-none`
               )}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
@@ -143,7 +143,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
               {TabIcon && (
                 <Icon
                   as={TabIcon}
-                  size={14}
+                  size={16}
                   className={cn(
                     'me-1.5 shrink-0',
                     isActive
@@ -159,7 +159,6 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
                 numberOfLines={1}
                 className={cn(
                   tabTextVariants({ variant, isActive }),
-                  isScrollable && 'text-xs',
                   Platform.select({ web: 'whitespace-nowrap' }),
                   isStatusTab && isActive && statusStyle?.textClass
                 )}
@@ -168,8 +167,8 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
               </Text>
 
               {hasBadge && (
-                <View className="ms-1.5 min-w-[18px] h-[18px] rounded-full bg-destructive items-center justify-center px-1">
-                  <Text className="text-white text-[10px] font-bold leading-none text-center">
+                <View className="ms-1.5 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1">
+                  <Text className="text-center text-micro font-bold text-destructive-foreground">
                     {tab.badge! > 99 ? '99+' : tab.badge}
                   </Text>
                 </View>
@@ -189,7 +188,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
             horizontal
             showsHorizontalScrollIndicator={false}
             className="flex-1"
-            contentContainerClassName="gap-1.5 px-0.5 items-center"
+            contentContainerClassName="items-center gap-1"
           >
             {renderTabs()}
           </ScrollView>

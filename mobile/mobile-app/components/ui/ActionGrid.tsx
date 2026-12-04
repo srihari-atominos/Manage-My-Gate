@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, Pressable, Platform } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Circle } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
 import i18n from '../../src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 
 export interface ActionGridItem {
   id: string;
@@ -37,6 +39,11 @@ export function ActionGrid({
   headerRight,
 }: ActionGridProps) {
   const router = useRouter();
+  const { colors } = useTheme();
+  const responsive = useResponsive();
+  const columns = responsive.columns({ phone: 3, phoneLandscape: 5, tablet: 4, tabletLandscape: 6 });
+  const cellGap = responsive.gridGap;
+  const cellWidth = `${100 / columns}%` as const;
 
   const filteredItems = React.useMemo(() => {
     if (!searchQuery.trim()) return items;
@@ -54,17 +61,17 @@ export function ActionGrid({
     <View className={cn('mb-6', className)}>
       {/* Optional Title Header */}
       {title ? (
-        <View className="flex-row items-center justify-between mt-1 mb-3 px-1">
-          <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <View className="mb-3 mt-1 flex-row items-center justify-between">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             {i18n.translateText(title)}
           </Text>
           {headerRight}
         </View>
       ) : null}
 
-      {/* Universal 3-Column Wrap Grid with Adaptive Layout */}
+      {/* Wrap grid: 3 columns on phones, more on tablets */}
       {filteredItems.length > 0 ? (
-        <View className="flex-row flex-wrap justify-start gap-x-[2.9%] gap-y-3">
+        <View className="flex-row flex-wrap justify-start" style={{ margin: -cellGap / 2 }}>
           {filteredItems.map((item) => {
             const IconComp = item.iconName ? getLucideIcon(item.iconName) : Circle;
 
@@ -79,94 +86,75 @@ export function ActionGrid({
 
             const displayName = i18n.t(item.id, item.name) || i18n.translateText(item.name);
 
-            // Responsive single-line font size computation so long names stay on the exact same line
-            const isLong = displayName.length > 13;
-            const isMedium = displayName.length > 10;
-            const singleLineFontSize = isLong ? 9.5 : isMedium ? 10.5 : 11.5;
-
             return (
-              <Pressable
-                key={item.id}
-                onPress={handlePress}
-                onPressIn={() => {
-                  if (item.route && !item.disabled) router.prefetch(item.route as any);
-                }}
-                disabled={item.disabled}
-                accessibilityRole="button"
-                accessibilityLabel={displayName}
-                className={cn(
-                  'w-[31.4%] bg-card px-1 py-3 rounded-2xl border border-border/80 items-center justify-center active:opacity-75 shadow-xs relative min-h-[88px] phone-md:min-h-[92px]',
-                  item.disabled && 'opacity-50'
-                )}
-              >
-                {/* Optional Badge Indicator */}
-                {item.badge ? (
-                  <View
-                    className={cn(
-                      'absolute -top-1.5 -end-1.5 px-1.5 py-0.5 rounded-full z-10',
-                      item.badgeColor || 'bg-primary'
-                    )}
-                  >
-                    <Text className="text-[10px] font-bold text-white leading-none">
-                      {item.badge}
-                    </Text>
-                  </View>
-                ) : null}
-
-                {/* Icon Container */}
-                <View
+              <View key={item.id} style={{ width: cellWidth, padding: cellGap / 2 }}>
+                <Pressable
+                  onPress={handlePress}
+                  onPressIn={() => {
+                    if (item.route && !item.disabled) router.prefetch(item.route as any);
+                  }}
+                  disabled={item.disabled}
+                  accessibilityRole="button"
+                  accessibilityLabel={displayName}
+                  accessibilityState={{ disabled: Boolean(item.disabled) }}
                   className={cn(
-                    'w-9.5 h-9.5 rounded-xl items-center justify-center mb-1.5',
-                    item.colorBg || 'bg-primary/10'
+                    'relative min-h-[100px] w-full items-center justify-center rounded-2xl border border-border/60 bg-card px-1.5 py-3 shadow-xs active:bg-muted',
+                    item.disabled && 'opacity-50'
                   )}
                 >
-                  {item.icon ? (
-                    item.icon
-                  ) : (
-                    <IconComp
-                      size={20}
-                      color={item.colorIcon || 'hsl(var(--primary))'}
-                      strokeWidth={2.2}
-                    />
-                  )}
-                </View>
+                  {/* Optional Badge Indicator */}
+                  {item.badge ? (
+                    <View
+                      className={cn(
+                        'absolute -end-1.5 -top-1.5 z-10 min-w-[20px] items-center rounded-full px-1.5 py-0.5',
+                        item.badgeColor || 'bg-primary'
+                      )}
+                    >
+                      <Text
+                        className={cn(
+                          'text-micro font-bold',
+                          item.badgeColor ? 'text-white' : 'text-primary-foreground'
+                        )}
+                      >
+                        {item.badge}
+                      </Text>
+                    </View>
+                  ) : null}
 
-                {/* Label Title Strictly on the SAME SINGLE LINE */}
-                <View className="w-full items-center justify-center px-0.5">
+                  {/* Icon tile */}
+                  <View
+                    className={cn(
+                      'mb-2 h-11 w-11 items-center justify-center rounded-xl',
+                      item.colorBg || 'bg-primary/10'
+                    )}
+                  >
+                    {item.icon ? (
+                      item.icon
+                    ) : (
+                      <IconComp
+                        size={20}
+                        color={item.colorIcon || colors.primary}
+                        strokeWidth={2.2}
+                      />
+                    )}
+                  </View>
+
                   <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit={true}
-                    minimumFontScale={0.78}
-                    style={[
-                      {
-                        fontSize: singleLineFontSize,
-                        lineHeight: singleLineFontSize + 3,
-                        textAlign: 'center',
-                        ...(Platform.OS === 'web'
-                          ? {
-                              whiteSpace: 'nowrap' as any,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              wordBreak: 'keep-all',
-                            }
-                          : {}),
-                      },
-                      i18n.getCurrentLanguage() === 'ar'
-                        ? { fontSize: Math.max(singleLineFontSize, 10.5) }
-                        : undefined,
-                    ]}
-                    className="w-full text-center font-bold text-foreground tracking-tight"
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                    className="w-full text-center text-2xs font-semibold text-foreground"
                   >
                     {displayName}
                   </Text>
-                </View>
-              </Pressable>
+                </Pressable>
+              </View>
             );
           })}
         </View>
       ) : (
-        <View className="bg-card p-4 rounded-xl border border-border items-center">
-          <Text className="text-xs font-semibold text-muted-foreground">
+        <View className="items-center rounded-2xl bg-muted p-4">
+          <Text className="text-center text-xs font-medium text-muted-foreground">
             {i18n.t('no_matching_features', `No matching features found for "${searchQuery}"`)}
           </Text>
         </View>

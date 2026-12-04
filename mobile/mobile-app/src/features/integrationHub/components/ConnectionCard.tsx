@@ -4,6 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Trash2, Lock, Edit2, ChevronRight } from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusVariant } from '@/components/ui/StatusBadge';
+import { Icon } from '@/components/ui/icon';
 import { IntegrationConnection } from '../services/integrationHubApi';
 
 interface ConnectionCardProps {
@@ -57,16 +58,16 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
         label: connection.status === 'disconnected' ? 'DISCONNECTED' : checkFailed ? 'NEEDS ATTENTION' : 'CONNECTED',
         variant: mapStatusVariant(),
       }}
-      rightContent={onPress ? <ChevronRight size={16} color="#9ca3af" /> : undefined}
+      rightContent={onPress ? <Icon as={ChevronRight} size={16} className="text-muted-foreground" /> : undefined}
       onPress={() => onPress && onPress(connection)}
-      className="mb-2.5 p-3 bg-card border border-border/70 rounded-2xl shadow-xs"
+      className="mb-3"
     >
       {/* Sub-Metadata Footer Row matching User Management / Role Card */}
-      <View className="mt-1 pt-2 border-t border-border/40 flex-row items-center justify-between">
-        <View className="flex-row items-center gap-1.5">
-          <View className="flex-row items-center gap-1 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
-            <Lock size={10} color="#d97706" />
-            <Text className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
+      <View className="mt-1 flex-row items-center justify-between gap-2 border-t border-border/60 pt-3">
+        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-1 rounded-md bg-warning-soft px-2 py-1">
+            <Icon as={Lock} size={12} className="text-warning" />
+            <Text className="text-2xs font-bold text-warning" numberOfLines={1}>
               Encrypted Key Active
             </Text>
           </View>
@@ -78,22 +79,24 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
             <TouchableOpacity
               onPress={() => onEdit(connection)}
               activeOpacity={0.7}
-              className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 active:bg-blue-500/20 items-center justify-center"
+              hitSlop={6}
+              className="h-9 w-9 items-center justify-center rounded-lg bg-muted"
               accessibilityRole="button"
               accessibilityLabel="Edit Connection Label"
             >
-              <Edit2 size={13} color="#2563eb" />
+              <Icon as={Edit2} size={16} className="text-foreground" />
             </TouchableOpacity>
           )}
 
           <TouchableOpacity
             onPress={() => onDisconnect(connection)}
             activeOpacity={0.7}
-            className="w-7 h-7 rounded-lg bg-red-500/10 border border-red-500/20 active:bg-red-500/20 items-center justify-center"
+            hitSlop={6}
+            className="h-9 w-9 items-center justify-center rounded-lg bg-danger-soft"
             accessibilityRole="button"
             accessibilityLabel="Disconnect Integration"
           >
-            <Trash2 size={13} color="#dc2626" />
+            <Icon as={Trash2} size={16} className="text-danger" />
           </TouchableOpacity>
         </View>
       </View>

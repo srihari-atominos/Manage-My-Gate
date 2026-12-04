@@ -35,18 +35,18 @@ export const IconButton = ({
   };
 
   const variantClasses = {
-    default: 'bg-card border border-border',
-    primary: 'bg-primary',
-    secondary: 'bg-secondary border border-border',
-    outline: 'bg-card border border-border',
-    ghost: 'bg-transparent',
-    destructive: 'bg-destructive',
+    default: 'bg-card border border-border/60 shadow-xs active:bg-muted',
+    primary: 'bg-primary active:bg-primary-strong',
+    secondary: 'bg-secondary active:opacity-85',
+    outline: 'bg-card border border-input active:bg-muted',
+    ghost: 'bg-transparent active:bg-muted',
+    destructive: 'bg-destructive active:opacity-90',
   };
 
   const iconColors = {
     default: 'text-foreground',
     primary: 'text-primary-foreground',
-    secondary: 'text-foreground',
+    secondary: 'text-secondary-foreground',
     outline: 'text-foreground',
     ghost: 'text-foreground',
     destructive: 'text-destructive-foreground',

@@ -127,8 +127,8 @@ export function BookingDetailModal({
 
         {/* Footer CTAs */}
         <View className="mt-1 mb-2">
-          <Button variant="default" onPress={onClose} className="w-full bg-primary py-3">
-            <Text className="text-white font-bold text-sm">Close</Text>
+          <Button variant="default" onPress={onClose} className="w-full">
+            <Text className="text-sm font-bold text-primary-foreground">Close</Text>
           </Button>
         </View>
       </View>

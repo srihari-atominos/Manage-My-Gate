@@ -133,8 +133,8 @@ export const VillaFormModal: React.FC<VillaFormModalProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title={isEditing ? 'Edit Unit Details' : 'Create New Unit'}>
       <View className="gap-3.5 py-2 pb-6">
         {generalError && (
-          <View className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl mb-2">
-            <Text className="text-xs font-semibold text-destructive">{generalError}</Text>
+          <View accessibilityRole="alert" className="mb-2 rounded-xl border border-danger/20 bg-danger-soft p-3">
+            <Text className="text-xs font-semibold text-danger">{generalError}</Text>
           </View>
         )}
 

@@ -1,9 +1,12 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '../ui/text';
+import { Button } from '../ui/button';
 import { SlidersHorizontal } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
 import FeatureIcon from '../ui/FeatureIcon';
+import { AdaptiveGrid } from '../ds/AdaptiveGrid';
+import { useTheme } from '../../lib/theme/useTheme';
+import type { ColumnSpec } from '../../lib/theme/responsive';
 import ActionTile from './ActionTile';
 import { FeatureItem } from '../../src/features/dashboard/dashboardService';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
@@ -16,18 +19,22 @@ interface QuickActionsGridProps {
   equippedFeatures?: FeatureItem[];
   onOpenCustomise: () => void;
   onTilePress?: (tileId: string) => void;
+  /** Grid columns. Defaults to 3 on small phones, 4 on phones, one row on tablets. */
+  columns?: number | ColumnSpec;
 }
+
+const DEFAULT_COLUMNS: ColumnSpec = { compact: 3, phone: 4, tablet: 7, tabletLandscape: 7 };
 
 export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   activeFeatureIds,
   equippedFeatures: propEquippedFeatures,
   onOpenCustomise,
   onTilePress,
+  columns = DEFAULT_COLUMNS,
 }) => {
   const { user } = useAuth();
   const { t, tFeatureName, tFeatureSubtitle, language } = useTranslation();
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors } = useTheme();
 
   // Permitted features for the user's role (up to 7 cards, plus View More).
   const displayFeatures = React.useMemo(() => {
@@ -66,41 +73,36 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   }, [propEquippedFeatures, activeFeatureIds, user, language]);
 
   return (
-    <View className="my-3 gap-5">
-      {/* Section Header with Customise Button */}
-      <View className="flex-row items-center justify-between px-1">
+    <View className="gap-3">
+      {/* Section header with Customise button */}
+      <View className="flex-row items-center justify-between gap-3">
         <Text
-          style={{ fontFamily: 'HankenGrotesk_700Bold' }}
-          className="font-bold text-lg phone-md:text-xl tracking-tight text-foreground">
+          accessibilityRole="header"
+          numberOfLines={1}
+          className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
           {t('quick_actions', 'Quick Actions')}
         </Text>
 
-        <TouchableOpacity
+        <Button
+          variant="outline"
+          size="sm"
+          leftIcon={SlidersHorizontal}
           onPress={onOpenCustomise}
-          activeOpacity={0.75}
-          className="shadow-2xs min-h-11 flex-row items-center gap-1.5 rounded-full border border-border/80 bg-card px-3.5 py-1.5"
-          accessibilityRole="button"
+          className="shrink-0 rounded-full"
           accessibilityLabel={t('customise', 'Customise')}>
-          <SlidersHorizontal size={14} color={isDark ? '#E5E7EB' : '#111827'} strokeWidth={2.4} />
-          <Text className="font-extrabold text-[13px] text-foreground">
-            {t('customise', 'Customise')}
-          </Text>
-        </TouchableOpacity>
+          {t('customise', 'Customise')}
+        </Button>
       </View>
 
-      {/* Four quick actions per row keeps the dashboard aligned with the customiser. */}
-      <View className="flex-row flex-wrap justify-start gap-x-[2%] gap-y-4">
+      <AdaptiveGrid columns={columns} gap={10}>
         {displayFeatures.map((tile) => {
           const meta = ALL_AVAILABLE_FEATURES.find((f) => f.id === tile.id);
           const iconName = meta?.iconName || tile.iconName;
-          const colorIcon = meta?.colorIcon || tile.colorIcon || '#EA580C';
           return (
             <ActionTile
               key={tile.id}
-              containerClassName="w-[23.5%]"
-              icon={
-                <FeatureIcon iconName={iconName} color={colorIcon} size={26} strokeWidth={2.0} />
-              }
+              containerClassName="w-full grow"
+              icon={<FeatureIcon iconName={iconName} color={colors.primary} size={22} strokeWidth={2} />}
               label={tFeatureName(tile.id, meta?.name || tile.name)}
               subtitle={tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle)}
               metaValue={tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle)}
@@ -108,7 +110,7 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
             />
           );
         })}
-      </View>
+      </AdaptiveGrid>
     </View>
   );
 };

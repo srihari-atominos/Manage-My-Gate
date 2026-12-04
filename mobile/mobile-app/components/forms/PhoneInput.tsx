@@ -14,6 +14,8 @@ import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import { cn } from '../../lib/utils';
 import { Text } from '../ui/text';
 import { useTranslation } from '../../src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 import {
   examplePhone,
   getDefaultPhoneCountry,
@@ -101,6 +103,8 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   wrapperStyle,
 }) => {
   const { translateText } = useTranslation();
+  const { colors } = useTheme();
+  const { dialogMaxWidth } = useResponsive();
   const isGlass = variant === 'glass';
   const isNavy = variant === 'navy';
   const [selectedCountry, setSelectedCountry] = useState<PhoneCountry>(() =>
@@ -177,24 +181,24 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   return (
     <View className={cn('w-full', containerClassName)}>
       {Boolean(label) && (
-        <View className="flex-row items-center justify-between mb-1.5">
-          <Text className={cn(isGlass ? 'text-sm font-medium text-foreground' : 'text-foreground font-bold font-sans text-[15px] ms-1', labelClassName)}>
+        <View className="mb-1.5 flex-row items-center justify-between gap-2">
+          <Text className={cn('min-w-0 flex-1 text-xs font-semibold text-foreground', labelClassName)}>
             {label}
             {required && !label?.includes('*') && (
-              <Text className="text-destructive font-bold"> *</Text>
+              <Text className="text-xs font-semibold text-danger"> *</Text>
             )}
           </Text>
           {showCount && currentLength > 0 && (
             <View className="flex-row items-center gap-1">
               {isComplete ? (
                 <View className="flex-row items-center gap-1">
-                  <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400" />
-                  <Text className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 size={14} color={colors.success} />
+                  <Text className="text-2xs font-semibold text-success">
                     {currentLength} digits
                   </Text>
                 </View>
               ) : (
-                <Text className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                <Text className="text-2xs font-medium text-warning">
                   {currentLength}/{maxDigits} digits
                 </Text>
               )}
@@ -206,16 +210,17 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       <View
         style={wrapperStyle}
         className={cn(
-          'flex-row items-center border px-3.5 min-h-[48px] py-1 shadow-2xs transition-colors',
+          'min-h-[52px] flex-row items-center rounded-xl border px-3.5',
           isNavy
-            ? 'bg-[#172238] border-[#46516A] rounded-[16px] min-h-[52px]'
+            ? 'border-white/20 bg-navy'
             : isGlass
-            ? 'rounded-2xl bg-white/75 dark:bg-[#292524]/75 border-white/80 dark:border-white/20 py-2.5 backdrop-blur-sm'
-            : 'rounded-2xl bg-card border-border/80',
-          isFocused && !error && (isNavy ? 'border-[#FF8C1A]' : 'border-border/80 bg-card'),
-          (isIncomplete || isInvalid) && !error && !isGlass && !isNavy && 'border-amber-500/80 bg-amber-500/5',
-          isComplete && !error && !isGlass && !isNavy && 'border-emerald-500/80 bg-emerald-500/5',
-          Boolean(error) && 'border-destructive bg-destructive/5 shadow-sm',
+            ? 'border-border bg-card/80'
+            : 'border-input bg-card',
+          !editable && !isNavy && 'bg-muted',
+          isFocused && !error && 'border-[1.5px] border-primary',
+          (isIncomplete || isInvalid) && !error && !isGlass && !isNavy && !isFocused && 'border-warning',
+          isComplete && !error && !isGlass && !isNavy && !isFocused && 'border-success',
+          Boolean(error) && 'border-[1.5px] border-danger',
           className
         )}
       >
@@ -224,24 +229,23 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           onPress={() => setIsPickerVisible(true)}
           disabled={!editable}
           className={cn(
-            "flex-row items-center me-2.5 pe-2.5 border-e",
-            isNavy ? "border-[#46516A]" : "border-border/80",
+            'min-h-touch flex-row items-center gap-1 border-e me-2.5 pe-2.5',
+            isNavy ? 'border-white/20' : 'border-border',
             dividerClassName,
-            !editable && "opacity-80"
+            !editable && 'opacity-80'
           )}
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={`Selected country ${selectedCountry.name}, dial code ${selectedCountry.dialCode}. Tap to change.`}
           testID={testID ? `${testID}-country` : undefined}
         >
-          <Text className="text-base me-1">{selectedCountry.flag}</Text>
-          <Text className={cn('text-xs font-bold me-1', isNavy ? 'text-white' : 'text-foreground', codeClassName)}>
+          <Text className="text-base">{selectedCountry.flag}</Text>
+          <Text className={cn('text-sm font-semibold', isNavy ? 'text-navy-foreground' : 'text-foreground', codeClassName)}>
             {selectedCountry.dialCode}
           </Text>
           <ChevronDown
-            size={14}
-            color={chevronColor || (isNavy ? '#A0A8BA' : undefined)}
-            className={chevronColor || isNavy ? undefined : 'text-muted-foreground'}
+            size={16}
+            color={chevronColor || (isNavy ? colors.subtle : colors.mutedForeground)}
           />
         </TouchableOpacity>
 
@@ -259,9 +263,9 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
             <RNTextInput
               editable={editable}
               className={cn(
-                'flex-1 self-stretch min-h-[44px] py-3 outline-none focus:outline-none focus-visible:outline-none',
-                isNavy ? 'text-white text-[15px]' : isGlass ? 'text-foreground text-sm' : 'text-foreground text-[16px]',
-                !hasFontFamily && 'font-sans',
+                'min-h-[44px] min-w-0 flex-1 self-stretch py-3 text-sm outline-none focus:outline-none focus-visible:outline-none',
+                isNavy ? 'text-navy-foreground' : 'text-foreground',
+                !hasFontFamily && 'font-medium',
                 !editable && 'opacity-80',
                 inputClassName
               )}
@@ -271,18 +275,18 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                   outlineStyle: 'none',
                   outlineWidth: 0,
                   outlineColor: 'transparent',
-                  color: isNavy ? '#FFFFFF' : undefined, 
+                  color: isNavy ? colors.onNavy : undefined,
                   includeFontPadding: false,
                   paddingVertical: 0,
                   textAlignVertical: 'center',
                 } as any,
                 style,
               ]}
-              selectionColor={isNavy ? '#FF8C1A' : undefined}
-              cursorColor={isNavy ? '#FF8C1A' : undefined}
+              selectionColor={isNavy ? colors.primary : undefined}
+              cursorColor={isNavy ? colors.primary : undefined}
               keyboardType="phone-pad"
               placeholder={placeholder ? translateText(placeholder) : (typeof examplePhone === 'function' ? examplePhone(selectedCountry.code) : undefined) || '99887 76655'}
-              placeholderTextColor={placeholderTextColor || (isNavy ? '#A0A8BA' : '#737c88')}
+              placeholderTextColor={placeholderTextColor || colors.subtle}
               value={nationalNumber}
               onFocus={() => {
                 setIsFocused(true);
@@ -308,34 +312,39 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
         })()}
 
         {isComplete && !error && !rightElement && (
-          <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400 ms-2" />
+          <View className="ms-2">
+            <CheckCircle2 size={20} color={colors.success} />
+          </View>
         )}
         {rightElement ? <View className="ms-2">{rightElement}</View> : null}
       </View>
 
       {Boolean(error) && (
-        <View className={cn('flex-row items-center mt-1 ms-1 gap-1', feedbackContainerClassName)}>
-          {!isGlass && <AlertCircle size={12} className="text-destructive shrink-0" />}
-          <Text className={cn('text-xs text-destructive font-semibold', errorClassName)}>{error}</Text>
+        <View
+          className={cn('mt-1.5 ms-0.5 flex-row items-center gap-1.5', feedbackContainerClassName)}
+          accessibilityRole="alert"
+        >
+          {!isGlass && <AlertCircle size={14} color={colors.danger} />}
+          <Text className={cn('min-w-0 flex-1 text-xs font-medium text-danger', errorClassName)}>{error}</Text>
         </View>
       )}
 
       {!error && isIncomplete && (
-        <View className={cn('flex-row items-center mt-1.5 ms-1 gap-1', helperContainerClassName)}>
-          <Text className={cn('text-[11px] text-amber-600 dark:text-amber-400 font-medium', helperClassName)}>
+        <View className={cn('mt-1.5 ms-0.5 flex-row items-center gap-1', helperContainerClassName)}>
+          <Text className={cn('text-xs font-medium text-warning', helperClassName)}>
             Enter {Math.max(0, maxDigits - currentLength)} more digit{Math.max(0, maxDigits - currentLength) !== 1 ? 's' : ''} to complete.
           </Text>
         </View>
       )}
 
       {!error && isInvalid && (
-        <Text className="mt-1 text-[11px] text-amber-600 dark:text-amber-400 font-medium ms-1">
+        <Text className="mt-1.5 ms-0.5 text-xs font-medium text-warning">
           Check this number for {selectedCountry.name}.
         </Text>
       )}
 
       {!error && !isIncomplete && !isInvalid && Boolean(helperText) && (
-        <Text className="mt-1 text-[11px] text-muted-foreground ms-1">{helperText}</Text>
+        <Text className="mt-1.5 ms-0.5 text-xs font-medium text-muted-foreground">{helperText}</Text>
       )}
 
       {/* Country Selection Modal */}
@@ -355,31 +364,33 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           style={{ flex: 1 }}
         >
           <Pressable
-            className="flex-1 bg-black/50 justify-center items-center p-4"
+            className="flex-1 items-center justify-center p-4"
+            style={{ backgroundColor: colors.overlay }}
             onPress={() => {
               setIsPickerVisible(false);
               setSearchQuery('');
             }}
           >
             <Pressable
-              className="w-full max-w-sm bg-card border border-border rounded-2xl p-4 shadow-xl max-h-[480px]"
+              className="max-h-[480px] w-full rounded-3xl bg-popover p-4 shadow-2xl"
+              style={{ maxWidth: Math.min(dialogMaxWidth, 400) }}
               onPress={(e) => e.stopPropagation()}
             >
-              <Text className="text-base font-bold text-foreground mb-2 px-1">Select Country</Text>
+              <Text className="mb-3 px-1 text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
+                Select Country
+              </Text>
 
-              <View className="mb-3 rounded-2xl border border-border/40 bg-card p-2 shadow-sm">
-                <View className="h-11 flex-row items-center rounded-xl border border-border/80 bg-background/70 px-3.5 shadow-2xs">
-                  <Search size={18} className="text-muted-foreground me-2.5" />
-                  <RNTextInput
-                    className="h-full min-w-0 flex-1 p-0 font-sans text-[13px] font-medium text-foreground"
-                    style={{ outlineStyle: 'none', includeFontPadding: false, textAlignVertical: 'center' } as any}
-                    placeholder={translateText('Search country or code...')}
-                    placeholderTextColor="#737c88"
-                    value={searchQuery}
-                    onChangeText={setSearchQuery}
-                    autoCapitalize="none"
-                  />
-                </View>
+              <View className="mb-3 min-h-[48px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5">
+                <Search size={20} color={colors.mutedForeground} />
+                <RNTextInput
+                  className="h-full min-w-0 flex-1 p-0 text-sm font-medium text-foreground"
+                  style={{ outlineStyle: 'none', includeFontPadding: false, textAlignVertical: 'center' } as any}
+                  placeholder={translateText('Search country or code...')}
+                  placeholderTextColor={colors.subtle}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  autoCapitalize="none"
+                />
               </View>
 
               <FlatList
@@ -392,19 +403,21 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                   <TouchableOpacity
                     onPress={() => handleCountrySelect(item)}
                     className={cn(
-                      'flex-row items-center justify-between p-2.5 rounded-xl mb-1',
+                      'mb-1 min-h-[52px] flex-row items-center justify-between rounded-xl px-3 py-2',
                       selectedCountry.code === item.code ? 'bg-primary/10' : 'active:bg-muted'
                     )}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: selectedCountry.code === item.code }}
                   >
-                    <View className="flex-row items-center flex-1">
-                      <Text className="text-2xl me-3">{item.flag}</Text>
-                      <View className="flex-1">
-                        <Text className="text-sm font-semibold text-foreground">{item.name}</Text>
+                    <View className="min-w-0 flex-1 flex-row items-center">
+                      <Text className="me-3 text-2xl">{item.flag}</Text>
+                      <View className="min-w-0 flex-1">
+                        <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{item.name}</Text>
                         <Text className="text-xs text-muted-foreground">{item.dialCode}</Text>
                       </View>
                     </View>
                     {selectedCountry.code === item.code && (
-                      <Check size={18} className="text-primary" />
+                      <Check size={20} color={colors.primary} />
                     )}
                   </TouchableOpacity>
                 )}

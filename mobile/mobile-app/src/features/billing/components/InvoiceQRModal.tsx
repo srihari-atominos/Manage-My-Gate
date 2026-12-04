@@ -62,18 +62,18 @@ export const InvoiceQRModal: React.FC<InvoiceQRModalProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title="Invoice QR Pass">
       <View className="items-center py-2 gap-4">
         {/* Unit & Invoice Metadata Banner */}
-        <View className="w-full bg-muted/40 border border-border/70 rounded-2xl p-3.5">
+        <View className="w-full bg-muted rounded-2xl p-3.5">
           <View className="flex-row items-center justify-between mb-1.5">
             <View className="flex-row items-center gap-1.5">
               <Building2 size={16} className="text-primary" />
-              <Text className="text-sm font-bold text-foreground">{unitStr}</Text>
+              <Text className="text-sm font-semibold text-foreground">{unitStr}</Text>
             </View>
             <StatusBadge label={statusStr.replace(/_/g, ' ')} variant={statusVariant} size="sm" />
           </View>
 
-          <View className="flex-row items-center justify-between pt-2 border-t border-border/40">
+          <View className="flex-row items-center justify-between pt-2 border-t border-border">
             <View>
-              <Text className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+              <Text className="text-micro uppercase font-bold text-muted-foreground tracking-widest">
                 Invoice Number
               </Text>
               <Text className="text-xs font-bold text-foreground font-mono mt-0.5">
@@ -82,10 +82,10 @@ export const InvoiceQRModal: React.FC<InvoiceQRModalProps> = ({
             </View>
 
             <View className="items-end">
-              <Text className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+              <Text className="text-micro uppercase font-bold text-muted-foreground tracking-widest">
                 Amount Due
               </Text>
-              <Text className="text-base font-extrabold text-foreground mt-0.5">
+              <Text className="text-base font-semibold text-foreground mt-0.5">
                 ₹{totalAmount.toLocaleString('en-IN')}
               </Text>
             </View>
@@ -100,11 +100,11 @@ export const InvoiceQRModal: React.FC<InvoiceQRModalProps> = ({
         />
 
         {/* Front-Desk Settlement Instruction */}
-        <View className="flex-row items-start gap-2 bg-primary/10 border border-primary/20 rounded-xl p-3 w-full">
-          <ShieldCheck size={18} className="text-primary mt-0.5 shrink-0" />
+        <View className="flex-row items-start gap-2.5 bg-info-soft border border-info/20 rounded-xl p-3 w-full">
+          <ShieldCheck size={18} className="text-info mt-0.5 shrink-0" />
           <View className="flex-1">
-            <Text className="text-xs font-bold text-primary">Front-Desk Fast Checkout</Text>
-            <Text className="text-[11px] text-muted-foreground mt-0.5 leading-4">
+            <Text className="text-xs font-semibold text-foreground">Front-Desk Fast Checkout</Text>
+            <Text className="text-2xs font-medium text-muted-foreground mt-0.5">
               Present this QR code to the society manager or counter staff to settle cash/cheque dues without typing.
             </Text>
           </View>

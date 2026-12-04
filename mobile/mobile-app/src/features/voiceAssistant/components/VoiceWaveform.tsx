@@ -9,6 +9,8 @@ import Animated, {
   useReducedMotion,
   Easing,
 } from 'react-native-reanimated';
+import { palette, radius } from '@/lib/theme/tokens';
+import { useTheme } from '@/lib/theme/useTheme';
 import { VoiceAssistantStatus } from '../store/voiceAssistantSlice';
 
 interface VoiceWaveformProps {
@@ -22,6 +24,7 @@ const WaveformBar: React.FC<{
   status: VoiceAssistantStatus;
   reducedMotion: boolean;
 }> = ({ index, status, reducedMotion }) => {
+  const { colors } = useTheme();
   const scale = useSharedValue(0.3);
 
   const isActive =
@@ -39,7 +42,7 @@ const WaveformBar: React.FC<{
     }
 
     const duration = isSpeaking ? 300 + (index % 3) * 120 : 600 + (index % 4) * 150;
-    const targetScale = isSpeaking ? 0.95 : 0.65;
+    const targetScale = isSpeaking ? 0.85 : 0.6;
 
     scale.value = withRepeat(
       withSequence(
@@ -57,25 +60,25 @@ const WaveformBar: React.FC<{
     };
   });
 
-  const getBarColorHex = () => {
-    if (status === 'error' || status === 'permission_denied') return '#f43f5e';
-    if (status === 'muted') return '#94a3b8';
-    if (status === 'speaking') return '#6366f1';
-    if (status === 'listening') return '#10b981';
-    if (status === 'transcribing' || status === 'processing' || status === 'thinking') return '#eab308';
-    if (status === 'awaiting_confirmation') return '#f59e0b';
-    return '#3b82f6';
+  // Drawn on a navy stage: orange is reserved for listening, the assistant
+  // speaks in white, and every other state is a dimmed white.
+  const isDimmed = status !== 'listening' && status !== 'speaking' && status !== 'error' && status !== 'permission_denied';
+  const getBarColor = () => {
+    if (status === 'error' || status === 'permission_denied') return palette.dark.danger;
+    if (status === 'listening') return colors.primary;
+    return colors.onNavy;
   };
 
   return (
     <Animated.View
       style={[
         {
-          width: 6,
-          height: 44,
-          borderRadius: 999,
+          width: 5,
+          height: 40,
+          borderRadius: radius.full,
           marginHorizontal: 4,
-          backgroundColor: getBarColorHex(),
+          backgroundColor: getBarColor(),
+          opacity: isDimmed ? 0.45 : 1,
         },
         animatedStyle,
       ]}
@@ -93,7 +96,7 @@ export const VoiceWaveform: React.FC<VoiceWaveformProps> = ({
   return (
     <View
       testID={testID}
-      className="flex-row items-center justify-center h-16 py-2"
+      className="h-14 flex-row items-center justify-center"
       accessibilityRole="image"
       accessibilityLabel={`Voice audio visualization, status is ${status}`}
     >

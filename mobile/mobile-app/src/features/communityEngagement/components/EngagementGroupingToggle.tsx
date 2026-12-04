@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { Megaphone, BarChart3, Layers } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { cn } from '@/lib/utils';
@@ -41,39 +42,40 @@ export const EngagementGroupingToggle: React.FC<EngagementGroupingToggleProps> =
   ];
 
   return (
-    <View className="px-4 py-2 bg-transparent">
+    <View className="px-4 py-2">
       <View className="flex-row items-center gap-2">
         {modes.map((item) => {
           const isSelected = mode === item.id;
-          const Icon = item.icon;
           return (
             <Pressable
               key={item.id}
               onPress={() => onModeChange(item.id)}
               className={cn(
-                'flex-1 flex-col items-center justify-center py-2 px-1.5 rounded-xl border min-h-[58px] shadow-2xs active:opacity-85',
+                'min-h-[60px] flex-1 items-center justify-center rounded-xl border px-1.5 py-2',
                 isSelected
-                  ? 'border-primary bg-primary'
-                  : 'border-border/80 bg-card active:bg-secondary/60'
+                  ? 'border-primary bg-primary active:bg-primary-strong'
+                  : 'border-border/60 bg-card shadow-xs active:bg-muted'
               )}
               accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`${item.label}, ${item.count}`}
             >
-              <View className="flex-row items-center justify-center gap-1.5 mb-1">
+              <View className="mb-1 flex-row items-center justify-center gap-1.5">
                 <Icon
-                  size={14}
-                  className={isSelected ? 'text-white' : 'text-primary'}
+                  as={item.icon}
+                  size={16}
+                  className={isSelected ? 'text-primary-foreground' : 'text-primary'}
                 />
                 <View
                   className={cn(
-                    'px-1.5 py-0.2 rounded-full items-center justify-center',
-                    isSelected ? 'bg-white/25' : 'bg-primary/10'
+                    'min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5',
+                    isSelected ? 'bg-primary-foreground/15' : 'bg-primary/10'
                   )}
                 >
                   <Text
                     className={cn(
-                      'text-[10.5px] font-bold font-sans',
-                      isSelected ? 'text-white' : 'text-primary'
+                      'text-2xs font-bold',
+                      isSelected ? 'text-primary-foreground' : 'text-primary-ink'
                     )}
                   >
                     {item.count}
@@ -83,8 +85,8 @@ export const EngagementGroupingToggle: React.FC<EngagementGroupingToggleProps> =
               <Text
                 numberOfLines={1}
                 className={cn(
-                  'text-[11.5px] font-semibold text-center leading-tight',
-                  isSelected ? 'text-white font-bold' : 'text-foreground'
+                  'text-center text-2xs leading-tight',
+                  isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-foreground'
                 )}
               >
                 {item.label}

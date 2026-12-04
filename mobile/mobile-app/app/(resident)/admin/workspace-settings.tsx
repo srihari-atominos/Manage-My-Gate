@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { TabBar } from '@/components/ui/TabBar';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { WorkspaceModulesForm } from '@/src/features/workspace/components/WorkspaceModulesForm';
 import { WorkspaceSettingsForm } from '@/src/features/workspace/components/WorkspaceSettingsForm';
 import { useTranslation } from '@/src/utils/i18n';
@@ -29,13 +30,15 @@ export default function WorkspaceSettingsScreen() {
         />
       </View>
       <ScrollView
-        className="flex-1 px-4 py-4"
+        className="flex-1"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingBottom: 60 }}
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: 60 }}
       >
-        {activeTab === 'modules' ? <WorkspaceModulesForm /> : <WorkspaceSettingsForm />}
+        <ResponsiveContainer size={activeTab === 'modules' ? 'reading' : 'form'}>
+          {activeTab === 'modules' ? <WorkspaceModulesForm /> : <WorkspaceSettingsForm />}
+        </ResponsiveContainer>
       </ScrollView>
     </ScreenShell>
   );

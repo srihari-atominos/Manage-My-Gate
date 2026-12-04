@@ -19,7 +19,7 @@ export const SectionDivider = ({
   if (!label) {
     return (
       <View
-        className={cn('h-[1px] w-full bg-slate-200 dark:bg-slate-800', className)}
+        className={cn('h-px w-full bg-border', className)}
         {...props}
       />
     );
@@ -27,19 +27,19 @@ export const SectionDivider = ({
 
   return (
     <View
-      className={cn('flex-row items-center justify-center my-4', className)}
+      className={cn('my-4 flex-row items-center justify-center', className)}
       {...props}
     >
-      <View className={cn('h-[1px] flex-1 bg-slate-200 dark:bg-slate-800', lineClassName)} />
+      <View className={cn('h-px flex-1 bg-border', lineClassName)} />
       <Text
         className={cn(
-          'mx-4 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400',
+          'mx-4 font-sans text-2xs font-semibold uppercase tracking-wider text-muted-foreground',
           labelClassName
         )}
       >
         {label}
       </Text>
-      <View className={cn('h-[1px] flex-1 bg-slate-200 dark:bg-slate-800', lineClassName)} />
+      <View className={cn('h-px flex-1 bg-border', lineClassName)} />
     </View>
   );
 };

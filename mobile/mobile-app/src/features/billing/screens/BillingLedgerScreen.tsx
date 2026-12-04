@@ -325,11 +325,11 @@ export function BillingLedgerScreen() {
       loading={hasLedgerPermission && loadingStates.fetchGrid && invoicesList.length === 0}>
       {!hasLedgerPermission ? (
         <View className="flex-1 items-center justify-center bg-background p-6">
-          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-            <Icon as={ShieldAlert} size={32} className="text-destructive" />
+          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-danger-soft">
+            <Icon as={ShieldAlert} size={32} className="text-danger" />
           </View>
-          <Text className="mb-2 text-center font-bold text-xl text-foreground">Access Denied</Text>
-          <Text className="mb-6 px-4 text-center text-sm text-muted-foreground">
+          <Text className="mb-2 text-center font-bold tracking-tight text-xl text-foreground">Access Denied</Text>
+          <Text className="mb-6 px-4 text-center text-sm font-medium text-muted-foreground">
             You do not have the required administrative permission (
             <Text className="font-bold font-mono text-xs">billing:dashboard</Text>) to inspect
             community ledgers.

@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import * as Location from 'expo-location';
-import { View, ScrollView, Modal, Pressable, TouchableOpacity, Alert, Platform, TextInput as RNTextInput, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Modal, Pressable, Alert, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useDispatch } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView, useTheme } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
 import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
@@ -34,10 +38,7 @@ import {
   UserRound,
   LocateFixed,
   Sparkles,
-  Plus,
   Check,
-  Navigation,
-  X,
 } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -51,6 +52,12 @@ import {
 import { reverseGeocodeCoords } from '@/src/features/profile/data/locationData';
 import { AppLoader } from '@/components/ui/AppLoader';
 
+/** Suggestion chips: ink when selected, hairline card otherwise (design system chip recipe). */
+const CHIP_BASE = 'min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 active:opacity-80';
+const CHIP_IDLE = 'border-border bg-card';
+const CHIP_SELECTED = 'border-foreground bg-foreground';
+const CHIP_HIT_SLOP = { top: 4, bottom: 4 };
+
 interface SelectedAvatarFile {
   uri: string;
   name?: string;
@@ -62,6 +69,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const dispatch = useDispatch();
   const { t, tRole } = useTranslation();
+  const { colors } = useTheme();
   const {
     user,
     dynamicUnit,
@@ -672,20 +680,19 @@ export default function ProfileScreen() {
       showBackButton={true}
       onBackPress={handleBack}
       headerRight={
-        <TouchableOpacity
+        <Pressable
           onPress={() => router.push('/(resident)/settings' as any)}
-          activeOpacity={0.7}
-          className="size-10 rounded-full bg-secondary border border-border items-center justify-center active:bg-muted"
+          className="h-11 w-11 items-center justify-center rounded-full bg-secondary active:bg-muted"
           accessibilityRole="button"
           accessibilityLabel={t('settings', 'Settings')}
         >
-          <Settings size={18} className="text-foreground" />
-        </TouchableOpacity>
+          <Icon as={Settings} size={20} className="text-foreground" />
+        </Pressable>
       }
     >
       <ScrollView
         className="flex-1"
-        contentContainerClassName="p-4 gap-4 pb-36"
+        contentContainerClassName="pt-4 pb-36"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -695,440 +702,421 @@ export default function ProfileScreen() {
         directionalLockEnabled={true}
         {...scrollHandlerProps}
       >
-        {/* Profile Hero Header Card with Avatar & Live Camera / Photo Trigger */}
-        <ProfileHeaderCard
-          name={displayName}
-          email={email || user?.email}
-          phone={phone || user?.phone}
-          unitName={isResidentRole ? dynamicUnit : undefined}
-          roleName={dynamicRole}
-          communityName={dynamicCommunity}
-          avatarUrl={avatarUri}
-          showCameraBadge={true}
-          isAvatarLoading={avatarUploading}
-          onAvatarPress={() => setShowPhotoOptions(true)}
-          onUnitPress={isResidentRole ? () => setVillaModalOpen(true) : undefined}
-        />
+        <ResponsiveContainer size="reading" className="gap-6">
+          {/* Profile Hero Header Card with Avatar & Live Camera / Photo Trigger */}
+          <EnterView index={0}>
+            <ProfileHeaderCard
+              name={displayName}
+              email={email || user?.email}
+              phone={phone || user?.phone}
+              unitName={isResidentRole ? dynamicUnit : undefined}
+              roleName={dynamicRole}
+              communityName={dynamicCommunity}
+              avatarUrl={avatarUri}
+              showCameraBadge={true}
+              isAvatarLoading={avatarUploading}
+              onAvatarPress={() => setShowPhotoOptions(true)}
+              onUnitPress={isResidentRole ? () => setVillaModalOpen(true) : undefined}
+            />
+          </EnterView>
 
-        {/* Section: Organisation, Role & Villa Switching */}
-        <View className="gap-2.5">
-          <Text className="text-base font-extrabold font-sans text-foreground px-1 tracking-tight">
-            {t('workspace_context', 'Organisation, Role & Villa')}
-          </Text>
+          {/* Section: Organisation, Role & Villa Switching */}
+          <EnterView index={1} className="gap-3">
+            <Text accessibilityRole="header" className="px-1 text-lg font-bold tracking-tight text-foreground">
+              {t('workspace_context', 'Organisation, Role & Villa')}
+            </Text>
 
-          <View className="bg-card border border-border/70 rounded-3xl p-5 shadow-2xs gap-4">
-            {/* Current Organisation */}
-            <View className="flex-row items-center justify-between gap-3">
-              <View className="flex-row items-center gap-3 flex-1">
-                <View className="size-10 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 items-center justify-center">
-                  <Building2 size={18} color="#6366f1" />
+            <View className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+              {/* Current Organisation */}
+              <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
+                <View className="h-11 w-11 items-center justify-center rounded-xl bg-info-soft">
+                  <Icon as={Building2} size={20} className="text-info" />
                 </View>
-                <View className="flex-1">
-                  <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     {t('current_organisation', 'Current Organisation')}
                   </Text>
-                  <Text className="text-base font-bold text-foreground mt-0.5" numberOfLines={1}>
+                  <Text className="mt-0.5 text-base font-semibold text-foreground" numberOfLines={1}>
                     {dynamicCommunity}
                   </Text>
                 </View>
               </View>
-            </View>
 
-            {/* Current Role */}
-            <View className="flex-row items-center justify-between gap-3">
-              <View className="flex-row items-center gap-3 flex-1">
-                <View className="size-10 rounded-2xl bg-primary/10 border border-primary/20 items-center justify-center">
-                  <ShieldCheck size={18} color="#03A9F4" />
+              <View className="ms-[72px] h-px bg-border" />
+
+              {/* Current Role */}
+              <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
+                <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                  <Icon as={ShieldCheck} size={20} className="text-primary" />
                 </View>
-                <View className="flex-1">
-                  <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     {t('current_role', 'Current Role')}
                   </Text>
-                  <Text className="text-base font-bold text-foreground mt-0.5" numberOfLines={1}>
+                  <Text className="mt-0.5 text-base font-semibold text-foreground" numberOfLines={1}>
                     {tRole(dynamicRole, dynamicRole)}
                   </Text>
                 </View>
               </View>
-            </View>
 
-            {/* Current Property Unit (Resident roles only) */}
-            {isResidentRole ? (
-              <Pressable
-                onPress={() => setVillaModalOpen(true)}
-                className="flex-row items-center justify-between gap-3 p-2 -m-2 rounded-2xl active:bg-secondary/60"
-                accessibilityRole="button"
-                accessibilityLabel={t('switch_unit', 'Switch Villa Unit')}
-              >
-                <View className="flex-row items-center gap-3 flex-1">
-                  <View className="size-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 items-center justify-center">
-                    <Home size={18} color="#10b981" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      {t('current_unit', 'Current Property Unit')}
-                    </Text>
-                    <Text className="text-base font-bold text-foreground mt-0.5" numberOfLines={1}>
-                      {dynamicUnit ? `Unit ${dynamicUnit}` : t('no_unit_assigned', 'No Unit Assigned')}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Explicit Switch Unit trigger button */}
-                <View className="flex-row items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    {t('switch', 'Switch')}
-                  </Text>
-                  <ChevronRight size={14} color="#10b981" />
-                </View>
-              </Pressable>
-            ) : null}
-
-            {/* Current Assignment (Security / Facility roles only) */}
-            {(isSecurity || isFacility) && dynamicAssignment ? (
-              <View className="flex-row items-center justify-between gap-3">
-                <View className="flex-row items-center gap-3 flex-1">
-                  <View className="size-10 rounded-2xl bg-sky-500/10 border border-sky-500/20 items-center justify-center">
-                    <MapPin size={18} color="#0ea5e9" />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      {t('current_assignment', 'Current Assignment')}
-                    </Text>
-                    <Text className="text-base font-bold text-foreground mt-0.5" numberOfLines={1}>
-                      {dynamicAssignment}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            ) : null}
-
-            {/* Action Buttons (Rendered if multiple switchable options exist) */}
-            {(hasMultipleOrgs || hasMultipleRoles || (isResidentRole && hasMultipleUnits) || hasMultipleAssignments) && (
-              <View className="flex-col gap-2.5 pt-2 border-t border-border/50">
-                {hasMultipleOrgs && (
-                  <Button
-                    variant="outline"
-                    size="default"
-                    className="w-full h-11 rounded-2xl border-indigo-500/40 bg-indigo-500/5 active:bg-indigo-500/10"
-                    onPress={() => setOrgModalOpen(true)}
-                  >
-                    <View className="flex-row items-center justify-center gap-2">
-                      <Building2 size={15} color="#6366f1" />
-                      <Text className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                        {t('switch_organisation', 'Switch Organisation')}
-                      </Text>
-                    </View>
-                  </Button>
-                )}
-
-                {hasMultipleRoles && (
-                  <Button
-                    variant="outline"
-                    size="default"
-                    className="w-full h-11 rounded-2xl border-primary/40 bg-primary/5 active:bg-primary/10"
-                    onPress={() => setRoleModalOpen(true)}
-                  >
-                    <View className="flex-row items-center justify-center gap-2">
-                      <ShieldCheck size={15} color="#03A9F4" />
-                      <Text className="text-xs font-bold text-primary">
-                        {t('switch_role', 'Switch Role')}
-                      </Text>
-                    </View>
-                  </Button>
-                )}
-
-                {isResidentRole && hasMultipleUnits && (
-                  <Button
-                    variant="outline"
-                    size="default"
-                    className="w-full h-11 rounded-2xl border-emerald-500/40 bg-emerald-500/5 active:bg-emerald-500/10"
+              {/* Current Property Unit (Resident roles only) */}
+              {isResidentRole ? (
+                <>
+                  <View className="ms-[72px] h-px bg-border" />
+                  <Pressable
                     onPress={() => setVillaModalOpen(true)}
+                    className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('switch_unit', 'Switch Villa Unit')}
                   >
-                    <View className="flex-row items-center justify-center gap-2">
-                      <Home size={15} color="#10b981" />
-                      <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        {t('switch_unit', 'Switch Villa Unit')}
+                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-success-soft">
+                      <Icon as={Home} size={20} className="text-success" />
+                    </View>
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-2xs font-medium text-muted-foreground">
+                        {t('current_unit', 'Current Property Unit')}
+                      </Text>
+                      <Text className="mt-0.5 text-base font-semibold text-foreground" numberOfLines={1}>
+                        {dynamicUnit ? `Unit ${dynamicUnit}` : t('no_unit_assigned', 'No Unit Assigned')}
                       </Text>
                     </View>
-                  </Button>
-                )}
 
-                {hasMultipleAssignments && (
-                  <Button
-                    variant="outline"
-                    size="default"
-                    className="w-full h-11 rounded-2xl border-sky-500/40 bg-sky-500/5 active:bg-sky-500/10 mt-1"
-                    onPress={() => setAssignmentModalOpen(true)}
-                  >
-                    <View className="flex-row items-center justify-center gap-2">
-                      <MapPin size={15} color="#0ea5e9" />
-                      <Text className="text-xs font-bold text-sky-600 dark:text-sky-400">
-                        {t('switch_assignment', 'Switch Assignment / Scope')}
+                    {/* Explicit Switch Unit trigger */}
+                    <View className="flex-row items-center gap-0.5">
+                      <Text className="text-xs font-bold text-primary-ink">
+                        {t('switch', 'Switch')}
+                      </Text>
+                      <Icon as={ChevronRight} size={16} className="text-primary-ink" />
+                    </View>
+                  </Pressable>
+                </>
+              ) : null}
+
+              {/* Current Assignment (Security / Facility roles only) */}
+              {(isSecurity || isFacility) && dynamicAssignment ? (
+                <>
+                  <View className="ms-[72px] h-px bg-border" />
+                  <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
+                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-info-soft">
+                      <Icon as={MapPin} size={20} className="text-info" />
+                    </View>
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-2xs font-medium text-muted-foreground">
+                        {t('current_assignment', 'Current Assignment')}
+                      </Text>
+                      <Text className="mt-0.5 text-base font-semibold text-foreground" numberOfLines={1}>
+                        {dynamicAssignment}
                       </Text>
                     </View>
-                  </Button>
-                )}
-              </View>
-            )}
-          </View>
-        </View>
+                  </View>
+                </>
+              ) : null}
 
-        {/* Section: Personal Details & Edit Form */}
-        <View className="gap-2.5">
-          <Text
-            className="text-base font-extrabold font-sans text-foreground px-1 tracking-tight"
-            style={{ fontWeight: 'bold' }}
-          >
-            {t('personal_details', 'Personal Details')}
-          </Text>
-
-          <View className="bg-card border border-border/70 rounded-3xl p-5 shadow-2xs gap-4">
-            <TextInput
-              label={t('full_name', 'Full Name')}
-              labelClassName="text-sm font-bold"
-              required
-              placeholder={t('full_name_placeholder', 'e.g. Jane Doe')}
-              value={name}
-              onChangeText={(val) => {
-                setName(val);
-                if (touched.name && !val.trim()) {
-                  setFieldErrors((prev) => ({ ...prev, name: t('name_required', 'Please enter your name.') }));
-                } else if (fieldErrors.name) {
-                  setFieldErrors((prev) => ({ ...prev, name: undefined }));
-                }
-              }}
-              onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
-              status={fieldErrors.name ? 'invalid' : touched.name && name.trim() ? 'valid' : 'idle'}
-              error={fieldErrors.name}
-              clearable
-              onClear={() => {
-                setName('');
-                setTouched((prev) => ({ ...prev, name: true }));
-                setFieldErrors((prev) => ({ ...prev, name: t('name_required', 'Please enter your name.') }));
-              }}
-            />
-
-            <TextInput
-              label={t('email_address', 'Email Address')}
-              labelClassName="text-sm font-bold"
-              value={email}
-              editable={false}
-              error={fieldErrors.email}
-              rightIcon={<Text className="text-[#F45A0A] font-bold text-sm me-2">{t('change', 'Change')}</Text>}
-              onRightIconPress={() => { setWizardType('email'); setWizardVisible(true); }}
-            />
-
-            <TextInput
-              label={t('phone_number', 'Phone Number')}
-              labelClassName="text-sm font-bold"
-              value={phone}
-              editable={false}
-              error={fieldErrors.phone}
-              rightIcon={<Text className="text-[#F45A0A] font-bold text-sm me-2">{t('change', 'Change')}</Text>}
-              onRightIconPress={() => { setWizardType('phone'); setWizardVisible(true); }}
-            />
-
-            {/* Directory Privacy Toggle */}
-            <View className="p-3.5 rounded-2xl bg-muted/30 border border-border/70 gap-1.5">
-              <View className="flex-row items-center gap-2">
-                <ShieldCheck size={16} className="text-primary shrink-0" />
-                <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
-                  {t('directory_privacy', 'Directory Privacy')}
-                </Text>
-              </View>
-              <ToggleSwitch
-                label={t('hide_phone_in_directory', 'Hide phone in Community Directory')}
-                description={t(
-                  'hide_phone_in_directory_desc',
-                  'Keep your phone number private so other community residents cannot view or call it from the directory.'
-                )}
-                value={!showPhoneInDirectory}
-                onValueChange={(hide) => setShowPhoneInDirectory(!hide)}
-              />
-            </View>
-
-            <View className="h-px bg-border/70" />
-
-            {/* Bio with suggestions */}
-            <View className="gap-2">
-              <TextInput
-                label={t('bio', 'Bio')}
-                labelClassName="text-sm font-bold"
-                placeholder={t('bio_placeholder', 'Tell your neighbours about yourself')}
-                value={bio}
-                onChangeText={setBio}
-                multiline
-                maxLength={500}
-                leftIcon={UserRound}
-              />
-              <View className="gap-1.5">
-                <View className="flex-row items-center gap-1.5 px-0.5">
-                  <Sparkles size={12} className="text-primary" />
-                  <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                    {t('quick_bio_suggestions', 'Quick Bio Suggestions')}
-                  </Text>
-                </View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-1.5 pb-0.5">
-                  {BIO_SUGGESTIONS.map((suggestion, idx) => (
-                    <Pressable
-                      key={idx}
-                      onPress={() => handleSelectBioSuggestion(suggestion)}
-                      className={`px-3 py-1.5 rounded-xl border me-1.5 active:opacity-75 ${
-                        bio === suggestion
-                          ? 'bg-primary/15 border-primary'
-                          : 'bg-card border-border/80'
-                      }`}
+              {/* Action Buttons (Rendered if multiple switchable options exist) */}
+              {(hasMultipleOrgs || hasMultipleRoles || (isResidentRole && hasMultipleUnits) || hasMultipleAssignments) && (
+                <View className="gap-2.5 border-t border-border p-4">
+                  {hasMultipleOrgs && (
+                    <Button
+                      variant="outline"
+                      size="default"
+                      className="w-full"
+                      leftIcon={Building2}
+                      onPress={() => setOrgModalOpen(true)}
                     >
-                      <Text className={`text-xs ${bio === suggestion ? 'text-primary font-bold' : 'text-muted-foreground font-medium'}`} numberOfLines={1}>
-                        {suggestion}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
-            </View>
-
-            {/* Work / Profession (Full Width) */}
-            <View className="gap-2">
-              <TextInput
-                containerClassName="w-full"
-                label={t('work', 'Work / Profession')}
-                labelClassName="text-sm font-bold"
-                placeholder={t('add_work', 'e.g. Software Engineer, Doctor, Architect')}
-                value={work}
-                onChangeText={setWork}
-                maxLength={120}
-                leftIcon={BriefcaseBusiness}
-              />
-              <View className="gap-1.5">
-                <View className="flex-row items-center gap-1.5 px-0.5">
-                  <Sparkles size={12} className="text-primary" />
-                  <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                    {t('popular_roles', 'Popular Roles')}
-                  </Text>
-                </View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-1.5 pb-0.5">
-                  {WORK_SUGGESTIONS.map((w) => (
-                    <Pressable
-                      key={w}
-                      onPress={() => handleSelectWorkSuggestion(w)}
-                      className={`px-3 py-1.5 rounded-xl border me-1.5 active:opacity-75 ${
-                        work === w
-                          ? 'bg-primary/15 border-primary'
-                          : 'bg-card border-border/80'
-                      }`}
-                    >
-                      <Text className={`text-xs ${work === w ? 'text-primary font-bold' : 'text-muted-foreground font-medium'}`}>
-                        {w}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </ScrollView>
-              </View>
-            </View>
-
-            {/* Hometown / Location (Full Width & Accessible) */}
-            <View className="gap-2">
-              <View className="flex-row items-center justify-between px-0.5">
-                <View className="flex-row items-center gap-1.5">
-                  <MapPin size={14} className="text-primary" />
-                  <Text className="text-sm font-bold font-sans text-foreground">
-                    {t('hometown', 'Hometown / Location')}
-                  </Text>
-                </View>
-                <Pressable
-                  onPress={() => setShowLocationModal(true)}
-                  className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 active:bg-primary/20"
-                >
-                  <LocateFixed size={12} className="text-primary" />
-                  <Text className="text-xs font-bold text-primary">
-                    {t('select_location', 'All Locations')} &gt;
-                  </Text>
-                </Pressable>
-              </View>
-
-              <TextInput
-                containerClassName="w-full"
-                placeholder={t('add_hometown', 'e.g. Bengaluru, Karnataka, India')}
-                value={hometown}
-                onChangeText={setHometown}
-                maxLength={120}
-                leftIcon={MapPin}
-                rightIcon={LocateFixed}
-                rightIconColor="#EA580C"
-                onRightIconPress={() => setShowLocationModal(true)}
-              />
-
-              {/* Location Shortcuts Row */}
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="pb-0.5" contentContainerClassName="gap-2 pe-4">
-                {/* 1. All Locations Picker trigger */}
-                <Pressable
-                  onPress={() => setShowLocationModal(true)}
-                  className="px-3 py-1.5 rounded-xl border border-primary/40 bg-primary/10 flex-row items-center gap-1.5 active:opacity-75"
-                >
-                  <MapPin size={13} className="text-primary" />
-                  <Text className="text-xs font-bold text-primary">
-                    {t('choose_location', 'Select Country / State')}
-                  </Text>
-                </Pressable>
-
-                {/* 2. Direct GPS auto-detect trigger */}
-                <Pressable
-                  onPress={handleQuickGpsDetect}
-                  disabled={isDetectingGps}
-                  className="px-3 py-1.5 rounded-xl border border-blue-500/40 bg-blue-500/10 flex-row items-center gap-1.5 active:opacity-75"
-                >
-                  {isDetectingGps ? (
-                    <AppLoader variant="inline" />
-                  ) : (
-                    <LocateFixed size={13} className="text-blue-600 dark:text-blue-400" />
+                      {t('switch_organisation', 'Switch Organisation')}
+                    </Button>
                   )}
-                  <Text className="text-xs font-bold text-blue-600 dark:text-blue-400">
-                    {isDetectingGps ? t('detecting', 'Detecting GPS...') : t('current_gps', 'Current GPS')}
-                  </Text>
-                </Pressable>
 
-                {/* 3. Popular Cities */}
-                {HOMETOWN_QUICK_SUGGESTIONS.map((ht) => {
-                  const cityName = ht.split(',')[0];
-                  const isSelected = hometown === ht;
-                  return (
-                    <Pressable
-                      key={ht}
-                      onPress={() => handleSelectHometown(ht)}
-                      className={`px-3 py-1.5 rounded-xl border me-1.5 active:opacity-75 ${
-                        isSelected
-                          ? 'bg-primary/15 border-primary'
-                          : 'bg-card border-border/80'
-                      }`}
+                  {hasMultipleRoles && (
+                    <Button
+                      variant="outline"
+                      size="default"
+                      className="w-full"
+                      leftIcon={ShieldCheck}
+                      onPress={() => setRoleModalOpen(true)}
                     >
-                      <Text className={`text-xs ${isSelected ? 'text-primary font-bold' : 'text-muted-foreground font-medium'}`}>
-                        {cityName}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
+                      {t('switch_role', 'Switch Role')}
+                    </Button>
+                  )}
+
+                  {isResidentRole && hasMultipleUnits && (
+                    <Button
+                      variant="outline"
+                      size="default"
+                      className="w-full"
+                      leftIcon={Home}
+                      onPress={() => setVillaModalOpen(true)}
+                    >
+                      {t('switch_unit', 'Switch Villa Unit')}
+                    </Button>
+                  )}
+
+                  {hasMultipleAssignments && (
+                    <Button
+                      variant="outline"
+                      size="default"
+                      className="w-full"
+                      leftIcon={MapPin}
+                      onPress={() => setAssignmentModalOpen(true)}
+                    >
+                      {t('switch_assignment', 'Switch Assignment / Scope')}
+                    </Button>
+                  )}
+                </View>
+              )}
             </View>
+          </EnterView>
 
+          {/* Section: Personal Details & Edit Form */}
+          <EnterView index={2} className="gap-3">
+            <Text accessibilityRole="header" className="px-1 text-lg font-bold tracking-tight text-foreground">
+              {t('personal_details', 'Personal Details')}
+            </Text>
 
+            <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <TextInput
+                label={t('full_name', 'Full Name')}
+                required
+                placeholder={t('full_name_placeholder', 'e.g. Jane Doe')}
+                value={name}
+                onChangeText={(val) => {
+                  setName(val);
+                  if (touched.name && !val.trim()) {
+                    setFieldErrors((prev) => ({ ...prev, name: t('name_required', 'Please enter your name.') }));
+                  } else if (fieldErrors.name) {
+                    setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                  }
+                }}
+                onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
+                status={fieldErrors.name ? 'invalid' : touched.name && name.trim() ? 'valid' : 'idle'}
+                error={fieldErrors.name}
+                clearable
+                onClear={() => {
+                  setName('');
+                  setTouched((prev) => ({ ...prev, name: true }));
+                  setFieldErrors((prev) => ({ ...prev, name: t('name_required', 'Please enter your name.') }));
+                }}
+              />
 
-            {profileSuccess && <SuccessToast message={profileSuccess} />}
+              <TextInput
+                label={t('email_address', 'Email Address')}
+                value={email}
+                editable={false}
+                error={fieldErrors.email}
+                rightIcon={<Text className="me-2 text-sm font-bold text-primary-ink">{t('change', 'Change')}</Text>}
+                onRightIconPress={() => { setWizardType('email'); setWizardVisible(true); }}
+              />
 
-            <Button
-              variant="default"
-              size="default"
-              loading={profileSaving}
-              disabled={profileSaving}
-              leftIcon={Save}
-              onPress={handleSaveProfile}
-              className="mt-2 h-12 rounded-2xl shadow-2xs"
-              textClassName="font-bold text-sm"
-            >
-              {t('save_profile_changes', 'Save Profile Changes')}
-            </Button>
-          </View>
-        </View>
+              <TextInput
+                label={t('phone_number', 'Phone Number')}
+                value={phone}
+                editable={false}
+                error={fieldErrors.phone}
+                rightIcon={<Text className="me-2 text-sm font-bold text-primary-ink">{t('change', 'Change')}</Text>}
+                onRightIconPress={() => { setWizardType('phone'); setWizardVisible(true); }}
+              />
+
+              {/* Directory Privacy Toggle */}
+              <View className="gap-1.5 rounded-xl bg-muted p-3.5">
+                <View className="flex-row items-center gap-2">
+                  <Icon as={ShieldCheck} size={16} className="shrink-0 text-primary" />
+                  <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
+                    {t('directory_privacy', 'Directory Privacy')}
+                  </Text>
+                </View>
+                <ToggleSwitch
+                  label={t('hide_phone_in_directory', 'Hide phone in Community Directory')}
+                  description={t(
+                    'hide_phone_in_directory_desc',
+                    'Keep your phone number private so other community residents cannot view or call it from the directory.'
+                  )}
+                  value={!showPhoneInDirectory}
+                  onValueChange={(hide) => setShowPhoneInDirectory(!hide)}
+                />
+              </View>
+
+              <View className="h-px bg-border" />
+
+              {/* Bio with suggestions */}
+              <View className="gap-2.5">
+                <TextInput
+                  label={t('bio', 'Bio')}
+                  placeholder={t('bio_placeholder', 'Tell your neighbours about yourself')}
+                  value={bio}
+                  onChangeText={setBio}
+                  multiline
+                  maxLength={500}
+                  leftIcon={UserRound}
+                />
+                <View className="gap-2">
+                  <View className="flex-row items-center gap-1.5 px-0.5">
+                    <Icon as={Sparkles} size={12} className="text-primary" />
+                    <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
+                      {t('quick_bio_suggestions', 'Quick Bio Suggestions')}
+                    </Text>
+                  </View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 pe-4">
+                    {BIO_SUGGESTIONS.map((suggestion, idx) => (
+                      <Pressable
+                        key={idx}
+                        onPress={() => handleSelectBioSuggestion(suggestion)}
+                        hitSlop={CHIP_HIT_SLOP}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: bio === suggestion }}
+                        className={cn(CHIP_BASE, bio === suggestion ? CHIP_SELECTED : CHIP_IDLE)}
+                      >
+                        <Text className={cn('text-xs font-semibold', bio === suggestion ? 'text-background' : 'text-foreground')} numberOfLines={1}>
+                          {suggestion}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                </View>
+              </View>
+
+              {/* Work / Profession (Full Width) */}
+              <View className="gap-2.5">
+                <TextInput
+                  containerClassName="w-full"
+                  label={t('work', 'Work / Profession')}
+                  placeholder={t('add_work', 'e.g. Software Engineer, Doctor, Architect')}
+                  value={work}
+                  onChangeText={setWork}
+                  maxLength={120}
+                  leftIcon={BriefcaseBusiness}
+                />
+                <View className="gap-2">
+                  <View className="flex-row items-center gap-1.5 px-0.5">
+                    <Icon as={Sparkles} size={12} className="text-primary" />
+                    <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
+                      {t('popular_roles', 'Popular Roles')}
+                    </Text>
+                  </View>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 pe-4">
+                    {WORK_SUGGESTIONS.map((w) => (
+                      <Pressable
+                        key={w}
+                        onPress={() => handleSelectWorkSuggestion(w)}
+                        hitSlop={CHIP_HIT_SLOP}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: work === w }}
+                        className={cn(CHIP_BASE, work === w ? CHIP_SELECTED : CHIP_IDLE)}
+                      >
+                        <Text className={cn('text-xs font-semibold', work === w ? 'text-background' : 'text-foreground')}>
+                          {w}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                </View>
+              </View>
+
+              {/* Hometown / Location (Full Width & Accessible) */}
+              <View className="gap-2.5">
+                <View className="flex-row items-center justify-between gap-2 px-0.5">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                    <Icon as={MapPin} size={14} className="text-primary" />
+                    <Text className="shrink text-xs font-semibold text-foreground" numberOfLines={1}>
+                      {t('hometown', 'Hometown / Location')}
+                    </Text>
+                  </View>
+                  <Pressable
+                    onPress={() => setShowLocationModal(true)}
+                    hitSlop={CHIP_HIT_SLOP}
+                    accessibilityRole="button"
+                    className="min-h-[32px] flex-row items-center gap-1 rounded-lg bg-secondary px-2.5 active:opacity-80"
+                  >
+                    <Icon as={LocateFixed} size={12} className="text-primary-ink" />
+                    <Text className="text-xs font-bold text-primary-ink">
+                      {t('select_location', 'All Locations')} &gt;
+                    </Text>
+                  </Pressable>
+                </View>
+
+                <TextInput
+                  containerClassName="w-full"
+                  placeholder={t('add_hometown', 'e.g. Bengaluru, Karnataka, India')}
+                  value={hometown}
+                  onChangeText={setHometown}
+                  maxLength={120}
+                  leftIcon={MapPin}
+                  rightIcon={LocateFixed}
+                  rightIconColor={colors.primary}
+                  onRightIconPress={() => setShowLocationModal(true)}
+                />
+
+                {/* Location Shortcuts Row */}
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 pe-4">
+                  {/* 1. All Locations Picker trigger */}
+                  <Pressable
+                    onPress={() => setShowLocationModal(true)}
+                    hitSlop={CHIP_HIT_SLOP}
+                    accessibilityRole="button"
+                    className={cn(CHIP_BASE, 'gap-1.5 border-transparent bg-secondary')}
+                  >
+                    <Icon as={MapPin} size={14} className="text-primary-ink" />
+                    <Text className="text-xs font-bold text-primary-ink">
+                      {t('choose_location', 'Select Country / State')}
+                    </Text>
+                  </Pressable>
+
+                  {/* 2. Direct GPS auto-detect trigger */}
+                  <Pressable
+                    onPress={handleQuickGpsDetect}
+                    disabled={isDetectingGps}
+                    hitSlop={CHIP_HIT_SLOP}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: isDetectingGps, busy: isDetectingGps }}
+                    className={cn(CHIP_BASE, 'gap-1.5 border-transparent bg-info-soft')}
+                  >
+                    {isDetectingGps ? (
+                      <AppLoader variant="inline" />
+                    ) : (
+                      <Icon as={LocateFixed} size={14} className="text-info" />
+                    )}
+                    <Text className="text-xs font-bold text-info">
+                      {isDetectingGps ? t('detecting', 'Detecting GPS...') : t('current_gps', 'Current GPS')}
+                    </Text>
+                  </Pressable>
+
+                  {/* 3. Popular Cities */}
+                  {HOMETOWN_QUICK_SUGGESTIONS.map((ht) => {
+                    const cityName = ht.split(',')[0];
+                    const isSelected = hometown === ht;
+                    return (
+                      <Pressable
+                        key={ht}
+                        onPress={() => handleSelectHometown(ht)}
+                        hitSlop={CHIP_HIT_SLOP}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: isSelected }}
+                        className={cn(CHIP_BASE, isSelected ? CHIP_SELECTED : CHIP_IDLE)}
+                      >
+                        <Text className={cn('text-xs font-semibold', isSelected ? 'text-background' : 'text-foreground')}>
+                          {cityName}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+
+              {profileSuccess && <SuccessToast message={profileSuccess} />}
+
+              <Button
+                variant="default"
+                size="lg"
+                loading={profileSaving}
+                disabled={profileSaving}
+                leftIcon={Save}
+                onPress={handleSaveProfile}
+                className="mt-2"
+              >
+                {t('save_profile_changes', 'Save Profile Changes')}
+              </Button>
+            </View>
+          </EnterView>
+        </ResponsiveContainer>
       </ScrollView>
 
       {/* Photo Picker Options Bottom Sheet Modal */}
@@ -1138,90 +1126,103 @@ export default function ProfileScreen() {
         animationType="fade"
         onRequestClose={() => setShowPhotoOptions(false)}
       >
-        <View className="flex-1 justify-end bg-black/50">
+        <View className="flex-1 justify-end bg-navy/50">
           <Pressable className="absolute inset-0" onPress={() => setShowPhotoOptions(false)} />
-          <View className="bg-card rounded-t-3xl overflow-hidden border-t border-border">
+          <View className="w-full max-w-[640px] self-center overflow-hidden rounded-t-3xl bg-popover">
             <SheetGrabHandle onClose={() => setShowPhotoOptions(false)} />
-            <Text className="text-lg font-extrabold text-foreground text-center py-2">
+            <Text accessibilityRole="header" className="py-2 text-center text-lg font-bold tracking-tight text-foreground">
               {t('profile_photo_options', 'Update Profile Photo')}
             </Text>
-            <View className="px-5 pb-5 gap-2.5">
-              {/* Option 1: Live Camera */}
-              <Pressable
-                onPress={handleTakePhoto}
-                className="flex-row items-center gap-3 px-4 py-3.5 bg-muted/20 rounded-2xl border border-border active:bg-muted/40"
-              >
-                <View className="size-11 rounded-xl bg-primary/10 border border-primary/20 items-center justify-center">
-                  <Camera size={20} className="text-primary" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-foreground">
-                    {t('take_photo', 'Take photo')}
-                  </Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5">
-                    {t('take_photo_desc', 'Capture an image with live camera')}
-                  </Text>
-                </View>
-              </Pressable>
+            <View className="gap-3 px-4 pb-5 pt-1">
+              <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+                {/* Option 1: Live Camera */}
+                <Pressable
+                  onPress={handleTakePhoto}
+                  accessibilityRole="button"
+                  className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
+                >
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                    <Icon as={Camera} size={20} className="text-primary" />
+                  </View>
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-semibold text-foreground">
+                      {t('take_photo', 'Take photo')}
+                    </Text>
+                    <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
+                      {t('take_photo_desc', 'Capture an image with live camera')}
+                    </Text>
+                  </View>
+                </Pressable>
 
-              {/* Option 2: Gallery */}
-              <Pressable
-                onPress={handleChooseFromGallery}
-                className="flex-row items-center gap-3 px-4 py-3.5 bg-muted/20 rounded-2xl border border-border active:bg-muted/40"
-              >
-                <View className="size-11 rounded-xl bg-violet-500/10 border border-violet-500/20 items-center justify-center">
-                  <ImageIcon size={20} className="text-violet-500" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-foreground">
-                    {t('choose_from_gallery', 'Choose from Gallery')}
-                  </Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5">
-                    {t('choose_from_gallery_desc', 'Select an existing image from your device')}
-                  </Text>
-                </View>
-              </Pressable>
+                <View className="ms-[72px] h-px bg-border" />
 
-              {/* Option 3: Upload from device */}
-              <Pressable
-                onPress={handlePickDocument}
-                className="flex-row items-center gap-3 px-4 py-3.5 bg-muted/20 rounded-2xl border border-border active:bg-muted/40"
-              >
-                <View className="size-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 items-center justify-center">
-                  <FileUp size={20} className="text-emerald-500" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-foreground">
-                    {t('upload_from_device', 'Upload from device')}
-                  </Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5">
-                    {t('upload_from_device_desc', 'Browse image files on device')}
-                  </Text>
-                </View>
-              </Pressable>
+                {/* Option 2: Gallery */}
+                <Pressable
+                  onPress={handleChooseFromGallery}
+                  accessibilityRole="button"
+                  className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
+                >
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-info-soft">
+                    <Icon as={ImageIcon} size={20} className="text-info" />
+                  </View>
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-semibold text-foreground">
+                      {t('choose_from_gallery', 'Choose from Gallery')}
+                    </Text>
+                    <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
+                      {t('choose_from_gallery_desc', 'Select an existing image from your device')}
+                    </Text>
+                  </View>
+                </Pressable>
 
-              {/* Option 4: Remove photo (Restore Default) */}
-              <Pressable
-                onPress={handleRemovePhoto}
-                className="flex-row items-center gap-3 px-4 py-3.5 bg-rose-500/10 rounded-2xl border border-rose-500/20 active:bg-rose-500/20"
-              >
-                <View className="size-11 rounded-xl bg-rose-500/15 border border-rose-500/30 items-center justify-center">
-                  <Trash2 size={20} className="text-rose-500" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-rose-600 dark:text-rose-400">
-                    {t('remove_photo', 'Remove photo')}
-                  </Text>
-                  <Text className="text-xs text-rose-500/80 mt-0.5">
-                    {t('remove_photo_desc', 'Remove custom photo and use default avatar')}
-                  </Text>
-                </View>
-              </Pressable>
+                <View className="ms-[72px] h-px bg-border" />
+
+                {/* Option 3: Upload from device */}
+                <Pressable
+                  onPress={handlePickDocument}
+                  accessibilityRole="button"
+                  className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
+                >
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-success-soft">
+                    <Icon as={FileUp} size={20} className="text-success" />
+                  </View>
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-semibold text-foreground">
+                      {t('upload_from_device', 'Upload from device')}
+                    </Text>
+                    <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
+                      {t('upload_from_device_desc', 'Browse image files on device')}
+                    </Text>
+                  </View>
+                </Pressable>
+
+                <View className="ms-[72px] h-px bg-border" />
+
+                {/* Option 4: Remove photo (Restore Default) */}
+                <Pressable
+                  onPress={handleRemovePhoto}
+                  accessibilityRole="button"
+                  className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-danger-soft"
+                >
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-danger-soft">
+                    <Icon as={Trash2} size={20} className="text-danger" />
+                  </View>
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-semibold text-danger">
+                      {t('remove_photo', 'Remove photo')}
+                    </Text>
+                    <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
+                      {t('remove_photo_desc', 'Remove custom photo and use default avatar')}
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
 
               {/* Cancel */}
               <Pressable
                 onPress={() => setShowPhotoOptions(false)}
-                className="items-center py-3 mt-1"
+                accessibilityRole="button"
+                className="min-h-touch items-center justify-center rounded-xl active:bg-muted"
               >
                 <Text className="text-sm font-semibold text-muted-foreground">
                   {t('cancel', 'Cancel')}

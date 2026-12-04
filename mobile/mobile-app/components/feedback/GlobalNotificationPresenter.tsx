@@ -19,6 +19,7 @@ import { resolveNotificationRoute } from '@/src/features/notification/utils/noti
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
 import { switchWorkspaceContextThunk } from '@/src/features/auth/store/authSlice';
 import { useTranslation } from '@/src/utils/i18n';
+import { contentWidth } from '@/lib/theme/tokens';
 
 /**
  * GlobalNotificationPresenter Component
@@ -176,12 +177,14 @@ export const GlobalNotificationPresenter: React.FC = () => {
             { top: insets.top > 0 ? insets.top + 4 : 12 },
           ]}
         >
-          <RealtimeNotificationToast
-            notification={latestNotification}
-            onDismiss={dismissLatestNotification}
-            onPressBanner={handlePressBanner}
-            autoDismissDuration={6000}
-          />
+          <View style={styles.toastFrame}>
+            <RealtimeNotificationToast
+              notification={latestNotification}
+              onDismiss={dismissLatestNotification}
+              onPressBanner={handlePressBanner}
+              autoDismissDuration={6000}
+            />
+          </View>
         </View>
       )}
 
@@ -220,6 +223,12 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 99999,
     elevation: 99999,
+    alignItems: 'center',
+  },
+  // Full width on phones; capped and centred on tablets.
+  toastFrame: {
+    width: '100%',
+    maxWidth: contentWidth.sheet,
   },
 });
 

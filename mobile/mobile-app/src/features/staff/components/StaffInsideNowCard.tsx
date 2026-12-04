@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { UserCheck } from 'lucide-react-native';
 import { StaffInsideNow } from '../services/staffService';
@@ -20,32 +21,32 @@ export const StaffInsideNowCard: React.FC<StaffInsideNowCardProps> = ({ staff })
   if (staff.length === 0) return null;
 
   return (
-    <View className="mb-4 rounded-2xl bg-card border border-border p-3.5">
-      <View className="flex-row items-center mb-2">
-        <UserCheck size={15} className="text-emerald-600 dark:text-emerald-400 me-1.5" />
-        <Text className="text-xs font-bold text-foreground uppercase tracking-wide">
+    <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="mb-1 flex-row items-center gap-1.5">
+        <Icon as={UserCheck} size={16} className="text-success" />
+        <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
           Inside Community Now ({staff.length})
         </Text>
       </View>
       {staff.map((s, index) => (
         <View
           key={s.sessionId}
-          className={`flex-row items-center justify-between py-2 ${
-            index < staff.length - 1 ? 'border-b border-border/50' : ''
+          className={`flex-row items-center justify-between gap-3 py-2.5 ${
+            index < staff.length - 1 ? 'border-b border-border/60' : ''
           }`}
         >
-          <View className="me-3">
-            <StaffAvatar name={s.name} photoUrl={s.photoUrl} size={36} />
+          <View className="shrink-0">
+            <StaffAvatar name={s.name} photoUrl={s.photoUrl} size={40} />
           </View>
-          <View className="flex-1 me-2">
-            <Text className="text-sm font-semibold text-foreground">{s.name}</Text>
-            <Text className="text-[11px] text-muted-foreground">
+          <View className="min-w-0 flex-1">
+            <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{s.name}</Text>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {[s.designation || s.department, s.unitNumbers.join(', ')].filter(Boolean).join(' · ')}
             </Text>
           </View>
-          <View className="items-end">
-            <StatusBadge label="On-Site" variant="success" size="sm" />
-            <Text className="text-[10px] text-muted-foreground mt-1">
+          <View className="shrink-0 items-end">
+            <StatusBadge label="On-Site" variant="success" size="sm" className="self-end" />
+            <Text className="mt-1 text-2xs font-medium text-muted-foreground">
               Since {formatTime(s.checkInTime)}
               {s.checkInGate ? ` · ${s.checkInGate}` : ''}
             </Text>

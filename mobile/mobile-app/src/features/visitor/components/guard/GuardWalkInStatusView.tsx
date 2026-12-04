@@ -81,25 +81,27 @@ export const GuardWalkInStatusView: React.FC = () => {
   }, [items, filter]);
 
   const renderHeader = () => (
-    <View className="mb-3 px-1">
+    <View className="mb-3">
       {/* Top Filter Chips & Sync Status Header */}
-      <View className="bg-card/80 border border-border p-2 rounded-2xl flex-row items-center justify-between gap-2 shadow-xs">
-        <View className="flex-row gap-1.5 flex-1">
+      <View className="flex-row items-center justify-between gap-2">
+        <View className="flex-row flex-wrap gap-2 flex-1">
           {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((f) => (
             <TouchableOpacity
               key={f}
               onPress={() => setFilter(f)}
               accessibilityRole="button"
               accessibilityLabel={`Filter by ${f}`}
-              className={`px-3 py-1.5 rounded-full border ${
+              accessibilityState={{ selected: filter === f }}
+              hitSlop={4}
+              className={`min-h-[36px] justify-center px-3.5 rounded-full border ${
                 filter === f
-                  ? 'bg-primary border-primary'
+                  ? 'bg-foreground border-foreground'
                   : 'bg-card border-border'
               }`}
             >
               <Text
-                className={`text-xs font-bold ${
-                  filter === f ? 'text-primary-foreground' : 'text-muted-foreground'
+                className={`text-xs font-semibold ${
+                  filter === f ? 'text-background' : 'text-foreground'
                 }`}
               >
                 {f}
@@ -110,12 +112,12 @@ export const GuardWalkInStatusView: React.FC = () => {
 
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           onPress={handleRefresh}
-          className="h-8 w-8 p-0 rounded-full bg-muted items-center justify-center"
+          className="rounded-full bg-muted"
           accessibilityLabel="Refresh Queue"
         >
-          <RefreshCw size={14} className="text-muted-foreground" />
+          <RefreshCw size={16} className="text-muted-foreground" />
         </Button>
       </View>
     </View>
@@ -153,7 +155,7 @@ export const GuardWalkInStatusView: React.FC = () => {
               subtitle={subtitle}
               leftImage={item.photoUrl}
               leftIcon={item.photoUrl ? undefined : "ShieldAlert"}
-              leftIconBgColor="bg-status-warning/15"
+              leftIconBgColor="bg-warning-soft"
               status={{
                 label: badge.label,
                 variant: badge.variant,
@@ -164,11 +166,11 @@ export const GuardWalkInStatusView: React.FC = () => {
                     variant="outline"
                     size="sm"
                     onPress={() => handleCallVisitor(item.phone)}
-                    className="flex-row items-center gap-1 h-8 px-2.5 rounded-xl border-primary/30 bg-primary/10"
+                    className="px-3 border-primary/25 bg-primary/10"
                     accessibilityLabel={`Call visitor ${item.visitorName}`}
                   >
-                    <Phone size={13} className="text-primary" />
-                    <Text className="text-xs font-bold text-primary">Dial</Text>
+                    <Phone size={14} className="text-primary-ink" />
+                    <Text className="text-xs font-bold text-primary-ink">Dial</Text>
                   </Button>
                 ) : null
               }
@@ -176,7 +178,7 @@ export const GuardWalkInStatusView: React.FC = () => {
               className="mb-3"
             >
               {/* Target Host Details & Gate */}
-              <View className="bg-muted/40 p-2.5 rounded-xl gap-1 mt-1">
+              <View className="bg-muted p-3 rounded-xl gap-1 mt-1">
                 <View className="flex-row items-center gap-2">
                   <Building size={14} className="text-primary" />
                   <Text className="text-xs font-semibold text-foreground flex-1">
@@ -184,7 +186,7 @@ export const GuardWalkInStatusView: React.FC = () => {
                   </Text>
                 </View>
                 {Boolean(item.gateName) && (
-                  <Text className="text-[11px] text-muted-foreground ms-5">
+                  <Text className="text-2xs font-medium text-muted-foreground ms-5">
                     Gate: {item.gateName}
                   </Text>
                 )}
@@ -203,7 +205,7 @@ export const GuardWalkInStatusView: React.FC = () => {
 
                 <View className="flex-row items-center gap-1">
                   <Clock size={12} className="text-muted-foreground" />
-                  <Text className="text-xs text-muted-foreground">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     {item.status !== 'PENDING' && item.resolvedAt
                       ? `${item.status === 'APPROVED' ? 'Approved' : 'Denied'} at ${new Date(item.resolvedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
                       : item.waitingDurationMinutes
@@ -215,25 +217,23 @@ export const GuardWalkInStatusView: React.FC = () => {
 
               {/* Direct Gate Action Controls for PENDING Walk-Ins */}
               {item.status === 'PENDING' && (
-                <View className="flex-row gap-2 pt-2.5 mt-2 border-t border-border/40">
+                <View className="flex-row gap-2 pt-3 mt-3 border-t border-border/60">
                   <Button
-                    variant="outline"
-                    size="sm"
+                    variant="destructive"
                     onPress={() => resolveWalkIn(item.id, 'REJECT')}
-                    className="flex-1 h-9 rounded-xl border-destructive/30 bg-destructive/10"
+                    className="flex-1 px-3"
                     accessibilityLabel="Deny Walk-In Entry"
                   >
-                    <Text className="text-xs font-bold text-destructive">Deny Entry</Text>
+                    <Text className="text-sm font-bold text-destructive-foreground">Deny Entry</Text>
                   </Button>
 
                   <Button
-                    variant="default"
-                    size="sm"
+                    variant="success"
                     onPress={() => resolveWalkIn(item.id, 'APPROVE')}
-                    className="flex-1 h-9 rounded-xl bg-emerald-600 active:bg-emerald-700"
+                    className="flex-1 px-3"
                     accessibilityLabel="Approve Walk-In Entry"
                   >
-                    <Text className="text-xs font-bold text-white">Approve Entry</Text>
+                    <Text className="text-sm font-bold text-white">Approve Entry</Text>
                   </Button>
                 </View>
               )}

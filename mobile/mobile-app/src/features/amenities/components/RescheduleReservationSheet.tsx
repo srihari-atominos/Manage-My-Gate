@@ -129,14 +129,14 @@ export function RescheduleReservationSheet({ visible, reservation, onClose, onRe
     <BottomSheet visible={visible} onClose={onClose} title={t('amenity_change_time', 'Change time')}>
       <View className="px-4 pb-8 gap-4">
         <View className="bg-muted/40 border border-border/60 rounded-2xl p-3">
-          <Text className="text-[11px] font-bold text-muted-foreground uppercase">
+          <Text className="text-2xs font-bold text-muted-foreground uppercase">
             {t('amenity_current_booking', 'Current booking')}
           </Text>
           <Text className="text-sm font-semibold text-foreground mt-0.5">
             {currentDisplay.humanDate || currentDisplay.dateStr} · {formatTo12Hour(currentDisplay.timeStr)} -{' '}
             {formatTo12Hour(currentEndDisplay.timeStr)}
           </Text>
-          <Text className="text-[11px] text-muted-foreground mt-1">
+          <Text className="text-2xs text-muted-foreground mt-1">
             {t('amenity_reschedule_rule', 'The new time must be the same length. The price and your payment stay the same.')}
           </Text>
         </View>
@@ -144,8 +144,8 @@ export function RescheduleReservationSheet({ visible, reservation, onClose, onRe
         {checking ? (
           <ActivityIndicator />
         ) : blockReason ? (
-          <View className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3">
-            <Text className="text-xs font-semibold text-amber-900 dark:text-amber-200">{blockReason}</Text>
+          <View className="bg-warning-soft border border-warning/20 rounded-2xl p-3">
+            <Text className="text-xs font-semibold text-warning">{blockReason}</Text>
           </View>
         ) : (
           <>

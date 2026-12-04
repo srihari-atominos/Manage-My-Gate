@@ -90,12 +90,12 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
       </View>
 
       {/* Sub-Room / Pod List Builder */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3.5">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
         <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-2xl bg-primary/10 items-center justify-center">
+          <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <DoorOpen size={20} className="text-primary" />
           </View>
-          <View className="flex-1">
+          <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
               Configured Room Units ({subRooms.length})
             </Text>
@@ -110,10 +110,10 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
           {subRooms.map((room) => (
             <View
               key={room.id}
-              className="flex-row items-center justify-between p-3 rounded-2xl bg-muted/40 border border-border"
+              className="flex-row items-center justify-between gap-3 p-3 rounded-xl bg-muted"
             >
-              <View className="gap-0.5">
-                <Text className="text-sm font-bold text-foreground">
+              <View className="flex-1 min-w-0 gap-0.5">
+                <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
                   {room.name}
                 </Text>
                 <Text variant="muted" className="text-xs">
@@ -124,9 +124,11 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
               {subRooms.length > 1 && (
                 <TouchableOpacity
                   onPress={() => handleRemoveRoom(room.id)}
-                  className="w-8 h-8 rounded-full bg-destructive/10 items-center justify-center"
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${room.name}`}
+                  className="h-11 w-11 rounded-full bg-danger-soft items-center justify-center"
                 >
-                  <Trash2 size={14} className="text-destructive" />
+                  <Trash2 size={16} className="text-danger" />
                 </TouchableOpacity>
               )}
             </View>
@@ -134,7 +136,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
         </View>
 
         {/* Add New Room Row */}
-        <View className="bg-muted/20 p-3 rounded-2xl border border-border/80 gap-2.5 mt-1">
+        <View className="border-t border-border pt-4 gap-2.5 mt-1">
           <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
             Add Another Sub-Room
           </Text>
@@ -162,16 +164,16 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
             variant="outline"
             onPress={handleAddRoom}
             disabled={!newRoomName.trim()}
-            className="h-10 rounded-xl flex-row items-center justify-center gap-1.5 bg-primary/10 border-primary/30"
+            className="flex-row items-center justify-center gap-1.5"
           >
-            <Plus size={15} className="text-primary" />
-            <Text className="text-xs font-bold text-primary">Add Room Unit</Text>
+            <Plus size={16} className="text-foreground" />
+            <Text className="text-sm font-bold text-foreground">Add Room Unit</Text>
           </Button>
         </View>
       </View>
 
       {/* Available Room Amenities Chips */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
         <View className="flex-row items-center justify-between">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             In-Room Equipment & Amenities
@@ -195,7 +197,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
       </View>
 
       {/* Hourly rooms or overnight stays */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {t('amenity_create_stay_title', 'How are rooms booked?')}
         </Text>
@@ -252,7 +254,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
 
       {/* Slot Duration Chips */}
       {stayMode === 'HOURLY' ? (
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Booking Slot Duration
         </Text>

@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, TouchableOpacity, ScrollView, Switch, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { brand, useTheme } from '@/lib/theme';
 import { TextInput } from '@/components/forms/TextInput';
 import {
   PollChoiceType,
@@ -44,6 +46,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
   onChangeField,
   error,
 }) => {
+  const { colors } = useTheme();
   const handleAddOption = () => {
     if (options.length < 10) {
       onChangeField('options', [...options, '']);
@@ -65,24 +68,27 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
 
   return (
     <ScrollView
-      className="flex-1 px-4 py-3"
+      className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
-      <View className="gap-4">
+      <ResponsiveContainer size="form" className="gap-5 py-4">
         {/* Error banner */}
         {error ? (
-          <View className="flex-row items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-xl">
-            <AlertCircle size={18} className="text-destructive" />
-            <Text className="text-xs text-destructive flex-1 font-medium">{error}</Text>
+          <View
+              accessibilityRole="alert"
+              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            >
+            <AlertCircle size={18} className="text-danger" />
+            <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
 
         <View>
-          <Text className="text-base font-bold text-foreground">
+          <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
             Ballot Options & Voting Rules
           </Text>
           <Text variant="muted" className="text-xs mt-0.5">
@@ -91,7 +97,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Dynamic Options List */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="text-sm font-bold text-foreground">
               Options ({options.length}/10)
@@ -127,11 +133,11 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                 {options.length > 2 && (
                   <TouchableOpacity
                     onPress={() => handleRemoveOption(idx)}
-                    className="w-10 h-10 rounded-xl bg-destructive/10 items-center justify-center ms-1"
+                    className="w-10 h-10 rounded-xl bg-danger-soft items-center justify-center ms-1"
                     accessibilityRole="button"
                     accessibilityLabel={`Remove option ${idx + 1}`}
                   >
-                    <Trash2 size={16} className="text-destructive" />
+                    <Trash2 size={16} className="text-danger" />
                   </TouchableOpacity>
                 )}
               </View>
@@ -140,7 +146,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Choice Type (Single vs Multi) */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
           <View className="flex-row items-center gap-2">
             <CheckSquare size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Selection Format</Text>
@@ -151,7 +157,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               onPress={() => onChangeField('choiceType', 'SINGLE_CHOICE')}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3 rounded-xl border items-center justify-center transition-all',
+                'flex-1 p-3 rounded-xl border items-center justify-center',
                 choiceType === 'SINGLE_CHOICE'
                   ? 'border-primary bg-primary/10 shadow-xs'
                   : 'border-border bg-card'
@@ -161,12 +167,12 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               <Text
                 className={cn(
                   'text-xs font-bold',
-                  choiceType === 'SINGLE_CHOICE' ? 'text-primary' : 'text-foreground'
+                  choiceType === 'SINGLE_CHOICE' ? 'text-primary-ink' : 'text-foreground'
                 )}
               >
                 Single Choice
               </Text>
-              <Text variant="muted" className="text-[10px] mt-0.5">
+              <Text variant="muted" className="text-2xs mt-0.5">
                 Exactly 1 vote
               </Text>
             </TouchableOpacity>
@@ -175,7 +181,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               onPress={() => onChangeField('choiceType', 'MULTIPLE_CHOICE')}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3 rounded-xl border items-center justify-center transition-all',
+                'flex-1 p-3 rounded-xl border items-center justify-center',
                 choiceType === 'MULTIPLE_CHOICE'
                   ? 'border-primary bg-primary/10 shadow-xs'
                   : 'border-border bg-card'
@@ -185,12 +191,12 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               <Text
                 className={cn(
                   'text-xs font-bold',
-                  choiceType === 'MULTIPLE_CHOICE' ? 'text-primary' : 'text-foreground'
+                  choiceType === 'MULTIPLE_CHOICE' ? 'text-primary-ink' : 'text-foreground'
                 )}
               >
                 Multiple Choice
               </Text>
-              <Text variant="muted" className="text-[10px] mt-0.5">
+              <Text variant="muted" className="text-2xs mt-0.5">
                 Select multiple
               </Text>
             </TouchableOpacity>
@@ -213,7 +219,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Voting Mode (User vs Unit) */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
           <View className="flex-row items-center gap-2">
             <Users size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Voting Mode</Text>
@@ -224,7 +230,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               onPress={() => onChangeField('votingMode', 'ONE_PER_USER')}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3 rounded-xl border items-center justify-center transition-all',
+                'flex-1 p-3 rounded-xl border items-center justify-center',
                 votingMode === 'ONE_PER_USER'
                   ? 'border-primary bg-primary/10 shadow-xs'
                   : 'border-border bg-card'
@@ -234,12 +240,12 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               <Text
                 className={cn(
                   'text-xs font-bold',
-                  votingMode === 'ONE_PER_USER' ? 'text-primary' : 'text-foreground'
+                  votingMode === 'ONE_PER_USER' ? 'text-primary-ink' : 'text-foreground'
                 )}
               >
                 One Vote Per Person
               </Text>
-              <Text variant="muted" className="text-[10px] mt-0.5 text-center">
+              <Text variant="muted" className="text-2xs mt-0.5 text-center">
                 Every resident votes
               </Text>
             </TouchableOpacity>
@@ -248,7 +254,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               onPress={() => onChangeField('votingMode', 'ONE_PER_UNIT')}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3 rounded-xl border items-center justify-center transition-all',
+                'flex-1 p-3 rounded-xl border items-center justify-center',
                 votingMode === 'ONE_PER_UNIT'
                   ? 'border-primary bg-primary/10 shadow-xs'
                   : 'border-border bg-card'
@@ -258,12 +264,12 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               <Text
                 className={cn(
                   'text-xs font-bold',
-                  votingMode === 'ONE_PER_UNIT' ? 'text-primary' : 'text-foreground'
+                  votingMode === 'ONE_PER_UNIT' ? 'text-primary-ink' : 'text-foreground'
                 )}
               >
                 One Vote Per Unit
               </Text>
-              <Text variant="muted" className="text-[10px] mt-0.5 text-center">
+              <Text variant="muted" className="text-2xs mt-0.5 text-center">
                 Apartment mutex lock
               </Text>
             </TouchableOpacity>
@@ -271,7 +277,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Results Visibility */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
           <View className="flex-row items-center gap-2">
             <Eye size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Results Visibility</Text>
@@ -291,7 +297,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                   onPress={() => onChangeField('resultsVisibility', vis.value)}
                   activeOpacity={0.7}
                   className={cn(
-                    'px-3.5 py-2.5 rounded-xl border transition-all',
+                    'px-3.5 py-2.5 rounded-xl border',
                     isSelected
                       ? 'border-primary bg-primary/10 shadow-xs'
                       : 'border-border bg-card'
@@ -301,7 +307,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                   <Text
                     className={cn(
                       'text-xs font-bold',
-                      isSelected ? 'text-primary' : 'text-foreground'
+                      isSelected ? 'text-primary-ink' : 'text-foreground'
                     )}
                   >
                     {vis.label}
@@ -313,7 +319,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Quorum Percentage Presets */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
           <View className="flex-row items-center gap-2">
             <Percent size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Minimum Quorum</Text>
@@ -331,7 +337,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                   onPress={() => onChangeField('quorumPercentage', pct)}
                   activeOpacity={0.7}
                   className={cn(
-                    'flex-1 py-2.5 rounded-xl border items-center justify-center transition-all',
+                    'flex-1 py-2.5 rounded-xl border items-center justify-center',
                     isSelected
                       ? 'border-primary bg-primary shadow-xs'
                       : 'border-border bg-card'
@@ -353,11 +359,11 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Anonymous Ballot Toggle */}
-        <View className="bg-card border border-border rounded-2xl p-4">
+        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
-              <View className="w-9 h-9 rounded-xl bg-purple-500/10 items-center justify-center shrink-0">
-                <Lock size={18} className="text-purple-500" />
+              <View className="h-11 w-11 rounded-xl bg-info-soft items-center justify-center shrink-0">
+                <Lock size={18} className="text-info" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text className="text-sm font-bold text-foreground">Anonymous Voting</Text>
@@ -369,12 +375,12 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
             <Switch
               value={isAnonymous}
               onValueChange={(val: boolean) => onChangeField('isAnonymous', val)}
-              trackColor={{ false: '#374151', true: '#16a34a' }}
-              thumbColor="#ffffff"
+              trackColor={{ false: colors.input, true: colors.success }}
+              thumbColor={brand.white}
             />
           </View>
         </View>
-      </View>
+      </ResponsiveContainer>
     </ScrollView>
   );
 };

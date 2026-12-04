@@ -85,8 +85,8 @@ describe('MobileHeader Component', () => {
 
     const badgeText = getByText('5');
     expect(badgeText).toBeTruthy();
-    expect(badgeText.props.className).toContain('text-[10px]');
-    expect(badgeText.props.className).toContain('text-white');
+    expect(badgeText.props.className).toContain('text-micro');
+    expect(badgeText.props.className).toContain('text-primary-foreground');
   });
 
   it('formats counts above 99 as 99+', async () => {

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, Modal, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Modal, Pressable, TouchableOpacity, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { OverlayHeader, SheetSurface } from './SwitcherPrimitives';
 import { useRouter } from 'expo-router';
 import {
   Bell,
-  X,
   CheckCheck,
   Trash2,
   QrCode,
@@ -63,24 +63,30 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
     router.push(route as any);
   };
 
+  // Type icon in a tinted tile; colour carries the semantic meaning of the notification type.
   const getNotificationIcon = (type?: string) => {
+    const tile = (icon: typeof Info, tileClass: string, iconClass: string) => (
+      <View className={`h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tileClass}`}>
+        <Icon as={icon} size={20} className={iconClass} />
+      </View>
+    );
     switch (type?.toUpperCase()) {
       case 'VISITOR':
-        return <QrCode size={18} color="#03A9F4" />;
+        return tile(QrCode, 'bg-primary/10', 'text-primary');
       case 'BILLING':
       case 'FINANCIAL':
-        return <CreditCard size={18} color="#10b981" />;
+        return tile(CreditCard, 'bg-success-soft', 'text-success');
       case 'COMPLAINT':
       case 'WARNING':
       case 'ERROR':
-        return <AlertCircle size={18} color="#f43f5e" />;
+        return tile(AlertCircle, 'bg-danger-soft', 'text-danger');
       case 'NOTICE':
       case 'COMMUNITY':
-        return <BellRing size={18} color="#14b8a6" />;
+        return tile(BellRing, 'bg-info-soft', 'text-info');
       case 'AMENITY':
-        return <Search size={18} color="#6366f1" />;
+        return tile(Search, 'bg-muted', 'text-muted-foreground');
       default:
-        return <Info size={18} color="#3b82f6" />;
+        return tile(Info, 'bg-info-soft', 'text-info');
     }
   };
 
@@ -104,166 +110,155 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/60 justify-end">
-        <View className="bg-card border-t border-border rounded-t-3xl max-h-[85%] min-h-[50%] shadow-2xl overflow-hidden flex-col">
-          {/* Header Bar */}
-          <View className="px-5 py-4 border-b border-border/80 flex-row items-center justify-between bg-card">
-            <View className="flex-row items-center gap-2">
-              <View className="bg-primary/15 p-2 rounded-xl border border-primary/25">
-                <Bell size={18} className="text-primary" />
-              </View>
-              <Text className="text-base font-extrabold text-foreground">{t('notifications', 'Notifications')}</Text>
-              {unreadCount > 0 && (
-                <View className="bg-rose-500 px-2 py-0.5 rounded-full">
-                  <Text className="text-[10px] font-bold text-white">{unreadCount} {t('new', 'New')}</Text>
-                </View>
-              )}
-            </View>
-
-            <View className="flex-row items-center gap-2">
-              {unreadCount > 0 && (
-                <TouchableOpacity
+      <SheetSurface className="max-h-[85%] min-h-[50%] flex-col">
+        {/* Header Bar */}
+        <View className="px-screen pb-3 pt-5">
+          <OverlayHeader
+            icon={Bell}
+            title={t('notifications', 'Notifications')}
+            onClose={onClose}
+            closeLabel={t('close', 'Close')}
+            trailing={
+              unreadCount > 0 ? (
+                <Pressable
                   onPress={markAllAsRead}
-                  activeOpacity={0.7}
-                  className="flex-row items-center gap-1 bg-secondary px-2.5 py-1.5 rounded-full border border-border/70"
+                  className="min-h-touch shrink-0 flex-row items-center gap-1 rounded-full px-2 active:opacity-70"
+                  accessibilityRole="button"
                 >
-                  <CheckCheck size={13} className="text-primary" />
-                  <Text className="text-[10px] font-bold text-primary">{t('read_all', 'Read all')}</Text>
-                </TouchableOpacity>
-              )}
-
-              <TouchableOpacity
-                onPress={onClose}
-                activeOpacity={0.7}
-                className="h-11 w-11 items-center justify-center rounded-full bg-secondary border border-border/60 active:bg-muted"
-                accessibilityRole="button"
-                accessibilityLabel={t('close', 'Close')}
-              >
-                <X size={16} className="text-muted-foreground" />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Filter Tabs (All / Unread) */}
-          <View className="flex-row px-5 py-2.5 border-b border-border/70 bg-secondary/30 gap-2">
-            <TouchableOpacity
-              onPress={() => setActiveTab('all')}
-              className={`px-4 py-1.5 rounded-full border ${getStatusTabStyle('all', activeTab === 'all').containerClass}`}
-            >
-              <Text
-                className={`text-xs ${getStatusTabStyle('all', activeTab === 'all').textClass}`}
-              >
-                {t('all', 'All')} ({items.length})
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => setActiveTab('unread')}
-              className={`px-4 py-1.5 rounded-full border ${getStatusTabStyle('warning', activeTab === 'unread').containerClass}`}
-            >
-              <Text
-                className={`text-xs ${getStatusTabStyle('warning', activeTab === 'unread').textClass}`}
-              >
-                {t('unread', 'Unread')} ({unreadCount})
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Notifications Scroll List */}
-          <ScrollView className="flex-1 px-4 py-2" showsVerticalScrollIndicator={false}>
-            {loading && items.length === 0 ? (
-              <View className="py-12 items-center justify-center">
-                <AppLoader variant="inline" />
-                <Text className="text-xs text-muted-foreground mt-2">{t('loading_notifications', 'Loading notifications...')}</Text>
-              </View>
-            ) : filteredItems.length > 0 ? (
-              <View className="gap-2.5 pb-8">
-                {filteredItems.map((notification) => {
-                  const notifId = notification.id || notification._id || Math.random().toString();
-                  return (
-                    <TouchableOpacity
-                      key={notifId}
-                      onPress={() => handleNotificationPress(notification)}
-                      activeOpacity={0.8}
-                      className={`p-3.5 rounded-2xl border flex-row items-start gap-3 shadow-xs ${
-                        !notification.isRead
-                          ? 'bg-primary/10 border-primary/30'
-                          : 'bg-card border-border/80'
-                      }`}
-                    >
-                      {/* Unread Indicator Dot */}
-                      {!notification.isRead && (
-                        <View className="size-2 rounded-full bg-primary absolute top-3 right-3" />
-                      )}
-
-                      {/* Notification Type Icon Wrapper */}
-                      <View className="p-2.5 rounded-xl bg-secondary border border-border/60 mt-0.5">
-                        {getNotificationIcon(notification.type)}
-                      </View>
-
-                      {/* Content Section */}
-                      <View className="flex-1 pr-4">
-                        <View className="flex-row items-center justify-between">
-                          <Text
-                            className={`text-xs font-extrabold ${
-                              !notification.isRead ? 'text-foreground font-black' : 'text-foreground/80'
-                            }`}
-                            numberOfLines={1}
-                          >
-                            {notification.title || t('system_notification', 'System Notification')}
-                          </Text>
-                          <Text className="text-[10px] text-muted-foreground font-medium">
-                            {formatTimeAgo(notification.createdAt)}
-                          </Text>
-                        </View>
-
-                        <Text
-                          className="text-[11px] text-muted-foreground mt-1 leading-snug"
-                          numberOfLines={2}
-                        >
-                          {notification.body || ''}
-                        </Text>
-
-                        {/* Direct Link Tag if actionUrl exists */}
-                        {notification.actionUrl && (
-                          <View className="flex-row items-center gap-0.5 mt-2">
-                            <Text className="text-[10px] font-bold text-primary">{t('view_details', 'View details')}</Text>
-                            <ChevronRight size={10} className="text-primary" />
-                          </View>
-                        )}
-                      </View>
-
-                      {/* Delete Action Button */}
-                      <TouchableOpacity
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          deleteNotification(notifId);
-                        }}
-                        activeOpacity={0.7}
-                        className="p-1 self-center"
-                      >
-                        <Trash2 size={14} className="text-muted-foreground" />
-                      </TouchableOpacity>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            ) : (
-              <View className="py-16 items-center justify-center gap-2">
-                <View className="size-12 rounded-full bg-muted items-center justify-center">
-                  <Bell size={24} color="#a1a1aa" />
-                </View>
-                <Text className="text-sm font-bold text-foreground">{t('no_notifications', 'No notifications')}</Text>
-                <Text className="text-xs text-muted-foreground text-center px-6">
-                  {activeTab === 'unread'
-                    ? t('all_caught_up', 'You have caught up with all unread notifications!')
-                    : t('no_notifications_available', 'No notifications available at this time.')}
-                </Text>
-              </View>
-            )}
-          </ScrollView>
+                  <Icon as={CheckCheck} size={16} className="text-primary" />
+                  <Text className="text-xs font-bold text-primary-ink">{t('read_all', 'Read all')}</Text>
+                </Pressable>
+              ) : undefined
+            }
+          />
         </View>
-      </View>
+
+        {/* Filter Tabs (All / Unread) */}
+        <View className="flex-row items-center gap-2 px-screen pb-3">
+          <Pressable
+            onPress={() => setActiveTab('all')}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeTab === 'all' }}
+            className={`min-h-[36px] justify-center rounded-full border px-4 ${getStatusTabStyle('all', activeTab === 'all').containerClass}`}
+          >
+            <Text className={`text-xs ${getStatusTabStyle('all', activeTab === 'all').textClass}`}>
+              {t('all', 'All')} ({items.length})
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setActiveTab('unread')}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeTab === 'unread' }}
+            className={`min-h-[36px] justify-center rounded-full border px-4 ${getStatusTabStyle('warning', activeTab === 'unread').containerClass}`}
+          >
+            <Text className={`text-xs ${getStatusTabStyle('warning', activeTab === 'unread').textClass}`}>
+              {t('unread', 'Unread')} ({unreadCount})
+            </Text>
+          </Pressable>
+
+          {unreadCount > 0 && (
+            <View className="ms-auto rounded-full bg-primary px-2.5 py-1">
+              <Text className="text-micro font-bold uppercase text-primary-foreground">
+                {unreadCount} {t('new', 'New')}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        <View className="h-px bg-border" />
+
+        {/* Notifications Scroll List */}
+        <ScrollView className="flex-1 px-2 py-2" showsVerticalScrollIndicator={false}>
+          {loading && items.length === 0 ? (
+            <View className="items-center justify-center py-12">
+              <AppLoader variant="inline" />
+              <Text className="mt-2 text-xs font-medium text-muted-foreground">
+                {t('loading_notifications', 'Loading notifications...')}
+              </Text>
+            </View>
+          ) : filteredItems.length > 0 ? (
+            <View className="gap-1 pb-8">
+              {filteredItems.map((notification) => {
+                const notifId = notification.id || notification._id || Math.random().toString();
+                return (
+                  <TouchableOpacity
+                    key={notifId}
+                    onPress={() => handleNotificationPress(notification)}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    className={`flex-row items-start gap-3 rounded-2xl p-3 ${
+                      !notification.isRead ? 'bg-secondary' : ''
+                    }`}
+                  >
+                    {/* Notification Type Icon */}
+                    {getNotificationIcon(notification.type)}
+
+                    {/* Content Section */}
+                    <View className="min-w-0 flex-1">
+                      <View className="flex-row items-center gap-2">
+                        {!notification.isRead && <View className="size-2 shrink-0 rounded-full bg-primary" />}
+                        <Text
+                          className={`min-w-0 flex-1 text-sm text-foreground ${
+                            !notification.isRead ? 'font-bold' : 'font-semibold'
+                          }`}
+                          numberOfLines={1}
+                        >
+                          {notification.title || t('system_notification', 'System Notification')}
+                        </Text>
+                        <Text className="shrink-0 text-2xs font-medium text-muted-foreground">
+                          {formatTimeAgo(notification.createdAt)}
+                        </Text>
+                      </View>
+
+                      <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
+                        {notification.body || ''}
+                      </Text>
+
+                      {/* Direct Link Tag if actionUrl exists */}
+                      {notification.actionUrl && (
+                        <View className="mt-1.5 flex-row items-center gap-0.5">
+                          <Text className="text-2xs font-bold text-primary-ink">{t('view_details', 'View details')}</Text>
+                          <Icon as={ChevronRight} size={14} className="text-primary" />
+                        </View>
+                      )}
+                    </View>
+
+                    {/* Delete Action Button */}
+                    <TouchableOpacity
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        deleteNotification(notifId);
+                      }}
+                      activeOpacity={0.7}
+                      className="h-touch w-9 shrink-0 items-center justify-center self-center"
+                      hitSlop={4}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('delete', 'Delete')}
+                    >
+                      <Icon as={Trash2} size={18} className="text-muted-foreground" />
+                    </TouchableOpacity>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ) : (
+            <View className="items-center justify-center gap-2 py-16">
+              <View className="size-14 items-center justify-center rounded-full bg-muted">
+                <Icon as={Bell} size={24} className="text-muted-foreground" />
+              </View>
+              <Text className="text-base font-semibold text-foreground">{t('no_notifications', 'No notifications')}</Text>
+              <Text className="px-6 text-center text-xs font-medium text-muted-foreground">
+                {activeTab === 'unread'
+                  ? t('all_caught_up', 'You have caught up with all unread notifications!')
+                  : t('no_notifications_available', 'No notifications available at this time.')}
+              </Text>
+            </View>
+          )}
+        </ScrollView>
+      </SheetSurface>
     </Modal>
   );
 };

@@ -182,18 +182,23 @@ describe('design system — guardrails', () => {
     expect(getByText('Approved')).toBeTruthy();
   });
 
-  it('every shared component still carries dark-mode styling', async () => {
-    // A `dark:` variant lost during the P1-2 hex cleanup is a silent dark-mode
-    // regression that no other test would catch.
+  it('shared components are styled from theme tokens, which carry dark mode', async () => {
+    // Dark mode comes from the CSS variables in global.css (`.dark:root`), so a
+    // component is dark-mode safe when it uses semantic token classes rather than
+    // fixed palette colours. A token class lost here is a silent dark-mode regression.
     const view = await render(
         <View>
           <Button variant="outline" onPress={() => {}}>
             <Text>Cancel</Text>
           </Button>
-          <StatusBadge variant="info" label="Pending" />
+          <Button onPress={() => {}}>
+            <Text>Confirm</Text>
+          </Button>
         </View>
     );
     const tree = JSON.stringify(view.toJSON());
-    expect(tree).toContain('dark:');
+    for (const token of ['bg-card', 'border-input', 'text-foreground', 'bg-primary', 'text-primary-foreground']) {
+      expect(tree).toContain(token);
+    }
   });
 });

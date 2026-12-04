@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
 import { Text } from '@/components/ui/text';
 import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
@@ -21,6 +22,7 @@ export const CabPassReviewStep: React.FC<CabPassReviewStepProps> = ({
   schedule,
   customProviderName,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const isMultiUse = schedule.usageType === 'MULTI_USE';
 
   const weekdayLabels = (schedule.selectedWeekdays || [])
@@ -37,7 +39,7 @@ export const CabPassReviewStep: React.FC<CabPassReviewStepProps> = ({
       : provider.toUpperCase();
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4 pb-10">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4 pb-10" contentContainerStyle={formContentStyle}>
       <View className="gap-1 mb-2">
         <Text variant="large" className="font-bold text-foreground">
           Review Cab Pre-Approval

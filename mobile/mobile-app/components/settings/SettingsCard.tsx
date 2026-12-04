@@ -17,15 +17,15 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
   containerClassName,
 }) => {
   return (
-    <View className={cn('mx-4 mt-5', containerClassName)}>
+    <View className={cn('mx-4 mt-6', containerClassName)}>
       {title ? (
-        <Text className="text-xs font-bold text-muted-foreground uppercase px-1 mb-2 tracking-wider font-sans">
+        <Text accessibilityRole="header" className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
           {title}
         </Text>
       ) : null}
       <View
         className={cn(
-          'bg-card rounded-[18px] border border-border/80 overflow-hidden shadow-sm',
+          'overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs',
           className
         )}
       >

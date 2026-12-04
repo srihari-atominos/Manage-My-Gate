@@ -5,6 +5,7 @@ import { Text } from '@/components/ui/text';
 import { Search, X, RotateCcw } from 'lucide-react-native';
 import { NoticeCategoryChip } from './NoticeCategoryChip';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 const CATEGORIES = [
   'All',
@@ -106,13 +107,14 @@ export const NoticeBoardFilters = ({
   const isWeb = Platform.OS === 'web';
 
   const { t, translateText, language } = useTranslation();
+  const { colors } = useTheme();
 
   return (
     <View className="gap-2.5">
       {/* Search Bar & Reset Row */}
       <View className="flex-row items-center gap-2">
-        <View className="flex-1 flex-row items-center bg-secondary/80 border border-border rounded-xl px-3 h-10">
-          <Search size={16} className="text-muted-foreground me-2" />
+        <View className="h-11 flex-1 flex-row items-center gap-2 rounded-xl border border-input bg-card px-3">
+          <Search size={16} color={colors.mutedForeground} />
           <RNTextInput
             value={searchTerm}
             onChangeText={(text) => {
@@ -120,14 +122,19 @@ export const NoticeBoardFilters = ({
               if (text === '') onSearchChange('');
             }}
             placeholder={t('search_announcements', 'Search announcements...')}
-            placeholderTextColor="#94a3b8"
-            className="flex-1 text-[13.5px] font-sans font-medium text-foreground h-full p-0"
+            placeholderTextColor={colors.subtle}
+            className="h-full flex-1 p-0 font-sans text-xs font-medium text-foreground"
             onSubmitEditing={handleSearchSubmit}
             returnKeyType="search"
           />
           {searchTerm.length > 0 && (
-            <TouchableOpacity onPress={handleClearSearch} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <X size={15} className="text-muted-foreground" />
+            <TouchableOpacity
+              onPress={handleClearSearch}
+              hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <X size={16} color={colors.mutedForeground} />
             </TouchableOpacity>
           )}
         </View>
@@ -135,11 +142,12 @@ export const NoticeBoardFilters = ({
         <TouchableOpacity
           onPress={onReset}
           activeOpacity={0.7}
-          className="h-10 px-3 bg-secondary border border-border rounded-xl flex-row items-center gap-1.5 shrink-0"
+          className="h-11 shrink-0 flex-row items-center gap-1.5 rounded-xl border border-border bg-card px-3"
+          accessibilityRole="button"
           accessibilityLabel="Reset all filters"
         >
-          <RotateCcw size={13} className="text-muted-foreground" />
-          <Text className="text-[12px] font-bold font-sans text-foreground">{t('reset', 'Reset')}</Text>
+          <RotateCcw size={16} color={colors.mutedForeground} />
+          <Text className="font-sans text-2xs font-bold text-foreground">{t('reset', 'Reset')}</Text>
         </TouchableOpacity>
       </View>
 

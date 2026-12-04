@@ -3,8 +3,11 @@ import { View } from 'react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
-import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
-import { Wrench, MapPin, Clock, Play, Pause, CheckCircle2, Phone } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import type { StatusVariant } from '@/components/ui/StatusBadge';
+import { PriorityTag } from './PriorityTag';
+import { getComplaintCategoryVisual } from './ComplaintTypeSheet';
+import { MapPin, Clock, Play, Pause, CheckCircle2, Phone } from 'lucide-react-native';
 import { WorkOrderItem } from '../hooks/useTechnicianWorkbench';
 
 export interface TechnicianWorkOrderCardProps {
@@ -32,20 +35,6 @@ const mapWorkOrderStatus = (status: string): { label: string; variant: StatusVar
   }
 };
 
-const mapPriorityVariant = (priority: string): StatusVariant => {
-  switch (priority) {
-    case 'Critical':
-      return 'danger';
-    case 'High':
-      return 'warning';
-    case 'Low':
-      return 'neutral';
-    case 'Medium':
-    default:
-      return 'info';
-  }
-};
-
 export const TechnicianWorkOrderCard: React.FC<TechnicianWorkOrderCardProps> = ({
   item,
   onAccept,
@@ -55,7 +44,7 @@ export const TechnicianWorkOrderCard: React.FC<TechnicianWorkOrderCardProps> = (
   onComplete,
 }) => {
   const statusMeta = mapWorkOrderStatus(item.status);
-  const priorityVariant = mapPriorityVariant(item.priority);
+  const categoryVisual = getComplaintCategoryVisual(item.category);
 
   const isAssigned = item.status === 'Assigned';
   const isInProgress = item.status === 'In Progress';
@@ -66,112 +55,119 @@ export const TechnicianWorkOrderCard: React.FC<TechnicianWorkOrderCardProps> = (
     <ListCard
       title={item.title}
       subtitle={`${item.complaintNumber} • ${item.category}`}
-      leftIcon="Wrench"
-      leftIconBgColor="bg-primary/10"
+      leftIcon={categoryVisual.icon}
+      leftIconColor={categoryVisual.color}
+      leftIconBgColor={categoryVisual.tint}
       status={{ label: statusMeta.label, variant: statusMeta.variant }}
     >
-      {/* Priority Pill & Category Row */}
-      <View className="flex-row items-center justify-between pt-1 border-t border-border/40">
-        <StatusBadge label={item.priority.toUpperCase()} variant={priorityVariant} size="sm" />
-        {item.slaDueDate && (
-          <View className="flex-row items-center gap-1">
-            <Clock size={12} className="text-muted-foreground" />
-            <Text className="text-[11px] text-muted-foreground">
-              SLA Due: {new Date(item.slaDueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+      <View className="mt-3 gap-3">
+        {/* Priority tag & SLA */}
+        <View className="flex-row items-center justify-between gap-2">
+          <PriorityTag priority={item.priority} />
+          {item.slaDueDate && (
+            <View className="flex-row items-center gap-1">
+              <Icon as={Clock} size={12} className="text-muted-foreground" />
+              <Text className="text-2xs font-medium text-muted-foreground">
+                SLA Due: {new Date(item.slaDueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Location & resident */}
+        <View className="gap-2 rounded-xl bg-muted p-3">
+          <View className="flex-row items-start gap-1.5">
+            <Icon as={MapPin} size={14} className="mt-0.5 shrink-0 text-muted-foreground" />
+            <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
+              {item.location?.flat || 'Unit Location'}
+              {item.location?.building ? ` • ${item.location.building}` : ''}
+              {item.location?.exactLocation ? ` (${item.location.exactLocation})` : ''}
+            </Text>
+          </View>
+          {item.residentName && (
+            <View className="flex-row items-center justify-between gap-2">
+              <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                Resident: {item.residentName}
+              </Text>
+              {item.residentMobile && (
+                <View className="shrink-0 flex-row items-center gap-1">
+                  <Icon as={Phone} size={12} className="text-muted-foreground" />
+                  <Text className="text-2xs font-semibold text-primary-ink">{item.residentMobile}</Text>
+                </View>
+              )}
+            </View>
+          )}
+        </View>
+
+        {/* Technician actions */}
+        {!isCompleted && (
+          <View className="flex-row gap-2">
+            {isAssigned && onAccept && (
+              <Button
+                variant="default"
+                size="sm"
+                leftIcon={Play}
+                onPress={() => onAccept(item._id)}
+                className="flex-1"
+                accessibilityLabel="Accept Work Order"
+              >
+                {'Accept & Start'}
+              </Button>
+            )}
+
+            {isInProgress && (
+              <>
+                {onPause && (
+                  <Button
+                    variant="warning"
+                    size="sm"
+                    leftIcon={Pause}
+                    onPress={() => onPause(item._id)}
+                    className="flex-1 px-2"
+                    accessibilityLabel="Pause Job"
+                  >
+                    Pause Job
+                  </Button>
+                )}
+                {onComplete && (
+                  <Button
+                    variant="default"
+                    size="sm"
+                    leftIcon={CheckCircle2}
+                    onPress={() => onComplete(item._id)}
+                    className="flex-1 px-2"
+                    accessibilityLabel="Complete Job"
+                  >
+                    {'Complete & Proof'}
+                  </Button>
+                )}
+              </>
+            )}
+
+            {isOnHold && onResume && (
+              <Button
+                variant="default"
+                size="sm"
+                leftIcon={Play}
+                onPress={() => onResume(item._id)}
+                className="flex-1"
+                accessibilityLabel="Resume Job"
+              >
+                Resume Job
+              </Button>
+            )}
+          </View>
+        )}
+
+        {isCompleted && (
+          <View className="flex-row items-center gap-2.5 rounded-xl bg-success-soft p-3">
+            <Icon as={CheckCircle2} size={16} className="shrink-0 text-success" />
+            <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
+              Resolution Submitted • Waiting Resident Sign-Off
             </Text>
           </View>
         )}
       </View>
-
-      {/* Location & Resident Details */}
-      <View className="bg-muted/40 p-2.5 rounded-xl gap-1.5 mt-1">
-        <View className="flex-row items-center gap-1.5">
-          <MapPin size={13} className="text-primary shrink-0" />
-          <Text className="text-xs font-semibold text-foreground flex-1">
-            {item.location?.flat || 'Unit Location'}
-            {item.location?.building ? ` • ${item.location.building}` : ''}
-            {item.location?.exactLocation ? ` (${item.location.exactLocation})` : ''}
-          </Text>
-        </View>
-        {item.residentName && (
-          <View className="flex-row items-center justify-between text-xs text-muted-foreground ms-4">
-            <Text className="text-[11px] text-muted-foreground">Resident: {item.residentName}</Text>
-            {item.residentMobile && (
-              <View className="flex-row items-center gap-1">
-                <Phone size={11} className="text-muted-foreground" />
-                <Text className="text-[11px] text-primary font-medium">{item.residentMobile}</Text>
-              </View>
-            )}
-          </View>
-        )}
-      </View>
-
-      {/* Technician Action Buttons Row */}
-      {!isCompleted && (
-        <View className="flex-row gap-2 pt-2 border-t border-border/40 mt-1">
-          {isAssigned && onAccept && (
-            <Button
-              variant="default"
-              size="sm"
-              onPress={() => onAccept(item._id)}
-              className="flex-1 flex-row items-center justify-center gap-1.5 h-10 rounded-xl"
-              accessibilityLabel="Accept Work Order"
-            >
-              <Play size={14} className="text-primary-foreground" />
-              <Text className="text-xs font-bold text-primary-foreground">Accept & Start</Text>
-            </Button>
-          )}
-
-          {isInProgress && (
-            <>
-              {onPause && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onPress={() => onPause(item._id)}
-                  className="flex-1 flex-row items-center justify-center gap-1.5 h-10 rounded-xl bg-amber-500/10 border-amber-500/20"
-                  accessibilityLabel="Pause Job"
-                >
-                  <Pause size={14} className="text-amber-600 dark:text-amber-400" />
-                  <Text className="text-xs font-bold text-amber-600 dark:text-amber-400">Pause Job</Text>
-                </Button>
-              )}
-              {onComplete && (
-                <Button
-                  variant="default"
-                  size="sm"
-                  onPress={() => onComplete(item._id)}
-                  className="flex-1 flex-row items-center justify-center gap-1.5 h-10 rounded-xl"
-                  accessibilityLabel="Complete Job"
-                >
-                  <CheckCircle2 size={14} className="text-primary-foreground" />
-                  <Text className="text-xs font-bold text-primary-foreground">Complete & Proof</Text>
-                </Button>
-              )}
-            </>
-          )}
-
-          {isOnHold && onResume && (
-            <Button
-              variant="default"
-              size="sm"
-              onPress={() => onResume(item._id)}
-              className="flex-1 flex-row items-center justify-center gap-1.5 h-10 rounded-xl"
-              accessibilityLabel="Resume Job"
-            >
-              <Play size={14} className="text-primary-foreground" />
-              <Text className="text-xs font-bold text-primary-foreground">Resume Job</Text>
-            </Button>
-          )}
-        </View>
-      )}
-
-      {isCompleted && (
-        <View className="flex-row items-center gap-1.5 bg-status-success/10 border border-status-success/20 p-2.5 rounded-xl mt-1">
-          <CheckCircle2 size={14} className="text-status-success" />
-          <Text className="text-xs font-bold text-status-success">Resolution Submitted • Waiting Resident Sign-Off</Text>
-        </View>
-      )}
     </ListCard>
   );
 };

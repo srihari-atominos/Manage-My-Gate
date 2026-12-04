@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Share, Alert, TouchableOpacity, Image as RNImage, Modal, Linking } from 'react-native';
+import { View, Share, Alert, Pressable, Image as RNImage, Modal, Linking } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -9,18 +10,11 @@ import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { Button } from '@/components/common/Button';
 import { TextInput } from '@/components/forms/TextInput';
-import { getStatusVariant } from '@/components/ui/StatusBadge';
 import {
-  Clock,
-  Check,
   Banknote,
   Landmark,
-  XCircle,
-  CheckCircle2,
-  ShieldAlert,
   Bell,
   FileText,
-  Copy,
   QrCode,
   CreditCard,
   FileSpreadsheet,
@@ -48,40 +42,24 @@ const getMethodMeta = (method?: string) => {
       return {
         label: 'Cheque Payment',
         icon: FileSpreadsheet,
-        badgeBg: 'bg-blue-500/10 border-blue-500/30',
-        textColor: 'text-blue-900 dark:text-blue-200',
-        subTextColor: 'text-blue-800 dark:text-blue-300',
-        iconColor: 'text-blue-600 dark:text-blue-400',
         refLabel: 'Cheque #',
       };
     case 'UPI':
       return {
         label: 'UPI / QR Payment',
         icon: QrCode,
-        badgeBg: 'bg-purple-500/10 border-purple-500/30',
-        textColor: 'text-purple-900 dark:text-purple-200',
-        subTextColor: 'text-purple-800 dark:text-purple-300',
-        iconColor: 'text-purple-600 dark:text-purple-400',
         refLabel: 'UPI / UTR Ref',
       };
     case 'DEMAND_DRAFT':
       return {
         label: 'Demand Draft (DD)',
         icon: CreditCard,
-        badgeBg: 'bg-indigo-500/10 border-indigo-500/30',
-        textColor: 'text-indigo-900 dark:text-indigo-200',
-        subTextColor: 'text-indigo-800 dark:text-indigo-300',
-        iconColor: 'text-indigo-600 dark:text-indigo-400',
         refLabel: 'DD Number',
       };
     case 'CASH':
       return {
         label: 'Cash Payment',
         icon: Banknote,
-        badgeBg: 'bg-emerald-500/10 border-emerald-500/30',
-        textColor: 'text-emerald-900 dark:text-emerald-200',
-        subTextColor: 'text-emerald-800 dark:text-emerald-300',
-        iconColor: 'text-emerald-600 dark:text-emerald-400',
         refLabel: 'Cash Receipt Ref',
       };
     case 'BANK_TRANSFER':
@@ -90,10 +68,6 @@ const getMethodMeta = (method?: string) => {
       return {
         label: 'Bank Transfer (NEFT/IMPS)',
         icon: Landmark,
-        badgeBg: 'bg-amber-500/10 border-amber-500/30',
-        textColor: 'text-amber-900 dark:text-amber-200',
-        subTextColor: 'text-amber-800 dark:text-amber-300',
-        iconColor: 'text-amber-600 dark:text-amber-400',
         refLabel: 'Transaction Reference (UTR)',
       };
   }
@@ -120,6 +94,7 @@ export function InvoiceActionsBottomSheet({
   onSettleOfflineModal,
 }: InvoiceActionsBottomSheetProps) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [approvalMode, setApprovalMode] = useState<'FULL' | 'CUSTOM'>('FULL');
   const [customAmountStr, setCustomAmountStr] = useState<string>('');
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -262,13 +237,13 @@ export function InvoiceActionsBottomSheet({
 
           {/* Pending Verification Notice */}
           {isPendingVerification ? (
-            <View className={`border rounded-xl p-4 flex-row items-start ${methodMeta.badgeBg}`}>
-              <Icon as={methodMeta.icon} size={22} className={`me-3 mt-0.5 ${methodMeta.iconColor}`} />
-              <View className="flex-1">
-                <Text className={`text-sm font-bold ${methodMeta.textColor}`}>
+            <View className="flex-row items-start gap-3 rounded-xl border border-warning/20 bg-warning-soft p-3">
+              <Icon as={methodMeta.icon} size={20} className="mt-0.5 text-warning" />
+              <View className="min-w-0 flex-1">
+                <Text className="text-sm font-semibold text-foreground">
                   {`${methodMeta.label} Clearance Pending`}
                 </Text>
-                <Text className={`text-xs mt-1 ${methodMeta.subTextColor}`}>
+                <Text className="mt-1 text-xs font-medium text-muted-foreground">
                   Resident submitted ₹{submittedOfflineAmount.toLocaleString('en-IN')} via {methodMeta.label} ({methodMeta.refLabel}: #{refStr}). Select settlement option below.
                 </Text>
               </View>
@@ -277,30 +252,30 @@ export function InvoiceActionsBottomSheet({
 
           {/* Resident Submission Details & Proof Preview */}
           {isPendingVerification && (invoice.payerNotes || invoice.paymentScreenshot || invoice.offlineReference) ? (
-            <View className="bg-card border border-border rounded-xl p-4 gap-3">
-              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Resident Submission Details
               </Text>
 
               {/* Reference & Method Row */}
-              <View className="bg-muted/30 border border-border/50 rounded-lg p-3 flex-row items-center justify-between">
-                <View>
-                  <Text className="text-[11px] text-muted-foreground">{methodMeta.refLabel}</Text>
-                  <Text className="text-sm font-bold text-foreground">{refStr}</Text>
+              <View className="flex-row items-start justify-between gap-3">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-2xs font-medium text-muted-foreground">{methodMeta.refLabel}</Text>
+                  <Text className="mt-0.5 text-sm font-semibold text-foreground" numberOfLines={2}>{refStr}</Text>
                 </View>
-                <View className="items-end">
-                  <Text className="text-[11px] text-muted-foreground">Payment Method</Text>
-                  <Text className="text-sm font-bold text-foreground">{methodMeta.label}</Text>
+                <View className="min-w-0 flex-1 items-end">
+                  <Text className="text-2xs font-medium text-muted-foreground">Payment Method</Text>
+                  <Text className="mt-0.5 text-right text-sm font-semibold text-foreground" numberOfLines={2}>{methodMeta.label}</Text>
                 </View>
               </View>
 
               {/* Payer Remarks Note */}
               {invoice.payerNotes ? (
-                <View className="bg-muted/40 border border-border/60 rounded-lg p-3">
-                  <Text className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-1">
+                <View className="rounded-xl bg-muted p-3">
+                  <Text className="mb-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                     Payer Description / Remarks
                   </Text>
-                  <Text className="text-xs text-foreground leading-relaxed">
+                  <Text className="text-xs font-medium text-foreground">
                     {invoice.payerNotes}
                   </Text>
                 </View>
@@ -308,13 +283,16 @@ export function InvoiceActionsBottomSheet({
 
               {/* Attached Payment Proof Card */}
               {invoice.paymentScreenshot ? (
-                <View className="bg-muted/20 border border-border/60 rounded-lg p-3 gap-2">
-                  <View className="flex-row items-center justify-between">
-                    <View className="flex-row items-center gap-1.5">
-                      <Icon as={FileText} size={15} className="text-primary" />
-                      <Text className="text-xs font-bold text-foreground">Attached Proof of Payment</Text>
+                <View className="gap-2">
+                  <View className="h-px bg-border" />
+                  <View className="flex-row items-center justify-between gap-2">
+                    <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                      <Icon as={FileText} size={16} className="text-primary" />
+                      <Text className="shrink text-xs font-semibold text-foreground" numberOfLines={1}>Attached Proof of Payment</Text>
                     </View>
-                    <TouchableOpacity
+                    <Pressable
+                      accessibilityRole="button"
+                      hitSlop={8}
                       onPress={() => {
                         const fullUrl = getImageUrl(invoice.paymentScreenshot);
                         if (isImageProof(invoice.paymentScreenshot)) {
@@ -323,47 +301,49 @@ export function InvoiceActionsBottomSheet({
                           Linking.openURL(fullUrl);
                         }
                       }}
-                      className="flex-row items-center gap-1 bg-primary/10 px-2.5 py-1 rounded-md"
+                      className="min-h-[36px] flex-row items-center gap-1 rounded-full bg-primary/10 px-3 active:opacity-80"
                     >
-                      <Icon as={isImageProof(invoice.paymentScreenshot) ? Eye : ExternalLink} size={13} className="text-primary" />
-                      <Text className="text-xs font-bold text-primary">
+                      <Icon as={isImageProof(invoice.paymentScreenshot) ? Eye : ExternalLink} size={14} className="text-primary-ink" />
+                      <Text className="text-xs font-semibold text-primary-ink">
                         {isImageProof(invoice.paymentScreenshot) ? 'Preview Proof' : 'Open Document'}
                       </Text>
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
 
                   {isImageProof(invoice.paymentScreenshot) ? (
-                    <TouchableOpacity
-                      activeOpacity={0.9}
+                    <Pressable
+                      accessibilityRole="imagebutton"
+                      accessibilityLabel="Tap to Zoom"
                       onPress={() => setPreviewProofUrl(getImageUrl(invoice.paymentScreenshot))}
-                      className="rounded-lg overflow-hidden border border-border/70 mt-1 bg-muted/40 items-center justify-center h-44"
+                      className="mt-1 h-44 items-center justify-center overflow-hidden rounded-xl bg-muted active:opacity-90"
                     >
                       <RNImage
                         source={{ uri: getImageUrl(invoice.paymentScreenshot) }}
                         className="w-full h-full"
                         resizeMode="cover"
                       />
-                      <View className="absolute bottom-2 right-2 bg-black/70 px-2.5 py-1 rounded-md flex-row items-center gap-1">
-                        <Icon as={Eye} size={12} color="#ffffff" />
-                        <Text className="text-white text-[10px] font-bold">Tap to Zoom</Text>
+                      <View className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md bg-black/70 px-2.5 py-1">
+                        <Icon as={Eye} size={12} className="text-white" />
+                        <Text className="text-2xs font-semibold text-white">Tap to Zoom</Text>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                   ) : (
-                    <TouchableOpacity
+                    <Pressable
+                      accessibilityRole="button"
                       onPress={() => Linking.openURL(getImageUrl(invoice.paymentScreenshot))}
-                      className="flex-row items-center gap-3 p-3 bg-muted/40 rounded-lg border border-border/70 mt-1"
+                      className="mt-1 min-h-touch flex-row items-center gap-3 rounded-xl bg-muted p-3 active:opacity-80"
                     >
-                      <View className="w-10 h-10 rounded-lg bg-primary/10 items-center justify-center">
+                      <View className="h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
                         <Icon as={FileText} size={20} className="text-primary" />
                       </View>
-                      <View className="flex-1">
-                        <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
+                      <View className="min-w-0 flex-1">
+                        <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
                           {invoice.paymentScreenshot.split('/').pop() || 'Proof_Document.pdf'}
                         </Text>
-                        <Text className="text-[10px] text-muted-foreground">Attached Document • Tap to Open</Text>
+                        <Text className="text-2xs font-medium text-muted-foreground">Attached Document • Tap to Open</Text>
                       </View>
                       <Icon as={ExternalLink} size={16} className="text-muted-foreground" />
-                    </TouchableOpacity>
+                    </Pressable>
                   )}
                 </View>
               ) : null}
@@ -372,24 +352,27 @@ export function InvoiceActionsBottomSheet({
 
           {/* Admin Settlement Option Selector (for pending verification) */}
           {isPendingVerification ? (
-            <View className="bg-card border border-border rounded-xl p-4 gap-3">
-              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <View className="gap-3 rounded-2xl bg-muted p-4">
+              <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Requested Settlement Amount
               </Text>
 
-
-
               {/* Remaining calculation preview */}
-              <View className="bg-muted/30 border border-border/60 rounded-lg p-3 flex-row items-center justify-between">
-                <View>
-                  <Text className="text-xs text-muted-foreground">Clearing Amount</Text>
-                  <Text className="text-base font-extrabold text-foreground">
+              <View className="flex-row items-end justify-between gap-3">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-xs font-medium text-muted-foreground">Clearing Amount</Text>
+                  <Text
+                    className="mt-0.5 text-2xl font-extrabold tracking-tight text-foreground"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                  >
                     ₹{amountToApprove.toLocaleString('en-IN')}
                   </Text>
                 </View>
-                <View className="items-end">
-                  <Text className="text-xs text-muted-foreground">Remaining Dues After Approval</Text>
-                  <Text className={`text-base font-extrabold ${remainingAfterApproval > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-status-success'}`}>
+                <View className="min-w-0 flex-1 items-end">
+                  <Text className="text-right text-xs font-medium text-muted-foreground">Remaining Dues After Approval</Text>
+                  <Text className={`mt-0.5 text-right text-sm font-semibold ${remainingAfterApproval > 0 ? 'text-warning' : 'text-success'}`}>
                     ₹{remainingAfterApproval.toLocaleString('en-IN')} ({willBeFullyPaid ? 'PAID' : 'PARTIAL'})
                   </Text>
                 </View>
@@ -434,7 +417,7 @@ export function InvoiceActionsBottomSheet({
             <Button
               variant="outline"
               size="lg"
-              className="w-full border-primary/40"
+              className="w-full"
               leftIcon={FileText}
               onPress={() => {
                 onClose();
@@ -451,7 +434,7 @@ export function InvoiceActionsBottomSheet({
                 <Button
                   variant="default"
                   size="lg"
-                  className="w-full bg-status-success active:bg-status-success/90"
+                  className="w-full"
                   disabled={isApproving || isRejecting || amountToApprove <= 0}
                   loading={isApproving}
                   onPress={() => setShowConfirmModal(true)}
@@ -465,10 +448,9 @@ export function InvoiceActionsBottomSheet({
 
                 {onRejectOffline ? (
                   <Button
-                    variant="outline"
+                    variant="destructive-outline"
                     size="default"
-                    className="w-full border-destructive/40"
-                    textClassName="text-destructive font-bold"
+                    className="w-full"
                     disabled={isApproving || isRejecting}
                     loading={isRejecting}
                     onPress={() => setShowRejectModal(true)}
@@ -485,8 +467,7 @@ export function InvoiceActionsBottomSheet({
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full border-emerald-500/30 bg-emerald-500/10"
-                textClassName="font-bold text-emerald-600 dark:text-emerald-400"
+                className="w-full"
                 onPress={() => {
                   onClose();
                   onSettleOfflineModal(invoice);
@@ -502,8 +483,7 @@ export function InvoiceActionsBottomSheet({
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full border-primary/50"
-                textClassName="text-primary font-bold"
+                className="w-full"
                 leftIcon={Bell}
                 disabled={isApproving || isRejecting || isSendingReminder}
                 loading={isSendingReminder}
@@ -516,16 +496,14 @@ export function InvoiceActionsBottomSheet({
             ) : null}
 
             <Button
-              variant="outline"
+              variant="ghost"
               size="lg"
-              className="w-full border-blue-500/30 bg-blue-500/10 active:bg-blue-500/20"
+              className="w-full"
               onPress={handleShareReceipt}
               accessibilityRole="button"
               accessibilityLabel="Share or Print Statement"
             >
-              <Text className="font-bold text-base text-blue-600 dark:text-blue-400">
-                Share / Print Statement
-              </Text>
+              Share / Print Statement
             </Button>
           </View>
         </View>
@@ -560,23 +538,29 @@ export function InvoiceActionsBottomSheet({
       {/* Fullscreen Proof Preview Modal */}
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewProofUrl} transparent animationType="fade">
         <View className="flex-1 bg-black/90 items-center justify-center p-4">
-          <View className="absolute top-12 left-6 right-6 flex-row justify-between items-center z-10">
-            <TouchableOpacity
+          <View
+            className="absolute left-4 right-4 z-10 flex-row items-center justify-between"
+            style={{ top: insets.top + 12 }}
+          >
+            <Pressable
+              accessibilityRole="button"
               onPress={() => {
                 if (previewProofUrl) Linking.openURL(previewProofUrl);
               }}
-              className="flex-row items-center gap-1 bg-white/20 px-3 py-2 rounded-full"
+              className="min-h-touch flex-row items-center gap-1.5 rounded-full bg-white/20 px-4 active:opacity-80"
             >
-              <Icon as={ExternalLink} size={16} color="#ffffff" />
-              <Text className="text-white text-xs font-bold">Open Original</Text>
-            </TouchableOpacity>
+              <Icon as={ExternalLink} size={16} className="text-white" />
+              <Text className="text-xs font-semibold text-white">Open Original</Text>
+            </Pressable>
 
-            <TouchableOpacity
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close preview"
               onPress={() => setPreviewProofUrl(null)}
-              className="p-2 rounded-full bg-white/20"
+              className="h-touch w-touch items-center justify-center rounded-full bg-white/20 active:opacity-80"
             >
-              <Icon as={X} size={22} color="#ffffff" />
-            </TouchableOpacity>
+              <Icon as={X} size={22} className="text-white" />
+            </Pressable>
           </View>
 
           {previewProofUrl ? (

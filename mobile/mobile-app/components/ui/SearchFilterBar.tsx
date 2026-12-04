@@ -5,17 +5,14 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
-import { useColorScheme } from 'nativewind';
-import { Search, X, SlidersHorizontal, QrCode, Check, RotateCcw } from 'lucide-react-native';
+import { Search, X, SlidersHorizontal, QrCode } from 'lucide-react-native';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Text } from './text';
 import { Icon } from './icon';
 import { cn } from '../../lib/utils';
-import { BottomSheet } from './BottomSheet';
 import { GlobalFilterPanel } from './GlobalFilterPanel';
-import { Button } from './button';
-import { Chip } from '../common/Chip';
 import { useTranslation } from '../../src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface SortOption {
   label: string;
@@ -23,7 +20,7 @@ export interface SortOption {
   icon?: any;
 }
 
-const searchFilterBarVariants = cva('w-full flex-col px-4 pt-4 pb-2', {
+const searchFilterBarVariants = cva('w-full flex-col px-4 pb-2 pt-4', {
   variants: {
     variant: {
       default: '',
@@ -36,12 +33,12 @@ const searchFilterBarVariants = cva('w-full flex-col px-4 pt-4 pb-2', {
 });
 
 const filterButtonVariants = cva(
-  'h-11 w-11 rounded-2xl items-center justify-center relative shrink-0 active:opacity-80 active:bg-accent border border-border/80 bg-card shadow-2xs',
+  'relative h-12 w-12 shrink-0 items-center justify-center rounded-xl border active:opacity-80',
   {
     variants: {
       hasActiveFilter: {
         true: 'border-primary/40 bg-primary/10',
-        false: 'border-border/80 bg-card',
+        false: 'border-input bg-card',
       },
     },
     defaultVariants: {
@@ -86,9 +83,8 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
     ref
   ) => {
     const { t, translateText } = useTranslation();
-    const { colorScheme } = useColorScheme();
-    const isDark = colorScheme === 'dark';
-    const placeholderColor = isDark ? '#9ca3af' : '#6b7280';
+    const { colors } = useTheme();
+    const [isFocused, setIsFocused] = React.useState(false);
 
     const [isInternalModalOpen, setIsInternalModalOpen] = React.useState(false);
 
@@ -139,24 +135,29 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
         className={cn(searchFilterBarVariants({ variant }), className)}
         {...props}
       >
-        {/* Shared premium search surface used by every searchable list. */}
-        <View className="flex-row items-center gap-2 rounded-2xl border border-border/40 bg-card p-2 shadow-sm">
+        {/* Shared search surface used by every searchable list. */}
+        <View className="flex-row items-center gap-2">
           {/* Search input container */}
-          <View className="h-11 flex-1 flex-row items-center rounded-xl border border-border/80 bg-background/70 px-3.5 text-foreground shadow-2xs">
+          <View
+            className={cn(
+              'h-12 min-w-0 flex-1 flex-row items-center rounded-xl border border-input bg-card px-3.5',
+              isFocused && 'border-[1.5px] border-primary'
+            )}
+          >
             <Icon
               as={Search}
-              size={18}
-              className="text-muted-foreground me-2 shrink-0"
+              size={20}
+              className="me-2.5 shrink-0 text-muted-foreground"
             />
             <TextInput
               value={searchValue}
               onChangeText={onSearchChange}
               placeholder={translateText(searchPlaceholder)}
-              placeholderTextColor={placeholderColor}
+              placeholderTextColor={colors.subtle}
+              onFocus={() => setIsFocused(true)}
+              onBlur={() => setIsFocused(false)}
               className={cn(
-                // Search prompts can be much longer than the available phone width.
-                // A compact type scale keeps the full prompt useful instead of clipping it.
-                'h-full min-w-0 flex-1 bg-transparent p-0 font-sans text-[13px] font-medium text-foreground',
+                'h-full min-w-0 flex-1 bg-transparent p-0 text-sm font-medium text-foreground',
                 Platform.select({
                   web: 'outline-none',
                 })
@@ -169,20 +170,20 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
             {searchValue.length > 0 && (
               <Pressable
                 onPress={() => onSearchChange('')}
-                hitSlop={8}
-                className="p-1 rounded-full active:bg-secondary ms-1 shrink-0"
+                hitSlop={12}
+                className="ms-1 h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Clear search text"
               >
-                <Icon as={X} size={16} className="text-muted-foreground" />
+                <Icon as={X} size={14} className="text-muted-foreground" />
               </Pressable>
             )}
 
             {onScanPress && (
               <Pressable
                 onPress={onScanPress}
-                hitSlop={8}
-                className="p-1.5 rounded-full active:bg-primary/10 ms-1 shrink-0"
+                hitSlop={10}
+                className="ms-1.5 h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Scan QR or Barcode"
               >
@@ -201,12 +202,12 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
             >
               <Icon
                 as={SlidersHorizontal}
-                size={18}
+                size={20}
                 className={hasActiveFilter ? 'text-primary' : 'text-foreground'}
               />
               {hasActiveFilter && (
-                <View className="absolute -top-1 -right-1 bg-primary rounded-full min-w-[18px] h-[18px] px-1 items-center justify-center border-2 border-card shadow-2xs">
-                  <Text className="text-primary-foreground text-[10px] font-bold font-sans leading-none text-center">
+                <View className="absolute -right-1.5 -top-1.5 h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-primary px-1">
+                  <Text className="text-center text-micro font-bold text-primary-foreground">
                     {effectiveFilterCount > 99 ? '99+' : effectiveFilterCount}
                   </Text>
                 </View>

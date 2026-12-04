@@ -101,8 +101,8 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
       <ScrollView className="max-h-[500px]" showsVerticalScrollIndicator={false}>
         <View className="gap-3.5 pb-6">
           {(error || validationError) && (
-            <View className="bg-destructive/10 p-3 rounded-xl border border-destructive/20 mb-1">
-              <Text className="text-xs text-destructive font-medium text-start">
+            <View accessibilityRole="alert" className="mb-1 rounded-xl border border-danger/20 bg-danger-soft p-3">
+              <Text className="text-xs font-medium text-danger text-start">
                 ⚠️ {error || validationError}
               </Text>
             </View>
@@ -155,9 +155,9 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
             <Button
               onPress={handleSubmit}
               loading={isSubmitting}
-              className="flex-1 rounded-xl bg-emerald-600 active:bg-emerald-700"
+              className="flex-1 rounded-xl"
             >
-              <Text className="text-xs font-bold text-white">Save & Connect</Text>
+              <Text className="text-xs font-bold text-primary-foreground">Save & Connect</Text>
             </Button>
           </View>
         </View>

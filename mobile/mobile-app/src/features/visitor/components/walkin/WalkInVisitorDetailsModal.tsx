@@ -48,10 +48,10 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
         <ScrollView className="max-h-[520px] p-2">
           <View className="gap-4 pb-6">
             {/* Canonical Header Alert Banner */}
-            <View className="bg-status-warning/15 border border-status-warning/30 p-3.5 rounded-xl gap-2">
+            <View className="bg-warning-soft border border-warning/20 p-3.5 rounded-xl gap-2">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2 flex-1 me-2">
-                  <Icon as={ShieldAlert} size={18} className="text-status-warning shrink-0" />
+                  <Icon as={ShieldAlert} size={18} className="text-warning shrink-0" />
                   <Text className="font-bold text-foreground text-sm flex-1" numberOfLines={1}>
                     Visitor Waiting at Gate
                   </Text>
@@ -63,25 +63,25 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
                   size="sm"
                 />
               </View>
-              <Text variant="muted" className="text-xs text-muted-foreground">
+              <Text className="text-xs font-medium text-muted-foreground">
                 Guard at {item.gateName} initiated entry verification for your villa.
               </Text>
             </View>
 
             {/* Live Captured Gate Photo */}
             {item.photoUrl ? (
-              <View className="bg-card border border-primary/20 rounded-2xl p-3.5 gap-2.5 shadow-2xs">
+              <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-1.5">
                     <Camera size={15} className="text-primary" />
-                    <Text className="text-xs font-bold text-foreground">
+                    <Text className="text-xs font-semibold text-foreground">
                       Live Gate Photo
                     </Text>
                   </View>
                   <StatusBadge label="Gate Capture" variant="success" size="sm" dot />
                 </View>
 
-                <View className="w-full h-52 rounded-xl overflow-hidden bg-muted border border-border items-center justify-center">
+                <View className="w-full h-52 rounded-xl overflow-hidden bg-muted items-center justify-center">
                   <Image
                     source={{ uri: item.photoUrl }}
                     className="w-full h-full"
@@ -115,23 +115,23 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
               <Button
                 variant="destructive"
                 onPress={() => setRejectConfirmOpen(true)}
-                className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-2"
+                className="flex-1 px-3"
                 accessibilityRole="button"
                 accessibilityLabel={`Reject Entry for ${item.visitorName}`}
               >
-                <Icon as={X} size={18} className="text-destructive-foreground me-1.5" />
+                <Icon as={X} size={18} className="text-destructive-foreground" />
                 <Text className="font-bold text-destructive-foreground">Reject Entry</Text>
               </Button>
 
               <Button
-                variant="default"
+                variant="success"
                 onPress={handleConfirmApprove}
-                className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-2"
+                className="flex-1 px-3"
                 accessibilityRole="button"
                 accessibilityLabel={`Approve Entry for ${item.visitorName}`}
               >
-                <Icon as={Check} size={18} className="text-primary-foreground me-1.5" />
-                <Text className="font-bold text-primary-foreground">Approve Entry</Text>
+                <Icon as={Check} size={18} className="text-white" />
+                <Text className="font-bold text-white">Approve Entry</Text>
               </Button>
             </ActionBar>
           </View>

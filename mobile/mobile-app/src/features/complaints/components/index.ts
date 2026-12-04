@@ -11,3 +11,4 @@ export * from './ComplaintTypeSheet';
 export * from './ComplaintCard';
 export * from './ComplaintDetailSheet';
 export * from './ComplaintsBannerCard';
+export * from './PriorityTag';

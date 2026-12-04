@@ -39,18 +39,20 @@ export const CategoryDistributionCard: React.FC<CategoryDistributionCardProps> =
   }, [normalizedList]);
 
   return (
-    <View className={cn('bg-card border border-border rounded-2xl p-4 gap-3.5 shadow-xs', className)}>
+    <View className={cn('gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
       {/* Header */}
-      <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
-        <View className="flex-row items-center gap-2">
-          <View className="size-8 rounded-full bg-primary/10 items-center justify-center border border-primary/20">
-            <Layers size={16} className="text-primary" />
+      <View className="flex-row items-center justify-between gap-3">
+        <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <Layers size={18} className="text-primary" />
           </View>
-          <Text className="text-sm font-bold text-foreground">Pass Type Distribution</Text>
+          <Text className="flex-1 text-base font-bold tracking-tight text-foreground" numberOfLines={2}>
+            Pass Type Distribution
+          </Text>
         </View>
 
-        <View className="bg-muted/50 px-2.5 py-1 rounded-full border border-border/40">
-          <Text className="text-[11px] font-bold text-muted-foreground">
+        <View className="shrink-0 rounded-full bg-muted px-2.5 py-1">
+          <Text className="text-2xs font-bold text-muted-foreground">
             {totalPasses} Total Passes
           </Text>
         </View>
@@ -59,30 +61,32 @@ export const CategoryDistributionCard: React.FC<CategoryDistributionCardProps> =
       {/* Visual Bar Chart */}
       <CategoryBarChart categories={normalizedList} containerHeight={100} />
 
+      <View className="h-px bg-border" />
+
       {/* Itemized Category Breakdown List */}
-      <View className="gap-2 pt-2 border-t border-border/40">
+      <View className="gap-3">
         {normalizedList.length === 0 ? (
-          <View className="py-2 items-center">
-            <Text className="text-xs text-muted-foreground">No pass distribution records</Text>
+          <View className="items-center py-2">
+            <Text className="text-xs font-medium text-muted-foreground">No pass distribution records</Text>
           </View>
         ) : (
           normalizedList.map((item) => {
             const percentage = totalPasses > 0 ? Math.round((item.count / totalPasses) * 100) : 0;
             return (
-              <View key={item.category} className="gap-1">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-xs font-semibold text-foreground">
+              <View key={item.category} className="gap-1.5">
+                <View className="flex-row items-center justify-between gap-3">
+                  <Text className="flex-1 min-w-0 text-xs font-semibold text-foreground" numberOfLines={1}>
                     {item.category}
                   </Text>
-                  <Text className="text-xs font-extrabold text-foreground">
-                    {item.count} <Text className="text-[10px] font-normal text-muted-foreground">({percentage}%)</Text>
+                  <Text className="text-xs font-bold text-foreground">
+                    {item.count} <Text className="text-2xs font-medium text-muted-foreground">({percentage}%)</Text>
                   </Text>
                 </View>
 
                 {/* Progress bar line */}
-                <View className="h-1.5 w-full bg-muted/40 rounded-full overflow-hidden">
+                <View className="h-2 w-full overflow-hidden rounded-full bg-sunken">
                   <View
-                    className="h-full bg-primary rounded-full"
+                    className="h-full rounded-full bg-primary"
                     style={{ width: `${Math.min(100, Math.max(4, percentage))}%` }}
                   />
                 </View>

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusVariant } from '@/components/ui/StatusBadge';
+import { useTheme } from '@/lib/theme';
 
 export type FinancialTransactionType =
   | 'CREDIT'
@@ -42,6 +43,7 @@ export function FinancialTransactionCard({
   onPress,
   className = '',
 }: FinancialTransactionCardProps) {
+  const { colors } = useTheme();
   const rawType = (transaction.type || 'DEBIT').toUpperCase();
   const isCredit =
     rawType === 'CREDIT' ||
@@ -87,7 +89,8 @@ export function FinancialTransactionCard({
       title={titleStr}
       subtitle={subtitleStr}
       leftIcon={isCredit ? 'ArrowDownLeft' : 'ArrowUpRight'}
-      leftIconBgColor={isCredit ? 'bg-status-success/15' : 'bg-destructive/15'}
+      leftIconBgColor={isCredit ? colors.successSoft : colors.dangerSoft}
+      leftIconColor={isCredit ? colors.success : colors.danger}
       status={{
         label: rawStatus.replace(/_/g, ' '),
         variant: statusVariant,
@@ -95,8 +98,8 @@ export function FinancialTransactionCard({
       rightContent={
         <View className="items-end justify-center ms-2 shrink-0">
           <Text
-            className={`text-base font-extrabold ${
-              isCredit ? 'text-status-success' : 'text-foreground'
+            className={`text-base font-semibold ${
+              isCredit ? 'text-success' : 'text-danger'
             }`}
           >
             {formattedAmount}

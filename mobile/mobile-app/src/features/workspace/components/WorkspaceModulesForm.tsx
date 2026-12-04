@@ -6,11 +6,13 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import FeatureIcon from '@/components/ui/FeatureIcon';
 import { WorkspaceModule } from '../store/workspaceSlice';
 import { ALL_AVAILABLE_FEATURES } from '../../dashboard/dashboardCatalog';
-import { AppLoader } from '@/components/ui/AppLoader';
+import { LoadingState } from '@/components/ds/LoadingState';
+import { brand, useTheme } from '@/lib/theme';
 
 export const WorkspaceModulesForm = () => {
   const { loadWorkspaceModules, toggleModuleStatus, allModules, loading, saving, error, clearError } = useWorkspace();
   const { isAuthenticated } = useAuth();
+  const { colors } = useTheme();
   
   useEffect(() => {
     if (isAuthenticated) {
@@ -26,19 +28,14 @@ export const WorkspaceModulesForm = () => {
   };
 
   if (loading && allModules.length === 0) {
-    return (
-      <View className="p-4 items-center justify-center min-h-[200px]">
-        <AppLoader variant="inline" />
-        <Text className="text-muted-foreground mt-3 font-sans">Loading modules...</Text>
-      </View>
-    );
+    return <LoadingState variant="spinner" label="Loading modules..." className="min-h-[200px]" />;
   }
 
   return (
     <View className="gap-4 pb-8">
-      <View className="mb-2">
-        <Text className="text-xl font-extrabold text-foreground mb-1">Active Modules</Text>
-        <Text className="text-sm text-muted-foreground font-sans">
+      <View>
+        <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">Active Modules</Text>
+        <Text className="mt-1 text-xs font-medium text-muted-foreground">
           Enable or disable high-level features for your community workspace.
         </Text>
       </View>
@@ -47,26 +44,26 @@ export const WorkspaceModulesForm = () => {
         <TouchableOpacity
           onPress={clearError}
           activeOpacity={0.8}
-          className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 flex-row items-center justify-between"
+          className="min-h-touch flex-row items-center justify-between rounded-xl border border-danger/20 bg-danger-soft p-3"
           accessibilityRole="button"
           accessibilityLabel="Dismiss error"
         >
-          <Text className="text-xs font-medium text-destructive flex-1 me-2">{error}</Text>
-          <Text className="text-xs font-bold text-destructive">Dismiss</Text>
+          <Text className="me-2 flex-1 text-xs font-medium text-danger">{error}</Text>
+          <Text className="text-xs font-bold text-danger">Dismiss</Text>
         </TouchableOpacity>
       ) : null}
 
-      <View className="gap-3">
+      <View className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
         {allModules.length === 0 && !loading && (
-          <View className="bg-card rounded-2xl border border-border p-8 items-center">
-            <Text className="text-muted-foreground text-center font-sans">No modules available.</Text>
+          <View className="items-center p-8">
+            <Text className="text-center text-sm font-medium text-muted-foreground">No modules available.</Text>
           </View>
         )}
-        
+
         {[...allModules]
           .filter(m => !['villas', 'users', 'roles', 'integrations', 'financial_suit', 'financials'].includes(m.moduleKey))
           .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
-          .map((module) => {
+          .map((module, index) => {
           // Map to catalog item for rich colors & icons
           const key = module.moduleKey;
           const catalogItem = ALL_AVAILABLE_FEATURES.find(
@@ -84,27 +81,30 @@ export const WorkspaceModulesForm = () => {
           );
           
           const iconName = catalogItem?.iconName || (key === 'staff' ? 'Users' : module.icon || 'Box');
-          const colorIcon = catalogItem?.colorIcon || (key === 'staff' ? '#2563EB' : '#03A9F4');
-          const colorBg = catalogItem?.colorBg || (key === 'staff' ? 'bg-blue-500/10' : 'bg-sky-500/10');
+          const colorIcon = catalogItem?.colorIcon || colors.info;
+          const colorBg = catalogItem?.colorBg || 'bg-info-soft';
           
           return (
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => handleToggle(module, !module.enabled)}
               key={module._id || module.moduleKey} 
-              className={`flex-row items-center justify-between p-4 rounded-2xl border ${
-                module.enabled ? 'bg-card border-primary/30' : 'bg-muted/30 border-border/50'
+              accessibilityRole="switch"
+              accessibilityState={{ checked: !!module.enabled, disabled: saving }}
+              accessibilityLabel={module.moduleName}
+              className={`min-h-[64px] flex-row items-center justify-between px-4 py-3 ${
+                index > 0 ? 'border-t border-border' : ''
               }`}
             >
-              <View className="flex-row items-center gap-4 flex-1 pe-4">
-                <View className={`w-12 h-12 rounded-2xl items-center justify-center ${colorBg}`}>
-                  <FeatureIcon iconName={iconName} size={24} color={colorIcon} />
+              <View className="min-w-0 flex-1 flex-row items-center gap-3 pe-3">
+                <View className={`h-11 w-11 shrink-0 items-center justify-center rounded-xl ${colorBg}`}>
+                  <FeatureIcon iconName={iconName} size={20} color={colorIcon} />
                 </View>
-                <View className="flex-1">
-                  <Text className={`text-[15px] font-bold ${module.enabled ? 'text-foreground' : 'text-muted-foreground'}`}>
+                <View className="min-w-0 flex-1">
+                  <Text className={`text-sm font-semibold ${module.enabled ? 'text-foreground' : 'text-muted-foreground'}`} numberOfLines={1}>
                     {module.moduleName}
                   </Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5 font-sans" numberOfLines={1}>
+                  <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                     System path: {module.route}
                   </Text>
                 </View>
@@ -112,9 +112,9 @@ export const WorkspaceModulesForm = () => {
               
               <View style={{ pointerEvents: 'none' }}>
                 <Switch
-                  trackColor={{ false: '#e2e8f0', true: '#bae6fd' }}
-                  thumbColor={module.enabled ? '#0284c7' : '#f8fafc'}
-                  ios_backgroundColor="#e2e8f0"
+                  trackColor={{ false: colors.input, true: colors.primary }}
+                  thumbColor={brand.white}
+                  ios_backgroundColor={colors.input}
                   value={module.enabled}
                 />
               </View>

@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { ShieldAlert, Receipt, FileDown } from 'lucide-react-native';
+import { useTheme, useResponsive, sizes } from '@/lib/theme';
+import { EnterView } from '@/lib/theme/motion';
 
 import { useCommunityFinance } from '../hooks/useCommunityFinance';
 import { PeriodFilterChips } from '../components/PeriodFilterChips';
@@ -27,6 +29,8 @@ import { downloadExportFile } from '../utils/exportTransactionsHelper';
 export const CommunityFinanceDashboardScreen: React.FC = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const { gutter } = useResponsive();
   const [isRunwaySheetOpen, setIsRunwaySheetOpen] = useState(false);
   const [isExportSheetOpen, setIsExportSheetOpen] = useState(false);
   const [isPeriodFilterOpen, setIsPeriodFilterOpen] = useState(false);
@@ -130,13 +134,13 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
       }>
       {!hasPermission ? (
         <View className="flex-1 items-center justify-center bg-background p-6">
-          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-destructive/10">
-            <Icon as={ShieldAlert} size={32} className="text-destructive" />
+          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-danger-soft">
+            <Icon as={ShieldAlert} size={32} className="text-danger" />
           </View>
-          <Text className="mb-2 text-center font-bold text-xl text-foreground">
+          <Text accessibilityRole="header" className="mb-2 text-center text-xl font-bold tracking-tight text-foreground">
             Access Denied
           </Text>
-          <Text className="mb-6 px-4 text-center text-sm text-muted-foreground">
+          <Text className="mb-6 px-4 text-center text-sm font-medium text-muted-foreground">
             You do not have administrative permission to view community financial reports.
           </Text>
           <Button
@@ -152,14 +156,17 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
         <>
           <ScrollView
             className="flex-1 bg-background"
-            contentContainerClassName="px-5 pt-2"
-            contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}
+            contentContainerClassName="w-full max-w-[1100px] self-center pt-2"
+            contentContainerStyle={{
+              paddingHorizontal: gutter,
+              paddingBottom: insets.bottom + sizes.bottomNavClearance,
+            }}
             showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={refreshDashboard}
-                tintColor="#EA580C"
+                tintColor={colors.primary}
               />
             }>
             {/* Error Banner */}
@@ -174,54 +181,64 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
             )}
 
             {/* 1. Date Range Filter Toolbar (Pill Tabs) */}
-            <PeriodFilterChips
-              selectedPeriod={selectedPeriod}
-              onSelectPeriod={changePeriod}
-              disabled={loading || refreshing}
-              onOpenFilter={() => setIsPeriodFilterOpen(true)}
-            />
+            <EnterView index={0}>
+              <PeriodFilterChips
+                selectedPeriod={selectedPeriod}
+                onSelectPeriod={changePeriod}
+                disabled={loading || refreshing}
+                onOpenFilter={() => setIsPeriodFilterOpen(true)}
+              />
+            </EnterView>
 
             {/* 2. Primary Financial Overview (Net Balance, Collections, Expenses, Dues) */}
-            <FinancialSummaryCards
-              overview={dashboard?.overview}
-              runway={dashboard?.runway || dashboard?.overview?.runway}
-              onViewInflows={handleViewInflows}
-              onViewOutflows={handleViewOutflows}
-              onOpenSimulator={() => setIsRunwaySheetOpen(true)}
-            />
+            <EnterView index={1}>
+              <FinancialSummaryCards
+                overview={dashboard?.overview}
+                runway={dashboard?.runway || dashboard?.overview?.runway}
+                onViewInflows={handleViewInflows}
+                onViewOutflows={handleViewOutflows}
+                onOpenSimulator={() => setIsRunwaySheetOpen(true)}
+              />
+            </EnterView>
 
             {/* 3. Cash Flow Movement (Collections vs Expenses Trend with Daily, Monthly, Yearly, All) */}
-            <IncomeExpenseChart
-              data={dashboard?.timeSeries || []}
-              dailyData={dashboard?.dailyTimeSeries || dashboard?.timeSeries || []}
-              monthlyData={dashboard?.monthlyTimeSeries || []}
-              yearlyData={dashboard?.yearlyTimeSeries || []}
-              allData={dashboard?.allTimeSeries || dashboard?.monthlyTimeSeries || []}
-            />
+            <EnterView index={2}>
+              <IncomeExpenseChart
+                data={dashboard?.timeSeries || []}
+                dailyData={dashboard?.dailyTimeSeries || dashboard?.timeSeries || []}
+                monthlyData={dashboard?.monthlyTimeSeries || []}
+                yearlyData={dashboard?.yearlyTimeSeries || []}
+                allData={dashboard?.allTimeSeries || dashboard?.monthlyTimeSeries || []}
+              />
+            </EnterView>
 
             {/* 5. Categorized Breakdown (Expenses & Collections) */}
-            <CategoryBreakdownCard
-              incomeBreakdown={dashboard?.breakdowns?.income || []}
-              expenseBreakdown={dashboard?.breakdowns?.expense || []}
-              totalIncome={
-                dashboard?.overview?.netCollectionsAfterRefunds ??
-                dashboard?.overview?.grossSuccessfulCollections ??
-                0
-              }
-              totalExpenses={
-                (dashboard?.overview?.totalExpensesIncurred ?? 0) > 0
-                  ? (dashboard?.overview?.totalExpensesIncurred ?? 0)
-                  : (dashboard?.overview?.recordedExpensePayments ?? 0) > 0
-                  ? (dashboard?.overview?.recordedExpensePayments ?? 0)
-                  : (dashboard?.overview?.reconciledExpensePayments ?? 0)
-              }
-            />
+            <EnterView index={3}>
+              <CategoryBreakdownCard
+                incomeBreakdown={dashboard?.breakdowns?.income || []}
+                expenseBreakdown={dashboard?.breakdowns?.expense || []}
+                totalIncome={
+                  dashboard?.overview?.netCollectionsAfterRefunds ??
+                  dashboard?.overview?.grossSuccessfulCollections ??
+                  0
+                }
+                totalExpenses={
+                  (dashboard?.overview?.totalExpensesIncurred ?? 0) > 0
+                    ? (dashboard?.overview?.totalExpensesIncurred ?? 0)
+                    : (dashboard?.overview?.recordedExpensePayments ?? 0) > 0
+                    ? (dashboard?.overview?.recordedExpensePayments ?? 0)
+                    : (dashboard?.overview?.reconciledExpensePayments ?? 0)
+                }
+              />
+            </EnterView>
 
             {/* 6. Recent Financial Activity (Strict 3-Item Statement Preview) */}
-            <RecentTransactionsCard
-              transactions={recentTransactions}
-              onViewAllPress={handleViewAllTransactions}
-            />
+            <EnterView index={4}>
+              <RecentTransactionsCard
+                transactions={recentTransactions}
+                onViewAllPress={handleViewAllTransactions}
+              />
+            </EnterView>
           </ScrollView>
 
         </>

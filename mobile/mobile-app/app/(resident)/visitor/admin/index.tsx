@@ -3,24 +3,24 @@ import { View, ScrollView, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
-import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
-import { type KPICardProps } from '@/components/ui/KPICard';
+import { KPICard, type KPICardProps } from '@/components/ui/KPICard';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView, useTheme } from '@/lib/theme';
 import { ActionGrid, type ActionGridItem } from '@/components/ui/ActionGrid';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import { FAB } from '@/components/ui/FAB';
 import { VisitorPassCard } from '@/src/features/visitor/components/VisitorPassCard';
 import { VisitorLogDetailsModal } from '@/src/features/visitor/components/history/VisitorLogDetailsModal';
 import { useAdminVisitor } from '@/src/features/visitor/hooks/useAdminVisitor';
 import { mapBackendPassToHistoryItem } from '@/src/features/visitor/utils/mapBackendPassToHistoryItem';
-import { History, ShieldCheck, Plus } from 'lucide-react-native';
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
+import { ShieldCheck, Plus } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
 export default function AdminVisitorDashboardScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [refreshing, setRefreshing] = useState(false);
   const [selectedPass, setSelectedPass] = useState<any | null>(null);
 
@@ -86,32 +86,32 @@ export default function AdminVisitorDashboardScreen() {
       id: 'passes',
       name: 'All Passes',
       iconName: 'Filter',
-      colorBg: 'bg-blue-500/10',
-      colorIcon: '#3b82f6',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
       route: '/(resident)/visitor/admin/community-passes',
     },
     {
       id: 'walkins',
       name: 'Master Walk-Ins',
       iconName: 'ShieldAlert',
-      colorBg: 'bg-amber-500/10',
-      colorIcon: '#f59e0b',
+      colorBg: 'bg-warning-soft',
+      colorIcon: colors.warning,
       route: '/(resident)/visitor/admin/walk-in-console',
     },
     {
       id: 'blacklist',
       name: 'Blacklist',
       iconName: 'ShieldX',
-      colorBg: 'bg-destructive/10',
-      colorIcon: '#ef4444',
+      colorBg: 'bg-danger-soft',
+      colorIcon: colors.danger,
       route: '/(resident)/visitor/admin/blacklist',
     },
     {
       id: 'logs',
       name: 'Audit Logs',
       iconName: 'History',
-      colorBg: 'bg-blue-500/10',
-      colorIcon: '#3b82f6',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
       route: '/(resident)/visitor/admin-logs',
     },
   ];
@@ -138,43 +138,53 @@ export default function AdminVisitorDashboardScreen() {
     >
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="p-4 gap-4 pb-28"
+        contentContainerClassName="py-4 pb-28"
+        showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
-        {/* Universal Admin KPIs 2x2 Grid */}
-        <KPIDashboardStrip cards={adminKpis} />
+        <ResponsiveContainer className="gap-section">
+          {/* KPI tiles: 2 columns on phones, a single row of 4 on tablets */}
+          <EnterView index={0}>
+            <AdaptiveGrid columns={{ phone: 2, tablet: 4 }}>
+              {adminKpis.map((card) => (
+                <KPICard key={card.title} {...card} className="w-full min-w-0" />
+              ))}
+            </AdaptiveGrid>
+          </EnterView>
 
-        {/* Universal 3-Column ActionGrid */}
-        <ActionGrid title="Quick Actions" items={adminVisitorActions} />
+          <EnterView index={1}>
+            <ActionGrid title="Quick Actions" items={adminVisitorActions} className="mb-0" />
+          </EnterView>
 
-        {/* Canonical Section Header */}
-        <SectionHeader
-          title="Recent Activity"
-          actionLabel="View All"
-          onAction={() => router.navigate('/(resident)/visitor/admin/community-passes' as any)}
-          className="px-0 bg-transparent dark:bg-transparent"
-        />
+          <EnterView index={2} className="gap-3">
+            <SectionHeader
+              title="Recent Activity"
+              actionLabel="View All"
+              onAction={() => router.navigate('/(resident)/visitor/admin/community-passes' as any)}
+              className="px-0 bg-transparent"
+            />
 
-        {/* List of Recent Passes using Reusable VisitorPassCard */}
-        {communityPasses.length === 0 ? (
-          <EmptyState
-            icon={ShieldCheck}
-            title="No Community Passes Recorded"
-            description="No entry or exit logs have been recorded today."
-          />
-        ) : (
-          <View className="gap-2.5">
-            {communityPasses.slice(0, 3).map((pass: any) => (
-              <VisitorPassCard
-                key={pass._id}
-                pass={pass}
-                villaBadge={pass.villaName || pass.villaNumber || 'Community'}
-                onPress={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
-                onShowQR={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
+            {communityPasses.length === 0 ? (
+              <EmptyState
+                icon={ShieldCheck}
+                title="No Community Passes Recorded"
+                description="No entry or exit logs have been recorded today."
               />
-            ))}
-          </View>
-        )}
+            ) : (
+              <AdaptiveGrid columns={{ phone: 1, tablet: 1, tabletLandscape: 2 }} gap={10}>
+                {communityPasses.slice(0, 3).map((pass: any) => (
+                  <VisitorPassCard
+                    key={pass._id}
+                    pass={pass}
+                    villaBadge={pass.villaName || pass.villaNumber || 'Community'}
+                    onPress={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
+                    onShowQR={(p) => setSelectedPass(mapBackendPassToHistoryItem(p))}
+                  />
+                ))}
+              </AdaptiveGrid>
+            )}
+          </EnterView>
+        </ResponsiveContainer>
       </ScrollView>
 
       <VisitorLogDetailsModal

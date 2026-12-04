@@ -19,10 +19,10 @@ export const ScrollContainer = ({
   ...props
 }: ScrollContainerProps) => {
   const insets = useSafeAreaInsets();
-  
+
   return (
     <ScrollView
-      className={cn('flex-1 bg-slate-50 dark:bg-slate-950', className)}
+      className={cn('flex-1 bg-background', className)}
       contentContainerStyle={[
         { paddingBottom: withBottomInset ? Math.max(insets.bottom, 24) : 0 },
         contentContainerStyle,

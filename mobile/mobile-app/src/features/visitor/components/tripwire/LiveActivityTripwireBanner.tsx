@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { GATE_TRIPWIRE_ACTIONS, resolveTripwireAction } from '../../services/gateTripwireService';
+import { useTheme, brand } from '@/lib/theme';
 
 export interface LiveActivityTripwireBannerProps {
   logId: string;
@@ -41,6 +42,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
   onDismiss,
 }) => {
   const { t, translateText } = useTranslation();
+  const { colors } = useTheme();
   const [submittingAction, setSubmittingAction] = useState<string | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
@@ -89,44 +91,44 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
     <Animated.View
       entering={FadeInUp.springify().damping(16)}
       exiting={FadeOutUp.duration(160)}
-      className="bg-card border-2 border-primary/40 rounded-3xl p-4 gap-3.5 shadow-xl shadow-black/15 mx-3 my-2"
+      className="bg-card border border-primary/30 rounded-3xl p-4 gap-3 shadow-xl mx-3 my-2"
     >
       {/* Top Bar: Dynamic Island Indicator & Timer */}
-      <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
-        <View className="flex-row items-center gap-2">
-          <View className="size-8 rounded-full bg-primary/15 items-center justify-center">
+      <View className="flex-row items-center justify-between gap-2">
+        <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+          <View className="size-9 rounded-xl bg-primary/10 items-center justify-center shrink-0">
             <ShieldAlert size={17} className="text-primary" />
           </View>
-          <View>
+          <View className="flex-1 min-w-0">
             <View className="flex-row items-center gap-1.5">
-              <Text className="text-[12px] font-extrabold tracking-wider text-primary uppercase font-sans">
+              <Text numberOfLines={1} className="shrink text-micro font-bold uppercase tracking-widest text-primary-ink">
                 {t('gate_tripwire_live', 'Gate Clearance • Live')}
               </Text>
-              <View className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+              <View className="size-2 rounded-full bg-success" />
             </View>
-            <Text variant="muted" className="text-[11px] font-sans">
+            <Text numberOfLines={1} className="text-2xs font-medium text-muted-foreground">
               {translateText(gateName)} • {guardName}
             </Text>
           </View>
         </View>
 
         {/* Live Waiting Badge */}
-        <View className="flex-row items-center gap-1.5 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/30">
-          <Clock size={12} className="text-amber-600 dark:text-amber-400" />
-          <Text className="text-[11px] font-bold text-amber-600 dark:text-amber-400 font-sans">
+        <View className="flex-row items-center gap-1.5 bg-warning-soft px-2.5 py-1 rounded-full shrink-0">
+          <Clock size={12} className="text-warning" />
+          <Text className="text-2xs font-bold text-warning">
             {formatTimer(elapsedSeconds)}
           </Text>
         </View>
       </View>
 
       {/* Visitor Specs Card */}
-      <View className="flex-row items-center gap-3 bg-secondary/30 p-3 rounded-2xl border border-border/40">
-        <View className="size-12 rounded-xl bg-primary/10 items-center justify-center border border-primary/20 shrink-0">
+      <View className="flex-row items-center gap-3 bg-muted p-3 rounded-2xl">
+        <View className="size-12 rounded-xl bg-primary/10 items-center justify-center shrink-0">
           <CategoryIcon size={24} className="text-primary" />
         </View>
 
-        <View className="flex-1 gap-0.5">
-          <Text className="text-[16px] font-bold text-foreground font-sans leading-snug" numberOfLines={1}>
+        <View className="flex-1 min-w-0 gap-1">
+          <Text className="text-base font-bold text-foreground leading-snug" numberOfLines={1}>
             {visitorName}
           </Text>
           <View className="flex-row items-center gap-2 flex-wrap">
@@ -134,7 +136,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
             {vehicleNumber ? (
               <View className="flex-row items-center gap-1">
                 <Car size={13} className="text-muted-foreground" />
-                <Text className="text-[12px] font-semibold text-muted-foreground font-sans">
+                <Text className="text-2xs font-semibold text-muted-foreground">
                   {vehicleNumber}
                 </Text>
               </View>
@@ -150,35 +152,35 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
           variant="success"
           onPress={() => handleAction('APPROVE')}
           disabled={Boolean(submittingAction)}
-          className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-1.5"
+          className="flex-1 px-2 gap-1.5"
           accessibilityRole="button"
           accessibilityLabel={t('allow_entry', 'Allow Entry')}
         >
           {submittingAction === 'APPROVE' ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color={brand.white} />
           ) : (
             <>
-              <Check size={18} color="#fff" />
-              <Text className="text-white font-bold text-[13px]">{t('allow', 'Allow')}</Text>
+              <Check size={18} color={brand.white} />
+              <Text className="text-white font-bold text-xs">{t('allow', 'Allow')}</Text>
             </>
           )}
         </Button>
 
         {/* 2. Leave at Gate (Crucial for deliveries!) */}
         <Button
-          variant="secondary"
+          variant="warning"
           onPress={() => handleAction('LEAVE_AT_GATE')}
           disabled={Boolean(submittingAction)}
-          className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-1.5 bg-amber-500/15 border border-amber-500/30 active:bg-amber-500/25"
+          className="flex-1 px-2 gap-1.5"
           accessibilityRole="button"
           accessibilityLabel={t('leave_at_gate', 'Leave at Gate')}
         >
           {submittingAction === 'LEAVE_AT_GATE' ? (
-            <ActivityIndicator size="small" color="#d97706" />
+            <ActivityIndicator size="small" color={colors.warning} />
           ) : (
             <>
-              <PackageCheck size={18} className="text-amber-600 dark:text-amber-400" />
-              <Text className="text-amber-700 dark:text-amber-300 font-bold text-[13px]">
+              <PackageCheck size={18} className="text-warning" />
+              <Text className="text-warning font-bold text-xs">
                 {t('drop_at_gate', 'At Gate')}
               </Text>
             </>
@@ -190,16 +192,16 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
           variant="destructive"
           onPress={() => handleAction('REJECT')}
           disabled={Boolean(submittingAction)}
-          className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-1.5"
+          className="flex-1 px-2 gap-1.5"
           accessibilityRole="button"
           accessibilityLabel={t('deny', 'Deny')}
         >
           {submittingAction === 'REJECT' ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color={colors.onDestructive} />
           ) : (
             <>
-              <X size={18} color="#fff" />
-              <Text className="text-white font-bold text-[13px]">{t('deny', 'Deny')}</Text>
+              <X size={18} color={colors.onDestructive} />
+              <Text className="text-destructive-foreground font-bold text-xs">{t('deny', 'Deny')}</Text>
             </>
           )}
         </Button>

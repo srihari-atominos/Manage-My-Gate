@@ -26,18 +26,22 @@ export const AmenityBookingStepIndicator: React.FC<AmenityBookingStepIndicatorPr
   const progressPercent = Math.round(((currentStepIndex + 1) / totalSteps) * 100);
 
   return (
-    <View className="bg-card px-4 py-2.5 border-b border-border gap-2">
-      <View className="flex-row items-center justify-between">
-        <Text variant="small" className="text-foreground font-semibold text-xs sm:text-sm flex-1" numberOfLines={1}>
+    <View
+      className="gap-2 border-b border-border bg-card px-4 py-3"
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: totalSteps, now: currentStepIndex + 1 }}
+    >
+      <View className="flex-row items-center justify-between gap-2">
+        <Text variant="small" className="min-w-0 flex-1 text-xs font-semibold text-foreground" numberOfLines={1}>
           Step {currentStepIndex + 1} of {totalSteps}: {currentStep.title}
         </Text>
-        <Text variant="muted" className="text-xs font-mono ms-2">
+        <Text variant="muted" className="text-2xs font-semibold text-muted-foreground">
           {progressPercent}%
         </Text>
       </View>
 
       {/* Segmented Progress Track */}
-      <View className="flex-row gap-1.5 items-center">
+      <View className="flex-row items-center gap-1.5">
         {steps.map((step, idx) => {
           const isCompleted = idx < currentStepIndex;
           const isCurrent = idx === currentStepIndex;

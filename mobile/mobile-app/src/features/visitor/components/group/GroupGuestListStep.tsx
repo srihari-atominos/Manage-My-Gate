@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { GroupGuestItem } from './AddGroupGuestsStep';
@@ -16,8 +18,9 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
   onRemoveGuest,
   onAddMore,
 }) => {
+  const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="flex-row items-center justify-between">
         <View className="gap-0.5">
           <Text variant="large" className="font-bold text-foreground">
@@ -29,7 +32,7 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
         </View>
 
         <View className="bg-primary px-3 py-1.5 rounded-full flex-row items-center gap-1.5">
-          <Users size={14} color="#fff" />
+          <Users size={14} className="text-primary-foreground" />
           <Text className="text-xs font-bold text-primary-foreground">
             {guests.length} Guests
           </Text>
@@ -56,7 +59,7 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
             >
               <View className="flex-row items-center gap-3">
                 <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center">
-                  <Text className="text-xs font-bold text-primary">{index + 1}</Text>
+                  <Text className="text-xs font-bold text-primary-ink">{index + 1}</Text>
                 </View>
                 <View className="gap-0.5">
                   <Text className="font-bold text-foreground text-sm">{item.name}</Text>
@@ -66,15 +69,14 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
                 </View>
               </View>
 
-              <TouchableOpacity
+              <PressableScale
                 onPress={() => onRemoveGuest(item.id)}
-                activeOpacity={0.7}
                 className="w-11 h-11 rounded-xl bg-destructive/10 items-center justify-center"
                 accessibilityRole="button"
                 accessibilityLabel={`Remove guest ${item.name}`}
               >
                 <Trash2 size={16} className="text-destructive" />
-              </TouchableOpacity>
+              </PressableScale>
             </View>
           ))}
         </View>

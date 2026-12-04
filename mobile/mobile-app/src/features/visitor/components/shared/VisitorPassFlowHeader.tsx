@@ -36,7 +36,7 @@ export const VisitorPassFlowHeader: React.FC<VisitorPassFlowHeaderProps> = ({
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="bg-card border-b border-border px-4 pb-3.5 gap-2"
+    <View className="bg-card border-b border-border/60 px-4 pb-3.5 gap-2"
       style={{ paddingTop: Math.max(insets.top, 12) }}>
       <View className="flex-row items-center justify-between gap-2">
         <View className="flex-1 min-w-0 flex-row items-center gap-2">
@@ -44,19 +44,19 @@ export const VisitorPassFlowHeader: React.FC<VisitorPassFlowHeaderProps> = ({
             <TouchableOpacity
               onPress={onBack}
               activeOpacity={0.7}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-muted items-center justify-center shrink-0"
+              className="h-touch w-touch rounded-xl bg-muted items-center justify-center shrink-0"
               accessibilityRole="button"
               accessibilityLabel={t('go_back', 'Go back')}
             >
               <ArrowLeft size={18} className="text-foreground" />
             </TouchableOpacity>
           ) : (
-            <View className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+            <View className="h-touch w-touch rounded-xl bg-primary/10 items-center justify-center shrink-0">
               <Shield size={18} className="text-primary" />
             </View>
           )}
 
-          <View className="bg-secondary px-2.5 py-1 rounded-full border border-border shrink max-w-[200px]">
+          <View className="bg-secondary px-3 py-1 rounded-full shrink max-w-[200px]">
             <Text numberOfLines={1} className="text-xs font-bold text-secondary-foreground">
               {translateText(PASS_TYPE_LABELS[passType] || 'Visitor Pass')}
             </Text>
@@ -66,7 +66,7 @@ export const VisitorPassFlowHeader: React.FC<VisitorPassFlowHeaderProps> = ({
         <TouchableOpacity
           onPress={onCancel}
           activeOpacity={0.7}
-          className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-muted items-center justify-center shrink-0"
+          className="h-touch w-touch rounded-xl bg-muted items-center justify-center shrink-0"
           accessibilityRole="button"
           accessibilityLabel={t('cancel', 'Cancel')}
         >
@@ -75,11 +75,11 @@ export const VisitorPassFlowHeader: React.FC<VisitorPassFlowHeaderProps> = ({
       </View>
 
       <View className="mt-1">
-        <Text variant="large" className="text-foreground font-bold text-base sm:text-lg leading-snug">
+        <Text accessibilityRole="header" className="text-xl font-bold tracking-tight text-foreground">
           {translateText(stepTitle)}
         </Text>
         {stepSubtitle ? (
-          <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-0.5 leading-relaxed font-medium">
+          <Text className="text-xs font-medium text-muted-foreground mt-0.5 leading-snug">
             {translateText(stepSubtitle)}
           </Text>
         ) : null}

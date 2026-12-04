@@ -93,7 +93,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
   };
 
   return (
-    <View className="bg-card rounded-3xl border border-border/80 overflow-hidden mb-4 shadow-sm">
+    <View className="bg-card rounded-3xl border border-border/60 overflow-hidden mb-4 shadow-sm">
       {/* 1. Clickable Card Area: Hero Cover Image & Facility Details */}
       <Pressable
         onPress={() => onPress(item)}
@@ -118,7 +118,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           {/* Top Badges Row */}
           <View className="absolute top-3 inset-x-3 flex-row justify-between items-center gap-2 z-10">
             {/* Canonical Archetype Pill */}
-            <View className="flex-1 min-w-0 bg-black/75 px-3 py-1 rounded-full flex-row items-center gap-1.5 border border-white/20 shadow-xs">
+            <View className="flex-1 min-w-0 bg-navy/70 px-3 py-1 rounded-full flex-row items-center gap-1.5 shadow-xs">
               {renderArchetypeIcon()}
               <Text className="flex-1 min-w-0 text-xs font-bold text-white uppercase tracking-wider" numberOfLines={1}>
                 {translateText(archetypeMeta.label)}
@@ -137,8 +137,8 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           {/* Facility Code Chip */}
           {item.code ? (
             <View className="absolute bottom-3 left-3 z-10">
-              <View className="bg-black/70 px-2.5 py-1 rounded-lg border border-white/15 shadow-xs">
-                <Text className="text-[10px] font-mono font-bold text-white tracking-widest">
+              <View className="bg-navy/70 px-2.5 py-1 rounded-lg shadow-xs">
+                <Text className="text-2xs font-mono font-bold text-white tracking-widest">
                   {item.code}
                 </Text>
               </View>
@@ -148,8 +148,8 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           {/* Bottom-Right Price Tag Pill on Image */}
           <View className="absolute bottom-3 right-3 z-10">
             <View className="bg-card/95 px-3 py-1.5 rounded-xl border border-border/70 shadow-sm flex-row items-center gap-1">
-              <Text className="text-[11px] font-semibold text-muted-foreground">{t('fee', 'Fee')}:</Text>
-              <Text className="text-xs font-extrabold text-primary">
+              <Text className="text-2xs font-semibold text-muted-foreground">{t('fee', 'Fee')}:</Text>
+              <Text className="text-xs font-extrabold text-primary-ink">
                 {pricingInfo.displayRate}
               </Text>
             </View>
@@ -175,7 +175,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           <View className="flex-row flex-wrap items-center gap-2 pt-2.5 border-t border-border/40">
             {/* Archetype Short Pill */}
             <View className={cn('flex-row items-center gap-1 px-2 py-1 rounded-lg', archetypeMeta.badgeBg)}>
-              <Text className={cn('text-[11px] font-bold', archetypeMeta.badgeText)}>
+              <Text className={cn('text-2xs font-bold', archetypeMeta.badgeText)}>
                 {translateText(archetypeMeta.shortLabel)}
               </Text>
             </View>
@@ -183,7 +183,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             {/* Capacity & Headcount */}
             <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
               <Users size={12} className="text-muted-foreground" />
-              <Text className="text-[11px] font-semibold text-foreground">
+              <Text className="text-2xs font-semibold text-foreground">
                 {t('cap', 'Cap')}: {capacity} ({t('max', 'Max')}: {maxHeadcount})
               </Text>
             </View>
@@ -191,7 +191,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             {/* Hours */}
             <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
               <Clock size={12} className="text-muted-foreground" />
-              <Text className="text-[11px] font-semibold text-foreground">
+              <Text className="text-2xs font-semibold text-foreground">
                 {openTime} - {closeTime}
               </Text>
             </View>
@@ -199,7 +199,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             {/* Duration */}
             <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
               <Timer size={12} className="text-muted-foreground" />
-              <Text className="text-[11px] font-semibold text-foreground">
+              <Text className="text-2xs font-semibold text-foreground">
                 {item.pricingConfig?.type === 'DAILY' ? t('full_day', 'Full Day') : `${slotDuration}${t('mins_unit', 'm')}`}
                 {bufferTime > 0 ? ` (+${bufferTime}${t('mins_unit', 'm')})` : ''}
               </Text>
@@ -207,9 +207,9 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
 
             {/* Approval Required Badge */}
             {requiresApproval ? (
-              <View className="flex-row items-center gap-1 bg-amber-500/10 px-2 py-1 rounded-lg">
-                <ShieldCheck size={11} className="text-amber-600 dark:text-amber-400" />
-                <Text className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
+              <View className="flex-row items-center gap-1 bg-warning-soft px-2 py-1 rounded-lg">
+                <ShieldCheck size={11} className="text-warning" />
+                <Text className="text-2xs font-bold text-warning">
                   {t('approval_req', 'Approval Req.')}
                 </Text>
               </View>
@@ -227,7 +227,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
           accessibilityLabel={`Edit ${item.name}`}
         >
-          <Edit2 size={13} color="#059669" />
+          <Edit2 size={14} className="text-success" />
           <Text>{t('edit', 'Edit')}</Text>
         </Button>
 
@@ -238,7 +238,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
           accessibilityLabel={isActive ? `Deactivate ${item.name}` : `Activate ${item.name}`}
         >
-          <Power size={13} color={isActive ? '#d97706' : '#245fa8'} />
+          <Power size={14} className={isActive ? 'text-warning' : 'text-info'} />
           <Text>{isActive ? t('deactivate', 'Deactivate') : t('activate', 'Activate')}</Text>
         </Button>
 
@@ -249,7 +249,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           className="flex-1 flex-row items-center justify-center gap-1.5 h-9 rounded-xl"
           accessibilityLabel={`Delete ${item.name}`}
         >
-          <Trash2 size={13} color="#e11d48" />
+          <Trash2 size={14} className="text-danger" />
           <Text>{t('delete', 'Delete')}</Text>
         </Button>
       </View>

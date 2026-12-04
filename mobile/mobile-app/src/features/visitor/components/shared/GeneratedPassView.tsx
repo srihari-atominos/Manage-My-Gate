@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Share, Platform, Linking, Clipboard, Alert, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Share, Clipboard, ActivityIndicator } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -7,7 +7,9 @@ import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { VisitorQRCode } from './VisitorQRCode';
 import { VisitorPassCode } from './VisitorPassCode';
-import { CheckCircle2, Share2, Home, MessageCircle, Copy, Check } from 'lucide-react-native';
+import { CheckCircle2, Share2, Home, Copy, Check } from 'lucide-react-native';
+import { useTheme, EnterView } from '@/lib/theme';
+import { useFormContentStyle } from './useFormContentStyle';
 import { PassTypeKey } from '../../mocks/visitorMocks';
 import { encodeAppBarcode, buildVisitorPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { shareQrImage } from '@/src/utils/qrPngGenerator';
@@ -53,6 +55,8 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
+  const { colors } = useTheme();
+  const contentStyle = useFormContentStyle();
 
   const rawType = (passData.passType || 'GUEST').toUpperCase();
   const barcodePayload = encodeAppBarcode(rawType, passData.code, passData.id, passData.visitorName || 'Guest');
@@ -124,34 +128,40 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
   };
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4 pb-12">
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerClassName="p-4 gap-4 pb-12"
+      contentContainerStyle={contentStyle}
+    >
       {/* Success Badge Banner */}
-      <View className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-4 rounded-2xl items-center gap-2">
-        <View className="w-12 h-12 rounded-full bg-emerald-500/20 items-center justify-center">
-          <CheckCircle2 size={28} className="text-emerald-600 dark:text-emerald-400" />
+      <EnterView index={0} className="bg-success-soft border border-success/20 p-4 rounded-2xl items-center gap-2">
+        <View className="w-12 h-12 rounded-full bg-success/15 items-center justify-center">
+          <CheckCircle2 size={28} className="text-success" />
         </View>
-        <Text variant="h3" className="font-bold text-foreground text-center">
+        <Text className="text-lg font-bold tracking-tight text-foreground text-center">
           Pass Generated Successfully!
         </Text>
-        <Text variant="muted" className="text-xs text-center">
+        <Text className="text-xs font-medium text-muted-foreground text-center">
           Share this pass or QR code with your visitor for seamless gate entry.
         </Text>
-      </View>
+      </EnterView>
 
       {/* Main Pass Digital Ticket */}
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-sm">
+      <EnterView index={1} className="bg-card border border-border/60 rounded-3xl p-4 gap-4 shadow-sm">
         {/* Pass Header */}
-        <View className="flex-row items-center justify-between border-b border-border pb-3">
-          <View className="gap-0.5">
-            <Text variant="small" className="text-muted-foreground uppercase font-bold text-[10px]">
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="flex-1 min-w-0 gap-0.5">
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {PASS_TYPE_NAMES[passData.passType]}
             </Text>
-            <Text variant="h3" className="font-extrabold text-foreground">
+            <Text numberOfLines={2} className="text-xl font-bold tracking-tight text-foreground">
               {passData.visitorName}
             </Text>
           </View>
           <StatusBadge label="ACTIVE" variant="success" dot />
         </View>
+
+        <View className="h-px bg-border" />
 
         {/* QR Code Presentation */}
         <VisitorQRCode
@@ -164,8 +174,10 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
 
         {/* 6-Digit Pass Code */}
         <VisitorPassCode code={passData.code} />
+      </EnterView>
 
-        {/* Pass Details breakdown */}
+      {/* Pass Details breakdown */}
+      <EnterView index={2} className="gap-4">
         <DetailSection title="Pass Details" iconName="FileText">
           <DetailRow label="Visitor Name" value={passData.visitorName} iconName="User" />
           {passData.phone ? (
@@ -223,23 +235,24 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
             ))}
           </DetailSection>
         ) : null}
-      </View>
+      </EnterView>
 
       {/* Primary Action Controls */}
-      <View className="gap-2.5 pt-2">
+      <View className="gap-3 pt-2">
         {/* Universal Pass Share Button */}
         <Button
           onPress={handleSharePass}
           disabled={sharingImage}
-          className="w-full h-12 rounded-xl bg-primary active:opacity-90 flex-row items-center justify-center gap-2.5 shadow-sm"
+          size="lg"
+          className="w-full"
           accessibilityLabel="Share Visitor Pass"
         >
           {sharingImage ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
             <>
-              <Share2 size={18} color="#FFFFFF" />
-              <Text className="font-bold text-primary-foreground text-sm">
+              <Share2 size={18} color={colors.onPrimary} />
+              <Text className="font-bold text-primary-foreground text-base">
                 Share Visitor Pass
               </Text>
             </>
@@ -247,21 +260,21 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
         </Button>
 
         {/* Secondary Action Row: Copy Code & Back to Dashboard */}
-        <View className="flex-row gap-2">
+        <View className="flex-row gap-3">
           <Button
             variant="outline"
             onPress={handleCopyCode}
-            className="flex-1 h-11 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+            className="flex-1 px-3"
           >
             {copied ? (
               <>
-                <Check size={15} className="text-emerald-600" />
-                <Text className="font-bold text-emerald-600 text-xs">Copied</Text>
+                <Check size={16} className="text-success" />
+                <Text className="font-semibold text-success text-xs">Copied</Text>
               </>
             ) : (
               <>
-                <Copy size={15} className="text-foreground" />
-                <Text className="font-bold text-foreground text-xs">Copy Code</Text>
+                <Copy size={16} className="text-foreground" />
+                <Text className="font-semibold text-foreground text-xs">Copy Code</Text>
               </>
             )}
           </Button>
@@ -269,10 +282,10 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
           <Button
             variant="outline"
             onPress={onDone}
-            className="flex-1 h-11 rounded-xl border-border flex-row items-center justify-center gap-2"
+            className="flex-1 px-3"
           >
             <Home size={16} className="text-foreground" />
-            <Text className="font-semibold text-foreground text-xs">
+            <Text numberOfLines={1} className="shrink font-semibold text-foreground text-xs">
               Back to Dashboard
             </Text>
           </Button>

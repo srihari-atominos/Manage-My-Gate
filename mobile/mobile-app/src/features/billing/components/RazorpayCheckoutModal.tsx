@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { X, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react-native';
 import { WebView } from 'react-native-webview';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type NativeRazorpayCheckout = {
   open: (options: Record<string, unknown>) => Promise<any>;
@@ -410,6 +411,8 @@ export function RazorpayCheckoutModal({
     }
   }, [visible, handleMessage]);
 
+  const insets = useSafeAreaInsets();
+
   if (!visible || !options) return null;
 
   // On native platforms, if we are not mocking, we don't render a Modal UI because
@@ -430,20 +433,24 @@ export function RazorpayCheckoutModal({
       }}
     >
       <View className="flex-1 bg-background">
-        <View className="flex-row items-center justify-between px-4 py-3 border-b border-border bg-card pt-12">
-          <View className="flex-row items-center">
-            <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center me-2.5">
-              <Icon as={ShieldCheck} size={18} className="text-primary" />
+        <View
+          className="flex-row items-center justify-between gap-3 border-b border-border bg-card px-4 pb-3"
+          style={{ paddingTop: insets.top + 12 }}
+        >
+          <View className="min-w-0 flex-1 flex-row items-center gap-3">
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+              <Icon as={ShieldCheck} size={20} className="text-primary" />
             </View>
-            <View>
-              <Text className="font-bold text-sm text-foreground">Razorpay Secure Checkout</Text>
-              <Text className="text-xs text-muted-foreground">Order #{options.orderId.slice(-8)}</Text>
+            <View className="min-w-0 flex-1">
+              <Text className="text-base font-semibold text-foreground" numberOfLines={1}>Razorpay Secure Checkout</Text>
+              <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>Order #{options.orderId.slice(-8)}</Text>
             </View>
           </View>
 
           <Button
             variant="ghost"
             size="icon"
+            accessibilityLabel="Close checkout"
             onPress={() => {
               if (!isHandledRef.current) {
                 isHandledRef.current = true;
@@ -456,8 +463,8 @@ export function RazorpayCheckoutModal({
         </View>
 
         {/* Apple App Store Review Guideline 3.1.3(e) Real-World Services Compliance Badge */}
-        <View className="bg-muted/40 border-b border-border/60 px-4 py-2 items-center justify-center">
-          <Text className="text-[11px] text-muted-foreground text-center font-sans">
+        <View className="items-center justify-center bg-muted px-4 py-2">
+          <Text className="text-center text-2xs font-medium text-muted-foreground">
             Physical Community Services • Real-world property dues & facility bookings (Guideline 3.1.3(e))
           </Text>
         </View>
@@ -466,45 +473,47 @@ export function RazorpayCheckoutModal({
           {isMock ? (
             __DEV__ || process.env.NODE_ENV === 'test' ? (
               <View className="flex-1 items-center justify-center p-6">
-                <View className="w-16 h-16 rounded-full bg-primary/10 items-center justify-center mb-4">
-                  <Icon as={ShieldCheck} size={36} className="text-primary" />
+                <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                  <Icon as={ShieldCheck} size={32} className="text-primary" />
                 </View>
-                <Text className="text-xl font-bold text-foreground mb-1 text-center">
+                <Text className="mb-1 text-center text-xl font-bold tracking-tight text-foreground">
                   Razorpay Gateway (Test Mode)
                 </Text>
-                <Text className="text-xs text-muted-foreground mb-6 text-center">
+                <Text className="mb-6 text-center text-xs font-medium text-muted-foreground">
                   Development Test Key Detected ({options.razorpayKeyId || 'Mock Mode'})
                 </Text>
 
-                <View className="w-full bg-card border border-border rounded-2xl p-4 mb-6 gap-2.5">
-                  <View className="flex-row justify-between items-center">
-                    <Text className="text-xs text-muted-foreground">Order ID</Text>
-                    <Text className="text-xs font-mono font-bold text-foreground">#{options.orderId}</Text>
+                <View className="mb-6 w-full max-w-md rounded-2xl border border-border/60 bg-card px-4 py-1 shadow-xs">
+                  <View className="flex-row items-center justify-between gap-3 py-3">
+                    <Text className="text-xs font-medium text-muted-foreground">Order ID</Text>
+                    <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>#{options.orderId}</Text>
                   </View>
-                  <View className="flex-row justify-between items-center">
-                    <Text className="text-xs text-muted-foreground">Settlement Amount</Text>
-                    <Text className="text-base font-extrabold text-primary">₹{options.amount.toLocaleString('en-IN')}</Text>
+                  <View className="h-px bg-border" />
+                  <View className="flex-row items-center justify-between gap-3 py-3">
+                    <Text className="text-xs font-medium text-muted-foreground">Settlement Amount</Text>
+                    <Text className="text-base font-bold text-foreground">₹{options.amount.toLocaleString('en-IN')}</Text>
                   </View>
-                  <View className="flex-row justify-between items-center">
-                    <Text className="text-xs text-muted-foreground">Status</Text>
-                    <Text className="text-xs font-bold text-amber-500">Ready for Simulation</Text>
+                  <View className="h-px bg-border" />
+                  <View className="flex-row items-center justify-between gap-3 py-3">
+                    <Text className="text-xs font-medium text-muted-foreground">Status</Text>
+                    <Text className="text-xs font-semibold text-warning">Ready for Simulation</Text>
                   </View>
                 </View>
 
                 <Button
                   variant="default"
                   size="lg"
-                  className="w-full flex-row items-center justify-center mb-3 bg-status-success"
+                  className="mb-3 w-full max-w-md"
+                  leftIcon={CheckCircle2}
                   onPress={handleSimulateMockSuccess}
                 >
-                  <Icon as={CheckCircle2} size={18} className="text-white me-2" />
-                  <Text className="font-bold text-white">Simulate Payment Success</Text>
+                  Simulate Payment Success
                 </Button>
 
                 <Button
                   variant="outline"
                   size="lg"
-                  className="w-full"
+                  className="w-full max-w-md"
                   onPress={() => {
                     if (!isHandledRef.current) {
                       isHandledRef.current = true;
@@ -517,31 +526,32 @@ export function RazorpayCheckoutModal({
               </View>
             ) : (
               <View className="flex-1 items-center justify-center p-6">
-                <View className="w-16 h-16 rounded-full bg-amber-500/10 items-center justify-center mb-4">
-                  <Icon as={AlertCircle} size={36} className="text-amber-500" />
+                <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-warning-soft">
+                  <Icon as={AlertCircle} size={32} className="text-warning" />
                 </View>
-                <Text className="text-xl font-bold text-foreground mb-1 text-center">
+                <Text className="mb-1 text-center text-xl font-bold tracking-tight text-foreground">
                   Payment Gateway Unavailable
                 </Text>
-                <Text className="text-xs text-muted-foreground mb-6 text-center leading-relaxed max-w-xs">
+                <Text className="mb-6 max-w-xs text-center text-xs font-medium text-muted-foreground">
                   Online payment is temporarily unavailable for this community. Please contact your property administrator or settle this invoice via direct bank transfer or cheque.
                 </Text>
 
-                <View className="w-full bg-card border border-border rounded-2xl p-4 mb-6 gap-2.5">
-                  <View className="flex-row justify-between items-center">
-                    <Text className="text-xs text-muted-foreground">Invoice Reference</Text>
-                    <Text className="text-xs font-mono font-bold text-foreground">#{options.orderId}</Text>
+                <View className="mb-6 w-full max-w-md rounded-2xl border border-border/60 bg-card px-4 py-1 shadow-xs">
+                  <View className="flex-row items-center justify-between gap-3 py-3">
+                    <Text className="text-xs font-medium text-muted-foreground">Invoice Reference</Text>
+                    <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>#{options.orderId}</Text>
                   </View>
-                  <View className="flex-row justify-between items-center">
-                    <Text className="text-xs text-muted-foreground">Payable Amount</Text>
-                    <Text className="text-base font-extrabold text-primary">₹{options.amount.toLocaleString('en-IN')}</Text>
+                  <View className="h-px bg-border" />
+                  <View className="flex-row items-center justify-between gap-3 py-3">
+                    <Text className="text-xs font-medium text-muted-foreground">Payable Amount</Text>
+                    <Text className="text-base font-bold text-foreground">₹{options.amount.toLocaleString('en-IN')}</Text>
                   </View>
                 </View>
 
                 <Button
                   variant="default"
                   size="lg"
-                  className="w-full"
+                  className="w-full max-w-md"
                   onPress={() => {
                     if (!isHandledRef.current) {
                       isHandledRef.current = true;
@@ -549,7 +559,7 @@ export function RazorpayCheckoutModal({
                     }
                   }}
                 >
-                  <Text className="font-bold text-white">Return to Community</Text>
+                  <Text>Return to Community</Text>
                 </Button>
               </View>
             )

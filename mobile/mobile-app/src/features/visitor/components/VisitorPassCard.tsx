@@ -1,12 +1,12 @@
 import React from 'react';
-import { View } from 'react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { useTranslation } from '@/src/utils/i18n';
 import { VisitorPass } from '../store/visitorPassSlice';
-import { QrCode, Phone, Car } from 'lucide-react-native';
+import { QrCode } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
 
 interface VisitorPassCardProps {
   pass: VisitorPass;
@@ -47,6 +47,7 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
   isInside,
 }) => {
   const { t, translateText } = useTranslation();
+  const { colors } = useTheme();
   const visitorDetails = (pass as any).visitorDetails || (pass as any).rawPass?.visitorDetails || {};
   const visitorName = pass.visitorName || visitorDetails.name || t('guest_visitor', 'Guest Visitor');
   const phone = pass.phone || visitorDetails.phone || '';
@@ -86,10 +87,12 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
             e?.stopPropagation?.();
             onShowQR(pass);
           }}
-          className="flex-row items-center gap-1.5 h-8 px-2.5 rounded-xl border-primary/25 bg-primary/5 shadow-2xs"
+          hitSlop={8}
+          accessibilityLabel={t('pass_code', 'Pass Code')}
+          className="min-h-[36px] px-3 py-1.5 rounded-full border-primary/25 bg-primary/10"
         >
-          <QrCode size={13} color="#EA580C" />
-          <Text className="text-[11.5px] font-bold text-primary">{t('pass_code', 'Pass Code')}</Text>
+          <QrCode size={14} color={colors.primaryInk} />
+          <Text className="text-2xs font-bold text-primary-ink">{t('pass_code', 'Pass Code')}</Text>
         </Button>
       }
     />

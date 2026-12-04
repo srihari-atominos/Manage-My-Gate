@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard } from 'react-native';
+import { View, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -7,7 +7,8 @@ import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { VisitorPass } from '../store/visitorPassSlice';
 import { VisitorQRCode } from './shared/VisitorQRCode';
-import { QrCode, ShieldAlert, Copy, Check, Share2, MessageCircle, Barcode, Image as ImageIcon } from 'lucide-react-native';
+import { QrCode, ShieldAlert, Copy, Check, Share2 } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
 
 import { PASS_TYPE_META, encodeAppBarcode, buildVisitorPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { shareQrImage } from '@/src/utils/qrPngGenerator';
@@ -52,6 +53,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
   const [sharingImage, setSharingImage] = useState(false);
 
   const { revokePass } = useVisitorPass();
+  const { colors } = useTheme();
 
   if (!pass) return null;
 
@@ -245,14 +247,24 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Visitor Pass Details">
       <View className="gap-4 p-2 pb-6">
-        {/* Pass Code Badge */}
-        <View className="bg-primary/10 border border-primary/20 rounded-2xl p-4 items-center justify-center gap-2">
-          <Text variant="muted" className="text-xs uppercase font-bold text-muted-foreground">
+        {/* Pass ticket: keycode + status */}
+        <View className="items-center gap-2 rounded-2xl bg-secondary p-5">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             {passTypeMeta.label} Keycode
           </Text>
-          <Text className="text-3xl font-extrabold text-primary tracking-widest font-mono">
+          <Text
+            className="font-mono text-3xl font-extrabold tracking-widest text-foreground"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
             {passCode}
           </Text>
+          <View className="mt-1 w-full flex-row items-center justify-between gap-3 border-t border-dashed border-input pt-3">
+            <Text className="text-xs font-semibold text-muted-foreground">
+              Pass Status
+            </Text>
+            <StatusBadge label={pass.status} variant={mapPassStatusVariant(pass.status)} dot className="self-center" />
+          </View>
         </View>
 
         {/* Action Controls */}
@@ -261,15 +273,16 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           <Button
             onPress={handleShareBarcodeToWhatsApp}
             disabled={sharingImage}
-            className="w-full h-12 rounded-xl bg-primary active:opacity-90 flex-row items-center justify-center gap-2.5 shadow-sm"
+            size="lg"
+            className="w-full"
             accessibilityLabel="Share Visitor Pass"
           >
             {sharingImage ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
               <>
-                <Share2 size={18} color="#FFFFFF" />
-                <Text className="font-bold text-primary-foreground text-sm">
+                <Share2 size={18} color={colors.onPrimary} />
+                <Text className="text-sm font-bold text-primary-foreground">
                   Share Visitor Pass
                 </Text>
               </>
@@ -277,21 +290,21 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           </Button>
 
           {/* Secondary Action Row: Copy Code & Toggle QR */}
-          <View className="flex-row gap-2">
+          <View className="flex-row gap-2.5">
             <Button
               variant="outline"
               onPress={handleCopyCode}
-              className="flex-1 h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
+              className="flex-1 px-2"
             >
               {copied ? (
                 <>
-                  <Check size={15} className="text-emerald-600" />
-                  <Text className="font-bold text-emerald-600 text-xs">Copied</Text>
+                  <Check size={16} className="text-success" />
+                  <Text className="text-xs font-bold text-success" numberOfLines={1}>Copied</Text>
                 </>
               ) : (
                 <>
-                  <Copy size={15} className="text-foreground" />
-                  <Text className="font-bold text-foreground text-xs">Copy Code</Text>
+                  <Copy size={16} className="text-foreground" />
+                  <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Copy Code</Text>
                 </>
               )}
             </Button>
@@ -299,10 +312,10 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
             <Button
               variant="outline"
               onPress={() => setShowQR(!showQR)}
-              className="flex-1 h-10 px-3.5 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+              className="flex-1 px-2"
             >
-              <QrCode size={15} className="text-foreground" />
-              <Text className="font-bold text-foreground text-xs">
+              <QrCode size={16} className="text-foreground" />
+              <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
                 {showQR ? 'Hide QR' : 'View QR'}
               </Text>
             </Button>
@@ -320,16 +333,8 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           />
         )}
 
-        {/* Status Pill */}
-        <View className="flex-row items-center justify-between bg-card border border-border rounded-xl p-3">
-          <Text variant="small" className="font-semibold text-foreground">
-            Pass Status
-          </Text>
-          <StatusBadge label={pass.status} variant={mapPassStatusVariant(pass.status)} dot />
-        </View>
-
         {/* Detailed Attribute Rows */}
-        <View className="bg-card border border-border rounded-xl p-3 gap-2">
+        <View className="gap-2 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
           <DetailRow label="Invitation Type" value={passTypeMeta.label} />
           <DetailRow label="Visitor Name" value={visitorName} />
           <DetailRow label="Phone Number" value={phone || 'Not provided'} />
@@ -355,20 +360,20 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
         {/* Action Button: Revoke Pass & Inline Confirmation */}
         {pass.status === 'ACTIVE' || pass.status === 'PENDING' ? (
           revokeConfirm ? (
-            <View className="mt-2 p-4 bg-destructive/10 border border-destructive/30 rounded-2xl gap-3">
+            <View className="mt-2 gap-3 rounded-2xl border border-danger/20 bg-danger-soft p-4">
               <View className="flex-row items-center gap-2">
-                <ShieldAlert size={20} className="text-destructive" />
-                <Text className="text-sm font-bold text-destructive">Revoke Visitor Pass?</Text>
+                <ShieldAlert size={20} className="text-danger" />
+                <Text className="flex-1 text-sm font-bold text-danger">Revoke Visitor Pass?</Text>
               </View>
-              <Text className="text-xs text-muted-foreground">
+              <Text className="text-xs font-medium text-foreground">
                 This will immediately invalidate the entry pass for {visitorName || 'this visitor'}.
               </Text>
               {revokeError ? (
-                <Text className="text-xs font-semibold text-destructive" accessibilityRole="alert">
+                <Text className="text-xs font-semibold text-danger" accessibilityRole="alert">
                   {revokeError}
                 </Text>
               ) : null}
-              <View className="flex-row gap-2 pt-1">
+              <View className="flex-row gap-2.5 pt-1">
                 <Button
                   variant="outline"
                   size="sm"
@@ -376,7 +381,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
                     setRevokeConfirm(false);
                     setRevokeError(null);
                   }}
-                  className="flex-1 h-11 rounded-xl"
+                  className="flex-1"
                   disabled={revoking}
                 >
                   Cancel
@@ -386,10 +391,10 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
                   size="sm"
                   onPress={handleConfirmRevoke}
                   disabled={revoking}
-                  className="flex-1 h-11 rounded-xl flex-row items-center justify-center"
+                  className="flex-1"
                 >
                   {revoking ? (
-                    <ActivityIndicator size="small" color="#fff" />
+                    <ActivityIndicator size="small" color={colors.onDestructive} />
                   ) : (
                     <Text className="text-sm font-bold text-destructive-foreground" numberOfLines={1}>Revoke Pass</Text>
                   )}
@@ -398,12 +403,12 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
             </View>
           ) : (
             <Button
-              variant="destructive"
+              variant="destructive-outline"
               onPress={() => setRevokeConfirm(true)}
-              className="mt-2 h-12 rounded-xl flex-row items-center justify-center gap-2"
+              className="mt-2"
             >
-              <ShieldAlert size={18} className="text-destructive-foreground" />
-              <Text className="font-bold text-destructive-foreground text-sm">Revoke Visitor Pass</Text>
+              <ShieldAlert size={18} className="text-danger" />
+              <Text className="text-sm font-bold text-danger">Revoke Visitor Pass</Text>
             </Button>
           )
         ) : null}

@@ -42,7 +42,7 @@ export const StaffAvatar: React.FC<StaffAvatarProps> = ({ name, photoUrl, size =
           accessibilityIgnoresInvertColors
         />
       ) : (
-        <Text className="font-bold text-primary" style={{ fontSize: Math.max(11, size * 0.34) }}>
+        <Text className="font-bold text-primary-ink" style={{ fontSize: Math.max(12, size * 0.34) }}>
           {initialsOf(name)}
         </Text>
       )}

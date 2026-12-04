@@ -6,6 +6,9 @@ import { PhoneInput } from '@/components/forms/PhoneInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { AlertTriangle } from 'lucide-react-native';
 import { StaffMember, CreateStaffPayload, UpdateStaffPayload, StaffDepartment, StaffStatus, StaffPhotoFile, staffService } from '../services/staffService';
 import { DEPARTMENTS, STAFF_STATUSES } from '../hooks/useStaffManagement';
 import { fetchRoles, RoleData } from '../../roleBuilder/services/roleService';
@@ -159,13 +162,18 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
       title={isEditing ? `Edit ${member?.name}` : 'Add Staff Member'}
     >
       <ScrollView className="px-4 py-2" contentContainerStyle={{ paddingBottom: 40 }}>
+        <ResponsiveContainer size="form" noGutter>
         {serverError ? (
-          <View className="mb-4 rounded-xl bg-destructive/10 border border-destructive/20 p-3">
-            <Text className="text-xs font-medium text-destructive">{serverError}</Text>
+          <View
+            accessibilityRole="alert"
+            className="mb-4 flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+          >
+            <Icon as={AlertTriangle} size={16} className="text-danger" />
+            <Text className="flex-1 text-xs font-medium text-foreground">{serverError}</Text>
           </View>
         ) : null}
 
-        <View className="gap-3.5">
+        <View className="gap-4">
           <StaffPhotoPicker
             photo={photo}
             existingUrl={member?.photoUrl}
@@ -324,6 +332,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
             </Button>
           </View>
         </View>
+        </ResponsiveContainer>
       </ScrollView>
     </BottomSheet>
   );

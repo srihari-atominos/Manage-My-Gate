@@ -18,10 +18,14 @@ import { useRoles } from '@/src/features/roleBuilder/hooks/useRoles';
 import { useRoleSocket } from '@/src/features/roleBuilder/hooks/useRoleSocket';
 import { RoleCard } from '@/src/features/roleBuilder/components/RoleCard';
 import { RoleFormSheetModal } from '@/src/features/roleBuilder/components/RoleFormSheetModal';
+import { sizes, useResponsive, useTheme } from '@/lib/theme';
 
 export default function RoleBuilderScreen() {
   useRoleSocket();
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const responsive = useResponsive();
+  const listColumns = responsive.columns({ phone: 1, tablet: 2, tabletLandscape: 3 });
 
   const {
     roles = [],
@@ -84,9 +88,11 @@ export default function RoleBuilderScreen() {
         iconName="ShieldCheck"
       >
         <View className="flex-1 items-center justify-center p-6">
-          <Icon as={ShieldCheck} size={36} className="text-muted-foreground mb-3" />
-          <Text className="text-lg font-bold text-foreground text-center">Role Builder access is restricted</Text>
-          <Text className="text-sm text-muted-foreground text-center mt-2">Your account needs the roles:read permission to view community roles.</Text>
+          <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-muted">
+            <Icon as={ShieldCheck} size={28} className="text-muted-foreground" />
+          </View>
+          <Text className="text-center text-lg font-bold tracking-tight text-foreground">Role Builder access is restricted</Text>
+          <Text className="mt-1.5 max-w-xs text-center text-xs font-medium text-muted-foreground">Your account needs the roles:read permission to view community roles.</Text>
         </View>
       </ScreenShell>
     );
@@ -110,59 +116,53 @@ export default function RoleBuilderScreen() {
   const renderPaginationFooter = () => {
     if (totalRecords === 0 || totalPages <= 1) return null;
     return (
-      <View className="mt-3 pt-2.5 border-t border-border/40">
-        <View className="flex-row items-center justify-between bg-card border border-border/60 p-2 rounded-xl shadow-xs">
-          <TouchableOpacity
-            onPress={() => { if (currentPage > 1) setCurrentPage(currentPage - 1); }}
-            disabled={currentPage <= 1 || isLoading}
-            className={`flex-row items-center px-3 py-1.5 rounded-lg border ${
-              currentPage <= 1 || isLoading
-                ? 'bg-muted/40 border-border/40 opacity-40'
-                : 'bg-blue-500/10 border-blue-500/20 active:opacity-70'
-            }`}
-            accessibilityRole="button"
-            accessibilityLabel="Previous page"
-          >
-            <ChevronLeft size={16} color={currentPage <= 1 || isLoading ? '#9ca3af' : '#2563eb'} className="me-1" />
-            <Text className={`text-xs font-bold ${currentPage <= 1 || isLoading ? 'text-muted-foreground' : 'text-blue-600 dark:text-blue-400'}`}>
-              {t('prev_page', 'Prev')}
-            </Text>
-          </TouchableOpacity>
+      <View className="mt-3 flex-row items-center justify-between gap-2">
+        <TouchableOpacity
+          onPress={() => { if (currentPage > 1) setCurrentPage(currentPage - 1); }}
+          disabled={currentPage <= 1 || isLoading}
+          className={`min-h-touch flex-row items-center gap-1 rounded-xl border border-input bg-card px-3.5 ${
+            currentPage <= 1 || isLoading ? 'opacity-40' : 'active:bg-muted'
+          }`}
+          accessibilityRole="button"
+          accessibilityLabel="Previous page"
+        >
+          <Icon as={ChevronLeft} size={16} className="text-foreground" />
+          <Text className="text-xs font-semibold text-foreground">
+            {t('prev_page', 'Prev')}
+          </Text>
+        </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={() => {
-              if (totalPages > 1) {
-                setTargetPageInput(String(currentPage));
-                setShowPageJumpModal(true);
-              }
-            }}
-            disabled={totalPages <= 1}
-            className="px-3 py-1.5 rounded-lg bg-muted/60 border border-border/60 flex-row items-center"
-            accessibilityRole="button"
-            accessibilityLabel="Current page"
-          >
-            <Text className="text-xs font-bold text-foreground">
-              {t('page_label', 'Page')} {currentPage} {t('of_users', 'of')} {totalPages}
-            </Text>
-          </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => {
+            if (totalPages > 1) {
+              setTargetPageInput(String(currentPage));
+              setShowPageJumpModal(true);
+            }
+          }}
+          disabled={totalPages <= 1}
+          className="min-h-touch flex-row items-center justify-center rounded-xl bg-muted px-3.5 active:opacity-80"
+          accessibilityRole="button"
+          accessibilityLabel="Current page"
+        >
+          <Text className="text-xs font-bold text-foreground">
+            {t('page_label', 'Page')} {currentPage} {t('of_users', 'of')} {totalPages}
+          </Text>
+        </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={() => { if (currentPage < totalPages) setCurrentPage(currentPage + 1); }}
-            disabled={currentPage >= totalPages || isLoading}
-            className={`flex-row items-center px-3 py-1.5 rounded-lg border ${
-              currentPage >= totalPages || isLoading
-                ? 'bg-muted/40 border-border/40 opacity-40'
-                : 'bg-blue-500/10 border-blue-500/20 active:opacity-70'
-            }`}
-            accessibilityRole="button"
-            accessibilityLabel="Next page"
-          >
-            <Text className={`text-xs font-bold me-1 ${currentPage >= totalPages || isLoading ? 'text-muted-foreground' : 'text-blue-600 dark:text-blue-400'}`}>
-              {t('next_page', 'Next')}
-            </Text>
-            <ChevronRight size={16} color={currentPage >= totalPages || isLoading ? '#9ca3af' : '#2563eb'} />
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity
+          onPress={() => { if (currentPage < totalPages) setCurrentPage(currentPage + 1); }}
+          disabled={currentPage >= totalPages || isLoading}
+          className={`min-h-touch flex-row items-center gap-1 rounded-xl border border-input bg-card px-3.5 ${
+            currentPage >= totalPages || isLoading ? 'opacity-40' : 'active:bg-muted'
+          }`}
+          accessibilityRole="button"
+          accessibilityLabel="Next page"
+        >
+          <Text className="text-xs font-semibold text-foreground">
+            {t('next_page', 'Next')}
+          </Text>
+          <Icon as={ChevronRight} size={16} className="text-foreground" />
+        </TouchableOpacity>
       </View>
     );
   };
@@ -196,33 +196,26 @@ export default function RoleBuilderScreen() {
         />
 
         {/* Scope Filter Chips (below search bar, outside list) */}
-        <View className="px-3 py-1.5 flex-row items-center gap-1.5 flex-wrap">
+        <View className="flex-row flex-wrap items-center gap-2 px-4 py-2">
           {scopeChips.map((tab) => {
             const isActive = scopeFilter === tab.id;
-            const activeColorClass =
-              tab.color === 'green'
-                ? 'bg-emerald-600 border-emerald-600'
-                : tab.color === 'amber'
-                ? 'bg-amber-600 border-amber-600'
-                : tab.color === 'violet'
-                ? 'bg-violet-600 border-violet-600'
-                : 'bg-blue-600 border-blue-600';
             return (
               <TouchableOpacity
                 key={tab.id}
                 onPress={() => setScopeFilter(tab.id as any)}
                 activeOpacity={0.8}
-                className={`px-3 py-1.5 rounded-xl border flex-row items-center gap-1.5 ${
-                  isActive
-                    ? `${activeColorClass} shadow-xs`
-                    : 'bg-card border-border/80'
+                accessibilityRole="button"
+                accessibilityState={{ selected: isActive }}
+                hitSlop={{ top: 4, bottom: 4 }}
+                className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
+                  isActive ? 'border-foreground bg-foreground' : 'border-border bg-card'
                 }`}
               >
-                <Text className={`text-xs font-semibold ${isActive ? 'text-white' : 'text-foreground'}`}>
+                <Text className={`text-xs font-semibold ${isActive ? 'text-background' : 'text-foreground'}`}>
                   {tab.label}
                 </Text>
-                <View className={`px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/20' : 'bg-muted-foreground/15'}`}>
-                  <Text className={`text-[10px] font-bold ${isActive ? 'text-white' : 'text-muted-foreground'}`}>
+                <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-background/20' : 'bg-muted'}`}>
+                  <Text className={`text-2xs font-bold ${isActive ? 'text-background' : 'text-muted-foreground'}`}>
                     {tab.count}
                   </Text>
                 </View>
@@ -232,12 +225,12 @@ export default function RoleBuilderScreen() {
         </View>
 
         {/* Summary & Rows-Per-Page Selector (matching User Management exactly) */}
-        <View className="px-3 py-2 flex-row flex-wrap items-center justify-between gap-2 border-b border-border/40 bg-muted/20">
-          <Text className="text-xs font-semibold text-muted-foreground text-start">
+        <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 py-2">
+          <Text className="text-xs font-medium text-muted-foreground text-start">
             {t('showing_users', 'Showing')}{' '}
-            <Text className="font-bold text-foreground">{startRecord}–{endRecord}</Text>{' '}
+            <Text className="text-xs font-bold text-foreground">{startRecord}–{endRecord}</Text>{' '}
             {t('of_users', 'of')}{' '}
-            <Text className="font-bold text-foreground">{totalRecords}</Text>{' '}
+            <Text className="text-xs font-bold text-foreground">{totalRecords}</Text>{' '}
             {t('roles_label', 'Roles')}
           </Text>
 
@@ -250,7 +243,7 @@ export default function RoleBuilderScreen() {
 
         {/* List Content (matching User Management: FlatList, not PaginatedList) */}
         {isLoading && roles.length === 0 ? (
-          <View className="p-3">
+          <View className="px-4 pt-2">
             <SkeletonLoader count={4} variant="card" />
           </View>
         ) : roles.length === 0 ? (
@@ -269,20 +262,29 @@ export default function RoleBuilderScreen() {
           />
         ) : (
           <FlatList
+            key={`roles-${listColumns}`}
             style={{ flex: 1 }}
             data={roles}
+            numColumns={listColumns}
+            columnWrapperStyle={listColumns > 1 ? { gap: responsive.gridGap } : undefined}
             keyExtractor={(item, index) => item.id || item._id || `${item.name}-${index}`}
             renderItem={({ item }) => (
-              <RoleCard
-                role={item}
-                onEdit={openEditModal}
-                onDelete={openDeleteModal}
-                canEdit={canUpdateRoles && !item.isShared}
-                canDelete={canDeleteRoles && !item.isShared}
-              />
+              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+                <RoleCard
+                  role={item}
+                  onEdit={openEditModal}
+                  onDelete={openDeleteModal}
+                  canEdit={canUpdateRoles && !item.isShared}
+                  canDelete={canDeleteRoles && !item.isShared}
+                />
+              </View>
             )}
-            contentContainerClassName="p-2.5 pb-28"
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: 110 }}
+            contentContainerStyle={{
+              flexGrow: 1,
+              paddingHorizontal: responsive.gutter,
+              paddingTop: 8,
+              paddingBottom: sizes.bottomNavClearance,
+            }}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             scrollEventThrottle={16}
@@ -294,8 +296,8 @@ export default function RoleBuilderScreen() {
               <RefreshControl
                 refreshing={isLoading}
                 onRefresh={handleRefresh}
-                colors={['#6366f1']}
-                tintColor="#6366f1"
+                colors={[colors.primary]}
+                tintColor={colors.primary}
               />
             }
           />
@@ -332,20 +334,26 @@ export default function RoleBuilderScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={{ flex: 1 }}
         >
-          <View className="flex-1 justify-center items-center bg-black/50 p-4">
-            <View className="bg-card rounded-2xl p-5 border border-border w-full max-w-xs shadow-lg">
-              <View className="flex-row items-center justify-between pb-2 border-b border-border mb-3">
-                <View className="flex-row items-center">
-                  <Hash size={18} color="#2563eb" className="me-2" />
-                  <Text className="text-base font-bold text-foreground">Jump to Page</Text>
+          <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
+            <View className="w-full max-w-xs rounded-3xl bg-popover p-5 shadow-2xl">
+              <View className="mb-3 flex-row items-center justify-between">
+                <View className="flex-row items-center gap-2">
+                  <Icon as={Hash} size={18} className="text-primary" />
+                  <Text className="text-lg font-bold tracking-tight text-foreground">Jump to Page</Text>
                 </View>
-                <TouchableOpacity onPress={() => setShowPageJumpModal(false)}>
-                  <X size={16} color="#6b7280" />
+                <TouchableOpacity
+                  onPress={() => setShowPageJumpModal(false)}
+                  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
+                  className="h-8 w-8 items-center justify-center rounded-full bg-muted"
+                >
+                  <Icon as={X} size={16} className="text-muted-foreground" />
                 </TouchableOpacity>
               </View>
 
-              <Text className="text-xs text-muted-foreground mb-3 text-start">
-                Enter page number between <Text className="font-bold text-foreground">1</Text> and <Text className="font-bold text-foreground">{totalPages}</Text>:
+              <Text className="mb-3 text-xs font-medium text-muted-foreground text-start">
+                Enter page number between <Text className="text-xs font-bold text-foreground">1</Text> and <Text className="text-xs font-bold text-foreground">{totalPages}</Text>:
               </Text>
 
               <TextInput
@@ -361,12 +369,7 @@ export default function RoleBuilderScreen() {
                 <Button variant="outline" size="sm" onPress={() => setShowPageJumpModal(false)}>
                   Cancel
                 </Button>
-                <Button
-                  variant="default"
-                  size="sm"
-                  onPress={handleExecutePageJump}
-                  className="bg-blue-600 active:bg-blue-700"
-                >
+                <Button variant="default" size="sm" onPress={handleExecutePageJump}>
                   Go to Page
                 </Button>
               </View>

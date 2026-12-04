@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, TouchableOpacity, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { PhoneInput } from '@/components/forms/PhoneInput';
@@ -49,20 +51,21 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
   onSelectCategory,
   error,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const { t } = useTranslation();
 
   return (
     <KeyboardAwareScrollView
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 pb-48 gap-4"
+      contentContainerClassName="p-4 pb-48 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
     >
       {/* Banner */}
-      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-3.5 sm:p-4 flex-row items-center gap-3 sm:gap-3.5">
-        <View className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 flex-row items-center gap-3">
+        <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
           <UserCheck size={20} className="text-primary" />
         </View>
         <View className="flex-1 min-w-0">
@@ -139,10 +142,11 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
             const IconComp = SERVICE_ICONS[type.icon] || Briefcase;
 
             return (
-              <TouchableOpacity
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
                 key={type.id}
                 onPress={() => onSelectCategory(type.id)}
-                activeOpacity={0.7}
                 className={`min-h-[44px] px-3.5 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
@@ -155,17 +159,17 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
                 />
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-primary font-bold' : 'text-foreground'
+                    isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                   }`}
                 >
                   {type.label}
                 </Text>
                 {isSelected ? (
                   <View className="w-4 h-4 rounded-full bg-primary items-center justify-center ms-0.5">
-                    <Check size={10} color="#fff" />
+                    <Check size={10} className="text-primary-foreground" />
                   </View>
                 ) : null}
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>

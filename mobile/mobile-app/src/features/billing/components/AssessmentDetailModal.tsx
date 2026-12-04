@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { Play, Pencil, Trash2, Receipt, Calendar, Calculator, Users } from 'lucide-react-native';
+import { Play, Pencil, Trash2, Receipt, Calendar, Calculator } from 'lucide-react-native';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -98,15 +98,15 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
       onClose={onClose}
       title="Assessment Rule Details"
     >
-      <View className="gap-3.5 pb-6">
+      <View className="gap-4 pb-6">
         {/* Top Hero Card */}
-        <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 gap-2">
-          <View className="flex-row items-start justify-between">
-            <View className="flex-1 me-2">
-              <Text className="text-lg font-extrabold text-foreground" numberOfLines={2}>
+        <View className="gap-3 rounded-2xl bg-navy p-4">
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="min-w-0 flex-1">
+              <Text className="text-lg font-bold tracking-tight text-navy-foreground" numberOfLines={2}>
                 {assessment.name}
               </Text>
-              <Text className="text-xs text-muted-foreground font-semibold mt-0.5">
+              <Text className="mt-0.5 text-xs font-medium text-navy-foreground/70">
                 {assessment.billingCycle || 'MONTHLY'} • {assessment.type || 'RECURRING'}
               </Text>
             </View>
@@ -118,14 +118,14 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
           </View>
 
           {/* Quick Rate & Period Pill */}
-          <View className="flex-row flex-wrap gap-2 pt-1">
-            <View className="bg-background border border-border px-2.5 py-1 rounded-full flex-row items-center gap-1.5">
-              <Icon as={Calculator} size={12} className="text-primary" />
-              <Text className="text-xs font-bold text-primary">{getRateDisplay()}</Text>
+          <View className="flex-row flex-wrap gap-2">
+            <View className="flex-row items-center gap-1.5 rounded-full bg-navy-foreground/10 px-3 py-1.5">
+              <Icon as={Calculator} size={14} className="text-navy-foreground" />
+              <Text className="text-xs font-bold text-navy-foreground">{getRateDisplay()}</Text>
             </View>
-            <View className="bg-background border border-border px-2.5 py-1 rounded-full flex-row items-center gap-1.5">
-              <Icon as={Calendar} size={12} className="text-muted-foreground" />
-              <Text className="text-xs text-muted-foreground font-medium">
+            <View className="flex-row items-center gap-1.5 rounded-full bg-navy-foreground/10 px-3 py-1.5">
+              <Icon as={Calendar} size={14} className="text-navy-foreground/70" />
+              <Text className="text-xs font-medium text-navy-foreground/80">
                 {assessment.billingCycle || 'MONTHLY'}
               </Text>
             </View>
@@ -178,7 +178,7 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
           {/* Tiered BHK Grid */}
           {hasTieredRates && (
             <View className="pt-2 gap-1.5">
-              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Rates by Floorplan Layout:
               </Text>
               <View className="flex-row flex-wrap gap-1.5">
@@ -196,10 +196,10 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
                   return (
                     <View
                       key={key}
-                      className="bg-muted/60 border border-border px-2.5 py-1.5 rounded-xl flex-row items-center gap-1"
+                      className="flex-row items-center gap-1 rounded-md bg-muted px-2.5 py-1.5"
                     >
-                      <Text className="text-xs text-muted-foreground font-semibold">{label}:</Text>
-                      <Text className="text-xs font-bold text-foreground">
+                      <Text className="text-xs font-medium text-muted-foreground">{label}:</Text>
+                      <Text className="text-xs font-semibold text-foreground">
                         ₹{Number(val).toLocaleString('en-IN')}
                       </Text>
                     </View>
@@ -261,7 +261,8 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
             <Button
               variant="default"
               size="lg"
-              className="w-full bg-emerald-600 active:bg-emerald-700 flex-row items-center justify-center"
+              className="w-full"
+              leftIcon={Play}
               onPress={() => {
                 onClose();
                 onRun(assessment);
@@ -269,8 +270,7 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel={`Execute manual billing run for ${assessment.name}`}
             >
-              <Icon as={Play} size={16} className="text-white me-2" />
-              <Text className="font-bold text-sm text-white">Run Billing Now</Text>
+              Run Billing Now
             </Button>
           )}
 
@@ -280,7 +280,8 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
               <Button
                 variant="outline"
                 size="default"
-                className="flex-1 border-border flex-row items-center justify-center"
+                className="flex-1"
+                leftIcon={Pencil}
                 onPress={() => {
                   onClose();
                   onEdit(assessment);
@@ -288,8 +289,7 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={`Edit ${assessment.name}`}
               >
-                <Icon as={Pencil} size={14} className="text-foreground me-1.5" />
-                <Text className="font-bold text-xs text-foreground">Edit Rule</Text>
+                Edit Rule
               </Button>
             )}
 
@@ -297,7 +297,8 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
               <Button
                 variant="outline"
                 size="default"
-                className="flex-1 border-border flex-row items-center justify-center"
+                className="flex-1"
+                leftIcon={Receipt}
                 onPress={() => {
                   onClose();
                   onViewLedger();
@@ -305,8 +306,7 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="View linked invoices in ledger"
               >
-                <Icon as={Receipt} size={14} className="text-foreground me-1.5" />
-                <Text className="font-bold text-xs text-foreground">View Ledger</Text>
+                View Ledger
               </Button>
             )}
           </View>
@@ -314,9 +314,10 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
           {/* Destructive Action: Delete Rule */}
           {onDelete && (
             <Button
-              variant="outline"
+              variant="destructive-outline"
               size="default"
-              className="w-full border-destructive/30 bg-destructive/5 active:bg-destructive/15 flex-row items-center justify-center"
+              className="w-full"
+              leftIcon={Trash2}
               onPress={() => {
                 onClose();
                 onDelete(assessment);
@@ -324,8 +325,7 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel={`Delete assessment rule ${assessment.name}`}
             >
-              <Icon as={Trash2} size={14} className="text-destructive me-1.5" />
-              <Text className="font-bold text-xs text-destructive">Delete Assessment Rule</Text>
+              Delete Assessment Rule
             </Button>
           )}
         </View>

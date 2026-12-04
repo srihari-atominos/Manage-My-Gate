@@ -1,14 +1,15 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { View, ScrollView, TouchableOpacity, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
-import { SearchFilterBar, SortOption } from '@/components/ui/SearchFilterBar';
+import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { Chip } from '@/components/common/Chip';
+import { Icon as UIIcon } from '@/components/ui/icon';
 import { useTranslation } from '@/src/utils/i18n';
+import { useResponsive, contentWidth, sizes } from '@/lib/theme';
 
 import { useNoticeBoard } from '../hooks/useNoticeBoard';
 import { useNoticeSocket } from '../hooks/useNoticeSocket';
@@ -36,6 +37,7 @@ export default function ActiveBoardScreen() {
   const { openNoticeId } = useLocalSearchParams();
   const { t, language } = useTranslation();
   const { selectCurrentPoll } = usePolls();
+  const { isTablet, gutter } = useResponsive();
 
   // Real-time socket sync
   useNoticeSocket();
@@ -403,7 +405,7 @@ export default function ActiveBoardScreen() {
   }, [setSearch]);
 
   const renderHeader = () => (
-    <View className="mb-2 gap-2.5">
+    <View className="mb-1 gap-3">
       {/* 1. Search Input First */}
       <SearchFilterBar
         searchValue={localSearch}
@@ -418,7 +420,7 @@ export default function ActiveBoardScreen() {
       />
 
       {/* 2. Below Search Bar: Perspective Mode Boxes */}
-      <View className="flex-row items-center gap-2 pt-0.5 pb-0.5">
+      <View className="flex-row items-center gap-2">
         {[
           {
             id: 'ALL',
@@ -440,32 +442,33 @@ export default function ActiveBoardScreen() {
           },
         ].map((item) => {
           const isSelected = perspectiveMode === item.id;
-          const Icon = item.icon;
           return (
             <Pressable
               key={item.id}
               onPress={() => setPerspectiveMode(item.id)}
-              className={`flex-1 flex-col items-center justify-center py-2 px-1.5 rounded-xl border min-h-[58px] shadow-2xs active:opacity-85 ${
+              className={`min-h-[60px] min-w-0 flex-1 items-center justify-center rounded-xl border px-1.5 py-2 active:opacity-80 ${
                 isSelected
                   ? 'border-primary bg-primary'
-                  : 'border-border/80 bg-card active:bg-secondary/60'
+                  : 'border-border/60 bg-card shadow-xs'
               }`}
               accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`${item.label}, ${item.count}`}
             >
               <View className="flex-row items-center justify-center gap-1.5 mb-1">
-                <Icon
+                <UIIcon
+                  as={item.icon}
                   size={14}
-                  className={isSelected ? 'text-white' : 'text-primary'}
+                  className={isSelected ? 'text-primary-foreground' : 'text-primary'}
                 />
                 <View
-                  className={`px-1.5 py-0.2 rounded-full items-center justify-center ${
-                    isSelected ? 'bg-white/25' : 'bg-primary/10'
+                  className={`items-center justify-center rounded-full px-1.5 ${
+                    isSelected ? 'bg-primary-foreground/10' : 'bg-primary/10'
                   }`}
                 >
                   <Text
-                    className={`text-[10.5px] font-bold font-sans ${
-                      isSelected ? 'text-white' : 'text-primary'
+                    className={`text-2xs font-bold ${
+                      isSelected ? 'text-primary-foreground' : 'text-primary-ink'
                     }`}
                   >
                     {item.count}
@@ -474,8 +477,8 @@ export default function ActiveBoardScreen() {
               </View>
               <Text
                 numberOfLines={1}
-                className={`text-[11.5px] font-semibold text-center leading-tight ${
-                  isSelected ? 'text-white font-bold' : 'text-foreground'
+                className={`text-center text-2xs leading-tight ${
+                  isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-foreground'
                 }`}
               >
                 {item.label}
@@ -528,17 +531,20 @@ export default function ActiveBoardScreen() {
             variant="ghost"
             size="sm"
             onPress={handleRefresh}
-            className="w-9 h-9 rounded-full items-center justify-center p-0"
+            className="h-touch w-touch items-center justify-center rounded-full p-0"
             accessibilityRole="button"
             accessibilityLabel="Refresh notices"
           >
-            <RotateCcw size={16} className="text-foreground" />
+            <UIIcon as={RotateCcw} size={18} className="text-foreground" />
           </Button>
         }
       >
         <View className="flex-1 bg-background">
           {isLoadingInitial ? (
-            <View className="p-4">
+            <View
+              className="w-full self-center py-4"
+              style={{ paddingHorizontal: gutter, maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined }}
+            >
               <NoticeBoardLoadingSkeleton />
             </View>
           ) : (
@@ -584,17 +590,19 @@ export default function ActiveBoardScreen() {
                     variant="outline"
                     size="sm"
                     onPress={handleResetAllFilters}
-                    className="mt-2 rounded-xl"
+                    className="mt-2"
                   >
-                    <Text className="text-xs font-semibold text-foreground">
-                      {t('reset_all_filters', 'Reset All Filters')}
-                    </Text>
+                    {t('reset_all_filters', 'Reset All Filters')}
                   </Button>
                 ) : undefined
               }
               ListHeaderComponent={renderHeader()}
-              contentContainerClassName="px-4 pt-2 pb-36 gap-3"
-              contentContainerStyle={{ paddingBottom: 110 }}
+              contentContainerClassName="w-full self-center pt-2 gap-3"
+              contentContainerStyle={{
+                paddingHorizontal: gutter,
+                paddingBottom: sizes.bottomNavClearance,
+                maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined,
+              }}
             />
           )}
         </View>

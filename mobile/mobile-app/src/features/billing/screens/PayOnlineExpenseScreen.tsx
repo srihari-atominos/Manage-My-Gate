@@ -20,7 +20,6 @@ import {
   CheckCircle2,
   ShieldCheck,
   CreditCard,
-  ExternalLink,
   FileCheck2,
   FileText,
   List,
@@ -31,6 +30,8 @@ import {
   UploadCloud,
 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { useTheme } from '@/lib/theme/useTheme';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/common/Button';
 import { TextInput } from '@/components/forms/TextInput';
@@ -82,6 +83,7 @@ interface ExtractedItem {
 
 export default function PayOnlineExpenseScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const { width: viewportWidth } = useWindowDimensions();
   const [page, setPage] = useState<Page>('details');
   const shouldStackReceiptActions = viewportWidth < 430;
@@ -400,37 +402,40 @@ export default function PayOnlineExpenseScreen() {
       }}
     >
       {/* 2-Step Flow Indicator */}
-      <View className="px-4 py-2.5 bg-card/90 border-b border-border shadow-2xs">
-        <View className="flex-row items-center gap-2 mb-1.5">
-          <View className="h-1.5 flex-1 rounded-full bg-primary" />
-          <View className={`h-1.5 flex-1 rounded-full ${page === 'receipt' ? 'bg-primary' : 'bg-muted'}`} />
-        </View>
-        <View className="flex-row justify-between items-center">
-          <Text className="text-xs font-bold text-foreground">
-            {page === 'details' ? '1. Expense Details' : '2. Receipt Proof & Confirm'}
-          </Text>
-          <Text className="text-[11px] font-medium text-muted-foreground">
-            Step {page === 'details' ? '1' : '2'} of 2
-          </Text>
-        </View>
+      <View className="bg-card border-b border-border py-3">
+        <ResponsiveContainer size="form">
+          <View className="flex-row items-center gap-2 mb-2">
+            <View className="h-2 flex-1 rounded-full bg-primary" />
+            <View className={`h-2 flex-1 rounded-full ${page === 'receipt' ? 'bg-primary' : 'bg-muted'}`} />
+          </View>
+          <View className="flex-row justify-between items-center gap-2">
+            <Text className="text-sm font-semibold text-foreground flex-1 min-w-0" numberOfLines={1}>
+              {page === 'details' ? '1. Expense Details' : '2. Receipt Proof & Confirm'}
+            </Text>
+            <Text className="text-2xs font-semibold text-muted-foreground">
+              Step {page === 'details' ? '1' : '2'} of 2
+            </Text>
+          </View>
+        </ResponsiveContainer>
       </View>
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
           className="flex-1"
-          contentContainerClassName="gap-4 px-4 pb-32 pt-3"
+          contentContainerClassName="pb-32 pt-4"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          <ResponsiveContainer size="form" className="gap-4">
           {/* PAGE 1: Details (Expense Name & Type only) */}
           {page === 'details' && (
             <>
-              <View className="gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-2xs">
-                <View className="flex-row items-center gap-2 border-b border-border/60 pb-2.5">
-                  <View className="h-7 w-7 rounded-lg bg-primary/10 items-center justify-center">
-                    <CreditCard size={15} className="text-primary" />
+              <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+                <View className="flex-row items-center gap-3">
+                  <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+                    <CreditCard size={20} className="text-primary" />
                   </View>
-                  <Text className="text-sm font-bold text-foreground">Expense Details</Text>
+                  <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Expense Details</Text>
                 </View>
 
                 <TextInput
@@ -450,25 +455,22 @@ export default function PayOnlineExpenseScreen() {
                 />
               </View>
 
-              <View className="flex-row items-start gap-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3.5">
-                <Sparkles size={18} className="text-primary mt-0.5" />
+              <View className="flex-row items-start gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3">
+                <Sparkles size={16} className="text-info mt-0.5" />
                 <View className="flex-1">
-                  <Text className="text-xs font-semibold text-primary">Open External Payment Platform</Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  <Text className="text-xs font-semibold text-foreground">Open External Payment Platform</Text>
+                  <Text className="text-xs font-medium text-muted-foreground mt-0.5">
                     Tapping &quot;Ready to Pay&quot; opens your external payment app directly. Then on the next page, upload your screenshot or take a live photo to auto-extract the payment details via OCR!
                   </Text>
                 </View>
               </View>
 
               <View className="gap-2.5 pt-2">
-                <Button loading={busy} onPress={handleReadyToPay} className="w-full">
-                  <View className="flex-row items-center justify-center gap-2">
-                    <Text className="text-base font-bold text-white">Ready to Pay</Text>
-                    <ArrowRight size={16} color="#FFFFFF" />
-                  </View>
+                <Button size="lg" loading={busy} onPress={handleReadyToPay} rightIcon={ArrowRight} className="w-full">
+                  Ready to Pay
                 </Button>
                 <Button variant="outline" onPress={() => router.back()} className="w-full">
-                  <Text className="font-semibold">Cancel</Text>
+                  Cancel
                 </Button>
               </View>
             </>
@@ -478,16 +480,16 @@ export default function PayOnlineExpenseScreen() {
           {page === 'receipt' && (
             <>
               {/* Summary Card with Expense Name & Category */}
-              <View className="gap-3 rounded-2xl border border-border bg-card p-4 shadow-2xs">
-                <View className="flex-row items-center justify-between pb-2.5 border-b border-border/60">
-                  <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                    <View className="h-7 w-7 rounded-lg bg-primary/10 items-center justify-center">
-                      <CreditCard size={15} className="text-primary" />
+              <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+                <View className="flex-row items-center justify-between gap-2">
+                  <View className="flex-row items-center gap-3 flex-1 min-w-0">
+                    <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+                      <CreditCard size={20} className="text-primary" />
                     </View>
-                    <Text className="text-sm font-bold text-foreground">Expense Details</Text>
+                    <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Expense Details</Text>
                   </View>
-                  <View className="rounded-full bg-primary/10 px-2.5 py-0.5 shrink-0">
-                    <Text className="text-[11px] font-bold text-primary">
+                  <View className="rounded-full bg-muted px-2.5 py-1 shrink-0">
+                    <Text className="text-2xs font-semibold text-muted-foreground">
                       {categoryMap[form.expenseType] || 'Other'}
                     </Text>
                   </View>
@@ -502,29 +504,30 @@ export default function PayOnlineExpenseScreen() {
               </View>
 
               {/* Receipt Upload & Live Photo Capture Card */}
-              <View className="gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-2xs">
-                <View className="flex-row items-center justify-between pb-2.5 border-b border-border/60">
-                  <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                    <View className="h-7 w-7 rounded-lg bg-primary/10 items-center justify-center">
-                      <Scan size={15} className="text-primary" />
+              <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+                <View className="flex-row items-center justify-between gap-2">
+                  <View className="flex-row items-center gap-3 flex-1 min-w-0">
+                    <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+                      <Scan size={20} className="text-primary" />
                     </View>
                     <Text
-                      className="flex-1 min-w-0 text-sm font-bold text-foreground"
+                      accessibilityRole="header"
+                      className="flex-1 min-w-0 text-base font-semibold text-foreground"
                       numberOfLines={1}
                       minimumFontScale={0.8}
                     >
                       Payment Proof / Receipt
                     </Text>
                   </View>
-                  <View className="flex-row items-center gap-1 rounded bg-primary/10 px-2 py-0.5 shrink-0">
-                    <Sparkles size={11} className="text-primary" />
-                    <Text className="text-[10px] font-bold text-primary">OCR AUTO-EXTRACT</Text>
+                  <View className="flex-row items-center gap-1 rounded-md bg-primary/10 px-2 py-1 shrink-0">
+                    <Sparkles size={12} className="text-primary" />
+                    <Text className="text-micro font-bold tracking-widest text-primary-ink">OCR AUTO-EXTRACT</Text>
                   </View>
                 </View>
 
                 {/* Selected File Preview or Action Buttons */}
                 {receiptFile ? (
-                  <View className="gap-3 rounded-xl border border-border bg-muted/30 p-3">
+                  <View className="gap-3 rounded-xl bg-muted p-3">
                     <View className="flex-row items-center gap-3">
                       {receiptFile.uri ? (
                         <Image source={{ uri: receiptFile.uri }} className="h-16 w-16 rounded-lg bg-card" resizeMode="cover" />
@@ -533,8 +536,8 @@ export default function PayOnlineExpenseScreen() {
                           <Receipt size={24} className="text-primary" />
                         </View>
                       )}
-                      <View className="flex-1">
-                        <Text numberOfLines={1} className="text-sm font-bold text-foreground">
+                      <View className="flex-1 min-w-0">
+                        <Text numberOfLines={1} className="text-sm font-semibold text-foreground">
                           {receiptFile.name || 'Payment Receipt'}
                         </Text>
                         <Text className="text-xs text-muted-foreground mt-0.5">Receipt attached</Text>
@@ -545,20 +548,23 @@ export default function PayOnlineExpenseScreen() {
                           setReceiptOcrAmount(null);
                           setOcrFeedback(null);
                         }}
-                        className="rounded-full p-2 hover:bg-destructive/10 active:opacity-70"
+                        accessibilityRole="button"
+                        accessibilityLabel="Remove receipt"
+                        className="h-touch w-touch items-center justify-center rounded-full active:bg-danger-soft"
                       >
-                        <Trash2 size={18} className="text-destructive" />
+                        <Trash2 size={20} className="text-danger" />
                       </Pressable>
                     </View>
 
                     {/* Change options */}
-                    <View className="flex-row gap-2 pt-1 border-t border-border">
+                    <View className="flex-row gap-2">
                       <Button
                         variant="outline"
                         leftIcon={UploadCloud}
                         onPress={handlePickDocument}
-                        className="flex-1 py-2"
-                        textClassName="text-xs font-semibold"
+                        size="sm"
+                        className="flex-1 px-2"
+                        textClassName="text-xs"
                       >
                         Change File
                       </Button>
@@ -566,8 +572,9 @@ export default function PayOnlineExpenseScreen() {
                         variant="outline"
                         leftIcon={Camera}
                         onPress={() => setCameraVisible(true)}
-                        className="flex-1 py-2"
-                        textClassName="text-xs font-semibold"
+                        size="sm"
+                        className="flex-1 px-2"
+                        textClassName="text-xs"
                       >
                         Take New Photo
                       </Button>
@@ -575,27 +582,27 @@ export default function PayOnlineExpenseScreen() {
                   </View>
                 ) : (
                   <View className="gap-2.5">
-                    <Text className="text-xs text-muted-foreground leading-relaxed">
+                    <Text className="text-xs font-medium text-muted-foreground">
                       Capture a live photo of your receipt/payment screen or upload a screenshot to auto-fill the transaction details:
                     </Text>
 
                     <View className={shouldStackReceiptActions ? 'flex-col gap-2.5' : 'flex-row gap-2.5'}>
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         leftIcon={UploadCloud}
                         onPress={handlePickDocument}
-                        className={`${shouldStackReceiptActions ? 'w-full' : 'flex-1'} border-primary/30 bg-primary/5 py-3`}
-                        textClassName="text-xs font-bold text-primary"
+                        className={shouldStackReceiptActions ? 'w-full' : 'flex-1'}
+                        textClassName="text-xs"
                       >
                         Upload Receipt
                       </Button>
 
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         leftIcon={Camera}
                         onPress={() => setCameraVisible(true)}
-                        className={`${shouldStackReceiptActions ? 'w-full' : 'flex-1'} border-primary/30 bg-primary/5 py-3`}
-                        textClassName="text-xs font-bold text-primary"
+                        className={shouldStackReceiptActions ? 'w-full' : 'flex-1'}
+                        textClassName="text-xs"
                       >
                         Take Live Photo
                       </Button>
@@ -604,28 +611,28 @@ export default function PayOnlineExpenseScreen() {
                 )}
 
                 {scanning && (
-                  <View className="flex-row items-center gap-2 rounded-xl border border-primary/20 bg-primary/10 p-3">
-                    <ActivityIndicator size="small" />
-                    <Text className="text-xs font-semibold text-primary">Extracting payment details from receipt with OCR…</Text>
+                  <View className="flex-row items-center gap-2.5 rounded-xl bg-muted p-3">
+                    <ActivityIndicator size="small" color={colors.primary} />
+                    <Text className="flex-1 text-xs font-semibold text-foreground">Extracting payment details from receipt with OCR…</Text>
                   </View>
                 )}
 
                 {ocrFeedback && (
                   <View
-                    className={`flex-row items-start gap-2 rounded-xl border p-3 ${
+                    className={`flex-row items-start gap-2.5 rounded-xl border p-3 ${
                       ocrFeedback.tone === 'success'
-                        ? 'border-emerald-500/30 bg-emerald-500/10'
+                        ? 'border-success/20 bg-success-soft'
                         : ocrFeedback.tone === 'warning'
-                        ? 'border-amber-500/30 bg-amber-500/10'
-                        : 'border-destructive/30 bg-destructive/5'
+                        ? 'border-warning/20 bg-warning-soft'
+                        : 'border-danger/20 bg-danger-soft'
                     }`}
                   >
                     {ocrFeedback.tone === 'success' ? (
-                      <CheckCircle2 size={16} className="text-emerald-600 mt-0.5" />
+                      <CheckCircle2 size={16} className="text-success mt-0.5" />
                     ) : (
-                      <AlertTriangle size={16} className={ocrFeedback.tone === 'warning' ? 'text-amber-600 mt-0.5' : 'text-destructive mt-0.5'} />
+                      <AlertTriangle size={16} className={ocrFeedback.tone === 'warning' ? 'text-warning mt-0.5' : 'text-danger mt-0.5'} />
                     )}
-                    <Text className="flex-1 text-xs text-foreground font-medium leading-relaxed">
+                    <Text className="flex-1 text-xs text-foreground font-medium">
                       {ocrFeedback.message}
                     </Text>
                   </View>
@@ -634,18 +641,18 @@ export default function PayOnlineExpenseScreen() {
 
               {/* Extracted Line Items Preview if available */}
               {items.length > 0 && (
-                <View className="gap-2 rounded-2xl border border-border bg-card p-4">
+                <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
                   <View className="flex-row items-center gap-2 mb-1">
-                    <List size={16} className="text-primary" />
-                    <Text className="text-sm font-bold text-foreground">Extracted Line Items ({items.length})</Text>
+                    <List size={18} className="text-primary" />
+                    <Text accessibilityRole="header" className="text-base font-semibold text-foreground">Extracted Line Items ({items.length})</Text>
                   </View>
                   {items.map((it, idx) => (
-                    <View key={idx} className="flex-row items-center justify-between py-1.5 border-b border-border/40 last:border-b-0">
-                      <View className="flex-1 pe-2">
-                        <Text className="text-xs font-semibold text-foreground">{it.itemName}</Text>
-                        <Text className="text-[11px] text-muted-foreground">Qty: {it.quantity} × {formatCurrency(it.unitPrice)}</Text>
+                    <View key={idx} className={`flex-row items-center justify-between gap-3 py-3 ${idx > 0 ? 'border-t border-border' : ''}`}>
+                      <View className="flex-1 min-w-0">
+                        <Text className="text-sm font-semibold text-foreground">{it.itemName}</Text>
+                        <Text className="text-2xs font-medium text-muted-foreground">Qty: {it.quantity} × {formatCurrency(it.unitPrice)}</Text>
                       </View>
-                      <Text className="text-xs font-bold text-foreground">{formatCurrency(it.quantity * it.unitPrice)}</Text>
+                      <Text className="text-sm font-semibold text-foreground">{formatCurrency(it.quantity * it.unitPrice)}</Text>
                     </View>
                   ))}
                 </View>
@@ -656,14 +663,15 @@ export default function PayOnlineExpenseScreen() {
                 <ErrorBanner message={saveError} onDismiss={() => setSaveError(null)} />
               )}
 
-              <View className="gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-2xs">
-                <View className="flex-row items-center justify-between pb-2.5 border-b border-border/60">
-                  <View className="flex-row items-center gap-2 flex-1 min-w-0">
-                    <View className="h-7 w-7 rounded-lg bg-primary/10 items-center justify-center">
-                      <FileText size={15} className="text-primary" />
+              <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+                <View className="flex-row items-center justify-between gap-2">
+                  <View className="flex-row items-center gap-3 flex-1 min-w-0">
+                    <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
+                      <FileText size={20} className="text-primary" />
                     </View>
                     <Text
-                      className="flex-1 min-w-0 text-sm font-bold text-foreground"
+                      accessibilityRole="header"
+                      className="flex-1 min-w-0 text-base font-semibold text-foreground"
                       numberOfLines={1}
                       minimumFontScale={0.8}
                     >
@@ -671,14 +679,14 @@ export default function PayOnlineExpenseScreen() {
                     </Text>
                   </View>
                   <View className="flex-row items-center gap-1.5 shrink-0">
-                    <View className="rounded-full bg-primary/10 px-2 py-0.5">
-                      <Text className="text-[10px] font-bold text-primary">
+                    <View className="rounded-full bg-muted px-2 py-1">
+                      <Text className="text-2xs font-semibold text-muted-foreground">
                         {paymentMethod === 'BANK_TRANSFER' ? 'Bank Transfer' : 'UPI'}
                       </Text>
                     </View>
-                    <View className="flex-row items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5">
-                      <Check size={11} className="text-emerald-700 dark:text-emerald-300" />
-                      <Text className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">Status: PAID</Text>
+                    <View className="flex-row items-center gap-1 rounded-full bg-success-soft px-2 py-1">
+                      <Check size={12} className="text-success" />
+                      <Text className="text-2xs font-bold text-success">Status: PAID</Text>
                     </View>
                   </View>
                 </View>
@@ -705,16 +713,16 @@ export default function PayOnlineExpenseScreen() {
                 {/* Receipt vs Manually Entered Money Verification Check */}
                 {receiptOcrAmount !== null && Number.isFinite(receiptOcrAmount) && receiptOcrAmount > 0 && (
                   <View
-                    className={`flex-row items-center gap-2 rounded-xl p-3 border ${
+                    className={`flex-row items-center gap-2.5 rounded-xl p-3 border ${
                       Number.isFinite(numAmount) && Math.abs(numAmount - receiptOcrAmount) <= 0.01
-                        ? 'border-emerald-500/30 bg-emerald-500/10'
-                        : 'border-amber-500/30 bg-amber-500/10'
+                        ? 'border-success/20 bg-success-soft'
+                        : 'border-warning/20 bg-warning-soft'
                     }`}
                   >
                     {Number.isFinite(numAmount) && Math.abs(numAmount - receiptOcrAmount) <= 0.01 ? (
-                      <ShieldCheck size={18} className="text-emerald-600 shrink-0" />
+                      <ShieldCheck size={18} className="text-success shrink-0" />
                     ) : (
-                      <AlertTriangle size={18} className="text-amber-600 shrink-0" />
+                      <AlertTriangle size={18} className="text-warning shrink-0" />
                     )}
                     <View className="flex-1">
                       <Text className="text-xs font-bold text-foreground">
@@ -722,7 +730,7 @@ export default function PayOnlineExpenseScreen() {
                           ? 'Receipt Match: Verified'
                           : 'Receipt Match: Amount Mismatch'}
                       </Text>
-                      <Text className="text-[11px] text-muted-foreground mt-0.5">
+                      <Text className="text-2xs font-medium text-muted-foreground mt-0.5">
                         {Number.isFinite(numAmount) && Math.abs(numAmount - receiptOcrAmount) <= 0.01
                           ? `Receipt paid money (${formatCurrency(receiptOcrAmount)}) matches manually entered money. Ready to accept as verified.`
                           : `Receipt paid money is ${formatCurrency(receiptOcrAmount)}. Both amounts must be identical to accept as verified.`}
@@ -763,18 +771,20 @@ export default function PayOnlineExpenseScreen() {
                   loading={saving}
                   disabled={saving}
                   onPress={saveExpenseAsPaid}
-                  className="w-full bg-emerald-600"
+                  size="lg"
+                  className="w-full"
                   leftIcon={FileCheck2}
                 >
                   Confirm & Save as Paid
                 </Button>
 
                 <Button variant="outline" onPress={() => setPage('details')} className="w-full">
-                  <Text className="font-semibold">Back to Details</Text>
+                  Back to Details
                 </Button>
               </View>
             </>
           )}
+          </ResponsiveContainer>
         </ScrollView>
       </KeyboardAvoidingView>
 

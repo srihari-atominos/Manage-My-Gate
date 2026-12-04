@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { User, Phone, Tag, ShieldCheck, Check, CreditCard } from 'lucide-react-native';
@@ -59,6 +61,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
   onChange,
   error,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const isIdProofPass = !!data.isIdProofPass;
   const currentIdType = data.idProofType || 'Aadhaar Card';
 
@@ -69,7 +72,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
@@ -114,9 +117,9 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
       </View>
 
       {/* Invite by ID Proof Card Toggle */}
-      <TouchableOpacity
+      <PressableScale
+        accessibilityRole="button"
         onPress={() => onChange({ ...data, isIdProofPass: !isIdProofPass })}
-        activeOpacity={0.8}
         className={`p-4 rounded-2xl border flex-row items-center justify-between ${
           isIdProofPass ? 'bg-primary/10 border-primary' : 'bg-card border-border'
         }`}
@@ -138,33 +141,34 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
             isIdProofPass ? 'border-primary bg-primary' : 'border-muted-foreground/40'
           }`}
         >
-          {isIdProofPass ? <Check size={12} color="#fff" /> : null}
+          {isIdProofPass ? <Check size={12} className="text-primary-foreground" /> : null}
         </View>
-      </TouchableOpacity>
+      </PressableScale>
 
       {isIdProofPass && (
         <View className="bg-card border border-primary/30 rounded-2xl p-4 gap-3">
-          <Text className="text-xs font-bold text-primary">Select Government ID Proof Type</Text>
+          <Text className="text-xs font-bold text-primary-ink">Select Government ID Proof Type</Text>
           <View className="flex-row flex-wrap gap-2">
             {ID_PROOF_TYPES.map((type) => {
               const isSelected = currentIdType === type;
               return (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   key={type}
                   onPress={() => onChange({ ...data, idProofType: type })}
-                  activeOpacity={0.7}
                   className={`px-3 py-2 rounded-xl border ${
                     isSelected ? 'bg-primary border-primary' : 'bg-background border-border'
                   }`}
                 >
                   <Text
                     className={`text-xs font-bold ${
-                      isSelected ? 'text-white' : 'text-foreground'
+                      isSelected ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     {type}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>

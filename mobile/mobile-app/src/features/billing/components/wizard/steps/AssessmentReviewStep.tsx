@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { Icon } from '@/components/ui/icon';
-import { Landmark, Calendar, Calculator, Users, CheckCircle2, ShieldCheck } from 'lucide-react-native';
+import { ShieldCheck } from 'lucide-react-native';
 
 interface AssessmentReviewStepProps {
   name: string;
@@ -74,19 +74,21 @@ export const AssessmentReviewStep: React.FC<AssessmentReviewStepProps> = ({
 
   return (
     <View className="gap-4">
-      <View className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 flex-row items-center gap-2.5">
-        <Icon as={ShieldCheck} size={20} className="text-emerald-600 shrink-0" />
-        <Text className="text-xs text-emerald-800 font-bold flex-1">
+      <View className="flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3">
+        <Icon as={ShieldCheck} size={16} className="shrink-0 text-success" />
+        <Text className="flex-1 text-xs font-semibold text-foreground">
           Review your assessment calculation rules and target scope before creating.
         </Text>
       </View>
 
-      {/* Main Review Card */}
-      <View className="bg-card border border-border rounded-xl p-4 gap-3 shadow-sm">
-        <View className="flex-row items-start justify-between border-b border-border pb-3">
-          <View className="flex-1 me-2">
-            <Text className="text-lg font-extrabold text-foreground">{name}</Text>
-            <Text className="text-xs text-muted-foreground font-semibold">
+      {/* Main Review Summary */}
+      <View className="gap-3">
+        <View className="flex-row items-start justify-between gap-3 rounded-2xl bg-navy p-4">
+          <View className="min-w-0 flex-1">
+            <Text className="text-lg font-bold tracking-tight text-navy-foreground" numberOfLines={2}>
+              {name}
+            </Text>
+            <Text className="mt-0.5 text-xs font-medium text-navy-foreground/70">
               {type} • {isOneTime ? 'AD_HOC' : billingCycle}
             </Text>
           </View>

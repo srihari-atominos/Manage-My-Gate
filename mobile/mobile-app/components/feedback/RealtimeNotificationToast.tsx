@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Pressable } from 'react-native';
-import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
+import Animated, { FadeOutUp, ReduceMotion } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import {
   X,
@@ -14,6 +14,9 @@ import {
 } from 'lucide-react-native';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
+import { enter } from '@/lib/theme/motion';
+import { motion } from '@/lib/theme/tokens';
 
 export interface RealtimeNotificationToastProps {
   notification: NotificationItemData | null;
@@ -30,6 +33,8 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
   autoDismissDuration = 5000,
   className,
 }) => {
+  const { colors } = useTheme();
+
   useEffect(() => {
     if (notification && autoDismissDuration > 0) {
       const timer = setTimeout(() => {
@@ -44,40 +49,40 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
   const getIcon = (type?: string) => {
     const normalized = type?.toUpperCase() || '';
     if (normalized.startsWith('VISITOR') || normalized.includes('PASS') || normalized.includes('GATE')) {
-      return <QrCode size={18} color="#03A9F4" />;
+      return <QrCode size={20} color={colors.info} />;
     }
     switch (normalized) {
       case 'INVITATION':
       case 'INVITE':
       case 'COMMUNITY_INVITATION':
-        return <UserPlus size={18} color="#2563EB" />;
+        return <UserPlus size={20} color={colors.primary} />;
       case 'BILLING':
       case 'FINANCIAL':
-        return <CreditCard size={18} color="#10b981" />;
+        return <CreditCard size={20} color={colors.success} />;
       case 'COMPLAINT':
       case 'WARNING':
       case 'ERROR':
-        return <AlertCircle size={18} color="#f43f5e" />;
+        return <AlertCircle size={20} color={colors.danger} />;
       case 'NOTICE':
       case 'COMMUNITY':
-        return <BellRing size={18} color="#14b8a6" />;
+        return <BellRing size={20} color={colors.warning} />;
       case 'AMENITY':
-        return <Search size={18} color="#6366f1" />;
+        return <Search size={20} color={colors.info} />;
       default:
-        return <Info size={18} color="#3b82f6" />;
+        return <Info size={20} color={colors.mutedForeground} />;
     }
   };
 
   return (
     <Animated.View
-      entering={FadeInDown.duration(350)}
-      exiting={FadeOutUp.duration(250)}
+      entering={enter.drop()}
+      exiting={FadeOutUp.duration(motion.duration.base).reduceMotion(ReduceMotion.System)}
       className={cn(
-        'mx-4 my-2 rounded-2xl bg-card border border-primary/40 shadow-xl overflow-hidden',
+        'mx-4 my-2 rounded-2xl border border-border/60 bg-popover shadow-xl',
         className
       )}
     >
-      <View className="p-3.5 flex-row items-center gap-3 bg-card">
+      <View className="flex-row items-center gap-2 p-3">
         {/* Clickable Banner Content */}
         <Pressable
           onPress={() => {
@@ -88,29 +93,29 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
           }}
           accessibilityRole="button"
           accessibilityLabel={notification.title || 'Notification'}
-          className="flex-1 flex-row items-center gap-3 active:opacity-80"
+          className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-80"
         >
           {/* Type Icon Badge Container */}
-          <View className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 items-center justify-center shrink-0">
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary">
             {getIcon(notification.metadata?.type || notification.type)}
           </View>
 
           {/* Text Content */}
-          <View className="flex-1 pe-2">
-            <View className="flex-row items-center justify-between gap-1">
+          <View className="min-w-0 flex-1">
+            <View className="flex-row items-center gap-2">
               <Text
-                className="text-xs font-black text-foreground tracking-tight"
+                className="min-w-0 flex-1 text-sm font-bold tracking-tight text-foreground"
                 numberOfLines={1}
               >
                 {notification.title || 'New Notification'}
               </Text>
-              <View className="bg-primary/15 px-1.5 py-0.5 rounded-full">
-                <Text className="text-[9px] font-bold text-primary">LIVE</Text>
+              <View className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5">
+                <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">LIVE</Text>
               </View>
             </View>
 
             <Text
-              className="text-[11px] text-muted-foreground mt-0.5 leading-snug"
+              className="mt-0.5 text-xs font-medium text-muted-foreground"
               numberOfLines={2}
             >
               {notification.body || ''}
@@ -124,9 +129,9 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
           accessibilityRole="button"
           accessibilityLabel="Dismiss notification"
           hitSlop={8}
-          className="p-1.5 rounded-full bg-secondary border border-border/60 active:opacity-70 shrink-0"
+          className="h-8 w-8 shrink-0 items-center justify-center rounded-full active:bg-muted"
         >
-          <X size={14} className="text-muted-foreground" />
+          <X size={16} className="text-muted-foreground" />
         </Pressable>
       </View>
     </Animated.View>

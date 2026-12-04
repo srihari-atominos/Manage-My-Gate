@@ -20,58 +20,58 @@ export interface WorkflowTriggerLogProps {
 
 export const WorkflowTriggerLog = ({ events, className }: WorkflowTriggerLogProps) => {
   return (
-    <View className={cn('rounded-xl border border-border bg-card', className)}>
-      <View className="flex-row items-center border-b border-border p-4">
-        <Zap size={18} className="me-2 text-primary" />
-        <Text className="text-base font-bold text-foreground">
+    <View className={cn('overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs', className)}>
+      <View className="flex-row items-center gap-2 border-b border-border p-4">
+        <Zap size={18} className="text-primary" />
+        <Text className="text-base font-bold tracking-tight text-foreground">
           Trigger Logs
         </Text>
       </View>
-      
+
       <ScrollView className="max-h-64">
         {events.map((event, index) => (
-          <View 
+          <View
             key={event.id}
             className={cn(
-              'flex-row items-center p-3',
-              index !== events.length - 1 && 'border-b border-border/50'
+              'flex-row items-center gap-3 px-4 py-3',
+              index !== events.length - 1 && 'border-b border-border/60'
             )}
           >
-            <View className="me-3 flex-1">
-              <View className="flex-row items-center mb-1">
-                <Text className="text-xs font-bold text-foreground">
+            <View className="min-w-0 flex-1">
+              <View className="mb-1 flex-row items-center gap-2">
+                <Text numberOfLines={1} className="shrink text-xs font-bold text-foreground">
                   {event.triggerSource}
                 </Text>
-                <ArrowRight size={12} className="mx-2 text-muted-foreground" />
-                <Text className="text-xs font-bold text-foreground">
+                <ArrowRight size={12} className="shrink-0 text-muted-foreground" />
+                <Text numberOfLines={1} className="shrink text-xs font-bold text-foreground">
                   {event.targetNode}
                 </Text>
               </View>
-              <Text className="text-[10px] text-muted-foreground font-mono">
+              <Text className="text-2xs font-medium text-muted-foreground">
                 {event.timestamp} • {event.payloadSize} bytes
               </Text>
             </View>
             <View className={cn(
-              'rounded px-2 py-1',
-              event.status === 'success' ? 'bg-status-success-light' :
-              event.status === 'dropped' ? 'bg-status-danger-light' :
-              'bg-status-warning-light'
+              'shrink-0 rounded-full px-2 py-0.5',
+              event.status === 'success' ? 'bg-success-soft' :
+              event.status === 'dropped' ? 'bg-danger-soft' :
+              'bg-warning-soft'
             )}>
               <Text className={cn(
-                'text-[10px] font-bold uppercase tracking-wider',
-                event.status === 'success' ? 'text-status-success-foreground' :
-                event.status === 'dropped' ? 'text-status-danger-foreground' :
-                'text-status-warning-foreground'
+                'text-micro font-bold uppercase tracking-widest',
+                event.status === 'success' ? 'text-success' :
+                event.status === 'dropped' ? 'text-danger' :
+                'text-warning'
               )}>
                 {event.status}
               </Text>
             </View>
           </View>
         ))}
-        
+
         {events.length === 0 && (
-          <View className="p-6 items-center">
-            <Text className="text-sm text-muted-foreground">No triggers recorded yet.</Text>
+          <View className="items-center p-6">
+            <Text className="text-sm font-medium text-muted-foreground">No triggers recorded yet.</Text>
           </View>
         )}
       </ScrollView>

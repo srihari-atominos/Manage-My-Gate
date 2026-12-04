@@ -6,6 +6,8 @@ import { Button } from './button';
 import { Icon } from './icon';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 import { useTranslation } from '@/src/utils/i18n';
 
 export type ConfirmationVariant = 'danger' | 'warning' | 'info' | 'success';
@@ -25,38 +27,38 @@ export interface ConfirmationModalProps {
 
 export const CONFIRMATION_VARIANT_CONFIG = {
   danger: {
-    iconBgClass: 'bg-destructive/10 border border-destructive/20',
-    iconColorClass: 'text-destructive',
+    iconBgClass: 'bg-danger-soft',
+    iconColorClass: 'text-danger',
     icon: AlertTriangle,
-    buttonClass: 'bg-red-600 active:bg-red-700',
-    textClass: 'text-white font-bold',
+    buttonClass: 'bg-destructive active:opacity-90',
+    textClass: 'text-destructive-foreground font-bold',
   },
   warning: {
-    iconBgClass: 'bg-amber-500/10 border border-amber-500/20',
-    iconColorClass: 'text-amber-600 dark:text-amber-400',
+    iconBgClass: 'bg-warning-soft',
+    iconColorClass: 'text-warning',
     icon: AlertTriangle,
-    buttonClass: 'bg-amber-500 active:bg-amber-600',
-    textClass: 'text-white font-bold',
+    buttonClass: 'bg-warning active:opacity-90',
+    textClass: 'text-background font-bold',
   },
   info: {
-    iconBgClass: 'bg-blue-500/10 border border-blue-500/20',
-    iconColorClass: 'text-blue-600 dark:text-blue-400',
+    iconBgClass: 'bg-info-soft',
+    iconColorClass: 'text-info',
     icon: Info,
-    buttonClass: 'bg-blue-600 active:bg-blue-700',
-    textClass: 'text-white font-bold',
+    buttonClass: 'bg-info active:opacity-90',
+    textClass: 'text-background font-bold',
   },
   success: {
-    iconBgClass: 'bg-emerald-500/10 border border-emerald-500/20',
-    iconColorClass: 'text-emerald-600 dark:text-emerald-400',
+    iconBgClass: 'bg-success-soft',
+    iconColorClass: 'text-success',
     icon: CheckCircle2,
-    buttonClass: 'bg-emerald-600 active:bg-emerald-700',
-    textClass: 'text-white font-bold',
+    buttonClass: 'bg-success active:opacity-90',
+    textClass: 'text-background font-bold',
   },
 } as const;
 
 const confirmationModalVariants = cva(
   cn(
-    'bg-card rounded-3xl p-6 mx-6 w-full max-w-sm shadow-2xl border border-border/80',
+    'w-full rounded-3xl bg-popover p-6 shadow-2xl',
     Platform.select({
       web: 'transition-all duration-200',
     })
@@ -93,9 +95,10 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
     ref
   ) => {
     const { translateText } = useTranslation();
+    const { colors } = useTheme();
+    const { dialogMaxWidth, gutter } = useResponsive();
     const validVariant: ConfirmationVariant = CONFIRMATION_VARIANT_CONFIG[variant] ? variant : 'danger';
     const config = CONFIRMATION_VARIANT_CONFIG[validVariant];
-    const confirmButtonVariant = validVariant === 'danger' ? 'destructive' : 'default';
 
     return (
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
@@ -105,37 +108,45 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
         onRequestClose={loading ? () => {} : onCancel}
         testID="confirmation-modal"
       >
-        <View className="flex-1 justify-center items-center bg-black/50 p-4">
+        <View
+          className="flex-1 items-center justify-center"
+          style={{ backgroundColor: colors.overlay, paddingHorizontal: gutter }}
+        >
           <View
             ref={ref}
+            accessibilityViewIsModal
+            style={{ maxWidth: dialogMaxWidth }}
             className={cn(confirmationModalVariants({ variant: validVariant }), className)}
           >
-            {/* Icon circle header */}
+            {/* Icon tile header */}
             <View
-              className={cn('w-12 h-12 rounded-full items-center justify-center self-center', config.iconBgClass)}
+              className={cn('h-14 w-14 items-center justify-center self-center rounded-2xl', config.iconBgClass)}
             >
               <Icon as={config.icon} size={24} className={config.iconColorClass} />
             </View>
 
             {/* Title */}
-            <Text className="text-center mt-4 text-[18px] font-bold font-sans text-foreground">
+            <Text
+              className="mt-4 text-center text-lg font-bold tracking-tight text-foreground"
+              accessibilityRole="header"
+            >
               {translateText(title)}
             </Text>
 
             {/* Message */}
-            <Text variant="muted" className="text-center mt-2 text-[14px] font-sans text-muted-foreground">
+            <Text className="mt-2 text-center text-sm font-medium text-muted-foreground">
               {translateText(message)}
             </Text>
 
             {/* Action buttons */}
-            <View className="flex-row gap-3 mt-6 justify-end">
+            <View className="mt-6 flex-row justify-end gap-3">
               <Button
                 variant="outline"
                 disabled={loading}
                 onPress={onCancel}
-                className="flex-1 px-3 min-h-11 h-auto py-2 border-border active:bg-secondary/60"
+                className="h-auto min-h-12 flex-1 px-3 py-2"
               >
-                <Text className="text-foreground">{translateText(cancelLabel)}</Text>
+                <Text numberOfLines={1}>{translateText(cancelLabel)}</Text>
               </Button>
               <Button
                 variant={
@@ -150,7 +161,7 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
                 disabled={loading}
                 loading={loading}
                 onPress={onConfirm}
-                className="flex-1 px-3 min-h-11 h-auto py-2"
+                className="h-auto min-h-12 flex-1 px-3 py-2"
               >
                 <Text numberOfLines={1}>{translateText(confirmLabel)}</Text>
               </Button>

@@ -6,6 +6,7 @@ import { Camera, CameraOff, Zap, ZapOff } from 'lucide-react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { QRScannerOverlay } from './QRScannerOverlay';
 import { cn } from '@/lib/utils';
+import { brand } from '@/lib/theme/tokens';
 
 export interface CameraViewFinderProps {
   onScan: (data: string) => void;
@@ -42,13 +43,13 @@ export const CameraViewFinder: React.FC<CameraViewFinderProps> = ({
 
   const containerClasses = fullscreen
     ? cn('absolute inset-0 w-full h-full bg-black relative justify-center items-center overflow-hidden', className)
-    : cn('h-64 w-full rounded-2xl overflow-hidden bg-black relative border border-border justify-center items-center', className);
+    : cn('h-64 w-full rounded-2xl overflow-hidden bg-black relative justify-center items-center', className);
 
   // 1. Permission loading state
   if (!permission) {
     return (
       <View className={containerClasses}>
-        <Text className="text-white text-xs font-semibold">Initializing camera...</Text>
+        <Text className="text-xs font-semibold text-white">Initializing camera...</Text>
       </View>
     );
   }
@@ -57,25 +58,17 @@ export const CameraViewFinder: React.FC<CameraViewFinderProps> = ({
   if (!permission.granted) {
     return (
       <View className={cn(containerClasses, 'p-4')}>
-        <View className="w-12 h-12 rounded-full bg-white/10 items-center justify-center mb-2">
-          <CameraOff size={24} color="#ffffff" />
+        <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-white/10">
+          <CameraOff size={24} color={brand.white} />
         </View>
-        <Text className="text-white text-sm font-bold text-center mb-1">
+        <Text className="mb-1 text-center text-base font-bold text-white">
           Camera Permission Needed
         </Text>
-        <Text className="text-white/60 text-xs text-center px-4 mb-3">
+        <Text className="mb-4 px-4 text-center text-xs font-medium text-white/70">
           Camera access is needed to scan facility entry QR passes.
         </Text>
-        <Button
-          size="sm"
-          variant="default"
-          onPress={requestPermission}
-          className="bg-primary px-4 py-2 rounded-xl"
-        >
-          <View className="flex-row items-center gap-1.5">
-            <Camera size={14} color="#ffffff" />
-            <Text className="text-white text-xs font-bold">Continue</Text>
-          </View>
+        <Button size="sm" variant="default" leftIcon={Camera} onPress={requestPermission}>
+          Continue
         </Button>
       </View>
     );
@@ -100,21 +93,23 @@ export const CameraViewFinder: React.FC<CameraViewFinderProps> = ({
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => setInternalTorchOn(!internalTorchOn)}
-          className={`absolute top-3 right-3 z-30 px-2.5 py-1.5 rounded-full flex-row items-center gap-1 border shadow-lg ${
-            internalTorchOn
-              ? 'bg-amber-400 border-amber-300 shadow-amber-500/40'
-              : 'bg-black/75 border-white/30 shadow-black/50'
-          }`}
+          hitSlop={8}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: internalTorchOn }}
+          className={cn(
+            'absolute right-3 top-3 z-30 min-h-9 flex-row items-center gap-1.5 rounded-full px-3',
+            internalTorchOn ? 'bg-primary' : 'bg-black/70'
+          )}
         >
           {internalTorchOn ? (
             <>
-              <Zap size={13} color="#000000" fill="#000000" strokeWidth={2.5} />
-              <Text className="text-[10px] font-black text-black tracking-wider uppercase">Flash ON</Text>
+              <Zap size={14} color={brand.navy} fill={brand.navy} strokeWidth={2.5} />
+              <Text className="text-micro font-bold uppercase tracking-widest text-primary-foreground">Flash ON</Text>
             </>
           ) : (
             <>
-              <ZapOff size={13} color="#ffffff" strokeWidth={2.5} />
-              <Text className="text-[10px] font-bold text-white tracking-wider uppercase">Flash OFF</Text>
+              <ZapOff size={14} color={brand.white} strokeWidth={2.5} />
+              <Text className="text-micro font-bold uppercase tracking-widest text-white">Flash OFF</Text>
             </>
           )}
         </TouchableOpacity>

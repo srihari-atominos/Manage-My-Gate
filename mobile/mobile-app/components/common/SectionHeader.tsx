@@ -1,17 +1,11 @@
 import React from 'react';
-import { View, Pressable, Platform } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { ChevronRight, ArrowRight, Sparkles } from 'lucide-react-native';
+import { ChevronRight, ArrowRight } from 'lucide-react-native';
 import { getLucideIcon } from '@/components/ui/iconRegistry';
-import { useColorScheme } from 'nativewind';
+import { useTheme } from '@/lib/theme/useTheme';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  Easing,
-} from 'react-native-reanimated';
 
 export interface SectionHeaderProps {
   title: string;
@@ -28,67 +22,6 @@ export interface SectionHeaderProps {
   variant?: 'identity' | 'simple' | 'card';
 }
 
-const CATEGORY_DEFAULT_META: Record<
-  string,
-  {
-    icon: string;
-    subtitle: string;
-    lightIconBg: string;
-    darkIconBg: string;
-    iconColor: string;
-  }
-> = {
-  visitor_management: {
-    icon: 'ShieldCheck',
-    subtitle: 'Security & Gate Access',
-    lightIconBg: 'bg-blue-50',
-    darkIconBg: 'bg-blue-950/40',
-    iconColor: '#2563EB',
-  },
-  amenities_facilities: {
-    icon: 'Sparkles',
-    subtitle: 'Facilities & Reservations',
-    lightIconBg: 'bg-emerald-50',
-    darkIconBg: 'bg-emerald-950/40',
-    iconColor: '#16A34A',
-  },
-  complaints_helpdesk: {
-    icon: 'ListTodo',
-    subtitle: 'Issues & SLA Helpdesk',
-    lightIconBg: 'bg-purple-50',
-    darkIconBg: 'bg-purple-950/40',
-    iconColor: '#7C3AED',
-  },
-  notice_board_polls: {
-    icon: 'Megaphone',
-    subtitle: 'Broadcasts & Resident Polls',
-    lightIconBg: 'bg-pink-50',
-    darkIconBg: 'bg-pink-950/40',
-    iconColor: '#DB2777',
-  },
-  digital_wallet: {
-    icon: 'WalletCards',
-    subtitle: 'Prepaid Balance & Ledger',
-    lightIconBg: 'bg-emerald-50',
-    darkIconBg: 'bg-emerald-950/40',
-    iconColor: '#10B981',
-  },
-  financial_billing: {
-    icon: 'CreditCard',
-    subtitle: 'Dues, Invoices & Accounts',
-    lightIconBg: 'bg-teal-50',
-    darkIconBg: 'bg-teal-950/40',
-    iconColor: '#0D9488',
-  },
-  administration_security: {
-    icon: 'UserRoundCog',
-    subtitle: 'Staff, RBAC & Settings',
-    lightIconBg: 'bg-amber-50',
-    darkIconBg: 'bg-amber-950/40',
-    iconColor: '#D97706',
-  },
-};
-
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
   title,
   subtitle,
@@ -103,9 +36,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   containerClassName,
   variant = 'identity',
 }) => {
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
-  const { translateText, language } = useTranslation();
+  const { colors, isDark } = useTheme();
+  const { translateText } = useTranslation();
 
   // Resolve dynamic icon component
   let IconComponent: React.ComponentType<any> | null = null;
@@ -132,22 +64,27 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
     return (
       <View
         className={cn(
-          'flex-row items-center justify-between px-1 py-2',
+          'flex-row items-center justify-between gap-2 px-1 py-2',
           containerClassName || className
         )}
       >
-        <Text className="text-[13px] font-bold uppercase tracking-wider text-muted-foreground">
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          className="min-w-0 flex-1 text-2xs font-bold uppercase tracking-wider text-muted-foreground"
+        >
           {localizedTitle}
         </Text>
         {actionLabel && onAction && (
           <Pressable
             onPress={onAction}
-            className="flex-row items-center gap-1 active:opacity-70 py-1 px-1.5"
+            hitSlop={10}
+            className="shrink-0 flex-row items-center gap-1 px-1.5 py-1 active:opacity-70"
             accessibilityRole="button"
             accessibilityLabel={localizedActionLabel}
           >
-            <Text className="text-xs font-bold text-primary">{localizedActionLabel}</Text>
-            <ChevronRight size={13} className="text-primary" color={isDark ? '#FF7B3D' : '#FF7A3D'} />
+            <Text className="text-xs font-bold text-primary-ink">{localizedActionLabel}</Text>
+            <ChevronRight size={14} color={colors.primaryInk} />
           </Pressable>
         )}
       </View>
@@ -157,35 +94,35 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   return (
     <View
       className={cn(
-        'flex-row items-center justify-between py-2.5 px-1',
+        'flex-row items-center justify-between gap-3 px-1 py-2.5',
         containerClassName || className
       )}
     >
       {/* Left Column: Icon Badge + Title + Subtitle */}
-      <View className="flex-row items-center flex-1 min-w-0 me-2">
+      <View className="min-w-0 flex-1 flex-row items-center gap-3">
         {IconComponent ? (
           <View
             className={cn(
-              'w-9 h-9 rounded-2xl items-center justify-center me-3 shrink-0 shadow-2xs',
+              'h-10 w-10 shrink-0 items-center justify-center rounded-xl',
               isDark
-                ? 'bg-secondary/70'
+                ? 'bg-secondary'
                 : iconBgColor || 'bg-primary/10'
             )}
           >
             <IconComponent
-              size={17}
-              color={iconColor || (isDark ? '#FF7B3D' : '#FF7A3D')}
-              strokeWidth={2.3}
+              size={18}
+              color={iconColor || colors.primary}
+              strokeWidth={2.2}
             />
           </View>
         ) : null}
 
-        <View className="flex-1 min-w-0 justify-center">
+        <View className="min-w-0 flex-1 justify-center">
           <Text
+            accessibilityRole="header"
             numberOfLines={1}
             minimumFontScale={0.65}
-            style={{ fontFamily: 'HankenGrotesk_700Bold' }}
-            className="text-base phone-md:text-lg font-bold text-foreground tracking-tight"
+            className="text-lg font-bold tracking-tight text-foreground"
           >
             {localizedTitle}
           </Text>
@@ -194,7 +131,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             <Text
               numberOfLines={1}
               minimumFontScale={0.65}
-              className="text-xs phone-md:text-sm font-medium text-muted-foreground mt-0.5 tracking-normal leading-relaxed"
+              className="mt-0.5 text-xs font-medium text-muted-foreground"
             >
               {localizedSubtitle}
             </Text>
@@ -206,25 +143,25 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
       {actionLabel && onAction && (
         <Pressable
           onPress={onAction}
-          className="flex-row min-h-9 items-center gap-1.5 bg-card border border-border/80 px-3.5 py-1 rounded-full active:scale-95 transition-transform shrink-0 shadow-2xs"
+          hitSlop={{ top: 4, bottom: 4 }}
+          className="min-h-9 shrink-0 flex-row items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1 active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel={localizedActionLabel}
         >
-          <Text numberOfLines={1} minimumFontScale={0.85} className="text-xs phone-md:text-[13px] font-bold text-foreground">
+          <Text numberOfLines={1} minimumFontScale={0.85} className="text-xs font-bold text-secondary-foreground">
             {localizedActionLabel}
           </Text>
           {isExpanded !== undefined ? (
             <ChevronRight
-              size={13}
-              className="text-foreground"
-              color={isDark ? '#F3F4F6' : '#111827'}
+              size={14}
+              color={colors.secondaryForeground}
               strokeWidth={2.4}
               style={{
                 transform: [{ rotate: isExpanded ? '90deg' : '0deg' }],
               }}
             />
           ) : (
-            <ArrowRight size={12} className="text-foreground" color={isDark ? '#F3F4F6' : '#111827'} strokeWidth={2.4} />
+            <ArrowRight size={14} color={colors.secondaryForeground} strokeWidth={2.4} />
           )}
         </Pressable>
       )}

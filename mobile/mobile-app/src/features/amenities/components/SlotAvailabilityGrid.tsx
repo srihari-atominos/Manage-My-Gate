@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { AmenitySlot } from '../store/amenitySlice';
 import { formatTimeRange12Hour } from '../utils/amenityStateHelpers';
+import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 export interface SlotAvailabilityGridProps {
@@ -32,10 +33,12 @@ export function SlotAvailabilityGrid({
   className,
   selectedDate,
 }: SlotAvailabilityGridProps) {
+  const { colors } = useTheme();
+
   if (loading) {
     return (
-      <View className="py-8 items-center justify-center">
-        <Text variant="muted" className="text-xs text-muted-foreground">
+      <View className="items-center justify-center py-8">
+        <Text variant="muted" className="text-xs font-medium text-muted-foreground">
           Checking available hourly slots...
         </Text>
       </View>
@@ -109,32 +112,33 @@ export function SlotAvailabilityGrid({
                 isAvailable ? `Available with capacity ${availableCount}` : 'Booked or unavailable'
               }`}
               className={cn(
-                'w-[48.5%] rounded-2xl p-3 border flex-col justify-between min-h-[96px] active:scale-[0.98] transition-all bg-card shadow-xs',
+                'w-[48.5%] min-h-[96px] flex-col justify-between rounded-xl border p-3 active:opacity-80',
                 isSelected
-                  ? 'border-primary bg-primary/5 shadow-sm'
+                  ? 'border-foreground bg-foreground'
                   : isAvailable
-                  ? 'border-border active:border-primary/50'
-                  : 'border-border/60 bg-muted/30 opacity-70'
+                  ? 'border-border bg-card'
+                  : 'border-transparent bg-muted'
               )}
             >
               {/* Header: Time Window & Selection Indicator */}
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center justify-between gap-1">
+                <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
                   <Clock
-                    size={13}
-                    className={
+                    size={14}
+                    color={
                       isSelected
-                        ? 'text-primary'
+                        ? colors.background
                         : isAvailable
-                        ? 'text-foreground'
-                        : 'text-muted-foreground'
+                        ? colors.foreground
+                        : colors.mutedForeground
                     }
                   />
                   <Text
+                    numberOfLines={1}
                     className={cn(
-                      'text-xs font-bold',
+                      'min-w-0 flex-1 text-xs font-bold',
                       isSelected
-                        ? 'text-primary'
+                        ? 'text-background'
                         : isAvailable
                         ? 'text-foreground'
                         : 'text-muted-foreground'
@@ -145,21 +149,24 @@ export function SlotAvailabilityGrid({
                 </View>
 
                 {isSelected && (
-                  <View className="w-4 h-4 rounded-full bg-primary items-center justify-center">
-                    <Check size={10} className="text-primary-foreground" />
+                  <View className="h-4 w-4 items-center justify-center rounded-full bg-primary">
+                    <Check size={10} color={colors.onPrimary} />
                   </View>
                 )}
               </View>
 
               {/* Status Badge & Capacity Footnote */}
-              <View className="flex-row items-center justify-between mt-2 pt-2 border-t border-border/40">
+              <View className="mt-2 flex-row items-center justify-between">
                 <StatusBadge
                   label={isAvailable ? 'AVAILABLE' : 'BOOKED'}
                   variant={isAvailable ? 'success' : 'danger'}
                   size="sm"
                 />
 
-                <Text variant="muted" className="text-[11px] font-medium text-muted-foreground">
+                <Text
+                  variant="muted"
+                  className={cn('text-2xs font-medium', isSelected ? 'text-background' : 'text-muted-foreground')}
+                >
                   {isAvailable ? `${availableCount} Left` : 'Full'}
                 </Text>
               </View>
@@ -173,10 +180,10 @@ export function SlotAvailabilityGrid({
                     e?.stopPropagation?.();
                     onBookSlot(slot);
                   }}
-                  className="mt-2 h-7 py-0.5 border-primary/30 bg-primary/5"
+                  className="mt-2"
                   accessibilityLabel={`Book ${slot.startTime} to ${slot.endTime}`}
                 >
-                  <Text className="text-[11px] font-bold text-primary">Book</Text>
+                  Book
                 </Button>
               )}
             </Pressable>

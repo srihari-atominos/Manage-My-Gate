@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { Printer } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 
@@ -17,30 +18,30 @@ export const PrinterStatusBadge = ({
   const getStatusConfig = () => {
     switch (status) {
       case 'connected':
-        return { color: 'bg-emerald-500', text: 'Connected' };
+        return { color: 'bg-success', text: 'Connected' };
       case 'printing':
-        return { color: 'bg-blue-500', text: 'Printing...' };
+        return { color: 'bg-info', text: 'Printing...' };
       case 'error':
-        return { color: 'bg-red-500', text: 'Paper Out / Error' };
+        return { color: 'bg-danger', text: 'Paper Out / Error' };
       case 'disconnected':
       default:
-        return { color: 'bg-slate-400', text: 'Disconnected' };
+        return { color: 'bg-muted-foreground', text: 'Disconnected' };
     }
   };
 
   const config = getStatusConfig();
 
   return (
-    <View className={cn('flex-row items-center rounded-lg border border-border bg-card p-2 px-3', className)}>
-      <Printer size={16} className="me-2 text-muted-foreground" />
-      <View className="flex-1 me-4">
-        <Text className="text-sm font-medium text-foreground" numberOfLines={1}>
+    <View className={cn('min-h-touch flex-row items-center gap-2.5 rounded-xl border border-border/60 bg-card px-3 py-2', className)}>
+      <Printer size={16} className="text-muted-foreground" />
+      <View className="min-w-0 flex-1">
+        <Text skipTranslate className="text-xs font-semibold text-foreground" numberOfLines={1}>
           {printerName}
         </Text>
       </View>
-      <View className="flex-row items-center">
-        <View className={cn('me-1.5 h-2 w-2 rounded-full animate-pulse', config.color)} />
-        <Text className="text-xs font-semibold text-muted-foreground">
+      <View className="shrink-0 flex-row items-center gap-1.5">
+        <View className={cn('h-2 w-2 rounded-full', config.color)} />
+        <Text skipTranslate className="text-2xs font-semibold text-muted-foreground">
           {config.text}
         </Text>
       </View>

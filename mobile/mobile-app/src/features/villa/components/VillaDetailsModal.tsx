@@ -16,6 +16,7 @@ import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { validatePhone } from '@/src/utils/validation';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { useTheme } from '@/lib/theme';
 
 interface VillaDetailsModalProps {
   visible: boolean;
@@ -32,6 +33,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const { colors } = useTheme();
   const { assignResident, setPrimary, updateResidency, unassignResident, actionLoading } = useVilla();
 
   // Tab State: 1 = Assign Existing, 2 = Invite via Email
@@ -203,11 +205,11 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
   return (
     <BottomSheet visible={visible} onClose={onClose} title={`Unit ${villa.unitNumber} Management`}>
       <View className="py-1">
-        <View className="space-y-4">
+        <View className="gap-4">
           {/* Top Metadata Box */}
-          <View className="bg-muted/50 p-3.5 rounded-xl border border-border space-y-2">
+          <View className="gap-2.5 rounded-2xl bg-muted p-4">
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-muted-foreground uppercase">Status</Text>
+              <Text className="text-xs font-medium text-muted-foreground">Status</Text>
               <StatusBadge
                 label={villa.status || 'Vacant'}
                 variant={
@@ -220,31 +222,31 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
               />
             </View>
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-muted-foreground uppercase">Block / Building</Text>
-              <Text className="text-sm font-bold text-foreground">{blockDisplay}</Text>
+              <Text className="text-xs font-medium text-muted-foreground">Block / Building</Text>
+              <Text className="text-sm font-semibold text-foreground">{blockDisplay}</Text>
             </View>
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-muted-foreground uppercase">Floor Level</Text>
-              <Text className="text-sm font-bold text-foreground">
+              <Text className="text-xs font-medium text-muted-foreground">Floor Level</Text>
+              <Text className="text-sm font-semibold text-foreground">
                 {villa.floor !== undefined && villa.floor !== null && String(villa.floor).trim() !== ''
                   ? `Floor ${villa.floor}`
                   : 'Ground Floor'}
               </Text>
             </View>
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-muted-foreground uppercase">Floor Area</Text>
-              <Text className="text-sm font-bold text-foreground">
+              <Text className="text-xs font-medium text-muted-foreground">Floor Area</Text>
+              <Text className="text-sm font-semibold text-foreground">
                 {areaSqFt ? `${areaSqFt} sq.ft` : 'N/A'}
               </Text>
             </View>
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-muted-foreground uppercase">Unit Type</Text>
-              <Text className="text-sm font-bold text-foreground">{villa.type || 'Apartment'}</Text>
+              <Text className="text-xs font-medium text-muted-foreground">Unit Type</Text>
+              <Text className="text-sm font-semibold text-foreground">{villa.type || 'Apartment'}</Text>
             </View>
             {villa.primaryResident && (
-              <View className="flex-row items-center justify-between pt-1 border-t border-border/40 mt-1">
-                <Text className="text-xs font-semibold text-muted-foreground uppercase">Primary Owner</Text>
-                <Text className="text-sm font-bold text-primary">
+              <View className="mt-1 flex-row items-center justify-between gap-3 border-t border-border pt-2.5">
+                <Text className="text-xs font-medium text-muted-foreground">Primary Owner</Text>
+                <Text className="shrink text-sm font-semibold text-primary-ink" numberOfLines={1}>
                   {villa.primaryResident.name || villa.primaryResident.email || 'Assigned'}
                 </Text>
               </View>
@@ -257,36 +259,36 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
               <Button
                 variant="outline"
                 size="sm"
-                className="flex-1 border-blue-600 bg-blue-500/10"
+                className="flex-1"
                 onPress={() => {
                   onClose();
                   onEdit(villa);
                 }}
               >
-                <Text className="text-xs font-bold text-blue-600 dark:text-blue-400">Edit Unit</Text>
+                <Text className="text-xs font-bold text-foreground">Edit Unit</Text>
               </Button>
             )}
             {onDelete && (
               <Button
                 variant="destructive"
                 size="sm"
-                className="flex-1 bg-red-600 active:bg-red-700"
+                className="flex-1"
                 onPress={() => setShowDeleteUnitConfirm(true)}
               >
-                <Text className="text-xs font-bold text-white">Delete Unit</Text>
+                <Text className="text-xs font-bold text-destructive-foreground">Delete Unit</Text>
               </Button>
             )}
           </View>
 
           {/* Resident Directory & Assignment Section */}
-          <View className="pt-3 border-t border-border space-y-3">
-            <Text className="text-base font-bold text-foreground">
+          <View className="gap-3 border-t border-border pt-4">
+            <Text className="text-lg font-bold tracking-tight text-foreground">
               Assigned Residents ({villa.residents?.length || 0})
             </Text>
 
             {/* Resident Cards List */}
             {(!villa.residents || villa.residents.length === 0) ? (
-              <View className="py-4 items-center justify-center bg-muted/30 rounded-xl border border-dashed border-border">
+              <View className="items-center justify-center rounded-xl bg-muted py-5">
                 <Text variant="muted" className="text-xs">No occupants assigned to this unit.</Text>
               </View>
             ) : (
@@ -308,21 +310,21 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                 return (
                   <View
                     key={resId}
-                    className="p-3 bg-card border border-border rounded-xl space-y-2 mb-1"
+                    className="gap-2 rounded-xl border border-border/60 bg-card p-3"
                   >
                     <View className="flex-row items-center justify-between">
-                      <View className="flex-1 me-2 space-y-1">
+                      <View className="me-2 min-w-0 flex-1 gap-1">
                         <View className="flex-row items-center gap-1.5 flex-wrap">
                           <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                             {resEmail || `Resident #${idx + 1}`}
                           </Text>
                           {isPrimary && (
-                            <View className="bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20">
-                              <Text className="text-[10px] font-bold text-primary">Primary</Text>
+                            <View className="rounded-full bg-primary/10 px-2 py-0.5">
+                              <Text className="text-2xs font-bold text-primary-ink">Primary</Text>
                             </View>
                           )}
                         </View>
-                        <Text className="text-xs font-semibold text-muted-foreground">
+                        <Text className="text-xs font-medium text-muted-foreground">
                           Type: <Text className="text-foreground">{res.residencyType || 'Tenant'}</Text>
                         </Text>
                       </View>
@@ -334,17 +336,18 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                             nameOrEmail: resEmail || `Resident #${idx + 1}`,
                           })
                         }
-                        className="p-2 rounded-lg bg-destructive/10 border border-destructive/20 active:opacity-75"
+                        hitSlop={6}
+                        className="h-9 w-9 items-center justify-center rounded-lg bg-danger-soft active:opacity-75"
                         accessibilityRole="button"
                         accessibilityLabel="Delete resident"
                       >
-                        <Icon as={Trash2} size={15} className="text-destructive" />
+                        <Icon as={Trash2} size={16} className="text-danger" />
                       </TouchableOpacity>
                     </View>
 
                     {/* Inline Resident Actions (Edit Type / Set Primary) */}
                     {isEditing ? (
-                      <View className="flex-row items-center gap-2 pt-2 border-t border-border/40">
+                      <View className="flex-row items-center gap-2 pt-2 border-t border-border">
                         <View className="flex-1">
                           <DropdownSelect
                             options={[
@@ -372,26 +375,28 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                         </Button>
                       </View>
                     ) : (
-                      <View className="flex-row items-center gap-3 pt-2 border-t border-border/40">
+                      <View className="flex-row items-center gap-3 pt-2 border-t border-border">
                         <TouchableOpacity
                           onPress={() => {
                             setEditingUserId(resId);
                             setEditResidencyTypeVal(res.residencyType || 'Tenant');
                           }}
+                          hitSlop={12}
                           className="flex-row items-center gap-1 active:opacity-75"
                         >
                           <Icon as={Edit2} size={12} className="text-primary" />
-                          <Text className="text-xs font-semibold text-primary">Edit Type</Text>
+                          <Text className="text-xs font-semibold text-primary-ink">Edit Type</Text>
                         </TouchableOpacity>
 
                         <Text variant="muted" className="text-xs">|</Text>
 
                         <TouchableOpacity
                           onPress={() => handleTogglePrimary(resId, isPrimary)}
+                          hitSlop={12}
                           className="flex-row items-center gap-1 active:opacity-75"
                         >
                           <Icon as={Shield} size={12} className={isPrimary ? 'text-warning' : 'text-primary'} />
-                          <Text className={`text-xs font-semibold ${isPrimary ? 'text-warning' : 'text-primary'}`}>
+                          <Text className={`text-xs font-semibold ${isPrimary ? 'text-warning' : 'text-primary-ink'}`}>
                             {isPrimary ? 'Unset Primary' : 'Set Primary'}
                           </Text>
                         </TouchableOpacity>
@@ -407,7 +412,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
               <View className="flex-row items-center p-1 bg-muted rounded-xl mb-3">
                 <TouchableOpacity
                   onPress={() => setActiveTab(1)}
-                  className={`flex-1 py-2 items-center rounded-lg flex-row justify-center gap-1.5 ${
+                  className={`min-h-[40px] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-1.5 ${
                     activeTab === 1 ? 'bg-card shadow-xs' : ''
                   }`}
                 >
@@ -419,7 +424,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
 
                 <TouchableOpacity
                   onPress={() => setActiveTab(2)}
-                  className={`flex-1 py-2 items-center rounded-lg flex-row justify-center gap-1.5 ${
+                  className={`min-h-[40px] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-1.5 ${
                     activeTab === 2 ? 'bg-card shadow-xs' : ''
                   }`}
                 >
@@ -432,12 +437,12 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
 
               {/* Tab 1: Assign Existing Workspace User */}
               {activeTab === 1 && (
-                <View className="bg-card p-3.5 rounded-xl border border-border space-y-3">
+                <View className="gap-3">
                   {assignError && (
-                    <Text className="text-xs font-semibold text-destructive">{assignError}</Text>
+                    <Text accessibilityRole="alert" className="text-xs font-semibold text-danger">{assignError}</Text>
                   )}
                   {assignSuccess && (
-                    <Text className="text-xs font-semibold text-status-success">{assignSuccess}</Text>
+                    <Text className="text-xs font-semibold text-success">{assignSuccess}</Text>
                   )}
 
                   {usersLoading ? (
@@ -471,9 +476,9 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
 
                   <TouchableOpacity
                     onPress={() => setIsPrimaryCheck(!isPrimaryCheck)}
-                    className="flex-row items-center gap-2 py-1 active:opacity-75"
+                    className="min-h-touch flex-row items-center gap-2 py-1 active:opacity-75"
                   >
-                    <View className={`size-5 rounded border items-center justify-center ${isPrimaryCheck ? 'bg-primary border-primary' : 'border-border bg-background'}`}>
+                    <View className={`size-5 rounded border items-center justify-center ${isPrimaryCheck ? 'bg-primary border-primary' : 'border-input bg-card'}`}>
                       {isPrimaryCheck && <Icon as={Check} size={12} className="text-primary-foreground" />}
                     </View>
                     <Text className="text-xs font-semibold text-foreground">Designate as Primary Resident</Text>
@@ -485,19 +490,19 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                     onPress={handleAssignExisting}
                     disabled={actionLoading || !selectedUserId}
                   >
-                    {actionLoading ? <ActivityIndicator color="#fff" /> : 'Assign Resident to Unit'}
+                    {actionLoading ? <ActivityIndicator color={colors.onPrimary} /> : 'Assign Resident to Unit'}
                   </Button>
                 </View>
               )}
 
               {/* Tab 2: Invite Resident via Email */}
               {activeTab === 2 && (
-                <View className="bg-card p-3.5 rounded-xl border border-border space-y-3">
+                <View className="gap-3">
                   {inviteError && (
-                    <Text className="text-xs font-semibold text-destructive">{inviteError}</Text>
+                    <Text accessibilityRole="alert" className="text-xs font-semibold text-danger">{inviteError}</Text>
                   )}
                   {inviteSuccess && (
-                    <Text className="text-xs font-semibold text-status-success">{inviteSuccess}</Text>
+                    <Text className="text-xs font-semibold text-success">{inviteSuccess}</Text>
                   )}
 
                   <TextInput
@@ -536,11 +541,10 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
 
                   <Button
                     size="sm"
-                    className="bg-emerald-600 active:bg-emerald-700"
                     onPress={handleInviteResident}
                     disabled={actionLoading || !inviteEmail.trim()}
                   >
-                    {actionLoading ? <ActivityIndicator color="#fff" /> : <Text className="text-white font-bold text-xs">Send Onboarding Invite</Text>}
+                    {actionLoading ? <ActivityIndicator color={colors.onPrimary} /> : <Text className="text-xs font-bold text-primary-foreground">Send Onboarding Invite</Text>}
                   </Button>
                 </View>
               )}

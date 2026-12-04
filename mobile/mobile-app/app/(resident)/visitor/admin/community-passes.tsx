@@ -155,17 +155,17 @@ export default function AdminCommunityPassesScreen() {
         <TouchableOpacity
           onPress={() => router.navigate('/(resident)/visitor/admin/walk-in-console' as any)}
           activeOpacity={0.8}
-          className="bg-status-warning/15 border border-status-warning/30 p-3 rounded-2xl flex-row items-center justify-between"
+          className="bg-warning-soft border border-warning/20 p-3 rounded-2xl flex-row items-center justify-between"
           accessibilityRole="button"
           accessibilityLabel="Review pending walk-in approvals"
         >
           <View className="flex-row items-center gap-2 flex-1 me-2">
-            <ShieldAlert size={18} className="text-status-warning shrink-0" />
-            <Text className="text-xs font-bold text-status-warning flex-1">
+            <ShieldAlert size={18} className="text-warning shrink-0" />
+            <Text className="text-xs font-bold text-warning flex-1">
               {pendingWalkInCount} Walk-In Approval{pendingWalkInCount > 1 ? 's' : ''} Waiting at Gate
             </Text>
           </View>
-          <Text className="text-xs font-extrabold text-status-warning underline">
+          <Text className="text-xs font-extrabold text-warning underline">
             Review →
           </Text>
         </TouchableOpacity>

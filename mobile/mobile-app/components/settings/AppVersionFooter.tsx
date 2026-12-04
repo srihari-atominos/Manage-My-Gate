@@ -60,35 +60,35 @@ export const AppVersionFooter = ({
 
   return (
     <View className={cn('pt-6 pb-4 items-center justify-center gap-2', className)}>
-      <Text className="text-xs font-bold text-muted-foreground tracking-wider uppercase font-sans">
+      <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
         {t('nahom_enterprise', 'Nahom Enterprise')}
       </Text>
 
       {onPressPrivacy || onPressTerms || onPressRefund ? (
-        <View className="flex-row items-center gap-3">
+        <View className="flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4">
           {onPressPrivacy && (
-            <Pressable accessibilityRole="link" onPress={onPressPrivacy} hitSlop={6} className="active:opacity-75">
-              <Text className="text-[11px] font-semibold text-primary font-sans underline">
+            <Pressable accessibilityRole="link" onPress={onPressPrivacy} hitSlop={12} className="active:opacity-75">
+              <Text className="text-2xs font-semibold text-primary-ink underline">
                 {t('privacy_policy', 'Privacy Policy')}
               </Text>
             </Pressable>
           )}
           {onPressPrivacy && onPressTerms && (
-            <Text className="text-[11px] text-muted-foreground">•</Text>
+            <Text className="text-2xs text-muted-foreground">•</Text>
           )}
           {onPressTerms && (
-            <Pressable accessibilityRole="link" onPress={onPressTerms} hitSlop={6} className="active:opacity-75">
-              <Text className="text-[11px] font-semibold text-primary font-sans underline">
+            <Pressable accessibilityRole="link" onPress={onPressTerms} hitSlop={12} className="active:opacity-75">
+              <Text className="text-2xs font-semibold text-primary-ink underline">
                 {t('terms_conditions', 'Terms & Conditions')}
               </Text>
             </Pressable>
           )}
           {onPressRefund && (onPressPrivacy || onPressTerms) && (
-            <Text className="text-[11px] text-muted-foreground">•</Text>
+            <Text className="text-2xs text-muted-foreground">•</Text>
           )}
           {onPressRefund && (
-            <Pressable accessibilityRole="link" onPress={onPressRefund} hitSlop={6} className="active:opacity-75">
-              <Text className="text-[11px] font-semibold text-primary font-sans underline">
+            <Pressable accessibilityRole="link" onPress={onPressRefund} hitSlop={12} className="active:opacity-75">
+              <Text className="text-2xs font-semibold text-primary-ink underline">
                 {t('refund_policy', 'Refund Policy')}
               </Text>
             </Pressable>
@@ -99,12 +99,12 @@ export const AppVersionFooter = ({
       <Pressable
         onPress={handleCopyPushToken}
         onLongPress={handleCopyPushToken}
-        hitSlop={8}
+        hitSlop={12}
         className="active:opacity-60"
         accessibilityLabel={`Version ${version} Build ${buildNumber}`}
         accessibilityRole="button"
       >
-        <Text className="text-[11px] text-muted-foreground/70 font-mono">
+        <Text className="text-center text-2xs font-medium text-muted-foreground">
           v{version} ({t('build', 'Build')} {buildNumber}) • {t('smart_gate_os', 'Smart Gate OS')}
         </Text>
       </Pressable>

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View } from 'react-native';
 import { GlobalFilterPanel, FilterCategoryConfig } from '@/components/ui/GlobalFilterPanel';
-import { CheckCircle2, AlertTriangle, Tag, Layers } from 'lucide-react-native';
+import { AlertTriangle, Tag, Layers } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
 export interface ComplaintFilterValues {

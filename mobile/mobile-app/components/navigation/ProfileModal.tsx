@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, Modal, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { View, Modal, Pressable, ScrollView, Image } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
-import { Home, X, Settings, Mail, Building2, ChevronRight, Users, Sparkles, ShieldCheck } from 'lucide-react-native';
+import { Home, Settings, Mail, Building2, Users, Sparkles, ShieldCheck } from 'lucide-react-native';
+import { Icon } from '@/components/ui/icon';
+import { DialogSurface, OptionRow, OverlayHeader, SectionOverline } from './SwitcherPrimitives';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { ThemeToggleSwitch } from '@/components/settings/ThemeToggleSwitch';
@@ -111,240 +113,157 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/60 justify-center items-center p-4">
-        <View className="bg-card border border-border rounded-3xl w-full max-w-sm p-5 shadow-xl gap-4">
-          {/* Header Bar */}
-          <View className="flex-row justify-between items-center pb-2.5 border-b border-border/80">
-            <Text className="text-base font-bold text-foreground">{t('account', 'Account')}</Text>
-            <TouchableOpacity
-              onPress={onClose}
-              activeOpacity={0.7}
-              className="h-11 w-11 items-center justify-center rounded-full bg-secondary active:bg-muted"
+      <DialogSurface>
+        <OverlayHeader title={t('account', 'Account')} onClose={onClose} closeLabel={t('close', 'Close')} />
+
+        <ScrollView className="max-h-[520px]" showsVerticalScrollIndicator={false}>
+          <View className="gap-5">
+            {/* 1. User Profile Header Card */}
+            <Pressable
+              onPress={() => {
+                onClose();
+                router.navigate('/(resident)/profile' as any);
+              }}
+              className="items-center gap-1.5 rounded-2xl bg-secondary p-4 active:opacity-80"
               accessibilityRole="button"
-              accessibilityLabel={t('close', 'Close')}
+              accessibilityLabel="Edit Profile"
             >
-              <X size={16} className="text-muted-foreground" />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView className="max-h-[520px]" showsVerticalScrollIndicator={false}>
-            <View className="gap-4">
-              {/* 1. User Profile Header Card */}
-              <TouchableOpacity
-                onPress={() => {
-                  onClose();
-                  router.navigate('/(resident)/profile' as any);
-                }}
-                activeOpacity={0.8}
-                className="items-center bg-primary/10 border border-primary/25 rounded-2xl p-4 gap-1.5 shadow-xs active:bg-primary/20"
-                accessibilityRole="button"
-                accessibilityLabel="Edit Profile"
-              >
-                {resolvedAvatarUrl ? (
-                  <Image
-                    source={{ uri: resolvedAvatarUrl }}
-                    className="size-14 rounded-full border-2 border-primary/40 shadow-xs"
-                  />
-                ) : (
-                  <View className="size-14 rounded-full bg-primary/20 items-center justify-center border-2 border-primary/40 shadow-xs">
-                    <Text className="text-primary font-black text-xl">{avatarLetter}</Text>
-                  </View>
-                )}
-
-                <Text className="text-base font-extrabold text-foreground text-center">
-                  {user?.name || (user?.email ? user.email.split('@')[0] : 'User')}
-                </Text>
-
-                <View className="flex-row items-center gap-1">
-                  <Mail size={12} className="text-muted-foreground" />
-                  <Text className="text-xs text-muted-foreground text-center">{user?.email || ''}</Text>
-                </View>
-
-                <View className="flex-row gap-2 mt-1">
-                  {isResidentRole && dynamicUnit && dynamicUnit !== 'No Unit Assigned' ? (
-                    <View className="bg-primary/15 px-2.5 py-0.5 rounded-full border border-primary/30">
-                      <Text className="text-primary text-[10px] font-bold">
-                        {dynamicUnit}
-                      </Text>
-                    </View>
-                  ) : null}
-                  <View className="bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-500/25">
-                    <Text className="text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
-                      {dynamicRole}
-                    </Text>
-                  </View>
-                </View>
-              </TouchableOpacity>
-
-              {/* Theme Mode Toggle (Light - Auto - Dark) */}
-              <View className="gap-1.5">
-                <Text className="text-[11px] font-bold text-muted-foreground uppercase px-1">
-                  {t('theme_mode', 'Theme Mode')}
-                </Text>
-                <ThemeToggleSwitch
-                  themeMode={themeMode}
-                  onSelectMode={setThemeMode}
-                  t={t}
-                />
-              </View>
-
-              {/* 2. Context Switchers Section (Only rendered if user has switchable contexts) */}
-              {hasAnyContextSwitcher && (
-                <View className="gap-2">
-                  <Text className="text-[11px] font-bold text-muted-foreground uppercase px-1">
-                    {t('context_switchers', 'Context Switchers')}
-                  </Text>
-
-                  {/* Switch Community (Only if user has multiple orgs) */}
-                  {onOpenOrgModal && hasMultipleOrgs && (
-                    <TouchableOpacity
-                      onPress={() => {
-                        onClose();
-                        setTimeout(() => {
-                          if (onOpenOrgModal) onOpenOrgModal();
-                        }, 250);
-                      }}
-                      activeOpacity={0.7}
-                      className="bg-card border border-border/80 rounded-xl p-3 flex-row items-center justify-between active:bg-secondary/50 shadow-xs"
-                    >
-                      <View className="flex-row items-center gap-3">
-                        <View className="bg-indigo-500/10 border border-indigo-500/20 p-2 rounded-lg">
-                          <Building2 size={16} color="#6366f1" />
-                        </View>
-                        <View>
-                          <Text className="text-xs font-bold text-foreground">{t('switch_community', 'Switch Community')}</Text>
-                          <Text className="text-[10px] text-muted-foreground">{dynamicCommunity}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={15} className="text-muted-foreground" />
-                    </TouchableOpacity>
-                  )}
-
-                  {/* Switch Role (Only if user has multiple roles in active org) */}
-                  {onOpenRoleModal && hasMultipleRoles && (
-                    <TouchableOpacity
-                      onPress={() => {
-                        onClose();
-                        setTimeout(() => {
-                          if (onOpenRoleModal) onOpenRoleModal();
-                        }, 250);
-                      }}
-                      activeOpacity={0.7}
-                      className="bg-card border border-border/80 rounded-xl p-3 flex-row items-center justify-between active:bg-secondary/50 shadow-xs"
-                    >
-                      <View className="flex-row items-center gap-3">
-                        <View className="bg-primary/10 border border-primary/20 p-2 rounded-lg">
-                          <ShieldCheck size={16} color="#03A9F4" />
-                        </View>
-                        <View>
-                          <Text className="text-xs font-bold text-foreground">{t('switch_role', 'Switch Role Context')}</Text>
-                          <Text className="text-[10px] text-muted-foreground">{dynamicRole}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={15} className="text-muted-foreground" />
-                    </TouchableOpacity>
-                  )}
-
-                  {/* Switch Villa Unit (Only for Resident roles with multiple assigned units) */}
-                  {onOpenVillaModal && hasMultipleUnits && (
-                    <TouchableOpacity
-                      onPress={() => {
-                        onClose();
-                        setTimeout(() => {
-                          if (onOpenVillaModal) onOpenVillaModal();
-                        }, 250);
-                      }}
-                      activeOpacity={0.7}
-                      className="bg-card border border-border/80 rounded-xl p-3 flex-row items-center justify-between active:bg-secondary/50 shadow-xs"
-                    >
-                      <View className="flex-row items-center gap-3">
-                        <View className="bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-lg">
-                          <Home size={16} color="#10b981" />
-                        </View>
-                        <View>
-                          <Text className="text-xs font-bold text-foreground">{t('switch_unit', 'Switch Villa Unit')}</Text>
-                          <Text className="text-[10px] text-muted-foreground">{dynamicUnit}</Text>
-                        </View>
-                      </View>
-                      <ChevronRight size={15} className="text-muted-foreground" />
-                    </TouchableOpacity>
-                  )}
+              {resolvedAvatarUrl ? (
+                <Image source={{ uri: resolvedAvatarUrl }} className="size-16 rounded-full border-2 border-card" />
+              ) : (
+                <View className="size-16 items-center justify-center rounded-full bg-primary">
+                  <Text className="text-2xl font-bold text-primary-foreground">{avatarLetter}</Text>
                 </View>
               )}
 
-              {/* 3. Community & Directory Section */}
-              <View className="gap-2">
-                <Text className="text-[11px] font-bold text-muted-foreground uppercase px-1">
-                  {t('community_directory', 'Community & Directory')}
+              <Text numberOfLines={2} className="mt-1 text-center text-lg font-bold tracking-tight text-foreground">
+                {user?.name || (user?.email ? user.email.split('@')[0] : 'User')}
+              </Text>
+
+              <View className="max-w-full flex-row items-center gap-1.5">
+                <Icon as={Mail} size={14} className="shrink-0 text-muted-foreground" />
+                <Text numberOfLines={1} className="shrink text-center text-xs font-medium text-muted-foreground">
+                  {user?.email || ''}
                 </Text>
-
-                {/* Community Directory */}
-                <TouchableOpacity
-                  onPress={() => {
-                    onClose();
-                    router.push('/(resident)/directory' as any);
-                  }}
-                  activeOpacity={0.7}
-                  className="bg-card border border-border/80 rounded-xl p-3 flex-row items-center justify-between active:bg-secondary/50 shadow-xs"
-                >
-                  <View className="flex-row items-center gap-3">
-                    <View className="bg-emerald-500/10 border border-emerald-500/20 p-2 rounded-lg">
-                      <Users size={16} color="#10b981" />
-                    </View>
-                    <View>
-                      <Text className="text-xs font-bold text-foreground">{t('community_directory', 'Community Directory')}</Text>
-                      <Text className="text-[10px] text-muted-foreground">Find residents, security & staff</Text>
-                    </View>
-                  </View>
-                  <ChevronRight size={15} className="text-muted-foreground" />
-                </TouchableOpacity>
-
-                {/* All Community Notes */}
-                <TouchableOpacity
-                  onPress={() => {
-                    onClose();
-                    router.push('/(resident)/notes' as any);
-                  }}
-                  activeOpacity={0.7}
-                  className="bg-card border border-border/80 rounded-xl p-3 flex-row items-center justify-between active:bg-secondary/50 shadow-xs"
-                >
-                  <View className="flex-row items-center gap-3">
-                    <View className="bg-pink-500/10 border border-pink-500/20 p-2 rounded-lg">
-                      <Sparkles size={16} color="#ec4899" />
-                    </View>
-                    <View>
-                      <Text className="text-xs font-bold text-foreground">All Community Notes</Text>
-                      <Text className="text-[10px] text-muted-foreground">View 24h status notes & publish</Text>
-                    </View>
-                  </View>
-                  <ChevronRight size={15} className="text-muted-foreground" />
-                </TouchableOpacity>
               </View>
 
-              {/* 4. Preferences Section */}
-              <View className="gap-2">
-                <Text className="text-[11px] font-bold text-muted-foreground uppercase px-1">
-                  {t('preferences', 'Preferences')}
-                </Text>
-
-                <TouchableOpacity
-                  onPress={handleOpenSettings}
-                  activeOpacity={0.7}
-                  className="bg-card border border-border/80 rounded-xl p-3 flex-row items-center justify-between active:bg-secondary/50 shadow-xs"
-                  accessibilityRole="button"
-                  accessibilityLabel="App Settings"
-                >
-                  <View className="flex-row items-center gap-3">
-                    <Settings size={16} className="text-muted-foreground" />
-                    <Text className="text-xs font-medium text-foreground">{t('app_settings', 'App Settings')}</Text>
+              <View className="mt-1.5 flex-row flex-wrap justify-center gap-2">
+                {isResidentRole && dynamicUnit && dynamicUnit !== 'No Unit Assigned' ? (
+                  <View className="rounded-full bg-primary/10 px-2.5 py-1">
+                    <Text className="text-2xs font-bold text-primary-ink">{dynamicUnit}</Text>
                   </View>
-                  <ChevronRight size={15} className="text-muted-foreground" />
-                </TouchableOpacity>
+                ) : null}
+                <View className="rounded-full bg-success-soft px-2.5 py-1">
+                  <Text className="text-2xs font-bold text-success">{dynamicRole}</Text>
+                </View>
               </View>
+            </Pressable>
+
+            {/* Theme Mode Toggle (Light - Auto - Dark) */}
+            <View className="gap-2">
+              <SectionOverline>{t('theme_mode', 'Theme Mode')}</SectionOverline>
+              <ThemeToggleSwitch themeMode={themeMode} onSelectMode={setThemeMode} t={t} />
             </View>
-          </ScrollView>
-        </View>
-      </View>
+
+            {/* 2. Context Switchers Section (Only rendered if user has switchable contexts) */}
+            {hasAnyContextSwitcher && (
+              <View className="gap-1.5">
+                <SectionOverline>{t('context_switchers', 'Context Switchers')}</SectionOverline>
+
+                {/* Switch Community (Only if user has multiple orgs) */}
+                {onOpenOrgModal && hasMultipleOrgs && (
+                  <OptionRow
+                    chevron
+                    icon={Building2}
+                    title={t('switch_community', 'Switch Community')}
+                    subtitle={dynamicCommunity}
+                    onPress={() => {
+                      onClose();
+                      setTimeout(() => {
+                        if (onOpenOrgModal) onOpenOrgModal();
+                      }, 250);
+                    }}
+                  />
+                )}
+
+                {/* Switch Role (Only if user has multiple roles in active org) */}
+                {onOpenRoleModal && hasMultipleRoles && (
+                  <OptionRow
+                    chevron
+                    icon={ShieldCheck}
+                    title={t('switch_role', 'Switch Role Context')}
+                    subtitle={dynamicRole}
+                    onPress={() => {
+                      onClose();
+                      setTimeout(() => {
+                        if (onOpenRoleModal) onOpenRoleModal();
+                      }, 250);
+                    }}
+                  />
+                )}
+
+                {/* Switch Villa Unit (Only for Resident roles with multiple assigned units) */}
+                {onOpenVillaModal && hasMultipleUnits && (
+                  <OptionRow
+                    chevron
+                    icon={Home}
+                    title={t('switch_unit', 'Switch Villa Unit')}
+                    subtitle={dynamicUnit}
+                    onPress={() => {
+                      onClose();
+                      setTimeout(() => {
+                        if (onOpenVillaModal) onOpenVillaModal();
+                      }, 250);
+                    }}
+                  />
+                )}
+              </View>
+            )}
+
+            {/* 3. Community & Directory Section */}
+            <View className="gap-1.5">
+              <SectionOverline>{t('community_directory', 'Community & Directory')}</SectionOverline>
+
+              {/* Community Directory */}
+              <OptionRow
+                chevron
+                icon={Users}
+                title={t('community_directory', 'Community Directory')}
+                subtitle="Find residents, security & staff"
+                onPress={() => {
+                  onClose();
+                  router.push('/(resident)/directory' as any);
+                }}
+              />
+
+              {/* All Community Notes */}
+              <OptionRow
+                chevron
+                icon={Sparkles}
+                title="All Community Notes"
+                subtitle="View 24h status notes & publish"
+                onPress={() => {
+                  onClose();
+                  router.push('/(resident)/notes' as any);
+                }}
+              />
+            </View>
+
+            {/* 4. Preferences Section */}
+            <View className="gap-1.5">
+              <SectionOverline>{t('preferences', 'Preferences')}</SectionOverline>
+
+              <OptionRow
+                chevron
+                icon={Settings}
+                title={t('app_settings', 'App Settings')}
+                onPress={handleOpenSettings}
+                accessibilityLabel="App Settings"
+              />
+            </View>
+          </View>
+        </ScrollView>
+      </DialogSurface>
     </Modal>
   );
 };

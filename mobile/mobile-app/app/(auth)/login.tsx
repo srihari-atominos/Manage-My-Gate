@@ -66,6 +66,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { isConnectivityErrorMessage } from '@/src/services/networkStatus';
 import { useNetworkStatus } from '@/src/features/network/NetworkRecoveryProvider';
+import { useTheme } from '@/lib/theme/useTheme';
+import { useResponsive } from '@/lib/theme/responsive';
+import { brand, fontFamily, radius, sizes } from '@/lib/theme/tokens';
 
 // 1. Basic Auth Validation Schema
 const emailAuthSchema = yup.object().shape({
@@ -670,746 +673,564 @@ export default function LoginScreen() {
     }
   }, [emailOtpCode, phoneOtpCode, otpSent, authMode, isSubmittingBasic, isSubmittingPhone, basicForm, phoneForm, submitted, params, verifyOtp, dismissKeyboard]);
 
-  return (
-    <>
-      <View className="flex-1 bg-background overflow-hidden relative">
-        {/* Cinematic Parallax Background Depth Layer */}
+  // ---------------------------------------------------------------------------
+  // Presentation
+  // Layout: a navy architectural hero (brand) with the form on a sheet that
+  // rises over it. Tablets in landscape place hero and form side by side.
+  // ---------------------------------------------------------------------------
+  const { colors } = useTheme();
+  const responsive = useResponsive();
+  const splitLayout = responsive.isTablet && responsive.isLandscape;
+  const anySubmitting = isSubmittingBasic || isSubmittingPhone;
+  const inputWrapperStyle = (focused: boolean) => ({
+    backgroundColor: colors.card,
+    borderColor: focused ? colors.primary : colors.input,
+    borderWidth: focused ? 1.5 : 1,
+    borderRadius: radius.xl,
+    minHeight: sizes.input,
+  });
+  const inputTextStyle = { fontSize: 16, fontWeight: '500' as const, color: colors.foreground, backgroundColor: 'transparent' };
+  const feedbackContainerClassName = 'flex-row items-center gap-1 mt-1.5 ms-1';
+  const errorClassName = 'text-2xs font-semibold text-danger';
+
+  const renderFieldHeader = (label: string, changeDisabled: boolean) => (
+    <View className="flex-row items-center justify-between mb-2">
+      <Text className="text-xs font-semibold text-foreground">
+        {label} <Text className="text-xs font-bold text-primary-ink">*</Text>
+      </Text>
+      {otpSent && (
+        <TouchableOpacity
+          onPress={handleChangeEmailOrPhone}
+          disabled={changeDisabled}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        >
+          <Text className="text-xs font-bold text-primary-ink">{t('change', 'Change')}</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+
+  const renderOtpSection = (
+    length: number,
+    code: string,
+    onCodeChange: (value: string) => void,
+    resendDisabled: boolean,
+  ) => (
+    <View className="gap-2.5">
+      <View className="flex-row items-center justify-between">
+        <Text className="text-xs font-semibold text-foreground">
+          {t('enter_verification_code', 'Enter verification code')}
+        </Text>
+        {resendCooldown > 0 ? (
+          <Text className="text-2xs font-medium text-muted-foreground">
+            {t('resend_in', 'Resend in')} {resendCooldown}s
+          </Text>
+        ) : (
+          <TouchableOpacity
+            onPress={handleResendOtp}
+            disabled={resendDisabled}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          >
+            <Text className="text-xs font-bold text-primary-ink">{t('resend_code', 'Resend Code')}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+      <OtpInputField length={length} value={code} onValueChange={onCodeChange} variant="light" error={Boolean(error)} />
+    </View>
+  );
+
+  const renderStaySignedIn = () => (
+    <View className="flex-row items-center min-h-touch">
+      <Checkbox
+        checked={keepSignedIn}
+        onCheckedChange={handleKeepSignedInChange}
+        label={t('stay_signed_in', 'Stay signed in')}
+        labelStyle={{ color: colors.foreground, fontSize: 14, fontWeight: '500' }}
+        className="items-center"
+      />
+    </View>
+  );
+
+  const renderAuthError = () =>
+    showAuthError ? (
+      <View accessibilityRole="alert" className="flex-row items-center gap-2 bg-danger-soft border border-danger/20 rounded-xl px-3 py-2.5">
+        <Shield size={16} color={colors.danger} />
+        <Text className="text-danger text-xs font-semibold flex-1">{error}</Text>
+      </View>
+    ) : null;
+
+  const renderSubmitButton = (onPress: () => void, disabled: boolean, submitting: boolean) => (
+    <Animated.View style={{ transform: [{ scale: buttonPressScale }] }}>
+      <TouchableOpacity
+        onPress={onPress}
+        disabled={disabled}
+        activeOpacity={0.9}
+        accessibilityRole="button"
+        accessibilityState={{ disabled, busy: submitting }}
+        style={{
+          height: sizes.buttonLg,
+          borderRadius: radius.xl,
+          backgroundColor: colors.primary,
+          shadowColor: colors.primary,
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.28,
+          shadowRadius: 16,
+          elevation: 5,
+          opacity: deviceOffline ? 0.55 : 1,
+        }}
+        className="flex-row items-center justify-center gap-2 overflow-hidden relative"
+      >
+        {/* Subtle light sweep across the call to action */}
         <Animated.View
           style={{
             position: 'absolute',
-            top: -12,
-            bottom: -12,
-            left: -24,
-            right: -24,
-            transform: [
-              { scale: bgScale },
-              { translateX: bgTranslateX },
-            ],
+            top: -10,
+            bottom: -10,
+            width: 55,
+            transform: [{ translateX: buttonSweepX }, { skewX: '-24deg' }],
+            opacity: buttonSweepOpacity,
+            backgroundColor: 'rgba(255, 255, 255, 0.22)',
           }}
           pointerEvents="none"
-        >
-          <Image
-            source={require('../../assets/images/auth-bg.jpg')}
-            style={{ width: '100%', height: '100%' }}
-            resizeMode="cover"
-          />
-        </Animated.View>
-        <View className="absolute inset-0 bg-black/25" pointerEvents="none" />
+        />
 
-
-        {/* Layout for Full Responsiveness with stationary locked resting state */}
-        <KeyboardAwareScrollView
-          ref={scrollRef}
-          extraScrollHeight={56}
-          enableAutoScroll={Platform.OS !== 'ios'}
-          scrollEnabled={true}
-          bounces={true}
-          alwaysBounceVertical={false}
-          overScrollMode="always"
-          contentContainerStyle={{
-            flexGrow: 1,
-            justifyContent: isCompact ? 'flex-start' : 'center',
-            paddingTop: Math.max(insets.top, 16) + (isCompact ? 4 : 8),
-            paddingBottom: Math.max(insets.bottom, 24) + 48,
-          }}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          className="px-5"
-        >
-          <View
-            className="max-w-sm sm:max-w-md mx-auto w-full"
-            style={tabletFormMaxWidth ? { maxWidth: tabletFormMaxWidth } : undefined}
-          >
-            {/* Logo Emblem with Luxury Reveal & Weightless Float */}
-            <Animated.View
-              style={{
-                opacity: logoOpacity,
-                transform: [
-                  { scale: logoScale },
-                  { translateY: Animated.add(logoTranslateY, emblemFloat) },
-                ],
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              pointerEvents="none"
+        {submitting ? (
+          <View className="flex-row items-center gap-2 z-10">
+            <ActivityIndicator color={colors.onPrimary} size="small" />
+            <Text style={{ color: colors.onPrimary }} className="text-base font-bold">
+              {otpSent ? t('verifying_code', 'Verifying...') : t('sending_otp', 'Sending OTP Code...')}
+            </Text>
+          </View>
+        ) : (
+          <View className="flex-row items-center justify-center gap-2.5 z-10">
+            <Send size={18} color={colors.onPrimary} strokeWidth={2.4} style={{ transform: [{ rotate: '-10deg' }] }} />
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              style={{ color: colors.onPrimary, includeFontPadding: false }}
+              className="text-base font-bold"
             >
-              <NahomEmblem size={isVeryCompact ? 72 : isCompact ? 84 : 106} />
-            </Animated.View>
-
-            {/* App Name: N (Orange), A (White), H (Orange House SVG with white window), O (White), M (Orange) */}
-            <Animated.View
-              style={{
-                opacity: wordmarkOpacity,
-                transform: [
-                  { translateY: wordmarkTranslateY },
-                ],
-                width: '100%',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginTop: 8,
-              }}
-              pointerEvents="none"
-            >
-              <View
-                style={{
-                  backgroundColor: 'rgba(15, 23, 42, 0.65)',
-                  paddingHorizontal: 22,
-                  paddingVertical: 7,
-                  borderRadius: 24,
-                  borderWidth: 1.2,
-                  borderColor: 'rgba(255, 255, 255, 0.22)',
-                  shadowColor: '#000000',
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.35,
-                  shadowRadius: 10,
-                  elevation: 6,
-                }}
-              >
-                <NahomThemedTitle fontSize={isCompact ? 24 : 28} variant="house" textColor="#FFFFFF" orangeColor="#FF7A1A" />
-              </View>
-            </Animated.View>
-
-            {/* Welcome Text Section - RNText with explicit lineHeight prevents any vertical clipping */}
-            <Animated.View
-              style={{
-                opacity: cardOpacity,
-                transform: [
-                  { translateY: cardTranslateY },
-                ],
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginTop: isCompact ? 10 : 18,
-                marginBottom: isCompact ? 10 : 16,
-              }}
-            >
-              <RNText
-                style={{
-                  color: '#FFFFFF',
-                  fontWeight: '700',
-                  fontSize: isCompact ? 24 : 28,
-                  lineHeight: isCompact ? 32 : 38,
-                  textAlign: 'center',
-                  letterSpacing: -0.4,
-                  includeFontPadding: false,
-                  textShadowColor: 'rgba(0, 0, 0, 0.75)',
-                  textShadowOffset: { width: 0, height: 1.5 },
-                  textShadowRadius: 4,
-                }}
-              >
-                {t('welcome_back', 'Welcome Back')}
-              </RNText>
-              <RNText
-                style={{
-                  color: '#FFFFFF',
-                  fontWeight: '500',
-                  fontSize: isCompact ? 13.5 : 15,
-                  lineHeight: isCompact ? 19 : 22,
-                  textAlign: 'center',
-                  marginTop: 3,
-                  includeFontPadding: false,
-                  textShadowColor: 'rgba(0, 0, 0, 0.75)',
-                  textShadowOffset: { width: 0, height: 1 },
-                  textShadowRadius: 4,
-                }}
-              >
-                {t('sign_in_to_continue', 'Sign in to continue')}
-              </RNText>
-            </Animated.View>
-
-            {/* Sign In Card */}
-            <Animated.View
-              style={{
-                opacity: cardOpacity,
-                transform: [
-                  { scale: cardScale },
-                  { translateY: cardTranslateY },
-                ],
-              }}
-              className="gap-3.5 w-full"
-            >
-              <View
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  borderColor: '#E2E8F0',
-                  borderWidth: 1.5,
-                  borderRadius: 28,
-                  padding: isCompact ? 18 : 22,
-                  overflow: 'hidden',
-                  shadowColor: '#64748B',
-                  shadowOffset: { width: 0, height: 8 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 20,
-                  elevation: 4,
-                }}
-                className="w-full gap-3.5"
-              >
-                {/* Context Switch Auth Requirement Banner */}
-                {params.switchType && params.targetName && !switchDismissed && (
-                  <View className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 gap-2.5 shadow-2xs">
-                    <View className="flex-row items-center justify-between">
-                      <View className="flex-row items-center gap-2">
-                        <View className="w-7 h-7 rounded-lg bg-[#FF7A1A]/20 items-center justify-center">
-                          <Lock size={14} color="#FF7A1A" strokeWidth={2.4} />
-                        </View>
-                        <Text className="text-[13px] font-bold text-slate-900 tracking-tight">
-                          {t('authentication_required', 'Authentication Required')}
-                        </Text>
-                      </View>
-
-                      <TouchableOpacity
-                        onPress={() => setSwitchDismissed(true)}
-                        activeOpacity={0.7}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        className="w-6 h-6 rounded-full bg-slate-200 items-center justify-center"
-                        accessibilityRole="button"
-                        accessibilityLabel={t('dismiss_notice', 'Dismiss notice')}
-                      >
-                        <X size={12} color="#475569" />
-                      </TouchableOpacity>
-                    </View>
-
-                    <View className="flex-row items-center bg-white border border-slate-200 rounded-xl px-3 py-2 gap-2 shadow-2xs">
-                      <View className="bg-[#FF7A1A]/25 px-2 py-0.5 rounded-md shrink-0">
-                        <Text className="text-[9.5px] font-bold text-[#EA580C] uppercase">
-                          {params.switchType === 'villa' ? t('unit', 'Unit') : params.switchType === 'community' ? t('community', 'Community') : t('role', 'Role')}
-                        </Text>
-                      </View>
-                      <Text
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                        className="text-xs font-bold text-slate-900 flex-1"
-                      >
-                        {params.targetName}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-
-                {/* Invitation context hint banner */}
-                {hasPendingInvite && (
-                  <View className="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex-row items-center gap-2.5">
-                    <Sparkles size={16} color="#D97706" />
-                    <Text className="text-[12.5px] font-medium text-amber-900 flex-1">
-                      {t('invite_sign_in_hint', 'Sign in with the email or phone your invitation was sent to, to join your community.')}
-                    </Text>
-                  </View>
-                )}
-
-                {/* Email / Phone Toggle */}
-                <View className="mb-1">
-                  <AuthMethodSelector
-                    value={authMode}
-                    onChange={(mode) => { Keyboard.dismiss(); setAuthMode(mode); }}
-                    emailLabel={t('email_id', 'Email ID')}
-                    otpLabel={t('phone_no', 'Phone No')}
-                    reduceMotion={reduceMotion}
-                    disabled={isSubmittingBasic || isSubmittingPhone || googleLoading}
-                  />
-                </View>
-
-                {authMode === 'basic' ? (
-                  /* Email + OTP Form */
-                  <View className="gap-3.5">
-                    <View>
-                      <View className="flex-row items-center justify-between mb-1.5">
-                        <Text style={{ fontSize: 13, fontWeight: '600', color: '#0F172A' }}>
-                          {t('email_id', 'Email ID')} <Text style={{ color: '#FF7A1A', fontWeight: '700' }}>*</Text>
-                        </Text>
-                        {otpSent && (
-                          <TouchableOpacity
-                            onPress={handleChangeEmailOrPhone}
-                            disabled={isSubmittingBasic}
-                            activeOpacity={0.7}
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                          >
-                            <Text style={{ fontSize: 13, fontWeight: '600', color: '#FF7A1A' }}>
-                              {t('change', 'Change')}
-                            </Text>
-                          </TouchableOpacity>
-                        )}
-                      </View>
-                      <Controller
-                        control={basicForm.control}
-                        name="login"
-                        render={({ field: { onChange, onBlur, value } }) => (
-                          <TextInput
-                            required
-                            value={value}
-                            onChangeText={onChange}
-                            onFocus={handleLoginFieldFocus}
-                            onBlur={() => {
-                              setIsLoginFocused(false);
-                              onBlur();
-                            }}
-                            placeholder={t('enter_email', 'Enter your email')}
-                            placeholderTextColor="#94A3B8"
-                            autoCapitalize="none"
-                            autoCorrect={false}
-                            keyboardType="email-address"
-                            editable={!otpSent}
-                            wrapperStyle={{
-                              backgroundColor: '#F8FAFC',
-                              borderColor: isLoginFocused ? '#FF8C1A' : '#E2E8F0',
-                              borderWidth: 1.5,
-                              borderRadius: 16,
-                              minHeight: 52,
-                            }}
-                            inputClassName="text-slate-900 text-[15px] font-medium"
-                            style={{ fontSize: 15, fontWeight: '500', color: '#0F172A', backgroundColor: 'transparent' }}
-                            selectionColor="#FF8C1A"
-                            cursorColor="#FF8C1A"
-                            leftIcon={
-                              <Animated.View style={{ transform: [{ scale: loginIconScale }] }}>
-                                <Mail size={18} color={isLoginFocused ? '#FF8C1A' : '#94A3B8'} />
-                              </Animated.View>
-                            }
-                            error={basicForm.formState.errors.login?.message}
-                            feedbackContainerClassName="bg-red-50 border border-red-200 px-2 py-0.5 rounded-md self-start mt-1.5"
-                            errorClassName="text-[11.5px] font-bold text-red-600"
-                            returnKeyType={otpSent ? 'done' : 'next'}
-                            blurOnSubmit={false}
-                          />
-                        )}
-                      />
-                    </View>
-
-                    {otpSent && (
-                      <View className="gap-2.5 mt-0.5">
-                        <View className="flex-row items-center justify-between">
-                          <Text style={{ fontSize: 13, fontWeight: '600', color: '#0F172A' }}>
-                            {t('enter_verification_code', 'Enter verification code')}
-                          </Text>
-                          {resendCooldown > 0 ? (
-                            <Text style={{ fontSize: 12, fontWeight: '500', color: '#94A3B8' }}>
-                              {t('resend_in', 'Resend in')} {resendCooldown}s
-                            </Text>
-                          ) : (
-                            <TouchableOpacity
-                              onPress={handleResendOtp}
-                              disabled={isSubmittingBasic}
-                              activeOpacity={0.7}
-                              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                            >
-                              <Text style={{ fontSize: 13, fontWeight: '700', color: '#FF7A1A' }}>
-                                {t('resend_code', 'Resend Code')}
-                              </Text>
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                        <OtpInputField
-                          length={6}
-                          value={emailOtpCode}
-                          onValueChange={setEmailOtpCode}
-                          variant="light"
-                          error={Boolean(error)}
-                        />
-                      </View>
-                    )}
-
-                    {/* Stay signed in Checkbox */}
-                    <View className="flex-row items-center pt-0.5">
-                      <Checkbox
-                        checked={keepSignedIn}
-                        onCheckedChange={handleKeepSignedInChange}
-                        label={t('stay_signed_in', 'Stay signed in')}
-                        checkedColor="#FF7A1A"
-                        checkedBorderColor="#FF7A1A"
-                        uncheckedBgColor="#FFFFFF"
-                        uncheckedBorderColor="#CBD5E1"
-                        labelStyle={{ color: '#1E293B', fontSize: 13.5, fontWeight: '500' }}
-                        className="items-center"
-                      />
-                    </View>
-
-                    {showAuthError ? (
-                      <View className="bg-red-500/15 border border-red-500/40 rounded-xl p-2.5 shadow-sm">
-                        <Text className="text-red-300 text-xs text-center font-semibold">
-                          {error}
-                        </Text>
-                      </View>
-                    ) : null}
-
-                    {/* Send OTP CTA Button */}
-                    <Animated.View style={{ transform: [{ scale: buttonPressScale }] }}>
-                      <TouchableOpacity
-                        onPress={handleBasicSignIn}
-                        disabled={deviceOffline || isSubmittingBasic || isSubmittingPhone || googleLoading || (otpSent && emailOtpCode.length < 6)}
-                        activeOpacity={0.9}
-                        style={{
-                          height: isCompact ? 50 : 56,
-                          borderRadius: 30,
-                          shadowColor: '#FF7A1A',
-                          shadowOffset: { width: 0, height: 6 },
-                          shadowOpacity: 0.45,
-                          shadowRadius: 16,
-                          elevation: 6,
-                          opacity: deviceOffline ? 0.55 : 1,
-                        }}
-                        className="mt-1 rounded-[30px] flex-row items-center justify-center gap-2 overflow-hidden relative"
-                      >
-                        <View className="absolute inset-0">
-                          <Svg width="100%" height="100%" preserveAspectRatio="none">
-                            <Defs>
-                              <LinearGradient id="signInGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <Stop offset="0%" stopColor="#141416" />
-                                <Stop offset="28%" stopColor="#222226" />
-                                <Stop offset="68%" stopColor="#E6580E" />
-                                <Stop offset="100%" stopColor="#FF7A1A" />
-                              </LinearGradient>
-                            </Defs>
-                            <Rect width="100%" height="100%" rx={30} fill="url(#signInGrad)" />
-                          </Svg>
-                        </View>
-
-                        {/* Subtle Light Reflection Sweep */}
-                        <Animated.View
-                          style={{
-                            position: 'absolute',
-                            top: -10,
-                            bottom: -10,
-                            width: 55,
-                            transform: [{ translateX: buttonSweepX }, { skewX: '-24deg' }],
-                            opacity: buttonSweepOpacity,
-                            backgroundColor: 'rgba(255, 255, 255, 0.28)',
-                          }}
-                          pointerEvents="none"
-                        />
-
-                        {isSubmittingBasic ? (
-                          <View className="flex-row items-center gap-2 z-10">
-                            <ActivityIndicator color="#FFFFFF" size="small" />
-                            <Text style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 16 }}>
-                              {otpSent ? t('verifying_code', 'Verifying...') : t('sending_otp', 'Sending OTP Code...')}
-                            </Text>
-                          </View>
-                        ) : (
-                          <View className="flex-row items-center justify-center gap-2.5 z-10">
-                            <Send size={18} color="#FFFFFF" strokeWidth={2.4} style={{ transform: [{ rotate: '-10deg' }] }} />
-                            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 16.5, includeFontPadding: false }}>
-                              {otpSent ? t('verify_and_sign_in', 'Verify & Sign In') : t('send_otp', 'Send OTP')}
-                            </Text>
-                            <Animated.View style={{ transform: [{ translateX: arrowShiftX }] }}>
-                              <ArrowRight size={19} color="#FFFFFF" strokeWidth={2.5} />
-                            </Animated.View>
-                          </View>
-                        )}
-                      </TouchableOpacity>
-                    </Animated.View>
-                  </View>
-                ) : (
-                  /* Phone OTP Form */
-                  <View className="gap-3.5">
-                    <View>
-                      <View className="flex-row items-center justify-between mb-1.5">
-                        <Text style={{ fontSize: 13, fontWeight: '600', color: '#0F172A' }}>
-                          {t('phone_number', 'Mobile Number')} <Text style={{ color: '#FF7A1A', fontWeight: '700' }}>*</Text>
-                        </Text>
-                        {otpSent && (
-                          <TouchableOpacity
-                            onPress={handleChangeEmailOrPhone}
-                            disabled={isSubmittingPhone}
-                            activeOpacity={0.7}
-                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                          >
-                            <Text style={{ fontSize: 13, fontWeight: '600', color: '#FF7A1A' }}>
-                              {t('change', 'Change')}
-                            </Text>
-                          </TouchableOpacity>
-                        )}
-                      </View>
-                      <Controller
-                        control={phoneForm.control}
-                        name="phone"
-                        render={({ field: { onChange, value } }) => (
-                          <PhoneInput
-                            variant="form"
-                            defaultCountry="IN"
-                            label=""
-                            placeholder="Enter your phone number"
-                            placeholderTextColor="#94A3B8"
-                            wrapperStyle={{
-                              backgroundColor: '#F8FAFC',
-                              borderColor: isPhoneFocused ? '#FF8C1A' : '#E2E8F0',
-                              borderWidth: 1.5,
-                              borderRadius: 16,
-                              minHeight: 52,
-                            }}
-                            inputClassName="text-slate-900 text-[15px] font-medium"
-                            codeClassName="text-slate-900 font-bold"
-                            dividerClassName="border-slate-300"
-                            chevronColor="#64748B"
-                            showCount={false}
-                            helperContainerClassName="bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg self-start mt-1.5"
-                            helperClassName="text-xs font-bold text-slate-800"
-                            style={{ fontSize: 15, fontWeight: '500', color: '#0F172A', backgroundColor: 'transparent' }}
-                            value={value}
-                            onChangeText={onChange}
-                            editable={!otpSent}
-                            onFocus={() => setIsPhoneFocused(true)}
-                            onBlur={() => setIsPhoneFocused(false)}
-                            error={phoneForm.formState.errors.phone?.message}
-                            feedbackContainerClassName="bg-red-50 border border-red-200 px-2 py-0.5 rounded-md self-start mt-1.5"
-                            errorClassName="text-[11.5px] font-bold text-red-600"
-                          />
-                        )}
-                      />
-                    </View>
-
-                    {otpSent && (
-                      <View className="gap-2.5 mt-0.5">
-                        <View className="flex-row items-center justify-between">
-                          <Text style={{ fontSize: 13, fontWeight: '600', color: '#0F172A' }}>
-                            {t('enter_verification_code', 'Enter verification code')}
-                          </Text>
-                          {resendCooldown > 0 ? (
-                            <Text style={{ fontSize: 12, fontWeight: '500', color: '#94A3B8' }}>
-                              {t('resend_in', 'Resend in')} {resendCooldown}s
-                            </Text>
-                          ) : (
-                            <TouchableOpacity
-                              onPress={handleResendOtp}
-                              disabled={isSubmittingPhone}
-                              activeOpacity={0.7}
-                              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                            >
-                              <Text style={{ fontSize: 13, fontWeight: '700', color: '#FF7A1A' }}>
-                                {t('resend_code', 'Resend Code')}
-                              </Text>
-                            </TouchableOpacity>
-                          )}
-                        </View>
-                        <OtpInputField
-                          length={4}
-                          value={phoneOtpCode}
-                          onValueChange={setPhoneOtpCode}
-                          variant="light"
-                          error={Boolean(error)}
-                        />
-                      </View>
-                    )}
-
-                    {/* Stay signed in Checkbox */}
-                    <View className="flex-row items-center pt-0.5">
-                      <Checkbox
-                        checked={keepSignedIn}
-                        onCheckedChange={handleKeepSignedInChange}
-                        label={t('stay_signed_in', 'Stay signed in')}
-                        checkedColor="#FF7A1A"
-                        checkedBorderColor="#FF7A1A"
-                        uncheckedBgColor="#FFFFFF"
-                        uncheckedBorderColor="#CBD5E1"
-                        labelStyle={{ color: '#1E293B', fontSize: 13.5, fontWeight: '500' }}
-                        className="items-center"
-                      />
-                    </View>
-
-                    {showAuthError ? (
-                      <View className="bg-red-500/15 border border-red-500/40 rounded-xl p-2.5 shadow-sm">
-                        <Text className="text-red-300 text-xs text-center font-semibold">
-                          {error}
-                        </Text>
-                      </View>
-                    ) : null}
-
-                    {/* Sign in with OTP Button */}
-                    <Animated.View style={{ transform: [{ scale: buttonPressScale }] }}>
-                      <TouchableOpacity
-                        onPress={handlePhoneSignIn}
-                        disabled={deviceOffline || isSubmittingBasic || isSubmittingPhone || googleLoading || (otpSent && phoneOtpCode.length < 4)}
-                        activeOpacity={0.9}
-                        style={{
-                          height: isCompact ? 50 : 56,
-                          borderRadius: 30,
-                          shadowColor: '#FF7A1A',
-                          shadowOffset: { width: 0, height: 6 },
-                          shadowOpacity: 0.45,
-                          shadowRadius: 16,
-                          elevation: 6,
-                          opacity: deviceOffline ? 0.55 : 1,
-                        }}
-                        className="mt-1 rounded-[30px] flex-row items-center justify-center gap-2 overflow-hidden relative"
-                      >
-                        <View className="absolute inset-0">
-                          <Svg width="100%" height="100%" preserveAspectRatio="none">
-                            <Defs>
-                              <LinearGradient id="otpGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <Stop offset="0%" stopColor="#141416" />
-                                <Stop offset="28%" stopColor="#222226" />
-                                <Stop offset="68%" stopColor="#E6580E" />
-                                <Stop offset="100%" stopColor="#FF7A1A" />
-                              </LinearGradient>
-                            </Defs>
-                            <Rect width="100%" height="100%" rx={30} fill="url(#otpGrad)" />
-                          </Svg>
-                        </View>
-
-                        {/* Subtle Light Reflection Sweep */}
-                        <Animated.View
-                          style={{
-                            position: 'absolute',
-                            top: -10,
-                            bottom: -10,
-                            width: 55,
-                            transform: [{ translateX: buttonSweepX }, { skewX: '-24deg' }],
-                            opacity: buttonSweepOpacity,
-                            backgroundColor: 'rgba(255, 255, 255, 0.28)',
-                          }}
-                          pointerEvents="none"
-                        />
-
-                        {isSubmittingPhone ? (
-                          <View className="flex-row items-center gap-2 z-10">
-                            <ActivityIndicator color="#FFFFFF" size="small" />
-                            <Text style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 16 }}>
-                              {otpSent ? t('verifying_code', 'Verifying...') : t('sending_otp', 'Sending OTP Code...')}
-                            </Text>
-                          </View>
-                        ) : (
-                          <View className="flex-row items-center justify-center gap-2.5 z-10">
-                            <Send size={18} color="#FFFFFF" strokeWidth={2.4} style={{ transform: [{ rotate: '-10deg' }] }} />
-                            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: '#FFFFFF', fontWeight: '600', fontSize: 16.5, includeFontPadding: false }}>
-                              {otpSent ? t('verify_and_sign_in', 'Verify & Sign In') : t('send_otp', 'Send OTP')}
-                            </Text>
-                            <Animated.View style={{ transform: [{ translateX: arrowShiftX }] }}>
-                              <ArrowRight size={19} color="#FFFFFF" strokeWidth={2.5} />
-                            </Animated.View>
-                          </View>
-                        )}
-                      </TouchableOpacity>
-                    </Animated.View>
-                  </View>
-                )}
-              </View>
-
-              {/* OR CONTINUE WITH Divider */}
-              <View className={isCompact ? "flex-row items-center my-3 gap-3" : "flex-row items-center my-4 gap-3"}>
-                <View className="flex-1 h-[1px] bg-white/40" />
-                <Text
-                  className="text-[11px] font-bold tracking-widest uppercase font-sans"
-                  style={{
-                    color: '#FFFFFF',
-                    textShadowColor: 'rgba(0, 0, 0, 0.75)',
-                    textShadowOffset: { width: 0, height: 1 },
-                    textShadowRadius: 4,
-                  }}
-                >
-                  {t('or_continue_with', 'Or Continue With')}
-                </Text>
-                <View className="flex-1 h-[1px] bg-white/40" />
-              </View>
-
-              {/* Social Authentication: Google ID & Apple ID */}
-              <View className="flex-row items-center gap-3.5 w-full">
-                <SocialAuthButton
-                  provider="google"
-                  variant="compact"
-                  onPress={handleGoogleSignIn}
-                  loading={googleLoading}
-                  disabled={isSubmittingBasic || isSubmittingPhone}
-                />
-                <AppleSignInButton
-                  variant="compact"
-                  disabled={isSubmittingBasic || isSubmittingPhone || googleLoading}
-                />
-              </View>
-
-              {/* Bottom Tagline: Display only Connect Harmony with subtle orange decorative lines */}
-              <View
-                className={isCompact ? "w-full items-center justify-center mt-3 mb-1" : "w-full items-center justify-center mt-5 mb-2"}
-              >
-                <View
-                  style={{
-                    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-                    paddingHorizontal: 20,
-                    paddingVertical: 7,
-                    borderRadius: 22,
-                    borderWidth: 1.2,
-                    borderColor: 'rgba(255, 255, 255, 0.20)',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 10,
-                    shadowColor: '#000000',
-                    shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.35,
-                    shadowRadius: 10,
-                    elevation: 5,
-                  }}
-                >
-                  <View style={{ height: 2, width: 22, backgroundColor: '#FF7A1A', borderRadius: 1 }} />
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <RNText
-                      style={{
-                        color: '#FF7A1A',
-                        fontSize: 15,
-                        lineHeight: 20,
-                        fontWeight: '700',
-                        letterSpacing: 0.5,
-                        includeFontPadding: false,
-                        textShadowColor: 'rgba(0, 0, 0, 0.8)',
-                        textShadowOffset: { width: 0, height: 1 },
-                        textShadowRadius: 3,
-                      }}
-                    >
-                      Connect
-                    </RNText>
-                    <RNText
-                      style={{
-                        color: '#FFFFFF',
-                        fontSize: 15,
-                        lineHeight: 20,
-                        fontWeight: '700',
-                        letterSpacing: 0.5,
-                        includeFontPadding: false,
-                        textShadowColor: 'rgba(0, 0, 0, 0.8)',
-                        textShadowOffset: { width: 0, height: 1 },
-                        textShadowRadius: 3,
-                      }}
-                    >
-                      {' '}Harmony
-                    </RNText>
-                  </View>
-                  <View style={{ height: 2, width: 22, backgroundColor: '#FF7A1A', borderRadius: 1 }} />
-                </View>
-              </View>
-
-              {/* Legal Links: Privacy Policy & Terms of Service (App Store Review Guideline 5.1.1) */}
-              <View className="flex-row items-center justify-center gap-2 mt-3 mb-1">
-                <TouchableOpacity
-                  accessibilityRole="link"
-                  accessibilityLabel={t('privacy_policy', 'Privacy Policy')}
-                  onPress={() => {
-                    const legalBase = 'https://nahom.e3esg.com';
-                    void WebBrowser.openBrowserAsync(`${legalBase}/privacy-policy`);
-                  }}
-                  hitSlop={8}
-                >
-                  <RNText style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 12, textDecorationLine: 'underline', fontWeight: '500' }}>
-                    {t('privacy_policy', 'Privacy Policy')}
-                  </RNText>
-                </TouchableOpacity>
-                <RNText style={{ color: 'rgba(255, 255, 255, 0.4)', fontSize: 11 }}>•</RNText>
-                <TouchableOpacity
-                  accessibilityRole="link"
-                  accessibilityLabel={t('terms_conditions', 'Terms of Service')}
-                  onPress={() => {
-                    const legalBase = 'https://nahom.e3esg.com';
-                    void WebBrowser.openBrowserAsync(`${legalBase}/terms`);
-                  }}
-                  hitSlop={8}
-                >
-                  <RNText style={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: 12, textDecorationLine: 'underline', fontWeight: '500' }}>
-                    {t('terms_conditions', 'Terms of Service')}
-                  </RNText>
-                </TouchableOpacity>
-              </View>
-
+              {otpSent ? t('verify_and_sign_in', 'Verify & Sign In') : t('send_otp', 'Send OTP')}
+            </Text>
+            <Animated.View style={{ transform: [{ translateX: arrowShiftX }] }}>
+              <ArrowRight size={19} color={colors.onPrimary} strokeWidth={2.5} />
             </Animated.View>
           </View>
-        </KeyboardAwareScrollView>
+        )}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+
+  const emblemSize = splitLayout ? 132 : isVeryCompact ? 56 : isCompact ? 68 : 84;
+
+  const hero = (
+    <View
+      className="items-center justify-center px-6"
+      style={
+        splitLayout
+          ? { flex: 1 }
+          : {
+              paddingTop: Math.max(insets.top, 16) + (isCompact ? 8 : 20),
+              paddingBottom: isCompact ? 20 : 30,
+            }
+      }
+    >
+      {/* Emblem: reveal + weightless float */}
+      <Animated.View
+        style={{
+          opacity: logoOpacity,
+          transform: [{ scale: logoScale }, { translateY: Animated.add(logoTranslateY, emblemFloat) }],
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        pointerEvents="none"
+      >
+        <NahomEmblem size={emblemSize} />
+      </Animated.View>
+
+      {/* Wordmark + tagline */}
+      <Animated.View
+        style={{
+          opacity: wordmarkOpacity,
+          transform: [{ translateY: wordmarkTranslateY }],
+          alignItems: 'center',
+          marginTop: isCompact ? 6 : 10,
+        }}
+        pointerEvents="none"
+      >
+        <NahomThemedTitle
+          fontSize={splitLayout ? 40 : isCompact ? 24 : 28}
+          variant="house"
+          textColor={brand.white}
+          orangeColor={brand.orange}
+        />
+        <View className="flex-row items-center gap-2.5 mt-2">
+          <View style={{ height: 1.5, width: 18, backgroundColor: brand.orange, borderRadius: 1 }} />
+          <RNText
+            style={{
+              fontFamily: fontFamily.semibold,
+              fontSize: splitLayout ? 16 : 13,
+              lineHeight: splitLayout ? 22 : 18,
+              letterSpacing: 1.2,
+              includeFontPadding: false,
+              color: 'rgba(255, 255, 255, 0.92)',
+            }}
+          >
+            <RNText style={{ color: brand.orange }}>Connect</RNText> Harmony
+          </RNText>
+          <View style={{ height: 1.5, width: 18, backgroundColor: brand.orange, borderRadius: 1 }} />
+        </View>
+      </Animated.View>
+    </View>
+  );
+
+  const form = (
+    <View
+      className="w-full self-center"
+      style={{ maxWidth: responsive.formMaxWidth ?? 480 }}
+    >
+      {/* Welcome */}
+      <View className="mb-5">
+        <Text accessibilityRole="header" className="text-2xl font-bold tracking-tight text-foreground">
+          {t('welcome_back', 'Welcome Back')}
+        </Text>
+        <Text className="mt-1 text-sm font-medium text-muted-foreground">
+          {t('sign_in_to_continue', 'Sign in to continue')}
+        </Text>
+      </View>
+
+      <View className="gap-4">
+        {/* Context Switch Auth Requirement Banner */}
+        {params.switchType && params.targetName && !switchDismissed && (
+          <View className="bg-card border border-border rounded-xl p-3.5 gap-2.5">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2 flex-1 min-w-0">
+                <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center">
+                  <Lock size={15} color={colors.primary} strokeWidth={2.4} />
+                </View>
+                <Text className="text-xs font-bold text-foreground tracking-tight flex-1">
+                  {t('authentication_required', 'Authentication Required')}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => setSwitchDismissed(true)}
+                activeOpacity={0.7}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                className="w-7 h-7 rounded-full bg-muted items-center justify-center"
+                accessibilityRole="button"
+                accessibilityLabel={t('dismiss_notice', 'Dismiss notice')}
+              >
+                <X size={13} color={colors.mutedForeground} />
+              </TouchableOpacity>
+            </View>
+
+            <View className="flex-row items-center bg-muted rounded-lg px-3 py-2 gap-2">
+              <View className="bg-primary/15 px-2 py-0.5 rounded-md shrink-0">
+                <Text className="text-micro font-bold text-primary-ink uppercase">
+                  {params.switchType === 'villa' ? t('unit', 'Unit') : params.switchType === 'community' ? t('community', 'Community') : t('role', 'Role')}
+                </Text>
+              </View>
+              <Text numberOfLines={1} ellipsizeMode="tail" className="text-xs font-bold text-foreground flex-1">
+                {params.targetName}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Invitation context hint banner */}
+        {hasPendingInvite && (
+          <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 flex-row items-center gap-2.5">
+            <Sparkles size={16} color={colors.warning} />
+            <Text className="text-xs font-medium text-foreground flex-1">
+              {t('invite_sign_in_hint', 'Sign in with the email or phone your invitation was sent to, to join your community.')}
+            </Text>
+          </View>
+        )}
+
+        {/* Email / Phone Toggle */}
+        <AuthMethodSelector
+          value={authMode}
+          onChange={(mode) => { Keyboard.dismiss(); setAuthMode(mode); }}
+          emailLabel={t('email_id', 'Email ID')}
+          otpLabel={t('phone_no', 'Phone No')}
+          reduceMotion={reduceMotion}
+          disabled={isSubmittingBasic || isSubmittingPhone || googleLoading}
+        />
+
+        {authMode === 'basic' ? (
+          /* Email + OTP Form */
+          <View className="gap-4">
+            <View>
+              {renderFieldHeader(t('email_id', 'Email ID'), isSubmittingBasic)}
+              <Controller
+                control={basicForm.control}
+                name="login"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <TextInput
+                    required
+                    value={value}
+                    onChangeText={onChange}
+                    onFocus={handleLoginFieldFocus}
+                    onBlur={() => {
+                      setIsLoginFocused(false);
+                      onBlur();
+                    }}
+                    placeholder={t('enter_email', 'Enter your email')}
+                    placeholderTextColor={colors.subtle}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="email-address"
+                    editable={!otpSent}
+                    wrapperStyle={inputWrapperStyle(isLoginFocused)}
+                    inputClassName="text-foreground text-[16px] font-medium"
+                    style={inputTextStyle}
+                    selectionColor={colors.primary}
+                    cursorColor={colors.primary}
+                    leftIcon={
+                      <Animated.View style={{ transform: [{ scale: loginIconScale }] }}>
+                        <Mail size={18} color={isLoginFocused ? colors.primary : colors.subtle} />
+                      </Animated.View>
+                    }
+                    error={basicForm.formState.errors.login?.message}
+                    feedbackContainerClassName={feedbackContainerClassName}
+                    errorClassName={errorClassName}
+                    returnKeyType={otpSent ? 'done' : 'next'}
+                    blurOnSubmit={false}
+                  />
+                )}
+              />
+            </View>
+
+            {otpSent && renderOtpSection(6, emailOtpCode, setEmailOtpCode, isSubmittingBasic)}
+            {renderStaySignedIn()}
+            {renderAuthError()}
+            {renderSubmitButton(
+              handleBasicSignIn,
+              deviceOffline || isSubmittingBasic || isSubmittingPhone || googleLoading || (otpSent && emailOtpCode.length < 6),
+              isSubmittingBasic,
+            )}
+          </View>
+        ) : (
+          /* Phone OTP Form */
+          <View className="gap-4">
+            <View>
+              {renderFieldHeader(t('phone_number', 'Mobile Number'), isSubmittingPhone)}
+              <Controller
+                control={phoneForm.control}
+                name="phone"
+                render={({ field: { onChange, value } }) => (
+                  <PhoneInput
+                    variant="form"
+                    defaultCountry="IN"
+                    label=""
+                    placeholder="Enter your phone number"
+                    placeholderTextColor={colors.subtle}
+                    wrapperStyle={inputWrapperStyle(isPhoneFocused)}
+                    inputClassName="text-foreground text-[16px] font-medium"
+                    codeClassName="text-foreground font-bold"
+                    dividerClassName="border-input"
+                    chevronColor={colors.mutedForeground}
+                    showCount={false}
+                    helperContainerClassName="bg-muted px-2.5 py-1 rounded-lg self-start mt-1.5"
+                    helperClassName="text-2xs font-semibold text-muted-foreground"
+                    style={inputTextStyle}
+                    value={value}
+                    onChangeText={onChange}
+                    editable={!otpSent}
+                    onFocus={() => setIsPhoneFocused(true)}
+                    onBlur={() => setIsPhoneFocused(false)}
+                    error={phoneForm.formState.errors.phone?.message}
+                    feedbackContainerClassName={feedbackContainerClassName}
+                    errorClassName={errorClassName}
+                  />
+                )}
+              />
+            </View>
+
+            {otpSent && renderOtpSection(4, phoneOtpCode, setPhoneOtpCode, isSubmittingPhone)}
+            {renderStaySignedIn()}
+            {renderAuthError()}
+            {renderSubmitButton(
+              handlePhoneSignIn,
+              deviceOffline || isSubmittingBasic || isSubmittingPhone || googleLoading || (otpSent && phoneOtpCode.length < 4),
+              isSubmittingPhone,
+            )}
+          </View>
+        )}
+      </View>
+
+      {/* OR CONTINUE WITH Divider */}
+      <View className={isCompact ? 'flex-row items-center my-4 gap-3' : 'flex-row items-center my-5 gap-3'}>
+        <View className="flex-1 h-px bg-border" />
+        <Text className="text-micro font-bold tracking-widest uppercase text-muted-foreground">
+          {t('or_continue_with', 'Or Continue With')}
+        </Text>
+        <View className="flex-1 h-px bg-border" />
+      </View>
+
+      {/* Social Authentication: Google ID & Apple ID */}
+      <View className="flex-row items-center gap-3 w-full">
+        <SocialAuthButton
+          provider="google"
+          variant="compact"
+          onPress={handleGoogleSignIn}
+          loading={googleLoading}
+          disabled={anySubmitting}
+        />
+        <AppleSignInButton
+          variant="compact"
+          disabled={anySubmitting || googleLoading}
+        />
+      </View>
+
+      {/* Legal Links: Privacy Policy & Terms of Service (App Store Review Guideline 5.1.1) */}
+      <View className="flex-row items-center justify-center gap-2 mt-5">
+        <TouchableOpacity
+          accessibilityRole="link"
+          accessibilityLabel={t('privacy_policy', 'Privacy Policy')}
+          onPress={() => {
+            const legalBase = 'https://nahom.e3esg.com';
+            void WebBrowser.openBrowserAsync(`${legalBase}/privacy-policy`);
+          }}
+          hitSlop={12}
+        >
+          <Text className="text-2xs font-medium text-muted-foreground underline">
+            {t('privacy_policy', 'Privacy Policy')}
+          </Text>
+        </TouchableOpacity>
+        <Text className="text-2xs text-muted-foreground">•</Text>
+        <TouchableOpacity
+          accessibilityRole="link"
+          accessibilityLabel={t('terms_conditions', 'Terms of Service')}
+          onPress={() => {
+            const legalBase = 'https://nahom.e3esg.com';
+            void WebBrowser.openBrowserAsync(`${legalBase}/terms`);
+          }}
+          hitSlop={12}
+        >
+          <Text className="text-2xs font-medium text-muted-foreground underline">
+            {t('terms_conditions', 'Terms of Service')}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  const heroBackdrop = (
+    <>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          top: -12,
+          left: -24,
+          right: -24,
+          height: splitLayout ? undefined : Math.round(windowHeight * 0.56),
+          bottom: splitLayout ? -12 : undefined,
+          transform: [{ scale: bgScale }, { translateX: bgTranslateX }],
+        }}
+        pointerEvents="none"
+      >
+        <Image
+          source={require('../../assets/images/auth-bg.jpg')}
+          style={{ width: '100%', height: '100%' }}
+          resizeMode="cover"
+        />
+      </Animated.View>
+      {/* Navy scrim: keeps the brand mark legible and blends the photo into the hero */}
+      <View className="absolute inset-0" pointerEvents="none">
+        <Svg width="100%" height="100%" preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id="authHeroScrim" x1="0%" y1="0%" x2="0%" y2="100%">
+              <Stop offset="0%" stopColor={brand.navy} stopOpacity="0.62" />
+              <Stop offset="38%" stopColor={brand.navy} stopOpacity="0.8" />
+              <Stop offset={splitLayout ? '100%' : '56%'} stopColor={brand.navy} stopOpacity={splitLayout ? '0.92' : '1'} />
+              <Stop offset="100%" stopColor={brand.navy} stopOpacity={splitLayout ? '0.92' : '1'} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#authHeroScrim)" />
+        </Svg>
       </View>
     </>
+  );
+
+  if (splitLayout) {
+    return (
+      <View className="flex-1 flex-row" style={{ backgroundColor: brand.navy }}>
+        <View className="flex-1 overflow-hidden">
+          {heroBackdrop}
+          {hero}
+        </View>
+        <View className="flex-1 bg-background">
+          <KeyboardAwareScrollView
+            ref={scrollRef}
+            extraScrollHeight={56}
+            enableAutoScroll={Platform.OS !== 'ios'}
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: 'center',
+              paddingTop: Math.max(insets.top, 24) + 16,
+              paddingBottom: Math.max(insets.bottom, 24) + 24,
+              paddingHorizontal: 40,
+            }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
+            <Animated.View style={{ opacity: cardOpacity, transform: [{ translateY: cardTranslateY }] }}>
+              {form}
+            </Animated.View>
+          </KeyboardAwareScrollView>
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View className="flex-1 overflow-hidden relative" style={{ backgroundColor: brand.navy }}>
+      {heroBackdrop}
+      {/* Keeps the area revealed by a bottom over-scroll the same colour as the sheet */}
+      <View className="absolute left-0 right-0 bottom-0 bg-background" style={{ height: '30%' }} pointerEvents="none" />
+
+      <KeyboardAwareScrollView
+        ref={scrollRef}
+        extraScrollHeight={56}
+        enableAutoScroll={Platform.OS !== 'ios'}
+        scrollEnabled={true}
+        bounces={true}
+        alwaysBounceVertical={false}
+        overScrollMode="always"
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        {hero}
+
+        {/* Sign-in sheet */}
+        <Animated.View
+          style={{
+            flexGrow: 1,
+            opacity: cardOpacity,
+            transform: [{ translateY: cardTranslateY }],
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            paddingTop: isCompact ? 22 : 28,
+            paddingHorizontal: responsive.isTablet ? 32 : responsive.isCompact ? 16 : 22,
+            paddingBottom: Math.max(insets.bottom, 16) + 20,
+            // Set through style: className is not applied to RN Animated views on web.
+            backgroundColor: colors.background,
+          }}
+        >
+          {form}
+        </Animated.View>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 

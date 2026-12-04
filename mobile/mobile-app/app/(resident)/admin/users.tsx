@@ -1,15 +1,13 @@
-import React, { useState, useRef } from 'react';
-import { View, FlatList, RefreshControl, ScrollView, TouchableOpacity, Alert, Modal, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, FlatList, RefreshControl, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Filter, Users, Mail, Users2, Plus, UserPlus, X } from 'lucide-react-native';
+import { Users, Mail, UserPlus } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { SkeletonLoader } from '@/components/feedback/SkeletonLoader';
-import { TextInput } from '@/components/forms/TextInput';
-import { Button } from '@/components/common/Button';
 import { useTranslation } from '@/src/utils/i18n';
 import {
   useUserList,
@@ -28,18 +26,16 @@ import { AppLoader } from '@/components/ui/AppLoader';
 import { Text } from '@/components/ui/text';
 import { DraggableSpeedDial, SpeedDialAction } from '@/components/ui/DraggableSpeedDial';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
-
-
-
-
-
-
-
+import { Icon } from '@/components/ui/icon';
+import { sizes, useResponsive, useTheme } from '@/lib/theme';
 
 export default function UserManagementScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const responsive = useResponsive();
+  const listColumns = responsive.columns({ phone: 1, tablet: 2, tabletLandscape: 3 });
   const userRoleStr = String(
     (user?.role as any)?.name ||
     (user?.role as any)?.roleName ||
@@ -96,21 +92,21 @@ export default function UserManagementScreen() {
     {
       id: 'invite_user',
       label: t('invite_user', 'Invite User'),
-      icon: <UserPlus size={22} className="text-primary" />,
+      icon: <Icon as={UserPlus} size={22} className="text-primary" />,
       accessibilityLabel: t('invite_user', 'Invite User'),
       onPress: () => setShowInviteModal(true),
     },
     {
       id: 'bulk_create',
       label: t('bulk_invite', 'Bulk Invite'),
-      icon: <Users size={22} className="text-primary" />,
+      icon: <Icon as={Users} size={22} className="text-primary" />,
       accessibilityLabel: t('bulk_invite', 'Bulk Invite'),
       onPress: () => setShowBulkInviteModal(true),
     },
     {
       id: 'email_template',
       label: t('email_template', 'Email Template'),
-      icon: <Mail size={22} className="text-primary" />,
+      icon: <Icon as={Mail} size={22} className="text-primary" />,
       accessibilityLabel: t('email_template', 'Email Template'),
       onPress: () => setShowTemplateModal(true),
     },
@@ -192,11 +188,11 @@ export default function UserManagementScreen() {
         />
 
         {/* Premium Pill Tabs */}
-        <View className="pb-3 border-b border-border/30">
+        <View className="pb-2">
           <ScrollView 
             horizontal 
             showsHorizontalScrollIndicator={false} 
-            contentContainerClassName="px-4 gap-2.5"
+            contentContainerClassName="px-4 gap-2"
           >
             {['All', 'Resident', 'Guard', 'Staff'].map((tabRole) => {
               const isActive = tabRole === 'All' 
@@ -212,16 +208,17 @@ export default function UserManagementScreen() {
                       toggleRole(tabRole);
                     }
                   }}
-                  className={`py-2 px-5 rounded-full border transition-all flex-row items-center justify-center ${
+                  hitSlop={{ top: 4, bottom: 4 }}
+                  className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 ${
                     isActive 
-                      ? 'bg-primary border-primary shadow-sm' 
-                      : 'bg-card border-border/60'
+                      ? 'border-foreground bg-foreground' 
+                      : 'border-border bg-card'
                   }`}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: isActive }}
                 >
-                  <Text className={`text-[13px] font-bold tracking-wide ${
-                    isActive ? 'text-white' : 'text-muted-foreground'
+                  <Text className={`text-xs font-semibold ${
+                    isActive ? 'text-background' : 'text-foreground'
                   }`}>
                     {tabRole === 'All' ? t('all_users', 'All Users') : tabRole}
                   </Text>
@@ -233,7 +230,7 @@ export default function UserManagementScreen() {
 
         {/* List Content */}
         {isLoading && users.length === 0 ? (
-          <View className="p-3">
+          <View className="px-4 pt-2">
             <SkeletonLoader count={4} variant="card" />
           </View>
         ) : users.length === 0 ? (
@@ -250,20 +247,29 @@ export default function UserManagementScreen() {
           />
         ) : (
           <FlatList
+            key={`users-${listColumns}`}
             style={{ flex: 1 }}
             data={users}
+            numColumns={listColumns}
+            columnWrapperStyle={listColumns > 1 ? { gap: responsive.gridGap } : undefined}
             keyExtractor={(item) => item.id || item._id || item.email}
             renderItem={({ item }) => (
-              <UserCard
-                user={item}
-                currentUserId={currentUserId}
-                onManageRoles={(u: UserData, unit?: AssignedUnit | null) => openManageRolesModal(u, unit)}
-                onDeleteUser={(u: UserData) => setUserToDelete(u)}
-                onViewDetails={(u: UserData) => setUserToEdit(u)}
-              />
+              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+                <UserCard
+                  user={item}
+                  currentUserId={currentUserId}
+                  onManageRoles={(u: UserData, unit?: AssignedUnit | null) => openManageRolesModal(u, unit)}
+                  onDeleteUser={(u: UserData) => setUserToDelete(u)}
+                  onViewDetails={(u: UserData) => setUserToEdit(u)}
+                />
+              </View>
             )}
-            contentContainerClassName="p-3 pb-40"
-            contentContainerStyle={{ flexGrow: 1, paddingBottom: 160 }}
+            contentContainerStyle={{
+              flexGrow: 1,
+              paddingHorizontal: responsive.gutter,
+              paddingTop: 8,
+              paddingBottom: sizes.bottomNavClearance + 50,
+            }}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             scrollEventThrottle={16}
@@ -277,8 +283,8 @@ export default function UserManagementScreen() {
               <RefreshControl
                 refreshing={isLoading}
                 onRefresh={refreshUsers}
-                colors={['#6366f1']}
-                tintColor="#6366f1"
+                colors={[colors.primary]}
+                tintColor={colors.primary}
               />
             }
           />

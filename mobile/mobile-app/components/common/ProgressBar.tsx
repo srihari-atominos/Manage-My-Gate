@@ -28,7 +28,7 @@ export const ProgressBar = ({
 
   return (
     <View
-      className={cn('h-2 w-full overflow-hidden rounded-full bg-secondary border border-border/40', className)}
+      className={cn('h-2 w-full overflow-hidden rounded-full bg-muted', className)}
       {...props}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: safeProgress }}

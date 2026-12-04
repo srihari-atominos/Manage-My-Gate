@@ -6,10 +6,10 @@ import {
   Copy,
   Trash2,
   Shield,
-  Building2,
 } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useTranslation, i18n } from '@/src/utils/i18n';
 import { RoleData } from '../services/roleService';
@@ -64,15 +64,15 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
       onClose={onClose}
       title={t('role_actions', 'Role Actions')}
     >
-      <View className="py-2 gap-4">
+      <View className="gap-4 py-2">
         {/* Role Mini Profile Header */}
-        <View className="flex-row items-center p-3 rounded-2xl bg-muted/40 border border-border/60">
-          <View className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 items-center justify-center me-3">
-            <Shield size={20} className="text-primary" />
+        <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-3">
+          <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <Icon as={Shield} size={20} className="text-primary" />
           </View>
-          <View className="flex-1">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-sm font-bold text-foreground font-sans" numberOfLines={1}>
+          <View className="min-w-0 flex-1">
+            <View className="flex-row items-center justify-between gap-2">
+              <Text className="min-w-0 flex-1 text-sm font-bold text-foreground" numberOfLines={1}>
                 {i18n.tRole(role.name, role.name)}
               </Text>
               <StatusBadge
@@ -81,37 +81,35 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
                 className="py-0.5 px-2"
               />
             </View>
-            <Text className="text-xs text-muted-foreground font-sans mt-0.5" numberOfLines={2}>
+            <Text className="mt-0.5 text-xs text-muted-foreground" numberOfLines={2}>
               {role.description || t('no_description_provided', 'No description provided.')}
             </Text>
-            <Text className="text-[11px] font-semibold text-primary font-sans mt-1">
+            <Text className="mt-1 text-2xs font-semibold text-primary-ink">
               {permissionsCount} {t('permissions', 'Permissions')}
             </Text>
           </View>
         </View>
 
         {/* Options List */}
-        <View className="gap-1.5">
+        <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
           {/* 1. Edit Role */}
           {canEdit ? <TouchableOpacity
             onPress={() => handleAction(() => onEdit(role))}
             activeOpacity={0.7}
-            className="flex-row items-center justify-between p-3.5 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
+            className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-3.5 py-2.5 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel={t('edit_role', 'Edit Role')}
           >
-            <View className="flex-row items-center gap-3">
-              <View className="w-8 h-8 rounded-lg bg-blue-500/10 items-center justify-center">
-                <Edit2 size={16} color="#2563eb" />
-              </View>
-              <View>
-                <Text className="text-xs font-bold text-foreground font-sans">
-                  {t('edit_role', 'Edit Role')}
-                </Text>
-                <Text className="text-[11px] text-muted-foreground font-sans">
-                  {t('modify_role_details', 'Update role name, description & scope')}
-                </Text>
-              </View>
+            <View className="h-9 w-9 items-center justify-center rounded-lg bg-info-soft">
+              <Icon as={Edit2} size={18} className="text-info" />
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text className="text-sm font-semibold text-foreground">
+                {t('edit_role', 'Edit Role')}
+              </Text>
+              <Text className="text-2xs text-muted-foreground">
+                {t('modify_role_details', 'Update role name, description & scope')}
+              </Text>
             </View>
           </TouchableOpacity> : null}
 
@@ -127,22 +125,20 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
               })
             }
             activeOpacity={0.7}
-            className="flex-row items-center justify-between p-3.5 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
+            className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-3.5 py-2.5 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel={t('manage_permissions', 'Manage Permissions')}
           >
-            <View className="flex-row items-center gap-3">
-              <View className="w-8 h-8 rounded-lg bg-indigo-500/10 items-center justify-center">
-                <Lock size={16} color="#6366f1" />
-              </View>
-              <View>
-                <Text className="text-xs font-bold text-foreground font-sans">
-                  {t('manage_permissions', 'Manage Permissions')}
-                </Text>
-                <Text className="text-[11px] text-muted-foreground font-sans">
-                  {t('customize_feature_grants', 'Configure module access and action policies')}
-                </Text>
-              </View>
+            <View className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+              <Icon as={Lock} size={18} className="text-primary" />
+            </View>
+            <View className="min-w-0 flex-1">
+              <Text className="text-sm font-semibold text-foreground">
+                {t('manage_permissions', 'Manage Permissions')}
+              </Text>
+              <Text className="text-2xs text-muted-foreground">
+                {t('customize_feature_grants', 'Configure module access and action policies')}
+              </Text>
             </View>
           </TouchableOpacity> : null}
 
@@ -151,22 +147,20 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
             <TouchableOpacity
               onPress={() => handleAction(() => onDuplicate(role))}
               activeOpacity={0.7}
-              className="flex-row items-center justify-between p-3.5 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
+              className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-3.5 py-2.5 active:bg-muted"
               accessibilityRole="button"
               accessibilityLabel={t('duplicate_role', 'Duplicate Role')}
             >
-              <View className="flex-row items-center gap-3">
-                <View className="w-8 h-8 rounded-lg bg-emerald-500/10 items-center justify-center">
-                  <Copy size={16} color="#10b981" />
-                </View>
-                <View>
-                  <Text className="text-xs font-bold text-foreground font-sans">
-                    {t('duplicate_role', 'Duplicate Role')}
-                  </Text>
-                  <Text className="text-[11px] text-muted-foreground font-sans">
-                    {t('clone_role_config', 'Clone permissions into a new role template')}
-                  </Text>
-                </View>
+              <View className="h-9 w-9 items-center justify-center rounded-lg bg-success-soft">
+                <Icon as={Copy} size={18} className="text-success" />
+              </View>
+              <View className="min-w-0 flex-1">
+                <Text className="text-sm font-semibold text-foreground">
+                  {t('duplicate_role', 'Duplicate Role')}
+                </Text>
+                <Text className="text-2xs text-muted-foreground">
+                  {t('clone_role_config', 'Clone permissions into a new role template')}
+                </Text>
               </View>
             </TouchableOpacity>
           ) : null}
@@ -178,23 +172,21 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
               disabled={Boolean(deleteBlockedReason)}
               activeOpacity={0.7}
               style={deleteBlockedReason ? { opacity: 0.5 } : undefined}
-              className="flex-row items-center justify-between p-3.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 active:bg-rose-100/60"
+              className="min-h-[56px] flex-row items-center gap-3 px-3.5 py-2.5 active:bg-danger-soft"
               accessibilityRole="button"
               accessibilityLabel={t('delete_role', 'Delete Role')}
             >
-              <View className="flex-row items-center gap-3">
-                <View className="w-8 h-8 rounded-lg bg-rose-500/10 items-center justify-center">
-                  <Trash2 size={16} color="#ef4444" />
-                </View>
-                <View>
-                  <Text className="text-xs font-bold text-rose-600 dark:text-rose-400 font-sans">
-                    {t('delete_role', 'Delete Role')}
-                  </Text>
-                  <Text className="text-[11px] text-muted-foreground font-sans">
-                    {deleteBlockedReason ||
-                      t('permanently_remove_role', 'Permanently remove role from community registry')}
-                  </Text>
-                </View>
+              <View className="h-9 w-9 items-center justify-center rounded-lg bg-danger-soft">
+                <Icon as={Trash2} size={18} className="text-danger" />
+              </View>
+              <View className="min-w-0 flex-1">
+                <Text className="text-sm font-semibold text-danger">
+                  {t('delete_role', 'Delete Role')}
+                </Text>
+                <Text className="text-2xs text-muted-foreground">
+                  {deleteBlockedReason ||
+                    t('permanently_remove_role', 'Permanently remove role from community registry')}
+                </Text>
               </View>
             </TouchableOpacity>
           ) : null}

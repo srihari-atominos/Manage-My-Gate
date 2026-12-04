@@ -4,12 +4,14 @@ import { ScanLine, Barcode, QrCode } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import Animated, {
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { cn } from '../../lib/utils';
+import { brand } from '@/lib/theme/tokens';
 
 export interface QRScannerOverlayProps {
   instruction?: string;
@@ -32,9 +34,15 @@ export const QRScannerOverlay: React.FC<QRScannerOverlayProps> = ({
   const frameWidth = customWidth || (mode === 'barcode' ? Math.min(screenWidth - 48, 320) : Math.min(screenWidth - 48, 300));
   const frameHeight = customHeight || (mode === 'barcode' ? 160 : Math.min(screenWidth - 48, 300));
 
+  const reduceMotion = useReducedMotion();
   const scanLineOffset = useSharedValue(0);
 
   React.useEffect(() => {
+    if (reduceMotion) {
+      // Park the guide line mid-frame instead of sweeping.
+      scanLineOffset.value = frameHeight / 2;
+      return;
+    }
     scanLineOffset.value = withRepeat(
       withSequence(
         withTiming(frameHeight - 12, { duration: 1600 }),
@@ -42,74 +50,69 @@ export const QRScannerOverlay: React.FC<QRScannerOverlayProps> = ({
       ),
       -1
     );
-  }, [frameHeight]);
+  }, [frameHeight, reduceMotion]);
 
   const scanLineStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: scanLineOffset.value }],
   }));
 
+  // White-on-dark is intentional here: this HUD sits over the live camera feed.
   return (
     <View className={cn('absolute inset-0 flex-col', className)} style={{ pointerEvents: 'box-none' }}>
       {/* Top Dimmed Letterbox */}
-      <View className="flex-1 bg-black/60 items-center justify-end pb-5 px-6">
-        <View className="flex-row items-center gap-2 bg-black/80 px-3.5 py-1.5 rounded-full border border-white/20 shadow-md">
+      <View className="flex-1 items-center justify-end bg-black/60 px-6 pb-5">
+        <View className="flex-row items-center gap-2 rounded-full bg-black/70 px-3.5 py-1.5">
           {mode === 'barcode' ? (
-            <Barcode size={15} color="#22c55e" />
+            <Barcode size={16} color={brand.orange} />
           ) : (
-            <QrCode size={15} color="#22c55e" />
+            <QrCode size={16} color={brand.orange} />
           )}
-          <Text className="text-white text-[11px] font-bold tracking-wider uppercase">
+          <Text className="text-micro font-bold uppercase tracking-widest text-white">
             {mode === 'barcode' ? 'Barcode Scanner Active' : 'QR Scanner Active'}
           </Text>
         </View>
       </View>
 
-      {/* Center Row: Left Dimmed Mask | 100% CLEAR BRIGHT APERTURE | Right Dimmed Mask */}
-      <View className="flex-row items-center justify-center shrink-0" style={{ height: frameHeight }}>
-        <View className="flex-1 h-full bg-black/60" />
+      {/* Center Row: Left Dimmed Mask | clear aperture | Right Dimmed Mask */}
+      <View className="shrink-0 flex-row items-center justify-center" style={{ height: frameHeight }}>
+        <View className="h-full flex-1 bg-black/60" />
 
-        {/* The Crystal Clear Bright Scanner Window (Zero tint over camera feed) */}
+        {/* Clear scanner window (no tint over the camera feed) */}
         <View
           style={{ width: frameWidth, height: frameHeight }}
-          className="relative bg-transparent border border-emerald-500/30 rounded-2xl overflow-hidden shadow-2xl"
+          className="relative overflow-hidden rounded-2xl border border-white/20 bg-transparent"
         >
-          {/* Top-Left Corner HUD */}
-          <View className="absolute left-0 top-0 h-7 w-7 border-l-4 border-t-4 border-emerald-400 rounded-tl-xl shadow-sm" />
-          {/* Top-Right Corner HUD */}
-          <View className="absolute right-0 top-0 h-7 w-7 border-r-4 border-t-4 border-emerald-400 rounded-tr-xl shadow-sm" />
-          {/* Bottom-Left Corner HUD */}
-          <View className="absolute bottom-0 left-0 h-7 w-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-xl shadow-sm" />
-          {/* Bottom-Right Corner HUD */}
-          <View className="absolute bottom-0 right-0 h-7 w-7 border-b-4 border-r-4 border-emerald-400 rounded-br-xl shadow-sm" />
+          {/* Corner guides */}
+          <View className="absolute left-0 top-0 h-7 w-7 rounded-tl-2xl border-l-4 border-t-4 border-primary" />
+          <View className="absolute right-0 top-0 h-7 w-7 rounded-tr-2xl border-r-4 border-t-4 border-primary" />
+          <View className="absolute bottom-0 left-0 h-7 w-7 rounded-bl-2xl border-b-4 border-l-4 border-primary" />
+          <View className="absolute bottom-0 right-0 h-7 w-7 rounded-br-2xl border-b-4 border-r-4 border-primary" />
 
-          {/* Center Subtle Alignment Crosshairs */}
-          <View className="absolute inset-0 items-center justify-center pointer-events-none opacity-40">
-            <View className="w-6 h-0.5 bg-emerald-400/80" />
-            <View className="w-0.5 h-6 bg-emerald-400/80 absolute" />
+          {/* Centre alignment crosshair */}
+          <View className="pointer-events-none absolute inset-0 items-center justify-center opacity-50">
+            <View className="h-0.5 w-6 bg-white" />
+            <View className="absolute h-6 w-0.5 bg-white" />
           </View>
 
-          {/* Glowing Neon Laser Beam */}
+          {/* Scan line */}
           <Animated.View
             style={scanLineStyle}
-            className="absolute left-2 right-2 h-1 rounded-full bg-emerald-400 shadow-md shadow-emerald-400"
-          >
-            {/* Luminous Glow Halo */}
-            <View className="absolute -top-1 -bottom-1 left-0 right-0 bg-emerald-300/30 rounded-full" />
-          </Animated.View>
+            className="absolute left-2 right-2 h-0.5 rounded-full bg-primary"
+          />
         </View>
 
-        <View className="flex-1 h-full bg-black/60" />
+        <View className="h-full flex-1 bg-black/60" />
       </View>
 
       {/* Bottom Dimmed Letterbox with Instructions */}
-      <View className="flex-1 bg-black/60 items-center justify-start pt-5 px-6 gap-3">
-        <Text className="text-center font-bold text-xs text-white/90 tracking-wide uppercase">
+      <View className="flex-1 items-center justify-start gap-3 bg-black/60 px-6 pt-5">
+        <Text className="text-center text-xs font-semibold text-white">
           {instruction}
         </Text>
 
-        <View className="flex-row items-center rounded-full bg-black/80 border border-emerald-500/40 px-3.5 py-1.5 shadow-md">
-          <ScanLine size={13} color="#22c55e" />
-          <Text className="text-[11px] font-bold text-emerald-400 tracking-wider uppercase ms-1.5">
+        <View className="flex-row items-center gap-1.5 rounded-full bg-black/70 px-3.5 py-1.5">
+          <ScanLine size={14} color={brand.orange} />
+          <Text className="text-micro font-bold uppercase tracking-widest text-white">
             Auto-Detect QR / Barcode
           </Text>
         </View>
@@ -117,4 +120,3 @@ export const QRScannerOverlay: React.FC<QRScannerOverlayProps> = ({
     </View>
   );
 };
-

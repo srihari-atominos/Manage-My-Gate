@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTheme } from '@/lib/theme';
 import { View, ScrollView, ActivityIndicator } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -31,6 +32,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   isSubmitting,
   error,
 }) => {
+  const { colors } = useTheme();
   const [accountHolderName, setAccountHolderName] = useState('');
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
@@ -110,7 +112,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             </View>
             <View className="flex-1">
               <Text className="text-xs font-bold text-foreground">Encrypted Banking Vault</Text>
-              <Text className="text-[11px] text-muted-foreground mt-0.5">
+              <Text className="text-2xs text-muted-foreground mt-0.5">
                 Bank account and payment gateway credentials are encrypted with AES-256-GCM hardware security.
               </Text>
             </View>
@@ -203,7 +205,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
               className="flex-1 rounded-xl"
             >
               {isSubmitting ? (
-                <ActivityIndicator color="#fff" size="small" />
+                <ActivityIndicator color={colors.onPrimary} size="small" />
               ) : (
                 <Text className="text-xs font-semibold text-primary-foreground">Save Vault Credentials</Text>
               )}

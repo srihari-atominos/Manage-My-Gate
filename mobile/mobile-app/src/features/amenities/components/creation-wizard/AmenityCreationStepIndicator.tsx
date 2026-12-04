@@ -17,7 +17,7 @@ export const AmenityCreationStepIndicator: React.FC<AmenityCreationStepIndicator
   onStepPress,
 }) => {
   return (
-    <View className="bg-card border-b border-border/60 px-4 py-2.5">
+    <View className="bg-card border-b border-border/60 px-4 pt-1 pb-3">
       {/* Horizontal Progress Bars */}
       <View className="flex-row items-center gap-1.5">
         {steps.map((step, idx) => {
@@ -31,7 +31,9 @@ export const AmenityCreationStepIndicator: React.FC<AmenityCreationStepIndicator
               disabled={isUpcoming || !onStepPress}
               onPress={() => onStepPress && onStepPress(idx)}
               activeOpacity={0.7}
-              className="flex-1 py-1"
+              hitSlop={{ top: 12, bottom: 12 }}
+              className="flex-1 py-2"
+              accessibilityState={{ selected: isActive, disabled: isUpcoming || !onStepPress }}
               accessibilityRole="button"
               accessibilityLabel={`Step ${idx + 1}: ${step.title}. ${
                 isCompleted ? 'Completed' : isActive ? 'Active' : 'Pending'
@@ -40,11 +42,7 @@ export const AmenityCreationStepIndicator: React.FC<AmenityCreationStepIndicator
               <View
                 className={cn(
                   'h-1.5 rounded-full transition-all',
-                  isCompleted
-                    ? 'bg-primary'
-                    : isActive
-                    ? 'bg-primary shadow-xs'
-                    : 'bg-muted'
+                  isCompleted ? 'bg-primary/50' : isActive ? 'bg-primary' : 'bg-muted'
                 )}
               />
             </TouchableOpacity>
@@ -53,11 +51,11 @@ export const AmenityCreationStepIndicator: React.FC<AmenityCreationStepIndicator
       </View>
 
       {/* Active step name and pill preview */}
-      <View className="flex-row items-center justify-between mt-1">
-        <Text className="text-[11px] font-semibold text-primary">
+      <View className="flex-row items-center justify-between gap-3">
+        <Text className="flex-1 min-w-0 text-xs font-semibold text-primary-ink" numberOfLines={1}>
           {steps[currentStepIndex]?.title}
         </Text>
-        <Text className="text-[10px] text-muted-foreground font-medium">
+        <Text className="text-2xs font-medium text-muted-foreground">
           {currentStepIndex + 1} of {steps.length}
         </Text>
       </View>

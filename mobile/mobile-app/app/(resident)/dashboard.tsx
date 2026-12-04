@@ -1,10 +1,8 @@
 import * as React from 'react';
-import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { View, ScrollView, BackHandler, Platform } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useColorScheme } from 'nativewind';
 import MobileHeader from '@/components/navigation/MobileHeader';
 import RoleBasedGreeting from '@/components/dashboard/RoleBasedGreeting';
 import HeroBanner from '@/components/dashboard/HeroBanner';
@@ -16,13 +14,13 @@ import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollConte
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useDoubleBackToExit } from '@/src/hooks/useDoubleBackToExit';
-import { useTranslation } from '@/src/utils/i18n';
+import { EnterView } from '@/lib/theme/motion';
+import { useResponsive } from '@/lib/theme/responsive';
+import { sizes } from '@/lib/theme/tokens';
 
 export default function DashboardScreen() {
-  const { fullWidthStyle } = useTabletLayout();
+  const { width: windowWidth, gutter, isTablet, isLandscape } = useResponsive();
   const router = useRouter();
-  const { t } = useTranslation();
-  const { colorScheme } = useColorScheme();
   const [customiseOpen, setCustomiseOpen] = React.useState(false);
   const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { scrollHandlerProps, headerTranslateY, registerScrollRef } = useBottomNavScroll();
@@ -151,48 +149,79 @@ export default function DashboardScreen() {
     }
   };
 
+  // Tablet landscape: greeting + banner sit beside the quick actions instead of stretching.
+  const isSplitLayout = isTablet && isLandscape;
+  const splitGap = 32;
+  const splitPaneWidth = (windowWidth - gutter * 2 - splitGap) / 2;
+
+  const greeting = <RoleBasedGreeting />;
+  const quickActions = (
+    <QuickActionsGrid
+      activeFeatureIds={activeQuickActions}
+      equippedFeatures={equippedFeatures}
+      onOpenCustomise={() => setCustomiseOpen(true)}
+      onTilePress={handleTilePress}
+      columns={isSplitLayout ? 4 : undefined}
+    />
+  );
+
   return (
     <View className="flex-1 bg-background relative">
       <Stack.Screen options={{ headerShown: false }} />
 
-      {/* NAHOM Connected Community / Architectural Abstract background system */}
+      {/* Calm canvas shared with the rest of the app */}
       <DashboardBackground />
 
-      {/* Top Navigation Header with Fluid YouTube Scroll Animation */}
+      {/* Top navigation header; slides away with the scroll */}
       <Animated.View style={[headerAnimatedStyle, { zIndex: 30 }]}>
         <MobileHeader transparent />
       </Animated.View>
 
-      {/* Main Dashboard Scrollable Content with Animated Scroll Minimization */}
-      <ScrollView 
+      {/* Main dashboard content */}
+      <ScrollView
         ref={scrollViewRef}
         onScroll={scrollHandlerProps.onScroll}
         scrollEventThrottle={16}
-        className="flex-1 px-4 pt-3"
+        className="flex-1"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         nestedScrollEnabled={true}
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 110 }}
+        contentContainerStyle={{
+          paddingHorizontal: gutter,
+          paddingTop: 8,
+          paddingBottom: Math.max(insets.bottom, 24) + sizes.bottomNavClearance,
+        }}
       >
-        <View className="gap-3.5 max-w-md sm:max-w-xl md:max-w-2xl mx-auto w-full" style={fullWidthStyle}>
-          {/* Dynamic Role-Based Greeting */}
-          <RoleBasedGreeting />
+        {isSplitLayout ? (
+          <View className="w-full flex-row items-start" style={{ gap: splitGap }}>
+            <View className="min-w-0 flex-1 gap-section">
+              <EnterView index={0}>{greeting}</EnterView>
+              <EnterView index={1}>
+                <HeroBanner onBannerPress={handleBannerPress} availableWidth={splitPaneWidth} />
+              </EnterView>
+            </View>
+            <EnterView index={2} className="min-w-0 flex-1">
+              {quickActions}
+            </EnterView>
+          </View>
+        ) : (
+          <View className="w-full gap-section">
+            {/* Role-based greeting */}
+            <EnterView index={0}>{greeting}</EnterView>
 
-          {/* Sliding Notice Board Banner Carousel */}
-          <HeroBanner onBannerPress={handleBannerPress} />
+            {/* Banner carousel */}
+            <EnterView index={1}>
+              <HeroBanner onBannerPress={handleBannerPress} />
+            </EnterView>
 
-          {/* 2-Column Quick Actions Grid (Exactly 6 Cards) */}
-          <QuickActionsGrid
-            activeFeatureIds={activeQuickActions}
-            equippedFeatures={equippedFeatures}
-            onOpenCustomise={() => setCustomiseOpen(true)}
-            onTilePress={handleTilePress}
-          />
-        </View>
+            {/* Quick actions */}
+            <EnterView index={2}>{quickActions}</EnterView>
+          </View>
+        )}
       </ScrollView>
 
-      {/* Down Bar Navigation with Animated Minimization & Touch Zoom Effects */}
+      {/* Bottom navigation (minimises on scroll) */}
       <BottomNavigationBar />
 
       {/* Customise Dashboard Slide-Up Sheet Modal */}

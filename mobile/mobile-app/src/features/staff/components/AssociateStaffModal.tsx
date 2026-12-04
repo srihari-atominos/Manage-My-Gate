@@ -5,6 +5,8 @@ import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import {
   AuthorizedUnit,
   EligibleStaff,
@@ -12,7 +14,7 @@ import {
   staffService,
   resolveStaffPhotoUrl,
 } from '../services/staffService';
-import { UsersRound, Home, FileText } from 'lucide-react-native';
+import { AlertTriangle } from 'lucide-react-native';
 import { StaffAvatar } from './StaffAvatar';
 
 interface AssociateStaffModalProps {
@@ -181,9 +183,14 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
         contentContainerClassName="p-4 pb-8"
         keyboardShouldPersistTaps="handled"
       >
+        <ResponsiveContainer size="form" noGutter>
         {serverError && (
-          <View className="mb-4 rounded-xl bg-destructive/10 border border-destructive/20 p-3">
-            <Text className="text-sm font-medium text-destructive">{serverError}</Text>
+          <View
+            accessibilityRole="alert"
+            className="mb-4 flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+          >
+            <Icon as={AlertTriangle} size={16} className="text-danger" />
+            <Text className="flex-1 text-xs font-medium text-foreground">{serverError}</Text>
           </View>
         )}
 
@@ -202,7 +209,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             error={errors.unitId}
           />
           {myUnits.length === 0 && (
-            <Text className="text-xs text-destructive mt-1">
+            <Text className="mt-1.5 text-xs font-medium text-danger">
               No authorized residential units found for your account.
             </Text>
           )}
@@ -222,11 +229,11 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
           {selectedStaffId ? (() => {
             const selected = eligibleStaff.find((staff) => staff._id === selectedStaffId);
             return selected ? (
-              <View className="mt-3 flex-row items-center rounded-xl border border-border bg-muted/35 px-3 py-2.5">
-                <StaffAvatar name={selected.name} photoUrl={selected.photoUrl} size={42} />
-                <View className="ms-3 flex-1">
+              <View className="mt-3 flex-row items-center gap-3 rounded-xl bg-muted px-3 py-2.5">
+                <StaffAvatar name={selected.name} photoUrl={selected.photoUrl} size={44} />
+                <View className="min-w-0 flex-1">
                   <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{selected.name}</Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5" numberOfLines={1}>
+                  <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
                     {selected.designation || selected.department}
                   </Text>
                 </View>
@@ -234,7 +241,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             ) : null;
           })() : null}
           {eligibleStaff.length === 0 && (
-            <Text className="text-xs text-muted-foreground mt-1">
+            <Text className="mt-1.5 text-xs font-medium text-muted-foreground">
               No active staff currently registered in this community.
             </Text>
           )}
@@ -252,11 +259,11 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
         </View>
 
         {/* Daily Working Hours & Shift Window */}
-        <View className="mb-4 p-3.5 rounded-2xl bg-muted/40 border border-border">
-          <Text className="text-xs font-bold text-foreground mb-1.5">
+        <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text className="mb-1 text-base font-semibold tracking-tight text-foreground">
             Daily Working Hours (Start - End)
           </Text>
-          <Text className="text-[11px] text-muted-foreground mb-3">
+          <Text className="mb-3 text-xs font-medium leading-snug text-muted-foreground">
             Specify the allocated time window to prevent double-booking across households.
           </Text>
 
@@ -294,10 +301,10 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
           </View>
 
           {/* Working Days Selector */}
-          <Text className="text-xs font-semibold text-foreground mt-3 mb-2">
+          <Text className="mb-2 mt-4 text-xs font-semibold text-foreground">
             Active Days
           </Text>
-          <View className="flex-row flex-wrap gap-1.5">
+          <View className="flex-row flex-wrap gap-2">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => {
               const isSelected = selectedDays.includes(day);
               return (
@@ -305,17 +312,13 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
                   key={day}
                   variant={isSelected ? 'default' : 'outline'}
                   size="sm"
-                  className="px-2.5 py-1 h-8 rounded-lg"
+                  className="rounded-full px-3"
+                  textClassName="text-xs"
                   onPress={() => toggleDay(day)}
                   disabled={isSubmitting}
+                  accessibilityState={{ selected: isSelected }}
                 >
-                  <Text
-                    className={`text-xs font-medium ${
-                      isSelected ? 'text-primary-foreground font-bold' : 'text-foreground'
-                    }`}
-                  >
-                    {day}
-                  </Text>
+                  {day}
                 </Button>
               );
             })}
@@ -324,11 +327,11 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
 
         {/* Schedule Conflict Alert Banner */}
         {conflictWarning ? (
-          <View className="mb-4 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3">
-            <Text className="text-xs font-bold text-amber-700 dark:text-amber-400">
+          <View accessibilityRole="alert" className="mb-4 rounded-xl border border-warning/20 bg-warning-soft p-3">
+            <Text className="text-xs font-bold text-warning">
               ⚠️ Schedule Conflict Detected
             </Text>
-            <Text className="text-xs text-amber-700 dark:text-amber-400 mt-1">
+            <Text className="mt-1 text-xs font-medium text-foreground">
               {conflictWarning}
             </Text>
           </View>
@@ -355,7 +358,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             onPress={onClose}
             disabled={isSubmitting}
           >
-            <Text className="text-sm font-semibold">Cancel</Text>
+            Cancel
           </Button>
 
           <Button
@@ -364,11 +367,10 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             onPress={handleSubmit}
             disabled={isSubmitting || myUnits.length === 0 || eligibleStaff.length === 0}
           >
-            <Text className="text-sm font-bold text-white">
-              {isSubmitting ? 'Associating...' : 'Associate Staff'}
-            </Text>
+            {isSubmitting ? 'Associating...' : 'Associate Staff'}
           </Button>
         </View>
+        </ResponsiveContainer>
       </ScrollView>
     </BottomSheet>
   );

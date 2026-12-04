@@ -72,11 +72,11 @@ export const DayOfMonthPicker: React.FC<DayOfMonthPickerProps> = ({
       )}
 
       {showChipGrid && (
-        <View className="gap-1.5 mt-1">
-          <Text className="text-xs font-bold text-slate-500 dark:text-slate-400 ms-0.5">
+        <View className="mt-1 gap-2">
+          <Text className="text-xs font-semibold text-muted-foreground">
             Quick Pick Date (1 - {maxDay}):
           </Text>
-          <View className="flex-row flex-wrap gap-1.5 justify-start">
+          <View className="flex-row flex-wrap justify-start gap-2">
             {dayNumbers.map((d) => {
               const isSelected = selectedDayStr === d;
               return (
@@ -87,17 +87,16 @@ export const DayOfMonthPicker: React.FC<DayOfMonthPickerProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={`Day ${d} of month`}
                   accessibilityState={{ selected: isSelected }}
+                  hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                   className={cn(
-                    'h-9 w-9 rounded-xl border items-center justify-center',
-                    isSelected
-                      ? 'border-primary bg-primary'
-                      : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                    'h-10 w-10 items-center justify-center rounded-lg border',
+                    isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
                   )}
                 >
                   <Text
                     className={cn(
-                      'text-xs font-bold',
-                      isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'
+                      'text-xs font-semibold',
+                      isSelected ? 'text-primary-foreground' : 'text-foreground'
                     )}
                   >
                     {d}
@@ -110,7 +109,7 @@ export const DayOfMonthPicker: React.FC<DayOfMonthPickerProps> = ({
       )}
 
       {error && !showDropdownSelect && (
-        <Text className="mt-1 text-xs text-red-500 ms-0.5">{error}</Text>
+        <Text className="mt-1 text-xs font-medium text-danger" accessibilityRole="alert">{error}</Text>
       )}
     </View>
   );

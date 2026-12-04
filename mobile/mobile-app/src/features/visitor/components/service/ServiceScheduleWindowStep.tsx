@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { DatePickerModal } from '@/components/common/DatePickerModal';
 import { DatePicker } from '@/components/common/DatePicker';
@@ -68,6 +70,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
   onTimeWindowChange,
   error,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const { t } = useTranslation();
   const [endDatePickerOpen, setEndDatePickerOpen] = useState(false);
   const selectedPreset = timeWindow.preset || 'FULL_DAY';
@@ -102,84 +105,84 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
     <KeyboardAwareScrollView
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 sm:p-5 pb-52 gap-5"
+      contentContainerClassName="p-4 pb-52 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
     >
       {/* Card 1: Pass Validity Duration */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between flex-wrap gap-2 mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('pass_validity_duration', '1. Pass Validity Duration')}
           </Text>
-          <TouchableOpacity
+          <PressableScale
             onPress={() => setEndDatePickerOpen(true)}
-            activeOpacity={0.7}
             className="flex-row items-center gap-1.5 bg-primary/10 border border-primary/25 px-2.5 py-1.5 rounded-xl active:bg-primary/20"
             accessibilityRole="button"
             accessibilityLabel={t('select_end_date', 'Select validity end date')}
           >
             <Calendar size={13} className="text-primary shrink-0" />
-            <Text numberOfLines={1} className="text-[11px] font-bold text-primary">
+            <Text numberOfLines={1} className="text-2xs font-bold text-primary-ink">
               {dateRange.startDate} → {dateRange.endDate}
             </Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
 
         <View className="flex-row flex-wrap gap-2 justify-between">
           {DURATION_PRESETS.map((p) => {
             return (
-              <TouchableOpacity
+              <PressableScale
+                accessibilityRole="button"
                 key={p.id}
                 onPress={() => (p.days ? setDurationDays(p.days) : setEndDatePickerOpen(true))}
-                activeOpacity={0.7}
                 className="w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border border-border bg-muted/20 items-center justify-center gap-1 active:bg-primary/10 active:border-primary"
               >
                 <Text
                   numberOfLines={2}
                   adjustsFontSizeToFit
                   minimumFontScale={0.85}
-                  className="text-[11px] sm:text-[11.5px] font-semibold text-center text-foreground leading-tight"
+                  className="text-2xs font-semibold text-center text-foreground leading-tight"
                 >
                   {p.label}
                 </Text>
-                <Text numberOfLines={1} variant="muted" className="text-[10px] text-center leading-3">
+                <Text numberOfLines={1} variant="muted" className="text-2xs text-center">
                   {p.desc}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
       </View>
 
       {/* Card 2: Allowed Weekdays */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-4 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <View className="flex-row items-center justify-between mb-0.5">
           <Text className="text-sm font-bold text-foreground">
             {t('allowed_days', '2. Allowed Entry Days')}
           </Text>
 
-          <TouchableOpacity
+          <PressableScale
+            accessibilityRole="button"
             onPress={toggleAllDays}
-            activeOpacity={0.7}
             className="flex-row items-center gap-1 px-2.5 py-1 bg-primary/10 rounded-lg"
           >
             <CheckCheck size={12} className="text-primary" />
-            <Text className="text-xs font-bold text-primary">
+            <Text className="text-xs font-bold text-primary-ink">
               {isAllWeekdays ? t('clear_all', 'Clear All') : t('select_all_days', 'Select All Days')}
             </Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
 
         <View className="flex-row justify-between gap-1">
           {MOCK_WEEKDAYS.map((day) => {
             const isSelected = weekdays.includes(day.id);
             return (
-              <TouchableOpacity
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
                 key={day.id}
                 onPress={() => toggleWeekday(day.id)}
-                activeOpacity={0.7}
                 className={`flex-1 min-h-[44px] items-center justify-center rounded-xl border ${
                   isSelected
                     ? 'bg-primary border-primary'
@@ -193,29 +196,31 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                 >
                   {day.label}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
 
         <View className="flex-row gap-2 mt-1">
-          <TouchableOpacity
+          <PressableScale
+            accessibilityRole="button"
             onPress={() => onWeekdaysChange(['MON', 'TUE', 'WED', 'THU', 'FRI'])}
             className="flex-1 py-1.5 px-2 bg-muted/40 rounded-lg items-center border border-border"
           >
-            <Text className="text-[11px] font-medium text-muted-foreground">Mon – Fri (Weekdays)</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+            <Text className="text-2xs font-medium text-muted-foreground">Mon – Fri (Weekdays)</Text>
+          </PressableScale>
+          <PressableScale
+            accessibilityRole="button"
             onPress={() => onWeekdaysChange(['SAT', 'SUN'])}
             className="flex-1 py-1.5 px-2 bg-muted/40 rounded-lg items-center border border-border"
           >
-            <Text className="text-[11px] font-medium text-muted-foreground">Sat – Sun (Weekends)</Text>
-          </TouchableOpacity>
+            <Text className="text-2xs font-medium text-muted-foreground">Sat – Sun (Weekends)</Text>
+          </PressableScale>
         </View>
       </View>
 
       {/* Card 3: Daily Time Slot */}
-      <View className="bg-card border border-border/80 rounded-2xl p-4.5 sm:p-5 gap-3.5 shadow-2xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3.5 shadow-xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('daily_time_slot', '3. Daily Working Hours')}
         </Text>
@@ -225,7 +230,9 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
             {TIME_SLOT_PRESETS.map((slot) => {
               const isSelected = selectedPreset === slot.id;
               return (
-                <TouchableOpacity
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
                   key={slot.id}
                   onPress={() =>
                     onTimeWindowChange({
@@ -235,7 +242,6 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                       endTime: slot.end,
                     })
                   }
-                  activeOpacity={0.7}
                   className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
@@ -250,8 +256,8 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                     numberOfLines={2}
                     adjustsFontSizeToFit
                     minimumFontScale={0.85}
-                    className={`text-[11px] sm:text-[11.5px] font-semibold text-center leading-tight ${
-                      isSelected ? 'text-primary font-bold' : 'text-foreground'
+                    className={`text-2xs font-semibold text-center leading-tight ${
+                      isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
                     }`}
                   >
                     {slot.label}
@@ -259,11 +265,11 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                   <Text
                     numberOfLines={1}
                     variant="muted"
-                    className="text-[10px] text-center leading-3"
+                    className="text-2xs text-center"
                   >
                     {slot.desc}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>

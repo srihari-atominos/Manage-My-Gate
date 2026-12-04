@@ -212,7 +212,7 @@ export function AmenityDetailSheet({
                     }`}
                   >
                     <Text
-                      className={`text-[10px] font-bold ${
+                      className={`text-2xs font-bold ${
                         isOpen ? 'text-primary' : 'text-muted-foreground line-through'
                       }`}
                     >
@@ -240,7 +240,7 @@ export function AmenityDetailSheet({
                   </Text>
                 ))
               ) : (
-                <Text className="text-xs text-amber-600 dark:text-amber-400 font-medium">
+                <Text className="text-xs text-warning font-medium">
                   Cancellation enabled (Subject to manager approval)
                 </Text>
               )
@@ -270,7 +270,7 @@ export function AmenityDetailSheet({
               }}
               className="flex-1 bg-primary/10 border-primary/20 h-11 rounded-xl"
             >
-              <Text className="text-primary font-bold text-xs">Edit Specs</Text>
+              <Text className="text-primary-ink font-bold text-xs">Edit Specs</Text>
             </Button>
           ) : null}
           {onScheduleMaintenanceClick ? (
@@ -280,9 +280,9 @@ export function AmenityDetailSheet({
                 onClose();
                 onScheduleMaintenanceClick(amenity);
               }}
-              className="flex-1 bg-amber-500/10 border-amber-500/30 h-11 rounded-xl"
+              className="flex-1 bg-warning-soft border-warning/20 h-11 rounded-xl"
             >
-              <Text className="text-amber-600 dark:text-amber-400 font-bold text-xs">Schedule Upkeep</Text>
+              <Text className="text-warning font-bold text-xs">Schedule Upkeep</Text>
             </Button>
           ) : null}
           <Button variant="default" onPress={onClose} className="flex-1 h-11 rounded-xl">

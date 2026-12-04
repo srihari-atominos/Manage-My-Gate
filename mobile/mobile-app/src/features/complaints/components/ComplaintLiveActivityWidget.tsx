@@ -4,7 +4,10 @@ import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Wrench, ArrowRight, AlertTriangle, X, Calendar, MapPin, Bell } from 'lucide-react-native';
+import { Button } from '@/components/ui/button';
+import { Wrench, ArrowRight, AlertTriangle, X, Calendar, Bell } from 'lucide-react-native';
+import { PressableScale } from '@/lib/theme/motion';
+import { cn } from '@/lib/utils';
 import { Complaint } from '../types';
 import { ComplaintDetailSheet } from './ComplaintDetailSheet';
 
@@ -73,73 +76,71 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
     }
   };
 
+  const noticeTone = (variant?: MaintenanceNotice['variant']) =>
+    variant === 'danger'
+      ? { surface: 'border-danger/20 bg-danger-soft', icon: 'text-danger' }
+      : variant === 'warning'
+      ? { surface: 'border-warning/20 bg-warning-soft', icon: 'text-warning' }
+      : { surface: 'border-info/20 bg-info-soft', icon: 'text-info' };
+
   return (
-    <View className="mb-8">
+    <View className="mb-6">
       {/* Header Row */}
-      <View className="flex-row items-center justify-between mb-4 px-1">
-        <View className="flex-row items-center">
-          <View className="w-2 h-2 rounded-full bg-emerald-500 me-2 animate-pulse" />
-          <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+      <View className="mb-3 flex-row items-center justify-between gap-3">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2">
+          <View className="h-2 w-2 rounded-full bg-success" />
+          <Text numberOfLines={1} className="flex-1 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
             Live Ticket & Activity Feed
           </Text>
         </View>
         <Pressable
           onPress={() => router.navigate('/(resident)/complaints/my-tickets' as any)}
-          className="flex-row items-center active:opacity-70"
+          hitSlop={12}
+          accessibilityRole="button"
+          className="flex-row items-center gap-1 active:opacity-70"
         >
-          <Text className="text-xs font-bold text-primary me-1">View All</Text>
-          <ArrowRight size={14} className="text-primary" />
+          <Text className="text-xs font-bold text-primary-ink">View All</Text>
+          <Icon as={ArrowRight} size={14} className="text-primary-ink" />
         </Pressable>
       </View>
 
       {/* Maintenance Notices Banner Cards */}
       {filteredNotices.length > 0 ? (
-        <View className="mb-4 gap-2.5">
-          {filteredNotices.slice(0, 3).map((notice) => (
-            <Pressable
-              key={notice.id}
-              onPress={() => setSelectedNotice(notice)}
-              className={`p-3.5 rounded-2xl border flex-row items-start active:opacity-80 ${
-                notice.variant === 'danger'
-                  ? 'bg-rose-500/10 border-rose-500/30'
-                  : notice.variant === 'warning'
-                  ? 'bg-amber-500/10 border-amber-500/30'
-                  : 'bg-blue-500/10 border-blue-500/30'
-              }`}
-            >
-              <View className="p-2 rounded-xl bg-background me-3 mt-0.5 shadow-xs">
-                <AlertTriangle
-                  size={18}
-                  color={
-                    notice.variant === 'danger'
-                      ? '#f43f5e'
-                      : notice.variant === 'warning'
-                      ? '#f59e0b'
-                      : '#3b82f6'
-                  }
-                />
-              </View>
-              <View className="flex-1">
-                <View className="flex-row items-start justify-between mb-1 gap-2">
-                  <Text className="text-xs font-extrabold text-foreground flex-1 leading-snug">
-                    {notice.title}
-                  </Text>
-                  <Text className="text-[10px] font-bold text-muted-foreground shrink-0 mt-0.5">
-                    {notice.date}
+        <View className="mb-3 gap-2.5">
+          {filteredNotices.slice(0, 3).map((notice) => {
+            const tone = noticeTone(notice.variant);
+            return (
+              <PressableScale
+                key={notice.id}
+                onPress={() => setSelectedNotice(notice)}
+                accessibilityRole="button"
+                className={cn('flex-row items-start gap-3 rounded-2xl border p-3.5', tone.surface)}
+              >
+                <View className="mt-0.5 h-9 w-9 items-center justify-center rounded-xl bg-card">
+                  <Icon as={AlertTriangle} size={18} className={tone.icon} />
+                </View>
+                <View className="min-w-0 flex-1">
+                  <View className="mb-1 flex-row items-start justify-between gap-2">
+                    <Text className="flex-1 text-sm font-semibold leading-snug text-foreground">
+                      {notice.title}
+                    </Text>
+                    <Text className="mt-0.5 shrink-0 text-2xs font-medium text-muted-foreground">
+                      {notice.date}
+                    </Text>
+                  </View>
+                  <Text className="text-xs font-medium leading-snug text-muted-foreground">
+                    {notice.message}
                   </Text>
                 </View>
-                <Text className="text-[11px] text-muted-foreground leading-normal">
-                  {notice.message}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
+              </PressableScale>
+            );
+          })}
         </View>
       ) : null}
 
       {/* Active Complaints Feed List */}
       {recentComplaints.length > 0 ? (
-        <View className="gap-y-2.5">
+        <View className="gap-2.5">
           {recentComplaints.map((item) => {
             const variant = getStatusBadgeVariant(item.status);
             const dateStr = item.createdAt
@@ -152,38 +153,39 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
               : 'Recent';
 
             return (
-              <Pressable
+              <PressableScale
                 key={item._id}
                 onPress={() => setSelectedComplaint(item)}
-                className="bg-card p-3.5 rounded-2xl border border-border/80 shadow-xs flex-row items-center justify-between active:opacity-75"
+                accessibilityRole="button"
+                className="flex-row items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
               >
-                <View className="flex-row items-center flex-1 me-3">
-                  <View className="w-10 h-10 rounded-2xl bg-primary/10 items-center justify-center me-3">
-                    <Wrench size={18} className="text-primary" />
+                <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                    <Icon as={Wrench} size={20} className="text-primary" />
                   </View>
-                  <View className="flex-1">
-                    <View className="flex-row items-center mb-0.5 gap-2 flex-wrap">
-                      <Text className="text-xs font-extrabold text-foreground">
+                  <View className="min-w-0 flex-1">
+                    <View className="mb-1 flex-row flex-wrap items-center gap-2">
+                      <Text className="text-sm font-semibold text-foreground">
                         #{item.complaintNumber || item._id.slice(-6)}
                       </Text>
-                      <StatusBadge label={item.status} variant={variant as any} />
+                      <StatusBadge label={item.status} variant={variant as any} size="sm" />
                     </View>
-                    <Text className="text-[11px] font-semibold text-muted-foreground">
+                    <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
                       {item.title} • {item.category || 'General'}
                     </Text>
-                    <Text className="text-[10px] text-muted-foreground/80 mt-0.5">
+                    <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
                       {dateStr}
                     </Text>
                   </View>
                 </View>
-                <ArrowRight size={16} className="text-muted-foreground/60" />
-              </Pressable>
+                <Icon as={ArrowRight} size={16} className="text-muted-foreground" />
+              </PressableScale>
             );
           })}
         </View>
       ) : (
-        <View className="bg-card p-4 rounded-2xl border border-border items-center">
-          <Text className="text-xs font-semibold text-muted-foreground">
+        <View className="items-center rounded-2xl bg-muted p-4">
+          <Text className="text-center text-xs font-medium text-muted-foreground">
             No recent activity or active tickets reported.
           </Text>
         </View>
@@ -206,33 +208,37 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
           animationType="fade"
           onRequestClose={() => setSelectedNotice(null)}
         >
-          <View className="flex-1 bg-black/60 justify-center p-4">
-            <View className="bg-card border border-border rounded-3xl p-5 shadow-2xl gap-3">
-              <View className="flex-row items-center justify-between pb-3 border-b border-border">
-                <View className="flex-row items-center gap-2 flex-1 me-2">
-                  <View className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                    <Icon as={Bell} size={20} className="text-amber-500" />
+          <View className="flex-1 items-center justify-center bg-black/60 p-4">
+            <View className="w-full max-w-[480px] gap-4 rounded-3xl bg-popover p-5 shadow-2xl">
+              <View className="flex-row items-center justify-between gap-2">
+                <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-warning-soft">
+                    <Icon as={Bell} size={20} className="text-warning" />
                   </View>
-                  <Text className="text-sm font-bold text-foreground flex-1">
+                  <Text className="flex-1 text-lg font-bold tracking-tight text-foreground">
                     Maintenance & Activity Notice
                   </Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => setSelectedNotice(null)}
-                  className="p-2 rounded-full bg-muted"
+                  className="h-11 w-11 items-center justify-center rounded-full bg-muted"
                   activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close notice"
                 >
                   <Icon as={X} size={18} className="text-foreground" />
                 </TouchableOpacity>
               </View>
 
+              <View className="h-px bg-border" />
+
               <ScrollView className="max-h-[350px]" showsVerticalScrollIndicator={false}>
                 <View className="gap-3 py-1">
-                  <Text className="text-base font-extrabold text-foreground leading-snug">
+                  <Text className="text-base font-semibold leading-snug text-foreground">
                     {selectedNotice.title}
                   </Text>
 
-                  <View className="flex-row items-center gap-2">
+                  <View className="flex-row flex-wrap items-center gap-2">
                     <StatusBadge
                       label={
                         selectedNotice.variant === 'danger'
@@ -249,28 +255,25 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
                           : 'info'
                       }
                     />
-                    <View className="flex-row items-center me-1">
-                      <Icon as={Calendar} size={12} className="text-muted-foreground me-1" />
-                      <Text className="text-xs text-muted-foreground font-medium">
+                    <View className="flex-row items-center gap-1">
+                      <Icon as={Calendar} size={12} className="text-muted-foreground" />
+                      <Text className="text-xs font-medium text-muted-foreground">
                         {selectedNotice.date}
                       </Text>
                     </View>
                   </View>
 
-                  <View className="bg-muted/40 p-3.5 rounded-2xl border border-border/60">
-                    <Text className="text-xs text-foreground leading-relaxed">
+                  <View className="rounded-xl bg-muted p-3.5">
+                    <Text className="text-sm font-medium leading-snug text-foreground">
                       {selectedNotice.message}
                     </Text>
                   </View>
                 </View>
               </ScrollView>
 
-              <TouchableOpacity
-                onPress={() => setSelectedNotice(null)}
-                className="bg-primary py-3 rounded-2xl items-center mt-2 active:opacity-80"
-              >
-                <Text className="text-xs font-bold text-white">Close Notice</Text>
-              </TouchableOpacity>
+              <Button variant="default" onPress={() => setSelectedNotice(null)}>
+                Close Notice
+              </Button>
             </View>
           </View>
         </Modal>

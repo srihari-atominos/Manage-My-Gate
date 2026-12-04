@@ -61,15 +61,15 @@ export function FinancialDiagnosticCard({
       'verification_pending_desc',
       'Your offline payment submission is under review by management. Funds will be credited once verified.'
     );
-    borderClass = 'border-amber-500/30';
-    bgClass = 'bg-amber-500/5';
+    borderClass = 'border-warning/20';
+    bgClass = 'bg-warning-soft';
   } else if (isRejected) {
     title = t('rejection_title', 'Payment submission rejected.');
     description = meta.rejectionReason
       ? `${t('reason', 'Reason')}: ${meta.rejectionReason}`
       : t('rejection_generic_desc', 'Your submission was reviewed and rejected. Please review details.');
-    borderClass = 'border-destructive/30';
-    bgClass = 'bg-destructive/5';
+    borderClass = 'border-danger/20';
+    bgClass = 'bg-danger-soft';
   } else if (isRecoveryRequired) {
     title = t('checking_payment_status_title', "We're checking your payment status.");
     description = t(
@@ -94,7 +94,7 @@ export function FinancialDiagnosticCard({
       accessible={true}
       accessibilityRole="summary"
       accessibilityLabel={`Financial diagnostic: ${title}. ${referenceDisplay}. Status: ${clientState}`}
-      className={`border rounded-2xl p-4 gap-3 shadow-2xs ${borderClass} ${bgClass}`}
+      className={`border rounded-2xl p-4 gap-3 shadow-xs ${borderClass} ${bgClass}`}
     >
       {/* Header Row: Title & Amount */}
       <View className="flex-row items-start justify-between gap-2">
@@ -107,7 +107,7 @@ export function FinancialDiagnosticCard({
           </Text>
         </View>
         {amountDisplay && (
-          <Text className="font-extrabold text-base text-foreground">
+          <Text className="font-bold text-base text-foreground">
             {amountDisplay}
           </Text>
         )}
@@ -129,7 +129,7 @@ export function FinancialDiagnosticCard({
         />
         {serverState && (
           <View className="bg-muted px-2 py-0.5 rounded-full">
-            <Text className="text-[11px] font-semibold text-muted-foreground">
+            <Text className="text-2xs font-semibold text-muted-foreground">
               Server: {serverState}
             </Text>
           </View>
@@ -150,7 +150,7 @@ export function FinancialDiagnosticCard({
             accessibilityRole="button"
             accessibilityLabel={timelineExpanded ? 'Hide operation timeline' : 'Show operation timeline'}
           >
-            <Text className="text-xs font-semibold text-primary">
+            <Text className="text-xs font-semibold text-primary-ink">
               {timelineExpanded ? t('hide_timeline', 'Hide Timeline') : t('view_timeline', 'View Operation Timeline')}
             </Text>
             {timelineExpanded ? (
@@ -171,9 +171,9 @@ export function FinancialDiagnosticCard({
                   <View key={step.id} className="flex-row items-start gap-2.5">
                     <View className="items-center mt-0.5">
                       {isStepCompleted ? (
-                        <CheckCircle2 size={16} className="text-status-success" />
+                        <CheckCircle2 size={16} className="text-success" />
                       ) : isStepFailed ? (
-                        <AlertCircle size={16} className="text-destructive" />
+                        <AlertCircle size={16} className="text-danger" />
                       ) : isStepCurrent ? (
                         <RefreshCw size={16} className="text-primary animate-spin" />
                       ) : (
@@ -187,7 +187,7 @@ export function FinancialDiagnosticCard({
                       <Text
                         className={`text-xs font-bold ${
                           isStepFailed
-                            ? 'text-destructive'
+                            ? 'text-danger'
                             : isStepCurrent
                             ? 'text-primary'
                             : 'text-foreground'
@@ -195,7 +195,7 @@ export function FinancialDiagnosticCard({
                       >
                         {step.title}
                       </Text>
-                      <Text className="text-[11px] text-muted-foreground leading-tight">
+                      <Text className="text-2xs text-muted-foreground leading-tight">
                         {step.subtitle}
                       </Text>
                     </View>

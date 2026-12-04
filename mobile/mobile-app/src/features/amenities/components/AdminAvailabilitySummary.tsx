@@ -15,27 +15,27 @@ const getStatusBadgeStyle = (state: AvailabilityState) => {
   switch (state) {
     case 'AVAILABLE':
       return {
-        bg: 'bg-emerald-500/10 border-emerald-500/30',
-        text: 'text-emerald-700 dark:text-emerald-400',
-        dot: 'bg-emerald-500',
+        bg: 'bg-success-soft border-success/20',
+        text: 'text-success',
+        dot: 'bg-success',
       };
     case 'PARTIALLY_AVAILABLE':
       return {
-        bg: 'bg-amber-500/10 border-amber-500/30',
-        text: 'text-amber-700 dark:text-amber-400',
-        dot: 'bg-amber-500',
+        bg: 'bg-warning-soft border-warning/20',
+        text: 'text-warning',
+        dot: 'bg-warning',
       };
     case 'FULLY_BOOKED':
       return {
-        bg: 'bg-rose-500/10 border-rose-500/30',
-        text: 'text-rose-700 dark:text-rose-400',
-        dot: 'bg-rose-500',
+        bg: 'bg-danger-soft border-danger/20',
+        text: 'text-danger',
+        dot: 'bg-danger',
       };
     case 'MAINTENANCE':
       return {
-        bg: 'bg-orange-500/10 border-orange-500/30',
-        text: 'text-orange-700 dark:text-orange-400',
-        dot: 'bg-orange-500',
+        bg: 'bg-info-soft border-info/20',
+        text: 'text-info',
+        dot: 'bg-info',
       };
     case 'BLOCKED':
     default:
@@ -53,29 +53,30 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
   if (!items || items.length === 0) return null;
 
   return (
-    <View className={cn('bg-card rounded-xl border border-border/70 p-2.5 shadow-2xs', className)}>
+    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
       {/* Top Header Line with Toggle */}
       <Pressable
         onPress={() => setIsExpanded(!isExpanded)}
-        className="flex-row items-center justify-between"
+        className="min-h-touch flex-row items-center justify-between active:opacity-80"
         accessibilityRole="button"
         accessibilityLabel="Toggle availability breakdown"
+        accessibilityState={{ expanded: isExpanded }}
       >
-        <View className="flex-row items-center gap-1.5 flex-1 pr-2">
-          <Text className="text-xs font-bold text-foreground">Availability</Text>
-          <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
+        <View className="min-w-0 flex-1 flex-row items-center gap-1.5 pr-2">
+          <Text className="text-sm font-bold text-foreground">Availability</Text>
+          <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
             • {items.length} {items.length === 1 ? 'facility' : 'facilities'}
           </Text>
         </View>
 
         <View className="flex-row items-center gap-1">
-          <Text className="text-[10px] text-primary font-medium">
+          <Text className="text-2xs font-semibold text-primary-ink">
             {isExpanded ? 'Collapse' : 'Expand'}
           </Text>
           <Icon
             as={isExpanded ? ChevronUp : ChevronDown}
             size={14}
-            className="text-primary"
+            className="text-primary-ink"
           />
         </View>
       </Pressable>
@@ -85,7 +86,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          className="mt-2"
+          className="mt-1"
           contentContainerClassName="gap-2 pr-1"
         >
           {items.map((item) => {
@@ -94,17 +95,17 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
               <View
                 key={item.facilityId}
                 className={cn(
-                  'w-36 min-h-[52px] px-2.5 py-2 rounded-xl border justify-center gap-1',
+                  'w-40 min-h-[56px] justify-center gap-1 rounded-xl border px-3 py-2',
                   style.bg
                 )}
               >
                 <View className="flex-row items-center gap-1.5 min-w-0">
-                  <View className={cn('w-1.5 h-1.5 rounded-full shrink-0', style.dot)} />
-                  <Text className="flex-1 text-[11px] font-semibold text-foreground" numberOfLines={1}>
+                  <View className={cn('h-2 w-2 shrink-0 rounded-full', style.dot)} />
+                  <Text className="min-w-0 flex-1 text-2xs font-semibold text-foreground" numberOfLines={1}>
                     {item.facilityName}
                   </Text>
                 </View>
-                <Text className={cn('text-[11px] font-bold', style.text)} numberOfLines={1}>
+                <Text className={cn('text-2xs font-bold', style.text)} numberOfLines={1}>
                   {item.label}
                 </Text>
               </View>
@@ -115,25 +116,25 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
 
       {/* Expanded Grid View */}
       {isExpanded && (
-        <View className="gap-1.5 mt-2 pt-2 border-t border-border/40">
+        <View className="mt-2 gap-1 border-t border-border pt-2">
           {items.map((item) => {
             const style = getStatusBadgeStyle(item.state);
             return (
               <View
                 key={item.facilityId}
-                className="flex-row items-center justify-between py-1 px-1"
+                className="flex-row items-center justify-between py-1.5"
               >
-                <Text className="text-xs font-medium text-foreground flex-1 min-w-0 pr-2" numberOfLines={2}>
+                <Text className="min-w-0 flex-1 pr-2 text-xs font-medium text-foreground" numberOfLines={2}>
                   {item.facilityName}
                 </Text>
                 <View
                   className={cn(
-                    'flex-row items-center gap-1 px-2 py-0.5 rounded-full border',
+                    'flex-row items-center gap-1.5 rounded-full border px-2.5 py-1',
                     style.bg
                   )}
                 >
-                  <View className={cn('w-1.5 h-1.5 rounded-full', style.dot)} />
-                  <Text className={cn('text-[10px] font-bold', style.text)}>
+                  <View className={cn('h-1.5 w-1.5 rounded-full', style.dot)} />
+                  <Text className={cn('text-2xs font-bold', style.text)}>
                     {item.label}
                   </Text>
                 </View>

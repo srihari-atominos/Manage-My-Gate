@@ -8,6 +8,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/common/Chip';
 import { useKeyboard } from '@/components/layout/useKeyboard';
+import { useTheme } from '@/lib/theme';
 import {
   Mic,
   MicOff,
@@ -16,7 +17,6 @@ import {
   Compass,
   RefreshCw,
   Send,
-  Loader2,
   Square,
   MessageSquare,
   Trash2,
@@ -72,6 +72,7 @@ const VoiceAssistantModalContent: React.FC = () => {
   } = useVoiceAssistant();
 
   const { keyboardShown } = useKeyboard();
+  const { colors } = useTheme();
   const [inputText, setInputText] = useState('');
   const [isVoiceSelectorOpen, setIsVoiceSelectorOpen] = useState(false);
   const scrollViewRef = useRef<any>(null);
@@ -189,73 +190,78 @@ const VoiceAssistantModalContent: React.FC = () => {
       <View className="flex-1 flex-col w-full justify-between overflow-hidden">
         {/* Top Header Row: Mode Switcher & Status Badge */}
         <View className="flex-shrink-0 w-full">
-        <View className="flex-row items-center justify-between w-full mb-2.5 px-1">
+        <View className="mb-3 w-full flex-row flex-wrap items-center justify-between gap-2">
           {/* Segmented Mode Selector: Chat vs Live Voice */}
-          <View className="flex-row items-center bg-secondary/80 p-0.5 rounded-full border border-border/60">
+          <View className="flex-row items-center rounded-full bg-muted p-1">
             <Pressable
               onPress={switchToChatMode}
-              className={`flex-row items-center gap-1 px-3 py-1 rounded-full ${
-                !isVoiceMode ? 'bg-primary shadow-2xs' : ''
+              hitSlop={{ top: 6, bottom: 6 }}
+              className={`min-h-[32px] flex-row items-center gap-1.5 rounded-full px-3 ${
+                !isVoiceMode ? 'bg-card shadow-xs' : ''
               }`}
+              accessibilityState={{ selected: !isVoiceMode }}
               accessibilityRole="button"
               accessibilityLabel="Switch to text chat mode"
             >
-              <MessageSquare size={12} className={!isVoiceMode ? 'text-primary-foreground' : 'text-muted-foreground'} />
-              <Text className={`text-xs font-semibold ${!isVoiceMode ? 'text-primary-foreground' : 'text-muted-foreground'}`}>Chat</Text>
+              <MessageSquare size={14} color={!isVoiceMode ? colors.foreground : colors.mutedForeground} />
+              <Text className={`text-xs font-semibold ${!isVoiceMode ? 'text-foreground' : 'text-muted-foreground'}`}>Chat</Text>
             </Pressable>
 
             <Pressable
               onPress={switchToVoiceMode}
-              className={`flex-row items-center gap-1 px-3 py-1 rounded-full ${
-                isVoiceMode ? 'bg-primary shadow-2xs' : ''
+              hitSlop={{ top: 6, bottom: 6 }}
+              className={`min-h-[32px] flex-row items-center gap-1.5 rounded-full px-3 ${
+                isVoiceMode ? 'bg-card shadow-xs' : ''
               }`}
+              accessibilityState={{ selected: isVoiceMode }}
               accessibilityRole="button"
               accessibilityLabel="Activate live voice mode"
             >
-              <Mic size={12} className={isVoiceMode ? 'text-primary-foreground' : 'text-muted-foreground'} />
-              <Text className={`text-xs font-semibold ${isVoiceMode ? 'text-primary-foreground' : 'text-muted-foreground'}`}>Live Voice</Text>
+              <Mic size={14} color={isVoiceMode ? colors.foreground : colors.mutedForeground} />
+              <Text className={`text-xs font-semibold ${isVoiceMode ? 'text-foreground' : 'text-muted-foreground'}`}>Live Voice</Text>
             </Pressable>
           </View>
 
           {/* Right Header Area: Voice Speaker Toggle, Clear Chat & Status Indicator */}
-          <View className="flex-row items-center gap-1.5 shrink-0">
+          <View className="ms-auto shrink-0 flex-row items-center gap-1.5">
             <Pressable
               onPress={() => setIsVoiceSelectorOpen(true)}
-              className="size-7 items-center justify-center rounded-full border bg-secondary/80 border-border/60 active:bg-secondary"
+              hitSlop={4}
+              className="size-9 items-center justify-center rounded-full bg-muted active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={`Select voice personality (current: ${currentVoice.shortName})`}
               testID="voice-personality-button"
             >
-              <Sparkles size={13} className="text-primary" />
+              <Sparkles size={16} color={colors.primary} />
             </Pressable>
 
             <Pressable
               onPress={toggleTts}
-              className={`size-7 items-center justify-center rounded-full border ${
-                isTtsEnabled
-                  ? 'bg-primary/10 border-primary/30'
-                  : 'bg-secondary/80 border-border/60'
+              hitSlop={4}
+              className={`size-9 items-center justify-center rounded-full active:opacity-80 ${
+                isTtsEnabled ? 'bg-primary/10' : 'bg-muted'
               }`}
               accessibilityRole="button"
               accessibilityLabel={isTtsEnabled ? 'Mute voice audio output' : 'Enable voice audio output'}
               testID="toggle-tts-button"
             >
               {isTtsEnabled ? (
-                <Volume2 size={13} className="text-primary" />
+                <Volume2 size={16} color={colors.primary} />
               ) : (
-                <VolumeX size={13} className="text-muted-foreground" />
+                <VolumeX size={16} color={colors.mutedForeground} />
               )}
             </Pressable>
 
             {messages.length > 0 && (
               <Pressable
                 onPress={clearChat}
-                className="size-7 items-center justify-center rounded-full border bg-secondary/80 border-border/60 active:bg-secondary"
+                hitSlop={4}
+              className="size-9 items-center justify-center rounded-full bg-muted active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Clear chat conversation"
                 testID="clear-chat-button"
               >
-                <Trash2 size={12} className="text-muted-foreground" />
+                <Trash2 size={16} color={colors.mutedForeground} />
               </Pressable>
             )}
 
@@ -263,22 +269,18 @@ const VoiceAssistantModalContent: React.FC = () => {
               <VoiceStateBadge status={status} testID="voice-status-badge" />
             ) : (
               <View
-                className={`flex-row items-center gap-1.5 px-2.5 py-1 rounded-full border ${
-                  isGeneratingText
-                    ? 'bg-primary/10 border-primary/30'
-                    : 'bg-emerald-500/10 border-emerald-500/20'
+                className={`h-[26px] flex-row items-center gap-1.5 rounded-full px-2.5 ${
+                  isGeneratingText ? 'bg-primary/10' : 'bg-success-soft'
                 }`}
               >
                 <View
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isGeneratingText ? 'bg-primary' : 'bg-emerald-500'
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isGeneratingText ? 'bg-primary' : 'bg-success'
                   }`}
                 />
                 <Text
-                  className={`text-[11px] font-semibold ${
-                    isGeneratingText
-                      ? 'text-primary'
-                      : 'text-emerald-600 dark:text-emerald-400'
+                  className={`text-2xs font-semibold ${
+                    isGeneratingText ? 'text-primary-ink' : 'text-success'
                   }`}
                 >
                   {isGeneratingText ? 'Thinking...' : 'Ready'}
@@ -290,17 +292,17 @@ const VoiceAssistantModalContent: React.FC = () => {
 
         {/* Central Audio Waveform Bar (Active in Voice Mode when keyboard is closed) */}
         {isConnectedVoice && !keyboardShown && (
-          <View className="w-full my-1 items-center justify-center bg-card/60 rounded-xl border border-border/40 py-2 shadow-2xs">
+          <View className="my-1 w-full items-center justify-center rounded-2xl bg-navy py-3">
             <VoiceWaveform status={status} barCount={9} testID="voice-waveform" />
           </View>
         )}
 
         {/* Dynamic Status Guidance Text (Shown in voice mode or when conversation is in initial state) */}
         {!keyboardShown && (isVoiceMode || messages.length <= 1) && (
-          <View className="items-center px-4 my-1">
+          <View className="my-1.5 items-center px-4">
             <Text
               testID="voice-status-helper-text"
-              className="text-xs text-center text-muted-foreground font-medium"
+              className="text-center text-xs font-medium text-muted-foreground"
             >
               {renderStatusHelperText()}
             </Text>
@@ -309,9 +311,9 @@ const VoiceAssistantModalContent: React.FC = () => {
 
         {/* Navigation Feedback Banner */}
         {Boolean(lastNavigatedScreen) && (
-          <View className="flex-row items-center justify-center gap-1.5 self-center my-1 bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
-            <Compass size={13} className="text-primary" />
-            <Text className="text-xs font-semibold text-primary">
+          <View className="my-1 flex-row items-center justify-center gap-1.5 self-center rounded-full bg-primary/10 px-3 py-1.5">
+            <Compass size={14} color={colors.primary} />
+            <Text className="text-xs font-semibold text-primary-ink">
               {lastNavigatedScreen}
             </Text>
           </View>
@@ -319,8 +321,8 @@ const VoiceAssistantModalContent: React.FC = () => {
 
         {/* Live Transcript Snippet */}
         {Boolean(transcriptSnippet) && (
-          <View className="mx-2 my-1 px-3 py-1.5 bg-card/80 rounded-xl border border-border/60">
-            <Text className="text-xs text-foreground italic text-center">
+          <View className="my-1 rounded-xl bg-muted px-3 py-2">
+            <Text className="text-center text-xs italic text-foreground">
               {transcriptSnippet}
             </Text>
           </View>
@@ -365,15 +367,15 @@ const VoiceAssistantModalContent: React.FC = () => {
         <View className="flex-shrink-0 w-full">
           {/* Error / Permission Denied Recovery Actions */}
         {isVoiceMode && status === 'permission_denied' && (
-          <View className="w-full mt-2 gap-2 px-2">
+          <View className="mt-2 w-full gap-2">
             <Button
               variant="default"
               onPress={retryPermission}
               className="w-full"
+              leftIcon={Mic}
               accessibilityLabel="Grant microphone permission"
             >
-              <Mic size={16} className="text-primary-foreground me-1" />
-              <Text className="text-primary-foreground font-semibold">Grant Microphone Access</Text>
+              Grant Microphone Access
             </Button>
             <Button
               variant="outline"
@@ -381,21 +383,21 @@ const VoiceAssistantModalContent: React.FC = () => {
               className="w-full"
               accessibilityLabel="Switch to text chat"
             >
-              <Text className="text-foreground">Continue in Text Chat</Text>
+              Continue in Text Chat
             </Button>
           </View>
         )}
 
         {isVoiceMode && status === 'error' && (
-          <View className="w-full mt-2 gap-2 px-2">
+          <View className="mt-2 w-full gap-2">
             <Button
               variant="default"
               onPress={startSession}
               className="w-full"
+              leftIcon={RefreshCw}
               accessibilityLabel="Retry voice connection"
             >
-              <RefreshCw size={16} className="text-primary-foreground me-1" />
-              <Text className="text-primary-foreground font-semibold">Retry Voice Connection</Text>
+              Retry Voice Connection
             </Button>
             <Button
               variant="outline"
@@ -403,7 +405,7 @@ const VoiceAssistantModalContent: React.FC = () => {
               className="w-full"
               accessibilityLabel="Switch to text chat"
             >
-              <Text className="text-foreground">Switch to Text Chat</Text>
+              Switch to Text Chat
             </Button>
           </View>
         )}
@@ -415,7 +417,7 @@ const VoiceAssistantModalContent: React.FC = () => {
             horizontal
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            contentContainerClassName="gap-1.5 px-2 flex-row items-center"
+            contentContainerClassName="flex-row items-center gap-2 px-0.5"
           >
             {canViewExpenses && (
               <Chip
@@ -465,18 +467,18 @@ const VoiceAssistantModalContent: React.FC = () => {
 
         {/* Unified Input Dock: Stable layout with permanent Mic button, Text input, and Action button */}
         <View className={`w-full px-0.5 pt-1 ${keyboardShown ? 'pb-1' : 'pb-2.5'}`}>
-          <View className="flex-row items-center gap-2 bg-secondary/50 p-1.5 rounded-2xl border border-border/80 shadow-2xs">
+          <View className="flex-row items-center gap-2 rounded-2xl border border-input bg-card p-1.5">
             {/* Mic / Mode Button — ALWAYS rendered at fixed size so the input bar layout never jumps */}
             <Pressable
               onPress={handleMicButtonPress}
-              className={`w-10 h-10 rounded-xl items-center justify-center border shadow-2xs ${
+              className={`h-11 w-11 items-center justify-center rounded-xl active:opacity-80 ${
                 isVoiceMode
                   ? isMuted
-                    ? 'bg-rose-500/10 border-rose-500/30'
+                    ? 'bg-danger-soft'
                     : status === 'listening' || status === 'transcribing'
-                    ? 'bg-emerald-500/10 border-emerald-500/30'
-                    : 'bg-primary/10 border-primary/30'
-                  : 'bg-secondary/80 border-border/60 active:bg-secondary'
+                    ? 'bg-primary'
+                    : 'bg-primary/10'
+                  : 'bg-muted'
               }`}
               accessibilityRole="button"
               accessibilityLabel={
@@ -489,19 +491,19 @@ const VoiceAssistantModalContent: React.FC = () => {
             >
               {isVoiceMode ? (
                 isMuted ? (
-                  <MicOff size={18} className="text-rose-500" />
+                  <MicOff size={20} color={colors.danger} />
                 ) : (
                   <Mic
-                    size={18}
-                    className={
+                    size={20}
+                    color={
                       status === 'listening' || status === 'transcribing'
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-primary'
+                        ? colors.onPrimary
+                        : colors.primary
                     }
                   />
                 )
               ) : (
-                <Mic size={18} className="text-muted-foreground" />
+                <Mic size={20} color={colors.mutedForeground} />
               )}
             </Pressable>
 
@@ -516,8 +518,8 @@ const VoiceAssistantModalContent: React.FC = () => {
                 }
               }}
               placeholder="Type a message or command..."
-              placeholderTextColor="#94a3b8"
-              className="flex-1 px-3 py-2 text-sm text-foreground"
+              placeholderTextColor={colors.subtle}
+              className="min-w-0 flex-1 px-2 py-2 text-sm text-foreground"
               returnKeyType="send"
               blurOnSubmit={false}
               autoCapitalize="sentences"
@@ -532,10 +534,10 @@ const VoiceAssistantModalContent: React.FC = () => {
                 variant="destructive"
                 size="icon"
                 onPress={interruptAssistant}
-                className="rounded-xl h-11 w-11 items-center justify-center shadow-2xs"
+                className="h-11 w-11 items-center justify-center rounded-xl"
                 accessibilityLabel="Stop response"
               >
-                <Square size={14} color="white" />
+                <Square size={14} color={colors.onDestructive} />
               </Button>
             ) : (
               <Button
@@ -543,43 +545,42 @@ const VoiceAssistantModalContent: React.FC = () => {
                 size="icon"
                 onPress={handleSendText}
                 disabled={!inputText.trim() || isGeneratingText}
-                className="rounded-xl h-11 w-11 items-center justify-center shadow-2xs"
+                className="h-11 w-11 items-center justify-center rounded-xl"
                 accessibilityLabel="Send message"
               >
-                <Send size={16} color="white" />
+                <Send size={18} color={colors.onPrimary} />
               </Button>
             )}
           </View>
 
           {/* Voice Mode Active Controls Row: End Voice Session / Switch to Text */}
           {isVoiceMode && !keyboardShown && (
-            <View className="w-full mt-2.5 flex-row items-center justify-between px-1">
+            <View className="mt-2.5 w-full flex-row items-center justify-between">
               <Pressable
                 onPress={switchToChatMode}
-                className="flex-row items-center gap-1.5 py-1 px-2 rounded-lg"
+                className="min-h-touch flex-row items-center gap-1.5 rounded-lg px-2 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Switch to text mode"
               >
-                <MessageSquare size={13} className="text-muted-foreground" />
-                <Text className="text-xs text-muted-foreground font-medium">Switch to Text</Text>
+                <MessageSquare size={16} color={colors.mutedForeground} />
+                <Text className="text-xs font-semibold text-muted-foreground">Switch to Text</Text>
               </Pressable>
 
               <Button
                 variant="destructive"
                 size="sm"
                 onPress={handleClose}
-                className="rounded-xl px-4 h-9 flex-row items-center"
+                leftIcon={PhoneOff}
                 accessibilityLabel="End voice assistant session"
               >
-                <PhoneOff size={14} className="text-white me-1.5" />
-                <Text className="text-white text-xs font-semibold">End Call</Text>
+                End Call
               </Button>
             </View>
           )}
 
           {/* Apple Guideline 1.2 & Generative AI Compliance Disclaimer */}
-          <View className="w-full items-center pt-1.5 pb-0.5">
-            <Text className="text-[10px] text-muted-foreground/80 text-center">
+          <View className="w-full items-center pb-0.5 pt-2">
+            <Text className="text-center text-2xs font-medium text-muted-foreground">
               Nahom AI can make mistakes. Verify critical actions and maintenance details.
             </Text>
           </View>

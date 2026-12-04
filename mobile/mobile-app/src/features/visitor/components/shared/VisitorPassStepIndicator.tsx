@@ -27,16 +27,16 @@ export const VisitorPassStepIndicator: React.FC<VisitorPassStepIndicatorProps> =
   const translatedTitle = translateText(currentStep.title);
 
   return (
-    <View className="bg-card px-4 py-2.5 border-b border-border gap-2">
-      <View className="flex-row items-center justify-between">
-        <Text variant="small" className="text-foreground font-semibold">
+    <View className="bg-card px-4 py-3 border-b border-border/60 gap-2">
+      <View className="flex-row items-center justify-between gap-3">
+        <Text numberOfLines={1} className="flex-1 min-w-0 text-xs font-semibold text-foreground">
           {t('step_indicator_format', `Step ${stepNumber} of ${totalSteps}: ${translatedTitle}`, {
             current: stepNumber,
             total: totalSteps,
             title: translatedTitle,
           })}
         </Text>
-        <Text variant="muted" className="text-xs font-mono">
+        <Text className="text-2xs font-semibold text-muted-foreground">
           {Math.round(((currentStepIndex + 1) / totalSteps) * 100)}%
         </Text>
       </View>
@@ -54,7 +54,7 @@ export const VisitorPassStepIndicator: React.FC<VisitorPassStepIndicatorProps> =
                 isCompleted
                   ? 'bg-primary'
                   : isCurrent
-                  ? 'bg-primary/80'
+                  ? 'bg-primary/60'
                   : 'bg-muted'
               }`}
             />

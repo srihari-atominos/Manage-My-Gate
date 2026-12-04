@@ -159,7 +159,7 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
     return (
       <View className="flex-1 items-center justify-center bg-background p-6">
         <AppLoader variant="block" />
-        <Text className="mt-3 text-sm text-muted-foreground font-medium">
+        <Text className="mt-3 text-sm font-medium text-muted-foreground">
           Loading content for editing...
         </Text>
       </View>

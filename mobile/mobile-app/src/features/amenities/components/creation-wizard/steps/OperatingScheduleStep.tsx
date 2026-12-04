@@ -69,7 +69,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       </View>
 
       {/* Quick Schedule Presets */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
         <View className="flex-row items-center justify-between">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Schedule Presets (Quick Apply)
@@ -116,23 +116,26 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       </View>
 
       {/* Active Days of Week */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3.5">
-        <View className="flex-row items-center justify-between">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Active Days of Week
           </Text>
           <View className="flex-row gap-2">
             <TouchableOpacity
               onPress={setAllDays}
+              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isAllDays }}
               className={cn(
-                'px-2.5 py-1 rounded-full border',
-                isAllDays ? 'bg-primary border-primary' : 'bg-muted/50 border-border'
+                'px-3 py-1.5 rounded-full border',
+                isAllDays ? 'bg-foreground border-foreground' : 'bg-card border-border'
               )}
             >
               <Text
                 className={cn(
-                  'text-[10px] font-bold',
-                  isAllDays ? 'text-primary-foreground' : 'text-muted-foreground'
+                  'text-2xs font-bold',
+                  isAllDays ? 'text-background' : 'text-foreground'
                 )}
               >
                 All 7 Days
@@ -141,15 +144,18 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
 
             <TouchableOpacity
               onPress={setWeekdays}
+              hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isWeekdaysOnly }}
               className={cn(
-                'px-2.5 py-1 rounded-full border',
-                isWeekdaysOnly ? 'bg-primary border-primary' : 'bg-muted/50 border-border'
+                'px-3 py-1.5 rounded-full border',
+                isWeekdaysOnly ? 'bg-foreground border-foreground' : 'bg-card border-border'
               )}
             >
               <Text
                 className={cn(
-                  'text-[10px] font-bold',
-                  isWeekdaysOnly ? 'text-primary-foreground' : 'text-muted-foreground'
+                  'text-2xs font-bold',
+                  isWeekdaysOnly ? 'text-background' : 'text-foreground'
                 )}
               >
                 Mon - Fri
@@ -172,9 +178,9 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
           })}
         </View>
 
-        <View className="bg-muted/30 px-3 py-2 rounded-xl flex-row items-center gap-2">
+        <View className="bg-muted px-3 py-2.5 rounded-xl flex-row items-center gap-2">
           <CalendarCheck size={14} className="text-primary" />
-          <Text className="text-xs text-muted-foreground font-medium">
+          <Text className="flex-1 text-xs text-muted-foreground font-medium">
             Facility is available on{' '}
             <Text className="text-foreground font-bold">{data.openDays.length} days</Text>{' '}
             per week.

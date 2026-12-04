@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Package, Hash, ShieldCheck, DoorOpen } from 'lucide-react-native';
@@ -20,10 +22,11 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
   data,
   onChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
@@ -41,9 +44,9 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
         <View className="gap-2">
           <Text className="text-sm font-semibold text-foreground">Delivery Location</Text>
           <View className="flex-row gap-3">
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
               onPress={() => onChange({ ...data, deliveryAction: 'DOORSTEP' })}
-              activeOpacity={0.8}
               className={`flex-1 p-3 rounded-xl border items-center gap-1 ${
                 data.deliveryAction === 'DOORSTEP'
                   ? 'bg-primary/10 border-primary'
@@ -56,19 +59,19 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
               />
               <Text
                 className={`text-xs font-bold ${
-                  data.deliveryAction === 'DOORSTEP' ? 'text-primary' : 'text-foreground'
+                  data.deliveryAction === 'DOORSTEP' ? 'text-primary-ink' : 'text-foreground'
                 }`}
               >
                 Doorstep Delivery
               </Text>
-              <Text variant="muted" className="text-[10px] text-center">
+              <Text variant="muted" className="text-2xs text-center">
                 Allow agent to villa door
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
 
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
               onPress={() => onChange({ ...data, deliveryAction: 'LEAVE_AT_GATE' })}
-              activeOpacity={0.8}
               className={`flex-1 p-3 rounded-xl border items-center gap-1 ${
                 data.deliveryAction === 'LEAVE_AT_GATE'
                   ? 'bg-primary/10 border-primary'
@@ -81,15 +84,15 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
               />
               <Text
                 className={`text-xs font-bold ${
-                  data.deliveryAction === 'LEAVE_AT_GATE' ? 'text-primary' : 'text-foreground'
+                  data.deliveryAction === 'LEAVE_AT_GATE' ? 'text-primary-ink' : 'text-foreground'
                 }`}
               >
                 Leave at Gate Desk
               </Text>
-              <Text variant="muted" className="text-[10px] text-center">
+              <Text variant="muted" className="text-2xs text-center">
                 Collect from security gate
               </Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
         </View>
 

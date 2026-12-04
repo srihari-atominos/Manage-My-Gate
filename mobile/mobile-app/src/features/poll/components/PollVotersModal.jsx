@@ -4,6 +4,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Shield, User } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
 
 /**
  * PollVotersModal Component (Pure JSX)
@@ -17,6 +18,7 @@ export function PollVotersModal({
   voters = [],
   loading = false,
 }) {
+  const { colors } = useTheme();
   if (!poll) return null;
 
   const isAnonymous = Boolean(poll.isAnonymous);
@@ -74,9 +76,9 @@ export function PollVotersModal({
       <View className="py-2">
         {/* Privacy Notice Banner */}
         {isAnonymous && (
-          <View className="flex-row items-center gap-2 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 mb-3">
-            <Shield size={18} color="#6366f1" />
-            <Text className="text-xs text-indigo-500 font-medium flex-1">
+          <View className="mb-3 flex-row items-center gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3">
+            <Shield size={18} color={colors.info} />
+            <Text className="flex-1 text-xs font-medium text-foreground">
               This is an anonymous ballot. Personal identity details and individual ballot choices are concealed by cryptographic protocol.
             </Text>
           </View>
@@ -85,11 +87,11 @@ export function PollVotersModal({
         {/* Loading Indicator */}
         {loading ? (
           <View className="py-8 items-center justify-center">
-            <Text className="text-sm text-muted-foreground">Loading voter records...</Text>
+            <Text className="text-sm font-medium text-muted-foreground">Loading voter records...</Text>
           </View>
         ) : !votersList || votersList.length === 0 ? (
           <View className="py-8 items-center justify-center">
-            <Text className="text-sm text-muted-foreground">No voter records recorded yet.</Text>
+            <Text className="text-sm font-medium text-muted-foreground">No voter records recorded yet.</Text>
           </View>
         ) : (
           <View className="gap-2">
@@ -103,18 +105,18 @@ export function PollVotersModal({
               return (
                 <View
                   key={voter?._id || index}
-                  className="flex-row items-center justify-between p-3 rounded-xl bg-muted/40 border border-border/50"
+                  className="flex-row items-center justify-between gap-2 rounded-xl bg-muted p-3"
                 >
-                  <View className="flex-row items-center gap-2.5 flex-1 me-2">
-                    <View className="w-8 h-8 rounded-full bg-muted items-center justify-center">
-                      <User size={16} color="#64748b" />
+                  <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                    <View className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card">
+                      <User size={16} color={colors.mutedForeground} />
                     </View>
-                    <View className="flex-1">
+                    <View className="min-w-0 flex-1">
                       <Text className="text-sm font-semibold text-foreground">
                         {displayName}
                       </Text>
                       {unit ? (
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                           Unit: {unit}
                         </Text>
                       ) : null}

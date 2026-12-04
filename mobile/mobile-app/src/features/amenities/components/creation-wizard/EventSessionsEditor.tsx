@@ -26,7 +26,7 @@ export function EventSessionsEditor({ sessions, onChange, error }: EventSessions
   return (
     <View className="gap-3">
       {sessions.map((s, idx) => (
-        <View key={s.id} testID={`event-session-${idx}`} className="bg-muted/40 p-3 rounded-2xl border border-border/60 gap-2">
+        <View key={s.id} testID={`event-session-${idx}`} className="bg-muted p-3 rounded-xl gap-2">
           <View className="flex-row items-center justify-between">
             <Text className="text-xs font-bold text-foreground">
               {t('amenity_create_session_n', 'Session {n}', { n: idx + 1 })}
@@ -74,7 +74,7 @@ export function EventSessionsEditor({ sessions, onChange, error }: EventSessions
         </View>
       ))}
 
-      {error ? <Text className="text-xs text-destructive">{error}</Text> : null}
+      {error ? <Text className="text-xs font-medium text-danger" accessibilityRole="alert">{error}</Text> : null}
 
       <Button
         variant="outline"

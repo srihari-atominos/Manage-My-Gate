@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from './button';
 import { Text } from './text';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface ActionItem {
   label: string;
@@ -32,6 +33,7 @@ export const ActionBar = React.forwardRef<React.ComponentRef<typeof View>, Actio
     ref
   ) => {
     const insets = useSafeAreaInsets();
+    const { colors } = useTheme();
     const bottomPadding = Math.max(insets.bottom, 12);
 
     return (
@@ -39,7 +41,7 @@ export const ActionBar = React.forwardRef<React.ComponentRef<typeof View>, Actio
         ref={ref}
         style={{ paddingBottom: bottomPadding }}
         className={cn(
-          'border-t border-border bg-card px-4 pt-3 flex-row items-center gap-3',
+          'flex-row items-center gap-3 border-t border-border bg-card px-4 pt-3',
           className
         )}
         {...props}
@@ -48,49 +50,48 @@ export const ActionBar = React.forwardRef<React.ComponentRef<typeof View>, Actio
           children
         ) : (
           <>
-        {destructiveAction && (
-          <Button
-            variant="ghost"
-            onPress={destructiveAction.onPress}
-            className="active:bg-destructive/10"
-          >
-            <Text className="text-destructive font-semibold font-sans text-[15px]">
-              {destructiveAction.label}
-            </Text>
-          </Button>
-        )}
+            {destructiveAction && (
+              <Button
+                variant="ghost"
+                onPress={destructiveAction.onPress}
+                className="active:bg-danger-soft"
+              >
+                <Text className="text-sm font-semibold text-danger">
+                  {destructiveAction.label}
+                </Text>
+              </Button>
+            )}
 
-        {secondaryAction && (
-          <Button
-            variant="outline"
-            onPress={secondaryAction.onPress}
-            className="flex-1"
-          >
-            <Text className="font-semibold font-sans text-[15px]">
-              {secondaryAction.label}
-            </Text>
-          </Button>
-        )}
+            {secondaryAction && (
+              <Button
+                variant="outline"
+                onPress={secondaryAction.onPress}
+                className="flex-1"
+              >
+                <Text numberOfLines={1}>
+                  {secondaryAction.label}
+                </Text>
+              </Button>
+            )}
 
-        {primaryAction && (
-          <Button
-            variant="default"
-            onPress={primaryAction.onPress}
-            disabled={primaryAction.loading}
-            className="flex-1 flex-row items-center justify-center gap-2"
-          >
-            {primaryAction.loading ? (
-              <ActivityIndicator
-                size="small"
-                color="#ffffff"
-                className="mr-1"
-              />
-            ) : null}
-            <Text className="text-primary-foreground font-bold font-sans text-[15px]">
-              {primaryAction.label}
-            </Text>
-          </Button>
-        )}
+            {primaryAction && (
+              <Button
+                variant="default"
+                onPress={primaryAction.onPress}
+                disabled={primaryAction.loading}
+                className="flex-1 flex-row items-center justify-center gap-2"
+              >
+                {primaryAction.loading ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={colors.onPrimary}
+                  />
+                ) : null}
+                <Text numberOfLines={1}>
+                  {primaryAction.label}
+                </Text>
+              </Button>
+            )}
           </>
         )}
       </View>

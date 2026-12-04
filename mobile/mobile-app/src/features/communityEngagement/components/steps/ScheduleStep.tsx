@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, TouchableOpacity, ScrollView, Switch, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { brand, useTheme } from '@/lib/theme';
 import { DatePicker } from '@/components/common/DatePicker';
 import {
   EngagementContentType,
@@ -33,6 +35,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
   onChangeField,
   error,
 }) => {
+  const { colors } = useTheme();
   const isNotice = contentType === 'NOTICE';
 
   const scheduleDateObj = scheduleDate ? new Date(scheduleDate) : new Date();
@@ -42,19 +45,22 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
 
   return (
     <ScrollView
-      className="flex-1 px-4 py-3"
+      className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
-      <View className="gap-4">
+      <ResponsiveContainer size="form" className="gap-5 py-4">
         {/* Error banner */}
         {error ? (
-          <View className="flex-row items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-xl">
-            <AlertCircle size={18} className="text-destructive" />
-            <Text className="text-xs text-destructive flex-1 font-medium">{error}</Text>
+          <View
+              accessibilityRole="alert"
+              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            >
+            <AlertCircle size={18} className="text-danger" />
+            <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
 
@@ -66,7 +72,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               onPress={() => onChangeField('publishNow', true)}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3.5 rounded-2xl border items-center justify-center gap-1.5 transition-all',
+                'flex-1 p-3.5 rounded-2xl border items-center justify-center gap-1.5',
                 publishNow
                   ? 'border-primary bg-primary/10 shadow-xs'
                   : 'border-border bg-card active:bg-muted/40'
@@ -81,12 +87,12 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               <Text
                 className={cn(
                   'text-xs font-bold',
-                  publishNow ? 'text-primary' : 'text-foreground'
+                  publishNow ? 'text-primary-ink' : 'text-foreground'
                 )}
               >
                 Publish Immediately
               </Text>
-              <Text variant="muted" className="text-[10px] text-center">
+              <Text variant="muted" className="text-2xs text-center">
                 Live right away
               </Text>
             </TouchableOpacity>
@@ -95,7 +101,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               onPress={() => onChangeField('publishNow', false)}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3.5 rounded-2xl border items-center justify-center gap-1.5 transition-all',
+                'flex-1 p-3.5 rounded-2xl border items-center justify-center gap-1.5',
                 !publishNow
                   ? 'border-primary bg-primary/10 shadow-xs'
                   : 'border-border bg-card active:bg-muted/40'
@@ -110,12 +116,12 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               <Text
                 className={cn(
                   'text-xs font-bold',
-                  !publishNow ? 'text-primary' : 'text-foreground'
+                  !publishNow ? 'text-primary-ink' : 'text-foreground'
                 )}
               >
                 Schedule for Later
               </Text>
-              <Text variant="muted" className="text-[10px] text-center">
+              <Text variant="muted" className="text-2xs text-center">
                 Pick future date
               </Text>
             </TouchableOpacity>
@@ -131,7 +137,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               onChange={(date: Date) => onChangeField('scheduleDate', date.toISOString())}
               minDate={new Date()}
             />
-            <Text variant="muted" className="text-[11px] px-1">
+            <Text variant="muted" className="text-2xs px-1">
               Content will remain hidden in drafts until this date is reached by the background scheduler.
             </Text>
           </View>
@@ -145,7 +151,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
             onChange={(date: Date) => onChangeField('expiryDate', date.toISOString())}
             minDate={new Date(Date.now() + 60 * 60 * 1000)}
           />
-          <Text variant="muted" className="text-[11px] px-1">
+          <Text variant="muted" className="text-2xs px-1">
             {isNotice
               ? 'Notice will automatically be archived from the resident bulletin board after this date.'
               : 'Voting closes at midnight on this date and results become final.'}
@@ -154,11 +160,11 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
 
         {/* Notice Pinning Card */}
         {isNotice && (
-          <View className="p-4 bg-card border border-border rounded-2xl gap-2 mt-2">
+          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-2 mt-2">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
-                <View className="w-9 h-9 rounded-xl bg-amber-500/10 items-center justify-center shrink-0">
-                  <Pin size={18} className="text-amber-500" />
+                <View className="h-11 w-11 rounded-xl bg-warning-soft items-center justify-center shrink-0">
+                  <Pin size={18} className="text-warning" />
                 </View>
                 <View className="flex-1 min-w-0">
                   <Text className="text-sm font-bold text-foreground">Pin to Top of Feed</Text>
@@ -170,13 +176,13 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
               <Switch
                 value={isPinned}
                 onValueChange={(val: boolean) => onChangeField('isPinned', val)}
-                trackColor={{ false: '#374151', true: '#16a34a' }}
-                thumbColor="#ffffff"
+                trackColor={{ false: colors.input, true: colors.success }}
+                thumbColor={brand.white}
               />
             </View>
           </View>
         )}
-      </View>
+      </ResponsiveContainer>
     </ScrollView>
   );
 };

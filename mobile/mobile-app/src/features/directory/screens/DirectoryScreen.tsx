@@ -10,9 +10,11 @@ import { useDirectory } from '../hooks/useDirectory';
 import { useDirectorySocket } from '../hooks/useDirectorySocket';
 import { useTranslation } from '@/src/utils/i18n';
 import { DirectoryMember } from '../types/directoryTypes';
+import { useResponsive } from '@/lib/theme';
 
 export function DirectoryScreen() {
   const { t } = useTranslation();
+  const { isTablet, gutter } = useResponsive();
 
   // Real-time Socket Event Listener for messaging
   useDirectorySocket();
@@ -78,7 +80,13 @@ export function DirectoryScreen() {
           emptyIcon="Users"
           emptyTitle={t('no_members_found', 'No Directory Members Found')}
           emptySubtitle={t('no_members_sub', 'No community records match your current search or filter.')}
-          contentContainerClassName="px-4 pt-3 pb-28"
+          contentContainerClassName="pt-3 pb-28"
+          contentContainerStyle={{
+            paddingHorizontal: gutter,
+            width: '100%',
+            maxWidth: isTablet ? 720 + gutter * 2 : undefined,
+            alignSelf: 'center',
+          }}
         />
       </View>
     </ScreenShell>

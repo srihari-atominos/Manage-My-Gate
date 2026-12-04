@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { StaffAvatar } from './StaffAvatar';
 import { StaffPhotoPicker } from './StaffPhotoPicker';
@@ -25,9 +28,6 @@ import {
   Edit3,
   Building,
   CheckCircle2,
-  AlertCircle,
-  Briefcase,
-  ShieldCheck,
   History,
   QrCode,
 } from 'lucide-react-native';
@@ -108,6 +108,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
   onClose,
   onEdit,
 }) => {
+  const { colors } = useTheme();
   const [activeTab, setActiveTab] = useState<TabKey>('profile');
 
   // Attendance state
@@ -304,50 +305,73 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
 
   if (!member) return null;
 
+  const tabs: { key: TabKey; label: string; icon: typeof User }[] = [
+    { key: 'profile', label: 'Profile', icon: User },
+    { key: 'attendance', label: 'Attendance', icon: Calendar },
+    { key: 'units_activities', label: 'Unit & Activities', icon: Home },
+  ];
+
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Staff Profile Details">
       <ScrollView className="px-4 py-2" contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         {/* Header Summary */}
-        <View className="mb-3 p-4 rounded-2xl bg-card border border-border items-center">
+        <View className="mb-4 items-center px-2 pt-2">
           <View className="mb-2">
             <StaffAvatar name={member.name} photoUrl={photoUrl} size={72} />
           </View>
           {canManage ? (
-            <View className="items-center mb-1.5">
+            <View className="mb-1 w-full items-center">
               {showPhotoEditor ? (
-                <View className="w-full mt-1">
-                  <StaffPhotoPicker
-                    photo={null}
-                    existingUrl={null}
-                    onChange={handlePhotoChosen}
-                    disabled={photoBusy}
-                    label={photoUrl ? 'Replace photo' : 'Add photo'}
-                  />
+                <View className="mt-1 w-full items-center">
+                  <View className="w-full">
+                    <StaffPhotoPicker
+                      photo={null}
+                      existingUrl={null}
+                      onChange={handlePhotoChosen}
+                      disabled={photoBusy}
+                      label={photoUrl ? 'Replace photo' : 'Add photo'}
+                    />
+                  </View>
                   {photoUrl ? (
-                    <TouchableOpacity onPress={handlePhotoRemove} disabled={photoBusy} className="mt-1.5">
-                      <Text className="text-xs font-bold text-destructive">Remove current photo</Text>
-                    </TouchableOpacity>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      onPress={handlePhotoRemove}
+                      disabled={photoBusy}
+                      textClassName="text-danger"
+                      className="min-h-touch"
+                    >
+                      Remove current photo
+                    </Button>
                   ) : null}
                 </View>
               ) : (
-                <TouchableOpacity onPress={() => setShowPhotoEditor(true)} disabled={photoBusy}>
-                  <Text className="text-xs font-bold text-primary">
-                    {photoBusy ? 'Saving...' : photoUrl ? 'Change photo' : 'Add photo'}
-                  </Text>
-                </TouchableOpacity>
+                <Button
+                  variant="link"
+                  size="sm"
+                  onPress={() => setShowPhotoEditor(true)}
+                  disabled={photoBusy}
+                  className="min-h-touch"
+                >
+                  {photoBusy ? 'Saving...' : photoUrl ? 'Change photo' : 'Add photo'}
+                </Button>
               )}
-              {photoError ? <Text className="text-[11px] text-destructive mt-1 text-center">{photoError}</Text> : null}
+              {photoError ? (
+                <Text accessibilityRole="alert" className="mt-1 text-center text-2xs font-medium text-danger">
+                  {photoError}
+                </Text>
+              ) : null}
             </View>
           ) : null}
-          <Text className="text-lg font-bold text-foreground text-center">
+          <Text accessibilityRole="header" className="text-center text-xl font-bold tracking-tight text-foreground">
             {member.name}
           </Text>
           {member.designation ? (
-            <Text className="text-sm text-muted-foreground text-center mt-0.5">
+            <Text className="mt-0.5 text-center text-sm font-medium text-muted-foreground">
               {member.designation}
             </Text>
           ) : null}
-          <View className="flex-row items-center gap-2 mt-2.5">
+          <View className="mt-3 flex-row flex-wrap items-center justify-center gap-2">
             <StatusBadge
               label={member.status}
               variant={getStatusVariant(member.status)}
@@ -358,83 +382,41 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
         </View>
 
         {/* 3-Section Segmented Navigation Bar */}
-        <View className="flex-row p-1 bg-muted/60 rounded-xl mb-3 border border-border/60">
-          <TouchableOpacity
-            onPress={() => setActiveTab('profile')}
-            className={`flex-1 py-2 px-1 rounded-lg items-center justify-center flex-row ${
-              activeTab === 'profile' ? 'bg-card shadow-xs' : ''
-            }`}
-            activeOpacity={0.7}
-          >
-            <User
-              size={13}
-              className={`me-1.5 ${
-                activeTab === 'profile' ? 'text-primary' : 'text-muted-foreground'
-              }`}
-            />
-            <Text
-              className={`text-xs font-semibold ${
-                activeTab === 'profile' ? 'text-foreground' : 'text-muted-foreground'
-              }`}
-            >
-              Profile
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setActiveTab('attendance')}
-            className={`flex-1 py-2 px-1 rounded-lg items-center justify-center flex-row ${
-              activeTab === 'attendance' ? 'bg-card shadow-xs' : ''
-            }`}
-            activeOpacity={0.7}
-          >
-            <Calendar
-              size={13}
-              className={`me-1.5 ${
-                activeTab === 'attendance' ? 'text-primary' : 'text-muted-foreground'
-              }`}
-            />
-            <Text
-              className={`text-xs font-semibold ${
-                activeTab === 'attendance' ? 'text-foreground' : 'text-muted-foreground'
-              }`}
-            >
-              Attendance
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setActiveTab('units_activities')}
-            className={`flex-1 py-2 px-1 rounded-lg items-center justify-center flex-row ${
-              activeTab === 'units_activities' ? 'bg-card shadow-xs' : ''
-            }`}
-            activeOpacity={0.7}
-          >
-            <Home
-              size={13}
-              className={`me-1.5 ${
-                activeTab === 'units_activities' ? 'text-primary' : 'text-muted-foreground'
-              }`}
-            />
-            <Text
-              className={`text-xs font-semibold ${
-                activeTab === 'units_activities' ? 'text-foreground' : 'text-muted-foreground'
-              }`}
-            >
-              Unit & Activities
-            </Text>
-          </TouchableOpacity>
+        <View className="mb-4 flex-row rounded-xl bg-muted p-1" accessibilityRole="tablist">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.key;
+            return (
+              <Pressable
+                key={tab.key}
+                onPress={() => setActiveTab(tab.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                className={cn(
+                  'min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-1 active:opacity-80',
+                  isActive && 'bg-card shadow-xs'
+                )}
+              >
+                <Icon as={tab.icon} size={14} className={isActive ? 'text-primary' : 'text-muted-foreground'} />
+                <Text
+                  numberOfLines={1}
+                  className={cn('shrink text-xs font-semibold', isActive ? 'text-foreground' : 'text-muted-foreground')}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         {/* ================= TAB 1: PROFILE ================= */}
         {activeTab === 'profile' && (
           <View>
             {/* Employment Specifications */}
-            <View className="mb-3">
-              <Text className="text-xs font-bold text-foreground mb-1.5 px-1 uppercase tracking-wide">
+            <View className="mb-4">
+              <Text className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Employment Specifications
               </Text>
-              <View className="rounded-2xl bg-card border border-border px-3.5 py-1">
+              <View className="rounded-2xl border border-border/60 bg-card px-4 py-1">
                 <DetailRow label="Department" value={getDepartmentLabel(member)} />
                 <DetailRow label="Role / Designation" value={member.designation || 'Staff Member'} />
                 {member.staffCode ? (
@@ -447,21 +429,22 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
 
             {/* Gate pass security */}
             {canManage && member.status === 'Active' ? (
-              <View className="mb-3">
+              <View className="mb-4">
                 <Button
-                  variant="outline"
+                  variant="destructive-outline"
+                  leftIcon={QrCode}
                   onPress={() => setIsRotateConfirmOpen(true)}
                   disabled={isRotating}
                   accessibilityLabel="Revoke and reissue gate QR pass"
                 >
-                  <QrCode size={15} className="text-destructive me-1.5" />
-                  <Text className="text-sm font-semibold text-destructive">Revoke & Reissue Gate Pass</Text>
+                  {'Revoke & Reissue Gate Pass'}
                 </Button>
                 {rotateResult ? (
                   <Text
-                    className={`text-xs mt-1.5 px-1 ${
-                      rotateResult.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'
-                    }`}
+                    className={cn(
+                      'mt-2 px-1 text-xs font-medium leading-snug',
+                      rotateResult.ok ? 'text-success' : 'text-danger'
+                    )}
                   >
                     {rotateResult.message}
                   </Text>
@@ -471,10 +454,10 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
 
             {/* Contact & Account Specifications */}
             <View className="mb-4">
-              <Text className="text-xs font-bold text-foreground mb-1.5 px-1 uppercase tracking-wide">
-                Contact & Communication
+              <Text className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+                {'Contact & Communication'}
               </Text>
-              <View className="rounded-2xl bg-card border border-border px-3.5 py-1">
+              <View className="rounded-2xl border border-border/60 bg-card px-4 py-1">
                 <DetailRow label="Phone" value={member.phone} copyable />
                 <DetailRow
                   label="Email"
@@ -507,24 +490,37 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
         {activeTab === 'attendance' && (
           <View>
             {/* Metric Highlights */}
-            <View className="flex-row gap-2 mb-3">
-              <View className="flex-1 p-2.5 rounded-xl bg-card border border-border items-center">
-                <Text className="text-[10px] text-muted-foreground uppercase font-semibold">Total Sessions</Text>
-                <Text className="text-sm font-bold text-foreground mt-0.5">{attendanceMetrics.total}</Text>
+            <View className="mb-4 flex-row flex-wrap gap-2">
+              <View className="min-w-[45%] flex-1 rounded-xl bg-muted p-3">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>
+                  Total Sessions
+                </Text>
+                <Text className="mt-1 text-lg font-bold tracking-tight text-foreground">{attendanceMetrics.total}</Text>
               </View>
-              <View className="flex-1 p-2.5 rounded-xl bg-card border border-border items-center">
-                <Text className="text-[10px] text-muted-foreground uppercase font-semibold">Completed</Text>
-                <Text className="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <View className="min-w-[45%] flex-1 rounded-xl bg-muted p-3">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>
+                  Completed
+                </Text>
+                <Text className="mt-1 text-lg font-bold tracking-tight text-success">
                   {attendanceMetrics.completed}
                 </Text>
               </View>
-              <View className="flex-1 p-2.5 rounded-xl bg-card border border-border items-center">
-                <Text className="text-[10px] text-muted-foreground uppercase font-semibold">Hours Logged</Text>
-                <Text className="text-sm font-bold text-primary mt-0.5">{attendanceMetrics.totalHours}h</Text>
+              <View className="min-w-[45%] flex-1 rounded-xl bg-muted p-3">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>
+                  Hours Logged
+                </Text>
+                <Text className="mt-1 text-lg font-bold tracking-tight text-primary-ink">{attendanceMetrics.totalHours}h</Text>
               </View>
-              <View className="flex-1 p-2.5 rounded-xl bg-card border border-border items-center">
-                <Text className="text-[10px] text-muted-foreground uppercase font-semibold">Gate Status</Text>
-                <Text className={`text-xs font-bold mt-1 ${attendanceMetrics.currentlyOnSite ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'}`}>
+              <View className="min-w-[45%] flex-1 rounded-xl bg-muted p-3">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>
+                  Gate Status
+                </Text>
+                <Text
+                  className={cn(
+                    'mt-1 text-lg font-bold tracking-tight',
+                    attendanceMetrics.currentlyOnSite ? 'text-warning' : 'text-muted-foreground'
+                  )}
+                >
                   {attendanceMetrics.currentlyOnSite ? 'On-Site' : 'Off-Site'}
                 </Text>
               </View>
@@ -532,19 +528,19 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
 
             {/* Attendance History List */}
             <View className="mb-4">
-              <Text className="text-xs font-bold text-foreground mb-2 px-1">
+              <Text className="mb-2 px-1 text-sm font-bold text-foreground">
                 Gate Attendance Records ({attendanceRecords.length})
               </Text>
 
               {loadingAttendance ? (
-                <View className="p-8 rounded-2xl bg-card border border-border items-center justify-center">
-                  <ActivityIndicator size="small" color="#2563EB" />
-                  <Text className="text-xs text-muted-foreground mt-2">Loading attendance logs...</Text>
+                <View className="items-center justify-center gap-2 rounded-2xl bg-muted p-8">
+                  <ActivityIndicator size="small" color={colors.primary} />
+                  <Text className="text-xs font-medium text-muted-foreground">Loading attendance logs...</Text>
                 </View>
               ) : attendanceRecords.length === 0 ? (
-                <View className="p-6 rounded-2xl bg-card border border-border items-center justify-center">
-                  <Clock size={24} className="text-muted-foreground/60 mb-2" />
-                  <Text className="text-xs text-muted-foreground text-center">
+                <View className="items-center justify-center gap-2 rounded-2xl bg-muted p-6">
+                  <Icon as={Clock} size={24} color={colors.subtle} />
+                  <Text className="text-center text-xs font-medium text-muted-foreground">
                     No gate attendance logs recorded for this staff member.
                   </Text>
                 </View>
@@ -554,12 +550,12 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                   return (
                     <View
                       key={rec._id}
-                      className="p-3.5 rounded-2xl bg-card border border-border mb-2.5 shadow-xs"
+                      className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
                     >
-                      <View className="flex-row items-center justify-between mb-2">
-                        <View className="flex-row items-center">
-                          <Calendar size={13} className="text-muted-foreground me-1.5" />
-                          <Text className="text-xs font-bold text-foreground">
+                      <View className="mb-3 flex-row items-center justify-between gap-2">
+                        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                          <Icon as={Calendar} size={14} className="text-muted-foreground" />
+                          <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
                             {formatDate(rec.checkInTime)}
                           </Text>
                         </View>
@@ -567,43 +563,44 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                           variant={isOpen ? 'warning' : 'success'}
                           label={isOpen ? 'In Progress' : 'Completed'}
                           size="sm"
+                          className="self-center"
                         />
                       </View>
 
-                      <View className="flex-row items-center justify-between p-2.5 rounded-xl bg-muted/40">
-                        <View className="flex-1">
-                          <View className="flex-row items-center">
-                            <LogIn size={11} className="text-emerald-600 dark:text-emerald-400 me-1" />
-                            <Text className="text-[10px] text-muted-foreground uppercase font-semibold">Entry</Text>
+                      <View className="flex-row items-center justify-between rounded-xl bg-muted p-3">
+                        <View className="min-w-0 flex-1">
+                          <View className="flex-row items-center gap-1">
+                            <Icon as={LogIn} size={12} className="text-success" />
+                            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">Entry</Text>
                           </View>
-                          <Text className="text-xs font-bold text-foreground mt-0.5">
+                          <Text className="mt-0.5 text-sm font-bold text-foreground">
                             {formatTime(rec.checkInTime)}
                           </Text>
-                          <Text className="text-[10px] text-muted-foreground">
+                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                             {rec.checkInGate || 'Main Gate'}
                           </Text>
                         </View>
 
-                        <View className="h-6 w-px bg-border mx-2" />
+                        <View className="mx-2 h-8 w-px bg-border" />
 
-                        <View className="flex-1">
-                          <View className="flex-row items-center">
-                            <LogOut size={11} className="text-primary me-1" />
-                            <Text className="text-[10px] text-muted-foreground uppercase font-semibold">Exit</Text>
+                        <View className="min-w-0 flex-1">
+                          <View className="flex-row items-center gap-1">
+                            <Icon as={LogOut} size={12} className="text-primary" />
+                            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">Exit</Text>
                           </View>
-                          <Text className="text-xs font-bold text-foreground mt-0.5">
+                          <Text className="mt-0.5 text-sm font-bold text-foreground">
                             {isOpen ? 'On-Site' : formatTime(rec.checkOutTime)}
                           </Text>
-                          <Text className="text-[10px] text-muted-foreground">
+                          <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                             {isOpen ? 'Active' : rec.exitGate || 'Main Gate'}
                           </Text>
                         </View>
 
-                        <View className="h-6 w-px bg-border mx-2" />
+                        <View className="mx-2 h-8 w-px bg-border" />
 
                         <View className="items-end">
-                          <Text className="text-[10px] text-muted-foreground uppercase font-semibold">Duration</Text>
-                          <Text className="text-xs font-bold text-foreground mt-0.5">
+                          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">Duration</Text>
+                          <Text className="mt-0.5 text-sm font-bold text-foreground">
                             {formatDuration(rec.durationMinutes, isOpen)}
                           </Text>
                         </View>
@@ -620,20 +617,20 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
         {activeTab === 'units_activities' && (
           <View>
             {/* Subsection A: Linked Units / Households */}
-            <View className="mb-4">
-              <Text className="text-xs font-bold text-foreground mb-2 px-1 uppercase tracking-wide">
-                Linked Units & Allocations ({associations.length})
+            <View className="mb-6">
+              <Text className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+                {'Linked Units & Allocations'} ({associations.length})
               </Text>
 
               {loadingAssociations ? (
-                <View className="p-6 rounded-2xl bg-card border border-border items-center justify-center">
-                  <ActivityIndicator size="small" color="#2563EB" />
-                  <Text className="text-xs text-muted-foreground mt-2">Loading unit allocations...</Text>
+                <View className="items-center justify-center gap-2 rounded-2xl bg-muted p-6">
+                  <ActivityIndicator size="small" color={colors.primary} />
+                  <Text className="text-xs font-medium text-muted-foreground">Loading unit allocations...</Text>
                 </View>
               ) : associations.length === 0 ? (
-                <View className="p-5 rounded-2xl bg-card border border-border items-center justify-center">
-                  <Home size={22} className="text-muted-foreground/60 mb-1.5" />
-                  <Text className="text-xs text-muted-foreground text-center">
+                <View className="items-center justify-center gap-2 rounded-2xl bg-muted p-5">
+                  <Icon as={Home} size={22} color={colors.subtle} />
+                  <Text className="text-center text-xs font-medium text-muted-foreground">
                     No household or unit allocations currently linked.
                   </Text>
                 </View>
@@ -641,18 +638,18 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                 associations.map((assoc) => (
                   <View
                     key={assoc._id}
-                    className="p-3.5 rounded-2xl bg-card border border-border mb-2 shadow-xs"
+                    className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
                   >
-                    <View className="flex-row items-center justify-between mb-1.5">
-                      <View className="flex-row items-center">
-                        <Building size={14} className="text-primary me-1.5" />
-                        <Text className="text-xs font-bold text-foreground">
+                    <View className="flex-row items-center justify-between gap-2">
+                      <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                        <Icon as={Building} size={16} className="text-primary" />
+                        <Text className="shrink text-sm font-semibold text-foreground" numberOfLines={1}>
                           {assoc.villaId?.unitNumber
                             ? `Unit ${assoc.villaId.unitNumber}`
                             : 'Community Property'}
                         </Text>
                         {assoc.villaId?.blockOrBuilding ? (
-                          <Text className="text-xs text-muted-foreground ms-1">
+                          <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={1}>
                             ({assoc.villaId.blockOrBuilding})
                           </Text>
                         ) : null}
@@ -661,20 +658,21 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                         label={assoc.status}
                         variant={getAssociationStatusVariant(assoc.status)}
                         size="sm"
+                        className="self-center"
                       />
                     </View>
 
-                    <View className="flex-row items-center justify-between mt-1 pt-1.5 border-t border-border/50">
-                      <Text className="text-[11px] text-muted-foreground">
+                    <View className="mt-3 flex-row items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+                      <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                         {assoc.roleOrTrade || getDepartmentLabel(member) || 'General Service'}
                       </Text>
                       {assoc.accessSchedule?.days && assoc.accessSchedule.days.length > 0 ? (
-                        <Text className="text-[11px] text-muted-foreground">
+                        <Text className="text-2xs font-medium text-muted-foreground">
                           {assoc.accessSchedule.days.slice(0, 3).join(', ')}
                           {assoc.accessSchedule.days.length > 3 ? '...' : ''}
                         </Text>
                       ) : (
-                        <Text className="text-[11px] text-muted-foreground">Full Access</Text>
+                        <Text className="text-2xs font-medium text-muted-foreground">Full Access</Text>
                       )}
                     </View>
                   </View>
@@ -684,57 +682,60 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
 
             {/* Subsection B: Activity Timeline */}
             <View className="mb-4">
-              <Text className="text-xs font-bold text-foreground mb-2 px-1 uppercase tracking-wide">
+              <Text className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Staff Activity Timeline
               </Text>
 
               {timelineActivities.length === 0 ? (
-                <View className="p-5 rounded-2xl bg-card border border-border items-center justify-center">
-                  <History size={22} className="text-muted-foreground/60 mb-1.5" />
-                  <Text className="text-xs text-muted-foreground text-center">
+                <View className="items-center justify-center gap-2 rounded-2xl bg-muted p-5">
+                  <Icon as={History} size={22} color={colors.subtle} />
+                  <Text className="text-center text-xs font-medium text-muted-foreground">
                     No recent activity records available.
                   </Text>
                 </View>
               ) : (
-                <View className="rounded-2xl bg-card border border-border p-3">
+                <View className="rounded-2xl border border-border/60 bg-card px-4 pt-4">
                   {timelineActivities.map((act, index) => {
                     const isLast = index === timelineActivities.length - 1;
                     return (
-                      <View key={act.id} className="flex-row items-start mb-2.5">
+                      <View key={act.id} className="flex-row items-stretch">
                         {/* Timeline Icon / Dot */}
-                        <View className="items-center me-3 mt-0.5">
+                        <View className="me-3 items-center">
                           <View
-                            className={`h-5 w-5 rounded-full items-center justify-center ${
+                            className={cn(
+                              'h-7 w-7 items-center justify-center rounded-full',
                               act.type === 'entry'
-                                ? 'bg-emerald-500/10'
+                                ? 'bg-success-soft'
                                 : act.type === 'exit'
                                 ? 'bg-primary/10'
-                                : 'bg-amber-500/10'
-                            }`}
+                                : 'bg-warning-soft'
+                            )}
                           >
                             {act.type === 'entry' ? (
-                              <LogIn size={11} className="text-emerald-600 dark:text-emerald-400" />
+                              <Icon as={LogIn} size={13} className="text-success" />
                             ) : act.type === 'exit' ? (
-                              <LogOut size={11} className="text-primary" />
+                              <Icon as={LogOut} size={13} className="text-primary" />
                             ) : (
-                              <CheckCircle2 size={11} className="text-amber-600 dark:text-amber-400" />
+                              <Icon as={CheckCircle2} size={13} className="text-warning" />
                             )}
                           </View>
-                          {!isLast && <View className="w-0.5 h-6 bg-border mt-1" />}
+                          {!isLast && <View className="mt-1 w-0.5 flex-1 bg-border" />}
                         </View>
 
                         {/* Content */}
-                        <View className="flex-1 pb-1">
-                          <View className="flex-row items-center justify-between">
-                            <Text className="text-xs font-bold text-foreground">{act.title}</Text>
-                            <Text className="text-[10px] text-muted-foreground">
+                        <View className="min-w-0 flex-1 pb-4">
+                          <View className="flex-row items-center justify-between gap-2">
+                            <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1}>
+                              {act.title}
+                            </Text>
+                            <Text className="text-2xs font-medium text-muted-foreground">
                               {formatTime(act.timestamp)}
                             </Text>
                           </View>
-                          <Text className="text-[11px] text-muted-foreground mt-0.5">
+                          <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                             {act.subtitle}
                           </Text>
-                          <Text className="text-[9px] text-muted-foreground/75 mt-0.5">
+                          <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
                             {formatDate(act.timestamp)}
                           </Text>
                         </View>
@@ -748,7 +749,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
         )}
 
         {/* Action Row */}
-        <View className="flex-row gap-3 mt-1">
+        <View className="mt-1 flex-row gap-3">
           <Button variant="outline" className="flex-1" onPress={onClose}>
             Close
           </Button>
@@ -756,13 +757,13 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
             <Button
               variant="default"
               className="flex-1"
+              leftIcon={Edit3}
               onPress={() => {
                 onClose();
                 onEdit();
               }}
             >
-              <Edit3 size={15} className="text-primary-foreground me-1.5" />
-              <Text className="text-sm font-semibold text-primary-foreground">Edit Profile</Text>
+              Edit Profile
             </Button>
           ) : null}
         </View>

@@ -13,7 +13,6 @@ import {
   ArrowUpRight,
   RotateCcw,
   ShieldCheck,
-  CheckCircle2,
 } from 'lucide-react-native';
 import { type NormalizedTransaction } from '../types';
 import { formatINR } from '../utils/financeFormatters';
@@ -80,35 +79,26 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
       : `-${formatINR(transaction.amount)}`;
   }
 
-  const accentColorClass = isRefund
-    ? 'bg-amber-50 border-amber-200 dark:bg-amber-950/30 dark:border-amber-800'
-    : isIncome
-    ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-800'
-    : 'bg-slate-100 border-slate-200 dark:bg-slate-800 dark:border-slate-700';
+  const accentColorClass = isRefund ? 'bg-warning-soft' : isIncome ? 'bg-success-soft' : 'bg-danger-soft';
 
   const amountColorClass = isRefund
-    ? 'text-amber-700 dark:text-amber-400'
+    ? 'text-warning'
     : isIncome && !isNegative
-    ? 'text-emerald-700 dark:text-emerald-400'
-    : 'text-foreground';
+    ? 'text-success'
+    : 'text-danger';
 
-  const iconColorClass = isRefund
-    ? 'text-amber-600 dark:text-amber-400'
-    : isIncome
-    ? 'text-emerald-600 dark:text-emerald-400'
-    : 'text-slate-600 dark:text-slate-400';
+  const iconColorClass = isRefund ? 'text-warning' : isIncome ? 'text-success' : 'text-danger';
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Transaction Details">
-      <View className="pt-1 pb-6">
-
-        {/* ── Hero Amount Block (UserCard style) ── */}
-        <View className="items-center px-4 py-5 mb-4 bg-muted/20 rounded-3xl border border-border/40 mx-1">
-          {/* Circular Type Icon Avatar */}
-          <View className={`w-12 h-12 rounded-full border-2 items-center justify-center mb-3 shadow-sm ${accentColorClass}`}>
+      <View className="pb-6 pt-1">
+        {/* ── Hero Amount Block ── */}
+        <View className="mb-4 items-center rounded-2xl bg-muted px-4 py-6">
+          {/* Type icon well */}
+          <View className={`mb-3 h-14 w-14 items-center justify-center rounded-full ${accentColorClass}`}>
             <Icon
               as={isRefund ? RotateCcw : isIncome ? ArrowDownLeft : ArrowUpRight}
-              size={20}
+              size={24}
               className={iconColorClass}
             />
           </View>
@@ -117,12 +107,12 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
-            className={`text-[30px] font-bold tracking-tight leading-none mb-1 ${amountColorClass}`}>
+            className={`mb-1 text-3xl font-extrabold tracking-tight ${amountColorClass}`}>
             {displayAmount}
           </Text>
 
           {/* Sub-label */}
-          <Text className="text-[11px] text-muted-foreground font-medium mb-3">
+          <Text className="mb-3 text-2xs font-medium text-muted-foreground">
             {transaction.currency || 'INR'} ·{' '}
             {isRefund ? 'Adjustment / Refund' : isIncome ? 'Income' : 'Expense'}
           </Text>
@@ -132,7 +122,6 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
             variant={statusVariant}
             label={transaction.status === 'RECONCILED' ? 'VERIFIED' : (transaction.status === 'RECORDED' || !transaction.status ? 'VERIFICATION PENDING' : transaction.status)}
             size="md"
-            className="py-1 px-3 rounded-full shadow-sm"
           />
         </View>
 
@@ -202,9 +191,9 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
         </DetailSection>
 
         {/* Immutability notice */}
-        <View className="flex-row items-center gap-2.5 px-3.5 py-3 mb-4 rounded-xl bg-muted/30 border border-border/40">
-          <Icon as={ShieldCheck} size={15} className="text-muted-foreground/70 shrink-0" />
-          <Text className="text-[10px] text-muted-foreground flex-1 leading-relaxed">
+        <View className="mb-4 flex-row items-center gap-2.5 rounded-xl bg-muted p-3">
+          <Icon as={ShieldCheck} size={16} className="shrink-0 text-muted-foreground" />
+          <Text className="flex-1 text-2xs font-medium text-muted-foreground">
             This record is permanently committed to the community ledger for audit compliance.
           </Text>
         </View>
@@ -219,10 +208,11 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
                 params: { id: transaction.referenceId },
               } as any);
             }}
-            className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 mb-2.5 shadow-xs"
+            variant="success"
+            className="mb-3 w-full"
             accessibilityRole="button"
             accessibilityLabel="View and mark expense as paid">
-            <Text className="font-bold text-white">Settle / Mark as Paid</Text>
+            Settle / Mark as Paid
           </Button>
         ) : null}
 
@@ -230,10 +220,10 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
         <Button
           variant="outline"
           onPress={onClose}
-          className="w-full rounded-xl"
+          className="w-full"
           accessibilityRole="button"
           accessibilityLabel="Close transaction details">
-          <Text className="font-semibold text-foreground">Close</Text>
+          Close
         </Button>
       </View>
     </BottomSheet>

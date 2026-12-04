@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Share, ActivityIndicator } from 'react-native';
+import { View, Share } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 
@@ -9,9 +9,11 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { StatusBadge, getStatusVariant } from '@/components/ui/StatusBadge';
-import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { ActionBar } from '@/components/ui/ActionBar';
+import { LoadingState } from '@/components/ds/LoadingState';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView, useTheme } from '@/lib/theme';
 
 import { useNoticeBoard } from '../hooks/useNoticeBoard';
 import {
@@ -29,6 +31,7 @@ function NoticeDetailContent() {
   const { id } = useLocalSearchParams();
   const [showMetadata, setShowMetadata] = useState(false);
   const { t, translateText, tCategoryName } = useTranslation();
+  const { colors } = useTheme();
 
   const {
     selectedNotice,
@@ -130,16 +133,16 @@ function NoticeDetailContent() {
 
   if (isFetching) {
     return (
-      <View className="flex-1 items-center justify-center p-4 bg-background">
-        <ActivityIndicator size="large" color="#171717" />
+      <View className="flex-1 items-center justify-center bg-background p-4">
+        <LoadingState variant="spinner" fill />
       </View>
     );
   }
 
   if (error || !selectedNotice || !selectedNotice._id) {
     return (
-      <View className="flex-1 items-center justify-center p-4 bg-background">
-        <Text className="text-destructive font-semibold text-center">
+      <View accessibilityRole="alert" className="flex-1 items-center justify-center bg-background p-6">
+        <Text className="text-center text-sm font-semibold text-danger">
           {error || selectedNotice?.message || 'Notice not found.'}
         </Text>
       </View>
@@ -183,9 +186,10 @@ function NoticeDetailContent() {
   return (
     <View className="flex-1 bg-background">
       <ScrollContainer contentContainerStyle={{ paddingBottom: 125 }}>
-        <View className="p-4">
+        <ResponsiveContainer size="reading" className="py-4">
           {/* 1. Header Badges: Priority, Pinned, Category, Status */}
-          <View className="flex-row flex-wrap items-center gap-2 mb-3">
+          <EnterView index={0}>
+          <View className="mb-3 flex-row flex-wrap items-center gap-2">
             {selectedNotice.priority === 'High' && (
               <StatusBadge label="🟠 HIGH PRIORITY" variant="warning" size="md" />
             )}
@@ -196,9 +200,9 @@ function NoticeDetailContent() {
               <StatusBadge label="🟢 LOW PRIORITY" variant="neutral" size="sm" />
             )}
             {selectedNotice.isPinned && (
-              <View className="flex-row items-center bg-primary/10 px-2 py-1 rounded-md">
-                <Icon as={Pin} size={12} className="text-primary me-1" />
-                <Text className="text-primary text-xs font-semibold">{t('pinned', 'Pinned')}</Text>
+              <View className="flex-row items-center rounded-md bg-primary/10 px-2 py-1">
+                <Icon as={Pin} size={12} className="me-1 text-primary" />
+                <Text className="text-2xs font-semibold text-primary-ink">{t('pinned', 'Pinned')}</Text>
               </View>
             )}
             <StatusBadge label={tCategoryName(selectedNotice.category || 'General')} variant="neutral" size="sm" />
@@ -210,12 +214,12 @@ function NoticeDetailContent() {
           </View>
 
           {/* 2. Notice Title */}
-          <Text className="text-foreground text-2xl font-bold mb-1.5 text-start">
+          <Text accessibilityRole="header" className="mb-2 text-start text-2xl font-bold tracking-tight text-foreground">
             {translateText(selectedNotice.title)}
           </Text>
 
           {/* 3. Subtitle / Timestamp & Author */}
-          <Text className="text-muted-foreground text-xs font-medium mb-4 text-start">
+          <Text className="mb-4 text-start text-xs font-medium text-muted-foreground">
             {[
               formattedPostedDate && formattedPostedTime
                 ? `${formattedPostedDate} • ${formattedPostedTime}`
@@ -226,12 +230,14 @@ function NoticeDetailContent() {
               .join(' • ')}
           </Text>
 
+          </EnterView>
+
           {/* 4. Horizontal Divider */}
           <Divider className="my-2" />
 
           {/* 5. Notice Announcement Body Content */}
-          <View className="py-3">
-            <Text className="text-foreground text-base leading-relaxed text-start">
+          <View className="py-4">
+            <Text className="text-start text-base font-medium leading-relaxed text-foreground">
               {translateText(selectedNotice.description || selectedNotice.content)}
             </Text>
           </View>
@@ -239,7 +245,7 @@ function NoticeDetailContent() {
           {/* 6. Attachments (PDF / Document cards & Image Gallery) */}
           {attachments.length > 0 && (
             <View className="my-3 gap-2">
-              <Text className="text-foreground font-semibold text-sm">{t('attachments', 'Attachments')}</Text>
+              <Text className="text-sm font-semibold text-foreground">{t('attachments', 'Attachments')}</Text>
               {attachments.map((att, idx) => {
                 const attUrl = typeof att === 'string' ? att : att.url || att.filename;
                 const attName =
@@ -249,11 +255,11 @@ function NoticeDetailContent() {
                 return (
                   <View
                     key={idx}
-                    className="flex-row items-center bg-muted/60 border border-border rounded-xl p-3"
+                    className="flex-row items-center gap-3 rounded-xl bg-muted p-3"
                   >
-                    <FileText size={20} color="#2563eb" className="me-3" />
-                    <View className="flex-1">
-                      <Text className="text-foreground font-medium text-sm" numberOfLines={1}>
+                    <FileText size={20} color={colors.info} />
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-sm font-medium text-foreground" numberOfLines={1}>
                         {attName}
                       </Text>
                     </View>
@@ -300,17 +306,17 @@ function NoticeDetailContent() {
           />
 
           {/* 11. Collapsible Notice Details Metadata */}
-          <View className="mt-2 mb-4 bg-card border border-border rounded-xl overflow-hidden">
+          <View className="mb-4 mt-2 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
             <Button
               variant="ghost"
               size="sm"
               onPress={() => setShowMetadata((prev) => !prev)}
-              className="flex-row items-center justify-between px-4 py-3 w-full"
+              className="w-full flex-row items-center justify-between px-4"
             >
-              <Text className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">
+              <Text className="min-w-0 flex-1 text-2xs font-bold uppercase tracking-wider text-muted-foreground" numberOfLines={1}>
                 {showMetadata ? t('hide_notice_details', 'Hide Notice Details') : t('view_notice_details', 'View Notice Details & Audience')}
               </Text>
-              {showMetadata ? <ChevronUp size={16} color="#737373" /> : <ChevronDown size={16} color="#737373" />}
+              {showMetadata ? <ChevronUp size={16} color={colors.mutedForeground} /> : <ChevronDown size={16} color={colors.mutedForeground} />}
             </Button>
 
             {showMetadata && (
@@ -350,7 +356,7 @@ function NoticeDetailContent() {
               </View>
             )}
           </View>
-        </View>
+        </ResponsiveContainer>
       </ScrollContainer>
 
       {/* Floating Actions Sticky Footer */}

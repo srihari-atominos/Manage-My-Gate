@@ -199,7 +199,7 @@ export default function AdminAmenityCalendarScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="View all month"
               >
-                <Text className="text-[11px] font-bold text-primary font-sans">View All Month</Text>
+                <Text className="text-2xs font-bold text-primary-ink font-sans">View All Month</Text>
               </Button>
             )}
           </View>
@@ -208,7 +208,7 @@ export default function AdminAmenityCalendarScreen() {
               {formattedRangeLabel}
             </Text>
             {isWaitingForEndDate && (
-              <Text className="text-xs font-medium text-primary italic">
+              <Text className="text-xs font-medium text-primary-ink italic">
                 Select end date
               </Text>
             )}

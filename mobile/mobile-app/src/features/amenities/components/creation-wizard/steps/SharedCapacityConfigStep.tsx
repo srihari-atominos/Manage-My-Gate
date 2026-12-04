@@ -40,12 +40,12 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
         </Text>
       </View>
 
-      <View className="bg-card p-4 rounded-3xl border border-border gap-4">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-4">
         <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-2xl bg-primary/10 items-center justify-center">
+          <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Users size={20} className="text-primary" />
           </View>
-          <View className="flex-1">
+          <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
               Concurrent Facility Capacity
             </Text>
@@ -68,7 +68,7 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
         </Text>
       </View>
 
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3.5">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Guest Quota Per Booking
         </Text>
@@ -102,10 +102,10 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
       </View>
 
       {/* Shared Engine Behavior Note */}
-      <View className="bg-primary/5 p-4 rounded-3xl border border-primary/20 flex-row gap-3 items-start">
+      <View className="bg-primary/5 p-4 rounded-2xl border border-primary/20 flex-row gap-3 items-start">
         <ShieldCheck size={18} className="text-primary mt-0.5 shrink-0" />
         <View className="flex-1 gap-1">
-          <Text className="text-xs font-bold text-primary">
+          <Text className="text-xs font-bold text-primary-ink">
             Headcount Bucket Allocation
           </Text>
           <Text className="text-xs text-muted-foreground leading-4">

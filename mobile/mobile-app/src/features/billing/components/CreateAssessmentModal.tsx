@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { View, Modal, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { useTheme } from '@/lib/theme/useTheme';
+import { View, Modal, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect, DropdownOption } from '@/components/forms/DropdownSelect';
 import { Icon } from '@/components/ui/icon';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
-import { X, Landmark, Plus, Sliders } from 'lucide-react-native';
+import { X, Landmark } from 'lucide-react-native';
 import billingService from '../services/billingService';
 import { parseBackendError, validateNumber } from '@/src/utils/validation';
 
@@ -41,6 +42,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const { colors } = useTheme();
   const [name, setName] = useState('');
   const [type, setType] = useState('RECURRING');
   const [billingCycle, setBillingCycle] = useState('MONTHLY');
@@ -162,25 +164,32 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 bg-black/60 justify-end">
+        <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable className="flex-1" onPress={handleModalClose} />
-          <View className="bg-card border-t border-border rounded-t-3xl max-h-[88%] shadow-2xl overflow-hidden flex-col">
+          <View className="max-h-[88%] w-full max-w-[640px] flex-col self-center overflow-hidden rounded-t-3xl bg-popover shadow-2xl">
             {/* Modal Navigation Header */}
-            <View className="flex-row items-center justify-between px-5 py-4 border-b border-border bg-card">
-              <View className="flex-row items-center">
-                <View className="w-9 h-9 rounded-xl bg-primary/10 items-center justify-center me-3">
+            <View className="flex-row items-center justify-between gap-3 border-b border-border px-5 py-4">
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
                   <Icon as={Landmark} size={20} className="text-primary" />
                 </View>
-                <View>
-                  <Text className="text-base font-extrabold text-foreground">Create Assessment Rule</Text>
-                  <Text className="text-xs text-muted-foreground">Define maintenance calculation formula</Text>
+                <View className="min-w-0 flex-1">
+                  <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
+                    Create Assessment Rule
+                  </Text>
+                  <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                    Define maintenance calculation formula
+                  </Text>
                 </View>
               </View>
 
               <TouchableOpacity
                 onPress={handleModalClose}
                 activeOpacity={0.7}
-                className="p-1 rounded-full bg-muted border border-border"
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+                className="h-9 w-9 items-center justify-center rounded-full bg-muted"
               >
                 <Icon as={X} size={18} className="text-muted-foreground" />
               </TouchableOpacity>
@@ -196,12 +205,12 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
             >
               {errorMsg ? (
-                <View className="bg-destructive/10 border border-destructive/30 rounded-xl p-3 mb-3">
-                  <Text className="text-xs font-bold text-destructive">{errorMsg}</Text>
+                <View accessibilityRole="alert" className="mb-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
+                  <Text className="text-xs font-semibold text-danger">{errorMsg}</Text>
                 </View>
               ) : null}
 
-              <View className="gap-3.5">
+              <View className="gap-4">
                 {/* Assessment Name */}
                 <TextInput
                   label="Assessment Name"
@@ -276,9 +285,9 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
             </KeyboardAwareScrollView>
 
             {/* Modal Bottom Action Footer */}
-            <View className="flex-row items-center justify-end gap-3 px-5 py-4 border-t border-border bg-card">
+            <View className="flex-row items-center justify-end gap-3 border-t border-border px-5 py-4">
               <Button variant="outline" onPress={handleModalClose} disabled={isSubmitting}>
-                <Text className="font-semibold text-sm text-foreground">Cancel</Text>
+                Cancel
               </Button>
               <Button
                 variant="default"
@@ -286,7 +295,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
                 loading={isSubmitting}
                 disabled={isSubmitting}
               >
-                <Text className="font-extrabold text-sm text-primary-foreground">Save Rule</Text>
+                Save Rule
               </Button>
             </View>
           </View>

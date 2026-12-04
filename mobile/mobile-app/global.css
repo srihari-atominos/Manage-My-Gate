@@ -63,234 +63,107 @@
     letter-spacing: 0px !important;
   }
   /* ==========================================================================
-     THEME 2: VENTOREX ORANGE (ACTIVE - LUXURY WARM EDITION)
+     NAHOM "RESIDENCE" THEME — single source of truth for colour.
+     Every colour in the app resolves from these variables (via tailwind.config.js
+     and lib/theme/tokens.ts, which mirrors them for JS-only props such as icon
+     `color`). To re-skin the app, edit the values here and the mirrored hex
+     values in lib/theme/tokens.ts. See NAHOM_DESIGN_SYSTEM.md.
+
+     Values are HSL triplets so Tailwind opacity modifiers (bg-primary/10) work.
      ========================================================================== */
   :root {
-    --background: 14 100% 97%; /* #FFF7F4 */
-    --foreground: 215 28% 20%; /* #1F2937 */
-    --card: 0 0% 100%; /* #FFFFFF Crisp Pure White Surface */
-    --card-foreground: 215 28% 20%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 215 28% 20%;
-    --primary: 18 100% 62%; /* #FF7A3D */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 14 100% 95%;
+    /* Canvas & surfaces */
+    --background: 16 100% 98%;          /* #FFF7F4 warm ivory canvas */
+    --foreground: 219 54% 14%;          /* #101D35 navy ink */
+    --card: 0 0% 100%;                  /* #FFFFFF primary surface */
+    --card-foreground: 219 54% 14%;
+    --popover: 0 0% 100%;               /* sheets, menus, dialogs */
+    --popover-foreground: 219 54% 14%;
+    --surface-sunken: 18 60% 96%;       /* #FBF0EB wells, input fills, track backgrounds */
+
+    /* Brand */
+    --primary: 28 100% 57%;             /* #FF8A24 brand orange */
+    --primary-foreground: 219 54% 14%;  /* navy ink on orange: 7:1 contrast */
+    --primary-strong: 18 100% 62%;      /* #FF7A3D gradient partner / pressed */
+    --primary-ink: 22 92% 36%;          /* #B0510A orange that is readable as text on light surfaces */
+    --navy: 219 54% 14%;                /* #101D35 hero surfaces */
+    --navy-soft: 216 54% 20%;           /* #172B4D */
+    --navy-foreground: 0 0% 100%;
+
+    /* Neutrals */
+    --secondary: 20 100% 95%;           /* #FFEFE6 warm tint */
     --secondary-foreground: 216 54% 20%;
-    --muted: 14 100% 95%;
-    --muted-foreground: 220 9% 46%; /* #6B7280 */
-    --accent: 216 54% 20%; /* #172B4D */
+    --muted: 20 40% 94%;                /* #F6EEEA */
+    --muted-foreground: 219 14% 40%;    /* #586174 secondary text, 5.6:1 on canvas */
+    --accent: 216 54% 20%;              /* #172B4D */
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%; /* #DC2626 */
+    --border: 22 38% 90%;               /* #EFE3DC hairline */
+    --input: 23 30% 86%;                /* #E6DAD1 control outline */
+    --ring: 28 100% 57%;
+
+    /* Semantic */
+    --destructive: 4 74% 49%;           /* #D92D20 */
     --destructive-foreground: 0 0% 100%;
-    --border: 14 25% 90%;
-    --input: 30 30% 91%;
-    --ring: 18 100% 62%;
-    --radius: 1.125rem; /* 18px */
-    --chart-1: 21 92% 50%;
-    --chart-2: 25 95% 53%;
+    --success: 152 69% 31%;             /* #198754-ish, readable as text */
+    --success-soft: 146 55% 93%;
+    --warning: 32 95% 37%;              /* #B86A05 */
+    --warning-soft: 42 100% 91%;
+    --info: 214 72% 42%;                /* #1E5FB8 */
+    --info-soft: 214 90% 94%;
+    --danger: 4 74% 49%;
+    --danger-soft: 4 86% 95%;
+
+    --radius: 1rem;                     /* 16px base; see borderRadius scale */
+
+    --chart-1: 28 100% 57%;
+    --chart-2: 216 54% 30%;
     --chart-3: 38 92% 50%;
-    --chart-4: 14 100% 50%;
-    --chart-5: 142 71% 45%;
+    --chart-4: 152 60% 40%;
+    --chart-5: 214 72% 52%;
   }
 
   .dark:root {
-    /* Neutral charcoal surfaces keep dark mode calm and legible without
-       introducing a second, dark-navy brand palette. */
-    --background: 222 47% 12%; /* #0F172A */
-    --foreground: 214 32% 91%; /* #E5E7EB */
-    --card: 215 28% 17%; /* #1E293B */
-    --card-foreground: 214 32% 91%;
-    --popover: 215 28% 21%;
-    --popover-foreground: 214 32% 91%;
-    --primary: 18 100% 62%; /* #FF7B3D */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 219 39% 27%; /* #2A3B5F */
+    --background: 222 47% 11%;          /* #0F172A */
+    --foreground: 210 40% 96%;          /* #F1F5F9 */
+    --card: 220 38% 15%;                /* #182135 */
+    --card-foreground: 210 40% 96%;
+    --popover: 220 36% 18%;             /* #1D273E */
+    --popover-foreground: 210 40% 96%;
+    --surface-sunken: 222 45% 9%;
+
+    --primary: 28 100% 60%;             /* #FF9533 slightly lifted for dark canvas */
+    --primary-foreground: 219 54% 14%;
+    --primary-strong: 18 100% 64%;
+    --primary-ink: 28 100% 68%;         /* orange text on dark surfaces */
+    --navy: 220 42% 17%;                /* hero surfaces sit one step above the canvas */
+    --navy-soft: 220 38% 22%;
+    --navy-foreground: 0 0% 100%;
+
+    --secondary: 221 36% 20%;           /* #212C45 */
     --secondary-foreground: 214 32% 91%;
-    --muted: 219 39% 27%;
-    --muted-foreground: 218 11% 65%; /* #9CA3AF */
-    --accent: 219 39% 27%;
+    --muted: 221 36% 20%;
+    --muted-foreground: 216 18% 68%;    /* #A0ABBC */
+    --accent: 221 36% 26%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%; /* #EF4444 */
+    --border: 221 32% 24%;              /* #2A3651 */
+    --input: 221 28% 30%;
+    --ring: 28 100% 60%;
+
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 219 25% 28%;
-    --input: 240 4% 25%;
-    --ring: 18 100% 62%;
-    --chart-1: 25 100% 50%;
-    --chart-2: 24 100% 62%;
-    --chart-3: 23 97% 46%;
-    --chart-4: 14 100% 50%;
-    --chart-5: 142 71% 45%;
-  }
+    --success: 152 60% 55%;
+    --success-soft: 152 45% 16%;
+    --warning: 38 95% 60%;
+    --warning-soft: 34 60% 16%;
+    --info: 214 90% 68%;
+    --info-soft: 216 50% 20%;
+    --danger: 0 90% 70%;
+    --danger-soft: 0 45% 18%;
 
-  /* ==========================================================================
-     THEME 1: NAHOM NAVY & INDIGO (To activate: uncomment below & comment Theme 2)
-     ========================================================================== */
-  /*
-  :root {
-    --background: 218 38% 94%;
-    --foreground: 227 66% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 227 66% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 227 66% 12%;
-    --primary: 227 66% 26%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 218 35% 91%;
-    --secondary-foreground: 227 66% 20%;
-    --muted: 218 30% 90%;
-    --muted-foreground: 220 20% 36%;
-    --accent: 252 38% 41%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%;
-    --border: 218 28% 85%;
-    --input: 218 28% 85%;
-    --ring: 227 66% 26%;
-    --radius: 1.125rem;
-    --chart-1: 227 66% 26%;
-    --chart-2: 213 65% 40%;
-    --chart-3: 252 38% 41%;
-    --chart-4: 322 72% 38%;
-    --chart-5: 142 71% 45%;
+    --chart-1: 28 100% 60%;
+    --chart-2: 214 90% 68%;
+    --chart-3: 38 95% 60%;
+    --chart-4: 152 60% 55%;
+    --chart-5: 262 80% 72%;
   }
-
-  .dark:root {
-    --background: 227 50% 6%;
-    --foreground: 210 20% 98%;
-    --card: 227 40% 10%;
-    --card-foreground: 210 20% 98%;
-    --popover: 227 38% 13%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 213 85% 58%;
-    --primary-foreground: 227 50% 6%;
-    --secondary: 227 30% 14%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 227 30% 14%;
-    --muted-foreground: 218 18% 65%;
-    --accent: 252 65% 65%;
-    --accent-foreground: 227 50% 6%;
-    --destructive: 0 84% 60%;
-    --border: 227 25% 18%;
-    --input: 227 25% 18%;
-    --ring: 213 85% 58%;
-    --chart-1: 213 85% 58%;
-    --chart-2: 252 65% 65%;
-    --chart-3: 322 72% 55%;
-    --chart-4: 142 71% 45%;
-    --chart-5: 38 92% 50%;
-  }
-  */
-
-  /* ==========================================================================
-     THEME 3: ROYAL SAPPHIRE & CYAN (To activate: uncomment below & comment Theme 1)
-     ========================================================================== */
-  /*
-  :root {
-    --background: 215 35% 95%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 45%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 222 47% 20%;
-    --muted: 214 30% 90%;
-    --muted-foreground: 215 19% 35%;
-    --accent: 199 89% 48%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%;
-    --border: 214 25% 85%;
-    --input: 214 25% 85%;
-    --ring: 221 83% 45%;
-    --radius: 1.125rem;
-    --chart-1: 221 83% 45%;
-    --chart-2: 199 89% 48%;
-    --chart-3: 252 65% 55%;
-    --chart-4: 170 80% 40%;
-    --chart-5: 142 71% 45%;
-  }
-  .dark:root {
-    --background: 222 47% 7%;
-    --foreground: 210 40% 98%;
-    --card: 222 40% 12%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 38% 15%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 7%;
-    --secondary: 222 30% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 222 30% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 199 89% 58%;
-    --accent-foreground: 222 47% 7%;
-    --destructive: 0 84% 60%;
-    --border: 222 25% 22%;
-    --input: 222 25% 22%;
-    --ring: 217 91% 60%;
-    --chart-1: 217 91% 60%;
-    --chart-2: 199 89% 58%;
-    --chart-3: 252 65% 65%;
-    --chart-4: 170 80% 50%;
-    --chart-5: 142 71% 45%;
-  }
-  */
-
-  /* ==========================================================================
-     THEME 4: SUNSET AMBER & TERRACOTTA (To activate: uncomment below & comment Theme 1)
-     ========================================================================== */
-  /*
-  :root {
-    --background: 30 25% 95%;
-    --foreground: 20 40% 12%;
-    --card: 0 0% 100%;
-    --card-foreground: 20 40% 12%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 20 40% 12%;
-    --primary: 16 80% 38%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 30 25% 90%;
-    --secondary-foreground: 20 40% 18%;
-    --muted: 30 20% 88%;
-    --muted-foreground: 20 15% 38%;
-    --accent: 38 92% 50%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%;
-    --border: 30 20% 84%;
-    --input: 30 20% 84%;
-    --ring: 16 80% 38%;
-    --radius: 1.125rem;
-    --chart-1: 16 80% 38%;
-    --chart-2: 38 92% 50%;
-    --chart-3: 12 75% 45%;
-    --chart-4: 200 65% 45%;
-    --chart-5: 142 71% 45%;
-  }
-  .dark:root {
-    --background: 20 30% 6%;
-    --foreground: 30 25% 98%;
-    --card: 20 25% 11%;
-    --card-foreground: 30 25% 98%;
-    --popover: 20 25% 14%;
-    --popover-foreground: 30 25% 98%;
-    --primary: 20 90% 58%;
-    --primary-foreground: 20 30% 6%;
-    --secondary: 20 20% 16%;
-    --secondary-foreground: 30 25% 98%;
-    --muted: 20 20% 16%;
-    --muted-foreground: 30 15% 65%;
-    --accent: 38 92% 58%;
-    --accent-foreground: 20 30% 6%;
-    --destructive: 0 84% 60%;
-    --border: 20 20% 20%;
-    --input: 20 20% 20%;
-    --ring: 20 90% 58%;
-    --chart-1: 20 90% 58%;
-    --chart-2: 38 92% 58%;
-    --chart-3: 12 75% 55%;
-    --chart-4: 200 65% 55%;
-    --chart-5: 142 71% 45%;
-  }
-  */
 }

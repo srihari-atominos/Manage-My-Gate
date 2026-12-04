@@ -110,15 +110,15 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
         {/* Money */}
         <View className="flex-row items-end justify-between">
           <View className="gap-0.5">
-            <Text className="text-[11px] text-muted-foreground">{t('amenity_payment_total', 'Total')}</Text>
+            <Text className="text-2xs text-muted-foreground">{t('amenity_payment_total', 'Total')}</Text>
             <Text className="text-sm font-semibold text-foreground">{total > 0 ? formatAmenityAmount(total) : t('amenity_payment_free', 'Free')}</Text>
           </View>
           <View className="gap-0.5 items-center">
-            <Text className="text-[11px] text-muted-foreground">{t('amenity_payment_paid', 'Paid')}</Text>
+            <Text className="text-2xs text-muted-foreground">{t('amenity_payment_paid', 'Paid')}</Text>
             <Text className="text-sm font-semibold text-foreground">{formatAmenityAmount(paid)}</Text>
           </View>
           <View className="gap-0.5 items-end">
-            <Text className="text-[11px] text-muted-foreground">
+            <Text className="text-2xs text-muted-foreground">
               {refunded > 0 ? t('amenity_ledger_refunded', 'Refunded') : t('amenity_payment_balance', 'Balance due')}
             </Text>
             <Text className={cn('text-sm font-bold', due > 0 ? 'text-status-warning' : 'text-foreground')}>

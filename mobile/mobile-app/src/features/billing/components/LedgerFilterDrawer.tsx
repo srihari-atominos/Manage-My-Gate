@@ -176,7 +176,7 @@ export const LedgerFilterDrawer: React.FC<LedgerFilterDrawerProps> = ({
 
       {/* DatePicker inputs for Start and End Date */}
       {datePreset === 'CUSTOM' || startDate || endDate ? (
-        <View className="gap-2.5 pt-2 border-t border-border/40 mt-1">
+        <View className="gap-2.5 pt-2 border-t border-border mt-1">
           <DatePicker
             label={t('start_date_label', 'Start Date')}
             value={startDate ? new Date(`${startDate}T00:00:00`) : null}

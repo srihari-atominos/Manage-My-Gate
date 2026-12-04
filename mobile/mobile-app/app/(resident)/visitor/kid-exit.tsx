@@ -1,7 +1,9 @@
 import React from 'react';
 import FeatureDetailScreen from '@/components/dashboard/FeatureDetailScreen';
+import { useTheme } from '@/lib/theme';
 
 export default function KidExitScreen() {
+  const { colors } = useTheme();
   return (
     <FeatureDetailScreen
       title="Kid Exit Approval"
@@ -9,7 +11,7 @@ export default function KidExitScreen() {
       sharedSlice="visitorSlice.js"
       permission="visitor:resident"
       iconName="Baby"
-      iconColor="#f43f5e"
+      iconColor={colors.danger}
       noticeBadge="Parental Control Module"
       description="Grant parental gate exit permission and receive instant alerts when children exit the community gate."
     />

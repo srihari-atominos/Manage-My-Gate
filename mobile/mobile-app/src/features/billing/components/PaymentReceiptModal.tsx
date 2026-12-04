@@ -131,11 +131,11 @@ export function PaymentReceiptModal({
       <View className="py-2 pb-3 gap-4">
         {/* Verification Pending Header Box */}
         {isVerificationPending ? (
-          <View testID="receipt-verification-pending-box" className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-5 items-center justify-center">
-            <View className="w-12 h-12 rounded-full bg-amber-500/20 items-center justify-center mb-2">
-              <Icon as={Clock} size={28} className="text-amber-500" />
+          <View testID="receipt-verification-pending-box" className="bg-warning-soft border border-warning/20 rounded-2xl p-5 items-center justify-center">
+            <View className="w-14 h-14 rounded-full bg-card items-center justify-center mb-3">
+              <Icon as={Clock} size={28} className="text-warning" />
             </View>
-            <Text className="font-extrabold text-lg text-foreground text-center">
+            <Text className="font-bold text-lg text-foreground text-center">
               Payment Acknowledgment
             </Text>
             <Text className="text-xs text-muted-foreground text-center mt-1">
@@ -147,23 +147,23 @@ export function PaymentReceiptModal({
                 label="VERIFICATION PENDING"
                 variant="warning"
               />
-              <View className="bg-amber-500/20 px-2.5 py-0.5 rounded-full">
-                <Text className="text-[11px] font-bold text-amber-800 dark:text-amber-200">
+              <View className="bg-card px-2.5 py-1 rounded-full">
+                <Text className="text-2xs font-bold text-warning">
                   Not yet settled.
                 </Text>
               </View>
             </View>
-            <Text className="text-xs text-amber-600 dark:text-amber-400 text-center mt-2.5 px-2">
+            <Text className="text-xs text-warning text-center mt-2.5 px-2">
               Your payment submission is awaiting admin verification. Funds will be credited once verified.
             </Text>
           </View>
         ) : isRejected ? (
-          <View testID="receipt-rejected-box" className="bg-destructive/10 border border-destructive/30 rounded-2xl p-5 items-center justify-center">
-            <View className="w-12 h-12 rounded-full bg-destructive/20 items-center justify-center mb-2">
-              <Icon as={AlertCircle} size={28} className="text-destructive" />
+          <View testID="receipt-rejected-box" className="bg-danger-soft border border-danger/20 rounded-2xl p-5 items-center justify-center">
+            <View className="w-14 h-14 rounded-full bg-card items-center justify-center mb-3">
+              <Icon as={AlertCircle} size={28} className="text-danger" />
             </View>
             <Text
-              className="font-extrabold text-lg text-foreground text-center"
+              className="font-bold text-lg text-foreground text-center"
               // Keep the receipt-state heading distinct from the explanatory
               // sentence below. The automatic raw-text translator otherwise
               // resolves this heading to the same sentence as the status pill.
@@ -180,25 +180,25 @@ export function PaymentReceiptModal({
                 label="REJECTED"
                 variant="danger"
               />
-              <View className="bg-destructive/20 px-2.5 py-0.5 rounded-full">
-                <Text skipTranslate className="text-[11px] font-bold text-destructive">
+              <View className="bg-card px-2.5 py-1 rounded-full">
+                <Text skipTranslate className="text-2xs font-bold text-danger">
                   Payment submission rejected.
                 </Text>
               </View>
             </View>
             {(invoice.offlinePayment?.rejectionReason || invoice.rejectionReason) ? (
-              <Text className="text-xs text-destructive text-center mt-2 px-2">
+              <Text className="text-xs text-danger text-center mt-2 px-2">
                 {`Reason: ${invoice.offlinePayment?.rejectionReason || invoice.rejectionReason}`}
               </Text>
             ) : null}
           </View>
         ) : (
           /* Success / Paid Header Box */
-          <View className="bg-status-success/10 border border-status-success/30 rounded-2xl p-5 items-center justify-center">
-            <View className="w-12 h-12 rounded-full bg-status-success/20 items-center justify-center mb-2">
-              <Icon as={CheckCircle2} size={28} className="text-status-success" />
+          <View className="bg-success-soft border border-success/20 rounded-2xl p-5 items-center justify-center">
+            <View className="w-14 h-14 rounded-full bg-card items-center justify-center mb-3">
+              <Icon as={CheckCircle2} size={28} className="text-success" />
             </View>
-            <Text className="font-extrabold text-lg text-foreground text-center">
+            <Text className="font-bold text-lg text-foreground text-center">
               {isFullyPaid ? 'Payment Completed!' : 'Partial Payment Received!'}
             </Text>
             <Text className="text-xs text-muted-foreground text-center mt-1">
@@ -211,7 +211,7 @@ export function PaymentReceiptModal({
                 variant={isFullyPaid ? 'success' : 'warning'}
               />
               {!isFullyPaid ? (
-                <Text className="text-xs font-bold text-amber-600 dark:text-amber-400">
+                <Text className="text-xs font-bold text-warning">
                   Remaining: ₹{remainingDue.toLocaleString('en-IN')}
                 </Text>
               ) : null}
@@ -221,7 +221,7 @@ export function PaymentReceiptModal({
 
         {/* Offline Reference if available */}
         {offlineRef ? (
-          <View className="bg-muted/40 border border-border/60 rounded-xl p-3 flex-row justify-between items-center">
+          <View className="bg-muted rounded-xl p-3 flex-row justify-between items-center">
             <Text className="text-xs text-muted-foreground font-medium">Payment Reference / UTR</Text>
             <Text className="text-xs font-mono font-bold text-foreground">
               {offlineRef}
@@ -230,7 +230,7 @@ export function PaymentReceiptModal({
         ) : null}
 
         {/* Assessment Purpose Card */}
-        <View className="bg-muted/40 border border-border/60 rounded-xl p-3.5 gap-1.5">
+        <View className="bg-muted rounded-xl p-3.5 gap-1.5">
           <Text className="text-xs text-muted-foreground font-medium">Assessment Purpose</Text>
           <Text className="font-bold text-sm text-foreground">{assessmentTitle}</Text>
           <Text className="text-xs text-muted-foreground">
@@ -240,8 +240,8 @@ export function PaymentReceiptModal({
 
         {/* Invoice PDF Actions (Only for settled payments per Phase 5 Section 20) */}
         {!isVerificationPending && !isRejected ? (
-          <View className="bg-card border border-border rounded-xl p-4 gap-3">
-            <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <View className="gap-3">
+            <Text className="text-micro font-bold text-muted-foreground uppercase tracking-widest">
               Statement & Invoice Documents
             </Text>
 
@@ -249,20 +249,20 @@ export function PaymentReceiptModal({
               <Button
                 variant="outline"
                 size="default"
-                className="flex-1 flex-row items-center justify-center gap-2 border-primary/40 bg-primary/10 min-h-[44px]"
+                className="flex-1 flex-row items-center justify-center gap-2"
                 onPress={() => handlePdfAction('print')}
                 disabled={isExporting}
                 accessibilityRole="button"
                 accessibilityLabel="View PDF Invoice"
               >
-                <Icon as={Printer} size={16} className="text-primary" />
-                <Text className="text-primary font-bold text-sm">View PDF</Text>
+                <Icon as={Printer} size={16} className="text-foreground" />
+                <Text className="text-foreground font-bold text-sm">View PDF</Text>
               </Button>
 
               <Button
                 variant="default"
                 size="default"
-                className="flex-1 flex-row items-center justify-center gap-2 bg-primary min-h-[44px]"
+                className="flex-1 flex-row items-center justify-center gap-2"
                 onPress={() => handlePdfAction('download')}
                 disabled={isExporting}
                 accessibilityRole="button"
@@ -274,7 +274,7 @@ export function PaymentReceiptModal({
             </View>
           </View>
         ) : isVerificationPending ? (
-          <View className="bg-muted/30 border border-border/70 rounded-xl p-3.5 items-center">
+          <View className="bg-muted rounded-xl p-3.5 items-center">
             <Text className="text-xs text-muted-foreground text-center">
               Official settled statement will be available once administrative verification is complete.
             </Text>

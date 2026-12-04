@@ -45,7 +45,7 @@ export default function InviteRedirectScreen() {
   }, [params, router, isAuthenticated, acceptInvitation, isProcessing]);
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFF8EF' }}>
+    <View className="flex-1 items-center justify-center bg-background">
       <AppLoader variant="block" />
     </View>
   );

@@ -4,6 +4,7 @@ import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
 import { ContactRound, MessageSquare } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 interface DirectoryBannerCardProps {
   showQuickPills?: boolean;
@@ -18,6 +19,7 @@ export const DirectoryBannerCard: React.FC<DirectoryBannerCardProps> = ({
 }) => {
   const router = useRouter();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const cardWidth = Math.min(windowWidth - 32, 560);
   const cardHeight = Math.round((cardWidth - 8) * (732 / 1600));
@@ -34,11 +36,12 @@ export const DirectoryBannerCard: React.FC<DirectoryBannerCardProps> = ({
         activeOpacity={0.92}
         onPress={handlePress}
         disabled={!onExplorePress}
+        accessibilityRole="button"
         style={{ width: cardWidth, alignSelf: 'center' }}
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="rounded-3xl overflow-hidden border border-border/70 shadow-xs bg-card relative self-center"
+          className="relative self-center overflow-hidden rounded-3xl border border-border/60 bg-card shadow-xs"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_directory.png')}
@@ -52,23 +55,23 @@ export const DirectoryBannerCard: React.FC<DirectoryBannerCardProps> = ({
 
       {/* Quick Action Navigation Strip */}
       {showQuickPills && (
-        <View className="flex-row items-center justify-between gap-2 mt-2 px-1">
+        <View className="mt-2 flex-row items-center justify-between gap-2 px-1">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/directory' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Residents Directory"
           >
-            <ContactRound size={14} className="text-emerald-600 dark:text-emerald-400" />
+            <ContactRound size={16} color={colors.success} />
             <Text className="text-xs font-bold text-foreground">Residents</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/notes' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Community Notes"
           >
-            <MessageSquare size={14} className="text-primary" />
+            <MessageSquare size={16} color={colors.primary} />
             <Text className="text-xs font-bold text-foreground">Notes</Text>
           </TouchableOpacity>
         </View>

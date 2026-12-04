@@ -4,7 +4,11 @@ import { useSelector } from 'react-redux';
 import { useRouter, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
 import { Receipt, RotateCcw, Plus, CreditCard, ChevronRight, FileDown, FileSpreadsheet, FileText, X, CheckCircle2 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useTheme } from '@/lib/theme/useTheme';
+import { useResponsive } from '@/lib/theme/responsive';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
+import { KPICard as StatCard } from '@/components/ui/KPICard';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -36,6 +40,9 @@ const readable = (value: unknown) => String(value || '').replace(/_/g, ' ');
 
 export default function ExpensesScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const { isTablet } = useResponsive();
+  const listColumns = isTablet ? 2 : 1;
   const { refresh, period: routePeriod } = useLocalSearchParams<{ refresh?: string; period?: string }>();
   const pathname = usePathname();
   const { user } = useAuth();
@@ -311,31 +318,34 @@ export default function ExpensesScreen() {
 
   const header = useMemo(
     () => (
-      <View className="gap-3 pb-2">
-        <KPIDashboardStrip
-          layout="grid2x2"
-          loading={loading && summary?.totalExpenses == null}
-          cards={[
-            {
-              title: primaryKpiTitle,
-              value: formatCurrency(summary?.totalExpenses),
-              iconName: 'Receipt',
-            },
-            {
-              title: 'Recorded as Paid',
-              value: formatCurrency(summary?.recordedPaid),
-              iconName: 'CreditCard',
-              variant: 'success',
-            },
-            {
-              title: 'Unpaid Balance',
-              value: formatCurrency(summary?.unpaidBalance),
-              iconName: 'AlertCircle',
-              variant: 'warning',
-            },
-            fourthKpiCard,
-          ]}
-        />
+      <View className="gap-4 pb-1">
+        {loading && summary?.totalExpenses == null ? (
+          <KPIDashboardStrip layout="grid2x2" loading cards={[]} />
+        ) : (
+          <AdaptiveGrid columns={{ phone: 2, tablet: 4 }}>
+            <StatCard
+              className="w-full"
+              title={primaryKpiTitle}
+              value={formatCurrency(summary?.totalExpenses)}
+              iconName="Receipt"
+            />
+            <StatCard
+              className="w-full"
+              title="Recorded as Paid"
+              value={formatCurrency(summary?.recordedPaid)}
+              iconName="CreditCard"
+              variant="success"
+            />
+            <StatCard
+              className="w-full"
+              title="Unpaid Balance"
+              value={formatCurrency(summary?.unpaidBalance)}
+              iconName="AlertCircle"
+              variant="warning"
+            />
+            <StatCard className="w-full" {...fourthKpiCard} />
+          </AdaptiveGrid>
+        )}
 
         {/* Action Buttons Row */}
         <View className="flex-row gap-2.5">
@@ -359,7 +369,7 @@ export default function ExpensesScreen() {
                 onPress={() =>
                   router.push('/(resident)/admin/billing/expenses/pay-online' as any)
                 }
-                className="w-full shadow-xs px-2.5"
+                className="w-full px-2.5"
                 textClassName="text-xs font-bold leading-tight"
               >
                 Pay Online
@@ -391,17 +401,18 @@ export default function ExpensesScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             className="flex-row py-0.5"
-            contentContainerClassName="gap-1.5 items-center pe-4"
+            contentContainerClassName="gap-2 items-center pe-4"
           >
             {search ? (
               <Pressable
                 onPress={() => setSearch('')}
                 accessibilityRole="button"
                 accessibilityLabel={`Clear search ${search}`}
-                className="flex-row items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-2 py-1 active:opacity-75"
+                hitSlop={6}
+                className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
-                <Text className="text-[11px] font-medium text-primary">Search: "{search}"</Text>
-                <X size={12} className="text-primary" />
+                <Text className="text-2xs font-semibold text-primary-ink">Search: "{search}"</Text>
+                <X size={13} className="text-primary-ink" />
               </Pressable>
             ) : null}
             {category ? (
@@ -409,10 +420,11 @@ export default function ExpensesScreen() {
                 onPress={() => setCategory('')}
                 accessibilityRole="button"
                 accessibilityLabel={`Clear category ${category}`}
-                className="flex-row items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-2 py-1 active:opacity-75"
+                hitSlop={6}
+                className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
-                <Text className="text-[11px] font-medium text-primary">Category: {category}</Text>
-                <X size={12} className="text-primary" />
+                <Text className="text-2xs font-semibold text-primary-ink">Category: {category}</Text>
+                <X size={13} className="text-primary-ink" />
               </Pressable>
             ) : null}
             {expenseType ? (
@@ -420,10 +432,11 @@ export default function ExpensesScreen() {
                 onPress={() => setExpenseType('')}
                 accessibilityRole="button"
                 accessibilityLabel={`Clear type ${readable(expenseType)}`}
-                className="flex-row items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-2 py-1 active:opacity-75"
+                hitSlop={6}
+                className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
-                <Text className="text-[11px] font-medium text-primary">Type: {readable(expenseType)}</Text>
-                <X size={12} className="text-primary" />
+                <Text className="text-2xs font-semibold text-primary-ink">Type: {readable(expenseType)}</Text>
+                <X size={13} className="text-primary-ink" />
               </Pressable>
             ) : null}
             {startDate && endDate ? (
@@ -436,10 +449,11 @@ export default function ExpensesScreen() {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="Clear custom date filter"
-                className="flex-row items-center gap-1 rounded-lg bg-primary/10 border border-primary/20 px-2 py-1 active:opacity-75"
+                hitSlop={6}
+                className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
-                <Text className="text-[11px] font-medium text-primary">{startDate} to {endDate}</Text>
-                <X size={12} className="text-primary" />
+                <Text className="text-2xs font-semibold text-primary-ink">{startDate} to {endDate}</Text>
+                <X size={13} className="text-primary-ink" />
               </Pressable>
             ) : null}
           </ScrollView>
@@ -447,13 +461,13 @@ export default function ExpensesScreen() {
 
         {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
-        <View className="flex-row items-center justify-between px-0.5 pt-1">
-          <View className="flex-row items-center gap-1.5">
-            <Text className="text-sm font-bold text-foreground">
+        <View className="flex-row items-center justify-between pt-3">
+          <View className="flex-row items-center gap-2 flex-1 min-w-0">
+            <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
               Expense Records
             </Text>
             <View className="rounded-full bg-muted px-2 py-0.5">
-              <Text className="text-[11px] font-bold text-muted-foreground">
+              <Text className="text-2xs font-bold text-muted-foreground">
                 {data.length}
               </Text>
             </View>
@@ -465,12 +479,12 @@ export default function ExpensesScreen() {
             disabled={isExporting}
             accessibilityRole="button"
             accessibilityLabel="Export Expense Records"
-            className="h-8 px-2.5 rounded-xl border border-border bg-card flex-row items-center justify-center gap-1.5 active:opacity-70 shadow-2xs"
+            className="min-h-touch px-3.5 rounded-xl border border-border bg-card flex-row items-center justify-center gap-1.5 active:bg-muted"
           >
             {isExporting ? (
-              <ActivityIndicator size="small" color="#5B5CE2" />
+              <ActivityIndicator size="small" color={colors.primary} />
             ) : (
-              <FileDown size={14} className="text-primary" />
+              <FileDown size={16} className="text-primary" />
             )}
             <Text className="text-xs font-semibold text-foreground">
               {isExporting ? 'Exporting…' : 'Export'}
@@ -486,6 +500,7 @@ export default function ExpensesScreen() {
       fourthKpiCard,
       loading,
       isExporting,
+      colors.primary,
       summary,
       canPayOnline,
       router,
@@ -514,7 +529,10 @@ export default function ExpensesScreen() {
         data={data}
         keyExtractor={(item: any) => String(item._id)}
         className="flex-1"
-        contentContainerClassName="gap-3 px-4 pb-28 pt-3"
+        key={`expenses-${listColumns}`}
+        numColumns={listColumns}
+        columnWrapperStyle={listColumns > 1 ? { gap: 12 } : undefined}
+        contentContainerClassName="gap-3 px-screen tablet:px-6 pb-28 pt-3"
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={header}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
@@ -555,7 +573,10 @@ export default function ExpensesScreen() {
             } as any);
 
           return (
-            <View className="rounded-2xl border border-border/80 bg-card p-4 shadow-2xs mb-1">
+            <View
+              className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+              style={listColumns > 1 ? { flex: 1, maxWidth: '50%' } : undefined}
+            >
               {/* Clickable Card Body leading to Details */}
               <Pressable
                 onPress={goToDetails}
@@ -564,28 +585,28 @@ export default function ExpensesScreen() {
                 className="active:opacity-80"
               >
                 {/* Top Row: Status Badge, Category Tag & Date */}
-                <View className="flex-row items-center justify-between gap-2 mb-2">
+                <View className="flex-row items-center justify-between gap-2 mb-3">
                   <View className="flex-row items-center gap-1.5 flex-1 min-w-0 me-1">
                     <StatusBadge label={badgeLabel} variant={badgeVariant} size="sm" dot />
                     {item.category ? (
                       <View className="rounded-md bg-muted px-2 py-0.5 shrink min-w-0 max-w-[60%]">
-                        <Text className="text-[11px] font-medium text-muted-foreground" numberOfLines={1}>
+                        <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                           {item.category}
                         </Text>
                       </View>
                     ) : null}
                   </View>
                   {formattedDate && (
-                    <Text className="text-[11px] text-muted-foreground shrink-0 font-medium">
+                    <Text className="text-2xs text-muted-foreground shrink-0 font-medium">
                       {formattedDate}
                     </Text>
                   )}
                 </View>
 
                 {/* Middle Row: Expense Name, Subtitle, and Amount */}
-                <View className="flex-row items-start justify-between gap-3 mb-1.5">
+                <View className="flex-row items-start justify-between gap-3">
                   <View className="flex-1 min-w-0">
-                    <Text className="font-bold text-foreground text-sm leading-snug" numberOfLines={2}>
+                    <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
                       {item.name}
                     </Text>
                     <Text className="mt-0.5 text-xs text-muted-foreground capitalize" numberOfLines={1}>
@@ -595,14 +616,14 @@ export default function ExpensesScreen() {
                   </View>
                   <View className="items-end shrink-0 ps-1">
                     <Text
-                      className="font-extrabold text-foreground text-base tracking-tight"
+                      className="text-base font-semibold text-foreground"
                       numberOfLines={1}
                       adjustsFontSizeToFit
                       minimumFontScale={0.8}
                     >
                       {formatCurrency(item.totalAmount)}
                     </Text>
-                    <Text className="text-[10px] text-muted-foreground font-mono">
+                    <Text className="mt-0.5 text-2xs text-muted-foreground font-mono">
                       {item.expenseNumber}
                     </Text>
                   </View>
@@ -610,14 +631,14 @@ export default function ExpensesScreen() {
               </Pressable>
 
               {/* Bottom Row: Settlement Breakdown & Details Affordance (Sibling View, NOT nested in button) */}
-              <View className="mt-2.5 flex-row items-center justify-between border-t border-border/60 pt-2.5 gap-2">
+              <View className="mt-3 flex-row items-center justify-between border-t border-border pt-3 gap-2">
                 <View className="flex-row items-center gap-2.5 flex-wrap flex-1 min-w-0">
                   <Text className="text-xs text-muted-foreground" numberOfLines={1}>
                     Paid: <Text className="font-semibold text-foreground">{formatCurrency(item.recordedPaidAmount)}</Text>
                   </Text>
                   {Number(item.outstandingAmount || 0) > 0 && (
                     <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-                      Due: <Text className="font-semibold text-rose-600 dark:text-rose-400">{formatCurrency(item.outstandingAmount)}</Text>
+                      Due: <Text className="font-semibold text-danger">{formatCurrency(item.outstandingAmount)}</Text>
                     </Text>
                   )}
                 </View>
@@ -627,10 +648,11 @@ export default function ExpensesScreen() {
                       onPress={() => setSelectedExpenseForMarkPaid(item)}
                       accessibilityRole="button"
                       accessibilityLabel={`Mark expense ${item.name} as paid`}
-                      className="flex-row items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-600/10 border border-emerald-600/25 active:opacity-75"
+                      hitSlop={8}
+                      className="min-h-[36px] flex-row items-center gap-1.5 px-3 rounded-lg bg-success-soft active:opacity-75"
                     >
-                      <CheckCircle2 size={12} className="text-emerald-600 dark:text-emerald-400" />
-                      <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                      <CheckCircle2 size={14} className="text-success" />
+                      <Text className="text-xs font-bold text-success">
                         Mark Paid
                       </Text>
                     </Pressable>
@@ -639,10 +661,11 @@ export default function ExpensesScreen() {
                     onPress={goToDetails}
                     accessibilityRole="button"
                     accessibilityLabel="View Details"
-                    className="flex-row items-center gap-1 active:opacity-70 py-0.5"
+                    hitSlop={10}
+                    className="min-h-[36px] flex-row items-center gap-0.5 active:opacity-70"
                   >
-                    <Text className="text-xs font-semibold text-primary">Details</Text>
-                    <ChevronRight size={14} className="text-primary" />
+                    <Text className="text-xs font-semibold text-primary-ink">Details</Text>
+                    <ChevronRight size={14} className="text-primary-ink" />
                   </Pressable>
                 </View>
               </View>
@@ -689,11 +712,13 @@ export default function ExpensesScreen() {
       >
         <View className="p-4 gap-3">
           {/* Export Scope Selector (All Time vs Current Filter) */}
-          <View className="flex-row rounded-xl bg-muted/60 p-1">
+          <View className="flex-row rounded-xl bg-muted p-1">
             <Pressable
               onPress={() => setExportScope('ALL_TIME')}
-              className={`flex-1 py-2 items-center justify-center rounded-lg ${
-                exportScope === 'ALL_TIME' ? 'bg-card shadow-sm border border-border' : ''
+              accessibilityRole="button"
+              accessibilityState={{ selected: exportScope === 'ALL_TIME' }}
+              className={`flex-1 min-h-touch px-2 items-center justify-center rounded-lg ${
+                exportScope === 'ALL_TIME' ? 'bg-card shadow-xs' : ''
               }`}
             >
               <Text
@@ -701,7 +726,7 @@ export default function ExpensesScreen() {
                 adjustsFontSizeToFit
                 minimumFontScale={0.8}
                 className={`text-xs font-semibold ${
-                  exportScope === 'ALL_TIME' ? 'text-primary' : 'text-muted-foreground'
+                  exportScope === 'ALL_TIME' ? 'text-foreground' : 'text-muted-foreground'
                 }`}
               >
                 All Expenses (All Time)
@@ -709,8 +734,10 @@ export default function ExpensesScreen() {
             </Pressable>
             <Pressable
               onPress={() => setExportScope('CURRENT_FILTER')}
-              className={`flex-1 py-2 items-center justify-center rounded-lg ${
-                exportScope === 'CURRENT_FILTER' ? 'bg-card shadow-sm border border-border' : ''
+              accessibilityRole="button"
+              accessibilityState={{ selected: exportScope === 'CURRENT_FILTER' }}
+              className={`flex-1 min-h-touch px-2 items-center justify-center rounded-lg ${
+                exportScope === 'CURRENT_FILTER' ? 'bg-card shadow-xs' : ''
               }`}
             >
               <Text
@@ -718,7 +745,7 @@ export default function ExpensesScreen() {
                 adjustsFontSizeToFit
                 minimumFontScale={0.8}
                 className={`text-xs font-semibold ${
-                  exportScope === 'CURRENT_FILTER' ? 'text-primary' : 'text-muted-foreground'
+                  exportScope === 'CURRENT_FILTER' ? 'text-foreground' : 'text-muted-foreground'
                 }`}
               >
                 Current View Filter
@@ -727,52 +754,52 @@ export default function ExpensesScreen() {
           </View>
 
           {/* Active Filter Parameters Summary Card */}
-          <View className="rounded-2xl border border-border/80 bg-muted/40 p-3.5 gap-2">
+          <View className="rounded-xl bg-muted p-3.5 gap-2.5">
             <View className="flex-row items-center justify-between">
               <Text className="text-xs font-bold text-foreground">
                 {exportScope === 'ALL_TIME' ? 'Export Scope' : 'Active Filter Parameters'}
               </Text>
-              <Text className="text-xs font-semibold text-primary">
+              <Text className="text-xs font-semibold text-primary-ink">
                 {exportScope === 'ALL_TIME' ? 'All Community Records' : `${data.length} records in view`}
               </Text>
             </View>
             <View className="flex-row flex-wrap gap-1.5">
-              <View className="rounded-md bg-card px-2 py-1 border border-border/60">
-                <Text className="text-[11px] font-medium text-muted-foreground">
+              <View className="rounded-md bg-card px-2 py-1">
+                <Text className="text-2xs font-medium text-muted-foreground">
                   Scope: <Text className="font-bold text-foreground">{exportScope === 'ALL_TIME' ? 'All Time (Every Expense)' : periodDisplayNames[period] || period}</Text>
                 </Text>
               </View>
               {exportScope === 'CURRENT_FILTER' && status ? (
-                <View className="rounded-md bg-card px-2 py-1 border border-border/60">
-                  <Text className="text-[11px] font-medium text-muted-foreground">
+                <View className="rounded-md bg-card px-2 py-1">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     Status: <Text className="font-bold text-foreground">{readable(status)}</Text>
                   </Text>
                 </View>
               ) : null}
               {exportScope === 'CURRENT_FILTER' && category ? (
-                <View className="rounded-md bg-card px-2 py-1 border border-border/60">
-                  <Text className="text-[11px] font-medium text-muted-foreground">
+                <View className="rounded-md bg-card px-2 py-1">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     Category: <Text className="font-bold text-foreground">{category}</Text>
                   </Text>
                 </View>
               ) : null}
               {exportScope === 'CURRENT_FILTER' && expenseType ? (
-                <View className="rounded-md bg-card px-2 py-1 border border-border/60">
-                  <Text className="text-[11px] font-medium text-muted-foreground">
+                <View className="rounded-md bg-card px-2 py-1">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     Type: <Text className="font-bold text-foreground">{readable(expenseType)}</Text>
                   </Text>
                 </View>
               ) : null}
               {exportScope === 'CURRENT_FILTER' && (startDate || endDate) ? (
-                <View className="rounded-md bg-card px-2 py-1 border border-border/60">
-                  <Text className="text-[11px] font-medium text-muted-foreground">
+                <View className="rounded-md bg-card px-2 py-1">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     Dates: <Text className="font-bold text-foreground">{startDate || 'Start'} to {endDate || 'End'}</Text>
                   </Text>
                 </View>
               ) : null}
               {exportScope === 'CURRENT_FILTER' && search ? (
-                <View className="rounded-md bg-card px-2 py-1 border border-border/60">
-                  <Text className="text-[11px] font-medium text-muted-foreground">
+                <View className="rounded-md bg-card px-2 py-1">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     Search: <Text className="font-bold text-foreground">"{search}"</Text>
                   </Text>
                 </View>
@@ -787,15 +814,15 @@ export default function ExpensesScreen() {
               handleExportCSV();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-border bg-card flex-row items-center gap-3 active:opacity-80"
+            className="p-3.5 rounded-2xl border border-border/60 bg-card flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download CSV report"
           >
-            <View className="size-10 rounded-xl bg-primary/10 items-center justify-center">
+            <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
               <FileDown size={20} className="text-primary" />
             </View>
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-foreground">CSV Spreadsheet (.csv)</Text>
+            <View className="flex-1 min-w-0">
+              <Text className="text-sm font-semibold text-foreground">CSV Spreadsheet (.csv)</Text>
               <Text className="text-xs text-muted-foreground mt-0.5">
                 Comma-separated file with filter metadata for Excel and data pipelines.
               </Text>
@@ -809,15 +836,15 @@ export default function ExpensesScreen() {
               handleExportExcel();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 flex-row items-center gap-3 active:opacity-80"
+            className="p-3.5 rounded-2xl border border-border/60 bg-card flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download Excel workbook"
           >
-            <View className="size-10 rounded-xl bg-emerald-500/10 items-center justify-center">
-              <FileSpreadsheet size={20} className="text-emerald-600 dark:text-emerald-400" />
+            <View className="h-11 w-11 rounded-xl bg-success-soft items-center justify-center">
+              <FileSpreadsheet size={20} className="text-success" />
             </View>
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-foreground">Microsoft Excel (.xlsx)</Text>
+            <View className="flex-1 min-w-0">
+              <Text className="text-sm font-semibold text-foreground">Microsoft Excel (.xlsx)</Text>
               <Text className="text-xs text-muted-foreground mt-0.5">
                 Formatted workbook with filter summary sheet and styled expense table.
               </Text>
@@ -831,15 +858,15 @@ export default function ExpensesScreen() {
               handleExportPDF();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl border border-rose-500/30 bg-rose-50/50 dark:bg-rose-950/20 flex-row items-center gap-3 active:opacity-80"
+            className="p-3.5 rounded-2xl border border-border/60 bg-card flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download PDF report"
           >
-            <View className="size-10 rounded-xl bg-rose-500/10 items-center justify-center">
-              <FileText size={20} className="text-rose-600 dark:text-rose-400" />
+            <View className="h-11 w-11 rounded-xl bg-danger-soft items-center justify-center">
+              <FileText size={20} className="text-danger" />
             </View>
-            <View className="flex-1">
-              <Text className="text-sm font-bold text-foreground">PDF Document (.pdf)</Text>
+            <View className="flex-1 min-w-0">
+              <Text className="text-sm font-semibold text-foreground">PDF Document (.pdf)</Text>
               <Text className="text-xs text-muted-foreground mt-0.5">
                 Printable community expense report with active filter header and itemized totals.
               </Text>

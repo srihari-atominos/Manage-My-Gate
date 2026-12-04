@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Pin, CheckSquare, Users, Shield, BarChart2, Clock } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 export interface EngagementCardItem {
   id: string;
@@ -49,6 +50,7 @@ export const EngagementCard: React.FC<EngagementCardProps> = ({
   className = '',
 }) => {
   const { t, tCategoryName, translateText } = useTranslation();
+  const { colors } = useTheme();
   const isNotice = item.type === 'NOTICE';
 
   const getAudienceLabel = (targetAudience?: any): string => {
@@ -107,8 +109,8 @@ export const EngagementCard: React.FC<EngagementCardProps> = ({
       subtitle={getSubtitleDisplay()}
       titleLines={2}
       leftIcon={isNotice ? 'Megaphone' : 'BarChart3'}
-      leftIconBgColor="rgba(234, 88, 12, 0.1)"
-      leftIconColor="#EA580C"
+      leftIconBgColor={isNotice ? undefined : colors.infoSoft}
+      leftIconColor={isNotice ? colors.primary : colors.info}
       status={{
         label: t(`status_${item.status.toLowerCase()}`, item.status),
         variant: getStatusBadgeVariant(item.status, item.priority),
@@ -120,59 +122,45 @@ export const EngagementCard: React.FC<EngagementCardProps> = ({
       className={className}
     >
       {/* Enhanced Secondary Meta Row */}
-      <View className="flex-row flex-wrap items-center gap-1.5 pt-2 mt-2 border-t border-border/40">
+      <View className="mt-3 flex-row flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">
         {/* Content Type Tag (Notice / Poll) */}
-        <View
-          className={`px-2 py-0.5 rounded-md border ${
-            isNotice
-              ? 'bg-orange-500/10 border-orange-500/25'
-              : 'bg-primary/10 border-primary/25'
-          }`}
-        >
-          <Text
-            className={`text-[10px] font-bold ${
-              isNotice ? 'text-orange-600 dark:text-orange-400' : 'text-primary'
-            }`}
-          >
+        <View className={`rounded-md px-2 py-1 ${isNotice ? 'bg-primary/10' : 'bg-info-soft'}`}>
+          <Text className={`text-2xs font-bold ${isNotice ? 'text-primary-ink' : 'text-info'}`}>
             {isNotice ? t('notice', 'Notice') : t('poll', 'Poll')}
           </Text>
         </View>
 
         {/* Pinned Pill */}
         {isNotice && item.isPinned ? (
-          <View className="flex-row items-center px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30">
-            <Icon as={Pin} size={11} className="text-amber-600 dark:text-amber-400 me-1" />
-            <Text className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
-              {t('pinned')}
-            </Text>
+          <View className="flex-row items-center gap-1 rounded-md bg-warning-soft px-2 py-1">
+            <Icon as={Pin} size={12} className="text-warning" />
+            <Text className="text-2xs font-bold text-warning">{t('pinned')}</Text>
           </View>
         ) : null}
 
         {/* Sign-off Required Pill */}
         {isNotice && item.requiresAcknowledgement ? (
-          <View className="flex-row items-center px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/30">
-            <Icon as={CheckSquare} size={11} className="text-blue-500 me-1" />
-            <Text className="text-[10px] font-bold text-blue-600 dark:text-blue-400">
-              {t('signoff_req')}
-            </Text>
+          <View className="flex-row items-center gap-1 rounded-md bg-info-soft px-2 py-1">
+            <Icon as={CheckSquare} size={12} className="text-info" />
+            <Text className="text-2xs font-bold text-info">{t('signoff_req')}</Text>
           </View>
         ) : null}
 
         {/* Target Audience Scope */}
-        <View className="flex-row items-center px-2 py-0.5 rounded-md bg-muted/60 border border-border/70">
-          <Icon as={Users} size={11} className="text-muted-foreground me-1" />
-          <Text className="text-[10px] font-medium text-foreground/80">{audienceLabel}</Text>
+        <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <Icon as={Users} size={12} className="text-muted-foreground" />
+          <Text className="text-2xs font-medium text-foreground">{audienceLabel}</Text>
         </View>
 
         {/* Poll Voting Mode */}
         {!isNotice ? (
-          <View className="flex-row items-center px-2 py-0.5 rounded-md bg-muted/60 border border-border/70">
+          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
             <Icon
               as={item.votingMode === 'ANONYMOUS' ? Shield : BarChart2}
-              size={11}
-              className="text-muted-foreground me-1"
+              size={12}
+              className="text-muted-foreground"
             />
-            <Text className="text-[10px] font-medium text-foreground/80">
+            <Text className="text-2xs font-medium text-foreground">
               {item.votingMode === 'ANONYMOUS' ? t('anonymous') : t('public')}
             </Text>
           </View>
@@ -180,9 +168,9 @@ export const EngagementCard: React.FC<EngagementCardProps> = ({
 
         {/* Expiry / Countdown Timer */}
         {expiryLabel ? (
-          <View className="flex-row items-center px-2 py-0.5 rounded-md bg-muted/40 ms-auto">
-            <Icon as={Clock} size={10} className="text-muted-foreground me-1" />
-            <Text className="text-[10px] font-medium text-muted-foreground">{expiryLabel}</Text>
+          <View className="ms-auto flex-row items-center gap-1 py-1">
+            <Icon as={Clock} size={12} className="text-muted-foreground" />
+            <Text className="text-2xs font-medium text-muted-foreground">{expiryLabel}</Text>
           </View>
         ) : null}
       </View>

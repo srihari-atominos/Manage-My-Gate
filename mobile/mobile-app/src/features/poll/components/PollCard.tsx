@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Heart } from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -71,7 +70,6 @@ export function PollCard({
     }
   };
 
-  const votingModeLabel = poll.votingMode === 'ONE_PER_UNIT' ? 'Per Unit' : 'Per User';
   const handlePress = canShowDetails ? (onPress || onViewDetails) : undefined;
 
   return (
@@ -92,7 +90,7 @@ export function PollCard({
     >
       {/* Poll Options Voting & Progress List */}
       {Array.isArray(poll.options) && poll.options.length > 0 && (
-        <View className="mt-1 gap-2">
+        <View className="mt-3 gap-2">
           {poll.options.map((option: any, index: number) => {
             const percentage = totalVotes > 0 ? Math.round(((option.votesCount || 0) / totalVotes) * 100) : 0;
             return (
@@ -128,39 +126,39 @@ export function PollCard({
       )}
 
       {/* Footer Details & Action CTA Row */}
-      <View className="mt-2.5 flex-row flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/30">
+      <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
         <View className="flex-row flex-wrap items-center gap-1.5">
           {helpfulCount > 0 && (
-            <View className="flex-row items-center px-2 py-0.5 rounded-md border bg-blue-500/10 border-blue-500/20">
-              <Text className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+            <View className="flex-row items-center rounded-md bg-muted px-2 py-1">
+              <Text className="text-2xs font-semibold text-foreground">
                 👍 {helpfulCount}
               </Text>
             </View>
           )}
           {importantCount > 0 && (
-            <View className="flex-row items-center px-2 py-0.5 rounded-md border bg-rose-500/10 border-rose-500/20">
-              <Text className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+            <View className="flex-row items-center rounded-md bg-muted px-2 py-1">
+              <Text className="text-2xs font-semibold text-foreground">
                 ❤️ {importantCount}
               </Text>
             </View>
           )}
           {thanksCount > 0 && (
-            <View className="flex-row items-center px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-500/20">
-              <Text className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+            <View className="flex-row items-center rounded-md bg-muted px-2 py-1">
+              <Text className="text-2xs font-semibold text-foreground">
                 🙏 {thanksCount}
               </Text>
             </View>
           )}
           {poll.quorumPercentage > 0 && (
-            <View className="bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
-              <Text className="text-[10px] text-muted-foreground font-medium">
+            <View className="rounded-md bg-muted px-2 py-1">
+              <Text className="text-2xs font-medium text-muted-foreground">
                 Quorum: {poll.quorumPercentage}%
               </Text>
             </View>
           )}
           {poll.isAnonymous && (
-            <View className="bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20">
-              <Text className="text-[10px] text-indigo-500 font-semibold">
+            <View className="rounded-md bg-info-soft px-2 py-1">
+              <Text className="text-2xs font-semibold text-info">
                 Anonymous
               </Text>
             </View>
@@ -168,24 +166,24 @@ export function PollCard({
         </View>
 
         {(canShowDetails || (isCreator && isCommunityAdmin)) && (
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
             {canShowDetails && handlePress && (
-              <Button variant="outline" size="sm" onPress={handlePress} className="h-8 px-3 rounded-lg">
+              <Button variant="outline" size="sm" onPress={handlePress}>
                 <Text className="text-xs font-semibold text-foreground">View Details</Text>
               </Button>
             )}
             {isCreator && isCommunityAdmin && poll.status === 'Draft' && onPublish && (
-              <Button variant="default" size="sm" onPress={onPublish} className="h-8 px-3 rounded-lg">
+              <Button variant="default" size="sm" onPress={onPublish}>
                 <Text className="text-xs font-semibold text-primary-foreground">Publish</Text>
               </Button>
             )}
             {isCreator && isCommunityAdmin && poll.status === 'Active' && onClose && (
-              <Button variant="secondary" size="sm" onPress={onClose} className="h-8 px-3 rounded-lg">
+              <Button variant="secondary" size="sm" onPress={onClose}>
                 <Text className="text-xs font-semibold text-secondary-foreground">Close Poll</Text>
               </Button>
             )}
             {isCreator && isCommunityAdmin && onDelete && (
-              <Button variant="destructive" size="sm" onPress={onDelete} className="h-8 px-3 rounded-lg">
+              <Button variant="destructive" size="sm" onPress={onDelete}>
                 <Text className="text-xs font-semibold text-destructive-foreground">Delete</Text>
               </Button>
             )}

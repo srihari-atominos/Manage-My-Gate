@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { cn } from '../../lib/utils';
 
 export interface PasswordStrengthIndicatorProps {
@@ -23,10 +24,10 @@ export const PasswordStrengthIndicator = ({
   const strengthLevel = Math.min(Math.floor(strength / 1.5), 3);
 
   const getStrengthColor = (level: number) => {
-    if (level === 0) return 'bg-slate-200 dark:bg-slate-800'; // Empty
-    if (strengthLevel === 1) return level <= 1 ? 'bg-red-500' : 'bg-slate-200 dark:bg-slate-800'; // Weak
-    if (strengthLevel === 2) return level <= 2 ? 'bg-amber-500' : 'bg-slate-200 dark:bg-slate-800'; // Fair/Good
-    return 'bg-emerald-500'; // Strong (3)
+    if (level === 0) return 'bg-border'; // Empty
+    if (strengthLevel === 1) return level <= 1 ? 'bg-danger' : 'bg-border'; // Weak
+    if (strengthLevel === 2) return level <= 2 ? 'bg-warning' : 'bg-border'; // Fair/Good
+    return 'bg-success'; // Strong (3)
   };
 
   const getStrengthText = () => {
@@ -37,9 +38,9 @@ export const PasswordStrengthIndicator = ({
   };
 
   const getStrengthTextColor = () => {
-    if (strengthLevel === 1) return 'text-red-500';
-    if (strengthLevel === 2) return 'text-amber-500';
-    return 'text-emerald-500';
+    if (strengthLevel === 1) return 'text-danger';
+    if (strengthLevel === 2) return 'text-warning';
+    return 'text-success';
   };
 
   return (
@@ -50,7 +51,7 @@ export const PasswordStrengthIndicator = ({
         <View className={cn('h-1.5 flex-1 rounded-full', getStrengthColor(3))} />
       </View>
       {password.length > 0 && (
-        <Text className={cn('text-xs text-right mt-1', getStrengthTextColor())}>
+        <Text className={cn('mt-1 text-right text-2xs font-semibold', getStrengthTextColor())}>
           {getStrengthText()}
         </Text>
       )}

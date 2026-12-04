@@ -26,28 +26,28 @@ export const LanguageSelector = ({
       <Pressable
         onPress={onPress}
         className={cn(
-          'flex-row items-center justify-between px-4 py-3.5 active:bg-muted/40',
+          'min-h-14 flex-row items-center justify-between px-4 py-3 active:bg-muted',
           className
         )}
         accessibilityRole="button"
         accessibilityLabel={`${t('language', 'Language')}, ${currentLanguage}`}
       >
         <View className="flex-row items-center flex-1 min-w-0">
-          <View className="me-3 h-9 w-9 items-center justify-center rounded-full bg-primary/10 border border-primary/20 shrink-0">
+          <View className="me-3 h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
             <Icon as={Globe} size={18} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
-            <Text className="text-sm font-semibold text-foreground font-sans" numberOfLines={1}>
+            <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
               {t('language', 'Language')}
             </Text>
-            <Text skipTranslate className="text-xs text-muted-foreground mt-0.5" numberOfLines={1}>
+            <Text skipTranslate className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
               {currentLanguage}
             </Text>
           </View>
         </View>
         <Icon as={ChevronRight} size={18} className="text-muted-foreground shrink-0 ms-2" />
       </Pressable>
-      {!isLast && <View className="h-px bg-border/60 mx-4" />}
+      {!isLast && <View className="ms-[68px] h-px bg-border" />}
     </>
   );
 };

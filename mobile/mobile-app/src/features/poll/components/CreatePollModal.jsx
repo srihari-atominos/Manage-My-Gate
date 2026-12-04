@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity, Alert } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { Plus, Trash2 } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Button } from '@/components/common/Button';
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme';
 import { useTranslation } from '@/src/utils/i18n';
 
 /**
@@ -26,6 +27,7 @@ export function CreatePollModal({
   loading = false,
 }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [question, setQuestion] = useState('');
   const [description, setDescription] = useState('');
   const [options, setOptions] = useState(['', '']);
@@ -142,8 +144,11 @@ export function CreatePollModal({
       <View className="py-2">
         {/* Validation error */}
         {Boolean(validationError) && (
-          <View className="bg-destructive/10 p-3 rounded-xl border border-destructive/20 mb-3">
-            <Text className="text-xs text-destructive font-semibold">{validationError}</Text>
+          <View
+            accessibilityRole="alert"
+            className="mb-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
+          >
+            <Text className="text-xs font-semibold text-danger">{validationError}</Text>
           </View>
         )}
 
@@ -174,19 +179,20 @@ export function CreatePollModal({
 
         {/* Options List */}
         <View className="mb-4">
-          <View className="flex-row items-center justify-between mb-1.5">
-            <Text className="text-sm font-medium text-foreground">
+          <View className="mb-1.5 flex-row items-center justify-between gap-2">
+            <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
               {t('poll_options', 'Poll Options')} (2 to 10) *
             </Text>
             {options.length < 10 && (
               <TouchableOpacity
                 onPress={handleAddOption}
-                className="flex-row items-center gap-1"
+                hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+                className="shrink-0 flex-row items-center gap-1"
                 accessibilityRole="button"
                 accessibilityLabel="Add Option"
               >
-                <Plus size={14} color="#2563eb" />
-                <Text className="text-xs font-semibold text-primary">{t('add_option', 'Add Option')}</Text>
+                <Plus size={16} color={colors.primaryInk} />
+                <Text className="text-xs font-semibold text-primary-ink">{t('add_option', 'Add Option')}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -204,11 +210,11 @@ export function CreatePollModal({
                 {options.length > 2 && (
                   <TouchableOpacity
                     onPress={() => handleRemoveOption(index)}
-                    className="p-2 rounded-lg bg-destructive/10 items-center justify-center"
+                    className="h-touch w-touch items-center justify-center rounded-xl bg-danger-soft"
                     accessibilityRole="button"
                     accessibilityLabel={`Remove Option ${index + 1}`}
                   >
-                    <Trash2 size={16} color="#dc2626" />
+                    <Trash2 size={18} color={colors.danger} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -274,20 +280,22 @@ export function CreatePollModal({
         <TouchableOpacity
           onPress={() => setIsAnonymous(!isAnonymous)}
           activeOpacity={0.7}
-          className="flex-row items-center justify-between p-3.5 rounded-xl border border-border bg-card mb-5"
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: isAnonymous }}
+          className="mb-5 min-h-touch flex-row items-center justify-between gap-3 rounded-xl border border-input bg-card p-3.5"
         >
-          <View className="flex-1 me-3">
-            <Text className="text-sm font-bold text-foreground">{t('anonymous_ballot', 'Anonymous Ballot')}</Text>
-            <Text className="text-xs text-muted-foreground">
+          <View className="min-w-0 flex-1">
+            <Text className="text-sm font-semibold text-foreground">{t('anonymous_ballot', 'Anonymous Ballot')}</Text>
+            <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
               {t('anonymous_voting_desc', 'Voter identities and choice selections remain encrypted & concealed')}
             </Text>
           </View>
           <View
-            className={`w-6 h-6 rounded-md border items-center justify-center ${
+            className={`h-6 w-6 shrink-0 items-center justify-center rounded-md border ${
               isAnonymous ? 'bg-primary border-primary' : 'border-muted-foreground'
             }`}
           >
-            {isAnonymous && <Text className="text-white text-xs font-bold">✓</Text>}
+            {isAnonymous && <Text className="text-xs font-bold text-primary-foreground">✓</Text>}
           </View>
         </TouchableOpacity>
 
@@ -299,15 +307,15 @@ export function CreatePollModal({
             onPress={onClose}
             disabled={loading}
           >
-            <Text className="font-bold text-foreground text-xs">{t('cancel', 'Cancel')}</Text>
+            <Text className="text-sm font-bold text-foreground">{t('cancel', 'Cancel')}</Text>
           </Button>
           <Button
-            variant="success"
+            variant="default"
             className="flex-1"
             onPress={handleSubmit}
             loading={loading}
           >
-            <Text className="font-bold text-white text-xs">{t('create_poll', 'Create Poll')}</Text>
+            <Text className="text-sm font-bold text-primary-foreground">{t('create_poll', 'Create Poll')}</Text>
           </Button>
         </View>
       </View>

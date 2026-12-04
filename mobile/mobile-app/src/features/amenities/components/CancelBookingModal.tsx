@@ -79,7 +79,7 @@ export function CancelBookingModal({
           </Button>
           <Button
             variant="destructive"
-            className="flex-1 bg-red-600 active:bg-red-700"
+            className="flex-1"
             onPress={handleConfirm}
             disabled={loading}
           >

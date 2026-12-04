@@ -1,24 +1,23 @@
 import React, { useState } from 'react';
-import { View, Text as RNText, TextInput as RNTextInput, Pressable, ActivityIndicator } from 'react-native';
+import { View, TextInput as RNTextInput, Pressable } from 'react-native';
 import {
   Users,
   Clock,
-  Sparkles,
   Check,
   CheckCircle2,
   MapPin,
-  Tag,
   ArrowUpRight,
   AlertCircle,
   PartyPopper,
   DoorOpen,
   Wrench,
-  ShieldCheck,
-  Layers,
   Image as ImageIcon,
   X,
 } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { useTheme } from '@/lib/theme';
 import { AttachmentPicker, Attachment } from '@/components/ui/AttachmentPicker';
 import { amenityManagementService, generateFacilityCode } from '@/src/features/amenities/services/amenityManagementService';
 import { mapAmenityCreationPayloadStrategy } from '@/src/features/amenities/utils/mapAmenityCreationPayloadStrategy';
@@ -67,6 +66,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
   onCreatedSuccess,
   onCancel,
 }) => {
+  const { colors } = useTheme();
   const categories = template.availableCategories || ['Pool & Spa', 'Gym & Fitness', 'Sports & Fitness', 'Club Lounge', 'General'];
   const capacityPresets = template.capacityPresets || [15, 25, 30, 50];
   const slotPresets = template.slotPresets || [30, 60, 90];
@@ -116,16 +116,16 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
   const getArchetypeIcon = () => {
     switch (template.archetype) {
       case 'EXCLUSIVE_HOURLY':
-        return <Clock size={16} className="text-primary" />;
+        return <Icon as={Clock} size={20} className="text-primary" />;
       case 'EVENT_SPACE':
-        return <PartyPopper size={16} className="text-primary" />;
+        return <Icon as={PartyPopper} size={20} className="text-primary" />;
       case 'ROOM_RESOURCE':
-        return <DoorOpen size={16} className="text-primary" />;
+        return <Icon as={DoorOpen} size={20} className="text-primary" />;
       case 'INVENTORY_TOOLS':
-        return <Wrench size={16} className="text-primary" />;
+        return <Icon as={Wrench} size={20} className="text-primary" />;
       case 'SHARED_CAPACITY':
       default:
-        return <Users size={16} className="text-primary" />;
+        return <Icon as={Users} size={20} className="text-primary" />;
     }
   };
 
@@ -202,119 +202,114 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
   // If successfully created, render the instant confirmation celebration card
   if (createdResult) {
     return (
-      <View className="mt-3 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl shadow-xs gap-3">
-        <View className="flex-row items-center gap-2">
-          <View className="w-8 h-8 rounded-full bg-emerald-500/20 items-center justify-center">
-            <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400" />
+      <View className="mt-3 gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="flex-row items-center gap-3">
+          <View className="h-11 w-11 items-center justify-center rounded-full bg-success-soft">
+            <Icon as={CheckCircle2} size={22} className="text-success" />
           </View>
-          <View className="flex-1">
-            <Text className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+          <View className="min-w-0 flex-1">
+            <Text className="text-sm font-bold text-foreground">
               Facility Created Successfully!
             </Text>
-            <Text className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">
+            <Text className="text-2xs font-medium text-muted-foreground">
               Active in Community Amenity Catalog
             </Text>
           </View>
-          <View className="bg-emerald-500/20 px-2.5 py-0.5 rounded-full border border-emerald-500/40">
-            <Text className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
+          <View className="shrink-0 rounded-full bg-success-soft px-2.5 py-1">
+            <Text className="text-2xs font-mono font-bold text-success">
               {createdResult.code || 'FACILITY-ACTIVE'}
             </Text>
           </View>
         </View>
 
-        <View className="bg-card/90 rounded-xl p-3 border border-border/80 gap-1.5">
+        <View className="gap-1.5 rounded-xl bg-muted p-3">
           <Text className="text-sm font-bold text-foreground">{createdResult.name || name}</Text>
           <Text className="text-xs text-muted-foreground">
             {isCustomCategory ? customCategoryText || 'Custom' : category} • Capacity: {isCustomCapacity ? customCapacityText : capacity} members • {isPaid ? `₹${rate}/slot` : 'Free'}
           </Text>
-          <Text className="text-[11px] text-muted-foreground">
+          <Text className="text-2xs text-muted-foreground">
             Hours: {openTime} to {closeTime} • Slot: {isCustomSlot ? customSlotText : slotDuration}m (+{isCustomBuffer ? customBufferText : bufferTime}m buffer)
           </Text>
           {attachments.length > 0 && (
-            <Text className="text-[10px] text-primary font-semibold">
+            <Text className="text-2xs font-semibold text-primary-ink">
               ✓ {attachments.length} photo{attachments.length > 1 ? 's' : ''} attached
             </Text>
           )}
         </View>
 
         {onNavigate && (
-          <Pressable
+          <Button
             onPress={() => onNavigate('/(resident)/amenities/admin-master')}
-            className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 active:bg-emerald-700 flex-row items-center justify-center gap-1.5 shadow-2xs"
-            accessibilityRole="button"
+            size="sm"
+            rightIcon={ArrowUpRight}
+            className="w-full"
             accessibilityLabel="View in Amenity Master"
           >
-            <Text className="text-xs font-bold text-white">View in Amenity Master</Text>
-            <ArrowUpRight size={13} color="white" />
-          </Pressable>
+            View in Amenity Master
+          </Button>
         )}
       </View>
     );
   }
 
   return (
-    <View className="mt-3 p-3.5 bg-secondary/40 border border-primary/30 rounded-2xl shadow-xs gap-3">
+    <View className="mt-3 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* Card Header with Archetype Badge and Close Button */}
-      <View className="flex-row items-center justify-between pb-2 border-b border-border/40">
-        <View className="flex-row items-center gap-2 flex-1 me-2">
-          <View className="w-7 h-7 rounded-lg bg-primary/15 items-center justify-center">
-            {getArchetypeIcon()}
-          </View>
-          <View className="flex-1">
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
-              Facility Creation Template
-            </Text>
-            <Text className="text-[10px] text-muted-foreground">
-              Modify specifications, enter custom details & attach photos
-            </Text>
-          </View>
+      <View className="flex-row items-start gap-3 border-b border-border pb-4">
+        <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+          {getArchetypeIcon()}
         </View>
-
-        <View className="flex-row items-center gap-1.5">
-          <View className="bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/30">
-            <Text className="text-[10px] font-bold text-primary">
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="text-base font-bold tracking-tight text-foreground" numberOfLines={1}>
+            Facility Creation Template
+          </Text>
+          <Text className="text-2xs font-medium text-muted-foreground">
+            Modify specifications, enter custom details & attach photos
+          </Text>
+          <View className="mt-1.5 self-start rounded-full bg-secondary px-2.5 py-1">
+            <Text className="text-2xs font-bold text-primary-ink" numberOfLines={1}>
               {template.archetypeLabel || 'Facility'}
             </Text>
           </View>
-          {Boolean(onCancel) && (
-            <Pressable
-              onPress={onCancel}
-              hitSlop={6}
-              className="p-1 rounded-full bg-secondary active:bg-secondary/80"
-              accessibilityRole="button"
-              accessibilityLabel="Close template"
-            >
-              <X size={14} className="text-muted-foreground" />
-            </Pressable>
-          )}
         </View>
+        {Boolean(onCancel) && (
+          <Pressable
+            onPress={onCancel}
+            hitSlop={8}
+            className="h-8 w-8 items-center justify-center rounded-full bg-muted active:opacity-80"
+            accessibilityRole="button"
+            accessibilityLabel="Close template"
+          >
+            <Icon as={X} size={16} className="text-muted-foreground" />
+          </Pressable>
+        )}
       </View>
 
       {/* Field 1: Facility Name */}
-      <View className="gap-1">
-        <Text className="text-[11px] font-bold text-foreground">Facility Name *</Text>
-        <View className="flex-row items-center bg-card border border-border/80 rounded-xl px-2.5 py-1.5 shadow-2xs">
+      <View className="gap-1.5">
+        <Text className="text-xs font-semibold text-foreground">Facility Name *</Text>
+        <View className="flex-row items-center min-h-touch bg-card border border-input rounded-xl px-3">
           <RNTextInput
             value={name}
             onChangeText={setName}
             editable={!disabled && !isSubmitting}
             placeholder="e.g. Community Swimming Pool"
-            placeholderTextColor="#94a3b8"
-            className="flex-1 text-xs text-foreground py-0.5"
+            placeholderTextColor={colors.subtle}
+            className="flex-1 text-sm text-foreground py-2"
             testID="amenity-name-input"
           />
         </View>
       </View>
 
       {/* Field 2: Category Chips with Custom Part */}
-      <View className="gap-1">
+      <View className="gap-1.5">
         <View className="flex-row justify-between items-center">
-          <Text className="text-[11px] font-bold text-foreground">Category</Text>
+          <Text className="text-xs font-semibold text-foreground">Category</Text>
           {isCustomCategory && (
-            <Text className="text-[10px] font-bold text-primary">Custom Enabled</Text>
+            <Text className="text-2xs font-bold text-primary-ink">Custom Enabled</Text>
           )}
         </View>
-        <View className="flex-row flex-wrap gap-1.5">
+        <View className="flex-row flex-wrap gap-2">
           {categories.map((cat) => {
             const isSelected = !isCustomCategory && category === cat;
             return (
@@ -325,17 +320,17 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                   setIsCustomCategory(false);
                   setCategory(cat);
                 }}
-                className={`px-2.5 py-1 rounded-lg border text-xs ${
+                className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                   isSelected
-                    ? 'bg-primary border-primary'
-                    : 'bg-card border-border/80 active:bg-secondary'
+                    ? 'bg-foreground border-foreground'
+                    : 'bg-card border-border active:bg-muted'
                 }`}
                 accessibilityRole="button"
                 accessibilityLabel={`Category ${cat}`}
               >
                 <Text
-                  className={`text-[11px] font-semibold ${
-                    isSelected ? 'text-primary-foreground font-bold' : 'text-foreground'
+                  className={`text-xs font-semibold ${
+                    isSelected ? 'text-background' : 'text-foreground'
                   }`}
                 >
                   {cat}
@@ -351,17 +346,17 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               setIsCustomCategory(true);
               setCategory('Custom');
             }}
-            className={`px-2.5 py-1 rounded-lg border text-xs ${
+            className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
               isCustomCategory
-                ? 'bg-primary border-primary'
-                : 'bg-card border-border/80 active:bg-secondary'
+                ? 'bg-foreground border-foreground'
+                : 'bg-card border-border active:bg-muted'
             }`}
             accessibilityRole="button"
             accessibilityLabel="Custom Category"
           >
             <Text
-              className={`text-[11px] font-semibold ${
-                isCustomCategory ? 'text-primary-foreground font-bold' : 'text-foreground'
+              className={`text-xs font-semibold ${
+                isCustomCategory ? 'text-background' : 'text-foreground'
               }`}
             >
               + Custom
@@ -371,14 +366,14 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
 
         {/* Custom Category Free-Text Input */}
         {isCustomCategory && (
-          <View className="mt-1 flex-row items-center bg-card border border-primary/60 rounded-xl px-2.5 py-1.5 shadow-2xs">
+          <View className="mt-1 flex-row items-center min-h-touch bg-card border border-primary rounded-xl px-3">
             <RNTextInput
               value={customCategoryText}
               onChangeText={setCustomCategoryText}
               editable={!disabled && !isSubmitting}
               placeholder="Enter custom category name (e.g. Squash Arena)..."
-              placeholderTextColor="#94a3b8"
-              className="flex-1 text-xs text-foreground py-0.5"
+              placeholderTextColor={colors.subtle}
+              className="flex-1 text-sm text-foreground py-2"
               testID="amenity-custom-category-input"
             />
           </View>
@@ -386,27 +381,27 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
       </View>
 
       {/* Field 3: Location */}
-      <View className="gap-1">
-        <Text className="text-[11px] font-bold text-foreground">Location</Text>
-        <View className="flex-row items-center bg-card border border-border/80 rounded-xl px-2.5 py-1.5 shadow-2xs gap-1.5">
-          <MapPin size={13} className="text-muted-foreground" />
+      <View className="gap-1.5">
+        <Text className="text-xs font-semibold text-foreground">Location</Text>
+        <View className="flex-row items-center min-h-touch bg-card border border-input rounded-xl px-3 gap-1.5">
+          <Icon as={MapPin} size={16} className="text-muted-foreground" />
           <RNTextInput
             value={location}
             onChangeText={setLocation}
             editable={!disabled && !isSubmitting}
             placeholder="e.g. Community Campus, Clubhouse Area"
-            placeholderTextColor="#94a3b8"
-            className="flex-1 text-xs text-foreground py-0.5"
+            placeholderTextColor={colors.subtle}
+            className="flex-1 text-sm text-foreground py-2"
             testID="amenity-location-input"
           />
         </View>
       </View>
 
       {/* Field 4: Capacity & Headcount with Presets and Custom Input */}
-      <View className="gap-1">
+      <View className="gap-1.5">
         <View className="flex-row justify-between items-center">
-          <Text className="text-[11px] font-bold text-foreground">Headcount Capacity (Max)</Text>
-          <Text className="text-[11px] font-bold text-primary">
+          <Text className="text-xs font-semibold text-foreground">Headcount Capacity (Max)</Text>
+          <Text className="text-2xs font-bold text-primary-ink">
             {isCustomCapacity ? customCapacityText || '0' : capacity} members
           </Text>
         </View>
@@ -421,17 +416,17 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                   setIsCustomCapacity(false);
                   setCapacity(cnt);
                 }}
-                className={`flex-1 py-1 rounded-lg border items-center justify-center ${
+                className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
                   isSelected
-                    ? 'bg-primary/20 border-primary'
-                    : 'bg-card border-border/80 active:bg-secondary'
+                    ? 'bg-foreground border-foreground'
+                    : 'bg-card border-border active:bg-muted'
                 }`}
                 accessibilityRole="button"
                 accessibilityLabel={`Capacity ${cnt}`}
               >
                 <Text
-                  className={`text-xs ${
-                    isSelected ? 'text-primary font-bold' : 'text-muted-foreground font-medium'
+                  className={`text-xs font-semibold ${
+                    isSelected ? 'text-background' : 'text-foreground'
                   }`}
                 >
                   {cnt}
@@ -444,17 +439,17 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
           <Pressable
             disabled={disabled || isSubmitting}
             onPress={() => setIsCustomCapacity(true)}
-            className={`flex-1 py-1 rounded-lg border items-center justify-center ${
+            className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
               isCustomCapacity
-                ? 'bg-primary/20 border-primary'
-                : 'bg-card border-border/80 active:bg-secondary'
+                ? 'bg-foreground border-foreground'
+                : 'bg-card border-border active:bg-muted'
             }`}
             accessibilityRole="button"
             accessibilityLabel="Custom Capacity"
           >
             <Text
-              className={`text-xs ${
-                isCustomCapacity ? 'text-primary font-bold' : 'text-muted-foreground font-medium'
+              className={`text-xs font-semibold ${
+                isCustomCapacity ? 'text-background' : 'text-foreground'
               }`}
             >
               Custom
@@ -463,7 +458,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
         </View>
 
         {isCustomCapacity && (
-          <View className="mt-1 flex-row items-center bg-card border border-primary/60 rounded-xl px-2.5 py-1.5 shadow-2xs">
+          <View className="mt-1 flex-row items-center min-h-touch bg-card border border-primary rounded-xl px-3">
             <RNTextInput
               value={customCapacityText}
               onChangeText={(val) => {
@@ -474,8 +469,8 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               keyboardType="numeric"
               editable={!disabled && !isSubmitting}
               placeholder="Enter custom max headcount capacity..."
-              placeholderTextColor="#94a3b8"
-              className="flex-1 text-xs text-foreground py-0.5"
+              placeholderTextColor={colors.subtle}
+              className="flex-1 text-sm text-foreground py-2"
               testID="amenity-custom-capacity-input"
             />
           </View>
@@ -483,51 +478,52 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
       </View>
 
       {/* Field 5: Operating Hours & Slot Duration */}
-      <View className="flex-row gap-2">
-        <View className="flex-1 gap-1">
-          <Text className="text-[11px] font-bold text-foreground">Operating Hours</Text>
-          <View className="flex-row items-center bg-card border border-border/80 rounded-xl px-2 py-1.5 gap-1">
-            <Clock size={12} className="text-muted-foreground" />
+      <View className="gap-4">
+        <View className="gap-1.5">
+          <Text className="text-xs font-semibold text-foreground">Operating Hours</Text>
+          <View className="flex-row items-center min-h-touch bg-card border border-input rounded-xl px-3 gap-1.5">
+            <Icon as={Clock} size={16} className="text-muted-foreground" />
             <RNTextInput
               value={openTime}
               onChangeText={setOpenTime}
               placeholder="06:00"
-              placeholderTextColor="#94a3b8"
-              className="w-12 text-xs text-foreground text-center py-0"
+              placeholderTextColor={colors.subtle}
+              className="w-14 text-sm text-foreground text-center py-2"
             />
-            <Text className="text-xs text-muted-foreground">-</Text>
+            <Text className="text-sm font-medium text-muted-foreground">-</Text>
             <RNTextInput
               value={closeTime}
               onChangeText={setCloseTime}
               placeholder="21:00"
-              placeholderTextColor="#94a3b8"
-              className="w-12 text-xs text-foreground text-center py-0"
+              placeholderTextColor={colors.subtle}
+              className="w-14 text-sm text-foreground text-center py-2"
             />
           </View>
         </View>
 
-        <View className="flex-1 gap-1">
+        <View className="gap-1.5">
           <View className="flex-row justify-between items-center">
-            <Text className="text-[11px] font-bold text-foreground">Slot Duration</Text>
-            <Text className="text-[10px] font-bold text-primary">
+            <Text className="text-xs font-semibold text-foreground">Slot Duration</Text>
+            <Text className="text-2xs font-bold text-primary-ink">
               {isCustomSlot ? `${customSlotText}m` : `${slotDuration}m`}
             </Text>
           </View>
-          <View className="flex-row gap-1">
+          <View className="flex-row gap-1.5">
             {slotPresets.map((dur) => (
               <Pressable
+                accessibilityRole="button"
                 key={dur}
                 onPress={() => {
                   setIsCustomSlot(false);
                   setSlotDuration(dur);
                 }}
-                className={`flex-1 py-1.5 rounded-lg border items-center justify-center ${
-                  !isCustomSlot && slotDuration === dur ? 'bg-primary/20 border-primary' : 'bg-card border-border/80'
+                className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
+                  !isCustomSlot && slotDuration === dur ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
                 }`}
               >
                 <Text
-                  className={`text-[10px] ${
-                    !isCustomSlot && slotDuration === dur ? 'text-primary font-bold' : 'text-muted-foreground'
+                  className={`text-xs font-semibold ${
+                    !isCustomSlot && slotDuration === dur ? 'text-background' : 'text-foreground'
                   }`}
                 >
                   {dur}m
@@ -536,14 +532,15 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             ))}
 
             <Pressable
+              accessibilityRole="button"
               onPress={() => setIsCustomSlot(true)}
-              className={`flex-1 py-1.5 rounded-lg border items-center justify-center ${
-                isCustomSlot ? 'bg-primary/20 border-primary' : 'bg-card border-border/80'
+              className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
+                isCustomSlot ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
-                className={`text-[10px] ${
-                  isCustomSlot ? 'text-primary font-bold' : 'text-muted-foreground'
+                className={`text-xs font-semibold ${
+                  isCustomSlot ? 'text-background' : 'text-foreground'
                 }`}
               >
                 Custom
@@ -551,7 +548,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             </Pressable>
           </View>
           {isCustomSlot && (
-            <View className="mt-1 flex-row items-center bg-card border border-primary/60 rounded-xl px-2 py-1">
+            <View className="mt-1 flex-row items-center min-h-touch bg-card border border-primary rounded-xl px-3">
               <RNTextInput
                 value={customSlotText}
                 onChangeText={(v) => {
@@ -561,8 +558,8 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                 }}
                 keyboardType="numeric"
                 placeholder="Minutes (e.g. 45)"
-                placeholderTextColor="#94a3b8"
-                className="flex-1 text-xs text-foreground py-0"
+                placeholderTextColor={colors.subtle}
+                className="flex-1 text-sm text-foreground py-2"
               />
             </View>
           )}
@@ -570,10 +567,10 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
       </View>
 
       {/* Field 6: Turnaround Buffer Presets & Custom */}
-      <View className="gap-1">
+      <View className="gap-1.5">
         <View className="flex-row justify-between items-center">
-          <Text className="text-[11px] font-bold text-foreground">Turnaround Buffer</Text>
-          <Text className="text-[10px] font-bold text-primary">
+          <Text className="text-xs font-semibold text-foreground">Turnaround Buffer</Text>
+          <Text className="text-2xs font-bold text-primary-ink">
             +{isCustomBuffer ? `${customBufferText}m` : `${bufferTime}m`} buffer
           </Text>
         </View>
@@ -582,21 +579,22 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             const isSelected = !isCustomBuffer && bufferTime === buf;
             return (
               <Pressable
+                accessibilityRole="button"
                 key={buf}
                 disabled={disabled || isSubmitting}
                 onPress={() => {
                   setIsCustomBuffer(false);
                   setBufferTime(buf);
                 }}
-                className={`flex-1 py-1 rounded-lg border items-center justify-center ${
+                className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
                   isSelected
-                    ? 'bg-primary/20 border-primary'
-                    : 'bg-card border-border/80 active:bg-secondary'
+                    ? 'bg-foreground border-foreground'
+                    : 'bg-card border-border active:bg-muted'
                 }`}
               >
                 <Text
-                  className={`text-xs ${
-                    isSelected ? 'text-primary font-bold' : 'text-muted-foreground font-medium'
+                  className={`text-xs font-semibold ${
+                    isSelected ? 'text-background' : 'text-foreground'
                   }`}
                 >
                   {buf === 0 ? 'None' : `${buf}m`}
@@ -605,15 +603,16 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             );
           })}
           <Pressable
+            accessibilityRole="button"
             disabled={disabled || isSubmitting}
             onPress={() => setIsCustomBuffer(true)}
-            className={`flex-1 py-1 rounded-lg border items-center justify-center ${
-              isCustomBuffer ? 'bg-primary/20 border-primary' : 'bg-card border-border/80 active:bg-secondary'
+            className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
+              isCustomBuffer ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
             }`}
           >
             <Text
-              className={`text-xs ${
-                isCustomBuffer ? 'text-primary font-bold' : 'text-muted-foreground font-medium'
+              className={`text-xs font-semibold ${
+                isCustomBuffer ? 'text-background' : 'text-foreground'
               }`}
             >
               Custom
@@ -621,7 +620,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
           </Pressable>
         </View>
         {isCustomBuffer && (
-          <View className="mt-1 flex-row items-center bg-card border border-primary/60 rounded-xl px-2 py-1">
+          <View className="mt-1 flex-row items-center min-h-touch bg-card border border-primary rounded-xl px-3">
             <RNTextInput
               value={customBufferText}
               onChangeText={(v) => {
@@ -631,43 +630,45 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               }}
               keyboardType="numeric"
               placeholder="Buffer minutes (e.g. 20)"
-              placeholderTextColor="#94a3b8"
-              className="flex-1 text-xs text-foreground py-0"
+              placeholderTextColor={colors.subtle}
+              className="flex-1 text-sm text-foreground py-2"
             />
           </View>
         )}
       </View>
 
       {/* Field 7: Pricing Mode */}
-      <View className="gap-1.5 pt-1 border-t border-border/40">
+      <View className="gap-2 border-t border-border pt-4">
         <View className="flex-row justify-between items-center">
-          <Text className="text-[11px] font-bold text-foreground">Pricing Policy</Text>
-          <View className="flex-row gap-1">
+          <Text className="text-xs font-semibold text-foreground">Pricing Policy</Text>
+          <View className="flex-row gap-1.5">
             <Pressable
+              accessibilityRole="button"
               disabled={disabled || isSubmitting}
               onPress={() => setIsPaid(false)}
-              className={`px-2.5 py-0.5 rounded-md border ${
-                !isPaid ? 'bg-emerald-500/20 border-emerald-500' : 'bg-card border-border/70'
+              className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
+                !isPaid ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
-                className={`text-[10px] font-bold ${
-                  !isPaid ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'
+                className={`text-xs font-semibold ${
+                  !isPaid ? 'text-background' : 'text-foreground'
                 }`}
               >
                 Free
               </Text>
             </Pressable>
             <Pressable
+              accessibilityRole="button"
               disabled={disabled || isSubmitting}
               onPress={() => setIsPaid(true)}
-              className={`px-2.5 py-0.5 rounded-md border ${
-                isPaid ? 'bg-primary border-primary' : 'bg-card border-border/70'
+              className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
+                isPaid ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
-                className={`text-[10px] font-bold ${
-                  isPaid ? 'text-primary-foreground' : 'text-muted-foreground'
+                className={`text-xs font-semibold ${
+                  isPaid ? 'text-background' : 'text-foreground'
                 }`}
               >
                 Paid
@@ -677,25 +678,25 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
         </View>
 
         {isPaid && (
-          <View className="flex-row items-center bg-card border border-border/80 rounded-xl px-2.5 py-1.5 gap-1.5">
-            <Text className="text-xs font-bold text-foreground">₹</Text>
+          <View className="flex-row items-center min-h-touch bg-card border border-input rounded-xl px-3 gap-1.5">
+            <Text className="text-sm font-bold text-foreground">₹</Text>
             <RNTextInput
               value={rate}
               onChangeText={setRate}
               keyboardType="numeric"
               placeholder="Fee per slot (e.g. 200)"
-              placeholderTextColor="#94a3b8"
-              className="flex-1 text-xs text-foreground py-0.5"
+              placeholderTextColor={colors.subtle}
+              className="flex-1 text-sm text-foreground py-2"
             />
-            <Text className="text-[10px] text-muted-foreground">per slot</Text>
+            <Text className="text-2xs font-medium text-muted-foreground">per slot</Text>
           </View>
         )}
       </View>
 
       {/* Field 8: Description */}
-      <View className="gap-1">
-        <Text className="text-[11px] font-bold text-foreground">Description / Notes</Text>
-        <View className="bg-card border border-border/80 rounded-xl px-2.5 py-1.5 shadow-2xs">
+      <View className="gap-1.5">
+        <Text className="text-xs font-semibold text-foreground">Description / Notes</Text>
+        <View className="min-h-touch bg-card border border-input rounded-xl px-3">
           <RNTextInput
             value={description}
             onChangeText={setDescription}
@@ -703,22 +704,22 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             multiline
             numberOfLines={2}
             placeholder="Add facility guidelines or description..."
-            placeholderTextColor="#94a3b8"
-            className="text-xs text-foreground min-h-[40px] py-0"
+            placeholderTextColor={colors.subtle}
+            className="text-sm text-foreground min-h-[56px] py-2.5"
           />
         </View>
       </View>
 
       {/* Field 9: Live Camera & Gallery Photo Attachments (Max 5) */}
-      <View className="gap-1.5 pt-2 border-t border-border/40">
+      <View className="gap-2 border-t border-border pt-4">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-1.5">
-            <ImageIcon size={13} className="text-primary" />
-            <Text className="text-[11px] font-bold text-foreground">
+            <Icon as={ImageIcon} size={16} className="text-primary" />
+            <Text className="text-xs font-semibold text-foreground">
               Facility Photos & Cover
             </Text>
           </View>
-          <Text className="text-[10px] font-semibold text-muted-foreground">
+          <Text className="text-2xs font-semibold text-muted-foreground">
             {attachments.length} / 5 photos
           </Text>
         </View>
@@ -738,45 +739,35 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
 
       {/* Error Banner */}
       {errorMessage && (
-        <View className="p-2 bg-rose-500/10 border border-rose-500/30 rounded-xl flex-row items-center gap-1.5">
-          <AlertCircle size={14} className="text-rose-500 shrink-0" />
-          <Text className="text-xs text-rose-600 dark:text-rose-400 flex-1 leading-snug">
+        <View
+          accessibilityRole="alert"
+          className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+        >
+          <Icon as={AlertCircle} size={16} className="shrink-0 text-danger" />
+          <Text className="flex-1 text-xs font-medium leading-snug text-danger">
             {errorMessage}
           </Text>
         </View>
       )}
 
       {/* Action Buttons */}
-      <View className="gap-2 pt-1 border-t border-border/40">
-        <Pressable
+      <View className="gap-2 border-t border-border pt-4">
+        <Button
           disabled={disabled || isSubmitting}
+          loading={isSubmitting}
           onPress={handleCreateFacility}
-          className={`w-full py-2.5 px-4 rounded-xl items-center justify-center flex-row gap-1.5 shadow-2xs ${
-            isSubmitting ? 'bg-primary/60' : 'bg-primary active:bg-primary/90'
-          }`}
-          accessibilityRole="button"
+          leftIcon={Check}
+          className="w-full"
           accessibilityLabel="Confirm and Create Amenity"
           testID="confirm-create-amenity-cta"
         >
-          {isSubmitting ? (
-            <>
-              <ActivityIndicator size="small" color="white" />
-              <Text className="text-xs font-bold text-primary-foreground">
-                Creating Facility...
-              </Text>
-            </>
-          ) : (
-            <>
-              <Check size={14} color="white" />
-              <Text className="text-xs font-bold text-primary-foreground">
-                Confirm & Create Amenity
-              </Text>
-            </>
-          )}
-        </Pressable>
+          {isSubmitting ? 'Creating Facility...' : 'Confirm & Create Amenity'}
+        </Button>
 
         {onNavigate && (
-          <Pressable
+          <Button
+            variant="ghost"
+            size="sm"
             disabled={disabled || isSubmitting}
             onPress={() =>
               onNavigate(
@@ -786,15 +777,12 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                   )}`
               )
             }
-            className="w-full py-1.5 px-3 rounded-lg border border-border/80 bg-card active:bg-secondary flex-row items-center justify-center gap-1"
-            accessibilityRole="button"
+            rightIcon={ArrowUpRight}
+            className="w-full"
             accessibilityLabel="Open Full 5-Step Wizard in Amenity Master"
           >
-            <Text className="text-[11px] font-semibold text-muted-foreground">
-              Open 5-Step Wizard
-            </Text>
-            <ArrowUpRight size={12} className="text-muted-foreground" />
-          </Pressable>
+            Open 5-Step Wizard
+          </Button>
         )}
       </View>
     </View>

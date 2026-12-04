@@ -1,15 +1,17 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
-import { KeyRoundIcon } from 'lucide-react-native';
+import { KeyRoundIcon, Shield } from 'lucide-react-native';
 import * as React from 'react';
-import { View, ActivityIndicator, TextInput, ImageBackground, Platform } from 'react-native';
+import { View, TextInput } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTranslation } from '@/src/utils/i18n';
-import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
+import { AuthHeroShell } from '@/components/auth/AuthHeroShell';
+import { useTheme } from '@/lib/theme/useTheme';
+import { fontFamily, fontSize, radius } from '@/lib/theme/tokens';
 import { getPendingInviteToken, clearPendingInviteToken } from '@/src/features/auth/utils/inviteContext';
 
 /** Matches the server's per-identifier resend cooldown. */
@@ -35,6 +37,8 @@ export default function OtpScreen() {
   const { verifyOtp, requestOtp, loading, error, errorDetail, clearStatus } = useAuth();
   const [codeIsDead, setCodeIsDead] = React.useState(false);
   const [resendIn, setResendIn] = React.useState(RESEND_COOLDOWN_SECONDS);
+  const [codeFocused, setCodeFocused] = React.useState(false);
+  const { colors } = useTheme();
 
   // Fix URL decoding issue where '+' might have been converted to a space
   const fixedPhone = phone ? phone.replace(/\s/g, '+') : undefined;
@@ -89,116 +93,123 @@ export default function OtpScreen() {
     }
   };
 
+  const hasFieldError = Boolean(errors.code) || Boolean(error);
+
   return (
     <>
       <Stack.Screen options={{ title: t('verify_identity', 'Verify Identity') }} />
-      <ImageBackground
-        source={require('../../assets/images/auth-bg.jpg')}
-        style={{ flex: 1 }}
-        blurRadius={Platform.OS === 'ios' ? 3 : 2}
-        resizeMode="cover"
-      >
-        <View className="absolute inset-0 bg-black/20 dark:bg-[#0B0E14]/55" />
-        <KeyboardAwareScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          className="p-6"
-        >
-          <View className="gap-6 flex-1 justify-center max-w-sm mx-auto w-full">
-            <View className="items-center mb-6">
-              <View className="bg-primary/10 p-4 rounded-full mb-3">
-                <KeyRoundIcon className="size-8 text-primary" />
-              </View>
-              <Text className="text-2xl font-extrabold text-[#172B4D] tracking-tight">
-                {t('enter_verification_code', 'Enter Verification Code')}
-              </Text>
-              <Text className="text-[#64748B] text-sm text-center mt-1.5 px-4">
-                {isEmail
-                  ? t('sent_code_email', 'If an account exists, we sent a verification code to:')
-                  : t('sent_code_phone', 'If an account exists, we sent a verification code to:')}
-                {'\n'}
-                <Text className="font-semibold text-foreground">{identifier}</Text>
-              </Text>
-            </View>
-
-            <View
-              style={{ shadowColor: '#1C1917', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 16, elevation: 4 }}
-              className="bg-white/75 dark:bg-[#1C1917]/75 backdrop-blur-xl border border-white/70 dark:border-white/15 rounded-3xl p-5 gap-4 shadow-xl shadow-black/5"
-            >
-              <View className="gap-2">
-                <Text className="text-[#172B4D] dark:text-white font-bold text-sm">{t('security_code', 'Security Code')}</Text>
-                <Controller
-                  control={control}
-                  name="code"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <TextInput
-                      testID="otp-code-input"
-                      placeholder="123456"
-                      placeholderTextColor="#78716C"
-                      onBlur={onBlur}
-                      onChangeText={onChange}
-                      value={value}
-                      editable={!codeIsDead}
-                      keyboardType="number-pad"
-                      autoComplete="one-time-code"
-                      textContentType="oneTimeCode"
-                      maxLength={isEmail ? 6 : 4}
-                      className="bg-white dark:bg-[#292524]/75 text-[#172B4D] dark:text-white border border-slate-200 dark:border-white/20 rounded-full px-4 py-3.5 text-center text-lg font-bold tracking-[6px] shadow-sm"
-                      selectionColor="#172B4D"
-                      cursorColor="#172B4D"
-                    />
-                  )}
-                />
-                {errors.code && (
-                  <Text className="text-destructive text-xs font-semibold mt-1">{errors.code.message}</Text>
-                )}
-              </View>
-
-              {error ? (
-                <View testID="otp-error" className="bg-destructive/10 border border-destructive/20 rounded-xl p-3">
-                  <Text className="text-destructive text-xs text-center font-medium">{error}</Text>
-                </View>
-              ) : null}
-
-              {codeIsDead ? (
-                <Button testID="otp-request-new" onPress={handleResend} disabled={loading || resendIn > 0} className="mt-2 h-12 rounded-full bg-[#172B4D]">
-                  <Text className="font-bold text-primary-foreground">
-                    {resendIn > 0
-                      ? `${t('request_new_otp', 'Request New OTP')} (${resendIn}s)`
-                      : t('request_new_otp', 'Request New OTP')}
-                  </Text>
-                </Button>
-              ) : (
-                <Button testID="otp-verify" onPress={() => void handleSubmit(onSubmit)()} disabled={loading} className="mt-2 h-12 rounded-full bg-[#172B4D]">
-                  {loading ? (
-                    <ActivityIndicator color="#fff" />
-                  ) : (
-                    <Text className="font-bold text-primary-foreground">{t('verify_and_sign_in', 'Verify & Sign In')}</Text>
-                  )}
-                </Button>
-              )}
-
-              {!codeIsDead && (
-                <View className="items-center mt-2 gap-1">
-                  <Text className="text-muted-foreground text-xs font-medium">
-                    {t('didnt_receive_otp', "Didn't receive the OTP?")}
-                  </Text>
-                  {resendIn > 0 ? (
-                    <Text testID="otp-resend-countdown" className="text-muted-foreground text-xs font-medium">
-                      {`${t('resend_available_in', 'Resend available in')} ${resendIn} ${t('seconds', 'seconds')}`}
-                    </Text>
-                  ) : (
-                    <Button testID="otp-resend" onPress={handleResend} variant="ghost" className="h-8">
-                      <Text className="text-primary text-xs font-semibold">{t('resend_verification_code', 'Resend verification code')}</Text>
-                    </Button>
-                  )}
-                </View>
-              )}
-            </View>
+      <AuthHeroShell hasHeader>
+        <View className="mb-5 flex-row items-start gap-3">
+          <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <KeyRoundIcon size={20} color={colors.primary} />
           </View>
-        </KeyboardAwareScrollView>
-      </ImageBackground>
+          <View className="min-w-0 flex-1">
+            <Text accessibilityRole="header" className="text-2xl font-bold tracking-tight text-foreground">
+              {t('enter_verification_code', 'Enter Verification Code')}
+            </Text>
+            <Text className="mt-1 text-sm font-medium text-muted-foreground">
+              {isEmail
+                ? t('sent_code_email', 'If an account exists, we sent a verification code to:')
+                : t('sent_code_phone', 'If an account exists, we sent a verification code to:')}
+              {'\n'}
+              <Text className="text-sm font-semibold text-foreground">{identifier}</Text>
+            </Text>
+          </View>
+        </View>
+
+        <View className="gap-4">
+          <View>
+            <Text className="mb-2 text-xs font-semibold text-foreground">{t('security_code', 'Security Code')}</Text>
+            <Controller
+              control={control}
+              name="code"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <TextInput
+                  testID="otp-code-input"
+                  placeholder="123456"
+                  placeholderTextColor={colors.subtle}
+                  onFocus={() => setCodeFocused(true)}
+                  onBlur={() => {
+                    setCodeFocused(false);
+                    onBlur();
+                  }}
+                  onChangeText={onChange}
+                  value={value}
+                  editable={!codeIsDead}
+                  keyboardType="number-pad"
+                  autoComplete="one-time-code"
+                  textContentType="oneTimeCode"
+                  maxLength={isEmail ? 6 : 4}
+                  accessibilityLabel={t('security_code', 'Security Code')}
+                  className={hasFieldError ? 'bg-danger-soft px-4 text-center' : 'bg-card px-4 text-center'}
+                  style={{
+                    minHeight: 56,
+                    borderRadius: radius.xl,
+                    borderWidth: codeFocused ? 1.5 : 1,
+                    borderColor: hasFieldError ? colors.danger : codeFocused ? colors.primary : colors.input,
+                    color: colors.foreground,
+                    fontFamily: fontFamily.bold,
+                    fontSize: fontSize.xl,
+                    letterSpacing: 6,
+                    opacity: codeIsDead ? 0.6 : 1,
+                  }}
+                  selectionColor={colors.primary}
+                  cursorColor={colors.primary}
+                />
+              )}
+            />
+            {errors.code && (
+              <Text className="ms-1 mt-1.5 text-2xs font-semibold text-danger">{errors.code.message}</Text>
+            )}
+          </View>
+
+          {error ? (
+            <View
+              testID="otp-error"
+              accessibilityRole="alert"
+              className="flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3 py-2.5"
+            >
+              <Shield size={16} color={colors.danger} />
+              <Text className="flex-1 text-xs font-semibold text-danger">{error}</Text>
+            </View>
+          ) : null}
+
+          {codeIsDead ? (
+            <Button testID="otp-request-new" size="lg" onPress={handleResend} disabled={loading || resendIn > 0}>
+              {resendIn > 0
+                ? `${t('request_new_otp', 'Request New OTP')} (${resendIn}s)`
+                : t('request_new_otp', 'Request New OTP')}
+            </Button>
+          ) : (
+            <Button
+              testID="otp-verify"
+              size="lg"
+              onPress={() => void handleSubmit(onSubmit)()}
+              disabled={loading}
+              loading={loading}
+            >
+              {t('verify_and_sign_in', 'Verify & Sign In')}
+            </Button>
+          )}
+
+          {!codeIsDead && (
+            <View className="items-center gap-1">
+              <Text className="text-xs font-medium text-muted-foreground">
+                {t('didnt_receive_otp', "Didn't receive the OTP?")}
+              </Text>
+              {resendIn > 0 ? (
+                <Text testID="otp-resend-countdown" className="text-xs font-medium text-muted-foreground">
+                  {`${t('resend_available_in', 'Resend available in')} ${resendIn} ${t('seconds', 'seconds')}`}
+                </Text>
+              ) : (
+                <Button testID="otp-resend" onPress={handleResend} variant="link" size="sm">
+                  {t('resend_verification_code', 'Resend verification code')}
+                </Button>
+              )}
+            </View>
+          )}
+        </View>
+      </AuthHeroShell>
     </>
   );
 }

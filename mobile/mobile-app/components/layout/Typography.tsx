@@ -34,9 +34,9 @@ export const Typography = ({
       case 'body2':
         return 'text-xs phone-md:text-sm';
       case 'caption':
-        return 'text-caption phone-md:text-xs';
+        return 'text-2xs phone-md:text-xs';
       case 'label':
-        return 'text-caption phone-md:text-xs tracking-wider uppercase';
+        return 'text-2xs phone-md:text-xs tracking-wider uppercase';
       default:
         return 'text-sm phone-md:text-base';
     }
@@ -62,15 +62,15 @@ export const Typography = ({
       case 'primary':
         return 'text-foreground';
       case 'secondary':
-        return 'text-foreground/80';
+        return 'text-muted-foreground';
       case 'muted':
         return 'text-muted-foreground';
       case 'error':
-        return 'text-destructive';
+        return 'text-danger';
       case 'success':
-        return 'text-status-success-foreground dark:text-status-success-dark';
+        return 'text-success';
       case 'warning':
-        return 'text-status-warning-foreground dark:text-status-warning-dark';
+        return 'text-warning';
       case 'inverse':
         return 'text-background';
       default:

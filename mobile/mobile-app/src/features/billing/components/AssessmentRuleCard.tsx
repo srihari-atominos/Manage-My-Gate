@@ -100,50 +100,59 @@ export const AssessmentRuleCard: React.FC<AssessmentRuleCardProps> = ({
       }}
       className={className}
     >
-      {/* Calculation Formula & Run Status Details Box */}
-      <View className="bg-muted/40 rounded-xl p-3 my-2 gap-2 border border-border/50">
-        <View className="flex-row justify-between items-center">
-          <Text className="text-xs text-muted-foreground font-semibold">Calculation Method:</Text>
-          <Text className="text-xs font-bold text-foreground">{calcType.replace(/_/g, ' ')}</Text>
+      {/* Calculation Formula & Run Status Details */}
+      <View className="my-2 rounded-xl bg-muted px-3 py-1">
+        <View className="flex-row items-center justify-between gap-3 py-2">
+          <Text className="text-xs font-medium text-muted-foreground">Calculation Method:</Text>
+          <Text className="min-w-0 shrink text-right text-xs font-semibold text-foreground" numberOfLines={1}>
+            {calcType.replace(/_/g, ' ')}
+          </Text>
         </View>
-        <View className="flex-row justify-between items-center">
-          <Text className="text-xs text-muted-foreground font-semibold">Assessment Rate:</Text>
-          <Text className="text-xs font-extrabold text-primary">{rateDisplay}</Text>
+        <View className="h-px bg-border" />
+        <View className="flex-row items-center justify-between gap-3 py-2">
+          <Text className="text-xs font-medium text-muted-foreground">Assessment Rate:</Text>
+          <Text className="min-w-0 shrink text-right text-sm font-bold text-foreground" numberOfLines={1}>
+            {rateDisplay}
+          </Text>
         </View>
-        <View className="flex-row justify-between items-center">
-          <Text className="text-xs text-muted-foreground font-semibold">Generation Day:</Text>
-          <Text className="text-xs font-bold text-foreground">Day {rule.generationDay || '1'} of month</Text>
+        <View className="h-px bg-border" />
+        <View className="flex-row items-center justify-between gap-3 py-2">
+          <Text className="text-xs font-medium text-muted-foreground">Generation Day:</Text>
+          <Text className="min-w-0 shrink text-right text-xs font-semibold text-foreground" numberOfLines={1}>
+            Day {rule.generationDay || '1'} of month
+          </Text>
         </View>
+        <View className="h-px bg-border" />
 
-        {/* ── LAST RUN & CYCLE STATUS ─────────────────────────────────── */}
-        <View className="border-t border-border/60 pt-2 mt-0.5">
+        {/* Last run & cycle status */}
+        <View className="py-2">
           {isCurrentPeriodBilled ? (
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs text-emerald-700 dark:text-emerald-300 font-bold">
+            <View className="flex-row items-center justify-between gap-3">
+              <Text className="min-w-0 flex-1 text-xs font-bold text-success" numberOfLines={1}>
                 ✅ Billed for {currentPeriod}
               </Text>
-              <Text className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+              <Text className="text-2xs font-semibold text-success">
                 {rule.lastRunStats?.created !== undefined ? `${rule.lastRunStats.created} Invoices` : 'Completed'}
               </Text>
             </View>
           ) : rule.lastBilledPeriod ? (
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs text-muted-foreground font-medium">
-                Last Run: <Text className="font-bold text-foreground">{rule.lastBilledPeriod}</Text>
+            <View className="flex-row items-center justify-between gap-3">
+              <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                Last Run: <Text className="text-xs font-bold text-foreground">{rule.lastBilledPeriod}</Text>
               </Text>
-              <View className="bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                <Text className="text-[10px] font-bold text-amber-700 dark:text-amber-300">
+              <View className="rounded-full bg-warning-soft px-2.5 py-1">
+                <Text className="text-2xs font-bold text-warning">
                   {currentPeriod} Pending
                 </Text>
               </View>
             </View>
           ) : (
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs text-muted-foreground font-medium">
-                Status: <Text className="font-bold text-foreground">Never Run</Text>
+            <View className="flex-row items-center justify-between gap-3">
+              <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                Status: <Text className="text-xs font-bold text-foreground">Never Run</Text>
               </Text>
-              <View className="bg-muted px-2 py-0.5 rounded-full border border-border">
-                <Text className="text-[10px] font-semibold text-muted-foreground">
+              <View className="rounded-full bg-card px-2.5 py-1">
+                <Text className="text-2xs font-semibold text-muted-foreground">
                   {currentPeriod} Ready
                 </Text>
               </View>
@@ -153,45 +162,39 @@ export const AssessmentRuleCard: React.FC<AssessmentRuleCardProps> = ({
       </View>
 
       {/* Action CTAs */}
-      <View className="flex-row gap-2 mt-1">
+      <View className="mt-1 flex-row gap-2">
         <Button
-          variant="default"
+          variant={isCurrentPeriodBilled ? 'secondary' : 'default'}
           size="sm"
-          className={`flex-1 rounded-xl ${
-            isCurrentPeriodBilled
-              ? 'bg-slate-700 active:bg-slate-800'
-              : 'bg-emerald-600 active:bg-emerald-700'
-          }`}
+          className="flex-1"
+          leftIcon={Play}
           onPress={() => onRun(rule)}
           accessibilityRole="button"
           accessibilityLabel={`Run billing for ${rule.name}`}
         >
-          <Icon as={Play} size={14} className="text-white me-1.5" />
-          <Text className="font-bold text-xs text-white">
-            {isCurrentPeriodBilled ? 'Re-run Billing' : 'Run Billing'}
-          </Text>
+          {isCurrentPeriodBilled ? 'Re-run Billing' : 'Run Billing'}
         </Button>
 
         <Button
           variant="outline"
           size="sm"
-          className="border-border bg-card px-3 rounded-xl"
+          className="w-touch px-0"
           onPress={() => onEdit(rule)}
           accessibilityRole="button"
           accessibilityLabel={`Edit assessment rule ${rule.name}`}
         >
-          <Icon as={Edit} size={14} className="text-foreground" />
+          <Icon as={Edit} size={16} className="text-foreground" />
         </Button>
 
         <Button
-          variant="outline"
+          variant="destructive-outline"
           size="sm"
-          className="border-destructive/30 bg-destructive/10 px-3 rounded-xl"
+          className="w-touch px-0"
           onPress={() => onDelete(rule)}
           accessibilityRole="button"
           accessibilityLabel={`Delete assessment rule ${rule.name}`}
         >
-          <Icon as={Trash2} size={14} className="text-destructive" />
+          <Icon as={Trash2} size={16} className="text-danger" />
         </Button>
       </View>
     </ListCard>

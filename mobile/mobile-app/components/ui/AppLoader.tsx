@@ -18,7 +18,18 @@ export interface AppLoaderProps {
   variant?: 'fullscreen' | 'block' | 'inline';
   label?: string;
   className?: string;
+  /**
+   * Colour treatment. default: brand orange on a neutral track (for page and card surfaces).
+   * onPrimary: navy ink, for use on a brand-orange fill. inverse: white, for dark or solid colour fills.
+   */
+  tone?: 'default' | 'onPrimary' | 'inverse';
 }
+
+const TONE_CLASSES = {
+  default: { ring: 'border-border border-t-primary', core: 'bg-primary' },
+  onPrimary: { ring: 'border-primary-foreground/20 border-t-primary-foreground', core: 'bg-primary-foreground' },
+  inverse: { ring: 'border-white/30 border-t-white', core: 'bg-white' },
+} as const;
 
 const SIZES = { fullscreen: 48, block: 40, inline: 20 } as const;
 
@@ -32,6 +43,7 @@ export const AppLoader = React.memo(function AppLoader({
   variant = 'block',
   label,
   className,
+  tone = 'default',
 }: AppLoaderProps) {
   const rotation = useSharedValue(0);
   const pulse = useSharedValue(0.7);
@@ -80,11 +92,11 @@ export const AppLoader = React.memo(function AppLoader({
       <View style={{ width: size, height: size }} className="items-center justify-center">
         <Animated.View
           style={[{ width: size, height: size, borderWidth: border, borderRadius: size / 2 }, ringStyle]}
-          className="absolute border-border border-t-primary"
+          className={cn('absolute', TONE_CLASSES[tone].ring)}
         />
         <Animated.View
           style={[{ width: size * 0.4, height: size * 0.4, borderRadius: size }, coreStyle]}
-          className="bg-primary"
+          className={TONE_CLASSES[tone].core}
         />
       </View>
       {label && variant !== 'inline' ? (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
@@ -8,7 +8,7 @@ import { DirectoryMember } from '../types/directoryTypes';
 import { getLocalizedQuickMessages } from '../types/messagingTypes';
 import { useDirectoryMessaging } from '../hooks/useDirectoryMessaging';
 import { useTranslation } from '@/src/utils/i18n';
-import { Send, MessageSquare } from 'lucide-react-native';
+import { Send } from 'lucide-react-native';
 
 export interface DirectoryQuickMessageSheetProps {
   visible: boolean;
@@ -55,19 +55,20 @@ export const DirectoryQuickMessageSheet = ({
       onClose={onClose}
       title={`${t('message_user', 'Message')} ${member.name}`}
     >
-      <View className="px-4 pb-6 gap-4">
+      <View className="gap-4 px-4 pb-6">
         {/* Quick Messages Preset Pills */}
-        <View className="gap-1.5">
-          <Text className="text-xs font-bold text-foreground">{t('quick_options', 'Quick Options')}</Text>
+        <View className="gap-2">
+          <Text className="text-xs font-semibold text-foreground">{t('quick_options', 'Quick Options')}</Text>
           <View className="flex-row flex-wrap gap-2">
             {quickOptions.map((opt) => (
               <TouchableOpacity
                 key={opt.id}
                 onPress={() => handleSendQuickOption(opt.text)}
                 disabled={sending}
-                className="bg-primary/10 border border-primary/20 rounded-xl px-3 py-2 active:bg-primary/20"
+                accessibilityRole="button"
+                className="min-h-touch justify-center rounded-xl bg-primary/10 px-3.5 active:bg-primary/20"
               >
-                <Text className="text-xs font-semibold text-primary">{opt.label}</Text>
+                <Text className="text-xs font-semibold text-primary-ink">{opt.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -79,7 +80,7 @@ export const DirectoryQuickMessageSheet = ({
             value={customMessage}
             onChangeText={setCustomMessage}
             placeholder={t('type_message', 'Type a message...')}
-            className="bg-background border-border text-foreground text-sm p-3 rounded-xl"
+            className="rounded-xl border-input bg-card p-3 text-sm text-foreground"
           />
           <Button
             variant="default"
@@ -88,7 +89,7 @@ export const DirectoryQuickMessageSheet = ({
             disabled={sending || !customMessage.trim()}
             loading={sending}
             leftIcon={Send}
-            className="w-full rounded-xl"
+            className="w-full"
           >
             {t('send_message', 'Send Message')}
           </Button>

@@ -6,6 +6,7 @@ import { OtpInputField } from '@/components/auth/OtpInputField';
 import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { useTranslation } from '@/src/utils/i18n';
 import { Mail, Check, RotateCw } from 'lucide-react-native';
+import { useTheme } from '@/lib/theme';
 
 interface VerifyEmailOtpModalProps {
   visible: boolean;
@@ -30,6 +31,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
   errorMessage = null,
   devCode = null,
 }) => {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const [otp, setOtp] = useState('');
   const [countdown, setCountdown] = useState(60);
@@ -81,23 +83,23 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 justify-end bg-black/60">
+        <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable className="flex-1" onPress={onClose} />
-          <View className="bg-card rounded-t-3xl overflow-hidden border-t border-border px-5 pb-8 pt-2">
+          <View className="w-full max-w-[640px] self-center overflow-hidden rounded-t-3xl bg-popover px-5 pb-8 pt-2 shadow-2xl">
             <SheetGrabHandle onClose={onClose} />
 
             {/* Header Icon & Title */}
             <View className="items-center mt-2 mb-4">
-              <View className="size-14 rounded-2xl bg-primary/10 border border-primary/20 items-center justify-center mb-3">
+              <View className="mb-3 size-14 items-center justify-center rounded-2xl bg-primary/10">
                 <Mail size={26} className="text-primary" />
               </View>
-              <Text className="text-lg font-bold text-foreground text-center">
+              <Text className="text-center text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
                 {t('verify_new_email', 'Verify New Email')}
               </Text>
               <Text className="text-xs text-muted-foreground text-center mt-1 px-4">
                 {t('otp_sent_description', 'We sent a 6-digit verification code to:')}
               </Text>
-              <View className="mt-1.5 px-3 py-1 bg-muted/30 border border-border rounded-full">
+              <View className="mt-2 rounded-full bg-muted px-3 py-1">
                 <Text className="text-xs font-semibold text-foreground">
                   {email}
                 </Text>
@@ -106,8 +108,8 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
 
             {/* Developer Test Helper */}
             {devCode ? (
-              <View className="mb-3 px-3 py-1.5 bg-amber-500/10 border border-amber-500/20 rounded-xl items-center">
-                <Text className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+              <View className="mb-3 items-center rounded-xl border border-warning/20 bg-warning-soft px-3 py-1.5">
+                <Text className="text-xs font-semibold text-warning">
                   Dev Code: {devCode}
                 </Text>
               </View>
@@ -125,8 +127,8 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
 
             {/* Error Message */}
             {errorMessage ? (
-              <View className="mt-2 px-3 py-1.5 bg-destructive/10 border border-destructive/20 rounded-xl items-center">
-                <Text className="text-xs font-medium text-destructive text-center">
+              <View accessibilityRole="alert" className="mt-2 items-center rounded-xl border border-danger/20 bg-danger-soft px-3 py-2">
+                <Text className="text-center text-xs font-medium text-danger">
                   {errorMessage}
                 </Text>
               </View>
@@ -138,17 +140,19 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
                 {t('did_not_receive_code', "Didn't receive code?")}
               </Text>
               {countdown > 0 ? (
-                <Text className="text-xs font-bold text-primary">
+                <Text className="text-xs font-bold text-primary-ink">
                   {t('resend_in', 'Resend in')} {countdown}s
                 </Text>
               ) : (
                 <Pressable
                   onPress={handleResend}
                   disabled={resending}
+                  hitSlop={14}
+                  accessibilityRole="button"
                   className="flex-row items-center gap-1 active:opacity-70"
                 >
                   <RotateCw size={12} className="text-primary" />
-                  <Text className="text-xs font-bold text-primary">
+                  <Text className="text-xs font-bold text-primary-ink">
                     {resending ? t('sending', 'Sending...') : t('resend_code', 'Resend Code')}
                   </Text>
                 </Pressable>
@@ -164,7 +168,6 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
                 disabled={otp.length !== 6 || loading}
                 leftIcon={Check}
                 onPress={handleVerify}
-                className="h-12 rounded-xl"
                 textClassName="font-bold text-sm"
               >
                 {t('verify_and_save_profile', 'Verify & Save Profile')}
@@ -175,8 +178,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
                 size="default"
                 disabled={loading}
                 onPress={onClose}
-                className="h-11 rounded-xl border-border"
-                textClassName="font-semibold text-sm text-muted-foreground"
+                textClassName="font-semibold text-sm"
               >
                 {t('cancel', 'Cancel')}
               </Button>

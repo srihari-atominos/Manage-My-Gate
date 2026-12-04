@@ -12,6 +12,8 @@ import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
 import { DatePicker } from '@/components/common/DatePicker';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { useTheme } from '@/lib/theme';
 import { AttachmentPicker } from '@/components/ui/AttachmentPicker';
 import { getStatusTabStyle } from '@/components/ui/statusTabColors';
 
@@ -77,6 +79,7 @@ const schema = yup.object().shape({
 
 export default function CreateEditNoticeScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const { id } = useLocalSearchParams();
   const isEditMode = !!id;
 
@@ -346,23 +349,24 @@ export default function CreateEditNoticeScreen() {
         title={isEditMode ? 'Edit Community Notice' : 'Create Community Notice'}
         subtitle={isEditMode ? 'Update notice lifecycle, priorities & distribution' : 'Compose announcements, schedule releases & notify residents'}
       >
-        <ScrollContainer contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
+        <ScrollContainer contentContainerStyle={{ paddingVertical: 16, paddingBottom: 60 }}>
+          <ResponsiveContainer size="form">
           {/* API Save Errors */}
           {error && (
-            <View className="bg-destructive/15 border border-destructive/30 p-3 rounded-2xl mb-4">
-              <Text className="text-destructive font-medium text-start text-xs">{error}</Text>
+            <View accessibilityRole="alert" className="mb-4 rounded-xl border border-danger/20 bg-danger-soft p-3">
+              <Text className="text-start text-xs font-medium text-danger">{error}</Text>
             </View>
           )}
 
           {/* Section 1: Notice Content Details */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-4 mb-4 shadow-2xs">
-            <View className="flex-row items-center gap-2 border-b border-border/60 pb-3">
-              <FileText size={18} className="text-primary" />
-              <View className="flex-1">
-                <Text variant="large" className="font-bold text-foreground">
+          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
+              <FileText size={20} color={colors.primary} />
+              <View className="min-w-0 flex-1">
+                <Text variant="large" className="font-bold tracking-tight text-foreground">
                   Notice Content
                 </Text>
-                <Text variant="muted" className="text-xs">
+                <Text variant="muted" className="text-xs font-medium">
                   Title and announcement description
                 </Text>
               </View>
@@ -407,14 +411,14 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 2: Classification & Urgency (Pill Selectors matching Visitor Management) */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-4 mb-4 shadow-2xs">
-            <View className="flex-row items-center gap-2 border-b border-border/60 pb-3">
-              <Tag size={18} className="text-primary" />
-              <View className="flex-1">
-                <Text variant="large" className="font-bold text-foreground">
+          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
+              <Tag size={20} color={colors.primary} />
+              <View className="min-w-0 flex-1">
+                <Text variant="large" className="font-bold tracking-tight text-foreground">
                   Classification & Urgency
                 </Text>
-                <Text variant="muted" className="text-xs">
+                <Text variant="muted" className="text-xs font-medium">
                   Category tag and broadcast priority level
                 </Text>
               </View>
@@ -443,7 +447,8 @@ export default function CreateEditNoticeScreen() {
                             key={option.value}
                             onPress={() => onChange(option.value)}
                             activeOpacity={0.8}
-                            className={`flex-row items-center px-4 py-2 rounded-full border ${statusStyle.containerClass}`}
+                            hitSlop={{ top: 4, bottom: 4 }}
+                            className={`min-h-[36px] flex-row items-center rounded-full border px-3.5 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -455,7 +460,7 @@ export default function CreateEditNoticeScreen() {
                       })}
                     </ScrollView>
                     {errors.category?.message && (
-                      <Text className="text-xs text-destructive mt-1">{errors.category?.message}</Text>
+                      <Text className="mt-1 text-xs font-medium text-danger">{errors.category?.message}</Text>
                     )}
                   </View>
                 )}
@@ -487,7 +492,8 @@ export default function CreateEditNoticeScreen() {
                               onChange(option.value);
                             }}
                             activeOpacity={0.8}
-                            className={`flex-row items-center px-4 py-2 rounded-full border ${statusStyle.containerClass}`}
+                            hitSlop={{ top: 4, bottom: 4 }}
+                            className={`min-h-[36px] flex-row items-center rounded-full border px-3.5 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -499,7 +505,7 @@ export default function CreateEditNoticeScreen() {
                       })}
                     </ScrollView>
                     {errors.priority?.message && (
-                      <Text className="text-xs text-destructive mt-1">{errors.priority?.message}</Text>
+                      <Text className="mt-1 text-xs font-medium text-danger">{errors.priority?.message}</Text>
                     )}
                   </View>
                 )}
@@ -508,14 +514,14 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 3: Target Audience (Everyone, All Staff, Owners Only, Specific Resident, Specific Role) */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-4 mb-4 shadow-2xs">
-            <View className="flex-row items-center gap-2 border-b border-border/60 pb-3">
-              <Users size={18} className="text-primary" />
-              <View className="flex-1">
-                <Text variant="large" className="font-bold text-foreground">
+          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
+              <Users size={20} color={colors.primary} />
+              <View className="min-w-0 flex-1">
+                <Text variant="large" className="font-bold tracking-tight text-foreground">
                   Target Audience & Recipients
                 </Text>
-                <Text variant="muted" className="text-xs">
+                <Text variant="muted" className="text-xs font-medium">
                   Choose who can view and receive this notice
                 </Text>
               </View>
@@ -553,22 +559,23 @@ export default function CreateEditNoticeScreen() {
                               key={tab.value}
                               onPress={() => onChange(tab.value)}
                               activeOpacity={0.8}
-                              className={`flex-row items-center px-4 py-2 rounded-full border ${
+                              hitSlop={{ top: 4, bottom: 4 }}
+                              className={`min-h-[36px] flex-row items-center rounded-full border px-3.5 ${
                                 isSelected
                                   ? 'bg-primary border-primary'
-                                  : 'bg-muted/40 border-border'
+                                  : 'bg-card border-border'
                               }`}
                               accessibilityRole="button"
                               accessibilityState={{ selected: isSelected }}
                             >
                               <TabIcon
                                 size={14}
-                                color={isSelected ? '#ffffff' : '#737373'}
+                                color={isSelected ? colors.onPrimary : colors.mutedForeground}
                                 className="me-1.5"
                               />
                               <Text
                                 className={`text-xs font-bold ${
-                                  isSelected ? 'text-primary-foreground font-extrabold' : 'text-foreground'
+                                  isSelected ? 'text-primary-foreground' : 'text-foreground'
                                 }`}
                               >
                                 {tab.label}
@@ -585,7 +592,7 @@ export default function CreateEditNoticeScreen() {
 
             {/* If Specific Resident chosen: dropdown to pick the resident */}
             {watchTargetType === 'SPECIFIC_RESIDENT' && (
-              <View className="mt-1 bg-muted/20 border border-border/80 rounded-xl p-3 gap-2">
+              <View className="mt-1 gap-2 rounded-xl bg-muted p-3">
                 <Text className="text-xs font-semibold text-foreground">
                   Select Resident / Community Member *
                 </Text>
@@ -613,7 +620,7 @@ export default function CreateEditNoticeScreen() {
 
             {/* If Specific Role chosen: dropdown to pick from available community roles */}
             {watchTargetType === 'SPECIFIC_ROLE' && (
-              <View className="mt-1 bg-muted/20 border border-border/80 rounded-xl p-3 gap-2">
+              <View className="mt-1 gap-2 rounded-xl bg-muted p-3">
                 <Text className="text-xs font-semibold text-foreground">
                   Select Target Role *
                 </Text>
@@ -640,8 +647,8 @@ export default function CreateEditNoticeScreen() {
             )}
 
             {/* Helpful description banner */}
-            <View className="bg-primary/5 border border-primary/20 rounded-xl p-2.5">
-              <Text className="text-xs text-primary/90 font-medium">
+            <View className="rounded-xl bg-primary/10 p-3">
+              <Text className="text-xs font-medium text-foreground">
                 {watchTargetType === 'ALL' && '📢 Broadcast to all community residents, owners, staff, and guards.'}
                 {watchTargetType === 'STAFF_ONLY' && '🛡️ Only staff, technicians, and security guards will see this notice.'}
                 {watchTargetType === 'OWNERS_ONLY' && '🏠 Only villa & property owners will see this notice.'}
@@ -652,14 +659,14 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 4: Publishing & Schedule (Status Pills & Date Controls) */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-4 mb-4 shadow-2xs">
-            <View className="flex-row items-center gap-2 border-b border-border/60 pb-3">
-              <Calendar size={18} className="text-primary" />
-              <View className="flex-1">
-                <Text variant="large" className="font-bold text-foreground">
+          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
+              <Calendar size={20} color={colors.primary} />
+              <View className="min-w-0 flex-1">
+                <Text variant="large" className="font-bold tracking-tight text-foreground">
                   Publishing & Lifecycle
                 </Text>
-                <Text variant="muted" className="text-xs">
+                <Text variant="muted" className="text-xs font-medium">
                   Notice status, scheduled broadcast and expiry dates
                 </Text>
               </View>
@@ -688,7 +695,8 @@ export default function CreateEditNoticeScreen() {
                             key={option.value}
                             onPress={() => onChange(option.value)}
                             activeOpacity={0.8}
-                            className={`flex-row items-center px-4 py-2 rounded-full border ${statusStyle.containerClass}`}
+                            hitSlop={{ top: 4, bottom: 4 }}
+                            className={`min-h-[36px] flex-row items-center rounded-full border px-3.5 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -700,7 +708,7 @@ export default function CreateEditNoticeScreen() {
                       })}
                     </ScrollView>
                     {errors.status?.message && (
-                      <Text className="text-xs text-destructive mt-1">{errors.status?.message}</Text>
+                      <Text className="mt-1 text-xs font-medium text-danger">{errors.status?.message}</Text>
                     )}
                   </View>
                 )}
@@ -743,14 +751,14 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 4: Security & Compliance */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-4 mb-4 shadow-2xs">
-            <View className="flex-row items-center gap-2 border-b border-border/60 pb-3">
-              <ShieldAlert size={18} className="text-primary" />
-              <View className="flex-1">
-                <Text variant="large" className="font-bold text-foreground">
+          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
+              <ShieldAlert size={20} color={colors.primary} />
+              <View className="min-w-0 flex-1">
+                <Text variant="large" className="font-bold tracking-tight text-foreground">
                   Security & Interaction
                 </Text>
-                <Text variant="muted" className="text-xs">
+                <Text variant="muted" className="text-xs font-medium">
                   Pin to top and interaction permissions
                 </Text>
               </View>
@@ -766,7 +774,7 @@ export default function CreateEditNoticeScreen() {
                   description="Keep this announcement pinned at the top of the community board."
                   value={value}
                   onValueChange={onChange}
-                  className="bg-muted/20 border border-border px-4 py-2.5 rounded-xl"
+                  className="rounded-xl bg-muted px-4 py-2.5"
                 />
               )}
             />
@@ -781,7 +789,7 @@ export default function CreateEditNoticeScreen() {
                   description="Permit residents, staff, and owners to post questions and discussions."
                   value={value}
                   onValueChange={onChange}
-                  className="bg-muted/20 border border-border px-4 py-2.5 rounded-xl"
+                  className="rounded-xl bg-muted px-4 py-2.5"
                 />
               )}
             />
@@ -796,21 +804,21 @@ export default function CreateEditNoticeScreen() {
                   description="Permit community members to like and react to this announcement."
                   value={value}
                   onValueChange={onChange}
-                  className="bg-muted/20 border border-border px-4 py-2.5 rounded-xl"
+                  className="rounded-xl bg-muted px-4 py-2.5"
                 />
               )}
             />
           </View>
 
           {/* Section 5: Media Attachments */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-4 mb-4 shadow-2xs">
-            <View className="flex-row items-center gap-2 border-b border-border/60 pb-3">
-              <Paperclip size={18} className="text-primary" />
-              <View className="flex-1">
-                <Text variant="large" className="font-bold text-foreground">
+          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
+              <Paperclip size={20} color={colors.primary} />
+              <View className="min-w-0 flex-1">
+                <Text variant="large" className="font-bold tracking-tight text-foreground">
                   Media Attachments
                 </Text>
-                <Text variant="muted" className="text-xs">
+                <Text variant="muted" className="text-xs font-medium">
                   Upload photos, notices or memos (Max 5 images)
                 </Text>
               </View>
@@ -844,6 +852,7 @@ export default function CreateEditNoticeScreen() {
               </Button>
             </View>
           </View>
+          </ResponsiveContainer>
         </ScrollContainer>
       </ScreenShell>
     </ErrorBoundary>

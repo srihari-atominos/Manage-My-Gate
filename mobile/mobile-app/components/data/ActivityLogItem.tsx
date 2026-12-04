@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle, Info } from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusVariant } from '@/components/ui/StatusBadge';
+import { useTheme } from '@/lib/theme/useTheme';
 
 export interface ActivityLogItemProps {
   title: string;
@@ -44,6 +45,7 @@ export const ActivityLogItem = ({
   onPress,
   className,
 }: ActivityLogItemProps) => {
+  const { colors } = useTheme();
   const isEmergency = category === 'Emergency' || priority === 'High' || priority === 'Critical';
   const statusVariant = mapNoticeStatusVariant(status, priority);
 
@@ -52,12 +54,8 @@ export const ActivityLogItem = ({
       title={title}
       subtitle={`${category} • ${priority} Priority`}
       leftIcon={isEmergency ? AlertTriangle : Info}
-      leftIconBgColor={
-        isEmergency
-          ? 'bg-destructive/10 border border-destructive/20'
-          : 'bg-primary/10 border border-primary/20'
-      }
-      leftIconColor={isEmergency ? '#ef4444' : '#6366f1'}
+      leftIconBgColor={isEmergency ? 'bg-danger-soft' : 'bg-primary/10'}
+      leftIconColor={isEmergency ? colors.danger : colors.primary}
       status={{
         label: status || 'ACTIVE',
         variant: statusVariant,

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { Check, CheckSquare, Square } from 'lucide-react-native';
+import { CheckSquare, Square } from 'lucide-react-native';
 import { Button } from '@/components/common/Button';
 import { TextInput } from '@/components/forms/TextInput';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme';
 import { useTranslation } from '@/src/utils/i18n';
 
 /**
@@ -21,6 +22,7 @@ export function PollVotingSection({
   userUnit = '',
 }) {
   const { t, translateText } = useTranslation();
+  const { colors } = useTheme();
   if (!poll || poll.status !== 'Active') return null;
 
   const isMultiple = poll.choiceType === 'MULTIPLE_CHOICE';
@@ -87,10 +89,12 @@ export function PollVotingSection({
   };
 
   return (
-    <View className="bg-card rounded-2xl border border-border p-4 mb-4 shadow-sm">
-      <View className="mb-3">
-        <Text className="text-base font-bold text-foreground">{t('cast_your_vote', 'Cast Your Vote')}</Text>
-        <Text className="text-xs text-muted-foreground mt-0.5">
+    <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+      <View className="mb-4">
+        <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
+          {t('cast_your_vote', 'Cast Your Vote')}
+        </Text>
+        <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
           {isMultiple
             ? `Select up to ${maxChoices} options`
             : 'Select one option'}
@@ -99,7 +103,7 @@ export function PollVotingSection({
       </View>
 
       {/* Options List */}
-      <View className="gap-2 mb-4">
+      <View className="mb-4 gap-2">
         {poll.options?.map((opt, index) => {
           const isSelected = selectedIndices.includes(index);
 
@@ -108,37 +112,39 @@ export function PollVotingSection({
               key={opt._id || index}
               onPress={() => handleToggleOption(index)}
               activeOpacity={0.7}
+              accessibilityRole={isMultiple ? 'checkbox' : 'radio'}
+              accessibilityState={{ checked: isSelected }}
               className={cn(
-                'flex-row items-center p-3.5 rounded-xl border transition-colors',
+                'min-h-touch flex-row items-center gap-3 rounded-xl border px-3.5 py-3',
                 isSelected
-                  ? 'border-emerald-500 bg-emerald-500/10'
-                  : 'border-border bg-background'
+                  ? 'border-primary bg-primary/10'
+                  : 'border-border bg-card'
               )}
             >
               {/* Radio or Checkbox icon */}
-              <View className="me-3 shrink-0">
+              <View className="shrink-0">
                 {isMultiple ? (
                   isSelected ? (
-                    <CheckSquare size={20} color="#10b981" />
+                    <CheckSquare size={20} color={colors.primary} />
                   ) : (
-                    <Square size={20} color="#94a3b8" />
+                    <Square size={20} color={colors.subtle} />
                   )
                 ) : (
                   <View
                     className={cn(
-                      'w-5 h-5 rounded-full border items-center justify-center',
-                      isSelected ? 'border-emerald-500 bg-emerald-500' : 'border-muted-foreground'
+                      'h-5 w-5 items-center justify-center rounded-full border',
+                      isSelected ? 'border-primary bg-primary' : 'border-muted-foreground'
                     )}
                   >
-                    {isSelected && <View className="w-2 h-2 rounded-full bg-white" />}
+                    {isSelected && <View className="h-2 w-2 rounded-full bg-primary-foreground" />}
                   </View>
                 )}
               </View>
 
               <Text
                 className={cn(
-                  'flex-1 text-sm font-medium',
-                  isSelected ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-foreground'
+                  'min-w-0 flex-1 text-sm text-foreground',
+                  isSelected ? 'font-bold' : 'font-medium'
                 )}
               >
                 {translateText(opt.text)}
@@ -161,7 +167,7 @@ export function PollVotingSection({
             }}
             error={!unitNumber && validationError ? validationError : undefined}
           />
-          <Text className="text-[11px] text-muted-foreground mt-1">
+          <Text className="mt-1.5 text-2xs font-medium text-muted-foreground">
             Official community ballot: Only one ballot is counted per unit.
           </Text>
         </View>
@@ -169,8 +175,11 @@ export function PollVotingSection({
 
       {/* Validation error notice */}
       {Boolean(validationError) && (
-        <View className="bg-destructive/10 p-2.5 rounded-lg border border-destructive/20 mb-3">
-          <Text className="text-xs text-destructive font-medium">{validationError}</Text>
+        <View
+          accessibilityRole="alert"
+          className="mb-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
+        >
+          <Text className="text-xs font-medium text-danger">{validationError}</Text>
         </View>
       )}
 
@@ -185,7 +194,7 @@ export function PollVotingSection({
           accessibilityRole="button"
           accessibilityLabel="Submit Ballot"
         >
-          <Text className="font-bold text-white text-base">
+          <Text className="text-base font-bold text-primary-foreground">
             {(poll.votedOptions?.length || poll.votedOptionIndex != null) 
               ? t('update_vote', 'Update Vote') 
               : t('submit_ballot', 'Submit Ballot')}

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Alert } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
-import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
-import { ShieldAlert, PauseCircle, FileText, Send, Check } from 'lucide-react-native';
+import { Send } from 'lucide-react-native';
 import { Complaint } from '../types';
 
 interface TaskActionModalProps {
@@ -59,16 +59,15 @@ export const TaskActionModal: React.FC<TaskActionModalProps> = ({
     }
   };
 
-  const getButtonBgColor = () => {
+  const getButtonVariant = () => {
     switch (type) {
       case 'REJECT':
-        return '#e11d48'; // red
+        return 'destructive' as const;
       case 'PAUSE':
-        return '#d97706'; // amber
+        return 'warning-solid' as const;
       case 'NOTES':
-        return '#2563eb'; // blue
       default:
-        return '#2563eb';
+        return 'info-solid' as const;
     }
   };
 
@@ -106,17 +105,17 @@ export const TaskActionModal: React.FC<TaskActionModalProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={getTitle()}>
-      <ScrollView className="px-4 py-2" contentContainerStyle={{ paddingBottom: 60 }}>
+      <View className="gap-4 pb-4">
         {/* Ticket Header Banner */}
-        <View className="bg-muted/40 border border-border/50 rounded-xl p-3 mb-3 flex-row items-center justify-between">
-          <View className="flex-1 me-2">
-            <Text className="text-[10px] font-bold text-muted-foreground uppercase">Target Task</Text>
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
+        <View className="flex-row items-center justify-between gap-3 rounded-xl bg-muted p-3">
+          <View className="min-w-0 flex-1">
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">Target Task</Text>
+            <Text className="mt-0.5 text-sm font-semibold text-foreground" numberOfLines={1}>
               {complaint.title}
             </Text>
           </View>
-          <View className="bg-primary/10 px-2 py-0.5 rounded-md">
-            <Text className="text-[11px] font-bold text-primary">{complaint.category}</Text>
+          <View className="shrink-0 rounded-md bg-primary/10 px-2 py-1">
+            <Text className="text-2xs font-bold text-primary-ink">{complaint.category}</Text>
           </View>
         </View>
 
@@ -131,27 +130,15 @@ export const TaskActionModal: React.FC<TaskActionModalProps> = ({
         />
 
         {/* Submit Action Button */}
-        <TouchableOpacity
-          activeOpacity={0.8}
+        <Button
+          variant={getButtonVariant()}
+          leftIcon={Send}
           onPress={handleSubmit}
           disabled={isSubmitting}
-          style={{
-            backgroundColor: getButtonBgColor(),
-            paddingVertical: 14,
-            paddingHorizontal: 16,
-            borderRadius: 14,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: 16,
-          }}
         >
-          <Icon as={Send} size={16} color="#ffffff" style={{ marginRight: 8 }} />
-          <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 14 }}>
-            {getButtonLabel()}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
+          {getButtonLabel()}
+        </Button>
+      </View>
     </BottomSheet>
   );
 };

@@ -254,7 +254,7 @@ export default function ResidentAmenityCalendarScreen() {
               {unavailableSlots.length > 0 && availableSlots.length > 0 && (
                 <View className="flex-row items-center gap-2 my-2">
                   <View className="flex-1 h-px bg-border/60" />
-                  <Text variant="muted" className="text-[11px]">
+                  <Text variant="muted" className="text-2xs">
                     Fully booked
                   </Text>
                   <View className="flex-1 h-px bg-border/60" />

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/text';
+import { contentWidth } from '../../lib/theme/tokens';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
 import { ImagePreview } from '../common/ImagePreview';
@@ -36,6 +38,9 @@ export const OnboardingCarousel = ({
 
   if (!slides.length) return null;
 
+  // Cap the artwork so it does not balloon on tablets.
+  const artSize = Math.min(width * 0.8, 360);
+
   const currentSlide = slides[currentIndex];
 
   return (
@@ -43,26 +48,26 @@ export const OnboardingCarousel = ({
       <View className="flex-1 items-center justify-center p-6">
         <ImagePreview 
           altText={currentSlide.imageAlt}
-          width={width * 0.8}
-          height={width * 0.8}
-          className="mb-8 rounded-2xl"
+          width={artSize}
+          height={artSize}
+          className="mb-8 rounded-3xl"
         />
-        <Text className="mb-4 text-center text-2xl font-bold text-foreground">
+        <Text skipTranslate accessibilityRole="header" className="mb-3 text-center text-2xl font-bold tracking-tight text-foreground">
           {currentSlide.title}
         </Text>
-        <Text className="text-center text-base text-muted-foreground px-4">
+        <Text skipTranslate className="max-w-md px-4 text-center text-sm font-medium text-muted-foreground">
           {currentSlide.description}
         </Text>
       </View>
       
-      <View className="p-6 pb-12">
-        <View className="mb-8 flex-row justify-center space-x-2">
+      <View className="w-full self-center p-6 pb-12" style={{ maxWidth: contentWidth.form }}>
+        <View className="mb-8 flex-row justify-center gap-2">
           {slides.map((_, index) => (
             <View
               key={index}
               className={cn(
-                'h-2 rounded-full transition-all',
-                index === currentIndex ? 'w-6 bg-primary' : 'w-2 bg-muted'
+                'h-2 rounded-full',
+                index === currentIndex ? 'w-6 bg-primary' : 'w-2 bg-input'
               )}
             />
           ))}

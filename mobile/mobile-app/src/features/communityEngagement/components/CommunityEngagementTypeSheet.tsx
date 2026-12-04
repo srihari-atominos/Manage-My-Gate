@@ -1,11 +1,12 @@
 import React from 'react';
-import { View, TouchableOpacity, ScrollView } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Bell, BarChart3, Check } from 'lucide-react-native';
 import { EngagementContentType } from '../types/communityEngagement.types';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 export interface ContentTypeCatalogOption {
   type: EngagementContentType;
@@ -37,11 +38,12 @@ export const CommunityEngagementTypeSheet: React.FC<CommunityEngagementTypeSheet
   onSelectType,
 }) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('create_engagement')}>
-      <View className="gap-3 pb-6 px-1 py-1">
-        <Text variant="muted" className="text-xs px-1">
+      <View className="gap-3 px-1 pb-6 pt-1">
+        <Text variant="muted" className="px-1 text-xs font-medium">
           {t('choose_what_to_create')}
         </Text>
 
@@ -64,50 +66,51 @@ export const CommunityEngagementTypeSheet: React.FC<CommunityEngagementTypeSheet
               }}
               activeOpacity={0.7}
               className={cn(
-                'flex-row items-center bg-card border rounded-2xl p-4 gap-3.5 transition-all',
+                'flex-row items-center gap-3.5 rounded-2xl border p-4',
                 isSelected
-                  ? 'border-primary bg-primary/5 shadow-xs'
-                  : 'border-border active:bg-muted/40'
+                  ? 'border-primary bg-primary/10'
+                  : 'border-border/60 bg-card active:bg-muted'
               )}
               accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`Select content type ${label}`}
             >
               <View
                 className={cn(
-                  'w-12 h-12 rounded-xl items-center justify-center',
+                  'h-12 w-12 items-center justify-center rounded-xl',
                   isSelected ? 'bg-primary' : 'bg-primary/10'
                 )}
               >
                 <IconComp
                   size={24}
-                  className={isSelected ? 'text-primary-foreground' : 'text-primary'}
+                  color={isSelected ? colors.onPrimary : colors.primary}
                 />
               </View>
 
-              <View className="flex-1 gap-1">
-                <View className="flex-row items-center gap-2">
+              <View className="min-w-0 flex-1 gap-1">
+                <View className="flex-row flex-wrap items-center gap-2">
                   <Text className="text-base font-bold text-foreground">
                     {label}
                   </Text>
-                  <View className="bg-secondary px-2 py-0.5 rounded-full border border-border">
-                    <Text className="text-[10px] font-semibold text-secondary-foreground">
+                  <View className="rounded-full bg-secondary px-2 py-0.5">
+                    <Text className="text-2xs font-semibold text-secondary-foreground">
                       {badge}
                     </Text>
                   </View>
                 </View>
 
-                <Text variant="muted" className="text-xs leading-4">
+                <Text variant="muted" className="text-xs font-medium leading-snug">
                   {hint}
                 </Text>
 
-                <Text className="text-[11px] text-primary/80 font-medium">
+                <Text className="text-2xs font-medium text-primary-ink">
                   e.g. {examples}
                 </Text>
               </View>
 
               {isSelected ? (
-                <View className="w-6 h-6 rounded-full bg-primary items-center justify-center ms-1">
-                  <Check size={14} className="text-primary-foreground" />
+                <View className="ms-1 h-6 w-6 items-center justify-center rounded-full bg-primary">
+                  <Check size={14} color={colors.onPrimary} />
                 </View>
               ) : null}
             </TouchableOpacity>

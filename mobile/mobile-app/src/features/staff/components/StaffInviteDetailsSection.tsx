@@ -23,9 +23,9 @@ interface StaffInviteDetailsSectionProps {
 }
 
 const FieldLabel: React.FC<{ children: React.ReactNode; hint?: string }> = ({ children, hint }) => (
-  <View className="flex-row items-baseline mb-2">
-    <Text className="text-xs font-bold text-foreground uppercase tracking-wide">{children}</Text>
-    {hint ? <Text className="text-[11px] text-muted-foreground ms-1.5">{hint}</Text> : null}
+  <View className="mb-2 flex-row items-baseline gap-1.5">
+    <Text className="text-xs font-semibold text-foreground">{children}</Text>
+    {hint ? <Text className="text-2xs font-medium text-muted-foreground">{hint}</Text> : null}
   </View>
 );
 
@@ -48,11 +48,11 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
   const { t } = useTranslation();
 
   return (
-    <View className="rounded-2xl border border-border bg-muted/30 p-4 gap-5">
+    <View className="gap-5 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* Photo */}
       <StaffPhotoPicker photo={photo} onChange={onPhotoChange} disabled={disabled} centered />
 
-      <View className="h-px bg-border/60" />
+      <View className="h-px bg-border" />
 
       {/* Trade */}
       <View>
@@ -67,11 +67,12 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
                 disabled={disabled}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                className={`px-3.5 py-2 rounded-full border ${
-                  selected ? 'bg-primary border-primary' : 'bg-card border-border'
+                hitSlop={4}
+                className={`min-h-[36px] justify-center rounded-full border px-3.5 active:opacity-80 ${
+                  selected ? 'border-foreground bg-foreground' : 'border-border bg-card'
                 }`}
               >
-                <Text className={`text-xs font-semibold ${selected ? 'text-primary-foreground' : 'text-foreground'}`}>
+                <Text className={`text-xs font-semibold ${selected ? 'text-background' : 'text-foreground'}`}>
                   {t(`dept_${d.toLowerCase()}`, d)}
                 </Text>
               </Pressable>

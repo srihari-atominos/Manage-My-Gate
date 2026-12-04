@@ -85,47 +85,43 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
     <View className="gap-4">
       {/* ── CAPITAL REPAIR Collection Method Selection ─────────────────── */}
       {isCapitalRepair && (
-        <View className="bg-card border border-border rounded-xl p-4 gap-3">
-          <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Capital Repair Collection Method
           </Text>
           <View className="flex-row gap-2">
             <TouchableOpacity
               onPress={() => onChangeCollectionMethod('LUMP_SUM')}
               activeOpacity={0.7}
-              className={`flex-1 p-3 rounded-xl border items-center justify-center ${
-                collectionMethod === 'LUMP_SUM'
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border bg-background'
+              accessibilityRole="radio"
+              accessibilityState={{ selected: collectionMethod === 'LUMP_SUM' }}
+              className={`min-h-touch flex-1 items-center justify-center rounded-xl border p-3 ${
+                collectionMethod === 'LUMP_SUM' ? 'border-foreground bg-muted' : 'border-border bg-card'
               }`}
             >
               <Text
-                className={`text-xs font-bold ${
-                  collectionMethod === 'LUMP_SUM' ? 'text-primary' : 'text-foreground'
-                }`}
+                className={`text-center text-xs ${collectionMethod === 'LUMP_SUM' ? 'font-bold' : 'font-semibold'} text-foreground`}
               >
                 💰 Lump Sum
               </Text>
-              <Text className="text-[10px] text-muted-foreground mt-0.5">One-time collection</Text>
+              <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground">One-time collection</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={() => onChangeCollectionMethod('INSTALLMENT')}
               activeOpacity={0.7}
-              className={`flex-1 p-3 rounded-xl border items-center justify-center ${
-                collectionMethod === 'INSTALLMENT'
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border bg-background'
+              accessibilityRole="radio"
+              accessibilityState={{ selected: collectionMethod === 'INSTALLMENT' }}
+              className={`min-h-touch flex-1 items-center justify-center rounded-xl border p-3 ${
+                collectionMethod === 'INSTALLMENT' ? 'border-foreground bg-muted' : 'border-border bg-card'
               }`}
             >
               <Text
-                className={`text-xs font-bold ${
-                  collectionMethod === 'INSTALLMENT' ? 'text-primary' : 'text-foreground'
-                }`}
+                className={`text-center text-xs ${collectionMethod === 'INSTALLMENT' ? 'font-bold' : 'font-semibold'} text-foreground`}
               >
                 📆 Installment Plan
               </Text>
-              <Text className="text-[10px] text-muted-foreground mt-0.5">Split over months</Text>
+              <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground">Split over months</Text>
             </TouchableOpacity>
           </View>
 
@@ -138,7 +134,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                 value={totalInstallments}
                 onChangeText={onChangeTotalInstallments}
               />
-              <Text className="text-[11px] text-muted-foreground mt-1 me-1">
+              <Text className="mt-1 text-2xs font-medium text-muted-foreground">
                 Minimum 2 installments required. Total amount will be divided evenly across installments.
               </Text>
             </View>
@@ -159,21 +155,21 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
 
           {/* ── WEEKLY DAY-OF-THE-WEEK SELECTOR ───────────────────────── */}
           {isWeekly ? (
-            <View className="bg-card border border-border rounded-xl p-4 gap-3">
+            <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
               <View className="flex-row items-center justify-between">
-                <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   Weekly Generation Day *
                 </Text>
-                <Text className="text-xs font-bold text-primary">
+                <Text className="text-xs font-semibold text-foreground">
                   {selectedDays.length} Selected
                 </Text>
               </View>
 
-              <Text className="text-xs text-muted-foreground">
+              <Text className="text-xs font-medium text-muted-foreground">
                 Choose the day of the week when recurring invoices should generate automatically.
               </Text>
 
-              <View className="flex-row flex-wrap gap-2 mt-1">
+              <View className="mt-1 flex-row flex-wrap gap-2">
                 {DAYS_OF_WEEK.map((d) => {
                   const isSelected = selectedDays.includes(d.value);
                   return (
@@ -181,15 +177,16 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                       key={d.value}
                       onPress={() => onToggleDay(d.value)}
                       activeOpacity={0.7}
-                      className={`flex-1 min-w-[42px] py-2.5 rounded-xl border items-center justify-center ${
-                        isSelected
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border bg-background'
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: isSelected }}
+                      accessibilityLabel={d.fullLabel}
+                      className={`min-h-touch min-w-[42px] flex-1 items-center justify-center rounded-xl border ${
+                        isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
                       }`}
                     >
                       <Text
-                        className={`text-xs font-extrabold ${
-                          isSelected ? 'text-primary' : 'text-foreground'
+                        className={`text-xs font-semibold ${
+                          isSelected ? 'text-background' : 'text-foreground'
                         }`}
                       >
                         {d.label}
@@ -200,62 +197,62 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
               </View>
 
               {selectedDays.length > 0 ? (
-                <View className="bg-primary/5 border border-primary/20 rounded-xl p-3 flex-row items-center gap-2 mt-1">
-                  <Icon as={CheckCircle2} size={16} className="text-primary shrink-0" />
-                  <Text className="text-xs text-primary font-bold flex-1">
+                <View className="mt-1 flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3">
+                  <Icon as={CheckCircle2} size={16} className="shrink-0 text-success" />
+                  <Text className="flex-1 text-xs font-medium text-foreground">
                     Invoices will automatically generate every {selectedDayLabels} at 00:00 UTC.
                   </Text>
                 </View>
               ) : (
-                <Text className="text-xs font-bold text-destructive mt-1">
+                <Text accessibilityRole="alert" className="mt-1 text-xs font-semibold text-danger">
                   ⚠️ Please select at least one day of the week.
                 </Text>
               )}
             </View>
           ) : (
             /* ── MONTHLY / QUARTERLY / ANNUAL GENERATION DAY PICKER ─────── */
-            <View className="bg-card border border-border rounded-xl p-4 gap-3">
-              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 {billingCycle === 'QUARTERLY' ? 'Quarterly' : billingCycle === 'ANNUALLY' ? 'Annual' : 'Monthly'} Generation Day
               </Text>
 
               <TouchableOpacity
                 onPress={() => onChangeGenDayOption('FIRST')}
                 activeOpacity={0.7}
-                className={`p-3 rounded-xl border flex-row items-center justify-between ${
-                  genDayOption === 'FIRST'
-                    ? 'border-primary bg-primary/10'
-                    : 'border-border bg-background'
+                accessibilityRole="radio"
+                accessibilityState={{ selected: genDayOption === 'FIRST' }}
+                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+                  genDayOption === 'FIRST' ? 'border-foreground bg-muted' : 'border-border bg-card'
                 }`}
               >
-                <Text className="text-xs font-bold text-foreground">First Day of Cycle (1st)</Text>
-                {genDayOption === 'FIRST' && <View className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground">First Day of Cycle (1st)</Text>
+                {genDayOption === 'FIRST' && <View className="h-2.5 w-2.5 rounded-full bg-foreground" />}
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={() => onChangeGenDayOption('LAST')}
                 activeOpacity={0.7}
-                className={`p-3 rounded-xl border flex-row items-center justify-between ${
-                  genDayOption === 'LAST'
-                    ? 'border-primary bg-primary/10'
-                    : 'border-border bg-background'
+                accessibilityRole="radio"
+                accessibilityState={{ selected: genDayOption === 'LAST' }}
+                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+                  genDayOption === 'LAST' ? 'border-foreground bg-muted' : 'border-border bg-card'
                 }`}
               >
-                <Text className="text-xs font-bold text-foreground">Last Day of Month / Cycle</Text>
-                {genDayOption === 'LAST' && <View className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground">Last Day of Month / Cycle</Text>
+                {genDayOption === 'LAST' && <View className="h-2.5 w-2.5 rounded-full bg-foreground" />}
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={() => onChangeGenDayOption('CUSTOM')}
                 activeOpacity={0.7}
-                className={`p-3 rounded-xl border flex-row items-center justify-between ${
-                  genDayOption === 'CUSTOM'
-                    ? 'border-primary bg-primary/10'
-                    : 'border-border bg-background'
+                accessibilityRole="radio"
+                accessibilityState={{ selected: genDayOption === 'CUSTOM' }}
+                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+                  genDayOption === 'CUSTOM' ? 'border-foreground bg-muted' : 'border-border bg-card'
                 }`}
               >
-                <Text className="text-xs font-bold text-foreground">Custom Date (Day 1 - 28)</Text>
-                {genDayOption === 'CUSTOM' && <View className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground">Custom Date (Day 1 - 28)</Text>
+                {genDayOption === 'CUSTOM' && <View className="h-2.5 w-2.5 rounded-full bg-foreground" />}
               </TouchableOpacity>
 
               {genDayOption === 'CUSTOM' && (
@@ -275,8 +272,8 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
 
       {/* ── ONE-TIME / LUMP SUM TRIGGER MODE ──────────────────────────── */}
       {isOneTime && (
-        <View className="bg-card border border-border rounded-xl p-4 gap-3">
-          <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Generation Schedule Trigger Mode
           </Text>
 
@@ -284,39 +281,35 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
             <TouchableOpacity
               onPress={() => onChangeTriggerMode('IMMEDIATE')}
               activeOpacity={0.7}
-              className={`flex-1 p-3 rounded-xl border items-center justify-center ${
-                triggerMode === 'IMMEDIATE'
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border bg-background'
+              accessibilityRole="radio"
+              accessibilityState={{ selected: triggerMode === 'IMMEDIATE' }}
+              className={`min-h-touch flex-1 items-center justify-center rounded-xl border p-3 ${
+                triggerMode === 'IMMEDIATE' ? 'border-foreground bg-muted' : 'border-border bg-card'
               }`}
             >
               <Text
-                className={`text-xs font-bold ${
-                  triggerMode === 'IMMEDIATE' ? 'text-primary' : 'text-foreground'
-                }`}
+                className={`text-center text-xs ${triggerMode === 'IMMEDIATE' ? 'font-bold' : 'font-semibold'} text-foreground`}
               >
                 ⚡ Immediate Run
               </Text>
-              <Text className="text-[10px] text-muted-foreground mt-0.5">Generate right away</Text>
+              <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground">Generate right away</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={() => onChangeTriggerMode('SCHEDULED')}
               activeOpacity={0.7}
-              className={`flex-1 p-3 rounded-xl border items-center justify-center ${
-                triggerMode === 'SCHEDULED'
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border bg-background'
+              accessibilityRole="radio"
+              accessibilityState={{ selected: triggerMode === 'SCHEDULED' }}
+              className={`min-h-touch flex-1 items-center justify-center rounded-xl border p-3 ${
+                triggerMode === 'SCHEDULED' ? 'border-foreground bg-muted' : 'border-border bg-card'
               }`}
             >
               <Text
-                className={`text-xs font-bold ${
-                  triggerMode === 'SCHEDULED' ? 'text-primary' : 'text-foreground'
-                }`}
+                className={`text-center text-xs ${triggerMode === 'SCHEDULED' ? 'font-bold' : 'font-semibold'} text-foreground`}
               >
                 📅 Specific Schedule
               </Text>
-              <Text className="text-[10px] text-muted-foreground mt-0.5">Pick future date/time</Text>
+              <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground">Pick future date/time</Text>
             </TouchableOpacity>
           </View>
 

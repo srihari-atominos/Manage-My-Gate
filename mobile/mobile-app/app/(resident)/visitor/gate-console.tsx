@@ -679,7 +679,7 @@ export default function GateConsoleScreen() {
             <View className="bg-card border border-border rounded-2xl p-4 gap-3 overflow-hidden shadow-sm">
               <View className="flex-row items-center justify-between border-b border-border/40 pb-2.5">
                 <View className="flex-row items-center gap-2">
-                  <Barcode size={18} className="text-emerald-500" />
+                  <Barcode size={18} className="text-success" />
                   <Text className="text-sm font-bold text-foreground">{t('barcode_qr_gate_scanner', 'Barcode & QR Gate Scanner')}</Text>
                 </View>
 
@@ -743,7 +743,7 @@ export default function GateConsoleScreen() {
                     </Button>
                   </View>
                 ) : (
-                  <View className="h-48 w-full rounded-xl overflow-hidden bg-black relative border border-emerald-500/30">
+                  <View className="h-48 w-full rounded-xl overflow-hidden bg-black relative border border-success/20">
                     <CameraView
                       facing="back"
                       enableTorch={Boolean(inlineTorchOn)}
@@ -767,10 +767,10 @@ export default function GateConsoleScreen() {
                   className="flex-row items-center justify-between p-3 rounded-xl bg-muted/60 border border-border"
                 >
                   <View className="flex-row items-center gap-2">
-                    <Barcode size={16} className="text-emerald-600 dark:text-emerald-400" />
+                    <Barcode size={16} className="text-success" />
                     <Text className="text-xs font-semibold text-foreground">{t('scanner_minimized', 'Scanner Minimized')}</Text>
                   </View>
-                  <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">{t('expand_camera', 'Expand Camera')}</Text>
+                  <Text className="text-xs font-bold text-success">{t('expand_camera', 'Expand Camera')}</Text>
                 </TouchableOpacity>
               )}
 
@@ -801,12 +801,12 @@ export default function GateConsoleScreen() {
               {/* Fullscreen Modal Option */}
               <Button
                 variant="outline"
-                className="flex-row items-center justify-center gap-2 h-11 rounded-xl border-emerald-500/30 bg-emerald-500/10 active:bg-emerald-500/20"
+                className="flex-row items-center justify-center gap-2 h-11 rounded-xl border-success/20 bg-success-soft active:bg-success-soft"
                 onPress={() => setQrScannerOpen(true)}
                 accessibilityLabel={t('open_fullscreen_barcode_scanner', 'Open Fullscreen Barcode Scanner')}
               >
-                <Barcode size={18} className="text-emerald-600 dark:text-emerald-400" />
-                <Text className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                <Barcode size={18} className="text-success" />
+                <Text className="text-xs font-bold text-success">
                   {t('open_fullscreen_scanner', 'Open Fullscreen Scanner')}
                 </Text>
               </Button>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Filter, RotateCcw, ChevronDown } from 'lucide-react-native';
@@ -58,80 +58,63 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
 
   return (
     <View className="mb-4">
-      {/* Modern Filter Option Bar without left image/icon, perfectly aligned */}
-      <View className="p-3.5 rounded-2xl bg-card border border-border/70 shadow-xs flex-row items-center justify-between">
+      <View className="flex-row items-center justify-between rounded-2xl border border-border/60 bg-card p-3 shadow-xs">
         {/* Left: Interactive Reporting Period Indicator */}
-        <TouchableOpacity
+        <Pressable
           disabled={disabled}
           onPress={handleOpenFilter}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={`Reporting Period: ${selectedPeriod}. ${rangeText}. Tap to filter.`}
-          className="flex-1 me-3 justify-center min-w-0">
-          <View className="flex-row items-center gap-1.5 flex-wrap">
-            <Text className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+          className="me-3 min-h-touch min-w-0 flex-1 justify-center active:opacity-80">
+          <View className="flex-row flex-wrap items-center gap-1.5">
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               Reporting Period
             </Text>
             {isFiltered && (
-              <View className="px-1.5 py-0.5 rounded-full bg-primary/10 border border-primary/20">
-                <Text className="text-[9px] font-bold text-primary uppercase">Filtered</Text>
+              <View className="rounded-full bg-primary/10 px-1.5 py-0.5">
+                <Text className="text-micro font-bold uppercase text-primary-ink">Filtered</Text>
               </View>
             )}
           </View>
 
-          <View className="flex-row items-center mt-1">
-            <Text className="text-sm font-bold text-foreground shrink-0">
+          <View className="mt-1 flex-row items-center">
+            <Text className="shrink-0 text-sm font-semibold text-foreground">
               {selectedPeriod}
             </Text>
-            <Text className="text-xs text-muted-foreground ms-1.5 truncate flex-1" numberOfLines={1}>
+            <Text className="ms-1.5 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               • {rangeText}
             </Text>
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* Right: Actions (Reset + Filter Button with Filter Icon) */}
-        <View className="flex-row items-center gap-1.5 shrink-0">
+        <View className="shrink-0 flex-row items-center gap-1.5">
           {isFiltered && (
-            <TouchableOpacity
+            <Pressable
               disabled={disabled}
               onPress={handleReset}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel="Reset period filter to default"
-              className="h-9 px-2.5 rounded-xl border border-border/70 bg-muted/30 flex-row items-center justify-center gap-1 active:bg-muted">
-              <Icon as={RotateCcw} size={12} className="text-muted-foreground" />
-              <Text className="text-[11px] font-semibold text-muted-foreground">Reset</Text>
-            </TouchableOpacity>
+              className="min-h-touch flex-row items-center justify-center gap-1 rounded-xl bg-muted px-2.5 active:opacity-80">
+              <Icon as={RotateCcw} size={14} className="text-muted-foreground" />
+              <Text className="text-2xs font-semibold text-muted-foreground">Reset</Text>
+            </Pressable>
           )}
 
-          <TouchableOpacity
+          <Pressable
             disabled={disabled}
             onPress={handleOpenFilter}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Open reporting period filter"
-            className={`h-9 px-3.5 rounded-xl border flex-row items-center justify-center gap-1.5 ${
-              isFiltered
-                ? 'bg-primary border-primary shadow-xs'
-                : 'bg-card border-border/80 shadow-2xs'
+            className={`min-h-touch flex-row items-center justify-center gap-1.5 rounded-xl border px-3.5 active:opacity-80 ${
+              isFiltered ? 'border-foreground bg-foreground' : 'border-border bg-card'
             }`}>
-            <Icon
-              as={Filter}
-              size={15}
-              className={isFiltered ? 'text-white' : 'text-primary'}
-            />
-            <Text
-              className={`text-xs font-semibold ${
-                isFiltered ? 'text-white' : 'text-foreground'
-              }`}>
+            <Icon as={Filter} size={16} className={isFiltered ? 'text-background' : 'text-primary'} />
+            <Text className={`text-xs font-semibold ${isFiltered ? 'text-background' : 'text-foreground'}`}>
               Filter
             </Text>
-            <Icon
-              as={ChevronDown}
-              size={13}
-              className={isFiltered ? 'text-white/80' : 'text-muted-foreground'}
-            />
-          </TouchableOpacity>
+            <Icon as={ChevronDown} size={14} className={isFiltered ? 'text-background' : 'text-muted-foreground'} />
+          </Pressable>
         </View>
       </View>
 

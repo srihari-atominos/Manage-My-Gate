@@ -27,8 +27,8 @@ export function NoticeBoardTopNav() {
   });
 
   return (
-    <View className="border-b border-border/40 px-2 pb-0 bg-card">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-2">
+    <View className="border-b border-border bg-card">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="px-screen">
         {navItems.map((item) => {
           const routeEnd = item.route.split('/').pop();
           const isIndex = routeEnd === 'notices';
@@ -45,12 +45,12 @@ export function NoticeBoardTopNav() {
             <TouchableOpacity
               key={item.id}
               onPress={() => router.navigate(item.route)}
-              className={`px-4 py-3 me-2 border-b-2 ${isActive ? 'border-primary' : 'border-transparent'}`}
+              className={`me-1 min-h-touch justify-center border-b-2 px-3 ${isActive ? 'border-primary' : 'border-transparent'}`}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={item.name}
             >
-              <Text className={`text-sm font-bold ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
+              <Text className={`text-xs ${isActive ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground'}`}>
                 {displayName}
               </Text>
             </TouchableOpacity>

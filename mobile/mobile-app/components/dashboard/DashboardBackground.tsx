@@ -1,13 +1,7 @@
 import React, { memo } from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
-import Svg, {
-  Defs,
-  LinearGradient,
-  RadialGradient,
-  Stop,
-  Rect,
-} from 'react-native-svg';
-import { useColorScheme } from 'nativewind';
+import Svg, { Defs, LinearGradient, RadialGradient, Stop, Rect } from 'react-native-svg';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface DashboardBackgroundProps {
   style?: ViewStyle;
@@ -15,94 +9,41 @@ export interface DashboardBackgroundProps {
 }
 
 /**
- * NAHOM Dashboard Background System
- * Clean atmospheric ambient gradient background.
- * Automatically reacts to NativeWind light/dark theme.
+ * Dashboard canvas.
+ *
+ * Same quiet treatment as `components/ui/AppBackground`: the ivory (light) /
+ * night (dark) canvas with one soft warm wash at the top, so the home screen
+ * and every other screen share one background language.
  */
 export const DashboardBackground: React.FC<DashboardBackgroundProps> = memo(
   ({ style, testID = 'dashboard-background' }) => {
-    const { colorScheme } = useColorScheme();
-    const isDark = colorScheme === 'dark';
+    const { colors, isDark } = useTheme();
 
     return (
       <View
         testID={testID}
-        style={[StyleSheet.absoluteFill, styles.container, style]}
+        style={[StyleSheet.absoluteFill, styles.container, { backgroundColor: colors.background }, style]}
         pointerEvents="none"
+        renderToHardwareTextureAndroid
+        shouldRasterizeIOS
       >
-        <Svg
-          width="100%"
-          height="100%"
-          viewBox="0 0 400 900"
-          preserveAspectRatio="xMidYMid slice"
-        >
+        <Svg width="100%" height="100%" viewBox="0 0 400 900" preserveAspectRatio="xMidYMid slice">
           <Defs>
-            {/* Background Base Gradients */}
-            <LinearGradient id="lightBaseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <Stop offset="0%" stopColor="#FFA872" stopOpacity="0.60" />
-              <Stop offset="18%" stopColor="#FFBA92" stopOpacity="0.45" />
-              <Stop offset="36%" stopColor="#FFDEC7" stopOpacity="0.28" />
-              <Stop offset="58%" stopColor="#FFF2E7" stopOpacity="0.14" />
-              <Stop offset="85%" stopColor="#FFF7F4" stopOpacity="1" />
-              <Stop offset="100%" stopColor="#FFF7F4" stopOpacity="1" />
+            <LinearGradient id="dashboardCanvasWash" x1="0%" y1="0%" x2="0%" y2="100%">
+              <Stop
+                offset="0%"
+                stopColor={isDark ? colors.navySoft : colors.primary}
+                stopOpacity={isDark ? 0.5 : 0.1}
+              />
+              <Stop offset="38%" stopColor={colors.background} stopOpacity="0" />
             </LinearGradient>
-
-            <LinearGradient id="darkBaseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <Stop offset="0%" stopColor="#26262A" stopOpacity="1" />
-              <Stop offset="50%" stopColor="#1B1B1F" stopOpacity="1" />
-              <Stop offset="100%" stopColor="#131316" stopOpacity="1" />
-            </LinearGradient>
-
-            {/* Ambient Lighting Orbs */}
-            <RadialGradient id="lightWarmAura" cx="88%" cy="5%" r="65%">
-              <Stop offset="0%" stopColor="#FF7A3D" stopOpacity="0.20" />
-              <Stop offset="45%" stopColor="#FFA872" stopOpacity="0.10" />
-              <Stop offset="100%" stopColor="#FFF7F4" stopOpacity="0" />
-            </RadialGradient>
-
-            <RadialGradient id="darkWarmAura" cx="85%" cy="12%" r="55%">
-              <Stop offset="0%" stopColor="#FF7B3D" stopOpacity="0.08" />
-              <Stop offset="55%" stopColor="#3A3A40" stopOpacity="0.04" />
-              <Stop offset="100%" stopColor="#131316" stopOpacity="0" />
-            </RadialGradient>
-
-            <RadialGradient id="lightCoolAura" cx="12%" cy="8%" r="60%">
-              <Stop offset="0%" stopColor="#FFBA92" stopOpacity="0.32" />
-              <Stop offset="50%" stopColor="#FFDEC7" stopOpacity="0.10" />
-              <Stop offset="100%" stopColor="#FFF7F4" stopOpacity="0" />
-            </RadialGradient>
-
-            <RadialGradient id="darkCoolAura" cx="15%" cy="65%" r="50%">
-              <Stop offset="0%" stopColor="#F97316" stopOpacity="0.05" />
-              <Stop offset="60%" stopColor="#3A3A40" stopOpacity="0.03" />
-              <Stop offset="100%" stopColor="#131316" stopOpacity="0" />
+            <RadialGradient id="dashboardCanvasGlow" cx="92%" cy="0%" r="55%">
+              <Stop offset="0%" stopColor={colors.primary} stopOpacity={isDark ? 0.1 : 0.12} />
+              <Stop offset="100%" stopColor={colors.primary} stopOpacity="0" />
             </RadialGradient>
           </Defs>
-
-          {/* 1. Base Canvas */}
-          <Rect
-            x="0"
-            y="0"
-            width="400"
-            height="900"
-            fill={isDark ? 'url(#darkBaseGrad)' : 'url(#lightBaseGrad)'}
-          />
-
-          {/* 2. Ambient Atmosphere Glows */}
-          <Rect
-            x="0"
-            y="0"
-            width="400"
-            height="900"
-            fill={isDark ? 'url(#darkWarmAura)' : 'url(#lightWarmAura)'}
-          />
-          <Rect
-            x="0"
-            y="0"
-            width="400"
-            height="900"
-            fill={isDark ? 'url(#darkCoolAura)' : 'url(#lightCoolAura)'}
-          />
+          <Rect x="0" y="0" width="400" height="900" fill="url(#dashboardCanvasWash)" />
+          <Rect x="0" y="0" width="400" height="900" fill="url(#dashboardCanvasGlow)" />
         </Svg>
       </View>
     );

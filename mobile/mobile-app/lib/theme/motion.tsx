@@ -1,0 +1,139 @@
+import * as React from 'react';
+import { Pressable, type PressableProps, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeInDown,
+  FadeInUp,
+  ReduceMotion,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { motion } from './tokens';
+
+/**
+ * Motion primitives. Every animation in the app should come from here so
+ * timing stays consistent and the OS "Reduce Motion" setting is honoured in
+ * one place.
+ */
+
+const standardEasing = Easing.bezier(0.2, 0, 0, 1);
+
+/** Timing config for opacity/position transitions. */
+export function timing(duration: number = motion.duration.base) {
+  return { duration, easing: standardEasing, reduceMotion: ReduceMotion.System };
+}
+
+/**
+ * Entering-animation presets for `Animated.View entering={...}`.
+ * `index` staggers siblings (list rows, dashboard sections).
+ * With Reduce Motion on, Reanimated skips these and renders the final state.
+ */
+export const enter = {
+  fade: (index = 0) =>
+    FadeIn.duration(motion.duration.base)
+      .delay(index * motion.duration.stagger)
+      .reduceMotion(ReduceMotion.System),
+  /** Content rising into place: screens, cards, list rows. */
+  rise: (index = 0) =>
+    FadeInDown.duration(motion.duration.slow)
+      .delay(index * motion.duration.stagger)
+      .easing(standardEasing)
+      .reduceMotion(ReduceMotion.System),
+  /** Content dropping in from above: headers, banners, toasts. */
+  drop: (index = 0) =>
+    FadeInUp.duration(motion.duration.slow)
+      .delay(index * motion.duration.stagger)
+      .easing(standardEasing)
+      .reduceMotion(ReduceMotion.System),
+};
+
+/**
+ * Press-scale feedback. Returns handlers to spread on a Pressable and an
+ * animated style for the element that should shrink.
+ */
+export function usePressScale(scaleTo: number = motion.pressScale) {
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  const onPressIn = React.useCallback(() => {
+    if (reduced) return;
+    scale.value = withTiming(scaleTo, { duration: motion.duration.instant });
+  }, [reduced, scale, scaleTo]);
+
+  const onPressOut = React.useCallback(() => {
+    if (reduced) return;
+    scale.value = withSpring(1, motion.spring.snappy);
+  }, [reduced, scale]);
+
+  return { animatedStyle, onPressIn, onPressOut };
+}
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+export interface PressableScaleProps extends PressableProps {
+  /** Scale while pressed. Default 0.97. */
+  scaleTo?: number;
+  className?: string;
+  style?: StyleProp<ViewStyle>;
+  children?: React.ReactNode;
+}
+
+/**
+ * Drop-in Pressable with spring press feedback. Use for tappable cards,
+ * tiles and list rows. Buttons already include this behaviour.
+ */
+export const PressableScale = React.forwardRef<React.ComponentRef<typeof Pressable>, PressableScaleProps>(
+  ({ scaleTo, style, onPressIn, onPressOut, children, ...props }, ref) => {
+    const press = usePressScale(scaleTo);
+    return (
+      <AnimatedPressable
+        ref={ref as any}
+        {...props}
+        onPressIn={(event) => {
+          press.onPressIn();
+          onPressIn?.(event);
+        }}
+        onPressOut={(event) => {
+          press.onPressOut();
+          onPressOut?.(event);
+        }}
+        style={[press.animatedStyle, style]}
+      >
+        {children}
+      </AnimatedPressable>
+    );
+  },
+);
+PressableScale.displayName = 'PressableScale';
+
+export interface EnterViewProps extends ViewProps {
+  /** Position among siblings; later items start slightly later. */
+  index?: number;
+  variant?: keyof typeof enter;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+/**
+ * Wrapper that plays an entrance animation once on mount.
+ *
+ *   <EnterView index={0}><Greeting /></EnterView>
+ *   <EnterView index={1}><Stats /></EnterView>
+ */
+export function EnterView({ index = 0, variant = 'rise', children, ...props }: EnterViewProps) {
+  // Cap the stagger so long lists never wait on late rows.
+  const cappedIndex = Math.min(index, 8);
+  return (
+    <Animated.View entering={enter[variant](cappedIndex)} {...props}>
+      {children}
+    </Animated.View>
+  );
+}
+
+export { useReducedMotion };

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import {
   AudienceTargetType,
@@ -121,24 +122,27 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
 
   return (
     <ScrollView
-      className="flex-1 px-4 py-3"
+      className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
-      <View className="gap-4">
+      <ResponsiveContainer size="form" className="gap-5 py-4">
         {/* Error banner */}
         {error ? (
-          <View className="flex-row items-center gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-xl">
-            <AlertCircle size={18} className="text-destructive" />
-            <Text className="text-xs text-destructive flex-1 font-medium">{error}</Text>
+          <View
+              accessibilityRole="alert"
+              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            >
+            <AlertCircle size={18} className="text-danger" />
+            <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}
 
         <View>
-          <Text className="text-base font-bold text-foreground">
+          <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
             Who should receive this {contentType === 'NOTICE' ? 'notice' : 'poll'}?
           </Text>
           <Text variant="muted" className="text-xs mt-0.5">
@@ -158,7 +162,7 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
                 onPress={() => onChangeField('targetType', preset.type)}
                 activeOpacity={0.7}
                 className={cn(
-                  'flex-row items-center bg-card border rounded-2xl p-3.5 gap-3 transition-all',
+                  'flex-row items-center bg-card border rounded-2xl p-3.5 gap-3',
                   isSelected
                     ? 'border-primary bg-primary/5 shadow-xs'
                     : 'border-border active:bg-muted/40'
@@ -222,7 +226,7 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
             />
           </View>
         )}
-      </View>
+      </ResponsiveContainer>
     </ScrollView>
   );
 };

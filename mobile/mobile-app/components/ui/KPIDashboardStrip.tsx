@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, ScrollView, Platform } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { KPICard, type KPICardProps } from './KPICard';
 import { Skeleton } from './Skeleton';
 import { cn } from '../../lib/utils';
+import { useResponsive } from '../../lib/theme/responsive';
 
 export interface KPIDashboardStripProps {
   cards: KPICardProps[];
@@ -21,6 +22,8 @@ export function KPIDashboardStrip({
   contentContainerClassName,
   skeletonCount,
 }: KPIDashboardStripProps) {
+  const { isTablet } = useResponsive();
+
   // Determine layout mode
   const effectiveLayout = React.useMemo(() => {
     if (layout !== 'auto') return layout;
@@ -31,37 +34,38 @@ export function KPIDashboardStrip({
 
   const count = skeletonCount || (effectiveLayout === 'grid2x2' ? 4 : effectiveLayout === 'row' ? 2 : Math.max(cards.length, 3));
 
+  // Phones show the four-metric grid as 2 x 2; tablets have room for one row of four.
+  const perRow = isTablet ? 4 : 2;
+  const chunk = <T,>(items: T[]): T[][] => {
+    const rows: T[][] = [];
+    for (let i = 0; i < items.length; i += perRow) rows.push(items.slice(i, i + perRow));
+    return rows;
+  };
+
   // Skeleton Loading State
   if (loading) {
     if (effectiveLayout === 'grid2x2') {
       return (
-        <View className={cn('gap-2.5', className)}>
-          <View className="flex-row gap-2.5">
-            <View className="flex-1 min-w-0">
-              <Skeleton variant="kpi" className="w-full h-28 rounded-xl" />
+        <View className={cn('gap-3', className)}>
+          {chunk([0, 1, 2, 3]).map((row) => (
+            <View key={row[0]} className="flex-row gap-3">
+              {row.map((cell) => (
+                <View key={cell} className="min-w-0 flex-1">
+                  <Skeleton variant="kpi" className="h-[124px] w-full rounded-2xl" />
+                </View>
+              ))}
             </View>
-            <View className="flex-1 min-w-0">
-              <Skeleton variant="kpi" className="w-full h-28 rounded-xl" />
-            </View>
-          </View>
-          <View className="flex-row gap-2.5">
-            <View className="flex-1 min-w-0">
-              <Skeleton variant="kpi" className="w-full h-28 rounded-xl" />
-            </View>
-            <View className="flex-1 min-w-0">
-              <Skeleton variant="kpi" className="w-full h-28 rounded-xl" />
-            </View>
-          </View>
+          ))}
         </View>
       );
     }
 
     if (effectiveLayout === 'row') {
       return (
-        <View className={cn('flex-row gap-2.5', className)}>
+        <View className={cn('flex-row gap-3', className)}>
           {Array.from({ length: count }).map((_, idx) => (
-            <View key={idx} className="flex-1 min-w-0">
-              <Skeleton variant="kpi" className="w-full h-28 rounded-xl" />
+            <View key={idx} className="min-w-0 flex-1">
+              <Skeleton variant="kpi" className="h-[124px] w-full rounded-2xl" />
             </View>
           ))}
         </View>
@@ -77,38 +81,28 @@ export function KPIDashboardStrip({
         contentContainerClassName={cn('flex-row gap-3', contentContainerClassName)}
       >
         {Array.from({ length: count }).map((_, idx) => (
-          <View key={idx} className="w-36">
-            <Skeleton variant="kpi" className="w-full h-28 rounded-xl" />
+          <View key={idx} className="w-[150px]">
+            <Skeleton variant="kpi" className="h-[124px] w-full rounded-2xl" />
           </View>
         ))}
       </ScrollView>
     );
   }
 
-  // 1. 2x2 Grid Layout (for up to 4 metrics arranged in two 2-column flex rows)
+  // 1. Grid layout (up to 4 metrics: 2 x 2 on phones, one row on tablets)
   if (effectiveLayout === 'grid2x2') {
-    const row1 = cards.slice(0, 2);
-    const row2 = cards.slice(2, 4);
     return (
-      <View className={cn('gap-2.5', className)}>
-        <View className="flex-row gap-2.5">
-          {row1.map((card, idx) => (
-            <View key={card.title || idx} className="flex-1 min-w-0">
-              <KPICard {...card} className={cn('w-full min-w-0', card.className)} />
-            </View>
-          ))}
-          {row1.length === 1 && <View className="flex-1 min-w-0" />}
-        </View>
-        {row2.length > 0 && (
-          <View className="flex-row gap-2.5">
-            {row2.map((card, idx) => (
-              <View key={card.title || idx + 2} className="flex-1 min-w-0">
+      <View className={cn('gap-3', className)}>
+        {chunk(cards.slice(0, 4)).map((row, rowIdx) => (
+          <View key={rowIdx} className="flex-row gap-3">
+            {row.map((card, idx) => (
+              <View key={card.title || `${rowIdx}-${idx}`} className="min-w-0 flex-1">
                 <KPICard {...card} className={cn('w-full min-w-0', card.className)} />
               </View>
             ))}
-            {row2.length === 1 && <View className="flex-1 min-w-0" />}
+            {row.length % 2 === 1 && !isTablet && <View className="min-w-0 flex-1" />}
           </View>
-        )}
+        ))}
       </View>
     );
   }
@@ -116,9 +110,9 @@ export function KPIDashboardStrip({
   // 2. 2-Column Balanced Row Layout (for 2 metrics)
   if (effectiveLayout === 'row') {
     return (
-      <View className={cn('flex-row gap-2.5', className)}>
+      <View className={cn('flex-row gap-3', className)}>
         {cards.map((card, idx) => (
-          <View key={card.title || idx} className="flex-1 min-w-0">
+          <View key={card.title || idx} className="min-w-0 flex-1">
             <KPICard {...card} className={cn('w-full min-w-0', card.className)} />
           </View>
         ))}
@@ -135,8 +129,8 @@ export function KPIDashboardStrip({
       contentContainerClassName={cn('flex-row gap-3', contentContainerClassName)}
     >
       {cards.map((card, idx) => (
-        <View key={card.title || idx} className="w-36">
-          <KPICard {...card} className={cn('w-full min-w-[140px]', card.className)} />
+        <View key={card.title || idx} className="w-[150px]">
+          <KPICard {...card} className={cn('w-full', card.className)} />
         </View>
       ))}
     </ScrollView>

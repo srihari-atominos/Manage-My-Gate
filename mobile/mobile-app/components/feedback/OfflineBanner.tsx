@@ -17,14 +17,15 @@ export const OfflineBanner = ({ isVisible, className }: OfflineBannerProps) => {
 
   return (
     <View
+      accessibilityRole="alert"
       style={{ paddingTop: Math.max(insets.top, 16) }}
       className={cn(
-        'absolute left-0 right-0 top-0 z-50 flex-row items-center justify-center bg-red-500 pb-2 shadow-sm',
+        'absolute left-0 right-0 top-0 z-50 flex-row items-center justify-center gap-2 bg-destructive px-4 pb-2.5 shadow-sm',
         className
       )}
     >
-      <WifiOff size={16} className="text-white mr-2" />
-      <Text className="text-sm font-semibold text-white">
+      <WifiOff size={16} className="text-destructive-foreground" />
+      <Text className="text-xs font-semibold text-destructive-foreground">
         No Internet Connection
       </Text>
     </View>

@@ -43,10 +43,10 @@ export function AdminCancelReasonModal({
   return (
     <BottomSheet visible={visible} onClose={handleModalClose} title="Cancel Reservation">
       <View className="py-2">
-        <Text className="text-sm font-semibold text-foreground mb-1">
+        <Text className="mb-1 text-base font-semibold text-foreground">
           Canceling Reservation for {amenityName}
         </Text>
-        <Text variant="muted" className="text-xs text-muted-foreground mb-4">
+        <Text className="mb-4 text-xs font-medium text-muted-foreground">
           Date: {booking.date} ({booking.startTime} - {booking.endTime})
         </Text>
 
@@ -67,7 +67,7 @@ export function AdminCancelReasonModal({
             onPress={handleModalClose}
             className="flex-1"
           >
-            <Text className="font-semibold text-sm">Keep Booking</Text>
+            <Text className="text-sm font-bold text-foreground">Keep Booking</Text>
           </Button>
           <Button
             variant="destructive"
@@ -75,7 +75,7 @@ export function AdminCancelReasonModal({
             onPress={handleConfirm}
             className="flex-1"
           >
-            <Text className="text-white font-bold text-sm">
+            <Text className="text-sm font-bold text-white">
               {loading ? 'Canceling...' : 'Confirm Cancel'}
             </Text>
           </Button>

@@ -15,31 +15,38 @@ export const DiagnosticLogViewer = ({
   onCopyLogs,
   className,
 }: DiagnosticLogViewerProps) => {
+  // Console surface: navy in both themes, like a terminal.
   return (
-    <View className={cn('rounded-xl overflow-hidden bg-slate-900', className)}>
-      <View className="flex-row items-center justify-between border-b border-slate-800 p-3">
-        <View className="flex-row items-center">
-          <Terminal size={16} className="text-slate-400 mr-2" />
-          <Text className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+    <View className={cn('overflow-hidden rounded-2xl bg-navy', className)}>
+      <View className="flex-row items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2">
+          <Terminal size={16} className="text-navy-foreground/70" />
+          <Text className="text-micro font-bold uppercase tracking-widest text-navy-foreground/80">
             Diagnostic Logs
           </Text>
         </View>
         {onCopyLogs && (
-          <Pressable onPress={onCopyLogs} className="p-1">
-            <Copy size={16} className="text-slate-400" />
+          <Pressable
+            onPress={onCopyLogs}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Copy logs"
+            className="h-9 w-9 items-center justify-center rounded-full active:bg-white/10"
+          >
+            <Copy size={16} className="text-navy-foreground/80" />
           </Pressable>
         )}
       </View>
-      
+
       <ScrollView className="max-h-48 p-4">
         {logs.length > 0 ? (
           logs.map((log, index) => (
-            <Text key={index} className="text-xs font-mono text-green-400 mb-1 leading-relaxed">
+            <Text key={index} className="mb-1 font-mono text-2xs text-navy-foreground">
               {log}
             </Text>
           ))
         ) : (
-          <Text className="text-xs font-mono text-slate-500 italic">No logs recorded.</Text>
+          <Text className="font-mono text-2xs italic text-navy-foreground/60">No logs recorded.</Text>
         )}
       </ScrollView>
     </View>

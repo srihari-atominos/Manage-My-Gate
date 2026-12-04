@@ -4,6 +4,7 @@ import { Moon, Sun, Smartphone } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
 import { ThemeMode } from '@/src/features/settings/hooks/useSettings';
 import { useTranslation } from '@/src/utils/i18n';
 
@@ -20,6 +21,7 @@ export const ThemeToggleSwitch = ({
   className,
   t: customT,
 }: ThemeToggleSwitchProps) => {
+  const { colors } = useTheme();
   const { t: hookT } = useTranslation();
   const t = customT || hookT;
 
@@ -39,27 +41,27 @@ export const ThemeToggleSwitch = ({
   return (
     <View className={cn('p-4 gap-3', className)}>
       <View className="flex-row items-center gap-3">
-        <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10 border border-primary/20 shrink-0">
+        <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
           {themeMode === 'system' ? (
             <Icon as={Smartphone} size={18} className="text-primary" />
           ) : themeMode === 'dark' ? (
             <Icon as={Moon} size={18} className="text-primary" />
           ) : (
-            <Icon as={Sun} size={18} className="text-amber-500" />
+            <Icon as={Sun} size={18} className="text-primary" />
           )}
         </View>
         <View className="flex-1 min-w-0">
-          <Text className="text-sm font-semibold text-foreground font-sans">
+          <Text className="text-sm font-semibold text-foreground">
             {t('theme_mode', 'Theme Mode')}
           </Text>
-          <Text className="text-xs text-muted-foreground mt-0.5">
+          <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
             {activeLabel}
           </Text>
         </View>
       </View>
 
       {/* 3-Way Segmented Selector */}
-      <View className="flex-row bg-muted/40 border border-border p-1 rounded-xl">
+      <View className="flex-row rounded-xl bg-muted p-1" accessibilityRole="radiogroup">
         {OPTIONS.map((opt) => {
           const isSelected = themeMode === opt.mode;
           return (
@@ -67,23 +69,24 @@ export const ThemeToggleSwitch = ({
               key={opt.mode}
               onPress={() => onSelectMode(opt.mode)}
               className={cn(
-                'flex-1 flex-row items-center justify-center py-2.5 rounded-lg gap-1.5',
-                isSelected
-                  ? 'bg-card border border-border shadow-2xs'
-                  : 'bg-transparent active:bg-muted/60'
+                'min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-1',
+                isSelected ? 'bg-card shadow-xs' : 'bg-transparent active:opacity-70'
               )}
-              accessibilityRole="button"
+              hitSlop={{ top: 4, bottom: 4 }}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: isSelected }}
               accessibilityLabel={t(opt.labelKey, opt.fallback)}
             >
               <Icon
                 as={opt.icon}
-                size={14}
-                color={isSelected ? '#FF7A3D' : '#94a3b8'}
+                size={16}
+                color={isSelected ? colors.primary : colors.mutedForeground}
               />
               <Text
+                numberOfLines={1}
                 className={cn(
-                  'text-xs font-sans',
-                  isSelected ? 'font-bold text-foreground' : 'font-medium text-muted-foreground'
+                  'text-xs',
+                  isSelected ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground'
                 )}
               >
                 {t(opt.labelKey, opt.fallback)}

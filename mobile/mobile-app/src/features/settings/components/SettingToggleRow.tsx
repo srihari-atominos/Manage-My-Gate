@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { type LucideIcon } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
-import { useColorScheme } from 'nativewind';
+import { brand, useTheme } from '@/lib/theme';
 
 export interface SettingToggleRowProps {
   label: string;
@@ -31,14 +31,13 @@ export const SettingToggleRow = ({
   isLastItem = false,
   className,
 }: SettingToggleRowProps) => {
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors } = useTheme();
 
   return (
     <View
       className={cn(
-        'flex-row items-center justify-between py-3.5',
-        !isLastItem && 'border-b border-border/40',
+        'min-h-[52px] flex-row items-center justify-between py-3',
+        !isLastItem && 'border-b border-border',
         disabled && 'opacity-50',
         className
       )}
@@ -47,8 +46,8 @@ export const SettingToggleRow = ({
         {LeftIcon && (
           <View
             className={cn(
-              'me-3 h-9 w-9 items-center justify-center rounded-xl shrink-0',
-              iconBgColor || 'bg-primary/10 border border-primary/20'
+              'me-3 h-10 w-10 items-center justify-center rounded-xl shrink-0',
+              iconBgColor || 'bg-primary/10'
             )}
           >
             <Icon
@@ -65,7 +64,7 @@ export const SettingToggleRow = ({
             {label}
           </Text>
           {description ? (
-            <Text className="mt-0.5 text-xs text-muted-foreground" numberOfLines={2}>
+            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
               {description}
             </Text>
           ) : null}
@@ -76,8 +75,9 @@ export const SettingToggleRow = ({
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ false: isDark ? '#262626' : '#e5e5e5', true: '#03A9F4' }}
-        thumbColor={value ? '#ffffff' : isDark ? '#a3a3a3' : '#f4f4f5'}
+        trackColor={{ false: colors.input, true: colors.primary }}
+        thumbColor={brand.white}
+        accessibilityLabel={label}
       />
     </View>
   );

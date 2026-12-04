@@ -7,9 +7,11 @@ import {
   StyleSheet,
   StatusBar,
 } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import { NahomEmblem } from './NahomBrandLogo';
 import { Sparkles, ShieldCheck } from 'lucide-react-native';
+import { brand } from '@/lib/theme/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -37,8 +39,32 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
 
   const sparkleScale = useRef(new Animated.Value(0)).current;
   const screenFadeOut = useRef(new Animated.Value(1)).current;
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reduceMotion) {
+      // Reduce Motion: show the finished lockup, hold, then cross-fade out.
+      naTranslateX.setValue(0);
+      naOpacity.setValue(1);
+      homTranslateX.setValue(0);
+      homOpacity.setValue(1);
+      emblemScale.setValue(1);
+      emblemOpacity.setValue(1);
+      taglineOpacity.setValue(1);
+      taglineTranslateY.setValue(0);
+      sparkleScale.setValue(1);
+      const fade = Animated.sequence([
+        Animated.delay(900),
+        Animated.timing(screenFadeOut, { toValue: 0, duration: 350, useNativeDriver: true }),
+      ]);
+      fade.start(() => {
+        if (onFinish) {
+          onFinish();
+        }
+      });
+      return;
+    }
+
     // Stage 1: Emblem pops in (0ms - 300ms)
     // Stage 2: "NA" from Left & "HOM" from Right slide & slam together (250ms - 750ms)
     // Stage 3: Sparkle burst & Tagline reveal (750ms - 1200ms)
@@ -126,7 +152,7 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
         onFinish();
       }
     });
-  }, [durationMs, onFinish]);
+  }, [durationMs, onFinish, reduceMotion]);
 
   return (
     <Animated.View
@@ -136,13 +162,12 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
           opacity: screenFadeOut,
         },
       ]}
-      className="bg-[#0B1437] items-center justify-center"
+      className="items-center justify-center"
     >
       <StatusBar barStyle="light-content" />
 
-      {/* Ambient Radial Luxury Glow */}
-      <View className="absolute w-72 h-72 rounded-full bg-[#1E232E]/30 blur-3xl" />
-      <View className="absolute w-56 h-56 rounded-full bg-[#FF5E00]/20 blur-2xl -top-10 -right-10" />
+      {/* Soft brand-orange glow behind the lockup */}
+      <View className="absolute h-72 w-72 rounded-full bg-primary/10" />
 
       <View className="items-center justify-center gap-4 px-6 z-10">
         {/* Emblem Top Visual */}
@@ -165,7 +190,7 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
               transform: [{ translateX: naTranslateX }],
             }}
           >
-            <Text className="text-[46px] font-black tracking-tight text-white font-sans">
+            <Text className="text-4xl font-extrabold tracking-tight text-white">
               NAH
             </Text>
           </Animated.View>
@@ -177,7 +202,7 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
               transform: [{ translateX: homTranslateX }],
             }}
           >
-            <Text className="text-[46px] font-black tracking-tight text-[#FF5E00] font-sans">
+            <Text className="text-4xl font-extrabold tracking-tight text-primary">
               O
             </Text>
           </Animated.View>
@@ -189,7 +214,7 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
               transform: [{ translateX: homTranslateX }],
             }}
           >
-            <Text className="text-[46px] font-black tracking-tight text-white font-sans">
+            <Text className="text-4xl font-extrabold tracking-tight text-white">
               M
             </Text>
           </Animated.View>
@@ -203,7 +228,7 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
               transform: [{ scale: sparkleScale }],
             }}
           >
-            <Sparkles size={20} color="#FF5E00" />
+            <Sparkles size={20} color={brand.orange} />
           </Animated.View>
         </View>
 
@@ -215,13 +240,13 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
           }}
           className="items-center gap-1.5"
         >
-          <Text className="text-[12.5px] font-extrabold tracking-[3px] text-blue-200 uppercase font-sans text-center">
+          <Text className="text-center text-2xs font-bold uppercase tracking-widest text-white/80">
             Nexus Around Home
           </Text>
 
-          <View className="flex-row items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/15 mt-1">
-            <ShieldCheck size={12} color="#34D399" />
-            <Text className="text-[10.5px] font-bold text-slate-200 font-sans tracking-wide">
+          <View className="mt-1 flex-row items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
+            <ShieldCheck size={14} color={brand.orange} />
+            <Text className="text-2xs font-semibold text-white/90">
               Connected Harmony & Security
             </Text>
           </View>
@@ -240,6 +265,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     zIndex: 99999,
     elevation: 99999,
+    backgroundColor: brand.navy,
   },
 });
 

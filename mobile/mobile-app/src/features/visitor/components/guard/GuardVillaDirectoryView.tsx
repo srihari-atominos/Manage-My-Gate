@@ -99,21 +99,23 @@ export const GuardVillaDirectoryView: React.FC = () => {
       />
 
       {/* Filter Chips */}
-      <View className="flex-row items-center gap-2">
+      <View className="flex-row flex-wrap items-center gap-2">
         {(['ALL', 'Occupied', 'Vacant'] as const).map((st) => (
           <TouchableOpacity
             key={st}
             onPress={() => setStatusFilter(st)}
             activeOpacity={0.7}
-            className={`min-h-11 px-3.5 py-2 rounded-full border items-center justify-center ${
+            accessibilityRole="button"
+            accessibilityState={{ selected: statusFilter === st }}
+            className={`min-h-touch px-3.5 py-2 rounded-full border items-center justify-center ${
               statusFilter === st
-                ? 'bg-primary border-primary'
+                ? 'bg-foreground border-foreground'
                 : 'bg-card border-border'
             }`}
           >
             <Text
-              className={`text-xs font-bold ${
-                statusFilter === st ? 'text-primary-foreground' : 'text-foreground'
+              className={`text-xs font-semibold ${
+                statusFilter === st ? 'text-background' : 'text-foreground'
               }`}
             >
               {st === 'ALL' ? t('all_units', 'All Units') : st === 'Occupied' ? t('occupied', 'Occupied') : t('vacant', 'Vacant')}
@@ -182,11 +184,11 @@ export const GuardVillaDirectoryView: React.FC = () => {
                     variant="outline"
                     size="sm"
                     onPress={() => handleCallResident(residentPhone)}
-                    className="flex-row items-center gap-1 h-8 px-2.5 rounded-xl border-primary/30 bg-primary/10"
+                    className="px-3 border-primary/25 bg-primary/10"
                     accessibilityLabel={t('call_resident_villa', 'Call resident of Villa {unit}', { unit: villa.unitNumber })}
                   >
-                    <Phone size={13} className="text-primary" />
-                    <Text className="text-xs font-bold text-primary">{t('dial', 'Dial')}</Text>
+                    <Phone size={14} className="text-primary-ink" />
+                    <Text className="text-xs font-bold text-primary-ink">{t('dial', 'Dial')}</Text>
                   </Button>
                 ) : null
               }

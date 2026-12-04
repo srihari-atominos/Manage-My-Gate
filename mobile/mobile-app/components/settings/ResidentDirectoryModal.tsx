@@ -10,6 +10,8 @@ import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { getStatusTabStyle } from '@/components/ui/statusTabColors';
 import { useDirectory } from '@/src/features/directory/hooks/useDirectory';
 import { DirectoryMember } from '@/src/features/directory/types/directoryTypes';
+import { useTheme } from '@/lib/theme/useTheme';
+import { contentWidth } from '@/lib/theme/tokens';
 
 export interface ResidentDirectoryModalProps {
   visible: boolean;
@@ -83,6 +85,7 @@ export const ResidentDirectoryModal = ({
   onClose,
 }: ResidentDirectoryModalProps) => {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const { members, searchQuery, setSearchQuery, activeTab, setActiveTab } = useDirectory();
   const [connectNeighbor, setConnectNeighbor] = useState<ResidentProfileItem | null>(null);
   const [messageText, setMessageText] = useState('');
@@ -141,42 +144,52 @@ export const ResidentDirectoryModal = ({
 
   if (!visible) return null;
 
+  // Sheets stay full width on phones and are capped and centred on tablets.
+  const sheetFrame = { maxWidth: contentWidth.sheet, width: '100%', alignSelf: 'center' } as const;
+
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 justify-end bg-black/50">
+        <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable className="absolute inset-0" onPress={onClose} />
 
-          <View className="bg-card rounded-t-3xl overflow-hidden" style={{ maxHeight: '92%' }}>
+          <View className="overflow-hidden rounded-t-3xl bg-popover shadow-2xl" style={[sheetFrame, { maxHeight: '92%' }]}>
           {/* Grab Handle */}
           <SheetGrabHandle onClose={onClose} />
 
           {/* Header */}
-          <View className="flex-row items-center justify-between px-5 pb-3 border-b border-border">
-            <View className="flex-row items-center gap-2.5 flex-1 me-2">
-              <Users size={20} className="text-primary" />
-              <View className="flex-1">
-                <Text className="text-base font-bold text-foreground">Community Directory</Text>
-                <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
+          <View className="flex-row items-center justify-between gap-3 border-b border-border px-4 pb-3">
+            <View className="min-w-0 flex-1 flex-row items-center gap-3">
+              <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                <Users size={20} className="text-primary" />
+              </View>
+              <View className="min-w-0 flex-1">
+                <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
+                  Community Directory
+                </Text>
+                <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                   Neighbors in your community
                 </Text>
               </View>
             </View>
             <Pressable
               onPress={onClose}
-              className="h-8 w-8 rounded-full bg-muted/60 items-center justify-center"
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-70"
             >
-              <X size={16} className="text-foreground" />
+              <X size={18} className="text-foreground" />
             </Pressable>
           </View>
 
           {/* Search + Tabs + List */}
           <View className="flex-1">
             {/* Search */}
-            <View className="px-4 pt-3 pb-2">
+            <View className="px-4 pb-2 pt-3">
               <SearchFilterBar
                 searchValue={searchQuery}
                 onSearchChange={setSearchQuery}
@@ -186,7 +199,7 @@ export const ResidentDirectoryModal = ({
             </View>
 
             {/* Tabs */}
-            <View className="flex-row mx-4 mb-3 bg-muted/40 border border-border p-0.5 rounded-xl gap-0.5">
+            <View className="mx-4 mb-3 flex-row gap-1 rounded-xl bg-muted p-1" accessibilityRole="tablist">
               {[
                 { key: 'all', label: 'All' },
                 { key: 'interests', label: 'Interests' },
@@ -197,13 +210,16 @@ export const ResidentDirectoryModal = ({
                   <Pressable
                     key={tab.key}
                     onPress={() => setActiveTab(tab.key as any)}
-                    className={`flex-1 py-2 rounded-lg items-center ${
-                      isActive ? `${statusStyle.containerClass} shadow-sm` : ''
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isActive }}
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    className={`min-h-10 flex-1 items-center justify-center rounded-lg ${
+                      isActive ? `${statusStyle.containerClass} shadow-xs` : ''
                     }`}
                   >
                     <Text
                       className={`text-xs ${
-                        isActive ? statusStyle.textClass : 'font-medium text-muted-foreground'
+                        isActive ? statusStyle.textClass : 'font-semibold text-muted-foreground'
                       }`}
                     >
                       {tab.label}
@@ -225,59 +241,68 @@ export const ResidentDirectoryModal = ({
                 filteredNeighbors.map((item) => (
                   <View
                     key={item.id}
-                    className="bg-card border border-border rounded-2xl mb-3 overflow-hidden"
+                    className="mb-3 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs"
                   >
                     {/* Profile Row */}
                     <Pressable
                       onPress={() => setConnectNeighbor(item)}
-                      className="flex-row items-center p-3.5 active:bg-muted/30"
+                      accessibilityRole="button"
+                      className="flex-row items-center gap-3 p-4 active:bg-muted"
                     >
-                      <View className="h-11 w-11 rounded-full bg-primary/10 border border-primary/20 items-center justify-center overflow-hidden me-3 shrink-0">
+                      <View className="h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
                         {item.avatar ? (
                           <Image source={{ uri: item.avatar }} className="h-full w-full" />
                         ) : (
-                          <UserIcon size={20} className="text-primary" />
+                          <UserIcon size={20} className="text-muted-foreground" />
                         )}
                       </View>
-                      <View className="flex-1 min-w-0">
-                        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+                      <View className="min-w-0 flex-1">
+                        <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
                           {item.name}
                         </Text>
-                        <Text className="text-xs text-muted-foreground mt-0.5">
+                        <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
                           {item.villa} • {item.role}
                         </Text>
                       </View>
                       <Pressable
                         onPress={() => setConnectNeighbor(item)}
-                        className="h-8 px-3 bg-primary/10 border border-primary/20 rounded-full flex-row items-center gap-1.5 active:bg-primary/20"
+                        hitSlop={{ top: 4, bottom: 4 }}
+                        accessibilityRole="button"
+                        className="min-h-9 shrink-0 flex-row items-center gap-1.5 rounded-full bg-secondary px-3 active:opacity-80"
                       >
-                        <MessageCircle size={13} className="text-primary" />
-                        <Text className="text-[11px] font-bold text-primary">Connect</Text>
+                        <MessageCircle size={14} className="text-primary" />
+                        <Text className="text-xs font-bold text-secondary-foreground">Connect</Text>
                       </Pressable>
                     </Pressable>
 
                     {/* Interest Chips */}
-                    <View className="flex-row flex-wrap gap-1.5 px-3.5 pb-3">
-                      {item.interests.map((interest, idx) => (
-                        <Pressable
-                          key={idx}
-                          onPress={() => setSearchQuery(interest.name)}
-                          className="flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-muted/30 border border-border active:bg-primary/10"
-                        >
-                          <Text className="text-[11px]">{interest.emoji}</Text>
-                          <Text className="text-[11px] font-semibold text-muted-foreground">
-                            {interest.name}
-                          </Text>
-                        </Pressable>
-                      ))}
-                    </View>
+                    {item.interests.length > 0 ? (
+                      <View className="flex-row flex-wrap gap-2 px-4 pb-4">
+                        {item.interests.map((interest, idx) => (
+                          <Pressable
+                            key={idx}
+                            onPress={() => setSearchQuery(interest.name)}
+                            hitSlop={{ top: 6, bottom: 6 }}
+                            accessibilityRole="button"
+                            className="min-h-8 flex-row items-center gap-1 rounded-full bg-muted px-2.5 active:opacity-70"
+                          >
+                            <Text className="text-2xs">{interest.emoji}</Text>
+                            <Text className="text-2xs font-semibold text-muted-foreground">
+                              {interest.name}
+                            </Text>
+                          </Pressable>
+                        ))}
+                      </View>
+                    ) : null}
                   </View>
                 ))
               ) : (
-                <View className="items-center justify-center py-12 gap-2">
-                  <Users size={28} className="text-muted-foreground" />
-                  <Text className="text-sm font-semibold text-foreground">No neighbors found</Text>
-                  <Text className="text-xs text-muted-foreground text-center px-6">
+                <View className="items-center justify-center px-6 py-12">
+                  <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-secondary">
+                    <Users size={28} className="text-primary" />
+                  </View>
+                  <Text className="text-center text-lg font-bold tracking-tight text-foreground">No neighbors found</Text>
+                  <Text className="mt-1.5 text-center text-sm font-medium text-muted-foreground">
                     Try adjusting your search or filter.
                   </Text>
                 </View>
@@ -288,23 +313,23 @@ export const ResidentDirectoryModal = ({
 
         {/* Connect / Communicate Overlay */}
         {connectNeighbor ? (
-          <View className="absolute inset-0 bg-black/60 justify-end z-50">
+          <View className="absolute inset-0 z-50 justify-end" style={{ backgroundColor: colors.overlay }}>
             <Pressable className="absolute inset-0" onPress={() => setConnectNeighbor(null)} />
-            <View className="bg-card rounded-t-3xl overflow-hidden">
+            <View className="overflow-hidden rounded-t-3xl bg-popover shadow-2xl" style={sheetFrame}>
               <SheetGrabHandle onClose={() => setConnectNeighbor(null)} />
 
-              <View className="px-5 pb-2 gap-4">
+              <View className="gap-4 px-4 pb-2">
                 {/* Header */}
-                <View className="flex-row items-center justify-between pt-1">
-                  <View className="flex-row items-center gap-2.5">
-                    <View className="h-10 w-10 rounded-full bg-primary/10 border border-primary/20 items-center justify-center">
-                      <UserIcon size={20} className="text-primary" />
+                <View className="flex-row items-center justify-between gap-3 pt-1">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                    <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary">
+                      <UserIcon size={20} className="text-muted-foreground" />
                     </View>
-                    <View>
-                      <Text className="text-base font-bold text-foreground">
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
                         {connectNeighbor.name}
                       </Text>
-                      <Text className="text-xs text-muted-foreground">
+                      <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>
                         {connectNeighbor.villa}
                         {connectNeighbor.phone ? ` • ${connectNeighbor.phone}` : ''}
                       </Text>
@@ -312,30 +337,36 @@ export const ResidentDirectoryModal = ({
                   </View>
                   <Pressable
                     onPress={() => setConnectNeighbor(null)}
-                    className="h-8 w-8 rounded-full bg-muted/60 items-center justify-center"
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close"
+                    className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-70"
                   >
-                    <X size={16} className="text-foreground" />
+                    <X size={18} className="text-foreground" />
                   </Pressable>
                 </View>
 
                 {/* Quick Chips */}
-                <View className="gap-1.5">
-                  <Text className="text-[11px] font-semibold text-muted-foreground">Quick Messages</Text>
-                  <View className="flex-row flex-wrap gap-1.5">
+                <View className="gap-2">
+                  <Text className="text-xs font-semibold text-muted-foreground">Quick Messages</Text>
+                  <View className="flex-row flex-wrap gap-2">
                     {['Hi neighbor! 👋', 'Up for coffee today? ☕', 'Are you playing badminton? 🏸', 'Quick question! ❓'].map(
                       (chip) => (
                         <Pressable
                           key={chip}
                           onPress={() => setMessageText(chip)}
-                          className={`px-3 py-1.5 rounded-full border ${
+                          hitSlop={{ top: 4, bottom: 4 }}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: messageText === chip }}
+                          className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                             messageText === chip
-                              ? 'bg-primary/10 border-primary'
-                              : 'bg-muted/30 border-border active:bg-muted/60'
+                              ? 'border-foreground bg-foreground'
+                              : 'border-border bg-card active:bg-muted'
                           }`}
                         >
                           <Text
-                            className={`text-xs ${
-                              messageText === chip ? 'font-bold text-primary' : 'font-medium text-foreground'
+                            className={`text-xs font-semibold ${
+                              messageText === chip ? 'text-background' : 'text-foreground'
                             }`}
                           >
                             {chip}
@@ -351,34 +382,21 @@ export const ResidentDirectoryModal = ({
                   value={messageText}
                   onChangeText={setMessageText}
                   placeholder="Or type a custom message…"
-                  className="h-11 bg-muted/20 border-border text-foreground text-xs rounded-xl"
+                  className="h-12 rounded-xl border-input bg-card text-sm text-foreground"
                 />
 
                 {/* Action Buttons */}
                 <View className="flex-row gap-2">
-                  <Button
-                    onPress={handleOpenWhatsApp}
-                    className="flex-1 bg-emerald-600 rounded-xl h-11 flex-row items-center justify-center gap-2"
-                  >
-                    <MessageSquare size={16} color="#fff" />
-                    <Text className="text-white font-semibold text-xs">WhatsApp</Text>
+                  <Button onPress={handleOpenWhatsApp} variant="success" leftIcon={MessageSquare} className="flex-1">
+                    WhatsApp
                   </Button>
-                  <Button
-                    onPress={handleMakeCall}
-                    variant="outline"
-                    className="flex-1 border-primary rounded-xl h-11 flex-row items-center justify-center gap-2"
-                  >
-                    <Phone size={16} className="text-primary" />
-                    <Text className="text-primary font-semibold text-xs">Call</Text>
+                  <Button onPress={handleMakeCall} variant="outline" leftIcon={Phone} className="flex-1">
+                    Call
                   </Button>
                 </View>
 
-                <Button
-                  onPress={handleSendMessage}
-                  className="h-11 bg-primary rounded-xl flex-row items-center justify-center gap-2"
-                >
-                  <Send size={16} className="text-primary-foreground" />
-                  <Text className="text-primary-foreground font-bold text-xs">Send In-App Notification</Text>
+                <Button onPress={handleSendMessage} leftIcon={Send}>
+                  Send In-App Notification
                 </Button>
               </View>
               <View style={{ height: Math.max(insets.bottom, 16) }} />

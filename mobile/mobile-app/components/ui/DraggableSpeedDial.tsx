@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Pressable,
@@ -20,6 +20,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Plus } from 'lucide-react-native';
 import { Text } from './text';
+import { useTheme } from '../../lib/theme/useTheme';
 import {
   calculateArcOffsets,
 } from '../../src/utils/draggablePhysics';
@@ -54,6 +55,7 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
 }) => {
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
 
   const [isOpen, setIsOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -108,9 +110,9 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
     }
     if (typeof mainIcon === 'function') {
       const MainIconComp = mainIcon as React.ComponentType<{ size?: number; color?: string }>;
-      return <MainIconComp size={26} color="#FFFFFF" />;
+      return <MainIconComp size={26} color={colors.onPrimary} />;
     }
-    return <Plus size={26} color="#FFFFFF" />;
+    return <Plus size={26} color={colors.onPrimary} />;
   };
 
   const effectiveBottom = Math.max(initialBottom, insets.bottom + 104);
@@ -128,10 +130,11 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
       {isOpen && (
         <Pressable
           onPress={closeDial}
+          accessible={false}
           style={[
             StyleSheet.absoluteFill,
             {
-              backgroundColor: 'rgba(0, 0, 0, 0.55)',
+              backgroundColor: colors.overlay,
               zIndex: 9990,
             },
           ]}
@@ -192,13 +195,13 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
           accessibilityLabel={accessibilityLabel}
           accessibilityState={{ expanded: isOpen }}
           onPress={toggleDial}
-          className="w-full h-full rounded-full bg-primary items-center justify-center shadow-xl border border-primary/40 active:opacity-90"
+          className="h-full w-full items-center justify-center rounded-full bg-primary active:opacity-90"
           style={{
             elevation: 8,
-            shadowColor: '#EA580C',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.35,
-            shadowRadius: 8,
+            shadowColor: colors.primary,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.28,
+            shadowRadius: 20,
             cursor: Platform.OS === 'web' ? 'pointer' : undefined,
           }}
         >
@@ -235,6 +238,7 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
   isOpen,
   onPress,
 }) => {
+  const { colors } = useTheme();
   const fabOffset = (fabSize - 48) / 2;
   const itemBottom = fabBottom + fabOffset - targetY;
   const itemRight = fabRight + fabOffset - targetX;
@@ -266,7 +270,7 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
         className?: string;
         color?: string;
       }>;
-      return <IconComponent size={20} className="text-primary" color="hsl(var(--primary))" />;
+      return <IconComponent size={20} color={colors.primary} />;
     }
     return null;
   };
@@ -297,7 +301,7 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
           accessibilityLabel={action.accessibilityLabel || action.label}
           testID={`speed-dial-action-${action.id}-logo`}
           hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
-          className="w-12 h-12 rounded-full bg-card border border-border/80 items-center justify-center shadow-md active:bg-secondary"
+          className="h-12 w-12 items-center justify-center rounded-full bg-popover shadow-lg"
           style={{
             cursor: Platform.OS === 'web' ? 'pointer' : undefined,
             elevation: 8,
@@ -316,7 +320,7 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
           onPress={handleActionPress}
           testID={`speed-dial-action-${action.id}-label`}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          className="bg-card px-3.5 py-1.5 rounded-xl border border-border/70 shadow-sm active:bg-secondary"
+          className="rounded-full bg-popover px-3.5 py-2 shadow-md"
           style={{
             cursor: Platform.OS === 'web' ? 'pointer' : undefined,
             elevation: 8,
@@ -327,7 +331,7 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
           <Text
             numberOfLines={1}
             ellipsizeMode="tail"
-            className="text-foreground text-caption font-bold tracking-tight max-w-[170px]"
+            className="max-w-[170px] text-xs font-semibold text-foreground"
             style={Platform.OS === 'web' ? ({ whiteSpace: 'nowrap', pointerEvents: 'none' } as any) : undefined}
           >
             {action.label}

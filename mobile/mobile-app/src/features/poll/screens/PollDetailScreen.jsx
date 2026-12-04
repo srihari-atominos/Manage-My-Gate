@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Alert, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Users, Lock, BarChart2, ShieldCheck, Calendar, CheckSquare } from 'lucide-react-native';
+import { Lock, ShieldCheck } from 'lucide-react-native';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -10,6 +10,9 @@ import { DetailRow } from '@/components/ui/DetailRow';
 import { Button } from '@/components/common/Button';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { Text } from '@/components/ui/text';
+import { LoadingState } from '@/components/ds/LoadingState';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView, useTheme } from '@/lib/theme';
 
 import { usePolls } from '../hooks/usePolls.js';
 import { PollVotingSection } from '../components/PollVotingSection';
@@ -33,6 +36,7 @@ export default function PollDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const { t, translateText } = useTranslation();
+  const { colors } = useTheme();
 
   const {
     selectedPoll,
@@ -118,9 +122,7 @@ export default function PollDetailScreen() {
   if (!poll && loading) {
     return (
       <ScreenShell title="Poll Details" iconName="BarChart2">
-        <View className="flex-1 items-center justify-center p-6">
-          <Text className="text-muted-foreground text-sm">Loading poll details...</Text>
-        </View>
+        <LoadingState variant="spinner" fill label="Loading poll details..." />
       </ScreenShell>
     );
   }
@@ -129,8 +131,8 @@ export default function PollDetailScreen() {
     return (
       <ScreenShell title="Poll Details" iconName="BarChart2">
         <View className="flex-1 items-center justify-center p-6">
-          <Text className="text-destructive font-bold text-base mb-2">Poll Not Found</Text>
-          <Text className="text-muted-foreground text-sm text-center mb-4">
+          <Text className="mb-2 text-center text-lg font-bold tracking-tight text-foreground">Poll Not Found</Text>
+          <Text className="mb-6 max-w-xs text-center text-xs font-medium leading-snug text-muted-foreground">
             The requested community poll could not be loaded or you do not have permission to view it.
           </Text>
           <Button variant="outline" onPress={() => router.back()}>
@@ -161,16 +163,16 @@ export default function PollDetailScreen() {
       iconName="BarChart2"
       scrollable
     >
-      <View className="px-4 py-4">
+      <ResponsiveContainer size="reading" className="py-4">
         {/* Top Poll Card Header */}
-        <View className="bg-card rounded-2xl border border-border p-4 mb-4 shadow-sm">
-          <View className="flex-row justify-between items-start mb-2">
-            <View className="flex-1 me-3">
-              <Text className="text-lg font-bold text-foreground">
+        <EnterView index={0} className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="mb-2 flex-row items-start justify-between">
+            <View className="me-3 min-w-0 flex-1">
+              <Text accessibilityRole="header" className="text-lg font-bold leading-snug tracking-tight text-foreground">
                 {translateText(poll.question)}
               </Text>
               {Boolean(poll.description) && (
-                <Text className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
+                <Text className="mt-1.5 text-sm font-medium leading-relaxed text-muted-foreground">
                   {translateText(poll.description)}
                 </Text>
               )}
@@ -182,34 +184,34 @@ export default function PollDetailScreen() {
           </View>
 
           {/* Target Audience / Metadata pill row */}
-          <View className="flex-row flex-wrap gap-1.5 mt-2 pt-2 border-t border-border/40">
-            <View className="bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
-              <Text className="text-[10px] text-muted-foreground font-medium">
+          <View className="mt-2 flex-row flex-wrap gap-1.5 border-t border-border/60 pt-3">
+            <View className="rounded-md bg-muted px-2 py-1">
+              <Text className="text-2xs font-medium text-muted-foreground">
                 {t('audience', 'Audience')}: {poll.targetAudience?.targetType || t('all_community_residents', 'ALL RESIDENTS')}
               </Text>
             </View>
-            <View className="bg-muted/60 px-2 py-0.5 rounded-md border border-border/40">
-              <Text className="text-[10px] text-muted-foreground font-medium">
+            <View className="rounded-md bg-muted px-2 py-1">
+              <Text className="text-2xs font-medium text-muted-foreground">
                 {t('ends', 'Ends')}: {poll.endDate ? new Date(poll.endDate).toLocaleDateString() : t('no_expiry_set', 'No expiry set')}
               </Text>
             </View>
             {hasVoted && (
-              <View className="bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
-                <Text className="text-[10px] text-primary font-bold">
+              <View className="rounded-md bg-primary/10 px-2 py-1">
+                <Text className="text-2xs font-bold text-primary-ink">
                   ✓ {t('you_voted', 'You Voted')}
                 </Text>
               </View>
             )}
           </View>
-        </View>
+        </EnterView>
 
         {/* Draft Poll Notice Callout */}
         {poll.status === 'Draft' && (
-          <View className="bg-amber-500/10 rounded-2xl border border-amber-500/20 p-4 mb-4 flex-row items-center gap-3">
-            <Lock size={20} className="text-amber-600 dark:text-amber-400 shrink-0" />
+          <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-warning/20 bg-warning-soft p-4">
+            <Lock size={20} color={colors.warning} />
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-bold text-foreground">{t('draft_poll_not_published', 'Draft Poll (Not Published)')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">
+              <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {t('draft_poll_desc', 'This poll is currently saved as a draft. Voting will open once it is published.')}
               </Text>
             </View>
@@ -224,7 +226,7 @@ export default function PollDetailScreen() {
                   })
                 }
               >
-                <Text className="text-xs font-semibold">{t('edit_poll', 'Edit Poll')}</Text>
+                <Text className="text-xs font-semibold text-foreground">{t('edit_poll', 'Edit Poll')}</Text>
               </Button>
             )}
           </View>
@@ -253,10 +255,10 @@ export default function PollDetailScreen() {
         {/* Already Voted Notice */}
         {!isClosed && hasVoted && (
           <View className="bg-primary/10 rounded-2xl border border-primary/20 p-4 mb-4 flex-row items-center gap-3">
-            <ShieldCheck size={24} color="#2563eb" className="shrink-0" />
+            <ShieldCheck size={24} color={colors.primary} />
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-bold text-foreground">{t('your_vote_recorded', 'Your Vote Has Been Recorded')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">
+              <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {t('thank_you_voting_desc', 'Thank you for participating in this community decision.')}
               </Text>
             </View>
@@ -265,11 +267,11 @@ export default function PollDetailScreen() {
 
         {/* Closed Poll Notice */}
         {isClosed && (
-          <View className="bg-muted/60 rounded-2xl border border-border p-4 mb-4 flex-row items-center gap-3">
-            <Lock size={20} color="#64748b" className="shrink-0" />
+          <View className="mb-4 flex-row items-center gap-3 rounded-2xl bg-muted p-4">
+            <Lock size={20} color={colors.mutedForeground} />
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-bold text-foreground">{t('poll_closed', 'Poll Closed')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">
+              <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {t('poll_closed_desc', 'Voting has concluded for this poll.')}
               </Text>
             </View>
@@ -281,10 +283,10 @@ export default function PollDetailScreen() {
           canSeeResults ? (
             <PollResultsView poll={poll} results={results} />
           ) : (
-            <View className="bg-card rounded-2xl border border-border p-4 mb-4 items-center justify-center py-8">
-              <Lock size={28} color="#94a3b8" />
-              <Text className="text-sm font-bold text-foreground mt-2">{t('results_are_hidden', 'Results are Hidden')}</Text>
-              <Text className="text-xs text-muted-foreground text-center mt-1 px-4">
+            <View className="mb-4 items-center justify-center rounded-2xl border border-border/60 bg-card px-4 py-8 shadow-xs">
+              <Lock size={28} color={colors.subtle} />
+              <Text className="mt-2 text-sm font-bold text-foreground">{t('results_are_hidden', 'Results are Hidden')}</Text>
+              <Text className="mt-1 px-4 text-center text-xs font-medium text-muted-foreground">
                 {t('results_restricted_admin', 'Results are restricted to community administrators.')}
               </Text>
             </View>
@@ -324,7 +326,7 @@ export default function PollDetailScreen() {
 
         {/* Administrative & Accountability Actions */}
         {(canClose || canViewVoters || isCreator) && (
-          <View className="gap-2.5 mt-2">
+          <View className="mt-2 gap-3">
             {canViewVoters && (
               <Button
                 variant="outline"
@@ -334,7 +336,7 @@ export default function PollDetailScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="View Voter Turnout"
               >
-                <Text className="font-bold text-foreground text-sm">{t('view_voter_turnout', 'View Voter Turnout')}</Text>
+                <Text className="text-sm font-bold text-foreground">{t('view_voter_turnout', 'View Voter Turnout')}</Text>
               </Button>
             )}
 
@@ -347,12 +349,12 @@ export default function PollDetailScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Close Poll"
               >
-                <Text className="font-bold text-white text-sm">{t('close_poll_now', 'Close Poll Now')}</Text>
+                <Text className="text-sm font-bold text-white">{t('close_poll_now', 'Close Poll Now')}</Text>
               </Button>
             )}
           </View>
         )}
-      </View>
+      </ResponsiveContainer>
 
       {/* Voter Turnout Modal */}
       <PollVotersModal

@@ -104,10 +104,10 @@ export function DatePickerModal({
     <BottomSheet visible={visible} onClose={onClose} title={title}>
       <View className="py-2">
         {/* Month & Year Navigation Header */}
-        <View className="flex-row items-center justify-between mb-4 bg-muted/40 p-2.5 rounded-xl border border-border">
+        <View className="mb-4 flex-row items-center justify-between gap-2">
           <Pressable
             onPress={handlePrevMonth}
-            className="p-2 rounded-lg bg-card border border-border active:bg-muted"
+            className="h-touch w-touch items-center justify-center rounded-full bg-muted active:opacity-70"
             accessibilityRole="button"
             accessibilityLabel="Previous Month"
           >
@@ -116,20 +116,21 @@ export function DatePickerModal({
 
           <Pressable
             onPress={() => setShowMonthSelector(!showMonthSelector)}
-            className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary/10 border border-primary/20 active:bg-primary/20"
+            className="min-h-touch min-w-0 shrink flex-row items-center gap-2 rounded-full bg-secondary px-4 active:opacity-80"
             accessibilityRole="button"
             accessibilityLabel="Select Month and Year"
+            accessibilityState={{ expanded: showMonthSelector }}
           >
             <Icon as={CalendarIcon} size={16} className="text-primary" />
-            <Text className="text-sm font-bold text-primary">
+            <Text numberOfLines={1} className="shrink text-sm font-bold text-secondary-foreground">
               {MONTHS[viewMonth]} {viewYear}
             </Text>
-            <Icon as={ChevronDown} size={14} className="text-primary" />
+            <Icon as={ChevronDown} size={14} className="text-muted-foreground" />
           </Pressable>
 
           <Pressable
             onPress={handleNextMonth}
-            className="p-2 rounded-lg bg-card border border-border active:bg-muted"
+            className="h-touch w-touch items-center justify-center rounded-full bg-muted active:opacity-70"
             accessibilityRole="button"
             accessibilityLabel="Next Month"
           >
@@ -139,9 +140,9 @@ export function DatePickerModal({
 
         {/* Quick Month & Year Picker Overlay */}
         {showMonthSelector ? (
-          <View className="bg-card p-3 rounded-2xl border border-border mb-4">
-            <Text className="text-xs font-bold text-muted-foreground mb-2">Select Month</Text>
-            <View className="flex-row flex-wrap gap-1.5 mb-3">
+          <View className="mb-4 rounded-2xl bg-muted p-3">
+            <Text className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">Select Month</Text>
+            <View className="mb-3 flex-row flex-wrap gap-2">
               {MONTHS.map((m, idx) => (
                 <Pressable
                   key={m}
@@ -149,17 +150,17 @@ export function DatePickerModal({
                     setViewMonth(idx);
                     setShowMonthSelector(false);
                   }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: viewMonth === idx }}
                   className={cn(
-                    'w-[30%] py-2 items-center rounded-lg border text-xs',
-                    viewMonth === idx
-                      ? 'bg-primary border-primary'
-                      : 'bg-muted/40 border-border active:bg-muted'
+                    'min-h-10 w-[30%] grow items-center justify-center rounded-lg',
+                    viewMonth === idx ? 'bg-primary' : 'bg-card active:opacity-70'
                   )}
                 >
                   <Text
                     className={cn(
                       'text-xs font-semibold',
-                      viewMonth === idx ? 'text-primary-foreground' : 'text-foreground'
+                      viewMonth === idx ? 'font-bold text-primary-foreground' : 'text-foreground'
                     )}
                   >
                     {m.substring(0, 3)}
@@ -168,8 +169,8 @@ export function DatePickerModal({
               ))}
             </View>
 
-            <Text className="text-xs font-bold text-muted-foreground mb-2">Select Year</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2">
+            <Text className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">Select Year</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {yearsList.map((yr) => (
                 <Pressable
                   key={yr}
@@ -177,17 +178,17 @@ export function DatePickerModal({
                     setViewYear(yr);
                     setShowMonthSelector(false);
                   }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: viewYear === yr }}
                   className={cn(
-                    'px-3 py-1.5 rounded-lg border text-xs me-1.5',
-                    viewYear === yr
-                      ? 'bg-primary border-primary'
-                      : 'bg-muted/40 border-border active:bg-muted'
+                    'min-h-10 items-center justify-center rounded-lg px-3.5',
+                    viewYear === yr ? 'bg-primary' : 'bg-card active:opacity-70'
                   )}
                 >
                   <Text
                     className={cn(
                       'text-xs font-semibold',
-                      viewYear === yr ? 'text-primary-foreground' : 'text-foreground'
+                      viewYear === yr ? 'font-bold text-primary-foreground' : 'text-foreground'
                     )}
                   >
                     {yr}
@@ -198,23 +199,23 @@ export function DatePickerModal({
           </View>
         ) : null}
 
-        {/* Days of Week Header - Pixel Perfect 7 Columns */}
-        <View className="flex-row w-full mb-2 border-b border-border/40 pb-2">
+        {/* Days of Week Header - 7 Columns */}
+        <View className="mb-1 w-full flex-row">
           {DAYS_OF_WEEK.map((day) => (
             <Text
               key={day}
-              className="text-xs font-bold text-muted-foreground w-[14.28%] text-center uppercase"
+              className="w-[14.28%] text-center text-micro font-bold uppercase tracking-widest text-muted-foreground"
             >
               {day}
             </Text>
           ))}
         </View>
 
-        {/* Calendar Days Grid - Pixel Perfect 7 Columns */}
-        <View className="flex-row flex-wrap w-full justify-start gap-y-2 mb-4">
+        {/* Calendar Days Grid - 7 Columns */}
+        <View className="mb-4 w-full flex-row flex-wrap justify-start gap-y-1">
           {/* Empty lead cells */}
           {Array.from({ length: firstDayIndex }).map((_, i) => (
-            <View key={`empty-${i}`} className="w-[14.28%] h-10 items-center justify-center" />
+            <View key={`empty-${i}`} className="h-10 w-[14.28%]" />
           ))}
 
           {/* Days 1..N */}
@@ -233,15 +234,19 @@ export function DatePickerModal({
                 <Pressable
                   disabled={isDisabled}
                   onPress={() => !isDisabled && handleSelectDay(dayNum)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${MONTHS[viewMonth]} ${dayNum}, ${viewYear}`}
+                  accessibilityState={{ selected: Boolean(isSelected), disabled: isDisabled }}
+                  hitSlop={2}
                   className={cn(
-                    'w-9 h-9 items-center justify-center rounded-full border',
+                    'h-10 w-10 items-center justify-center rounded-full',
                     isDisabled
-                      ? 'opacity-25 bg-transparent border-transparent'
+                      ? 'opacity-30'
                       : isSelected
-                      ? 'bg-primary border-primary shadow-sm'
+                      ? 'bg-primary'
                       : isToday
-                      ? 'bg-primary/10 border-primary/40'
-                      : 'bg-card border-border/40 active:bg-muted'
+                      ? 'bg-primary/10'
+                      : 'active:bg-muted'
                   )}
                 >
                   <Text
@@ -250,9 +255,9 @@ export function DatePickerModal({
                       isDisabled
                         ? 'text-muted-foreground line-through'
                         : isSelected
-                        ? 'text-white'
+                        ? 'font-bold text-primary-foreground'
                         : isToday
-                        ? 'text-primary font-bold'
+                        ? 'font-bold text-primary-ink'
                         : 'text-foreground'
                     )}
                   >
@@ -265,7 +270,7 @@ export function DatePickerModal({
         </View>
 
         {/* Footer Actions */}
-        <View className="flex-row gap-3 pt-2 border-t border-border/40">
+        <View className="flex-row gap-3 border-t border-border pt-4">
           <Button
             variant="outline"
             onPress={() => {
@@ -277,10 +282,10 @@ export function DatePickerModal({
             }}
             className="flex-1"
           >
-            <Text className="font-semibold text-xs text-foreground">Select Today</Text>
+            Select Today
           </Button>
-          <Button variant="default" onPress={onClose} className="flex-1 bg-primary">
-            <Text className="text-white font-bold text-xs">Close</Text>
+          <Button variant="secondary" onPress={onClose} className="flex-1">
+            Close
           </Button>
         </View>
       </View>

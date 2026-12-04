@@ -45,7 +45,7 @@ export function AmenitySettingsScreen() {
                   </View>
                 ) : null}
                 {justSaved && !error ? (
-                  <View testID="amenity-settings-saved" className="mx-4 mt-3 p-3 rounded-2xl bg-status-success/10 border border-status-success/30">
+                  <View testID="amenity-settings-saved" className="mx-4 mt-3 p-3 rounded-2xl bg-success-soft border border-success/20">
                     <Text className="text-xs font-semibold text-foreground">
                       {t('amenity_settings_saved', 'Settings saved. New bookings follow these rules.')}
                     </Text>

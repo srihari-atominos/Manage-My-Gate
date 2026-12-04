@@ -11,6 +11,7 @@ import { FlatList, RefreshControl, View, StyleProp, ViewStyle, Platform } from '
 
 import { useBottomNavScroll } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface PaginatedListProps<T> {
   data: T[];
@@ -62,6 +63,7 @@ export function PaginatedList<T>({
   paginationSummary = false,
 }: PaginatedListProps<T>) {
   const { language } = useTranslation();
+  const { colors } = useTheme();
   const { handleScroll, registerScrollRef } = useBottomNavScroll();
   const listRef = React.useRef<FlatList<T>>(null);
 
@@ -129,22 +131,23 @@ export function PaginatedList<T>({
       <RefreshControl
         refreshing={refreshing}
         onRefresh={onRefresh}
-        tintColor="#FF7A3D"
-        colors={['#FF7A3D']}
+        tintColor={colors.primary}
+        colors={[colors.primary]}
+        progressBackgroundColor={colors.card}
       />
     ),
-    [refreshing, onRefresh],
+    [refreshing, onRefresh, colors.primary, colors.card],
   );
 
   const renderFooter = () => {
     if (data.length > 0 && (paginationSummary || (loading && currentPage < totalPages))) {
       return (
-        <View className="py-4 items-center justify-center">
+        <View className="items-center justify-center py-4">
           {loading && currentPage < totalPages ? (
             <AppLoader variant="inline" />
           ) : null}
           {paginationSummary ? (
-            <Text className="mt-2 text-xs font-medium text-muted-foreground">
+            <Text className="mt-2 text-2xs font-medium text-muted-foreground">
               {currentPage < totalPages
                 ? `Showing ${Math.min(data.length, totalRecords)} of ${totalRecords}`
                 : `${totalRecords} record${totalRecords === 1 ? '' : 's'} shown`}
@@ -159,7 +162,7 @@ export function PaginatedList<T>({
   const renderEmptyOrSkeleton = () => {
     if (loading && data.length === 0) {
       return (
-        <View className="p-4 flex-1 justify-center">
+        <View className="flex-1 justify-center p-4">
           <Skeleton variant="listItem" count={5} />
         </View>
       );
@@ -169,12 +172,14 @@ export function PaginatedList<T>({
       // Empty while offline almost always means the load failed, not that there is nothing to show
       if (connectionIssue) {
         return (
-          <View className="flex-1 justify-center items-center p-6 min-h-[300px]">
-            <Icon as={CloudOff} size={48} className="text-primary/70" />
-            <Text className="text-center mt-4 text-foreground font-sans font-bold text-[18px]">
+          <View className="min-h-[300px] flex-1 items-center justify-center p-6">
+            <View className="h-16 w-16 items-center justify-center rounded-2xl bg-warning-soft">
+              <Icon as={CloudOff} size={28} className="text-warning" />
+            </View>
+            <Text className="mt-4 text-center text-lg font-bold tracking-tight text-foreground">
               Can't load right now
             </Text>
-            <Text variant="muted" className="text-center mt-2 text-muted-foreground font-sans text-[14px]">
+            <Text className="mt-1.5 max-w-[320px] text-center text-sm font-medium text-muted-foreground">
               Your information is safe. Reconnect and pull down to refresh.
             </Text>
           </View>
@@ -182,13 +187,15 @@ export function PaginatedList<T>({
       }
       const IconComponent = getEmptyIconComponent(emptyIcon);
       return (
-        <View className="flex-1 justify-center items-center p-6 min-h-[300px]">
-          <Icon as={IconComponent} size={48} className="text-muted-foreground/60" />
-          <Text className="text-center mt-4 text-muted-foreground font-sans font-bold text-[18px]">
+        <View className="min-h-[300px] flex-1 items-center justify-center p-6">
+          <View className="h-16 w-16 items-center justify-center rounded-2xl bg-muted">
+            <Icon as={IconComponent} size={28} className="text-muted-foreground" />
+          </View>
+          <Text className="mt-4 text-center text-lg font-bold tracking-tight text-foreground">
             {emptyTitle}
           </Text>
           {emptySubtitle ? (
-            <Text variant="muted" className="text-center mt-2 text-muted-foreground font-sans text-[14px]">
+            <Text className="mt-1.5 max-w-[320px] text-center text-sm font-medium text-muted-foreground">
               {emptySubtitle}
             </Text>
           ) : null}
@@ -206,7 +213,7 @@ export function PaginatedList<T>({
       style={{ flex: 1 }}
       data={data}
       extraData={extraDataProp !== undefined ? extraDataProp : language}
-      
+
       // --- PERFORMANCE OPTIMIZATION PROPS ---
       initialNumToRender={8}
       maxToRenderPerBatch={6}
@@ -214,7 +221,7 @@ export function PaginatedList<T>({
       removeClippedSubviews={Platform.OS !== 'web'} // Crucial for Android, avoid on web for layout issues
       updateCellsBatchingPeriod={50}
       // ---------------------------------------
-      
+
       renderItem={({ item, index }) => renderItemProp(item, index) as React.ReactElement | null}
       keyExtractor={keyExtractor || defaultKeyExtractor}
       onEndReached={handleEndReached}

@@ -1,10 +1,17 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { Heart, Pin, Globe, Archive, Edit, Trash2, ShieldAlert, AlertTriangle, ChevronRight, Eye, Users } from 'lucide-react-native';
+import { Heart, Pin, Globe, Archive, Edit, Trash2, ChevronRight, Users } from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
+
+// Button icon slot: routed through `Icon` so the label colour class applies.
+const ReadIcon = (props) => <Icon as={ChevronRight} {...props} />;
+
+const reactionChipClass = 'flex-row items-center rounded-md bg-muted px-1.5 py-0.5';
 
 /**
  * NoticeCard Component
@@ -26,6 +33,7 @@ export function NoticeCard({
   canDelete,
 }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const isBookmarked = notice?.isBookmarkedByUser;
   const isPinned = notice?.isPinned;
   const status = notice?.status;
@@ -45,23 +53,24 @@ export function NoticeCard({
     }
   };
 
+  // Category tones come from the semantic token pairs so they adapt to dark mode.
   const getCategoryColor = (category) => {
     switch (category) {
-      case 'Emergency': return '#fee2e2'; // Light destructive
-      case 'Maintenance': return '#ffedd5'; // Light orange
-      case 'Events': return '#dbeafe'; // Light blue
-      case 'Meetings': return '#f3e8ff'; // Light purple
-      default: return '#f5f5f5'; // Light neutral
+      case 'Emergency': return colors.dangerSoft;
+      case 'Maintenance': return colors.warningSoft;
+      case 'Events': return colors.infoSoft;
+      case 'Meetings': return colors.secondary;
+      default: return colors.muted;
     }
   };
 
   const getCategoryIconColor = (category) => {
     switch (category) {
-      case 'Emergency': return '#dc2626'; // Destructive
-      case 'Maintenance': return '#ea580c'; // Orange
-      case 'Events': return '#2563eb'; // Blue
-      case 'Meetings': return '#9333ea'; // Purple
-      default: return '#737373'; // Neutral
+      case 'Emergency': return colors.danger;
+      case 'Maintenance': return colors.warning;
+      case 'Events': return colors.info;
+      case 'Meetings': return colors.secondaryForeground;
+      default: return colors.mutedForeground;
     }
   };
 
@@ -116,10 +125,15 @@ export function NoticeCard({
     return undefined;
   };
 
-  // Border & background urgency styling
-  const cardBorderClass = isHighNotice
-    ? 'border-s-4 border-s-amber-500 border-amber-500/30 dark:border-amber-500/40 bg-amber-500/[0.02]'
-    : 'border-border/80';
+  // Emergency notices get a soft danger tint; high priority a quiet warning edge.
+  const isEmergency = notice?.category === 'Emergency';
+  const cardToneClass = isEmergency
+    ? 'border-danger/25 bg-danger-soft'
+    : isHighNotice
+    ? 'border-warning/30'
+    : '';
+
+  const iconButtonClass = 'h-touch w-touch items-center justify-center rounded-xl';
 
   return (
     <ListCard
@@ -127,8 +141,10 @@ export function NoticeCard({
       subtitle={formatSubtitle()}
       timestamp={notice?.createdAt}
       leftIcon={getCategoryIconName(notice?.category)}
-      leftIconBgColor={isHighNotice ? '#fef3c7' : getCategoryColor(notice?.category)}
-      leftIconColor={isHighNotice ? '#d97706' : getCategoryIconColor(notice?.category)}
+      leftIconBgColor={
+        isEmergency ? colors.card : isHighNotice ? colors.warningSoft : getCategoryColor(notice?.category)
+      }
+      leftIconColor={isHighNotice && !isEmergency ? colors.warning : getCategoryIconColor(notice?.category)}
       status={computeStatusBadge()}
       secondaryBadge={computeSecondaryBadge()}
       onPress={() => onPress?.(notice)}
@@ -137,34 +153,32 @@ export function NoticeCard({
           <Button
             variant="info"
             size="sm"
+            leftIcon={ReadIcon}
             onPress={(e) => {
               e?.stopPropagation?.();
               onPress?.(notice);
             }}
-            className="flex-row items-center gap-1 h-8 px-2.5 rounded-lg shrink-0"
-            accessibilityRole="button"
+            className="shrink-0 px-3"
+            textClassName="text-xs"
             accessibilityLabel={t('read_notice', 'Read Notice')}
           >
-            <ChevronRight size={13} color="#245fa8" />
-            <Text className="text-xs font-bold text-blue-700 dark:text-blue-400">
-              {t('read_notice', 'Read')}
-            </Text>
+            {t('read_notice', 'Read')}
           </Button>
         ) : undefined
       }
-      className={`mb-3 ${cardBorderClass}`}
+      className={`mb-3 ${cardToneClass}`}
     >
-      <View className="pt-2 border-t border-border/40 gap-2 mt-2">
+      <View className="mt-3 gap-2.5 border-t border-border/60 pt-3">
         {/* Notice Description Snippet */}
         {notice?.description ? (
-          <TouchableOpacity 
-            activeOpacity={0.7} 
+          <TouchableOpacity
+            activeOpacity={0.7}
             onPress={() => onPress?.(notice)}
+            accessibilityRole="button"
           >
             <Text
-              variant="muted"
               numberOfLines={2}
-              className="text-xs text-muted-foreground/90 font-sans leading-relaxed"
+              className="text-sm font-medium leading-snug text-muted-foreground"
             >
               {notice.description}
             </Text>
@@ -173,19 +187,19 @@ export function NoticeCard({
 
         {/* Status Pills / Badges (Pinned, Target Audience) */}
         {(isPinned || (isAdmin && notice?.targetAudience?.targetType)) && (
-          <View className="flex-row flex-wrap items-center gap-1.5 pt-0.5">
+          <View className="flex-row flex-wrap items-center gap-1.5">
             {isPinned && (
-              <View className="flex-row items-center gap-1 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-md">
-                <Pin size={11} color="#d97706" />
-                <Text className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
+              <View className="flex-row items-center gap-1 rounded-md bg-warning-soft px-2 py-1">
+                <Pin size={12} color={colors.warning} />
+                <Text className="text-2xs font-bold text-warning">
                   {t('pinned', 'Pinned to Top')}
                 </Text>
               </View>
             )}
             {isAdmin && notice?.targetAudience?.targetType && (
-              <View className="flex-row items-center gap-1 bg-purple-500/10 border border-purple-500/30 px-2 py-0.5 rounded-md">
-                <Users size={11} color="#9333ea" />
-                <Text className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
+              <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+                <Users size={12} color={colors.mutedForeground} />
+                <Text className="text-2xs font-bold text-foreground">
                   {notice.targetAudience.targetType === 'ALL'
                     ? 'Everyone'
                     : notice.targetAudience.targetType === 'ROLES'
@@ -203,7 +217,7 @@ export function NoticeCard({
 
         {/* Admin Dedicated Action Button Row */}
         {isAdmin ? (
-          <View className="flex-row items-center justify-end pt-2 border-t border-border/30 mt-0.5">
+          <View className="flex-row items-center justify-end">
             {/* Quick Action Icons */}
             <View className="flex-row items-center gap-1.5">
               {/* Pin Action */}
@@ -214,15 +228,11 @@ export function NoticeCard({
                     onPinToggle?.(notice?._id, isPinned);
                   }}
                   activeOpacity={0.7}
-                  className={`w-8 h-8 rounded-lg items-center justify-center border ${
-                    isPinned
-                      ? 'bg-amber-500/20 border-amber-500/40'
-                      : 'bg-muted/40 border-border/60'
-                  }`}
+                  className={`${iconButtonClass} ${isPinned ? 'bg-warning-soft' : 'bg-muted'}`}
                   accessibilityRole="button"
                   accessibilityLabel="Toggle Pin Notice"
                 >
-                  <Pin size={15} color={isPinned ? '#d97706' : '#64748b'} />
+                  <Pin size={18} color={isPinned ? colors.warning : colors.mutedForeground} />
                 </TouchableOpacity>
               )}
 
@@ -234,11 +244,11 @@ export function NoticeCard({
                     onStatusChange?.(notice?._id, 'Published');
                   }}
                   activeOpacity={0.7}
-                  className="w-8 h-8 rounded-lg items-center justify-center border bg-emerald-500/15 border-emerald-500/30"
+                  className={`${iconButtonClass} bg-success-soft`}
                   accessibilityRole="button"
                   accessibilityLabel="Publish Notice"
                 >
-                  <Globe size={15} color="#059669" />
+                  <Globe size={18} color={colors.success} />
                 </TouchableOpacity>
               )}
 
@@ -250,11 +260,11 @@ export function NoticeCard({
                     onStatusChange?.(notice?._id, 'Archived');
                   }}
                   activeOpacity={0.7}
-                  className="w-8 h-8 rounded-lg items-center justify-center border bg-muted/40 border-border/60"
+                  className={`${iconButtonClass} bg-muted`}
                   accessibilityRole="button"
                   accessibilityLabel="Archive Notice"
                 >
-                  <Archive size={15} color="#64748b" />
+                  <Archive size={18} color={colors.mutedForeground} />
                 </TouchableOpacity>
               )}
 
@@ -266,11 +276,11 @@ export function NoticeCard({
                     onEditPress?.(notice?._id);
                   }}
                   activeOpacity={0.7}
-                  className="w-8 h-8 rounded-lg items-center justify-center border bg-blue-500/15 border-blue-500/30"
+                  className={`${iconButtonClass} bg-info-soft`}
                   accessibilityRole="button"
                   accessibilityLabel="Edit Notice"
                 >
-                  <Edit size={15} color="#2563eb" />
+                  <Edit size={18} color={colors.info} />
                 </TouchableOpacity>
               )}
 
@@ -282,45 +292,45 @@ export function NoticeCard({
                     onDeletePress?.(notice?._id);
                   }}
                   activeOpacity={0.7}
-                  className="w-8 h-8 rounded-lg items-center justify-center border bg-destructive/15 border-destructive/30"
+                  className={`${iconButtonClass} ${isEmergency ? 'bg-card' : 'bg-danger-soft'}`}
                   accessibilityRole="button"
                   accessibilityLabel="Delete Notice"
                 >
-                  <Trash2 size={15} color="#dc2626" />
+                  <Trash2 size={18} color={colors.danger} />
                 </TouchableOpacity>
               )}
             </View>
           </View>
         ) : (
           /* Resident Action Row */
-          <View className="flex-row items-center justify-between pt-1.5 mt-0.5 border-t border-border/30">
-            <View className="flex-row flex-wrap items-center gap-1.5">
-              <Text className="text-[11px] text-muted-foreground font-medium me-1">
+          <View className="flex-row items-center justify-between gap-2">
+            <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-1.5">
+              <Text className="me-1 text-2xs font-medium text-muted-foreground">
                 {notice?.readerCount || notice?.readBy?.length || 0} read{(notice?.readerCount || notice?.readBy?.length) === 1 ? '' : 's'}
               </Text>
               {helpfulCount > 0 && (
-                <View className="flex-row items-center px-1.5 py-0.5 rounded border bg-blue-500/10 border-blue-500/20">
-                  <Text className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                <View className={reactionChipClass}>
+                  <Text className="text-2xs font-semibold text-foreground">
                     👍 {helpfulCount}
                   </Text>
                 </View>
               )}
               {importantCount > 0 && (
-                <View className="flex-row items-center px-1.5 py-0.5 rounded border bg-rose-500/10 border-rose-500/20">
-                  <Text className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                <View className={reactionChipClass}>
+                  <Text className="text-2xs font-semibold text-foreground">
                     ❤️ {importantCount}
                   </Text>
                 </View>
               )}
               {thanksCount > 0 && (
-                <View className="flex-row items-center px-1.5 py-0.5 rounded border bg-amber-500/10 border-amber-500/20">
-                  <Text className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                <View className={reactionChipClass}>
+                  <Text className="text-2xs font-semibold text-foreground">
                     🙏 {thanksCount}
                   </Text>
                 </View>
               )}
             </View>
-            <View className="flex-row items-center gap-2">
+            <View className="shrink-0 flex-row items-center gap-2">
               {onBookmarkToggle && (
                 <TouchableOpacity
                   onPress={(e) => {
@@ -328,16 +338,16 @@ export function NoticeCard({
                     onBookmarkToggle?.(notice?._id, !isBookmarked);
                   }}
                   activeOpacity={0.7}
-                  className="flex-row items-center gap-1 px-2 py-1 rounded-md bg-muted/40 border border-border/40"
+                  className="min-h-touch flex-row items-center gap-1.5 rounded-lg px-2.5"
                   accessibilityRole="button"
                   accessibilityLabel="Bookmark notice"
                 >
                   <Heart
-                    size={13}
-                    color={isBookmarked ? '#ef4444' : '#94a3b8'}
-                    fill={isBookmarked ? '#ef4444' : 'none'}
+                    size={16}
+                    color={isBookmarked ? colors.danger : colors.subtle}
+                    fill={isBookmarked ? colors.danger : 'none'}
                   />
-                  <Text className={`text-[11px] font-semibold ${isBookmarked ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}>
+                  <Text className={`text-xs font-semibold ${isBookmarked ? 'text-danger' : 'text-muted-foreground'}`}>
                     {isBookmarked ? t('saved', 'Saved') : t('save', 'Save')}
                   </Text>
                 </TouchableOpacity>

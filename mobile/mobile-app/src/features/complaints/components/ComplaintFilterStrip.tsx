@@ -23,7 +23,7 @@ export const ComplaintFilterStrip: React.FC<ComplaintFilterStripProps> = ({
   className = '',
 }) => {
   return (
-    <View className={`px-4 py-2.5 bg-card/60 border-b border-border gap-2 ${className}`}>
+    <View className={`gap-2 border-b border-border/60 bg-card px-4 py-2.5 ${className}`}>
       <SearchBar
         value={searchValue}
         onChangeText={onSearchChange}

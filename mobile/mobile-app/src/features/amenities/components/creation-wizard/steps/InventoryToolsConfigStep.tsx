@@ -47,12 +47,12 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
       </View>
 
       {/* Stock Quantity Counter */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3.5">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
         <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-2xl bg-primary/10 items-center justify-center">
+          <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Wrench size={20} className="text-primary" />
           </View>
-          <View className="flex-1">
+          <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
               Total Physical Stock Units
             </Text>
@@ -62,23 +62,27 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
           </View>
         </View>
 
-        <View className="flex-row items-center justify-between p-3 rounded-2xl bg-muted/40 border border-border">
-          <Text className="text-sm font-semibold text-foreground">Available Quantity</Text>
+        <View className="flex-row items-center justify-between gap-3 p-3 rounded-xl bg-muted">
+          <Text className="flex-1 min-w-0 text-sm font-semibold text-foreground">Available Quantity</Text>
           <View className="flex-row items-center gap-3">
             <TouchableOpacity
               onPress={decrementStock}
-              className="w-9 h-9 rounded-xl bg-card border border-border items-center justify-center active:bg-muted"
+              accessibilityRole="button"
+              accessibilityLabel="Decrease available quantity"
+              className="h-11 w-11 rounded-xl bg-card border border-border items-center justify-center active:bg-muted"
             >
               <Minus size={16} className="text-foreground" />
             </TouchableOpacity>
 
-            <Text className="text-lg font-bold text-foreground w-8 text-center">
+            <Text className="text-lg font-bold text-foreground min-w-8 text-center">
               {currentStock}
             </Text>
 
             <TouchableOpacity
               onPress={incrementStock}
-              className="w-9 h-9 rounded-xl bg-primary items-center justify-center active:bg-primary/90"
+              accessibilityRole="button"
+              accessibilityLabel="Increase available quantity"
+              className="h-11 w-11 rounded-xl bg-primary items-center justify-center active:bg-primary-strong"
             >
               <Plus size={16} className="text-primary-foreground" />
             </TouchableOpacity>
@@ -87,12 +91,12 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
       </View>
 
       {/* Max Loan Duration Chips */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-3">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
         <View className="flex-row items-center gap-3">
-          <View className="w-10 h-10 rounded-2xl bg-primary/10 items-center justify-center">
+          <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Clock size={20} className="text-primary" />
           </View>
-          <View className="flex-1">
+          <View className="flex-1 min-w-0">
             <Text className="text-sm font-bold text-foreground">
               Maximum Checkout Duration
             </Text>
@@ -118,7 +122,7 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
       </View>
 
       {/* Return Inspection Requirement */}
-      <View className="bg-card p-4 rounded-3xl border border-border gap-2">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-2">
         <ToggleSwitch
           label="Mandatory Return Inspection"
           description="Security guard or staff must sign off on tool condition before closing booking"
@@ -128,10 +132,10 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
       </View>
 
       {/* Inventory Decrement Behavior Note */}
-      <View className="bg-primary/5 p-4 rounded-3xl border border-primary/20 flex-row gap-3 items-start">
+      <View className="bg-primary/5 p-4 rounded-2xl border border-primary/20 flex-row gap-3 items-start">
         <ShieldCheck size={18} className="text-primary mt-0.5 shrink-0" />
         <View className="flex-1 gap-1">
-          <Text className="text-xs font-bold text-primary">
+          <Text className="text-xs font-bold text-primary-ink">
             Asset Inventory Counter
           </Text>
           <Text className="text-xs text-muted-foreground leading-4">

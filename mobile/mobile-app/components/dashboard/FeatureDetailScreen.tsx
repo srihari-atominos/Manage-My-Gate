@@ -1,13 +1,17 @@
 import React from 'react';
 import { useTabletLayout } from '@/src/hooks/useTabletLayout';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Text } from '../ui/text';
-import { useRouter } from 'expo-router';
-import { ArrowLeft, CheckCircle2, Clock, ShieldCheck, Zap } from 'lucide-react-native';
+import { Icon } from '../ui/icon';
+import { Button } from '../ui/button';
+import { StatusBadge } from '../ui/StatusBadge';
+import { CheckCircle2, Clock, ShieldCheck, Zap } from 'lucide-react-native';
+import { EnterView } from '../../lib/theme/motion';
+import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 import FeatureIcon from '../ui/FeatureIcon';
 import { useTranslation, translateText } from '@/src/utils/i18n';
 
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '../ui/ScreenShell';
 
 interface FeatureDetailScreenProps {
@@ -31,14 +35,16 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
   sharedSlice,
   permission,
   iconName,
-  iconColor = '#0f172a',
   description,
   actionButton,
   noticeBadge,
 }) => {
   const { fullWidthStyle } = useTabletLayout();
-  const router = useRouter();
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { gutter } = useResponsive();
+  // `iconColor` is kept for API compatibility; feature icons share the brand accent.
+  const featureIconColor = colors.primary;
 
   const translatedTitle = translateText(title);
   const translatedCategory = translateText(categoryName);
@@ -52,109 +58,102 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
       iconName={iconName as any}
       showBackButton={true}
     >
-      <ScrollView className="flex-1 px-4 pt-4">
-        <View className="gap-4 pb-12 max-w-3xl mx-auto w-full" style={fullWidthStyle}>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 16 }}
+      >
+        <View className="mx-auto w-full max-w-3xl gap-4 pb-12" style={fullWidthStyle}>
           {/* Main Feature Header Card */}
-          <View className="bg-card border border-border rounded-2xl p-4 shadow-xs">
+          <EnterView index={0} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
             <View className="flex-row items-start gap-3">
-              <View className="size-12 rounded-2xl bg-primary/10 items-center justify-center border border-primary/25">
-                <FeatureIcon iconName={iconName} color={iconColor} size={24} />
+              <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                <FeatureIcon iconName={iconName} color={featureIconColor} size={22} />
               </View>
-              <View className="flex-1">
-                <View className="flex-row items-center gap-2 flex-wrap">
-                  <Text className="text-base font-extrabold text-foreground">{translatedTitle}</Text>
-                  <View className="bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                    <Text className="text-[10px] font-bold text-emerald-600">{badgeLabel}</Text>
-                  </View>
-                </View>
-                <Text className="text-xs sm:text-sm text-muted-foreground font-medium mt-1 leading-relaxed">
-                  {translatedDesc}
-                </Text>
+              <View className="min-w-0 flex-1 gap-1.5">
+                <Text className="text-lg font-bold tracking-tight text-foreground">{translatedTitle}</Text>
+                <StatusBadge label={badgeLabel} variant="success" />
+                <Text className="text-sm font-medium text-muted-foreground">{translatedDesc}</Text>
               </View>
             </View>
 
-            {/* Shared Redux Slice & Domain Info Pill */}
-            <View className="mt-4 pt-3 border-t border-border flex-row items-center justify-between flex-wrap gap-2">
-              <View className="flex-row items-center gap-1.5">
-                <Zap size={13} className="text-primary" />
-                <Text className="text-[11px] font-semibold text-foreground">
-                  {t('domain_label', 'Domain')}: <Text className="font-extrabold text-primary">{translatedCategory}</Text>
+            {/* Shared Redux Slice & Domain Info */}
+            <View className="mt-4 flex-row flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+              <View className="min-w-0 shrink flex-row items-center gap-1.5">
+                <Icon as={Zap} size={14} className="text-primary" />
+                <Text className="shrink text-xs font-medium text-muted-foreground">
+                  {t('domain_label', 'Domain')}: <Text className="text-xs font-bold text-foreground">{translatedCategory}</Text>
                 </Text>
               </View>
-              <View className="bg-muted/60 px-2.5 py-1 rounded-lg border border-border">
-                <Text className="text-[10px] font-mono text-muted-foreground">
+              <View className="rounded-lg bg-muted px-2.5 py-1">
+                <Text className="font-mono text-2xs text-muted-foreground">
                   {t('store_label', 'Store')}: {sharedSlice}
                 </Text>
               </View>
             </View>
-          </View>
+          </EnterView>
 
           {/* RBAC Permission Banner */}
           {permission ? (
-            <View className="bg-indigo-500/10 border border-indigo-500/20 rounded-2xl p-3 flex-row items-center justify-between">
-              <View className="flex-row items-center gap-2">
-                <ShieldCheck size={16} color="#6366f1" />
-                <Text className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
-                  {t('required_permission', 'Required Permission')}: <Text className="font-mono text-indigo-600">{permission}</Text>
+            <EnterView
+              index={1}
+              className="flex-row items-center justify-between gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3"
+            >
+              <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                <Icon as={ShieldCheck} size={16} className="text-info" />
+                <Text className="min-w-0 flex-1 text-xs font-medium text-foreground">
+                  {t('required_permission', 'Required Permission')}: <Text className="font-mono text-xs font-bold text-info">{permission}</Text>
                 </Text>
               </View>
-              <View className="bg-indigo-600 px-2 py-0.5 rounded-full">
-                <Text className="text-[9px] font-bold text-white">{t('granted', 'Granted')}</Text>
-              </View>
-            </View>
+              <StatusBadge label={t('granted', 'Granted')} variant="info" />
+            </EnterView>
           ) : null}
 
           {/* Real-time Status Metric Overview Cards */}
-          <View className="flex-row gap-3">
-            <View className="flex-1 bg-card border border-border rounded-2xl p-3 shadow-xs">
-              <View className="flex-row items-center justify-between mb-1">
-                <Text className="text-[10px] font-bold text-muted-foreground uppercase">{t('status_label', 'Status')}</Text>
-                <CheckCircle2 size={14} color="#10b981" />
+          <EnterView index={2} className="flex-row gap-3">
+            <View className="min-w-0 flex-1 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="mb-1.5 flex-row items-center justify-between gap-2">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('status_label', 'Status')}</Text>
+                <Icon as={CheckCircle2} size={16} className="text-success" />
               </View>
-              <Text className="text-base font-extrabold text-foreground">{t('live_synced', 'Live & Synced')}</Text>
-              <Text className="text-[10px] text-muted-foreground mt-0.5">{t('updated_just_now', 'Updated just now')}</Text>
+              <Text className="text-base font-semibold text-foreground">{t('live_synced', 'Live & Synced')}</Text>
+              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">{t('updated_just_now', 'Updated just now')}</Text>
             </View>
 
-            <View className="flex-1 bg-card border border-border rounded-2xl p-3 shadow-xs">
-              <View className="flex-row items-center justify-between mb-1">
-                <Text className="text-[10px] font-bold text-muted-foreground uppercase">{t('activity_label', 'Activity')}</Text>
-                <Clock size={14} color="#03A9F4" />
+            <View className="min-w-0 flex-1 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+              <View className="mb-1.5 flex-row items-center justify-between gap-2">
+                <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('activity_label', 'Activity')}</Text>
+                <Icon as={Clock} size={16} className="text-info" />
               </View>
-              <Text className="text-base font-extrabold text-foreground">{t('connected', 'Connected')}</Text>
-              <Text className="text-[10px] text-muted-foreground mt-0.5">{t('realtime_ws', 'Real-time WebSocket')}</Text>
+              <Text className="text-base font-semibold text-foreground">{t('connected', 'Connected')}</Text>
+              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">{t('realtime_ws', 'Real-time WebSocket')}</Text>
             </View>
-          </View>
+          </EnterView>
 
           {/* Action Console Panel */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xs">
-            <Text className="text-xs font-extrabold text-foreground uppercase tracking-wider">
+          <EnterView index={3} className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {t('subfeature_console', 'Sub-Feature Console')}
             </Text>
-            
-            <View className="bg-muted/40 border border-dashed border-border rounded-xl p-6 items-center justify-center gap-3">
-              <View className="size-10 rounded-full bg-primary/10 items-center justify-center">
-                <FeatureIcon iconName={iconName} color={iconColor} size={20} />
+
+            <View className="items-center justify-center gap-3 rounded-xl bg-muted p-6">
+              <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
+                <FeatureIcon iconName={iconName} color={featureIconColor} size={20} />
               </View>
-              <Text className="text-sm font-extrabold text-foreground text-center">
+              <Text className="text-center text-base font-semibold text-foreground">
                 {translatedTitle} {t('active_view', 'Active View')}
               </Text>
-              <Text className="text-xs text-muted-foreground text-center max-w-[260px]">
+              <Text className="max-w-[280px] text-center text-xs font-medium text-muted-foreground">
                 {t('subfeature_ready_desc', 'This view is connected to state and ready for interactive sub-feature operations.')}
               </Text>
 
               {actionButton ? (
-                <TouchableOpacity
-                  onPress={actionButton.onPress}
-                  activeOpacity={0.8}
-                  className="mt-2 bg-blue-600 active:bg-blue-700 px-4 py-2.5 rounded-xl items-center justify-center"
-                >
-                  <Text className="text-xs font-bold text-white">
-                    {translateText(actionButton.label)}
-                  </Text>
-                </TouchableOpacity>
+                <Button onPress={actionButton.onPress} className="mt-1">
+                  {translateText(actionButton.label)}
+                </Button>
               ) : null}
             </View>
-          </View>
+          </EnterView>
         </View>
       </ScrollView>
     </ScreenShell>

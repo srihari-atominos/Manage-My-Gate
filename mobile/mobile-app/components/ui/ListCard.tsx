@@ -8,6 +8,7 @@ import { Icon } from './icon';
 import { StatusBadge, type StatusVariant } from './StatusBadge';
 import { cn } from '../../lib/utils';
 import { useTranslation, i18n } from '../../src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface ListCardProps extends Omit<React.ComponentPropsWithoutRef<typeof Pressable>, 'title'> {
   title: string;
@@ -76,7 +77,7 @@ export function formatRelativeTime(date: string | Date, tFunc?: (key: string, fb
 
 const listCardVariants = cva(
   cn(
-    'bg-card rounded-[18px] border border-border/70 mb-3 p-3.5 active:bg-secondary/70 shadow-sm',
+    'bg-card rounded-2xl border border-border/60 mb-3 p-4 active:bg-muted/60 shadow-xs',
     Platform.select({
       web: 'transition-all cursor-pointer select-none hover:border-border',
     })
@@ -98,8 +99,8 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
       leftAvatarFallback,
       showChevron,
       backgroundImage,
-      leftIconBgColor = 'rgba(234, 88, 12, 0.08)',
-      leftIconColor = '#EA580C',
+      leftIconBgColor,
+      leftIconColor,
       status,
       secondaryBadge,
       timestamp,
@@ -117,7 +118,10 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
     ref
   ) => {
     const { translateText, t } = useTranslation();
+    const { colors } = useTheme();
     const DynamicIcon = getLucideIcon(leftIcon);
+    // Callers may pass a domain colour; otherwise the icon uses the brand tint.
+    const iconColor = leftIconColor ?? colors.primary;
     const showDefaultChevron = showChevron && rightContent === undefined;
 
     const renderHeaderMainContent = () => (
@@ -126,31 +130,31 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         {leftAvatar ? (
           <Image
             source={{ uri: leftAvatar }}
-            className="w-11 h-11 rounded-full shrink-0 me-3.5 border border-border/60 shadow-2xs"
+            className="w-11 h-11 rounded-full shrink-0 me-3.5 bg-muted"
             resizeMode="cover"
           />
         ) : leftAvatarFallback ? (
-          <View className="w-11 h-11 rounded-full bg-primary/10 border border-primary/20 items-center justify-center me-3.5 shrink-0 shadow-2xs">
-            <Text className="text-xs font-bold text-primary">{leftAvatarFallback}</Text>
+          <View className="w-11 h-11 rounded-full bg-secondary items-center justify-center me-3.5 shrink-0">
+            <Text className="text-xs font-bold text-secondary-foreground">{leftAvatarFallback}</Text>
           </View>
         ) : leftImage ? (
           <Image
             source={{ uri: leftImage }}
-            className="w-11 h-11 rounded-2xl shrink-0 me-3.5 border border-border/40 shadow-2xs"
+            className="w-11 h-11 rounded-xl shrink-0 me-3.5 bg-muted"
             resizeMode="cover"
           />
         ) : DynamicIcon ? (
           <View
-            className="w-11 h-11 rounded-2xl items-center justify-center shrink-0 me-3.5 border border-border/40 shadow-2xs"
-            style={{ backgroundColor: leftIconBgColor }}
+            className={cn('w-11 h-11 rounded-xl items-center justify-center shrink-0 me-3.5', !leftIconBgColor && 'bg-primary/10')}
+            style={leftIconBgColor ? { backgroundColor: leftIconBgColor } : undefined}
           >
-            <Icon as={DynamicIcon} size={20} color={leftIconColor} />
+            <Icon as={DynamicIcon} size={20} color={iconColor} />
           </View>
         ) : null}
 
         {/* Middle Details */}
         <View className="flex-1 shrink min-w-0 justify-center">
-          <Text variant="default" className={cn("font-bold text-[16px] font-sans tracking-tight shrink", backgroundImage ? "text-white" : "text-foreground")} numberOfLines={titleLines}>
+          <Text variant="default" className={cn("font-semibold text-[16px] tracking-tight shrink", backgroundImage ? "text-white" : "text-foreground")} numberOfLines={titleLines}>
             {translateText(title)}
           </Text>
           {subtitle ? (
@@ -257,7 +261,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
       return (
         <View
           ref={ref}
-          className={cn("bg-card rounded-[18px] border border-border/70 mb-3 p-3.5 overflow-hidden shadow-2xs", className)}
+          className={cn("bg-card rounded-2xl border border-border/60 mb-3 p-4 overflow-hidden shadow-xs", className)}
           style={[{ touchAction: 'pan-y' } as any, style as any]}
           testID={(props as any).testID}
           accessibilityLabel={(props as any).accessibilityLabel}

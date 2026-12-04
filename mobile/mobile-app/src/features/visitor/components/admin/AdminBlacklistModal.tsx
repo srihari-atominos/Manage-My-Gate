@@ -8,6 +8,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { validatePhone } from '@/src/utils/validation';
+import { useTheme } from '@/lib/theme';
 
 interface AdminBlacklistModalProps {
   visible: boolean;
@@ -23,6 +24,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
   onSubmit,
 }) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { height: windowHeight } = useWindowDimensions();
   const [visitorName, setVisitorName] = useState('');
   const [phone, setPhone] = useState('');
@@ -74,20 +76,30 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
         keyboardVerticalOffset={0}
         style={{ flex: 1 }}
       >
-        <View className="flex-1 bg-black/60 items-center justify-center p-4">
+        <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
           <Pressable className="absolute inset-0" onPress={onClose} />
           <View
             style={{ maxHeight: '90%' }}
-            className="bg-background w-full rounded-2xl p-4 gap-3 border border-border shadow-lg max-w-md flex-shrink"
+            className="w-full max-w-[480px] flex-shrink gap-4 rounded-3xl bg-popover p-5 shadow-2xl"
           >
             {/* Header */}
-            <View className="flex-row items-center justify-between border-b border-border pb-3">
-              <View className="flex-row items-center gap-2">
-                <ShieldAlert size={20} className="text-destructive" />
-                <Text className="text-base font-bold text-foreground">{t('blacklist_visitor', 'Blacklist Visitor')}</Text>
+            <View className="flex-row items-center justify-between gap-3">
+              <View className="flex-1 min-w-0 flex-row items-center gap-3">
+                <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft">
+                  <ShieldAlert size={20} className="text-danger" />
+                </View>
+                <Text accessibilityRole="header" className="flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
+                  {t('blacklist_visitor', 'Blacklist Visitor')}
+                </Text>
               </View>
-              <TouchableOpacity onPress={onClose} className="p-1 rounded-full bg-muted">
-                <X size={16} className="text-muted-foreground" />
+              <TouchableOpacity
+                onPress={onClose}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={t('close', 'Close')}
+                className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted"
+              >
+                <X size={18} className="text-muted-foreground" />
               </TouchableOpacity>
             </View>
 
@@ -101,13 +113,13 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
               contentContainerStyle={{ paddingBottom: 12 }}
             >
               {error && (
-                <View className="p-2.5 bg-destructive/10 border border-destructive/20 rounded-xl mb-2">
-                  <Text className="text-xs text-destructive font-medium">{error}</Text>
+                <View accessibilityRole="alert" className="mb-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
+                  <Text className="text-xs font-medium text-danger">{error}</Text>
                 </View>
               )}
 
               {/* Form */}
-              <View className="gap-2.5">
+              <View className="gap-3">
                 <TextInput
                   label={t('visitor_name', 'Visitor Name')}
                   required
@@ -156,9 +168,9 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
             </ScrollView>
 
             {/* Actions */}
-            <View className="flex-row gap-2 pt-2 border-t border-border">
+            <View className="flex-row gap-3">
               <Button variant="outline" className="flex-1" onPress={onClose} disabled={loading}>
-                <Text className="text-xs font-semibold">{t('cancel', 'Cancel')}</Text>
+                <Text className="text-sm font-semibold text-foreground">{t('cancel', 'Cancel')}</Text>
               </Button>
               <Button
                 variant="destructive"
@@ -167,7 +179,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                 disabled={loading}
                 loading={loading}
               >
-                <Text className="text-xs font-semibold text-destructive-foreground">{t('add_to_blacklist', 'Add to Blacklist')}</Text>
+                <Text className="text-sm font-bold text-destructive-foreground" numberOfLines={1}>{t('add_to_blacklist', 'Add to Blacklist')}</Text>
               </Button>
             </View>
           </View>

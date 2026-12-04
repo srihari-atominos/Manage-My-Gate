@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Platform } from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Sparkles } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme/useTheme';
 import type { VoiceAssistantStatus } from '../store/voiceAssistantSlice';
 
 export interface AIThinkingIndicatorProps {
@@ -129,6 +130,7 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
   testID = 'ai-thinking-indicator',
 }) => {
   const reducedMotion = useReducedMotion();
+  const { colors } = useTheme();
 
   // Avatar Aura Animation
   const auraScale = useSharedValue(1);
@@ -147,7 +149,7 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
 
     auraScale.value = withRepeat(
       withSequence(
-        withTiming(1.25, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1.15, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
         withTiming(0.95, { duration: 1100, easing: Easing.inOut(Easing.ease) })
       ),
       -1,
@@ -156,7 +158,7 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
 
     auraOpacity.value = withRepeat(
       withSequence(
-        withTiming(0.8, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
+        withTiming(0.6, { duration: 1100, easing: Easing.inOut(Easing.ease) }),
         withTiming(0.35, { duration: 1100, easing: Easing.inOut(Easing.ease) })
       ),
       -1,
@@ -235,18 +237,18 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
                 width: 32,
                 height: 32,
                 borderRadius: 16,
-                backgroundColor: 'rgba(99, 102, 241, 0.25)',
               },
               auraStyle,
             ]}
+            className="bg-primary/20"
           />
-          <View className="w-7 h-7 rounded-full bg-primary/15 border border-primary/30 items-center justify-center shadow-2xs">
-            <Sparkles size={13} className="text-primary" />
+          <View className="h-7 w-7 items-center justify-center rounded-full bg-navy">
+            <Sparkles size={14} color={colors.primary} />
           </View>
         </View>
 
         {/* Thinking Card */}
-        <View className="flex-1 overflow-hidden relative bg-secondary/60 dark:bg-secondary/40 border border-border/70 p-3 rounded-2xl rounded-tl-xs shadow-2xs">
+        <View className="relative flex-1 overflow-hidden rounded-2xl rounded-tl-sm bg-muted p-3">
           {/* Top animated sweep glow */}
           {!reducedMotion && (
             <Animated.View
@@ -257,7 +259,8 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
                   left: 0,
                   height: 2,
                   width: 80,
-                  backgroundColor: '#6366F1',
+                  backgroundColor: colors.primary,
+                  opacity: 0.7,
                 },
                 sweepStyle,
               ]}
@@ -266,14 +269,14 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
 
           {/* Header Row: Status text + 3 Bouncing Wave Dots */}
           <View className="flex-row items-center justify-between mb-2.5">
-            <Text className="text-xs font-semibold text-foreground pe-2">
+            <Text className="min-w-0 flex-1 pe-2 text-xs font-semibold text-foreground">
               {getStatusText()}
             </Text>
 
             {/* Bouncing Wave Dots */}
             <View className="flex-row items-center gap-1 shrink-0">
               <WaveDot delayMs={0} colorClass="bg-primary" reducedMotion={Boolean(reducedMotion)} />
-              <WaveDot delayMs={150} colorClass="bg-indigo-500" reducedMotion={Boolean(reducedMotion)} />
+              <WaveDot delayMs={150} colorClass="bg-primary" reducedMotion={Boolean(reducedMotion)} />
               <WaveDot delayMs={300} colorClass="bg-primary" reducedMotion={Boolean(reducedMotion)} />
             </View>
           </View>

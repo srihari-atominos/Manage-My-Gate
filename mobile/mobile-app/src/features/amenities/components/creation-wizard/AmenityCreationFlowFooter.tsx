@@ -37,7 +37,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
   return (
     <View
       style={{ paddingBottom: Math.max(insets.bottom, 12) }}
-      className="bg-card border-t border-border px-3.5 pt-3 flex-row items-center gap-2"
+      className="bg-card border-t border-border/60 px-4 pt-3 flex-row items-center gap-2 shadow-md"
     >
       {/* Previous / Back CTA */}
       {!isFirstStep && (
@@ -45,12 +45,12 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
           variant="outline"
           onPress={onBack}
           disabled={loading || savingDraft}
-          className="flex-1 min-w-0 h-12 rounded-2xl flex-row items-center justify-center gap-1 border-border"
+          className="flex-1 min-w-0 h-12 px-2 flex-row items-center justify-center gap-1"
           accessibilityRole="button"
           accessibilityLabel="Back to previous step"
         >
           <ArrowLeft size={16} className="text-foreground" />
-          <Text className="font-bold text-foreground text-xs">Previous</Text>
+          <Text numberOfLines={1} className="font-bold text-foreground text-xs">Previous</Text>
         </Button>
       )}
 
@@ -60,12 +60,12 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
           variant="outline"
           onPress={onSaveDraft}
           disabled={loading || savingDraft || disabled}
-          className="flex-1 min-w-0 h-12 px-2 rounded-2xl flex-row items-center justify-center gap-1 border-border"
+          className="flex-1 min-w-0 h-12 px-2 flex-row items-center justify-center gap-1"
           accessibilityRole="button"
           accessibilityLabel="Save Facility as Draft"
         >
           <Bookmark size={15} className="text-primary" />
-          <Text className="font-bold text-primary text-xs">
+          <Text numberOfLines={1} className="font-bold text-primary-ink text-xs">
             {savingDraft ? 'Saving...' : 'Save Draft'}
           </Text>
         </Button>
@@ -76,7 +76,7 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
         variant={isLastStep ? "default" : "continue"}
         onPress={onNext}
         disabled={loading || savingDraft || disabled}
-        className="flex-1 min-w-0 h-12 px-2 rounded-2xl flex-row items-center justify-center gap-1 shadow-sm"
+        className="flex-1 min-w-0 h-12 px-2 flex-row items-center justify-center gap-1"
         accessibilityRole="button"
         accessibilityLabel={
           isLastStep

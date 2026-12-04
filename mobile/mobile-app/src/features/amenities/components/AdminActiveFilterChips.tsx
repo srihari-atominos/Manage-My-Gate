@@ -115,17 +115,19 @@ export function AdminActiveFilterChips({
             label={chip.label}
             onRemove={chip.onRemove}
             className="bg-primary/10 border-primary/20"
-            labelClassName="text-primary font-medium text-[11px]"
+            labelClassName="text-primary-ink font-semibold text-2xs"
           />
         ))}
 
         {/* Clear All Button */}
         <Pressable
           onPress={onClearAll}
-          className="justify-center px-2 py-1 rounded-full bg-muted/70 active:bg-muted"
+          className="justify-center rounded-full bg-danger-soft px-3 py-1 active:opacity-80"
+          hitSlop={8}
+          accessibilityRole="button"
           accessibilityLabel={t('clear_all_filters', 'Clear all filters')}
         >
-          <Text className="text-[11px] font-bold text-destructive">{t('clear_all', 'Clear All')}</Text>
+          <Text className="text-2xs font-bold text-danger">{t('clear_all', 'Clear All')}</Text>
         </Pressable>
       </ScrollView>
     </View>

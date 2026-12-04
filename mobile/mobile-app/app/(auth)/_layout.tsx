@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { brand, fontFamily } from '@/lib/theme/tokens';
 
 export default function AuthLayout() {
   return (
@@ -7,12 +8,16 @@ export default function AuthLayout() {
         headerShown: true,
         headerBackVisible: false,
         headerShadowVisible: false,
+        // The header continues the navy brand hero that tops every auth screen.
         headerStyle: {
-          backgroundColor: 'transparent',
+          backgroundColor: brand.navy,
         },
+        headerTintColor: brand.white,
+        headerTitleAlign: 'center',
         headerTitleStyle: {
-          fontWeight: 'bold',
+          fontFamily: fontFamily.bold,
         },
+        contentStyle: { backgroundColor: brand.navy },
       }}
     >
       {/* One sign-in for everyone: email or phone code, or SSO. Access is by invitation. */}

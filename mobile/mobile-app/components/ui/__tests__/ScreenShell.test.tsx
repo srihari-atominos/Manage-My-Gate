@@ -61,7 +61,7 @@ describe('ScreenShell Component', () => {
 
     expect(titleEl).toBeTruthy();
     expect(subtitleEl).toBeTruthy();
-    expect(titleEl.props.className).toContain('text-[19px]');
+    expect(titleEl.props.className).toContain('text-xl');
     expect(subtitleEl.props.className).toContain('text-muted-foreground');
   });
 

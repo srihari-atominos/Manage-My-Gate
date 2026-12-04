@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewProps } from 'react-native';
 import { cn } from '../../lib/utils';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface AbsoluteOverlayProps extends ViewProps {
   children: React.ReactNode;
@@ -12,15 +13,16 @@ export interface AbsoluteOverlayProps extends ViewProps {
 export const AbsoluteOverlay = ({
   children,
   visible = true,
-  backgroundColor = 'rgba(0, 0, 0, 0.5)',
+  backgroundColor,
   className,
   ...props
 }: AbsoluteOverlayProps) => {
+  const { colors } = useTheme();
   if (!visible) return null;
 
   return (
     <View
-      style={[StyleSheet.absoluteFill, { backgroundColor, zIndex: 100 }]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: backgroundColor ?? colors.overlay, zIndex: 100 }]}
       className={cn('items-center justify-center', className)}
       {...props}
     >

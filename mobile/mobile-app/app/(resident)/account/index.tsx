@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useTabletLayout } from '@/src/hooks/useTabletLayout';
-import { View, TouchableOpacity, Image, BackHandler, Alert } from 'react-native';
+import { View, Image, BackHandler, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -21,6 +21,9 @@ import {
 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
+import { PressableScale, useTheme } from '@/lib/theme';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import {
   ThemeToggleSwitch,
@@ -40,6 +43,7 @@ export default function AccountScreen() {
   const { fullWidthStyle } = useTabletLayout();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const { user, logout, deleteAccount } = useAuth();
   const { t, tRole } = useTranslation();
   const { themeMode, setThemeMode } = useSettings();
@@ -192,78 +196,77 @@ export default function AccountScreen() {
       <Animated.ScrollView
         onScroll={scrollHandler}
         scrollEventThrottle={16}
-        className="flex-1 px-4 pt-1"
+        className="flex-1 px-4"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) + 120 }}
       >
-        <View className="gap-2 max-w-3xl mx-auto w-full pt-2" style={fullWidthStyle}>
+        <View className="mx-auto w-full max-w-3xl gap-2 pt-3" style={fullWidthStyle}>
           {/* 1. User Profile Header Hero Card */}
-          <TouchableOpacity
+          <PressableScale
             onPress={() => router.navigate('/(resident)/profile' as any)}
-            activeOpacity={0.82}
-            className="items-center bg-card border border-border rounded-3xl p-5 gap-2 shadow-xs active:bg-secondary/40 relative overflow-hidden"
+            className="relative items-center gap-2 overflow-hidden rounded-3xl border border-border/60 bg-card p-5 shadow-xs"
             accessibilityRole="button"
             accessibilityLabel={t('edit_profile', 'Edit Profile')}
           >
             {/* Top Right Edit Hint Pill */}
-            <View className="absolute top-3 right-3 flex-row items-center gap-1 bg-primary/10 border border-primary/25 px-2 py-0.5 rounded-full">
-              <Edit3 size={10} color="#FF6A00" strokeWidth={2.4} />
-              <Text className="text-[10.5px] font-bold text-primary font-sans">
+            <View className="absolute right-3 top-3 flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
+              <Icon as={Edit3} size={12} className="text-primary-ink" strokeWidth={2.4} />
+              <Text className="text-2xs font-bold text-primary-ink">
                 {t('edit_profile', 'Edit Profile')}
               </Text>
             </View>
 
             {/* Avatar */}
-            <View className="relative mt-1">
+            <View className="relative mt-4">
               {resolvedAvatarUrl ? (
                 <Image
                   source={{ uri: resolvedAvatarUrl }}
-                  className="size-16 rounded-full border-2 border-primary/40 shadow-xs"
+                  className="size-20 rounded-full border-2 border-card bg-muted"
                 />
               ) : (
-                <View className="size-16 rounded-full bg-primary/20 items-center justify-center border-2 border-primary/40 shadow-xs">
-                  <Text className="text-primary font-black text-xl font-sans">{avatarLetter}</Text>
+                <View className="size-20 items-center justify-center rounded-full bg-primary/15">
+                  <Text className="text-2xl font-bold text-primary-ink">{avatarLetter}</Text>
                 </View>
               )}
             </View>
 
             {/* User Name & Details */}
-            <View className="items-center mt-0.5">
-              <Text className="text-xl font-extrabold text-foreground font-sans text-center">
+            <View className="mt-1 w-full items-center">
+              <Text className="text-center text-xl font-bold tracking-tight text-foreground" numberOfLines={2}>
                 {user?.name || (user?.email ? user.email.split('@')[0] : t('logged_in_resident', 'Resident'))}
               </Text>
-              <Text className="text-xs font-semibold text-primary font-sans text-center mt-0.5">
+              <Text className="mt-0.5 text-center text-xs font-semibold text-primary-ink" numberOfLines={1}>
                 {dynamicCommunity}
               </Text>
             </View>
 
             {user?.email ? (
-              <View className="flex-row items-center gap-1.5 mt-0.5">
-                <Mail size={13} className="text-muted-foreground" />
-                <Text className="text-xs text-muted-foreground font-sans text-center">
+              <View className="flex-row items-center gap-1.5 px-2">
+                <Icon as={Mail} size={14} className="text-muted-foreground" />
+                <Text className="shrink text-center text-xs font-medium text-muted-foreground" numberOfLines={1}>
                   {user.email}
                 </Text>
               </View>
             ) : null}
 
             {/* Unit & Role Pills */}
-            <View className="flex-row flex-wrap justify-center gap-2 mt-2">
+            <View className="mt-2 flex-row flex-wrap justify-center gap-2">
               {isResidentRole && dynamicUnit ? (
-                <View className="bg-primary/15 px-3 py-1 rounded-full border border-primary/30">
-                  <Text className="text-primary text-[11px] font-bold font-sans">
+                <View className="rounded-full bg-secondary px-3 py-1">
+                  <Text className="text-2xs font-bold text-secondary-foreground">
                     {dynamicUnit}
                   </Text>
                 </View>
               ) : null}
-              <View className="bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-500/25">
-                <Text className="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold font-sans">
+              <View className="rounded-full bg-success-soft px-3 py-1">
+                <Text className="text-2xs font-bold text-success">
                   {tRole(dynamicRole, dynamicRole)}
                 </Text>
               </View>
             </View>
-          </TouchableOpacity>
+          </PressableScale>
 
           {/* 2. Theme Mode Section */}
           <SettingsCard containerClassName="mx-0 mt-3">
@@ -283,8 +286,8 @@ export default function AccountScreen() {
               {hasMultipleOrgs && (
                 <SettingsRow
                   icon={Building2}
-                  iconColor="#6366f1"
-                  iconBgColor="rgba(99, 102, 241, 0.12)"
+                  iconColor={colors.info}
+                  iconBgColor={colors.infoSoft}
                   title={t('switch_community', 'Switch Community')}
                   subtitle={dynamicCommunity}
                   onPress={() => setOrgModalVisible(true)}
@@ -294,8 +297,8 @@ export default function AccountScreen() {
               {hasMultipleUnits && (
                 <SettingsRow
                   icon={Home}
-                  iconColor="#10b981"
-                  iconBgColor="rgba(16, 185, 129, 0.12)"
+                  iconColor={colors.success}
+                  iconBgColor={colors.successSoft}
                   title={t('switch_unit', 'Switch Villa Unit')}
                   subtitle={dynamicUnit}
                   onPress={() => setVillaModalVisible(true)}
@@ -312,16 +315,16 @@ export default function AccountScreen() {
           >
             <SettingsRow
               icon={Users}
-              iconColor="#0ea5e9"
-              iconBgColor="rgba(14, 165, 233, 0.12)"
+              iconColor={colors.info}
+              iconBgColor={colors.infoSoft}
               title={t('community_directory', 'Community Directory')}
               subtitle={t('find_residents_security', 'Find residents, security & staff')}
               onPress={() => router.navigate('/(resident)/directory' as any)}
             />
             <SettingsRow
               icon={Sparkles}
-              iconColor="#ec4899"
-              iconBgColor="rgba(236, 72, 153, 0.12)"
+              iconColor={colors.warning}
+              iconBgColor={colors.warningSoft}
               title={t('all_community_notes', 'All Community Notes')}
               subtitle={t('view_24h_notes', 'View 24h status notes & publish')}
               onPress={() => router.navigate('/(resident)/notes' as any)}
@@ -344,32 +347,26 @@ export default function AccountScreen() {
           </SettingsCard>
 
           {/* 6. Account Sign Out Section */}
-          <View className="pt-2">
-            <TouchableOpacity
+          <View className="gap-2.5 pt-4">
+            <Button
+              variant="destructive-outline"
+              leftIcon={LogOut}
               onPress={() => setLogoutModalOpen(true)}
-              activeOpacity={0.75}
-              className="bg-destructive/10 border border-destructive/25 rounded-2xl p-4 flex-row items-center justify-center gap-2.5 active:bg-destructive/20 shadow-xs"
-              accessibilityRole="button"
               accessibilityLabel={t('sign_out', 'Sign Out')}
             >
-              <LogOut size={18} className="text-destructive" />
-              <Text className="text-sm font-bold text-destructive font-sans">
-                {t('sign_out', 'Sign Out')}
-              </Text>
-            </TouchableOpacity>
+              {t('sign_out', 'Sign Out')}
+            </Button>
 
-            <TouchableOpacity
+            <Button
+              variant="ghost"
+              size="sm"
+              leftIcon={UserX}
+              textClassName="text-danger"
               onPress={() => setDeleteModalOpen(true)}
-              activeOpacity={0.75}
-              className="mt-2.5 bg-destructive/5 border border-destructive/20 rounded-2xl p-3.5 flex-row items-center justify-center gap-2 active:bg-destructive/15"
-              accessibilityRole="button"
               accessibilityLabel={t('delete_account', 'Delete Account')}
             >
-              <UserX size={16} className="text-destructive" />
-              <Text className="text-xs font-semibold text-destructive font-sans">
-                {t('delete_account', 'Delete Account')}
-              </Text>
-            </TouchableOpacity>
+              {t('delete_account', 'Delete Account')}
+            </Button>
           </View>
         </View>
       </Animated.ScrollView>

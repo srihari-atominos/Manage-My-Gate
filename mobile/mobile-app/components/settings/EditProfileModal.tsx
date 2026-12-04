@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
-import { View, Modal, Pressable, Image, Alert, ScrollView, KeyboardAvoidingView, Platform, ActionSheetIOS, ActivityIndicator } from 'react-native';
+import { View, Modal, Pressable, Image, Alert, ScrollView, KeyboardAvoidingView, Platform, ActionSheetIOS } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
-import { Camera, X, User as UserIcon, Check, Activity, Heart, Sparkles, Plus, ImageIcon, FileUp, Trash2 } from 'lucide-react-native';
+import { Camera, X, User as UserIcon, Check, Heart, ImageIcon, FileUp, Trash2 } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,8 @@ import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { ThemeToggleSwitch } from '@/components/settings/ThemeToggleSwitch';
 import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { getImageUrl } from '@/src/utils/imageUrl';
+import { useTheme } from '@/lib/theme/useTheme';
+import { contentWidth } from '@/lib/theme/tokens';
 
 export interface EditProfileModalProps {
   visible: boolean;
@@ -40,6 +42,7 @@ export const EditProfileModal = ({
 }: EditProfileModalProps) => {
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const { themeMode, setThemeMode } = useSettings();
   const translate = t || ((_, fb) => fb || '');
 
@@ -224,29 +227,35 @@ export const EditProfileModal = ({
 
   if (!visible) return null;
 
+  // Sheets stay full width on phones and are capped and centred on tablets.
+  const sheetFrame = { maxWidth: contentWidth.sheet, width: '100%', alignSelf: 'center' } as const;
+
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={true} animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={{ flex: 1 }}
-        className="flex-1 justify-end bg-black/50"
+        style={{ flex: 1, backgroundColor: colors.overlay }}
+        className="flex-1 justify-end"
       >
         <Pressable className="absolute inset-0" onPress={onClose} />
 
-        <View className="bg-card rounded-t-3xl overflow-hidden" style={{ maxHeight: '88%' }}>
+        <View className="overflow-hidden rounded-t-3xl bg-popover shadow-2xl" style={[sheetFrame, { maxHeight: '88%' }]}>
           {/* Grab Handle */}
           <SheetGrabHandle onClose={onClose} />
 
           {/* Header */}
-          <View className="flex-row items-center justify-between px-5 pb-3 border-b border-border">
-            <Text className="text-lg font-bold text-foreground">
+          <View className="flex-row items-center justify-between gap-3 border-b border-border px-4 pb-3">
+            <Text accessibilityRole="header" numberOfLines={1} className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
               {translate('edit_profile', 'Edit Profile')}
             </Text>
             <Pressable
               onPress={onClose}
-              className="h-8 w-8 rounded-full bg-muted/60 items-center justify-center"
+              hitSlop={6}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-70"
             >
-              <X size={16} className="text-foreground" />
+              <X size={18} className="text-foreground" />
             </Pressable>
           </View>
 
@@ -257,96 +266,105 @@ export const EditProfileModal = ({
             keyboardShouldPersistTaps="handled"
           >
             {/* Avatar with Camera/Gallery option */}
-            <View className="items-center py-5">
-              <Pressable onPress={handleChangePhoto} className="relative">
-                <View className="h-20 w-20 rounded-full bg-muted/40 border-2 border-primary overflow-hidden items-center justify-center">
+            <View className="items-center py-6">
+              <Pressable
+                onPress={handleChangePhoto}
+                className="relative active:opacity-80"
+                accessibilityRole="button"
+                accessibilityLabel={translate('change_photo', 'Change Photo')}
+              >
+                <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-secondary">
                   {avatarUri ? (
                     <Image source={{ uri: getImageUrl(avatarUri) }} className="h-full w-full" />
                   ) : (
-                    <UserIcon size={36} className="text-primary" />
+                    <UserIcon size={40} className="text-muted-foreground" />
                   )}
                 </View>
-                <View className="absolute -bottom-0.5 -right-0.5 h-7 w-7 rounded-full bg-primary border-2 border-card items-center justify-center">
-                  <Camera size={13} className="text-primary-foreground" />
+                <View className="absolute -bottom-0.5 -right-0.5 h-8 w-8 items-center justify-center rounded-full border-2 border-popover bg-primary">
+                  <Camera size={14} className="text-primary-foreground" />
                 </View>
               </Pressable>
-              <Pressable onPress={handleChangePhoto} className="mt-1.5">
-                <Text className="text-xs font-semibold text-primary">
+              <Pressable onPress={handleChangePhoto} hitSlop={10} accessibilityRole="button" className="mt-2 active:opacity-70">
+                <Text className="text-xs font-bold text-primary-ink">
                   {translate('change_photo', 'Change Photo')}
                 </Text>
               </Pressable>
             </View>
 
-            {/* Personal Info Fields — iOS-style grouped card */}
-            <View className="px-5 gap-4">
-              <Text className="text-xs font-bold text-muted-foreground uppercase">
-                Personal Information
-              </Text>
+            {/* Personal Info Fields: grouped card */}
+            <View className="gap-6 px-4">
+              <View className="gap-2">
+                <Text className="px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+                  Personal Information
+                </Text>
 
-              <View className="bg-muted/15 rounded-2xl border border-border overflow-hidden">
-                {/* Full Name */}
-                <View className="px-4 py-3">
-                  <Text className="text-[11px] font-semibold text-muted-foreground mb-1">
-                    {translate('full_name', 'Full Name')}
-                  </Text>
-                  <Input
-                    value={username}
-                    onChangeText={setUsername}
-                    placeholder="e.g. Naveen Vijayakumar"
-                    className="h-10 bg-transparent border-0 text-foreground px-0 text-sm"
-                  />
-                </View>
-                <View className="h-px bg-border mx-4" />
+                <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+                  {/* Full Name */}
+                  <View className="px-4 pb-1 pt-3">
+                    <Text className="text-2xs font-semibold text-muted-foreground">
+                      {translate('full_name', 'Full Name')}
+                    </Text>
+                    <Input
+                      value={username}
+                      onChangeText={setUsername}
+                      placeholder="e.g. Naveen Vijayakumar"
+                      className="h-11 border-0 bg-transparent px-0 text-sm text-foreground"
+                    />
+                  </View>
+                  <View className="ms-4 h-px bg-border" />
 
-                {/* Email */}
-                <View className="px-4 py-3">
-                  <Text className="text-[11px] font-semibold text-muted-foreground mb-1">
-                    {translate('email_address', 'Email Address')}
-                  </Text>
-                  <Input
-                    value={email}
-                    onChangeText={setEmail}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    placeholder="e.g. naveen@atominosconsulting.com"
-                    className="h-10 bg-transparent border-0 text-foreground px-0 text-sm"
-                  />
-                </View>
-                <View className="h-px bg-border mx-4" />
+                  {/* Email */}
+                  <View className="px-4 pb-1 pt-3">
+                    <Text className="text-2xs font-semibold text-muted-foreground">
+                      {translate('email_address', 'Email Address')}
+                    </Text>
+                    <Input
+                      value={email}
+                      onChangeText={setEmail}
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      placeholder="e.g. naveen@atominosconsulting.com"
+                      className="h-11 border-0 bg-transparent px-0 text-sm text-foreground"
+                    />
+                  </View>
+                  <View className="ms-4 h-px bg-border" />
 
-                {/* Phone */}
-                <View className="px-4 py-3">
-                  <Text className="text-[11px] font-semibold text-muted-foreground mb-1">
-                    {translate('phone_number', 'Phone Number')}
-                  </Text>
-                  <Input
-                    value={phone}
-                    onChangeText={setPhone}
-                    keyboardType="phone-pad"
-                    placeholder="e.g. +91 9876543210"
-                    className="h-10 bg-transparent border-0 text-foreground px-0 text-sm"
-                  />
+                  {/* Phone */}
+                  <View className="px-4 pb-1 pt-3">
+                    <Text className="text-2xs font-semibold text-muted-foreground">
+                      {translate('phone_number', 'Phone Number')}
+                    </Text>
+                    <Input
+                      value={phone}
+                      onChangeText={setPhone}
+                      keyboardType="phone-pad"
+                      placeholder="e.g. +91 9876543210"
+                      className="h-11 border-0 bg-transparent px-0 text-sm text-foreground"
+                    />
+                  </View>
                 </View>
               </View>
 
               {/* Appearance: Theme Mode */}
-              <View className="gap-2 pt-1">
-                <Text className="text-xs font-bold text-muted-foreground uppercase px-1">
+              <View className="gap-2">
+                <Text className="px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   {translate('appearance_language', 'Appearance')}
                 </Text>
-                <ThemeToggleSwitch
-                  themeMode={themeMode}
-                  onSelectMode={setThemeMode}
-                  t={t}
-                />
+                <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+                  <ThemeToggleSwitch
+                    themeMode={themeMode}
+                    onSelectMode={setThemeMode}
+                    t={t}
+                  />
+                </View>
               </View>
 
               {/* Interest Chips */}
               {masterInterests.length > 0 ? (
-                <View className="gap-2 pt-1">
-                  <View className="flex-row items-center gap-2">
-                    <Heart size={14} className="text-rose-500" />
-                    <Text className="text-xs font-bold text-muted-foreground uppercase">
+                <View className="gap-2">
+                  <View className="flex-row items-center gap-2 px-1">
+                    <Heart size={14} className="text-primary" />
+                    <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                       Interests ({selectedInterests.length}/5)
                     </Text>
                   </View>
@@ -358,21 +376,24 @@ export const EditProfileModal = ({
                         <Pressable
                           key={item.id}
                           onPress={() => toggleInterest(item.id)}
-                          className={`flex-row items-center gap-1.5 px-3 py-2 rounded-full border ${
+                          hitSlop={{ top: 4, bottom: 4 }}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: isSelected }}
+                          className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
                             isSelected
-                              ? 'bg-rose-500/15 border-rose-500'
-                              : 'bg-card border-border active:bg-muted/40'
+                              ? 'border-foreground bg-foreground'
+                              : 'border-border bg-card active:bg-muted'
                           }`}
                         >
                           <Text className="text-xs">{item.emoji}</Text>
                           <Text
-                            className={`text-xs ${
-                              isSelected ? 'font-bold text-rose-500' : 'font-medium text-foreground'
+                            className={`text-xs font-semibold ${
+                              isSelected ? 'text-background' : 'text-foreground'
                             }`}
                           >
                             {item.name}
                           </Text>
-                          {isSelected && <Check size={10} className="text-rose-500" />}
+                          {isSelected && <Check size={12} className="text-background" />}
                         </Pressable>
                       );
                     })}
@@ -383,17 +404,12 @@ export const EditProfileModal = ({
               {/* Save Button */}
               <Button
                 onPress={handleSave}
-                disabled={isSaving}
-                className={`h-12 bg-primary rounded-xl flex-row items-center justify-center gap-2 mt-2 ${isSaving ? 'opacity-70' : ''}`}
+                loading={isSaving}
+                leftIcon={Check}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
               >
-                {isSaving ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Check size={18} className="text-primary-foreground" />
-                )}
-                <Text className="text-primary-foreground font-bold" adjustsFontSizeToFit minimumFontScale={0.8} numberOfLines={1}>
-                  {isSaving ? translate('saving', 'Saving...') : translate('save_changes', 'Save Changes')}
-                </Text>
+                {isSaving ? translate('saving', 'Saving...') : translate('save_changes', 'Save Changes')}
               </Button>
             </View>
           </ScrollView>
@@ -402,69 +418,76 @@ export const EditProfileModal = ({
 
       {/* Photo Source Picker Overlay */}
       {showPhotoOptions && (
-        <View className="absolute inset-0 bg-black/50 justify-end z-50">
+        <View className="absolute inset-0 z-50 justify-end" style={{ backgroundColor: colors.overlay }}>
           <Pressable className="absolute inset-0" onPress={() => setShowPhotoOptions(false)} />
-          <View className="bg-card rounded-t-3xl overflow-hidden">
+          <View className="overflow-hidden rounded-t-3xl bg-popover shadow-2xl" style={sheetFrame}>
             <SheetGrabHandle onClose={() => setShowPhotoOptions(false)} />
-            <Text className="text-base font-bold text-foreground text-center py-2">
+            <Text accessibilityRole="header" className="py-2 text-center text-lg font-bold tracking-tight text-foreground">
               Change Profile Photo
             </Text>
-            <View className="px-5 pb-4 gap-2">
-              <Pressable
-                onPress={handleTakePhoto}
-                className="flex-row items-center gap-3 px-4 py-3.5 bg-muted/20 rounded-2xl border border-border active:bg-muted/40"
-              >
-                <View className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 items-center justify-center">
-                  <Camera size={20} className="text-primary" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-foreground">Take Photo</Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5">Capture with camera</Text>
-                </View>
-              </Pressable>
-
-              <Pressable
-                onPress={handleChooseFromGallery}
-                className="flex-row items-center gap-3 px-4 py-3.5 bg-muted/20 rounded-2xl border border-border active:bg-muted/40"
-              >
-                <View className="h-10 w-10 rounded-xl bg-violet-500/10 border border-violet-500/20 items-center justify-center">
-                  <ImageIcon size={20} className="text-violet-500" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-foreground">Choose from Gallery</Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5">Select from saved photos</Text>
-                </View>
-              </Pressable>
-
-              <Pressable
-                onPress={handlePickDocument}
-                className="flex-row items-center gap-3 px-4 py-3.5 bg-muted/20 rounded-2xl border border-border active:bg-muted/40"
-              >
-                <View className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 items-center justify-center">
-                  <FileUp size={20} className="text-emerald-500" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-foreground">Upload from device</Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5">Browse image files on device</Text>
-                </View>
-              </Pressable>
-
-              <Pressable
-                onPress={handleRemovePhoto}
-                className="flex-row items-center gap-3 px-4 py-3.5 bg-rose-500/10 rounded-2xl border border-rose-500/20 active:bg-rose-500/20"
-              >
-                <View className="h-10 w-10 rounded-xl bg-rose-500/15 border border-rose-500/30 items-center justify-center">
-                  <Trash2 size={20} className="text-rose-500" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-rose-600 dark:text-rose-400">Remove photo</Text>
-                  <Text className="text-xs text-rose-500/80 mt-0.5">Remove custom photo and use default</Text>
-                </View>
-              </Pressable>
+            <View className="gap-3 px-4 pb-4 pt-2">
+              <View className="overflow-hidden rounded-2xl bg-muted">
+                <Pressable
+                  onPress={handleTakePhoto}
+                  accessibilityRole="button"
+                  className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
+                >
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card">
+                    <Camera size={20} className="text-primary" />
+                  </View>
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-semibold text-foreground">Take Photo</Text>
+                    <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Capture with camera</Text>
+                  </View>
+                </Pressable>
+                <View className="ms-[68px] h-px bg-border" />
+                <Pressable
+                  onPress={handleChooseFromGallery}
+                  accessibilityRole="button"
+                  className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
+                >
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card">
+                    <ImageIcon size={20} className="text-primary" />
+                  </View>
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-semibold text-foreground">Choose from Gallery</Text>
+                    <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Select from saved photos</Text>
+                  </View>
+                </Pressable>
+                <View className="ms-[68px] h-px bg-border" />
+                <Pressable
+                  onPress={handlePickDocument}
+                  accessibilityRole="button"
+                  className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
+                >
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card">
+                    <FileUp size={20} className="text-primary" />
+                  </View>
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-semibold text-foreground">Upload from device</Text>
+                    <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Browse image files on device</Text>
+                  </View>
+                </Pressable>
+                <View className="ms-[68px] h-px bg-border" />
+                <Pressable
+                  onPress={handleRemovePhoto}
+                  accessibilityRole="button"
+                  className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-border/60"
+                >
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-soft">
+                    <Trash2 size={20} className="text-danger" />
+                  </View>
+                  <View className="min-w-0 flex-1">
+                    <Text className="text-sm font-semibold text-danger">Remove photo</Text>
+                    <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Remove custom photo and use default</Text>
+                  </View>
+                </Pressable>
+              </View>
 
               <Pressable
                 onPress={() => setShowPhotoOptions(false)}
-                className="items-center py-3 mt-1"
+                accessibilityRole="button"
+                className="min-h-touch items-center justify-center rounded-xl active:bg-muted"
               >
                 <Text className="text-sm font-semibold text-muted-foreground">Cancel</Text>
               </Pressable>

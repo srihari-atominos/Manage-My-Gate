@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Smartphone, Wifi } from 'lucide-react-native';
-import Animated, { useAnimatedStyle, withRepeat, withTiming, withSequence, Easing } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, withRepeat, withTiming, withSequence, Easing } from 'react-native-reanimated';
 import { cn } from '../../lib/utils';
 
 export interface NFCScanIndicatorProps {
@@ -15,8 +15,9 @@ export const NFCScanIndicator = ({
   className,
 }: NFCScanIndicatorProps) => {
   // Simple pulse animation for scanning state
+  const reduceMotion = useReducedMotion();
   const animatedStyle = useAnimatedStyle(() => {
-    if (status !== 'scanning') return { opacity: 1 };
+    if (status !== 'scanning' || reduceMotion) return { opacity: 1 };
     
     return {
       opacity: withRepeat(
@@ -33,14 +34,14 @@ export const NFCScanIndicator = ({
   const getStatusConfig = () => {
     switch (status) {
       case 'scanning':
-        return { color: 'text-blue-500', bg: 'bg-blue-50 dark:bg-blue-900/30', text: 'Hold device near reader...' };
+        return { color: 'text-info', bg: 'bg-info-soft', text: 'Hold device near reader...' };
       case 'success':
-        return { color: 'text-emerald-500', bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'Tag read successfully' };
+        return { color: 'text-success', bg: 'bg-success-soft', text: 'Tag read successfully' };
       case 'error':
-        return { color: 'text-red-500', bg: 'bg-red-50 dark:bg-red-900/30', text: 'Error reading tag' };
+        return { color: 'text-danger', bg: 'bg-danger-soft', text: 'Error reading tag' };
       case 'idle':
       default:
-        return { color: 'text-slate-500', bg: 'bg-slate-50 dark:bg-slate-900', text: 'Ready to scan' };
+        return { color: 'text-muted-foreground', bg: 'bg-muted', text: 'Ready to scan' };
     }
   };
 
@@ -55,10 +56,10 @@ export const NFCScanIndicator = ({
         <Smartphone size={32} className={cn('absolute -ml-6', config.color)} />
         <Wifi size={40} className={cn('absolute ml-6 rotate-90', config.color)} />
       </Animated.View>
-      <Text className="text-base font-semibold text-slate-900 dark:text-slate-100">
+      <Text className="text-lg font-bold tracking-tight text-foreground">
         NFC Scanner
       </Text>
-      <Text className={cn('mt-1 text-sm font-medium', config.color)}>
+      <Text className={cn('mt-1 text-center text-sm font-medium', config.color)}>
         {config.text}
       </Text>
     </View>

@@ -33,21 +33,21 @@ export const PinCodeInput = ({
     for (let i = 0; i < length; i++) {
       const char = value[i];
       const isCurrentFocus = value.length === i && isFocused;
-      
+
       cells.push(
         <View
           key={i}
           className={cn(
-            'h-12 w-12 items-center justify-center rounded-xl border-2 bg-card',
-            isCurrentFocus ? 'border-primary' : 'border-border',
-            error && 'border-destructive bg-destructive/5'
+            'h-[52px] w-12 items-center justify-center rounded-lg border bg-card',
+            isCurrentFocus ? 'border-[1.5px] border-primary' : 'border-input',
+            error && 'border-[1.5px] border-danger'
           )}
         >
           {char ? (
             secure ? (
               <View className="h-3 w-3 rounded-full bg-foreground" />
             ) : (
-              <Text className="text-xl font-bold font-mono text-foreground">
+              <Text className="font-sans text-xl font-bold text-foreground">
                 {char}
               </Text>
             )
@@ -61,16 +61,18 @@ export const PinCodeInput = ({
   return (
     <View className={cn('w-full', className)}>
       {Boolean(label) && (
-        <Text className="mb-2 text-center text-sm font-medium text-foreground">
+        <Text className="mb-2 text-center font-sans text-xs font-semibold text-foreground">
           {label}
         </Text>
       )}
       <Pressable
         className="flex-row justify-center gap-3"
         onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
       >
         {renderCells()}
-        
+
         <TextInput
           ref={inputRef}
           value={value}

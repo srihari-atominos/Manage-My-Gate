@@ -9,7 +9,7 @@ import { type KPICardProps } from '@/components/ui/KPICard';
 import { ActionGrid, type ActionGridItem } from '@/components/ui/ActionGrid';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
-import { FAB } from '@/components/ui/FAB';
+
 import { VisitorPassCard } from '@/src/features/visitor/components/VisitorPassCard';
 import { VisitorInvitationTypeSheet } from '@/src/features/visitor/components/shared/VisitorInvitationTypeSheet';
 import { VisitorLogDetailsModal } from '@/src/features/visitor/components/history/VisitorLogDetailsModal';
@@ -19,9 +19,8 @@ import { mapBackendPassToHistoryItem } from '@/src/features/visitor/utils/mapBac
 import { useTranslation } from '@/src/utils/i18n';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
-import { UserPlus, History, ShieldAlert, ShieldCheck, Plus } from 'lucide-react-native';
+import { ShieldCheck, Plus } from 'lucide-react-native';
+import { useTheme, useResponsive, EnterView, sizes } from '@/lib/theme';
 
 export default function VisitorDashboardScreen() {
   const router = useRouter();
@@ -31,6 +30,8 @@ export default function VisitorDashboardScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const { t } = useTranslation();
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const { gutter, isTablet } = useResponsive();
 
   const { dashboard, fetchDashboardData, activeVisitors, fetchActiveVisitors } = useVisitorPass();
 
@@ -104,34 +105,34 @@ export default function VisitorDashboardScreen() {
       id: 'invite',
       name: t('new_invite', 'New Invite'),
       iconName: 'UserPlus',
-      colorBg: 'bg-emerald-500/10',
-      colorIcon: '#10b981',
+      colorBg: 'bg-success-soft',
+      colorIcon: colors.success,
       onPress: () => setInviteSheetOpen(true),
     },
     ...(canUseGateConsole ? [{
       id: 'gate_console',
       name: t('gate_console', 'Gate Console'),
       iconName: 'DoorOpen',
-      colorBg: 'bg-teal-500/10',
-      colorIcon: '#0d9488',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
       route: '/(resident)/visitor/gate-console',
     } as ActionGridItem] : []),
     {
       id: 'history',
       name: t('history_logs', 'History Logs'),
       iconName: 'History',
-      colorBg: 'bg-blue-500/10',
-      colorIcon: '#3b82f6',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
       route: '/(resident)/visitor/history',
     },
     {
       id: 'walkins',
       name: t('walkins', 'Walk-Ins'),
       iconName: 'ShieldAlert',
-      colorBg: 'bg-amber-500/10',
-      colorIcon: '#f59e0b',
+      colorBg: 'bg-warning-soft',
+      colorIcon: colors.warning,
       badge: pendingWalkInsCount > 0 ? String(pendingWalkInsCount) : undefined,
-      badgeColor: 'bg-amber-500',
+      badgeColor: 'bg-destructive',
       route: '/(resident)/visitor/walk-ins',
     },
   ];
@@ -158,22 +159,28 @@ export default function VisitorDashboardScreen() {
     >
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="p-4 pb-36 gap-4"
+        contentContainerClassName="py-4 gap-section"
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: sizes.bottomNavClearance + 32 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
         {/* Universal KPI Statistics Strip */}
-        <KPIDashboardStrip cards={visitorKpis} />
+        <EnterView index={0}>
+          <KPIDashboardStrip cards={visitorKpis} />
+        </EnterView>
 
         {/* Universal 3-Column ActionGrid */}
-        <ActionGrid title={t('quick_actions', 'Quick Actions')} items={visitorActions} />
+        <EnterView index={1}>
+          <ActionGrid title={t('quick_actions', 'Quick Actions')} items={visitorActions} />
+        </EnterView>
 
+        <EnterView index={2} className="gap-3">
         {/* Canonical Section Header */}
         <SectionHeader
           title={t('recent_activity', 'Recent Activity')}
           actionLabel={t('view_all', 'View All')}
           onAction={() => router.navigate('/(resident)/visitor/history' as any)}
-          className="px-0 bg-transparent dark:bg-transparent"
+          className="px-0 bg-transparent"
         />
 
         {/* Visitor Cards */}
@@ -184,10 +191,10 @@ export default function VisitorDashboardScreen() {
             description={t('no_recent_visitor_sub', 'Create a new pass to pre-approve visitor entry at the gate.')}
           />
         ) : (
-          <View className="gap-2.5">
+          <View className={isTablet ? 'flex-row flex-wrap gap-3' : 'gap-3'}>
             {mappedRecentPasses.slice(0, 3).map((pass: ExtendedVisitorPass) => (
+              <View key={pass._id} className={isTablet ? 'min-w-[320px] flex-1' : undefined}>
               <VisitorPassCard
-                key={pass._id}
                 pass={pass}
                 onPress={(p) => {
                   setSelectedPass(p as ExtendedVisitorPass);
@@ -198,9 +205,11 @@ export default function VisitorDashboardScreen() {
                   setDetailsModalOpen(true);
                 }}
               />
+              </View>
             ))}
           </View>
         )}
+        </EnterView>
       </ScrollView>
 
       {/* Invitation Type Selector Bottom Sheet */}

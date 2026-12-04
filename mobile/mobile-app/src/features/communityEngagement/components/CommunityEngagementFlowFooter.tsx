@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { ArrowRight, ArrowLeft, CheckCircle2, Bookmark } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useTheme } from '@/lib/theme';
 
 export interface CommunityEngagementFlowFooterProps {
   onBack: () => void;
@@ -32,6 +33,7 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
   publishNow = true,
 }) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const isCompactWidth = width < 360;
@@ -39,7 +41,7 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
   return (
     <View
       style={{ paddingBottom: Math.max(insets.bottom, 12) }}
-      className="bg-card border-t border-border px-3.5 pt-3 flex-row items-center gap-2"
+      className="flex-row items-center justify-center gap-2 border-t border-border/60 bg-card px-4 pt-3 shadow-sm"
     >
       {/* Previous / Back CTA */}
       {!isFirstStep && (
@@ -47,12 +49,12 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
           variant="outline"
           onPress={onBack}
           disabled={loading || savingDraft}
-          className="flex-1 min-w-0 h-12 rounded-2xl flex-row items-center justify-center gap-1 border-border"
+          className="min-w-0 max-w-[240px] flex-1 gap-1 px-2"
           accessibilityRole="button"
           accessibilityLabel="Back to previous step"
         >
-          <ArrowLeft size={16} className="text-foreground" />
-          <Text className="font-bold text-foreground text-xs" numberOfLines={1}>{t('previous', 'Previous')}</Text>
+          <ArrowLeft size={16} color={colors.foreground} />
+          <Text className="shrink text-xs font-bold text-foreground" numberOfLines={1}>{t('previous', 'Previous')}</Text>
         </Button>
       )}
 
@@ -62,12 +64,12 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
           variant="outline"
           onPress={onSaveDraft}
           disabled={loading || savingDraft || disabled}
-          className="flex-1 min-w-0 h-12 px-2 rounded-2xl flex-row items-center justify-center gap-1 border-border"
+          className="min-w-0 max-w-[240px] flex-1 gap-1 px-2"
           accessibilityRole="button"
           accessibilityLabel="Save as Draft"
         >
-          <Bookmark size={15} className="text-primary" />
-          <Text className="font-bold text-primary text-xs" numberOfLines={1}>
+          <Bookmark size={16} color={colors.primary} />
+          <Text className="shrink text-xs font-bold text-primary-ink" numberOfLines={1}>
             {savingDraft ? t('saving', 'Saving...') : t('save_draft', 'Save Draft')}
           </Text>
         </Button>
@@ -78,7 +80,7 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
         variant={isLastStep ? "default" : "continue"}
         onPress={onNext}
         disabled={loading || savingDraft || disabled}
-        className="flex-1 min-w-0 h-12 px-2 rounded-2xl flex-row items-center justify-center gap-1 shadow-sm"
+        className="min-w-0 max-w-[240px] flex-1 gap-1 px-2"
         accessibilityRole="button"
         accessibilityLabel={
           isLastStep
@@ -92,8 +94,8 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
       >
         {isLastStep ? (
           <>
-            {!isCompactWidth && <CheckCircle2 size={17} className="text-primary-foreground shrink-0" />}
-            <Text numberOfLines={1} className="font-bold text-primary-foreground text-xs">
+            {!isCompactWidth && <CheckCircle2 size={16} color={colors.onPrimary} />}
+            <Text numberOfLines={1} className="shrink text-xs font-bold text-primary-foreground">
               {loading
                 ? t('saving', 'Saving...')
                 : isEditMode
@@ -105,8 +107,8 @@ export const CommunityEngagementFlowFooter: React.FC<CommunityEngagementFlowFoot
           </>
         ) : (
           <>
-            <Text numberOfLines={1} className="font-extrabold text-foreground text-xs">{t('continue', 'Continue')}</Text>
-            {!isCompactWidth && <ArrowRight size={15} className="text-foreground shrink-0" />}
+            <Text numberOfLines={1} className="shrink text-xs font-bold text-foreground">{t('continue', 'Continue')}</Text>
+            {!isCompactWidth && <ArrowRight size={16} color={colors.foreground} />}
           </>
         )}
       </Button>

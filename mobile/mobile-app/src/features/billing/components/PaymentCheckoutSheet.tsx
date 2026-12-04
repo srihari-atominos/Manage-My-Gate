@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Alert, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Alert, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
@@ -285,9 +285,9 @@ export function PaymentCheckoutSheet({
 
           {/* Payment Disabled Alert */}
           {isPaymentDisabled ? (
-            <View className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 mb-4 flex-row items-center me-1">
-              <Icon as={AlertCircle} size={20} className="text-amber-600 dark:text-amber-400 me-3" />
-              <Text className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex-1">
+            <View className="mb-4 flex-row items-center gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+              <Icon as={AlertCircle} size={16} className="text-warning" />
+              <Text className="flex-1 text-xs font-medium text-foreground">
                 {isPaid ? 'This invoice has already been fully settled.' :
                  isPendingVerification ? 'Offline payment submitted and pending admin verification.' :
                  'Invoice is cancelled and cannot accept payments.'}
@@ -303,59 +303,61 @@ export function PaymentCheckoutSheet({
           ) : null}
 
           {/* Section 1: Payment Amount Selection */}
-          <View className="mb-5 gap-2.5">
-            <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <View className="mb-6 gap-2.5">
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               1. Select Payment Amount
             </Text>
 
             {/* Full Amount Option */}
-            <TouchableOpacity
+            <Pressable
               onPress={() => setPaymentMode('FULL')}
-              activeOpacity={0.8}
-              className={`p-4 rounded-xl border flex-row items-center justify-between ${
+              accessibilityRole="radio"
+              accessibilityState={{ selected: paymentMode === 'FULL' }}
+              className={`min-h-touch flex-row items-center justify-between rounded-xl border p-4 active:opacity-80 ${
                 paymentMode === 'FULL'
-                  ? 'bg-primary/10 border-primary'
-                  : 'bg-card border-border'
+                  ? 'border-foreground bg-muted'
+                  : 'border-border bg-card'
+              }`}
+            >
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                  paymentMode === 'FULL' ? 'border-foreground bg-foreground' : 'border-input'
+                }`}>
+                  {paymentMode === 'FULL' ? <Icon as={Check} size={12} className="text-background" /> : null}
+                </View>
+                <View className="flex-1 min-w-0">
+                  <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{t('pay_full_remaining_amount', 'Pay Full Remaining Amount')}</Text>
+                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{t('settle_total_outstanding_balance', 'Settle total outstanding invoice balance')}</Text>
+                </View>
+              </View>
+
+              <Text className="ms-2 shrink-0 text-base font-semibold text-foreground">
+                ₹{remainingDue.toLocaleString('en-IN')}
+              </Text>
+            </Pressable>
+
+            {/* Custom Partial Amount Option */}
+            <Pressable
+              onPress={() => setPaymentMode('CUSTOM')}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: paymentMode === 'CUSTOM' }}
+              className={`min-h-touch justify-center rounded-xl border p-4 active:opacity-80 ${
+                paymentMode === 'CUSTOM'
+                  ? 'border-foreground bg-muted'
+                  : 'border-border bg-card'
               }`}
             >
               <View className="flex-row items-center gap-3">
-                <View className={`w-5 h-5 rounded-full border items-center justify-center ${
-                  paymentMode === 'FULL' ? 'border-primary bg-primary' : 'border-muted-foreground'
+                <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                  paymentMode === 'CUSTOM' ? 'border-foreground bg-foreground' : 'border-input'
                 }`}>
-                  {paymentMode === 'FULL' ? <Check size={12} className="text-primary-foreground" /> : null}
+                  {paymentMode === 'CUSTOM' ? <Icon as={Check} size={12} className="text-background" /> : null}
                 </View>
-                <View className="flex-1 min-w-0">
-                  <Text numberOfLines={1} className="font-bold text-sm text-foreground truncate">{t('pay_full_remaining_amount', 'Pay Full Remaining Amount')}</Text>
-                  <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">{t('settle_total_outstanding_balance', 'Settle total outstanding invoice balance')}</Text>
-                </View>
-              </View>
-
-              <Text className="text-base font-extrabold text-foreground shrink-0 ms-2">
-                ₹{remainingDue.toLocaleString('en-IN')}
-              </Text>
-            </TouchableOpacity>
-
-            {/* Custom Partial Amount Option */}
-            <TouchableOpacity
-              onPress={() => setPaymentMode('CUSTOM')}
-              activeOpacity={0.8}
-              className={`p-4 rounded-xl border ${
-                paymentMode === 'CUSTOM'
-                  ? 'bg-primary/10 border-primary'
-                  : 'bg-card border-border'
-              }`}
-            >
-              <View className="flex-row items-center gap-3 mb-2">
-                <View className={`w-5 h-5 rounded-full border items-center justify-center shrink-0 ${
-                  paymentMode === 'CUSTOM' ? 'border-primary bg-primary' : 'border-muted-foreground'
-                }`}>
-                  {paymentMode === 'CUSTOM' ? <Check size={12} className="text-primary-foreground" /> : null}
-                </View>
-                <Text numberOfLines={1} className="font-bold text-sm text-foreground flex-1 min-w-0 truncate">{t('pay_custom_partial_amount', 'Pay Custom Partial Amount')}</Text>
+                <Text numberOfLines={1} className="min-w-0 flex-1 text-sm font-semibold text-foreground">{t('pay_custom_partial_amount', 'Pay Custom Partial Amount')}</Text>
               </View>
 
               {paymentMode === 'CUSTOM' ? (
-                <View className="mt-2 ps-8">
+                <View className="mt-3 ps-8">
                   <TextInput
                     label={t('custom_settlement_amount', 'Custom Settlement Amount (₹)')}
                     value={customAmountStr}
@@ -367,62 +369,63 @@ export function PaymentCheckoutSheet({
                   />
                 </View>
               ) : null}
-            </TouchableOpacity>
+            </Pressable>
 
             {/* Amount Breakdown Preview */}
-            <View className="bg-muted/40 border border-border/60 rounded-xl p-3.5 flex-row items-center justify-between gap-2">
-              <View className="flex-1 min-w-0">
-                <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">{t('amount_being_paid_now', 'Amount Being Paid Now')}</Text>
-                <Text numberOfLines={1} className="text-base font-extrabold text-primary">₹{amountToPay.toLocaleString('en-IN')}</Text>
+            <View className="flex-row items-end justify-between gap-3 rounded-2xl bg-muted p-4">
+              <View className="min-w-0 flex-1">
+                <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{t('amount_being_paid_now', 'Amount Being Paid Now')}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} className="mt-0.5 text-2xl font-extrabold tracking-tight text-foreground">₹{amountToPay.toLocaleString('en-IN')}</Text>
               </View>
-              <View className="items-end shrink-0">
-                <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">{t('remaining_after_payment', 'Remaining After Payment')}</Text>
-                <Text numberOfLines={1} className="text-base font-bold text-foreground">₹{remainingAfterPayment.toLocaleString('en-IN')}</Text>
+              <View className="shrink-0 items-end">
+                <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{t('remaining_after_payment', 'Remaining After Payment')}</Text>
+                <Text numberOfLines={1} className="mt-0.5 text-base font-semibold text-foreground">₹{remainingAfterPayment.toLocaleString('en-IN')}</Text>
               </View>
             </View>
           </View>
 
           {/* Section 2: Payment Method Selection */}
-          <View className="mb-5 gap-2.5">
-            <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+          <View className="mb-6 gap-2.5">
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {t('select_payment_method', '2. Select Payment Method')}
             </Text>
 
             {/* Digital Wallet Option */}
-            <TouchableOpacity
+            <Pressable
               onPress={() => setSelectedMethod('WALLET')}
-              activeOpacity={0.8}
-              className={`p-4 rounded-xl border flex-row items-center justify-between gap-2 ${
-                selectedMethod === 'WALLET' ? 'bg-status-success/10 border-status-success' : 'bg-card border-border'
+              accessibilityRole="radio"
+              accessibilityState={{ selected: selectedMethod === 'WALLET' }}
+              className={`min-h-touch flex-row items-center justify-between gap-2 rounded-xl border p-4 active:opacity-80 ${
+                selectedMethod === 'WALLET' ? 'border-foreground bg-muted' : 'border-border bg-card'
               }`}
             >
-              <View className="flex-row items-center flex-1 min-w-0 me-2 gap-3">
-                <View className="w-10 h-10 rounded-xl bg-status-success/15 items-center justify-center shrink-0">
-                  <Icon as={Wallet} size={20} className="text-status-success" />
+              <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
+                <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft">
+                  <Icon as={Wallet} size={20} className="text-success" />
                 </View>
                 <View className="flex-1 min-w-0">
-                  <Text numberOfLines={1} className="font-bold text-sm text-foreground truncate">{t('digital_wallet', 'Digital Wallet')}</Text>
-                  <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">
+                  <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{t('digital_wallet', 'Digital Wallet')}</Text>
+                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">
                     {t('available_wallet_balance', 'Available Balance')}: ₹{walletBalance.toLocaleString('en-IN')}
                   </Text>
                 </View>
               </View>
 
               {isWalletInsufficient ? (
-                <View className="bg-destructive/10 px-2.5 py-1 rounded-md shrink-0">
-                  <Text className="text-xs font-bold text-destructive">{t('insufficient', 'Insufficient')}</Text>
+                <View className="shrink-0 rounded-md bg-danger-soft px-2.5 py-1">
+                  <Text className="text-2xs font-semibold text-danger">{t('insufficient', 'Insufficient')}</Text>
                 </View>
               ) : (
-                <View className={`w-5 h-5 rounded-full border items-center justify-center shrink-0 ${
-                  selectedMethod === 'WALLET' ? 'border-status-success bg-status-success' : 'border-muted-foreground'
+                <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                  selectedMethod === 'WALLET' ? 'border-foreground bg-foreground' : 'border-input'
                 }`}>
-                  {selectedMethod === 'WALLET' ? <Check size={12} className="text-primary-foreground" /> : null}
+                  {selectedMethod === 'WALLET' ? <Icon as={Check} size={12} className="text-background" /> : null}
                 </View>
               )}
-            </TouchableOpacity>
+            </Pressable>
 
             {/* Razorpay Online Option */}
-            <TouchableOpacity
+            <Pressable
               onPress={() => {
                 if (!isGatewayConfigured) {
                   Alert.alert(
@@ -433,69 +436,71 @@ export function PaymentCheckoutSheet({
                 }
                 setSelectedMethod('RAZORPAY');
               }}
-              activeOpacity={isGatewayConfigured ? 0.8 : 0.9}
-              className={`p-4 rounded-xl border flex-row items-center justify-between gap-2 ${
+              accessibilityRole="radio"
+              accessibilityState={{ selected: selectedMethod === 'RAZORPAY', disabled: !isGatewayConfigured }}
+              className={`min-h-touch flex-row items-center justify-between gap-2 rounded-xl border p-4 active:opacity-80 ${
                 !isGatewayConfigured
-                  ? 'bg-muted/30 border-border/60 opacity-70'
+                  ? 'border-border/60 bg-muted/40'
                   : selectedMethod === 'RAZORPAY'
-                  ? 'bg-primary/10 border-primary'
-                  : 'bg-card border-border'
+                  ? 'border-foreground bg-muted'
+                  : 'border-border bg-card'
               }`}
             >
-              <View className="flex-row items-center gap-3 flex-1 min-w-0 me-2">
-                <View className={`w-10 h-10 rounded-xl items-center justify-center shrink-0 ${isGatewayConfigured ? 'bg-primary/10' : 'bg-muted/60'}`}>
+              <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
+                <View className={`h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isGatewayConfigured ? 'bg-primary/10' : 'bg-muted'}`}>
                   <Icon as={CreditCard} size={20} className={isGatewayConfigured ? 'text-primary' : 'text-muted-foreground'} />
                 </View>
                 <View className="flex-1 min-w-0">
                   <View className="flex-row items-center gap-2">
-                    <Text numberOfLines={1} className={`font-bold text-sm truncate ${isGatewayConfigured ? 'text-foreground' : 'text-muted-foreground'}`}>
+                    <Text numberOfLines={1} className={`shrink text-sm font-semibold ${isGatewayConfigured ? 'text-foreground' : 'text-muted-foreground'}`}>
                       {t('razorpay_online', 'Razorpay Online')}
                     </Text>
                     {!isGatewayConfigured ? (
-                      <View className="bg-amber-500/15 px-2 py-0.5 rounded-md shrink-0">
-                        <Text className="text-[10px] font-bold text-amber-600 dark:text-amber-400">{t('not_configured', 'Not Configured')}</Text>
+                      <View className="shrink-0 rounded-md bg-warning-soft px-2 py-0.5">
+                        <Text className="text-2xs font-semibold text-warning">{t('not_configured', 'Not Configured')}</Text>
                       </View>
                     ) : null}
                   </View>
-                  <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">
+                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">
                     {isGatewayConfigured ? t('upi_card_netbanking', 'UPI, Credit/Debit Card, NetBanking') : t('disabled_by_administrator', 'Disabled by community administrator')}
                   </Text>
                 </View>
               </View>
 
               {isGatewayConfigured ? (
-                <View className={`w-5 h-5 rounded-full border items-center justify-center shrink-0 ${
-                  selectedMethod === 'RAZORPAY' ? 'border-primary bg-primary' : 'border-muted-foreground'
+                <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                  selectedMethod === 'RAZORPAY' ? 'border-foreground bg-foreground' : 'border-input'
                 }`}>
-                  {selectedMethod === 'RAZORPAY' ? <Check size={12} className="text-primary-foreground" /> : null}
+                  {selectedMethod === 'RAZORPAY' ? <Icon as={Check} size={12} className="text-background" /> : null}
                 </View>
               ) : null}
-            </TouchableOpacity>
+            </Pressable>
 
             {/* Offline Payment Request Option */}
-            <TouchableOpacity
+            <Pressable
               onPress={() => setSelectedMethod('OFFLINE')}
-              activeOpacity={0.8}
-              className={`p-4 rounded-xl border flex-row items-center justify-between gap-2 ${
-                selectedMethod === 'OFFLINE' ? 'bg-amber-500/10 border-amber-500' : 'bg-card border-border'
+              accessibilityRole="radio"
+              accessibilityState={{ selected: selectedMethod === 'OFFLINE' }}
+              className={`min-h-touch flex-row items-center justify-between gap-2 rounded-xl border p-4 active:opacity-80 ${
+                selectedMethod === 'OFFLINE' ? 'border-foreground bg-muted' : 'border-border bg-card'
               }`}
             >
-              <View className="flex-row items-center gap-3 flex-1 min-w-0 me-2">
-                <View className="w-10 h-10 rounded-xl bg-amber-500/10 items-center justify-center shrink-0">
-                  <Icon as={Landmark} size={20} className="text-amber-600 dark:text-amber-400" />
+              <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
+                <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft">
+                  <Icon as={Landmark} size={20} className="text-warning" />
                 </View>
                 <View className="flex-1 min-w-0">
-                  <Text numberOfLines={1} className="font-bold text-sm text-foreground truncate">{t('offline_payment_request', 'Offline Payment Request')}</Text>
-                  <Text numberOfLines={1} className="text-xs text-muted-foreground truncate">{t('offline_payment_methods_sub', 'Bank Transfer (NEFT/IMPS), UPI, Cheque, Cash')}</Text>
+                  <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{t('offline_payment_request', 'Offline Payment Request')}</Text>
+                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{t('offline_payment_methods_sub', 'Bank Transfer (NEFT/IMPS), UPI, Cheque, Cash')}</Text>
                 </View>
               </View>
 
-              <View className={`w-5 h-5 rounded-full border items-center justify-center shrink-0 ${
-                selectedMethod === 'OFFLINE' ? 'border-amber-500 bg-amber-500' : 'border-muted-foreground'
+              <View className={`h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                selectedMethod === 'OFFLINE' ? 'border-foreground bg-foreground' : 'border-input'
               }`}>
-                {selectedMethod === 'OFFLINE' ? <Check size={12} className="text-primary-foreground" /> : null}
+                {selectedMethod === 'OFFLINE' ? <Icon as={Check} size={12} className="text-background" /> : null}
               </View>
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* Primary Action Button */}
@@ -509,7 +514,7 @@ export function PaymentCheckoutSheet({
             accessibilityRole="button"
             accessibilityLabel={`Confirm and Pay ₹${amountToPay.toLocaleString('en-IN')}`}
           >
-            <Text className="font-bold text-base text-primary-foreground me-1">
+            <Text className="me-1 shrink text-base font-bold text-primary-foreground" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {selectedMethod === 'WALLET'
                 ? `Pay ₹${amountToPay.toLocaleString('en-IN')} via Wallet`
                 : selectedMethod === 'OFFLINE'

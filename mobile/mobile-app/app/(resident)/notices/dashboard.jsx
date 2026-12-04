@@ -1,6 +1,6 @@
 import React, { useEffect, useCallback } from 'react';
-import { View, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
-import { ListChecks, CheckCircle, PenTool, Pin, AlertTriangle, Info, Bell, Plus } from 'lucide-react-native';
+import { View, ScrollView, RefreshControl } from 'react-native';
+import { ListChecks, Bell, Plus } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -11,7 +11,8 @@ import { ActionGrid } from '@/components/ui/ActionGrid';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Button } from '@/components/ui/button';
-import { FAB } from '@/components/ui/FAB';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView, useTheme } from '@/lib/theme';
 
 import { ActivityLogItem } from '@/components/data/ActivityLogItem';
 import { useNoticeBoard } from '@/src/features/noticeBoard/hooks/useNoticeBoard';
@@ -20,6 +21,7 @@ import { useNoticeSocket } from '@/src/features/noticeBoard/hooks/useNoticeSocke
 export default function NoticeDashboardScreen() {
   useNoticeSocket();
   const router = useRouter();
+  const { colors } = useTheme();
   const { dashboardStats, dashboardLoading, dashboardError, loadNoticeStats, setFilters } = useNoticeBoard();
 
   useEffect(() => {
@@ -69,16 +71,16 @@ export default function NoticeDashboardScreen() {
       id: 'dashboard',
       name: 'Dashboard',
       iconName: 'Info',
-      colorBg: 'bg-blue-500/10',
-      colorIcon: '#3b82f6',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
       route: '/(resident)/notices/dashboard',
     },
     {
       id: 'active',
       name: 'Active Notices',
       iconName: 'CheckCircle',
-      colorBg: 'bg-emerald-500/10',
-      colorIcon: '#10b981',
+      colorBg: 'bg-success-soft',
+      colorIcon: colors.success,
       route: '/(resident)/notices',
     },
     {
@@ -86,7 +88,7 @@ export default function NoticeDashboardScreen() {
       name: 'Manage',
       iconName: 'ListChecks',
       colorBg: 'bg-primary/10',
-      colorIcon: '#6366f1',
+      colorIcon: colors.primary,
       onPress: () => {
         setFilters({});
         router.navigate('/(resident)/notices/manage');
@@ -96,8 +98,8 @@ export default function NoticeDashboardScreen() {
       id: 'polls',
       name: 'Polls & Votes',
       iconName: 'PenTool',
-      colorBg: 'bg-indigo-500/10',
-      colorIcon: '#6366f1',
+      colorBg: 'bg-warning-soft',
+      colorIcon: colors.warning,
       route: '/(resident)/polls',
     },
   ];
@@ -120,46 +122,51 @@ export default function NoticeDashboardScreen() {
               setFilters({});
               router.navigate('/(resident)/notices/manage');
             }}
-            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full"
+            className="rounded-full px-3"
             accessibilityRole="button"
             accessibilityLabel="Manage Notices"
           >
-            <ListChecks size={13} className="text-foreground" />
+            <ListChecks size={16} color={colors.foreground} />
             <Text className="text-xs font-semibold text-foreground">Manage</Text>
           </Button>
           <Button
             size="sm"
             onPress={() => router.navigate('/(resident)/notices/create')}
-            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-600 active:bg-emerald-700"
+            className="rounded-full px-3"
             accessibilityRole="button"
             accessibilityLabel="Create New Notice"
           >
-            <Plus size={14} color="#ffffff" />
-            <Text className="text-xs font-bold text-white">New Notice</Text>
+            <Plus size={16} color={colors.onPrimary} />
+            <Text className="text-xs font-bold text-primary-foreground">New Notice</Text>
           </Button>
         </View>
       }
     >
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerClassName="p-4 pb-28 gap-4"
+        contentContainerClassName="py-4 pb-28"
         refreshControl={
           <RefreshControl refreshing={dashboardLoading && !!dashboardStats} onRefresh={handleRefresh} />
         }
       >
+        <ResponsiveContainer className="gap-section">
         {/* Universal 2x2 KPI Grid */}
-        <KPIDashboardStrip cards={noticeKpis} />
+        <EnterView index={0}>
+          <KPIDashboardStrip cards={noticeKpis} />
+        </EnterView>
 
         {/* Universal 3-Column ActionGrid */}
-        <ActionGrid title="Quick Actions" items={noticeActions} />
+        <EnterView index={1}>
+          <ActionGrid title="Quick Actions" items={noticeActions} />
+        </EnterView>
 
         {/* Canonical Section Header & Live Activity Log */}
-        <View className="gap-2">
+        <EnterView index={2} className="gap-2">
           <SectionHeader
             title="Recent Activity"
             actionLabel="View All"
             onAction={() => router.navigate('/(resident)/notices')}
-            className="px-0 bg-transparent dark:bg-transparent"
+            className="bg-transparent px-0"
           />
           {recentActivity.length > 0 ? (
             <View className="gap-2.5">
@@ -186,7 +193,8 @@ export default function NoticeDashboardScreen() {
               description="No recent notices or broadcast updates to display."
             />
           )}
-        </View>
+        </EnterView>
+        </ResponsiveContainer>
       </ScrollView>
     </ScreenShell>
   );

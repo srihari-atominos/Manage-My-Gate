@@ -1,12 +1,11 @@
 import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { View, ActivityIndicator, TouchableOpacity, Pressable } from 'react-native';
+import { View, TouchableOpacity, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '../../../../components/ui/BottomSheet';
 import { Button } from '../../../../components/ui/button';
 import { Icon } from '../../../../components/ui/icon';
 import { TextInput } from '../../../../components/forms/TextInput';
-import { Checkbox } from '../../../../components/forms/Checkbox';
 import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
 import { ChevronDown, ChevronUp, Plug } from 'lucide-react-native';
 import { RoleData } from '../services/roleService';
@@ -91,46 +90,43 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
       footer={
         <View className="gap-2 pt-1">
           {errors.permissions?.message ? (
-            <Text className="text-xs text-destructive px-1">{errors.permissions.message}</Text>
+            <Text accessibilityRole="alert" className="px-1 text-xs font-medium text-danger">{errors.permissions.message}</Text>
           ) : null}
           <View className="flex-row gap-3">
-          <Button
-            variant="outline"
-            onPress={onClose}
-            className="flex-1 h-12 rounded-xl border border-border bg-background"
-            disabled={isSubmitting}
-          >
-            <Text className="text-sm font-bold text-foreground">Cancel</Text>
-          </Button>
-          <Button
-            variant="default"
-            onPress={() => void handleSubmit()}
-            className="flex-1 h-12 rounded-xl bg-primary shadow-sm shadow-orange-500/20"
-            disabled={isSubmitting}
-            loading={isSubmitting}
-          >
-            <Text className="text-sm font-bold text-white">Save Changes</Text>
-          </Button>
+            <Button variant="outline" onPress={onClose} className="flex-1" disabled={isSubmitting}>
+              Cancel
+            </Button>
+            <Button
+              variant="default"
+              onPress={() => void handleSubmit()}
+              className="flex-1"
+              disabled={isSubmitting}
+              loading={isSubmitting}
+            >
+              Save Changes
+            </Button>
           </View>
         </View>
       }
     >
-      <View className="gap-3.5 pb-6">
+      <View className="gap-4 pb-6">
         {/* Preset Archetypes (when creating new role) */}
         {!role && (
-          <View className="bg-card border border-border/80 rounded-2xl p-3 shadow-xs gap-2">
-            <Text className="text-xs font-bold text-foreground">Community Default Templates</Text>
-            <Text className="text-[11px] text-muted-foreground">
+          <View className="gap-2.5 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <Text className="text-sm font-bold tracking-tight text-foreground">Community Default Templates</Text>
+            <Text className="text-2xs font-medium text-muted-foreground">
               Tap a preset to load its recommended baseline permissions, then customize freely:
             </Text>
-            <View className="flex-row flex-wrap gap-1.5">
+            <View className="flex-row flex-wrap gap-2">
               {COMMUNITY_DEFAULT_ROLE_PRESETS.map((preset) => (
                 <TouchableOpacity
                   key={preset.name}
                   onPress={() => applyPreset(preset)}
-                  className="px-2.5 py-1 rounded-lg border border-primary/25 bg-primary/10 active:opacity-70"
+                  accessibilityRole="button"
+                  hitSlop={{ top: 4, bottom: 4 }}
+                  className="min-h-[36px] justify-center rounded-full bg-secondary px-3.5 active:opacity-70"
                 >
-                  <Text className="text-xs font-semibold text-primary">{preset.name}</Text>
+                  <Text className="text-xs font-semibold text-secondary-foreground">{preset.name}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -158,9 +154,9 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
           />
 
           {/* Scope Archetype Selector: Global, Unit, Community Staff, Unit Staff */}
-          <View className="bg-card border border-border/80 rounded-2xl p-3 shadow-xs">
-            <Text className="text-xs font-bold text-foreground mb-1">Role Scope & Tenancy Archetype</Text>
-            <Text className="text-[11px] text-muted-foreground mb-2.5">
+          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <Text className="mb-1 text-sm font-bold tracking-tight text-foreground">Role Scope & Tenancy Archetype</Text>
+            <Text className="mb-3 text-2xs font-medium text-muted-foreground">
               Choose how this role behaves across community facilities and residential units:
             </Text>
 
@@ -173,27 +169,27 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
                     onPress={() => handleSelectScope(option.value)}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: isSelected }}
-                    className={`p-2.5 rounded-xl border flex-row items-center justify-between cursor-pointer ${
-                      isSelected ? option.selectedCardClass : 'bg-muted/20 border-border/60 active:bg-muted/40'
+                    className={`min-h-[52px] flex-row items-center justify-between rounded-xl border p-3 cursor-pointer ${
+                      isSelected ? option.selectedCardClass : 'border-transparent bg-muted active:opacity-80'
                     }`}
                   >
-                    <View className="flex-1 me-2 pointer-events-none">
+                    <View className="min-w-0 flex-1 me-3 pointer-events-none">
                       <View className="flex-row items-center gap-1.5 flex-wrap">
                         <Text className={`text-xs font-bold ${isSelected ? option.titleClass : 'text-foreground'}`}>
                           {option.label}
                         </Text>
-                        <View className={`${option.tagClass} px-1.5 py-0.2 rounded-md`}>
-                          <Text className={`text-[9px] font-bold ${option.tagTextClass}`}>{option.tag}</Text>
+                        <View className={`${option.tagClass} rounded-md px-1.5 py-0.5`}>
+                          <Text className={`text-micro font-bold ${option.tagTextClass}`}>{option.tag}</Text>
                         </View>
                       </View>
-                      <Text className="text-[10px] text-muted-foreground mt-0.5">{option.description}</Text>
+                      <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">{option.description}</Text>
                     </View>
                     <View
-                      className={`w-4 h-4 rounded-full border items-center justify-center pointer-events-none ${
-                        isSelected ? option.radioClass : 'border-muted-foreground/40'
+                      className={`h-5 w-5 items-center justify-center rounded-full border-[1.5px] pointer-events-none ${
+                        isSelected ? option.radioClass : 'border-input bg-card'
                       }`}
                     >
-                      {isSelected ? <View className="w-1.5 h-1.5 rounded-full bg-white" /> : null}
+                      {isSelected ? <View className="h-2 w-2 rounded-full bg-card" /> : null}
                     </View>
                   </Pressable>
                 );
@@ -216,29 +212,31 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
           ) : null}
 
           {/* Integration Hub Drawer Card */}
-          <View className="border border-border/80 rounded-2xl bg-card p-3 shadow-xs">
+          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
             <TouchableOpacity
               onPress={toggleIntegrationDrawer}
               activeOpacity={0.7}
-              className="flex-row items-center justify-between"
+              accessibilityRole="button"
+              accessibilityState={{ expanded: isIntegrationDrawerOpen }}
+              className="min-h-touch flex-row items-center justify-between gap-2"
             >
-              <View className="flex-row items-center gap-2.5">
-                <View className="p-2 rounded-xl bg-primary/10 border border-primary/20">
-                  <Icon as={Plug} size={16} className="text-primary" />
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                  <Icon as={Plug} size={20} className="text-primary" />
                 </View>
-                <View>
-                  <Text className="text-xs font-bold text-foreground">
+                <View className="min-w-0 flex-1">
+                  <Text className="text-sm font-bold tracking-tight text-foreground">
                     Integration Hub Connections
                   </Text>
-                  <Text className="text-[10px] text-muted-foreground">
+                  <Text className="text-2xs font-medium text-muted-foreground">
                     Bind provider credentials (SMTP, Twilio, Razorpay)
                   </Text>
                 </View>
               </View>
 
               <View className="flex-row items-center gap-1.5">
-                <View className="px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/30">
-                  <Text className="text-[10px] font-bold text-primary">
+                <View className="rounded-full bg-secondary px-2.5 py-1">
+                  <Text className="text-2xs font-bold text-secondary-foreground">
                     {mappedCount} Mapped
                   </Text>
                 </View>
@@ -264,9 +262,9 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
           {/* Granular Permissions Section */}
           <View className="mt-1">
             {isPermissionsLoading ? (
-              <View className="py-6 items-center justify-center bg-card rounded-2xl border border-border">
+              <View className="items-center justify-center rounded-2xl border border-border/60 bg-card py-6">
                 <AppLoader variant="inline" />
-                <Text className="text-xs text-muted-foreground mt-2">Loading permissions matrix...</Text>
+                <Text className="mt-2 text-xs font-medium text-muted-foreground">Loading permissions matrix...</Text>
               </View>
             ) : (
               <PermissionMatrixGrid
@@ -277,7 +275,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
               />
             )}
             {errors.permissions?.message ? (
-              <Text className="text-xs text-destructive mt-2">{errors.permissions.message}</Text>
+              <Text accessibilityRole="alert" className="mt-2 text-xs font-medium text-danger">{errors.permissions.message}</Text>
             ) : null}
           </View>
 

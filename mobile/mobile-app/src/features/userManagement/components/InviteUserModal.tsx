@@ -3,7 +3,6 @@ import {
   View,
   ScrollView,
   Modal,
-  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -30,6 +29,7 @@ import {
 } from '@/src/utils/validation';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { Text } from '@/components/ui/text';
+import { Icon } from '@/components/ui/icon';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 
 interface InviteUserModalProps {
@@ -519,21 +519,21 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
               {/* SUCCESS VIEW */}
               {successData ? (
                 <View className="gap-4 py-2">
-                  <View className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-5 items-center justify-center">
-                    <View className="w-12 h-12 rounded-full bg-emerald-500/20 items-center justify-center mb-2">
-                      <CheckCircle2 size={28} className="text-emerald-600 dark:text-emerald-400" />
+                  <View className="items-center justify-center rounded-2xl border border-success/20 bg-success-soft p-5">
+                    <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-card">
+                      <Icon as={CheckCircle2} size={28} className="text-success" />
                     </View>
-                    <Text className="text-base font-bold text-foreground text-center">
+                    <Text className="text-center text-lg font-bold tracking-tight text-foreground">
                       {t('invitation_sent_success', 'Invitation Sent Successfully!')}
                     </Text>
-                    <Text className="text-xs text-muted-foreground text-center mt-1">
+                    <Text className="mt-1 text-center text-xs font-medium text-muted-foreground">
                       {t('invitation_dispatched_to', 'An invitation was dispatched to')}{' '}
-                      <Text className="font-semibold text-foreground">{successData.email}</Text> {t('for_role', 'for the role')}{' '}
-                      <Text className="font-semibold text-foreground">{successData.roleName}</Text>.
+                      <Text className="text-xs font-semibold text-foreground">{successData.email}</Text> {t('for_role', 'for the role')}{' '}
+                      <Text className="text-xs font-semibold text-foreground">{successData.roleName}</Text>.
                     </Text>
 
                     {photoUploadFailed ? (
-                      <Text className="text-[11px] text-amber-600 dark:text-amber-400 text-center mt-2">
+                      <Text className="mt-2 text-center text-2xs font-medium text-warning">
                         {t(
                           'staff_photo_upload_failed',
                           'The invitation was sent, but the photo could not be uploaded. You can add it later from the staff profile.'
@@ -542,36 +542,37 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                     ) : null}
 
                     {Boolean(successData.inviteLink) && (
-                      <View className="w-full mt-3.5 pt-3 border-t border-emerald-500/20">
-                        <Text className="text-[11px] font-bold text-muted-foreground mb-1.5 text-start">
+                      <View className="mt-4 w-full border-t border-success/20 pt-3">
+                        <Text className="mb-1.5 text-start text-2xs font-semibold text-muted-foreground">
                           {t('invitation_link', 'Invitation Link:')}
                         </Text>
-                        <View className="flex-row items-center bg-background border border-border rounded-xl px-3 py-2">
+                        <View className="flex-row items-center gap-2 rounded-xl bg-card py-1.5 pe-1.5 ps-3">
                           <Text
                             numberOfLines={1}
                             ellipsizeMode="middle"
-                            className="flex-1 text-xs text-foreground font-mono"
+                            className="min-w-0 flex-1 font-mono text-xs text-foreground"
                           >
                             {successData.inviteLink}
                           </Text>
-                          <TouchableOpacity
+                          <Pressable
                             onPress={handleCopyLink}
-                            className="ms-2 px-2.5 py-1 rounded-lg bg-primary/10 flex-row items-center gap-1"
+                            hitSlop={6}
+                            className="min-h-[36px] flex-row items-center gap-1.5 rounded-lg bg-primary/10 px-3 active:opacity-80"
                             accessibilityRole="button"
                             accessibilityLabel="Copy invitation link"
                           >
                             {copiedLink ? (
                               <>
-                                <Check size={12} className="text-primary" />
-                                <Text className="text-[10px] font-bold text-primary">{t('copied', 'Copied')}</Text>
+                                <Icon as={Check} size={14} className="text-primary-ink" />
+                                <Text className="text-2xs font-bold text-primary-ink">{t('copied', 'Copied')}</Text>
                               </>
                             ) : (
                               <>
-                                <Copy size={12} className="text-primary" />
-                                <Text className="text-[10px] font-bold text-primary">{t('copy_link', 'Copy')}</Text>
+                                <Icon as={Copy} size={14} className="text-primary-ink" />
+                                <Text className="text-2xs font-bold text-primary-ink">{t('copy_link', 'Copy')}</Text>
                               </>
                             )}
-                          </TouchableOpacity>
+                          </Pressable>
                         </View>
                       </View>
                     )}
@@ -581,8 +582,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                   <View className="flex-row items-center gap-3 pt-2">
                     <Button
                       variant="outline"
-                      className="flex-1 bg-white border-neutral-300"
-                      textClassName="text-black font-bold"
+                      className="flex-1"
                       onPress={resetForm}
                     >
                       {t('invite_another', 'Invite Another')}
@@ -601,9 +601,12 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                 <View className="gap-4">
                   {/* General Submit Error Banner */}
                   {submitError ? (
-                    <View className="p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex-row items-center gap-2">
-                      <AlertTriangle size={16} className="text-destructive shrink-0" />
-                      <Text className="text-xs text-destructive font-semibold flex-1 text-start">
+                    <View
+                      accessibilityRole="alert"
+                      className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+                    >
+                      <Icon as={AlertTriangle} size={16} className="shrink-0 text-danger" />
+                      <Text className="flex-1 text-start text-xs font-semibold text-danger">
                         {submitError}
                       </Text>
                     </View>
@@ -673,7 +676,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                     {loadingRoles ? (
                       <View className="py-3 items-center justify-center">
                         <AppLoader variant="inline" />
-                        <Text className="text-xs text-muted-foreground mt-1">{t('loading', 'Loading roles...')}</Text>
+                        <Text className="mt-1 text-xs font-medium text-muted-foreground">{t('loading', 'Loading roles...')}</Text>
                       </View>
                     ) : (
                       <DropdownSelect
@@ -712,11 +715,11 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
 
                   {/* Villa / Unit Dropdown (Rendered for Tenant roles and Staff) */}
                   {(isTenantRole || isStaff) && !isCommunityStaffRole && (
-                    <View className="mb-4">
+                    <View>
                       {loadingVillas ? (
                         <View className="py-3 items-center justify-center">
                           <AppLoader variant="inline" />
-                          <Text className="text-xs text-muted-foreground mt-1">{t('loading_units', 'Loading units...')}</Text>
+                          <Text className="mt-1 text-xs font-medium text-muted-foreground">{t('loading_units', 'Loading units...')}</Text>
                         </View>
                       ) : (
                         <View>
@@ -730,7 +733,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                             error={!isStaff ? villaError : undefined}
                           />
                           {isStaff ? (
-                            <Text className="text-[11px] text-muted-foreground mt-1 ms-1">
+                            <Text className="mt-1.5 text-2xs font-medium text-muted-foreground">
                               {t('staff_unit_hint', 'Pick a unit for household staff (maid, driver). Leave empty for community-wide staff.')}
                             </Text>
                           ) : null}
@@ -740,7 +743,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                   )}
 
                   {/* Modal Footer */}
-                  <View className="flex-row items-center justify-end gap-3 pt-3 border-t border-border mt-2">
+                  <View className="flex-row items-center justify-end gap-3 border-t border-border/60 pt-4">
                     <Button variant="outline" onPress={onClose} disabled={submitting}>
                       {t('cancel', 'Cancel')}
                     </Button>
@@ -749,8 +752,6 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                       onPress={handleSubmit}
                       loading={submitting}
                       disabled={submitting || isEmailChecking || isPhoneChecking || phoneStatus === 'invalid'}
-                      className="bg-white border-neutral-300"
-                      textClassName="text-black font-bold"
                     >
                       {t('send_invitation', 'Send Invitation')}
                     </Button>

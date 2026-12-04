@@ -17,10 +17,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { store } from '@/src/store/store';
-import { View, I18nManager, TouchableOpacity, Linking, Platform } from 'react-native';
+import { View, I18nManager, Linking, Platform } from 'react-native';
 import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { AlertTriangle, Mail } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
+import { Button } from '@/components/ui/button';
 
 
 
@@ -76,6 +77,7 @@ import { NetworkRecoveryProvider } from '@/src/features/network/NetworkRecoveryP
 import { BottomNavScrollProvider } from '@/components/navigation/BottomNavScrollContext';
 import { installLocalizedAlertTranslation } from '@/src/utils/alertUtils';
 import { hasActiveCommunity, resolveHomeRoute, SIGNED_IN_AUTH_ROUTES } from '@/src/features/auth/utils/landing';
+import { brand, palette } from '@/lib/theme/tokens';
 
 installLocalizedAlertTranslation();
 
@@ -113,23 +115,20 @@ Date: ${new Date().toISOString()}`
         {error?.message || 'An unexpected error occurred in the application.'}
       </Text>
       <View className="flex-row items-center gap-3 w-full max-w-xs">
-        <TouchableOpacity
-          onPress={retry}
-          className="flex-1 py-2.5 rounded-xl bg-primary items-center justify-center active:opacity-80"
-          accessibilityRole="button"
-          accessibilityLabel="Try Again"
-        >
-          <Text className="text-xs font-bold text-primary-foreground">Try Again</Text>
-        </TouchableOpacity>
-        {supportEmail ? <TouchableOpacity
-          onPress={handleContactDev}
-          className="flex-1 py-2.5 rounded-xl bg-secondary border border-border items-center justify-center flex-row gap-1.5 active:opacity-80"
-          accessibilityRole="button"
-          accessibilityLabel="Email App Developer"
-        >
-          <Mail size={14} className="text-foreground" />
-          <Text className="text-xs font-bold text-foreground">Contact Support</Text>
-        </TouchableOpacity> : null}
+        <Button onPress={retry} className="flex-1" accessibilityLabel="Try Again">
+          Try Again
+        </Button>
+        {supportEmail ? (
+          <Button
+            variant="outline"
+            onPress={handleContactDev}
+            className="flex-1"
+            leftIcon={Mail}
+            accessibilityLabel="Email App Developer"
+          >
+            Contact Support
+          </Button>
+        ) : null}
       </View>
     </View>
   );
@@ -304,14 +303,14 @@ function AuthRouteGuard() {
 function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
   const segments = useSegments();
   const isAuthRoute = segments[0] === '(auth)';
-  const visibleColorScheme = isAuthRoute ? 'light' : colorScheme;
   const { contentMaxWidth: tabletContentMaxWidth } = useTabletLayout();
 
   return (
     <>
+      {/* Auth screens open on the navy brand hero, so they always use light status-bar content. */}
       <StatusBar
-        style={visibleColorScheme === 'dark' ? 'light' : 'dark'}
-        {...({ backgroundColor: visibleColorScheme === 'dark' ? '#131316' : '#FFF8EF' } as any)}
+        style={isAuthRoute || colorScheme === 'dark' ? 'light' : 'dark'}
+        {...({ backgroundColor: isAuthRoute ? brand.navy : palette[colorScheme === 'dark' ? 'dark' : 'light'].background } as any)}
       />
       <View
         style={{
@@ -434,7 +433,7 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colorScheme === 'dark' ? '#131316' : '#FFF8EF' }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: palette[colorScheme === 'dark' ? 'dark' : 'light'].background }}>
         <AppLoader variant="block" />
       </View>
     );

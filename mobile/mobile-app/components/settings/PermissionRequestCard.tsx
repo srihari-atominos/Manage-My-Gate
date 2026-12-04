@@ -27,34 +27,30 @@ export const PermissionRequestCard = ({
   return (
     <View
       className={cn(
-        'rounded-xl border border-border bg-card p-4 shadow-xs',
+        'rounded-2xl border border-border/60 bg-card p-4 shadow-xs',
         className
       )}
     >
-      <View className="flex-row items-start justify-between mb-4">
-        <View className="flex-row flex-1 me-3">
-          <View
-            className={cn(
-              'me-3 h-10 w-10 items-center justify-center rounded-full border',
-              isGranted
-                ? 'bg-status-success/15 border-status-success/30'
-                : 'bg-status-warning/15 border-status-warning/30'
-            )}
-          >
-            {isGranted ? (
-              <CheckCircle2 size={20} className="text-status-success" />
-            ) : (
-              <ShieldAlert size={20} className="text-status-warning" />
-            )}
-          </View>
-          <View className="flex-1">
-            <Text className="text-base font-semibold text-foreground">
-              {title}
-            </Text>
-            <Text className="mt-0.5 text-xs text-muted-foreground">
-              {description}
-            </Text>
-          </View>
+      <View className={cn('flex-row items-start gap-3', !isGranted && 'mb-4')}>
+        <View
+          className={cn(
+            'h-11 w-11 shrink-0 items-center justify-center rounded-xl',
+            isGranted ? 'bg-success-soft' : 'bg-warning-soft'
+          )}
+        >
+          {isGranted ? (
+            <CheckCircle2 size={20} className="text-success" />
+          ) : (
+            <ShieldAlert size={20} className="text-warning" />
+          )}
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text className="text-base font-semibold text-foreground">
+            {title}
+          </Text>
+          <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
+            {description}
+          </Text>
         </View>
       </View>
 

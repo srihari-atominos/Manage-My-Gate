@@ -95,12 +95,12 @@ export function BookingCheckoutModal({
             className={cn(
               'flex-1 p-3 rounded-xl border flex-col justify-between active:opacity-80',
               paymentMethod === 'WALLET'
-                ? 'bg-primary/10 border-primary dark:bg-primary/20'
+                ? 'bg-primary/10 border-primary'
                 : 'bg-card border-border'
             )}
           >
             <View className="flex-row items-center justify-between">
-              <Text className={cn('font-semibold text-sm', paymentMethod === 'WALLET' ? 'text-primary' : 'text-foreground')}>
+              <Text className={cn('font-semibold text-sm', paymentMethod === 'WALLET' ? 'text-primary-ink' : 'text-foreground')}>
                 Digital Wallet
               </Text>
               <StatusBadge
@@ -119,11 +119,11 @@ export function BookingCheckoutModal({
             className={cn(
               'flex-1 p-3 rounded-xl border flex-col justify-between active:opacity-80',
               paymentMethod === 'ONLINE'
-                ? 'bg-primary/10 border-primary dark:bg-primary/20'
+                ? 'bg-primary/10 border-primary'
                 : 'bg-card border-border'
             )}
           >
-            <Text className={cn('font-semibold text-sm', paymentMethod === 'ONLINE' ? 'text-primary' : 'text-foreground')}>
+            <Text className={cn('font-semibold text-sm', paymentMethod === 'ONLINE' ? 'text-primary-ink' : 'text-foreground')}>
               Online Payment (UPI / Cards)
             </Text>
             <Text variant="muted" className="text-xs mt-1 text-muted-foreground">
@@ -134,8 +134,8 @@ export function BookingCheckoutModal({
 
         {/* Balance warning */}
         {paymentMethod === 'WALLET' && !isBalanceSufficient && (
-          <View className="bg-red-500/10 border border-red-500/30 p-2.5 rounded-xl mb-4">
-            <Text className="text-xs text-red-600 dark:text-red-400 font-medium">
+          <View className="bg-danger-soft border border-danger/20 p-2.5 rounded-xl mb-4">
+            <Text className="text-xs text-danger font-medium">
               Insufficient wallet balance (₹{(walletBalance || 0).toFixed(2)}). Please switch to Online Payment or tap "Top Up Wallet" below.
             </Text>
           </View>
@@ -143,8 +143,8 @@ export function BookingCheckoutModal({
 
         {/* API Error warning */}
         {error && (
-          <View className="bg-red-500/10 border border-red-500/30 p-2.5 rounded-xl mb-4">
-            <Text className="text-xs text-red-600 dark:text-red-400 font-medium">
+          <View className="bg-danger-soft border border-danger/20 p-2.5 rounded-xl mb-4">
+            <Text className="text-xs text-danger font-medium">
               {error}
             </Text>
           </View>
@@ -160,9 +160,9 @@ export function BookingCheckoutModal({
               variant="default"
               onPress={onTopUp}
               disabled={loading}
-              className="flex-1 bg-amber-500"
+              className="flex-1"
             >
-              <Text className="text-white font-semibold">
+              <Text className="font-bold text-primary-foreground">
                 Top Up Wallet
               </Text>
             </Button>
@@ -171,9 +171,9 @@ export function BookingCheckoutModal({
               variant="default"
               onPress={onConfirm}
               disabled={loading}
-              className="flex-1 bg-primary"
+              className="flex-1"
             >
-              <Text className="text-white font-semibold">
+              <Text className="font-bold text-primary-foreground">
                 {loading ? 'Reserving...' : 'Confirm & Book'}
               </Text>
             </Button>

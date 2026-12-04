@@ -23,7 +23,7 @@ import {
 
 const fabVariants = cva(
   cn(
-    'z-50 flex-row items-center justify-center shadow-lg border border-border/40',
+    'z-50 flex-row items-center justify-center shadow-lg',
     Platform.select({
       web: 'cursor-pointer select-none transition-shadow hover:shadow-xl',
     })
@@ -32,11 +32,11 @@ const fabVariants = cva(
     variants: {
       variant: {
         primary: 'bg-primary',
-        secondary: 'bg-secondary',
+        secondary: 'border border-border bg-card',
       },
       hasLabel: {
-        true: 'rounded-full px-5 py-3 gap-2 min-h-[52px]',
-        false: 'w-[54px] h-[54px] rounded-full',
+        true: 'min-h-[54px] gap-2 rounded-full px-5 py-3',
+        false: 'h-[54px] w-[54px] rounded-full',
       },
     },
     defaultVariants: {
@@ -46,11 +46,11 @@ const fabVariants = cva(
   }
 );
 
-const fabTextVariants = cva('font-semibold text-base', {
+const fabTextVariants = cva('text-sm font-bold', {
   variants: {
     variant: {
       primary: 'text-primary-foreground',
-      secondary: 'text-secondary-foreground',
+      secondary: 'text-foreground',
     },
   },
   defaultVariants: {
@@ -193,12 +193,12 @@ export const FAB = React.forwardRef<React.ComponentRef<typeof View>, FABProps>(
           {...props}
         >
           <Animated.View
-            style={[animatedStyle, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }]}
+            style={[animatedStyle, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }]}
           >
             <TextClassContext.Provider value={fabTextVariants({ variant })}>
               <Icon as={IconComponent} size={24} className={fabTextVariants({ variant })} />
               {hasLabel && (
-                <Text className={cn('font-semibold text-base ms-2', fabTextVariants({ variant }))}>
+                <Text className={fabTextVariants({ variant })} numberOfLines={1}>
                   {label}
                 </Text>
               )}
@@ -231,7 +231,7 @@ export const FAB = React.forwardRef<React.ComponentRef<typeof View>, FABProps>(
             <TextClassContext.Provider value={fabTextVariants({ variant })}>
               <Icon as={IconComponent} size={24} className={fabTextVariants({ variant })} />
               {hasLabel && (
-                <Text className={cn('font-semibold text-base ms-2', fabTextVariants({ variant }))}>
+                <Text className={fabTextVariants({ variant })} numberOfLines={1}>
                   {label}
                 </Text>
               )}

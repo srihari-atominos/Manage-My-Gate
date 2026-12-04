@@ -83,17 +83,17 @@ export const WorkspaceSettingsForm = () => {
 
   if (loading && !settings) {
     return (
-      <View className="p-4 items-center justify-center min-h-[200px]">
-        <Text className="text-muted-foreground">Loading workspace settings...</Text>
+      <View className="min-h-[200px] items-center justify-center p-4">
+        <Text className="text-sm font-medium text-muted-foreground">Loading workspace settings...</Text>
       </View>
     );
   }
 
   return (
     <View className="gap-5">
-      <View className="mb-2">
-        <Text className="text-lg font-bold text-foreground mb-1">General Information</Text>
-        <Text className="text-sm text-muted-foreground">Update your community's primary details and branding.</Text>
+      <View>
+        <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">General Information</Text>
+        <Text className="mt-1 text-xs font-medium text-muted-foreground">Update your community's primary details and branding.</Text>
       </View>
 
       <Controller
@@ -158,7 +158,7 @@ export const WorkspaceSettingsForm = () => {
           />
         )}
       />
-      <Text className="text-xs text-muted-foreground -mt-3 ms-1">
+      <Text className="-mt-3 ms-1 text-2xs font-medium text-muted-foreground">
         Phone numbers entered without a country code are treated as this country.
       </Text>
 

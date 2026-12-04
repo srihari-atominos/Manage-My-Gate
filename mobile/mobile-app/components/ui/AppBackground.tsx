@@ -1,104 +1,44 @@
 import React, { memo } from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
-import Svg, {
-  Defs,
-  LinearGradient,
-  RadialGradient,
-  Stop,
-  Rect,
-} from 'react-native-svg';
-import { useColorScheme } from 'nativewind';
+import Svg, { Defs, LinearGradient, RadialGradient, Stop, Rect } from 'react-native-svg';
+import { useTheme } from '../../lib/theme/useTheme';
 
 export interface AppBackgroundProps {
   style?: ViewStyle;
 }
 
 /**
- * NAHOM Luxury Warm Background System
- * Matches the warm peach-to-ivory atmosphere from the luxury mobile reference.
+ * NAHOM screen canvas.
+ *
+ * A calm ivory (light) / night (dark) base with one soft warm wash at the top
+ * of the screen, so headers feel lit without competing with content.
+ * Colours come from the theme palette: change `background` / `primary` in
+ * lib/theme/tokens.ts + global.css and every screen follows.
  */
 export const AppBackground: React.FC<AppBackgroundProps> = memo(({ style }) => {
-  const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
 
   return (
     <View
-      style={[StyleSheet.absoluteFill, style]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }, style]}
       pointerEvents="none"
       // Static artwork: cache it as a bitmap so it is not re-rasterised on every screen frame.
       renderToHardwareTextureAndroid
       shouldRasterizeIOS
     >
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 400 900"
-        preserveAspectRatio="xMidYMid slice"
-      >
+      <Svg width="100%" height="100%" viewBox="0 0 400 900" preserveAspectRatio="none">
         <Defs>
-          {/* Light Theme Luxury Peach-to-Ivory Vertical Gradient */}
-          <LinearGradient id="appBgGradLight" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0%" stopColor="#FFD9C2" stopOpacity="0.55" />
-            <Stop offset="24%" stopColor="#FFE8DB" stopOpacity="0.32" />
-            <Stop offset="60%" stopColor="#FFF7F4" stopOpacity="0.18" />
-            <Stop offset="100%" stopColor="#FFF7F4" stopOpacity="1" />
+          <LinearGradient id="nahomCanvasWash" x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0%" stopColor={isDark ? colors.navySoft : colors.primary} stopOpacity={isDark ? 0.5 : 0.1} />
+            <Stop offset="38%" stopColor={colors.background} stopOpacity="0" />
           </LinearGradient>
-
-          {/* Top-Right Warm Orange Radiance */}
-          <RadialGradient id="topRightGlow" cx="88%" cy="5%" r="65%">
-            <Stop offset="0%" stopColor="#FF7A3D" stopOpacity="0.18" />
-            <Stop offset="45%" stopColor="#FFD9C2" stopOpacity="0.10" />
-            <Stop offset="100%" stopColor="#FFF7F4" stopOpacity="0" />
-          </RadialGradient>
-
-          {/* Top-Left Warm Peach Radiance */}
-          <RadialGradient id="topLeftGlow" cx="12%" cy="8%" r="60%">
-            <Stop offset="0%" stopColor="#FFBA92" stopOpacity="0.32" />
-            <Stop offset="50%" stopColor="#FFDEC7" stopOpacity="0.10" />
-            <Stop offset="100%" stopColor="#FFF7F4" stopOpacity="0" />
-          </RadialGradient>
-
-          {/* Dark Theme: neutral charcoal with restrained orange radiance. */}
-          <LinearGradient id="appBgGradDark" x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0%" stopColor="#172B4D" stopOpacity="0.55" />
-            <Stop offset="45%" stopColor="#0F172A" stopOpacity="1" />
-            <Stop offset="100%" stopColor="#0F172A" stopOpacity="1" />
-          </LinearGradient>
-
-          <RadialGradient id="darkTopGlow" cx="85%" cy="8%" r="60%">
-            <Stop offset="0%" stopColor="#FF7B3D" stopOpacity="0.14" />
-            <Stop offset="100%" stopColor="#131316" stopOpacity="0" />
+          <RadialGradient id="nahomCanvasGlow" cx="92%" cy="0%" r="55%">
+            <Stop offset="0%" stopColor={colors.primary} stopOpacity={isDark ? 0.1 : 0.12} />
+            <Stop offset="100%" stopColor={colors.primary} stopOpacity="0" />
           </RadialGradient>
         </Defs>
-
-        {/* 1. Base Canvas */}
-        <Rect
-          x="0"
-          y="0"
-          width="400"
-          height="900"
-          fill={isDark ? 'url(#appBgGradDark)' : '#FFF7F4'}
-        />
-
-        {/* 2. Vertical Warm Peach-to-Ivory Flow */}
-        <Rect
-          x="0"
-          y="0"
-          width="400"
-          height="900"
-          fill={isDark ? 'url(#appBgGradDark)' : 'url(#appBgGradLight)'}
-        />
-
-        {/* 3. Top Radiant Ambient Auras */}
-        {!isDark && (
-          <>
-            <Rect x="0" y="0" width="400" height="900" fill="url(#topRightGlow)" />
-            <Rect x="0" y="0" width="400" height="900" fill="url(#topLeftGlow)" />
-          </>
-        )}
-        {isDark && (
-          <Rect x="0" y="0" width="400" height="900" fill="url(#darkTopGlow)" />
-        )}
+        <Rect x="0" y="0" width="400" height="900" fill="url(#nahomCanvasWash)" />
+        <Rect x="0" y="0" width="400" height="900" fill="url(#nahomCanvasGlow)" />
       </Svg>
     </View>
   );

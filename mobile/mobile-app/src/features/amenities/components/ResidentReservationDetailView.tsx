@@ -140,7 +140,7 @@ export function ResidentReservationDetailView({
             {reservation.resourceName ? (
               <View className="flex-row items-center gap-1.5">
                 <Building2 size={13} className="text-primary" />
-                <Text variant="muted" className="text-xs font-semibold text-primary">
+                <Text variant="muted" className="text-xs font-semibold text-primary-ink">
                   {reservation.resourceName}
                 </Text>
               </View>
@@ -193,7 +193,7 @@ export function ResidentReservationDetailView({
             accessibilityLabel="Open Pass Details and Share"
           >
             <QrCode size={16} className="text-primary" />
-            <Text className="font-bold text-primary text-xs">
+            <Text className="font-bold text-primary-ink text-xs">
               {t('view_full_pass_share', 'Open Pass & Share on WhatsApp')}
             </Text>
           </Button>

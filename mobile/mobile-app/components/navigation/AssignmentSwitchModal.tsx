@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Modal, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Modal, ScrollView } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
-import { MapPin, DoorClosed, Building2, Home, Layers, Check, X } from 'lucide-react-native';
+import { MapPin, DoorClosed, Building2, Home, Layers } from 'lucide-react-native';
+import { ConfirmHero, DetailRow, DetailWell, DialogSurface, OptionRow, OverlayHeader } from './SwitcherPrimitives';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import {
   setActiveAssignment,
@@ -65,18 +66,16 @@ export const AssignmentSwitchModal: React.FC<AssignmentSwitchModalProps> = ({
     });
   }, [user]);
 
-  const getAssignmentIcon = (type: string, isSelected: boolean) => {
-    const color = isSelected ? '#EA580C' : '#a1a1aa';
-    const size = 18;
+  const getAssignmentIcon = (type: string) => {
     switch (type?.toLowerCase()) {
       case 'gate':
-        return <DoorClosed size={size} color={color} />;
+        return DoorClosed;
       case 'facility':
-        return <Building2 size={size} color={color} />;
+        return Building2;
       case 'villa':
-        return <Home size={size} color={color} />;
+        return Home;
       default:
-        return <Layers size={size} color={color} />;
+        return Layers;
     }
   };
 
@@ -152,147 +151,90 @@ export const AssignmentSwitchModal: React.FC<AssignmentSwitchModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/60 justify-center items-center p-4">
-        <View className="bg-card border border-border rounded-3xl w-full max-w-sm p-6 shadow-xl gap-3.5">
-          {pendingAssignment ? (
-            /* Inline Confirmation View */
-            <View className="gap-4 py-1">
-              <View className="items-center gap-2">
-                <View className="bg-primary/10 border border-primary/20 p-3.5 rounded-2xl">
-                  <MapPin size={26} color="#03A9F4" />
-                </View>
-                <Text className="text-base font-bold text-foreground text-center">
-                  {t('confirm_switch_assignment_title', 'Switch Assignment / Scope?')}
-                </Text>
-                <Text className="text-xs text-muted-foreground text-center px-2">
-                  {t('confirm_switch_assignment_msg', 'Are you sure you want to switch active assignment to')}{' '}
-                  <Text className="font-bold text-foreground">{pendingAssignment.name}</Text>?
-                </Text>
-              </View>
-
-              {/* Assignment Details */}
-              <View className="bg-secondary/60 border border-border/80 rounded-2xl p-3.5 gap-2">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-xs text-muted-foreground">{t('assignment', 'Assignment')}</Text>
-                  <Text className="text-xs font-bold text-foreground">{pendingAssignment.name}</Text>
-                </View>
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-xs text-muted-foreground">{t('type', 'Type')}</Text>
-                  <Text className="text-xs font-semibold text-foreground">
-                    {getAssignmentTypeLabel(pendingAssignment.type)}
-                  </Text>
-                </View>
-              </View>
-
-              <View className="gap-2 pt-1">
-                <Button
-                  onPress={handleConfirmSwitch}
-                  loading={isSwitching}
-                  className="h-11 bg-primary"
-                >
-                  <Text className="font-bold text-primary-foreground text-sm">
-                    {t('yes_switch', 'Yes, Switch')}
-                  </Text>
-                </Button>
-                <Button
-                  onPress={() => {
-                    if (isSwitching) return;
-                    setPendingAssignment(null);
-                  }}
-                  variant="secondary"
-                  className="h-11"
-                  disabled={isSwitching}
-                >
-                  <Text className="font-bold text-foreground text-sm">
-                    {t('no_cancel', 'No, Cancel')}
-                  </Text>
-                </Button>
-              </View>
-            </View>
-          ) : (
-            /* Assignments List View */
-            <>
-              {/* Header */}
-              <View className="flex-row justify-between items-center pb-2 border-b border-border">
-                <View className="flex-row items-center gap-2">
-                  <View className="bg-primary/10 p-2 rounded-xl">
-                    <MapPin size={20} color="#03A9F4" />
-                  </View>
-                  <Text className="text-lg font-bold text-foreground">
-                    {t('switch_assignment', 'Switch Assignment')}
-                  </Text>
-                </View>
-                <TouchableOpacity onPress={onClose} activeOpacity={0.7} className="p-1.5 rounded-full bg-secondary">
-                  <X size={16} className="text-muted-foreground" />
-                </TouchableOpacity>
-              </View>
-
-              <Text className="text-xs text-muted-foreground">
-                {t('select_assignment_sub', 'Select your active duty station, facility, or unit assignment:')}
+      <DialogSurface>
+        {pendingAssignment ? (
+          /* Inline Confirmation View */
+          <View className="gap-5 pt-1">
+            <ConfirmHero icon={MapPin} title={t('confirm_switch_assignment_title', 'Switch Assignment / Scope?')}>
+              <Text className="px-2 text-center text-sm font-medium text-muted-foreground">
+                {t('confirm_switch_assignment_msg', 'Are you sure you want to switch active assignment to')}{' '}
+                <Text className="text-sm font-bold text-foreground">{pendingAssignment.name}</Text>?
               </Text>
+            </ConfirmHero>
 
-              {/* Assignments List */}
-              <ScrollView className="max-h-60">
-                <View className="gap-2.5">
-                  {assignments.length === 0 ? (
-                    <View className="py-6 items-center justify-center">
-                      <Text className="text-xs text-muted-foreground text-center">
-                        {t('no_assignments_found', 'No specific assignments configured for this role.')}
-                      </Text>
-                    </View>
-                  ) : (
-                    assignments.map((item, idx) => {
-                      const isSelected =
-                        activeAssignment &&
-                        (activeAssignment.id === item.id || activeAssignment.name === item.name);
-                      const typeLabel = getAssignmentTypeLabel(item.type);
+            {/* Assignment Details */}
+            <DetailWell>
+              <DetailRow label={t('assignment', 'Assignment')} value={pendingAssignment.name} strong />
+              <DetailRow label={t('type', 'Type')} value={getAssignmentTypeLabel(pendingAssignment.type)} />
+            </DetailWell>
 
-                      return (
-                        <TouchableOpacity
-                          key={`${item.id || item.name}-${idx}`}
-                          onPress={() => handleSelect(item)}
-                          activeOpacity={0.8}
-                          className={`flex-row items-center justify-between p-3.5 rounded-2xl border shadow-xs ${
-                            isSelected
-                              ? 'bg-primary/10 border-primary/40'
-                              : 'bg-card border-border/80 active:bg-secondary/50'
-                          }`}
-                        >
-                          <View className="flex-row items-center gap-3">
-                            <View
-                              className={`p-2 rounded-xl border ${
-                                isSelected ? 'bg-primary/20 border-primary/30' : 'bg-secondary border-border/50'
-                              }`}
-                            >
-                              {getAssignmentIcon(item.type, !!isSelected)}
-                            </View>
-                            <View>
-                              <Text
-                                className={`text-sm font-bold ${
-                                  isSelected ? 'text-primary' : 'text-foreground'
-                                }`}
-                              >
-                                {item.name}
-                              </Text>
-                              <Text className="text-[10px] text-muted-foreground">{typeLabel}</Text>
-                            </View>
-                          </View>
-
-                          {isSelected && <Check size={18} className="text-primary" />}
-                        </TouchableOpacity>
-                      );
-                    })
-                  )}
-                </View>
-              </ScrollView>
-
-              <Button onPress={onClose} variant="secondary" className="mt-2 h-11">
-                <Text className="font-bold text-foreground text-sm">{t('cancel', 'Cancel')}</Text>
+            <View className="gap-2.5">
+              <Button onPress={handleConfirmSwitch} loading={isSwitching}>
+                <Text>{t('yes_switch', 'Yes, Switch')}</Text>
               </Button>
-            </>
-          )}
-        </View>
-      </View>
+              <Button
+                onPress={() => {
+                  if (isSwitching) return;
+                  setPendingAssignment(null);
+                }}
+                variant="secondary"
+                disabled={isSwitching}
+              >
+                <Text>{t('no_cancel', 'No, Cancel')}</Text>
+              </Button>
+            </View>
+          </View>
+        ) : (
+          /* Assignments List View */
+          <>
+            <OverlayHeader
+              icon={MapPin}
+              title={t('switch_assignment', 'Switch Assignment')}
+              onClose={onClose}
+              closeLabel={t('close', 'Close')}
+            />
+
+            <Text className="text-xs font-medium text-muted-foreground">
+              {t('select_assignment_sub', 'Select your active duty station, facility, or unit assignment:')}
+            </Text>
+
+            {/* Assignments List */}
+            <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
+              <View className="gap-1.5">
+                {assignments.length === 0 ? (
+                  <View className="items-center justify-center py-6">
+                    <Text className="text-center text-xs font-medium text-muted-foreground">
+                      {t('no_assignments_found', 'No specific assignments configured for this role.')}
+                    </Text>
+                  </View>
+                ) : (
+                  assignments.map((item, idx) => {
+                    const isSelected =
+                      activeAssignment &&
+                      (activeAssignment.id === item.id || activeAssignment.name === item.name);
+                    const typeLabel = getAssignmentTypeLabel(item.type);
+
+                    return (
+                      <OptionRow
+                        key={`${item.id || item.name}-${idx}`}
+                        icon={getAssignmentIcon(item.type)}
+                        title={item.name}
+                        subtitle={typeLabel}
+                        selected={!!isSelected}
+                        onPress={() => handleSelect(item)}
+                      />
+                    );
+                  })
+                )}
+              </View>
+            </ScrollView>
+
+            <Button onPress={onClose} variant="secondary">
+              <Text>{t('cancel', 'Cancel')}</Text>
+            </Button>
+          </>
+        )}
+      </DialogSurface>
     </Modal>
   );
 };

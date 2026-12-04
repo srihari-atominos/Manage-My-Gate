@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, Platform } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { Calendar as CalendarIcon } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 import { DatePickerModal } from './DatePickerModal';
@@ -27,36 +28,45 @@ export const DatePicker = ({
 }: DatePickerProps) => {
   const [modalVisible, setModalVisible] = useState(false);
   const isValidDate = value && !isNaN(value.getTime());
+  const displayValue = isValidDate
+    ? value.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    : placeholder;
 
   return (
     <View className={cn('w-full', className)}>
       {Boolean(label) && (
-        <Text className="mb-1.5 text-sm font-medium text-foreground">
+        <Text skipTranslate className="mb-1.5 text-xs font-semibold text-foreground">
           {label}
         </Text>
       )}
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label ? `${label}, ${displayValue}` : displayValue}
         className={cn(
-          'flex-row items-center rounded-xl border border-border bg-card px-3.5 py-3',
-          Boolean(error) && 'border-destructive bg-destructive/5'
+          'min-h-[52px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5 py-3 active:bg-muted',
+          Boolean(error) && 'border-danger'
         )}
         onPress={() => setModalVisible(true)}
       >
-        <CalendarIcon size={18} className="me-2.5 text-muted-foreground" />
+        <CalendarIcon size={18} className="text-muted-foreground" />
         <Text
+          skipTranslate
+          numberOfLines={1}
           className={cn(
-            'flex-1 text-[15px] font-sans',
-            isValidDate ? 'font-semibold text-foreground' : 'text-muted-foreground'
+            'min-w-0 flex-1 text-sm',
+            isValidDate ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'
           )}
         >
-          {isValidDate
-            ? value.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-            : placeholder}
+          {displayValue}
         </Text>
       </Pressable>
 
-      {Boolean(error) && <Text className="mt-1 text-xs text-destructive font-medium ms-1">{error}</Text>}
+      {Boolean(error) && (
+        <Text skipTranslate accessibilityRole="alert" className="ms-1 mt-1.5 text-2xs font-medium text-danger">
+          {error}
+        </Text>
+      )}
 
       <DatePickerModal
         visible={modalVisible}

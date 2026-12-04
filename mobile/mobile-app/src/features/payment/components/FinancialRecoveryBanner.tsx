@@ -41,7 +41,7 @@ export function FinancialRecoveryBanner({
   return (
     <View
       testID="financial-recovery-banner"
-      className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 gap-3 mb-3"
+      className="bg-warning-soft border border-warning/20 rounded-2xl p-4 gap-3 mb-3"
       accessible={true}
       accessibilityRole="summary"
       accessibilityLabel={`Financial recovery center: ${count} active or unresolved transaction${count > 1 ? 's' : ''}`}
@@ -49,8 +49,8 @@ export function FinancialRecoveryBanner({
       {/* Banner Header */}
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2.5 flex-1">
-          <View className="w-8 h-8 rounded-full bg-amber-500/20 items-center justify-center">
-            <AlertCircle size={18} className="text-amber-600 dark:text-amber-400" />
+          <View className="w-8 h-8 rounded-full bg-card items-center justify-center">
+            <AlertCircle size={18} className="text-warning" />
           </View>
           <View className="flex-1">
             <Text className="font-bold text-sm text-foreground">
@@ -96,12 +96,12 @@ export function FinancialRecoveryBanner({
               variant="outline"
               onPress={onReconcileAll}
               disabled={isReconciling}
-              className="h-10 rounded-xl flex-row items-center justify-center gap-1.5 border-amber-500/30 bg-amber-500/5 active:bg-amber-500/10"
+              className="rounded-xl flex-row items-center justify-center gap-1.5 border-warning/25 bg-card active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel="Check all pending transaction statuses with server"
             >
-              <RefreshCw size={14} className={`text-amber-600 dark:text-amber-400 ${isReconciling ? 'animate-spin' : ''}`} />
-              <Text className="text-xs font-bold text-amber-700 dark:text-amber-300">
+              <RefreshCw size={14} className={`text-warning ${isReconciling ? 'animate-spin' : ''}`} />
+              <Text className="text-xs font-bold text-warning">
                 {isReconciling
                   ? t('reconciling_all', 'Reconciling All...')
                   : t('check_all_statuses', 'Check All Statuses')}

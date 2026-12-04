@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
 import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme';
 import { AmenityBooking } from '../store/amenityBookingSlice';
 import { formatTimeRange12Hour } from '../utils/amenityStateHelpers';
 
@@ -25,6 +26,7 @@ export function AdminReservationCard({
   isConflicted = false,
   className,
 }: AdminReservationCardProps) {
+  const { colors } = useTheme();
   if (!booking) return null;
 
   const isMaintenance = booking.type === 'maintenance';
@@ -122,25 +124,19 @@ export function AdminReservationCard({
       title={title}
       subtitle={subtitle}
       leftIcon={isConflicted ? 'AlertTriangle' : isMaintenance ? 'Wrench' : 'CalendarCheck'}
-      leftIconBgColor={
-        isConflicted
-          ? 'rgba(239, 68, 68, 0.12)'
-          : isMaintenance
-          ? 'rgba(245, 158, 11, 0.12)'
-          : 'rgba(59, 130, 246, 0.12)'
-      }
-      leftIconColor={isConflicted ? '#ef4444' : isMaintenance ? '#d97706' : '#2563eb'}
+      leftIconBgColor={isConflicted ? colors.dangerSoft : isMaintenance ? colors.warningSoft : colors.infoSoft}
+      leftIconColor={isConflicted ? colors.danger : isMaintenance ? colors.warning : colors.info}
       status={{ label: status.label, variant: status.variant }}
       secondaryBadge={paymentStatus ? { label: paymentStatus.label, variant: paymentStatus.variant } : undefined}
       onPress={() => onPress(booking)}
-      className={className || 'mb-2.5'}
+      className={className || 'mb-3'}
     >
-      <View className="flex-row items-center justify-between pt-2 border-t border-border/40 mt-1">
-        <Text className="text-xs text-muted-foreground font-mono">
+      <View className="mt-1 flex-row items-center justify-between gap-3 border-t border-border pt-2.5">
+        <Text className="min-w-0 flex-1 font-mono text-2xs font-medium text-muted-foreground" numberOfLines={1}>
           Ref: #{refId}
         </Text>
         {!isMaintenance && (
-          <Text className="text-xs text-muted-foreground font-sans">
+          <Text className="text-2xs font-medium text-muted-foreground">
             {`${booking.numberOfPersons || booking.guestsCount || 1} Person(s)`}
           </Text>
         )}

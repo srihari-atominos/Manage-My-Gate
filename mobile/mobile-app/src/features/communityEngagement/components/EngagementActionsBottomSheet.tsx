@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, Share, Platform, Alert, TouchableOpacity } from 'react-native';
+import { View, ScrollView, Share, Platform, Alert, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   Pin,
   PinOff,
@@ -24,6 +26,7 @@ import {
   ArrowUpRight,
   Megaphone,
   Send,
+  type LucideIcon,
 } from 'lucide-react-native';
 import { EngagementCardItem } from './EngagementCard';
 import * as noticeBoardService from '@/src/features/noticeBoard/services/noticeBoardService';
@@ -33,6 +36,79 @@ import { PollVotersModal } from '@/src/features/poll/components/PollVotersModal'
 import { useTranslation } from '@/src/utils/i18n';
 
 const VotersModal = PollVotersModal as React.ComponentType<any>;
+
+type RowTone = 'primary' | 'success' | 'warning' | 'info' | 'danger';
+
+const TONE_TILE: Record<RowTone, string> = {
+  primary: 'bg-primary/10',
+  success: 'bg-success-soft',
+  warning: 'bg-warning-soft',
+  info: 'bg-info-soft',
+  danger: 'bg-danger-soft',
+};
+
+const TONE_ICON: Record<RowTone, string> = {
+  primary: 'text-primary',
+  success: 'text-success',
+  warning: 'text-warning',
+  info: 'text-info',
+  danger: 'text-danger',
+};
+
+/** One row in the management actions sheet. `tone` tints the whole row; `iconTone` only the icon tile. */
+const ActionRow = ({
+  icon,
+  label,
+  onPress,
+  tone,
+  iconTone = 'primary',
+}: {
+  icon: LucideIcon;
+  label: string;
+  onPress: () => void;
+  tone?: 'success' | 'danger';
+  iconTone?: RowTone;
+}) => {
+  const resolvedIconTone = tone ?? iconTone;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className={cn(
+        'min-h-[56px] flex-row items-center gap-3 rounded-xl p-3 active:opacity-80',
+        tone === 'success' ? 'bg-success-soft' : tone === 'danger' ? 'bg-danger-soft' : 'bg-muted'
+      )}
+    >
+      <View
+        className={cn(
+          'h-10 w-10 items-center justify-center rounded-lg',
+          tone ? 'bg-card' : TONE_TILE[resolvedIconTone]
+        )}
+      >
+        <Icon as={icon} size={20} className={TONE_ICON[resolvedIconTone]} />
+      </View>
+      <Text
+        numberOfLines={2}
+        className={cn(
+          'min-w-0 flex-1 text-sm font-semibold',
+          tone === 'success' ? 'text-success' : tone === 'danger' ? 'text-danger' : 'text-foreground'
+        )}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+};
+
+const SpecRow = ({ label, value }: { label: string; value: string }) => (
+  <View className="flex-row items-center justify-between gap-3 py-2">
+    <Text className="text-xs font-medium text-muted-foreground">{label}</Text>
+    <Text numberOfLines={1} className="min-w-0 flex-1 text-right text-xs font-semibold text-foreground">
+      {value}
+    </Text>
+  </View>
+);
 
 export interface EngagementActionsBottomSheetProps {
   visible: boolean;
@@ -283,15 +359,15 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
         <ScrollView className="flex-1 px-4 py-2" showsVerticalScrollIndicator={false}>
           <View className="gap-4 pb-14">
             {/* Card 1: Expiry / Voting Closes Date */}
-            <View className="bg-card border border-border/70 rounded-2xl p-3.5 flex-row items-center gap-3.5">
-              <View className="w-11 h-11 rounded-xl bg-orange-500/10 items-center justify-center">
-                <Icon as={Calendar} size={20} className="text-orange-600 dark:text-orange-400" />
+            <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-4">
+              <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                <Icon as={Calendar} size={20} className="text-primary" />
               </View>
-              <View className="flex-1">
-                <Text className="text-xs text-muted-foreground font-medium">
+              <View className="min-w-0 flex-1">
+                <Text className="text-xs font-medium text-muted-foreground">
                   {isNotice ? t('expiry_date', 'Expiry Date') : t('voting_closes')}
                 </Text>
-                <Text className="text-sm font-bold text-foreground mt-0.5">
+                <Text className="mt-0.5 text-sm font-bold text-foreground">
                   {formatExpiryDisplay(item.expiryDate)}
                 </Text>
               </View>
@@ -299,29 +375,29 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
 
             {/* Card 2: Live Results & Quorum (Poll) OR Core Specs (Notice) */}
             {!isNotice ? (
-              <View className="bg-card border border-border/70 rounded-2xl p-4 gap-3">
+              <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
                 <View className="flex-row items-center gap-3">
-                  <View className="w-11 h-11 rounded-xl bg-orange-500/10 items-center justify-center">
-                    <Icon as={BarChart2} size={20} className="text-orange-600 dark:text-orange-400" />
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                    <Icon as={BarChart2} size={20} className="text-primary" />
                   </View>
-                  <Text className="text-sm font-bold text-foreground">
+                  <Text className="min-w-0 flex-1 text-base font-semibold text-foreground">
                     {t('live_results_quorum')}
                   </Text>
                 </View>
 
                 {loadingResults ? (
-                  <Text className="text-xs text-muted-foreground py-2">
+                  <Text className="py-2 text-xs font-medium text-muted-foreground">
                     {t('loading_live_ballot_distribution')}
                   </Text>
                 ) : pollResults?.options && pollResults.options.length > 0 ? (
                   <View className="gap-3 pt-1">
                     {/* Quorum indicator callout */}
                     {pollResults.quorumPercentage ? (
-                      <View className="p-3 bg-[#FFF8F3] dark:bg-muted/30 border border-[#FDDBC9] dark:border-border/60 rounded-xl">
-                        <Text className="text-xs font-semibold text-foreground">
+                      <View className="rounded-xl bg-secondary p-3">
+                        <Text className="text-xs font-semibold text-secondary-foreground">
                           {t('participation_quorum', { pct: pollResults.quorumPercentage })}
                         </Text>
-                        <Text variant="muted" className="text-[11px] mt-0.5">
+                        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
                           {t('total_votes_recorded', { count: pollResults.totalVotes || 0 })}
                         </Text>
                       </View>
@@ -336,17 +412,17 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
 
                         return (
                           <View key={opt._id || idx} className="gap-1.5">
-                            <View className="flex-row items-center justify-between">
-                              <Text className="text-xs font-medium text-foreground flex-1 me-2">
+                            <View className="flex-row items-center justify-between gap-2">
+                              <Text className="min-w-0 flex-1 text-xs font-medium text-foreground">
                                 {translateText(opt.text)}
                               </Text>
-                              <Text className="text-xs font-bold text-orange-600 dark:text-orange-400">
+                              <Text className="text-xs font-bold text-primary-ink">
                                 {count} ({pct}%)
                               </Text>
                             </View>
-                            <View className="h-2 rounded-full bg-secondary/80 overflow-hidden">
+                            <View className="h-2 overflow-hidden rounded-full bg-sunken">
                               <View
-                                className="h-full bg-orange-500 rounded-full"
+                                className="h-full rounded-full bg-primary"
                                 style={{ width: `${pct}%` }}
                               />
                             </View>
@@ -356,7 +432,7 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
                     </View>
                   </View>
                 ) : (
-                  <Text className="text-xs text-muted-foreground py-2">
+                  <Text className="py-2 text-xs font-medium text-muted-foreground">
                     {item.status.toUpperCase() === 'DRAFT'
                       ? t('poll_has_not_been_published')
                       : t('no_votes_recorded_yet')}
@@ -364,80 +440,66 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
                 )}
               </View>
             ) : (
-              <View className="bg-card border border-border/70 rounded-2xl p-4 gap-3">
+              <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
                 <View className="flex-row items-center gap-3">
-                  <View className="w-11 h-11 rounded-xl bg-orange-500/10 items-center justify-center">
-                    <Icon as={Megaphone} size={20} className="text-orange-600 dark:text-orange-400" />
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                    <Icon as={Megaphone} size={20} className="text-primary" />
                   </View>
-                  <Text className="text-sm font-bold text-foreground">
+                  <Text className="min-w-0 flex-1 text-base font-semibold text-foreground">
                     {t('core_specifications')}
                   </Text>
                 </View>
 
-                <View className="gap-2 pt-1 border-t border-border/40">
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-xs text-muted-foreground">{t('category', 'Category')}</Text>
-                    <Text className="text-xs font-semibold text-foreground">{translateText(item.category) || t('general', 'General')}</Text>
-                  </View>
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-xs text-muted-foreground">{t('priority', 'Priority')}</Text>
-                    <Text className="text-xs font-semibold text-foreground">{translateText(item.priority) || t('priority_medium', 'Medium')}</Text>
-                  </View>
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-xs text-muted-foreground">{t('signoff_compliance')}</Text>
-                    <Text className="text-xs font-semibold text-foreground">
-                      {item.requiresAcknowledgement ? t('mandatory_signoff') : t('not_required', 'Not Required')}
-                    </Text>
-                  </View>
-                  <View className="flex-row justify-between py-1">
-                    <Text className="text-xs text-muted-foreground">{t('pinned_status')}</Text>
-                    <Text className="text-xs font-semibold text-foreground">
-                      {pinnedLocal ? t('pinned_to_top') : t('standard_feed')}
-                    </Text>
-                  </View>
+                <View className="border-t border-border/60 pt-1">
+                  <SpecRow label={t('category', 'Category')} value={translateText(item.category) || t('general', 'General')} />
+                  <SpecRow label={t('priority', 'Priority')} value={translateText(item.priority) || t('priority_medium', 'Medium')} />
+                  <SpecRow
+                    label={t('signoff_compliance')}
+                    value={item.requiresAcknowledgement ? t('mandatory_signoff') : t('not_required', 'Not Required')}
+                  />
+                  <SpecRow
+                    label={t('pinned_status')}
+                    value={pinnedLocal ? t('pinned_to_top') : t('standard_feed')}
+                  />
                 </View>
               </View>
             )}
 
             {/* MANAGEMENT Section */}
             <View className="gap-2.5">
-              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 {t('management')}
               </Text>
 
               {/* Actions Button */}
-              <TouchableOpacity
+              <Pressable
                 onPress={() => setActionsSheetVisible(true)}
-                activeOpacity={0.7}
-                className="p-3.5 rounded-2xl bg-[#FFF8F3] dark:bg-card border border-[#FDDBC9] dark:border-border flex-row items-center justify-between"
+                className="min-h-touch flex-row items-center justify-between rounded-2xl bg-secondary p-4 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel={t('actions')}
               >
-                <View className="flex-row items-center">
-                  <Icon as={SlidersHorizontal} size={18} className="text-orange-600 dark:text-orange-400" />
-                  <Text className="text-sm font-semibold text-foreground ms-2.5">
+                <View className="flex-row items-center gap-3">
+                  <Icon as={SlidersHorizontal} size={20} className="text-primary" />
+                  <Text className="text-sm font-semibold text-secondary-foreground">
                     {t('actions')}
                   </Text>
                 </View>
-                <Icon as={ChevronRight} size={18} className="text-orange-600 dark:text-orange-400" />
-              </TouchableOpacity>
+                <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
+              </Pressable>
             </View>
 
             {/* Primary View Action Button */}
             <View className="pt-2">
-              <TouchableOpacity
+              <Button
+                size="lg"
                 onPress={handleViewFullDetails}
-                activeOpacity={0.8}
-                className="w-full py-3.5 px-4 rounded-2xl bg-[#F95700] active:bg-[#EA580C] flex-row items-center justify-center gap-2.5 shadow-sm"
-                accessibilityRole="button"
+                leftIcon={isNotice ? FileText : Vote}
+                rightIcon={ArrowUpRight}
+                className="w-full"
                 accessibilityLabel={isNotice ? t('view_full_notice') : t('view_full_ballot')}
               >
-                <Icon as={isNotice ? FileText : Vote} size={20} className="text-white" />
-                <Text className="text-sm font-bold text-white">
-                  {isNotice ? t('view_full_notice') : t('view_full_ballot')}
-                </Text>
-                <Icon as={ArrowUpRight} size={18} className="text-white" />
-              </TouchableOpacity>
+                {isNotice ? t('view_full_notice') : t('view_full_ballot')}
+              </Button>
             </View>
           </View>
         </ScrollView>
@@ -449,169 +511,109 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
         onClose={() => setActionsSheetVisible(false)}
         title={t('actions')}
       >
-        <View className="gap-2.5 px-2 pb-6 pt-1">
+        <View className="gap-2 px-1 pb-6 pt-1">
           {/* Direct Publish Draft Option */}
           {item.status.toUpperCase() === 'DRAFT' && (
-            <TouchableOpacity
+            <ActionRow
+              icon={Send}
+              tone="success"
+              label={isNotice ? t('publish_notice_now', 'Publish Notice Now') : t('publish_poll_now', 'Publish Poll Now')}
               onPress={() => {
                 setActionsSheetVisible(false);
                 handlePublishDraft();
               }}
-              activeOpacity={0.7}
-              className="flex-row items-center p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30"
-            >
-              <View className="w-9 h-9 rounded-lg bg-emerald-500/20 items-center justify-center me-3">
-                <Icon as={Send} size={18} className="text-emerald-600 dark:text-emerald-400" />
-              </View>
-              <Text className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                {isNotice ? t('publish_notice_now', 'Publish Notice Now') : t('publish_poll_now', 'Publish Poll Now')}
-              </Text>
-            </TouchableOpacity>
+            />
           )}
 
           {/* Edit */}
-          <TouchableOpacity
+          <ActionRow
+            icon={Edit3}
+            label={isNotice ? t('edit_notice') : t('edit_poll')}
             onPress={() => {
               setActionsSheetVisible(false);
               handleEdit();
             }}
-            activeOpacity={0.7}
-            className="flex-row items-center p-3.5 rounded-xl bg-card border border-border/80"
-          >
-            <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center me-3">
-              <Icon as={Edit3} size={18} className="text-primary" />
-            </View>
-            <Text className="text-sm font-semibold text-foreground">
-              {isNotice ? t('edit_notice') : t('edit_poll')}
-            </Text>
-          </TouchableOpacity>
+          />
 
           {/* Close Early / Reopen or Pin / Unpin */}
           {isNotice ? (
-            <TouchableOpacity
+            <ActionRow
+              icon={pinnedLocal ? PinOff : Pin}
+              iconTone="warning"
+              label={pinnedLocal ? t('unpin') : t('pin_to_top')}
               onPress={() => {
                 setActionsSheetVisible(false);
                 handleTogglePin();
               }}
-              activeOpacity={0.7}
-              className="flex-row items-center p-3.5 rounded-xl bg-card border border-border/80"
-            >
-              <View className="w-9 h-9 rounded-lg bg-amber-500/10 items-center justify-center me-3">
-                <Icon
-                  as={pinnedLocal ? PinOff : Pin}
-                  size={18}
-                  className="text-amber-600 dark:text-amber-400"
-                />
-              </View>
-              <Text className="text-sm font-semibold text-foreground">
-                {pinnedLocal ? t('unpin') : t('pin_to_top')}
-              </Text>
-            </TouchableOpacity>
+            />
           ) : item.status.toUpperCase() === 'ACTIVE' ? (
-            <TouchableOpacity
+            <ActionRow
+              icon={Lock}
+              iconTone="warning"
+              label={t('close_early')}
               onPress={() => {
                 setActionsSheetVisible(false);
                 setClosePollConfirmVisible(true);
               }}
-              activeOpacity={0.7}
-              className="flex-row items-center p-3.5 rounded-xl bg-card border border-border/80"
-            >
-              <View className="w-9 h-9 rounded-lg bg-amber-500/10 items-center justify-center me-3">
-                <Icon as={Lock} size={18} className="text-amber-600 dark:text-amber-400" />
-              </View>
-              <Text className="text-sm font-semibold text-foreground">
-                {t('close_early')}
-              </Text>
-            </TouchableOpacity>
+            />
           ) : item.status.toUpperCase() === 'CLOSED' ? (
-            <TouchableOpacity
+            <ActionRow
+              icon={RefreshCw}
+              label={t('reopen_poll')}
               onPress={() => {
                 setActionsSheetVisible(false);
                 handleReopenPoll();
               }}
-              activeOpacity={0.7}
-              className="flex-row items-center p-3.5 rounded-xl bg-card border border-border/80"
-            >
-              <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center me-3">
-                <Icon as={RefreshCw} size={18} className="text-primary" />
-              </View>
-              <Text className="text-sm font-semibold text-foreground">
-                {t('reopen_poll')}
-              </Text>
-            </TouchableOpacity>
+            />
           ) : null}
 
           {/* Audit Voters (Poll only) */}
           {!isNotice ? (
-            <TouchableOpacity
+            <ActionRow
+              icon={Users}
+              iconTone="info"
+              label={t('audit_voters')}
               onPress={() => {
                 setActionsSheetVisible(false);
                 handleOpenVoters();
               }}
-              activeOpacity={0.7}
-              className="flex-row items-center p-3.5 rounded-xl bg-card border border-border/80"
-            >
-              <View className="w-9 h-9 rounded-lg bg-blue-500/10 items-center justify-center me-3">
-                <Icon as={Users} size={18} className="text-blue-600 dark:text-blue-400" />
-              </View>
-              <Text className="text-sm font-semibold text-foreground">
-                {t('audit_voters')}
-              </Text>
-            </TouchableOpacity>
+            />
           ) : null}
 
           {/* Export CSV (Poll only) */}
           {!isNotice ? (
-            <TouchableOpacity
+            <ActionRow
+              icon={Download}
+              iconTone="success"
+              label={t('export_csv')}
               onPress={() => {
                 setActionsSheetVisible(false);
                 handleExportCSV();
               }}
-              activeOpacity={0.7}
-              className="flex-row items-center p-3.5 rounded-xl bg-card border border-border/80"
-            >
-              <View className="w-9 h-9 rounded-lg bg-emerald-500/10 items-center justify-center me-3">
-                <Icon as={Download} size={18} className="text-emerald-600 dark:text-emerald-400" />
-              </View>
-              <Text className="text-sm font-semibold text-foreground">
-                {t('export_csv')}
-              </Text>
-            </TouchableOpacity>
+            />
           ) : null}
 
           {/* Share */}
-          <TouchableOpacity
+          <ActionRow
+            icon={Share2}
+            iconTone="info"
+            label={isNotice ? t('share_notice') : t('share_poll')}
             onPress={() => {
               setActionsSheetVisible(false);
               handleShare();
             }}
-            activeOpacity={0.7}
-            className="flex-row items-center p-3.5 rounded-xl bg-card border border-border/80"
-          >
-            <View className="w-9 h-9 rounded-lg bg-purple-500/10 items-center justify-center me-3">
-              <Icon as={Share2} size={18} className="text-purple-600 dark:text-purple-400" />
-            </View>
-            <Text className="text-sm font-semibold text-foreground">
-              {isNotice ? t('share_notice') : t('share_poll')}
-            </Text>
-          </TouchableOpacity>
+          />
 
           {/* Delete */}
-          <TouchableOpacity
+          <ActionRow
+            icon={Trash2}
+            tone="danger"
+            label={t('delete')}
             onPress={() => {
               setActionsSheetVisible(false);
               setDeleteConfirmVisible(true);
             }}
-            activeOpacity={0.7}
-            className="flex-row items-center p-3.5 rounded-xl bg-destructive/10 border border-destructive/30"
-          >
-            <View className="w-9 h-9 rounded-lg bg-destructive/20 items-center justify-center me-3">
-              <Icon as={Trash2} size={18} className="text-destructive" />
-            </View>
-            <Text className="text-sm font-semibold text-destructive">
-              {t('delete')}
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
       </BottomSheet>
 

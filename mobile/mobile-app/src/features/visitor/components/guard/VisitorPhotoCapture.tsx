@@ -90,7 +90,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
   return (
     <View className="gap-2">
       <View className="flex-row items-center justify-between">
-        <Text className="text-xs font-semibold text-muted-foreground">
+        <Text className="text-xs font-semibold text-foreground">
           {t('visitor_photo_label', 'Visitor Live Photo (Real-Time)')}
         </Text>
         {photo && (
@@ -104,21 +104,21 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
       </View>
 
       {photo?.uri ? (
-        <View className="p-3 bg-muted/30 border border-primary/20 rounded-2xl flex-row items-center gap-3">
+        <View className="p-3 bg-muted rounded-2xl flex-row items-center gap-3">
           <Image
             source={{ uri: photo.uri }}
-            className="w-20 h-20 rounded-xl bg-muted border border-border"
+            className="w-20 h-20 rounded-xl bg-card"
             resizeMode="cover"
           />
 
-          <View className="flex-1 gap-1.5">
+          <View className="flex-1 min-w-0 gap-1.5">
             <View className="flex-row items-center gap-1.5">
-              <CheckCircle2 size={16} className="text-primary" />
-              <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
+              <CheckCircle2 size={16} className="text-success shrink-0" />
+              <Text className="flex-1 text-xs font-bold text-foreground" numberOfLines={1}>
                 {photo.name || t('live_photo_ready', 'Live Gate Photo Ready')}
               </Text>
             </View>
-            <Text variant="muted" className="text-[11px] text-muted-foreground" numberOfLines={2}>
+            <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={2}>
               {t('photo_sent_resident_notice', 'This photo will be delivered in real time to the resident for visual verification.')}
             </Text>
 
@@ -127,40 +127,42 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
                 onPress={handleTakePhoto}
                 disabled={disabled || loading}
                 activeOpacity={0.7}
-                className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-card border border-border active:bg-secondary"
+                hitSlop={6}
+                className="min-h-[36px] flex-row items-center gap-1.5 px-3 rounded-lg bg-card border border-border"
                 accessibilityRole="button"
                 accessibilityLabel="Retake Photo"
               >
-                <RefreshCcw size={12} className="text-primary" />
-                <Text className="text-[11px] font-bold text-primary">{t('retake', 'Retake')}</Text>
+                <RefreshCcw size={13} className="text-foreground" />
+                <Text className="text-2xs font-bold text-foreground">{t('retake', 'Retake')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={handleRemove}
                 disabled={disabled || loading}
                 activeOpacity={0.7}
-                className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-destructive/10 border border-destructive/20 active:bg-destructive/20"
+                hitSlop={6}
+                className="min-h-[36px] flex-row items-center gap-1.5 px-3 rounded-lg bg-danger-soft border border-danger/20"
                 accessibilityRole="button"
                 accessibilityLabel="Remove Photo"
               >
-                <Trash2 size={12} className="text-destructive" />
-                <Text className="text-[11px] font-bold text-destructive">{t('remove', 'Remove')}</Text>
+                <Trash2 size={13} className="text-danger" />
+                <Text className="text-2xs font-bold text-danger">{t('remove', 'Remove')}</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
       ) : (
-        <View className="border border-dashed border-border/90 rounded-2xl p-4 bg-card/60 items-center justify-center gap-3">
+        <View className="border border-dashed border-input rounded-2xl p-4 bg-card items-center justify-center gap-2">
           <TouchableOpacity
             onPress={handleTakePhoto}
             disabled={disabled || loading}
             activeOpacity={0.75}
-            className="w-full flex-row items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary/10 border border-primary/25 active:bg-primary/20"
+            className="w-full min-h-control flex-row items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary/10 border border-primary/25"
             accessibilityRole="button"
             accessibilityLabel="Capture Visitor Photo with Live Camera"
           >
-            <Camera size={18} className="text-primary" />
-            <Text className="text-xs sm:text-sm font-bold text-primary">
+            <Camera size={18} className="text-primary-ink" />
+            <Text className="text-sm font-bold text-primary-ink">
               {t('take_live_visitor_photo', 'Take Live Photo at Gate')}
             </Text>
           </TouchableOpacity>
@@ -169,7 +171,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
             onPress={handlePickFromGallery}
             disabled={disabled || loading}
             activeOpacity={0.7}
-            className="flex-row items-center gap-1.5"
+            className="min-h-touch flex-row items-center gap-1.5 px-2"
             accessibilityRole="button"
             accessibilityLabel="Choose from Gallery"
           >

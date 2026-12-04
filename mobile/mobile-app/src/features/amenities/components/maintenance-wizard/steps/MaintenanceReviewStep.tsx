@@ -60,9 +60,9 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Review Summary Card */}
-      <View className="bg-card border border-border rounded-2xl p-4 gap-3.5">
+      <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3.5">
         <View className="flex-row items-center gap-2 pb-2 border-b border-border/50">
-          <CheckCircle2 size={16} className="text-emerald-500" />
+          <CheckCircle2 size={16} className="text-success" />
           <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
             Upkeep Specifications Summary
           </Text>
@@ -87,7 +87,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
             <Text className="text-sm font-bold text-foreground">
               {title || 'Routine Maintenance'}
             </Text>
-            <Text className="text-[11px] font-semibold text-primary capitalize">
+            <Text className="text-2xs font-semibold text-primary-ink capitalize">
               Category: {maintenanceType?.toLowerCase() || 'general'}
             </Text>
           </View>
@@ -142,7 +142,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
       </View>
 
       {/* Auto-Cancel Conflicts Toggle */}
-      <View className="bg-card border border-border rounded-2xl p-3.5 gap-2">
+      <View className="rounded-2xl border border-border/60 bg-card p-3.5 shadow-xs gap-2">
         <ToggleSwitch
           label="Auto-Cancel Conflicting Bookings"
           description="Automatically cancel any resident reservations overlapping with this window and notify residents"
@@ -150,9 +150,9 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
           onValueChange={onToggleAutoCancel}
         />
         {autoCancelBookings && (
-          <View className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl flex-row items-center gap-2 mt-1">
-            <ShieldAlert size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
-            <Text className="text-[11px] text-amber-700 dark:text-amber-300 flex-1">
+          <View className="p-2.5 bg-warning-soft border border-warning/20 rounded-xl flex-row items-center gap-2 mt-1">
+            <ShieldAlert size={14} className="text-warning shrink-0" />
+            <Text className="text-2xs text-warning flex-1">
               Existing conflicting reservations will be cancelled and slots unblocked upon confirmation.
             </Text>
           </View>

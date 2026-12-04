@@ -3,6 +3,7 @@ import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Zap, ZapOff } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
+import { brand } from '@/lib/theme/tokens';
 
 export type FlashMode = 'off' | 'on';
 
@@ -43,29 +44,31 @@ export const FlashlightToggle = ({
     }
   };
 
+  // White-on-dark is intentional: these controls float over the live camera feed.
   // 1. Segmented Control [ OFF | ON ]
   if (variant === 'segmented') {
     return (
       <View
-        className={cn(
-          'flex-row items-center bg-black/80 dark:bg-black/90 p-1 rounded-full border border-white/20 shadow-lg',
-          className
-        )}
+        accessibilityRole="radiogroup"
+        className={cn('flex-row items-center rounded-full bg-black/70 p-1', className)}
       >
         {/* OFF */}
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => handleSelectMode('off')}
+          hitSlop={{ top: 6, bottom: 6, left: 4 }}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: currentMode === 'off' }}
           className={cn(
-            'flex-row items-center gap-1.5 px-3 py-1.5 rounded-full',
-            currentMode === 'off' ? 'bg-slate-700 shadow-sm' : 'opacity-70'
+            'min-h-8 flex-row items-center gap-1.5 rounded-full px-3',
+            currentMode === 'off' && 'bg-white/20'
           )}
         >
-          <ZapOff size={13} color={currentMode === 'off' ? '#ffffff' : '#94a3b8'} />
+          <ZapOff size={14} color={brand.white} opacity={currentMode === 'off' ? 1 : 0.6} />
           <Text
             className={cn(
-              'text-[11px] font-bold tracking-wider',
-              currentMode === 'off' ? 'text-white' : 'text-slate-400'
+              'text-micro font-bold uppercase tracking-widest',
+              currentMode === 'off' ? 'text-white' : 'text-white/60'
             )}
           >
             OFF
@@ -76,20 +79,24 @@ export const FlashlightToggle = ({
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => handleSelectMode('on')}
+          hitSlop={{ top: 6, bottom: 6, right: 4 }}
+          accessibilityRole="radio"
+          accessibilityState={{ selected: currentMode === 'on' }}
           className={cn(
-            'flex-row items-center gap-1.5 px-3 py-1.5 rounded-full',
-            currentMode === 'on' ? 'bg-amber-400 shadow-sm' : 'opacity-70'
+            'min-h-8 flex-row items-center gap-1.5 rounded-full px-3',
+            currentMode === 'on' && 'bg-primary'
           )}
         >
           <Zap
-            size={13}
-            color={currentMode === 'on' ? '#000000' : '#94a3b8'}
-            fill={currentMode === 'on' ? '#000000' : 'transparent'}
+            size={14}
+            color={currentMode === 'on' ? brand.navy : brand.white}
+            fill={currentMode === 'on' ? brand.navy : 'transparent'}
+            opacity={currentMode === 'on' ? 1 : 0.6}
           />
           <Text
             className={cn(
-              'text-[11px] font-extrabold tracking-wider',
-              currentMode === 'on' ? 'text-black' : 'text-slate-400'
+              'text-micro font-bold uppercase tracking-widest',
+              currentMode === 'on' ? 'text-primary-foreground' : 'text-white/60'
             )}
           >
             ON
@@ -104,30 +111,24 @@ export const FlashlightToggle = ({
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={handleCycleNext}
+      hitSlop={6}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: currentMode === 'on' }}
       className={cn(
-        'flex-row items-center justify-center rounded-full px-3.5 py-1.5 border shadow-md',
-        currentMode === 'on'
-          ? 'border-amber-300 bg-amber-400 shadow-amber-500/30'
-          : 'border-white/25 bg-black/75 shadow-black/40',
+        'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-3.5',
+        currentMode === 'on' ? 'bg-primary' : 'bg-black/70',
         className
       )}
     >
-      <View
-        className={cn(
-          'mr-1.5 h-5 w-5 items-center justify-center rounded-full',
-          currentMode === 'on' ? 'bg-black/15' : 'bg-white/10'
-        )}
-      >
-        {currentMode === 'on' ? (
-          <Zap size={12} color="#000000" fill="#000000" />
-        ) : (
-          <ZapOff size={12} color="#ffffff" />
-        )}
-      </View>
+      {currentMode === 'on' ? (
+        <Zap size={14} color={brand.navy} fill={brand.navy} />
+      ) : (
+        <ZapOff size={14} color={brand.white} />
+      )}
       <Text
         className={cn(
-          'text-[10px] font-black tracking-wider uppercase',
-          currentMode === 'on' ? 'text-black' : 'text-white'
+          'text-micro font-bold uppercase tracking-widest',
+          currentMode === 'on' ? 'text-primary-foreground' : 'text-white'
         )}
       >
         Flash: {currentMode}

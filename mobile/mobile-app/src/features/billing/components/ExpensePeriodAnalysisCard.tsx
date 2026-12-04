@@ -3,7 +3,6 @@ import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Card } from '@/components/common/Card';
 import { ProgressBar } from '@/components/common/ProgressBar';
-import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
   TrendingUp,
   TrendingDown,
@@ -80,23 +79,24 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
   const displayTitle = period === 'ALL_TIME' ? 'Category Spending' : `${periodLabel} Spending`;
 
   return (
-    <Card className="p-3.5 border border-border/80 shadow-xs mb-1">
+    <Card className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* Header Row: Whole card header is clickable */}
       <Pressable
         onPress={() => setExpanded(!expanded)}
         accessibilityRole="button"
         accessibilityLabel={expanded ? 'Collapse spending analysis' : 'Expand spending analysis'}
-        className="flex-row items-center justify-between gap-2"
+        accessibilityState={{ expanded }}
+        className="min-h-touch flex-row items-center justify-between gap-2 active:opacity-80"
       >
-        <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
-          <View className="size-8 rounded-xl bg-primary/10 items-center justify-center shrink-0">
-            <PieChart size={17} className="text-primary" />
+        <View className="flex-row items-center gap-3 flex-1 min-w-0">
+          <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+            <PieChart size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
+            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
               {displayTitle}
             </Text>
-            <Text className="text-[11px] text-muted-foreground" numberOfLines={1}>
+            <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {topCategory && !expanded
                 ? `Top: ${topCategory.category}`
                 : `${categories.length} ${categories.length === 1 ? 'category' : 'categories'} recorded`}
@@ -107,28 +107,20 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
         <View className="flex-row items-center gap-1.5 shrink-0">
           {hasComparison && (
             <View
-              className={`flex-row items-center gap-1 rounded-full px-2 py-0.5 ${
-                isUp
-                  ? 'bg-amber-500/10 border border-amber-500/20'
-                  : isDown
-                  ? 'bg-emerald-500/10 border border-emerald-500/20'
-                  : 'bg-muted border border-border'
+              className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${
+                isUp ? 'bg-warning-soft' : isDown ? 'bg-success-soft' : 'bg-muted'
               }`}
             >
               {isUp ? (
-                <TrendingUp size={11} className="text-amber-600 dark:text-amber-400" />
+                <TrendingUp size={12} className="text-warning" />
               ) : isDown ? (
-                <TrendingDown size={11} className="text-emerald-600 dark:text-emerald-400" />
+                <TrendingDown size={12} className="text-success" />
               ) : (
-                <Minus size={11} className="text-muted-foreground" />
+                <Minus size={12} className="text-muted-foreground" />
               )}
               <Text
-                className={`text-[10px] font-bold ${
-                  isUp
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : isDown
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-muted-foreground'
+                className={`text-2xs font-bold ${
+                  isUp ? 'text-warning' : isDown ? 'text-success' : 'text-muted-foreground'
                 }`}
               >
                 {Math.abs(comparison.percentageChange || 0)}%
@@ -136,11 +128,11 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
             </View>
           )}
 
-          <View className="size-7 rounded-lg items-center justify-center bg-muted/60">
+          <View className="size-8 rounded-full items-center justify-center bg-muted">
             {expanded ? (
-              <ChevronUp size={15} className="text-muted-foreground" />
+              <ChevronUp size={16} className="text-muted-foreground" />
             ) : (
-              <ChevronDown size={15} className="text-muted-foreground" />
+              <ChevronDown size={16} className="text-muted-foreground" />
             )}
           </View>
         </View>
@@ -148,15 +140,15 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
 
       {/* Expanded Breakdown Section */}
       {expanded && (
-        <View className="mt-4 pt-3 border-t border-border/60 gap-3.5">
+        <View className="mt-4 pt-4 border-t border-border gap-4">
           {topCategory && totalExpenses > 0 && (
-            <View className="flex-row items-center justify-between rounded-xl bg-muted/40 p-2.5 border border-border/40">
-              <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center justify-between rounded-xl bg-muted p-3">
+              <View className="flex-row items-center gap-2 flex-1 min-w-0">
                 <Layers size={14} className="text-primary" />
                 <Text className="text-xs text-muted-foreground font-medium">
                   Dominant Spend:
                 </Text>
-                <Text className="text-xs font-bold text-foreground">
+                <Text className="text-xs font-bold text-foreground flex-1 min-w-0" numberOfLines={1}>
                   {topCategory.category}
                 </Text>
               </View>
@@ -178,13 +170,13 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
                       >
                         {item.category}
                       </Text>
-                      <Text className="text-[10px] text-muted-foreground shrink-0">
+                      <Text className="text-2xs text-muted-foreground shrink-0">
                         ({item.count} {item.count === 1 ? 'bill' : 'bills'})
                       </Text>
                     </View>
                     <View className="flex-row items-center gap-1 shrink-0 ps-1">
                       <Text
-                        className="text-xs font-bold text-foreground"
+                        className="text-xs font-semibold text-foreground"
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.8}
@@ -197,7 +189,7 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
                   <ProgressBar
                     progress={item.percentage}
                     color={colorClass}
-                    className="h-1.5 bg-muted/70"
+                    className="h-1.5 bg-muted"
                   />
                 </View>
               );

@@ -61,20 +61,29 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
         />
 
         {/* Options */}
-        <ScrollView className="max-h-[55vh]" contentContainerClassName="gap-2 pb-2" showsVerticalScrollIndicator={false}>
+        <ScrollView className="max-h-[55vh]" contentContainerClassName="gap-2.5 pb-2" showsVerticalScrollIndicator={false}>
           <TouchableOpacity
             onPress={() => {
               onSelectVilla(undefined, 'All Villas', undefined, undefined);
               onClose();
             }}
-            className={`p-3.5 rounded-xl border flex-row items-center justify-between ${
-              !selectedVillaId ? 'bg-primary/10 border-primary' : 'bg-card border-border'
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityState={{ selected: !selectedVillaId }}
+            className={`min-h-[52px] flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+              !selectedVillaId ? 'border-primary bg-primary/10' : 'border-border/60 bg-card'
             }`}
           >
-            <Text className={`text-sm font-semibold ${!selectedVillaId ? 'text-primary' : 'text-foreground'}`}>
-              All Villas & Common Areas
-            </Text>
-            {!selectedVillaId && <Check size={16} className="text-primary" />}
+            <View className="flex-1 min-w-0 flex-row items-center gap-3">
+              <Building2 size={18} className={!selectedVillaId ? 'text-primary' : 'text-muted-foreground'} />
+              <Text
+                className={`flex-1 text-sm font-semibold ${!selectedVillaId ? 'text-primary-ink' : 'text-foreground'}`}
+                numberOfLines={2}
+              >
+                All Villas & Common Areas
+              </Text>
+            </View>
+            {!selectedVillaId && <Check size={18} className="text-primary" />}
           </TouchableOpacity>
 
           {filteredVillas.map((villa) => {
@@ -82,7 +91,12 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
             const isExpanded = expandedVillaId === villa.id || search.trim().length > 0;
 
             return (
-              <View key={villa.id} className="bg-card border border-border rounded-xl overflow-hidden">
+              <View
+                key={villa.id}
+                className={`overflow-hidden rounded-2xl border bg-card ${
+                  isVillaSelected ? 'border-primary' : 'border-border/60'
+                }`}
+              >
                 {/* Villa Header Row */}
                 <TouchableOpacity
                   onPress={() => {
@@ -93,32 +107,38 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                     onSelectVilla(villa.id, villa.name, primaryRes.id, `${primaryRes.name} (${villa.name})`);
                     onClose();
                   }}
-                  className={`p-3.5 flex-row items-center justify-between ${
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isVillaSelected }}
+                  className={`min-h-[56px] flex-row items-center justify-between gap-3 px-4 py-3 ${
                     isVillaSelected ? 'bg-primary/5' : ''
                   }`}
                 >
-                  <View className="flex-1">
-                    <Text className="text-sm font-bold text-foreground">{villa.name}</Text>
+                  <View className="flex-1 min-w-0">
+                    <Text className="text-sm font-bold text-foreground" numberOfLines={1}>{villa.name}</Text>
                     {villa.residents.length > 0 && (
-                      <Text className="text-xs text-muted-foreground mt-0.5">
+                      <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                         {villa.residents.length} Resident occupant{villa.residents.length > 1 ? 's' : ''} tied to unit
                       </Text>
                     )}
                   </View>
                   <View className="flex-row items-center gap-2">
-                    {isVillaSelected && <Check size={16} className="text-primary" />}
+                    {isVillaSelected && <Check size={18} className="text-primary" />}
                     {villa.residents.length > 0 ? (
                       <TouchableOpacity
                         onPress={(e) => {
                           e.stopPropagation();
                           setExpandedVillaId(expandedVillaId === villa.id ? null : villa.id);
                         }}
-                        className="p-1 rounded-lg bg-muted/60"
+                        activeOpacity={0.7}
+                        hitSlop={6}
+                        className="h-9 w-9 items-center justify-center rounded-lg bg-muted"
                         accessibilityRole="button"
                         accessibilityLabel="Toggle resident hosts"
+                        accessibilityState={{ expanded: isExpanded }}
                       >
                         <ChevronRight
-                          size={16}
+                          size={18}
                           className={`text-muted-foreground ${isExpanded ? 'rotate-90' : ''}`}
                         />
                       </TouchableOpacity>
@@ -128,8 +148,8 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
 
                 {/* Residents Sub-List */}
                 {isExpanded && villa.residents.length > 0 && (
-                  <View className="bg-muted/40 border-t border-border/50 p-2 gap-1.5">
-                    <Text className="text-[10px] font-bold text-muted-foreground uppercase px-2 pt-1">
+                  <View className="gap-1.5 border-t border-border bg-muted p-2.5">
+                    <Text className="px-1.5 pt-0.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                       Select Specific Resident Host:
                     </Text>
                     {villa.residents.map((resident) => {
@@ -146,29 +166,33 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                             );
                             onClose();
                           }}
-                          className={`p-2.5 rounded-lg border flex-row items-center justify-between ${
-                            isResSelected
-                              ? 'bg-primary/10 border-primary'
-                              : 'bg-card border-border/70'
+                          activeOpacity={0.8}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: isResSelected }}
+                          className={`min-h-[48px] flex-row items-center justify-between gap-2 rounded-xl px-3 py-2 ${
+                            isResSelected ? 'bg-primary/10' : 'bg-card'
                           }`}
                         >
-                          <View className="flex-row items-center gap-2.5 flex-1">
-                            <View className="w-7 h-7 rounded-full bg-primary/10 items-center justify-center">
-                              <User size={14} className="text-primary" />
+                          <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+                            <View className="h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                              <User size={16} className="text-primary" />
                             </View>
-                            <View className="flex-1">
-                              <Text className={`text-xs font-semibold ${isResSelected ? 'text-primary' : 'text-foreground'}`}>
+                            <View className="flex-1 min-w-0">
+                              <Text
+                                className={`text-xs font-semibold ${isResSelected ? 'text-primary-ink' : 'text-foreground'}`}
+                                numberOfLines={1}
+                              >
                                 {resident.name}
                               </Text>
-                              <Text className="text-[10px] text-muted-foreground">
+                              <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                                 {resident.type} {resident.phone ? `• ${resident.phone}` : ''}
                               </Text>
                             </View>
                           </View>
                           {isResSelected ? (
-                            <Check size={14} className="text-primary" />
+                            <Check size={16} className="text-primary" />
                           ) : (
-                            <Text className="text-[10px] font-bold text-primary">Select Host</Text>
+                            <Text className="text-2xs font-bold text-primary-ink">Select Host</Text>
                           )}
                         </TouchableOpacity>
                       );
@@ -180,8 +204,8 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
           })}
         </ScrollView>
 
-        <Button variant="outline" onPress={onClose} className="h-11 rounded-xl">
-          <Text className="text-xs font-semibold text-foreground">Cancel</Text>
+        <Button variant="outline" onPress={onClose}>
+          <Text className="text-sm font-semibold text-foreground">Cancel</Text>
         </Button>
       </View>
     </BottomSheet>

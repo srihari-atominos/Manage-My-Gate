@@ -35,11 +35,12 @@ export const FinancialSuiteBannerCard: React.FC<FinancialSuiteBannerCardProps> =
         activeOpacity={0.92}
         onPress={handlePress}
         disabled={!onExplorePress}
+        accessibilityRole="button"
         style={{ width: cardWidth, alignSelf: 'center' }}
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="rounded-3xl overflow-hidden border border-border/70 shadow-xs bg-card relative self-center"
+          className="rounded-3xl overflow-hidden border border-border/60 shadow-xs bg-card relative self-center"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_financial.png')}
@@ -56,30 +57,30 @@ export const FinancialSuiteBannerCard: React.FC<FinancialSuiteBannerCardProps> =
         <View className="flex-row items-center justify-between gap-2 mt-2 px-1">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/billing/wallet' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="flex-1 min-h-touch flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/60 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Open Digital Wallet"
           >
-            <Wallet size={14} className="text-emerald-600 dark:text-emerald-400" />
-            <Text className="text-xs font-bold text-foreground">Wallet</Text>
+            <Wallet size={14} className="text-success" />
+            <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>Wallet</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/billing/my-dues' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="flex-1 min-h-touch flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/60 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Open Dues & Payments"
           >
             <CreditCard size={14} className="text-primary" />
-            <Text className="text-xs font-bold text-foreground">Payments</Text>
+            <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>Payments</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/billing/history' as any)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/70 shadow-2xs"
+            className="flex-1 min-h-touch flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-card border border-border/60 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Open Financial History"
           >
-            <History size={14} className="text-indigo-600 dark:text-indigo-400" />
-            <Text className="text-xs font-bold text-foreground">History</Text>
+            <History size={14} className="text-info" />
+            <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>History</Text>
           </TouchableOpacity>
         </View>
       )}

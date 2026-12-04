@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
 import { cn } from '../../lib/utils';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import { motion } from '@/lib/theme/tokens';
 
 export interface ExpandableItemProps {
   title: string;
@@ -23,27 +25,29 @@ export const ExpandableItem = ({
   // Here we use a simpler opacity/display toggle structure with Reanimated
   const animatedStyle = useAnimatedStyle(() => {
     return {
-      opacity: withTiming(expanded ? 1 : 0, { duration: 200 }),
+      opacity: withTiming(expanded ? 1 : 0, { duration: motion.duration.fast }),
     };
   });
 
   return (
-    <View className="mb-3 overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+    <View className="mb-3 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
       <Pressable
         onPress={() => setExpanded(!expanded)}
-        className="flex-row items-center justify-between p-4"
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        className="min-h-touch flex-row items-center justify-between gap-3 p-4 active:bg-muted"
       >
-        <View className="flex-1 pe-4">
-          <Text className="text-[15px] font-semibold font-sans text-foreground">
+        <View className="min-w-0 flex-1">
+          <Text skipTranslate className="text-base font-semibold text-foreground">
             {title}
           </Text>
           {Boolean(subtitle) && (
-            <Text className="mt-0.5 text-xs font-sans text-muted-foreground">
+            <Text skipTranslate className="mt-0.5 text-xs font-medium text-muted-foreground">
               {subtitle}
             </Text>
           )}
         </View>
-        <View className="ms-2 rounded-full bg-secondary p-2 border border-border">
+        <View className="h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted">
           {expanded ? (
             <ChevronUp size={16} className="text-muted-foreground" />
           ) : (
@@ -51,9 +55,9 @@ export const ExpandableItem = ({
           )}
         </View>
       </Pressable>
-      
+
       {expanded && (
-        <Animated.View style={animatedStyle} className="border-t border-border/60 p-4 pt-3">
+        <Animated.View style={animatedStyle} className="border-t border-border p-4 pt-3">
           {children}
         </Animated.View>
       )}

@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { MOCK_CAB_PROVIDERS } from '../../mocks/visitorMocks';
@@ -18,8 +20,9 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
   customProviderName,
   onCustomProviderChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4">
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Select Cab / Auto Provider
@@ -33,10 +36,11 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
         {MOCK_CAB_PROVIDERS.map((provider) => {
           const isSelected = selectedProvider === provider.id;
           return (
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               key={provider.id}
               onPress={() => onSelectProvider(provider.id)}
-              activeOpacity={0.7}
               className={`w-[47%] p-4 rounded-2xl border items-center justify-center gap-2 ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
@@ -48,24 +52,24 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
               </View>
               <Text
                 className={`text-sm font-bold text-center ${
-                  isSelected ? 'text-primary' : 'text-foreground'
+                  isSelected ? 'text-primary-ink' : 'text-foreground'
                 }`}
               >
                 {provider.label}
               </Text>
               {isSelected ? (
                 <View className="w-5 h-5 rounded-full bg-primary items-center justify-center">
-                  <Check size={12} color="#fff" />
+                  <Check size={12} className="text-primary-foreground" />
                 </View>
               ) : null}
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>
 
       {selectedProvider === 'other' && (
         <View className="gap-2 bg-card border border-primary/40 rounded-2xl p-4 mt-1">
-          <Text className="text-xs font-bold text-primary">Specify Cab / Taxi Brand Name</Text>
+          <Text className="text-xs font-bold text-primary-ink">Specify Cab / Taxi Brand Name</Text>
           <Input
             placeholder="e.g. BluSmart, Meru Cabs, Local City Taxi"
             value={customProviderName || ''}

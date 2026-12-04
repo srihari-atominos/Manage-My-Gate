@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { Icon } from '@/components/ui/icon';
@@ -28,78 +28,70 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
   const hasItems = Array.isArray(items) && items.length > 0;
 
   return (
-    <View className="p-5 mb-5 bg-card border border-border/50 rounded-2xl">
+    <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* Header */}
-      <View className="flex-row items-center gap-2.5 mb-1">
-        <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center">
-          <Icon as={PieChart} size={18} className="text-primary" />
+      <View className="mb-1 flex-row items-center gap-3">
+        <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+          <Icon as={PieChart} size={20} className="text-primary" />
         </View>
-        <Text className="text-base font-bold text-foreground font-sans tracking-tight">
+        <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
           Category Breakdown
         </Text>
       </View>
 
       {/* Total for Selected Tab */}
-      <Text className="text-xs text-muted-foreground mb-4 ms-0.5">
+      <Text className="mb-4 mt-2 text-xs font-medium text-muted-foreground">
         Total {isExpense ? 'expenses' : 'collections'}:{' '}
         <Text className="text-xs font-bold text-foreground">{formatINR(currentTotal)}</Text>
       </Text>
 
       {/* Pill Segmented Switch */}
-      <View className="flex-row p-1 bg-muted/40 rounded-full border border-border/50 mb-3">
-        <TouchableOpacity
+      <View className="mb-3 flex-row rounded-full bg-muted p-1">
+        <Pressable
           onPress={() => setActiveTab('expense')}
-          activeOpacity={0.7}
           accessibilityRole="tab"
           accessibilityState={{ selected: isExpense }}
           accessibilityLabel="Expenses tab"
-          className={`flex-1 py-2 items-center rounded-full flex-row justify-center gap-1.5 transition-all ${
-            isExpense
-              ? 'bg-card shadow-xs border border-border/60'
-              : 'opacity-70'
+          className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-2 ${
+            isExpense ? 'bg-card shadow-xs' : ''
           }`}>
           <Icon
             as={ArrowUpRight}
-            size={12}
-            className={isExpense ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground'}
+            size={14}
+            className={isExpense ? 'text-danger' : 'text-muted-foreground'}
           />
           <Text
-            className={`text-xs font-semibold ${
-              isExpense ? 'text-foreground font-bold' : 'text-muted-foreground'
-            }`}>
+            numberOfLines={1}
+            className={`text-xs ${isExpense ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground'}`}>
             Expenses ({expenseBreakdown?.length || 0})
           </Text>
-        </TouchableOpacity>
+        </Pressable>
 
-        <TouchableOpacity
+        <Pressable
           onPress={() => setActiveTab('income')}
-          activeOpacity={0.7}
           accessibilityRole="tab"
           accessibilityState={{ selected: !isExpense }}
           accessibilityLabel="Income sources tab"
-          className={`flex-1 py-2 items-center rounded-full flex-row justify-center gap-1.5 transition-all ${
-            !isExpense
-              ? 'bg-card shadow-xs border border-border/60'
-              : 'opacity-70'
+          className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-2 ${
+            !isExpense ? 'bg-card shadow-xs' : ''
           }`}>
           <Icon
             as={ArrowDownLeft}
-            size={12}
-            className={!isExpense ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}
+            size={14}
+            className={!isExpense ? 'text-success' : 'text-muted-foreground'}
           />
           <Text
-            className={`text-xs font-semibold ${
-              !isExpense ? 'text-foreground font-bold' : 'text-muted-foreground'
-            }`}>
+            numberOfLines={1}
+            className={`text-xs ${!isExpense ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground'}`}>
             Collections ({incomeBreakdown?.length || 0})
           </Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* Category List */}
       {!hasItems ? (
-        <View className="py-8 px-4 items-center justify-center bg-muted/15 rounded-xl border border-dashed border-border/60">
-          <Text className="text-sm text-center text-muted-foreground font-medium">
+        <View className="items-center justify-center rounded-xl bg-muted px-4 py-8">
+          <Text className="text-center text-sm font-medium text-muted-foreground">
             {isExpense
               ? 'No expense disbursements recorded for this period.'
               : 'No collections recorded for this period.'}
@@ -117,31 +109,28 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
             return (
               <View
                 key={`${name}-${index}`}
-                className={`py-3 ${!isLast ? 'border-b border-border/30' : ''}`}>
-                <View className="flex-row justify-between items-center mb-2">
+                className={`py-3 ${!isLast ? 'border-b border-border' : ''}`}>
+                <View className="mb-2 flex-row items-center justify-between">
                   <Text
-                    className="text-sm font-medium text-foreground flex-1 me-2 font-sans"
+                    className="me-2 min-w-0 flex-1 text-sm font-medium text-foreground"
                     numberOfLines={1}>
                     {name}
                   </Text>
-                  <View className="flex-row items-center gap-1.5 shrink-0">
-                    <Text
-                      className={`text-xs font-bold ${
-                        isExpense
-                          ? 'text-foreground'
-                          : isNegative
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-emerald-700 dark:text-emerald-400'
-                      }`}>
-                      {formatINR(amount)}
-                    </Text>
-
-                  </View>
+                  <Text
+                    className={`shrink-0 text-sm font-semibold ${
+                      isExpense
+                        ? 'text-foreground'
+                        : isNegative
+                        ? 'text-danger'
+                        : 'text-success'
+                    }`}>
+                    {formatINR(amount)}
+                  </Text>
                 </View>
                 <ProgressBar
                   progress={Math.max(0, Math.min(100, percentage))}
-                  color={isExpense ? 'bg-slate-500 dark:bg-slate-400' : 'bg-emerald-500'}
-                  className="h-1.5 w-full bg-muted/60 rounded-full border border-border/30"
+                  color={isExpense ? 'bg-muted-foreground' : 'bg-success'}
+                  className="h-1.5 w-full rounded-full bg-muted"
                   barClassName="rounded-full"
                 />
               </View>

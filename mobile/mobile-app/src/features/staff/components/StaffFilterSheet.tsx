@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/common/Chip';
@@ -33,8 +33,8 @@ export const StaffFilterSheet: React.FC<StaffFilterSheetProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title="Filter Staff Registry">
       <View className="px-1 py-1">
         {/* Department Section */}
-        <View className="mb-5">
-          <Text className="text-sm font-semibold text-foreground mb-2.5">Department</Text>
+        <View className="mb-6">
+          <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Department</Text>
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label="All Departments"
@@ -53,8 +53,8 @@ export const StaffFilterSheet: React.FC<StaffFilterSheetProps> = ({
         </View>
 
         {/* Staff Type Section */}
-        <View className="mb-5">
-          <Text className="text-sm font-semibold text-foreground mb-2.5">Staff Type</Text>
+        <View className="mb-6">
+          <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Staff Type</Text>
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label="All Types"
@@ -73,8 +73,8 @@ export const StaffFilterSheet: React.FC<StaffFilterSheetProps> = ({
         </View>
 
         {/* Status Section */}
-        <View className="mb-5">
-          <Text className="text-sm font-semibold text-foreground mb-2.5">Status</Text>
+        <View className="mb-6">
+          <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Status</Text>
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label="All Statuses"
@@ -93,7 +93,7 @@ export const StaffFilterSheet: React.FC<StaffFilterSheetProps> = ({
         </View>
 
         {/* Actions */}
-        <View className="flex-row gap-3 pt-2 border-t border-border/60">
+        <View className="flex-row gap-3 border-t border-border/60 pt-4">
           <Button variant="outline" className="flex-1" onPress={onReset}>
             Reset Filters
           </Button>

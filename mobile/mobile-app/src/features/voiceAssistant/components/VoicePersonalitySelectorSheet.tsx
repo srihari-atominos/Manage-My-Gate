@@ -3,12 +3,11 @@ import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
+import { useTheme } from '@/lib/theme/useTheme';
 import {
-  Sparkles,
   Play,
   Check,
   Volume2,
-  CheckCircle2,
   Bot,
 } from 'lucide-react-native';
 import {
@@ -33,6 +32,7 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
   onPreviewVoice,
   presets = VOICE_PRESETS,
 }) => {
+  const { colors } = useTheme();
   const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
 
   const handlePreview = (preset: VoicePreset) => {
@@ -58,12 +58,12 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
     >
       <View className="flex-1 w-full pb-6">
         <View className="mb-3 px-1">
-          <Text className="text-xs text-muted-foreground leading-relaxed">
+          <Text className="text-xs font-medium leading-snug text-muted-foreground">
             Select the voice persona, pacing, and tone used when NAHOM speaks updates and summaries.
           </Text>
         </View>
 
-        <View className="gap-2.5">
+        <View className="gap-3">
           {presets.map((preset) => {
             const isSelected = preset.id === selectedVoiceId;
             const isPreviewing = previewingVoiceId === preset.id;
@@ -75,41 +75,40 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                 accessibilityRole="button"
                 accessibilityLabel={`Select ${preset.name} voice`}
                 testID={`voice-preset-${preset.id}`}
-                className={`p-3.5 rounded-2xl border transition-all ${
+                accessibilityState={{ selected: isSelected }}
+                className={`rounded-2xl border p-4 ${
                   isSelected
-                    ? 'bg-primary/5 border-primary/60 shadow-2xs'
-                    : 'bg-card border-border/70 active:bg-secondary/40'
+                    ? 'border-primary bg-secondary'
+                    : 'border-border/60 bg-card active:bg-muted'
                 }`}
               >
                 {/* Top Row: Icon, Voice Name, Gender Badge & Selection Indicator */}
-                <View className="flex-row items-center justify-between mb-1.5">
-                  <View className="flex-row items-center gap-2 flex-1 me-2">
+                <View className="mb-2 flex-row items-center justify-between">
+                  <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                     <View
-                      className={`size-8 rounded-full items-center justify-center ${
-                        isSelected ? 'bg-primary text-primary-foreground' : 'bg-secondary'
+                      className={`h-11 w-11 items-center justify-center rounded-xl ${
+                        isSelected ? 'bg-navy' : 'bg-muted'
                       }`}
                     >
                       <Bot
-                        size={16}
-                        className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}
+                        size={20}
+                        color={isSelected ? colors.primary : colors.mutedForeground}
                       />
                     </View>
-                    <View className="flex-1">
-                      <View className="flex-row items-center gap-1.5 flex-wrap">
+                    <View className="min-w-0 flex-1">
+                      <View className="flex-row flex-wrap items-center gap-1.5">
                         <Text
-                          className={`text-sm font-bold ${
-                            isSelected ? 'text-primary' : 'text-foreground'
-                          }`}
+                          className="text-sm font-bold text-foreground"
                         >
                           {preset.name}
                         </Text>
-                        <View className="bg-secondary/80 px-1.5 py-0.5 rounded-md border border-border/40">
-                          <Text className="text-[10px] font-semibold text-muted-foreground capitalize">
+                        <View className="rounded-md bg-muted px-1.5 py-0.5">
+                          <Text className="text-2xs font-semibold capitalize text-muted-foreground">
                             {preset.gender}
                           </Text>
                         </View>
                       </View>
-                      <Text className="text-[11px] font-medium text-muted-foreground mt-0.5">
+                      <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
                         {preset.tone} • {preset.rate}x pacing
                       </Text>
                     </View>
@@ -118,27 +117,26 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                   {/* Active Selection Checkmark */}
                   {isSelected && (
                     <View className="size-6 rounded-full bg-primary items-center justify-center">
-                      <Check size={14} className="text-primary-foreground" />
+                      <Check size={14} color={colors.onPrimary} strokeWidth={3} />
                     </View>
                   )}
                 </View>
 
                 {/* Description */}
-                <Text className="text-xs text-muted-foreground/90 mb-3 ps-1">
+                <Text className="mb-3 text-xs font-medium leading-snug text-muted-foreground">
                   {preset.description}
                 </Text>
 
                 {/* Bottom Row: Audition Sample Audio Button & Selection Pill */}
-                <View className="flex-row items-center justify-between pt-2 border-t border-border/40">
+                <View className="flex-row items-center justify-between gap-2 border-t border-border pt-3">
                   <Pressable
                     onPress={(e) => {
                       e.stopPropagation();
                       handlePreview(preset);
                     }}
-                    className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl border ${
-                      isPreviewing
-                        ? 'bg-primary/10 border-primary/40'
-                        : 'bg-secondary/70 border-border/50 active:bg-secondary'
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    className={`min-h-[36px] flex-row items-center gap-1.5 rounded-lg px-3 active:opacity-80 ${
+                      isPreviewing ? 'bg-primary/10' : 'bg-muted'
                     }`}
                     accessibilityRole="button"
                     accessibilityLabel={`Audition ${preset.name} sample audio`}
@@ -146,12 +144,12 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                   >
                     {isPreviewing ? (
                       <>
-                        <Volume2 size={13} className="text-primary animate-pulse" />
-                        <Text className="text-xs font-semibold text-primary">Playing...</Text>
+                        <Volume2 size={14} color={colors.primary} />
+                        <Text className="text-xs font-semibold text-primary-ink">Playing...</Text>
                       </>
                     ) : (
                       <>
-                        <Play size={12} className="text-foreground" fill="currentColor" />
+                        <Play size={12} color={colors.foreground} fill={colors.foreground} />
                         <Text className="text-xs font-semibold text-foreground">Audition Voice</Text>
                       </>
                     )}
@@ -159,17 +157,16 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
 
                   <Pressable
                     onPress={() => handleSelect(preset)}
-                    className={`px-3 py-1.5 rounded-xl ${
-                      isSelected
-                        ? 'bg-primary/15 border border-primary/30'
-                        : 'bg-secondary border border-border/60 active:bg-secondary/80'
+                    hitSlop={{ top: 4, bottom: 4 }}
+                    className={`min-h-[36px] justify-center rounded-lg px-3 active:opacity-80 ${
+                      isSelected ? 'bg-primary/10' : 'border border-border bg-card'
                     }`}
                     accessibilityRole="button"
                     accessibilityLabel={isSelected ? 'Currently selected voice' : `Select ${preset.name}`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        isSelected ? 'text-primary' : 'text-muted-foreground'
+                        isSelected ? 'text-primary-ink' : 'text-foreground'
                       }`}
                     >
                       {isSelected ? 'Active Voice' : 'Select'}
@@ -186,7 +183,7 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
           <Button
             variant="default"
             onPress={onClose}
-            className="w-full rounded-xl"
+            className="w-full"
             testID="voice-personality-close-button"
           >
             Apply & Done

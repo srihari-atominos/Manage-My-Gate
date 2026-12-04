@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { cn } from '../../lib/utils';
 
 export interface FunnelStep {
@@ -21,8 +22,8 @@ export const ConversionFunnelView = ({
   const maxVal = steps.length > 0 ? Math.max(...steps.map(s => s.value)) : 1;
 
   return (
-    <View className={cn('rounded-2xl border border-border bg-card p-4 shadow-xs', className)}>
-      <Text className="mb-6 text-xs font-semibold font-sans text-muted-foreground uppercase tracking-wider">
+    <View className={cn('rounded-2xl border border-border/60 bg-card p-4 shadow-xs', className)}>
+      <Text skipTranslate className="mb-4 text-micro font-bold uppercase tracking-widest text-muted-foreground">
         {title}
       </Text>
       
@@ -30,22 +31,22 @@ export const ConversionFunnelView = ({
         {steps.map((step, index) => {
           const widthPercent = Math.max((step.value / maxVal) * 100, 10);
           return (
-            <View key={index} className="w-full mb-3 items-center">
+            <View key={index} className="mb-2 w-full items-center">
               <View 
-                className="bg-emerald-500 rounded-md h-8 flex-row items-center justify-between px-3"
+                className="h-9 flex-row items-center justify-between gap-2 rounded-lg bg-primary px-3"
                 style={{ width: `${widthPercent}%` }}
               >
                 {widthPercent > 30 && (
-                  <Text className="text-xs font-semibold text-white truncate max-w-[60%]">
+                  <Text skipTranslate numberOfLines={1} className="min-w-0 flex-1 text-xs font-semibold text-primary-foreground">
                     {step.label}
                   </Text>
                 )}
-                <Text className="text-xs font-bold font-mono text-white">
+                <Text skipTranslate className="text-xs font-bold text-primary-foreground">
                   {step.value}
                 </Text>
               </View>
               {widthPercent <= 30 && (
-                <Text className="mt-1 text-xs text-slate-500">
+                <Text skipTranslate className="mt-1 text-2xs font-medium text-muted-foreground">
                   {step.label}
                 </Text>
               )}

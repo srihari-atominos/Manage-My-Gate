@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, Alert, TouchableOpacity } from 'react-native';
+import { View, Alert } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
-import { Icon } from '@/components/ui/icon';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Button } from '@/components/ui/button';
-import { UserPlus, UserCheck, Phone, Mail, Building2, Send } from 'lucide-react-native';
+import { Send } from 'lucide-react-native';
 import { TechnicianData } from '../services/technicianService';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
@@ -107,8 +106,8 @@ export const InviteStaffVendorSheet: React.FC<InviteStaffVendorSheetProps> = ({
       onClose={onClose}
       title={technician ? `Edit ${technician.name}` : 'Invite New Staff or Vendor'}
     >
-      <View className="px-1 py-1">
-        <Text className="text-xs text-muted-foreground mb-3">
+      <View className="pb-2">
+        <Text className="mb-3 text-xs font-medium text-muted-foreground">
           {technician
             ? 'Update technician contact info, trade specialization, or active status.'
             : 'Fill details to add or invite a new technician or external agency vendor.'}
@@ -171,7 +170,7 @@ export const InviteStaffVendorSheet: React.FC<InviteStaffVendorSheetProps> = ({
           onValueChange={(val) => setType(val as any)}
         />
 
-        <Text className="text-sm font-medium text-foreground mt-3 mb-2">Staff Category</Text>
+        <Text className="mb-2 mt-3 text-xs font-semibold text-foreground">Staff Category</Text>
         <RadioGroup
           options={STAFF_CATEGORY_OPTIONS}
           value={staffCategory}
@@ -202,26 +201,9 @@ export const InviteStaffVendorSheet: React.FC<InviteStaffVendorSheetProps> = ({
           onValueChange={(val) => setStatus(val as any)}
         />
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleSubmit}
-          disabled={isSubmitting}
-          style={{
-            backgroundColor: '#2563eb', // solid bright blue
-            paddingVertical: 14,
-            paddingHorizontal: 16,
-            borderRadius: 14,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: 16,
-          }}
-        >
-          <Icon as={Send} size={16} color="#ffffff" style={{ marginRight: 8 }} />
-          <Text style={{ color: '#ffffff', fontWeight: 'bold', fontSize: 14 }}>
-            {isSubmitting ? 'Saving...' : technician ? 'Save Changes' : 'Send Invitation & Save'}
-          </Text>
-        </TouchableOpacity>
+        <Button variant="default" leftIcon={Send} onPress={handleSubmit} disabled={isSubmitting} className="mt-4">
+          {isSubmitting ? 'Saving...' : technician ? 'Save Changes' : 'Send Invitation & Save'}
+        </Button>
       </View>
     </BottomSheet>
   );

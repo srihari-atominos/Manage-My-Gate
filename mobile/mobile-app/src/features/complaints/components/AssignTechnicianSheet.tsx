@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -8,7 +8,9 @@ import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DatePicker } from '@/components/common/DatePicker';
-import { UserCheck, Users, ShieldAlert, Check, Phone, Wrench, Building2, Clock, Send, Star } from 'lucide-react-native';
+import { UserCheck, ShieldAlert, Check, Send } from 'lucide-react-native';
+import { PressableScale } from '@/lib/theme/motion';
+import { cn } from '@/lib/utils';
 import apiClient from '../../../services/apiClient';
 import { Complaint, AssignTechnicianPayload } from '../types';
 import { PhoneInput } from '@/components/forms/PhoneInput';
@@ -175,20 +177,46 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
       visible={visible}
       onClose={onClose}
       title={`Assign Ticket ${ticketNumber ? `#${ticketNumber}` : ''}`}
+      footer={
+        <View className="flex-row gap-2">
+          <Button
+            variant="outline"
+            className="flex-1"
+            onPress={onClose}
+            disabled={isSubmitting || loading}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="default"
+            className="flex-1"
+            leftIcon={Send}
+            onPress={handleAssignSubmit}
+            disabled={isSubmitting || loading}
+            loading={isSubmitting}
+            accessibilityLabel="Confirm and Dispatch Technician"
+          >
+            {isSubmitting ? 'Dispatching...' : 'Dispatch'}
+          </Button>
+        </View>
+      }
     >
-      <View className="px-1 py-1 pb-2">
+      <View className="gap-4 pb-2">
         {error && (
-          <View className="mb-3 p-3 bg-destructive/10 border border-destructive/20 rounded-xl flex-row items-center gap-2">
-            <Icon as={ShieldAlert} size={16} className="text-destructive shrink-0" />
-            <Text className="text-xs font-semibold text-destructive flex-1">{error}</Text>
+          <View
+            accessibilityRole="alert"
+            className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+          >
+            <Icon as={ShieldAlert} size={16} className="shrink-0 text-danger" />
+            <Text className="flex-1 text-xs font-semibold text-danger">{error}</Text>
           </View>
         )}
 
         {/* TICKET SUMMARY BANNER */}
-        <View className="bg-card border border-border rounded-xl p-3 mb-3 flex-row items-center justify-between">
-          <View className="flex-1 me-2">
-            <Text className="text-[10px] font-bold text-muted-foreground uppercase">Target Issue</Text>
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
+        <View className="flex-row items-center justify-between gap-3 rounded-xl bg-muted p-3">
+          <View className="min-w-0 flex-1">
+            <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">Target Issue</Text>
+            <Text className="mt-0.5 text-sm font-semibold text-foreground" numberOfLines={1}>
               {targetItem.title || 'Maintenance Request'}
             </Text>
           </View>
@@ -196,9 +224,9 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
         </View>
 
         {/* 1-TAP SEGMENTED STRATEGY CHIPS */}
-        <View className="mb-3 gap-1">
-          <Text className="text-xs font-bold text-muted-foreground uppercase">Assignment Strategy</Text>
-          <View className="flex-row gap-2 py-1">
+        <View className="gap-2">
+          <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Assignment Strategy</Text>
+          <View className="flex-row gap-2">
             {[
               { id: 'direct', label: 'Direct Staff' },
               { id: 'broadcast', label: 'Broadcast Pool' },
@@ -206,20 +234,23 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
             ].map((strat) => {
               const isCurrent = assignmentType === strat.id;
               return (
-                <TouchableOpacity
+                <PressableScale
                   key={strat.id}
-                  activeOpacity={0.8}
                   onPress={() => setAssignmentType(strat.id as any)}
-                  className={`flex-1 py-2 px-3 rounded-xl items-center justify-center border ${
-                    isCurrent
-                      ? 'bg-primary border-primary'
-                      : 'bg-card border-border'
-                  }`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isCurrent }}
+                  className={cn(
+                    'min-h-touch flex-1 items-center justify-center rounded-xl border px-2 py-2',
+                    isCurrent ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                  )}
                 >
-                  <Text className={`font-bold text-xs ${isCurrent ? 'text-primary-foreground' : 'text-foreground'}`}>
+                  <Text
+                    numberOfLines={2}
+                    className={cn('text-center text-xs font-semibold', isCurrent ? 'text-background' : 'text-foreground')}
+                  >
                     {strat.label}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -227,15 +258,15 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
 
         {/* 1. DIRECT INTERNAL STAFF SELECTION LIST */}
         {assignmentType === 'direct' && (
-          <View className="my-2 gap-2">
-            <Text className="text-xs font-bold text-muted-foreground uppercase">
+          <View className="gap-2">
+            <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               Select Staff Member ({targetItem.category || 'Maintenance'})
             </Text>
             {staffList.length === 0 ? (
-              <View className="bg-orange-50 border border-orange-200 p-4 rounded-xl items-center my-2">
-                <Icon as={ShieldAlert} size={24} color="#f97316" className="mb-2" />
-                <Text className="text-sm font-bold text-orange-700 text-center">No In-House Staff Found</Text>
-                <Text className="text-xs text-orange-600 text-center mt-1">
+              <View className="items-center rounded-xl border border-warning/20 bg-warning-soft p-4">
+                <Icon as={ShieldAlert} size={24} className="mb-2 text-warning" />
+                <Text className="text-center text-sm font-bold text-foreground">No In-House Staff Found</Text>
+                <Text className="mt-1 text-center text-xs font-medium text-muted-foreground">
                   You don't have any registered technicians. Please use the "External Vendor" tab or add staff first.
                 </Text>
               </View>
@@ -245,37 +276,41 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
                 const isBusy = (staff.activeJobsCount || 0) > 0;
 
                 return (
-                  <TouchableOpacity
+                  <PressableScale
                     key={staff._id}
-                    activeOpacity={0.8}
                     onPress={() => setSelectedStaffId(staff._id)}
-                    className={`p-3 rounded-xl border flex-row items-center justify-between ${
-                      isSelected
-                        ? 'bg-primary/10 border-primary'
-                        : 'bg-card border-border'
-                    }`}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: isSelected }}
+                    className={cn(
+                      'flex-row items-center justify-between rounded-xl border p-3',
+                      isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                    )}
                   >
-                    <View className="flex-row items-center flex-1 me-2">
-                      <View className={`w-9 h-9 rounded-full items-center justify-center me-2.5 ${
-                        isSelected ? 'bg-primary' : 'bg-muted'
-                      }`}>
+                    <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
+                      <View
+                        className={cn(
+                          'h-10 w-10 items-center justify-center rounded-full',
+                          isSelected ? 'bg-primary' : 'bg-muted'
+                        )}
+                      >
                         <Icon as={UserCheck} size={18} className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'} />
                       </View>
-                      <View className="flex-1">
-                        <Text className="text-xs font-bold text-foreground">{staff.name}</Text>
-                        <Text className="text-[11px] text-muted-foreground">
+                      <View className="min-w-0 flex-1">
+                        <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{staff.name}</Text>
+                        <Text numberOfLines={2} className="mt-0.5 text-2xs font-medium text-muted-foreground">
                           {staff.specialization || staff.specialty || staff.department || 'Maintenance Staff'} • {staff.phone || 'No phone'}
                         </Text>
                       </View>
                     </View>
 
-                    <View className="items-end">
+                    <View className="shrink-0 items-end">
                       <StatusBadge
                         label={isBusy ? `Busy (${staff.activeJobsCount})` : 'Available'}
                         variant={isBusy ? 'warning' : 'success'}
+                        size="sm"
                       />
                     </View>
-                  </TouchableOpacity>
+                  </PressableScale>
                 );
               })
             )}
@@ -284,36 +319,39 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
 
         {/* 2. BROADCAST MULTI-STAFF SELECTION LIST */}
         {assignmentType === 'broadcast' && (
-          <View className="my-2 gap-2">
-            <Text className="text-xs font-bold text-muted-foreground uppercase">
+          <View className="gap-2">
+            <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               Select Staff Pool to Broadcast
             </Text>
             {staffList.map((staff) => {
               const isChecked = broadcastStaffIds.includes(staff._id);
 
               return (
-                <TouchableOpacity
+                <PressableScale
                   key={staff._id}
-                  activeOpacity={0.8}
                   onPress={() => toggleBroadcastStaff(staff._id)}
-                  className={`p-3 rounded-xl border flex-row items-center justify-between ${
-                    isChecked
-                      ? 'bg-primary/10 border-primary'
-                      : 'bg-card border-border'
-                  }`}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: isChecked }}
+                  className={cn(
+                    'min-h-touch flex-row items-center justify-between rounded-xl border p-3',
+                    isChecked ? 'border-primary bg-primary/10' : 'border-border bg-card'
+                  )}
                 >
-                  <View className="flex-row items-center flex-1 me-2">
-                    <View className={`w-5 h-5 rounded-md items-center justify-center me-2.5 border ${
-                      isChecked ? 'bg-primary border-primary' : 'bg-card border-border'
-                    }`}>
+                  <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                    <View
+                      className={cn(
+                        'h-5 w-5 items-center justify-center rounded-md border',
+                        isChecked ? 'border-primary bg-primary' : 'border-input bg-card'
+                      )}
+                    >
                       {isChecked && <Icon as={Check} size={12} className="text-primary-foreground" />}
                     </View>
-                    <View className="flex-1">
-                      <Text className="text-xs font-bold text-foreground">{staff.name}</Text>
-                      <Text className="text-[11px] text-muted-foreground">{staff.department || 'Staff Pool'}</Text>
+                    <View className="min-w-0 flex-1">
+                      <Text numberOfLines={1} className="text-sm font-semibold text-foreground">{staff.name}</Text>
+                      <Text numberOfLines={1} className="mt-0.5 text-2xs font-medium text-muted-foreground">{staff.department || 'Staff Pool'}</Text>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -321,8 +359,8 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
 
         {/* 3. EXTERNAL VENDOR PASS DETAILS */}
         {assignmentType === 'vendor' && (
-          <View className="my-2 gap-3 bg-muted/20 border border-border rounded-2xl p-3.5">
-            <Text className="text-xs font-bold text-muted-foreground uppercase">
+          <View className="gap-3">
+            <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
               External Vendor Gate Pass Details
             </Text>
 
@@ -383,33 +421,7 @@ export const AssignTechnicianSheet: React.FC<AssignTechnicianSheetProps> = ({
           placeholder="Enter instructions for the assigned technician..."
           value={instructions}
           onChangeText={setInstructions}
-          containerClassName="mt-2"
         />
-
-        {/* Action Buttons */}
-        <View className="flex-row gap-2 pt-4 pb-2 border-t border-border mt-3">
-          <Button
-            variant="outline"
-            className="flex-1 h-12 rounded-xl"
-            onPress={onClose}
-            disabled={isSubmitting || loading}
-          >
-            <Text className="text-xs font-semibold text-foreground">Cancel</Text>
-          </Button>
-          <Button
-            variant="default"
-            className="flex-1 h-12 rounded-xl flex-row items-center justify-center gap-1.5"
-            onPress={handleAssignSubmit}
-            disabled={isSubmitting || loading}
-            loading={isSubmitting}
-            accessibilityLabel="Confirm and Dispatch Technician"
-          >
-            <Icon as={Send} size={14} className="text-primary-foreground" />
-            <Text className="text-xs font-bold text-primary-foreground">
-              {isSubmitting ? 'Dispatching...' : 'Dispatch'}
-            </Text>
-          </Button>
-        </View>
       </View>
     </BottomSheet>
   );

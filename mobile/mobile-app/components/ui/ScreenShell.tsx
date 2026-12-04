@@ -246,7 +246,7 @@ export function ScreenShell({
       {!hideHeader && (
         <Animated.View
           style={headerAnimatedStyle}
-          className="bg-transparent px-4 pt-1 pb-2.5 z-30"
+          className="bg-transparent px-screen tablet:px-6 pt-1 pb-3 z-30"
         >
           <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
             {/* Main Action & Title Row: Back button, Icon, Title and Action slot perfectly aligned */}
@@ -255,8 +255,8 @@ export function ScreenShell({
                 {showBackButton && (
                   <Pressable
                     onPress={executeBackNavigation}
-                    className="me-2.5 p-2 rounded-xl bg-secondary/80 active:bg-secondary shrink-0 border border-border/60 shadow-2xs"
-                    hitSlop={8}
+                    className="me-3 h-touch w-touch items-center justify-center rounded-full bg-card active:bg-muted shrink-0 border border-border/60 shadow-xs"
+                    hitSlop={4}
                     accessibilityRole="button"
                     accessibilityLabel="Go back"
                   >
@@ -265,8 +265,8 @@ export function ScreenShell({
                 )}
 
                 {DynamicIcon && (!showBackButton || showIconWithBackButton) ? (
-                  <View className="me-2.5 size-9 rounded-xl bg-primary/10 items-center justify-center border border-primary/20 shrink-0">
-                    <Icon as={DynamicIcon} size={18} className="text-primary" />
+                  <View className="me-3 size-10 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+                    <Icon as={DynamicIcon} size={20} className="text-primary" />
                   </View>
                 ) : null}
 
@@ -279,15 +279,14 @@ export function ScreenShell({
                   <Text
                     numberOfLines={1}
                     minimumFontScale={0.75}
-                    className="text-foreground text-[19px] sm:text-[23px] font-extrabold tracking-tight leading-tight"
-                    style={{ fontWeight: '800' }}
+                    className="text-foreground text-xl tablet:text-2xl font-bold tracking-tight leading-tight"
                   >
                     {translateText(title)}
                   </Text>
                   {subtitle ? (
                     <Text
                       numberOfLines={1}
-                      className="text-xs sm:text-sm text-muted-foreground font-medium leading-snug mt-0.5"
+                      className="text-xs tablet:text-sm text-muted-foreground font-medium leading-snug mt-0.5"
                     >
                       {translateText(subtitle)}
                     </Text>
@@ -304,7 +303,8 @@ export function ScreenShell({
                     <TouchableOpacity
                       activeOpacity={0.8}
                       onPress={() => setShowGlobalNavModal(true)}
-                      className="p-2 rounded-xl bg-secondary/80 border border-border/80 items-center justify-center shadow-2xs"
+                      className="h-touch w-touch rounded-full bg-card border border-border/60 items-center justify-center shadow-xs"
+                      accessibilityRole="button"
                       accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
                     >
                       <Icon as={Compass} size={18} className="text-foreground" />
@@ -319,10 +319,10 @@ export function ScreenShell({
 
       {/* Error banner */}
       {error ? (
-        <View className="bg-destructive/10 border-b border-destructive/20 px-3.5 py-2.5 flex-row items-center justify-between max-w-4xl mx-auto w-full" style={fullWidthStyle}>
+        <View className="bg-danger-soft border border-danger/20 rounded-xl mx-screen mb-2 px-3.5 py-2.5 flex-row items-center justify-between">
           <View className="flex-row items-center flex-1 me-2">
-            <Icon as={AlertCircle} size={18} className="text-destructive me-2 shrink-0" />
-            <Text className="text-destructive text-xs font-medium flex-1" numberOfLines={2}>
+            <Icon as={AlertCircle} size={18} className="text-danger me-2 shrink-0" />
+            <Text className="text-danger text-xs font-medium flex-1" numberOfLines={2}>
               {translateText(error)}
             </Text>
           </View>
@@ -337,17 +337,17 @@ Platform: ${Platform.OS}
 Time: ${new Date().toISOString()}`
                 );
               }}
-              className="p-1.5 rounded-lg bg-destructive/15 border border-destructive/30 flex-row items-center gap-1 active:opacity-75"
+              className="min-h-touch px-2.5 rounded-lg border border-danger/30 flex-row items-center gap-1 active:opacity-75"
               accessibilityRole="button"
               accessibilityLabel="Email App Developer"
             >
-              <Icon as={Mail} size={13} className="text-destructive" />
-              <Text className="text-[11px] font-bold text-destructive">Contact Dev</Text>
+              <Icon as={Mail} size={14} className="text-danger" />
+              <Text className="text-2xs font-bold text-danger">Contact Dev</Text>
             </Pressable> : null}
             {onRetry ? (
               <Pressable
                 onPress={onRetry}
-                className="bg-destructive px-2.5 py-1.5 rounded-lg active:opacity-80"
+                className="bg-destructive min-h-touch px-3.5 justify-center rounded-lg active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel={t('retry', 'Retry')}
               >

@@ -1,6 +1,8 @@
 import { Platform } from 'react-native';
 import React, { memo } from 'react';
-import { View, Text, FlatList, RefreshControl } from 'react-native';
+import { View, FlatList, RefreshControl } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme/useTheme';
 import { cn } from '../../lib/utils';
 import { EmptyState } from '../feedback/EmptyState';
 import { LayoutGrid } from 'lucide-react-native';
@@ -36,14 +38,15 @@ const OptimizedDataGridComponent = <T extends any>({
   className,
   scrollEnabled = true,
 }: OptimizedDataGridProps<T>) => {
+  const { colors } = useTheme();
   const renderHeader = () => (
-    <View className="flex-row border-b border-border bg-secondary px-4 py-3">
+    <View className="flex-row border-b border-border bg-muted px-4 py-3">
       {columns.map((col) => (
         <View
           key={col.key}
           style={{ flex: col.flex || (col.width ? undefined : 1), width: col.width }}
         >
-          <Text className="text-xs font-bold font-sans text-muted-foreground uppercase tracking-wider">
+          <Text skipTranslate numberOfLines={1} className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             {col.header}
           </Text>
         </View>
@@ -52,7 +55,7 @@ const OptimizedDataGridComponent = <T extends any>({
   );
 
   const renderItem = ({ item, index }: { item: T; index: number }) => (
-    <View key={keyExtractor(item, index)} className="flex-row items-center border-b border-border/60 bg-card px-4 py-3.5">
+    <View key={keyExtractor(item, index)} className="min-h-touch flex-row items-center border-b border-border/60 px-4 py-3">
       {columns.map((col) => (
         <View
           key={col.key}
@@ -62,7 +65,8 @@ const OptimizedDataGridComponent = <T extends any>({
             col.render(item, index)
           ) : (
             <Text
-              className="text-sm font-sans text-foreground"
+              skipTranslate
+              className="text-sm font-medium text-foreground"
               numberOfLines={1}
             >
               {String((item as any)[col.key] || '')}
@@ -75,7 +79,7 @@ const OptimizedDataGridComponent = <T extends any>({
 
   if (!scrollEnabled) {
     return (
-      <View className={cn('rounded-2xl overflow-hidden border border-border bg-card', className)}>
+      <View className={cn('rounded-2xl overflow-hidden border border-border/60 bg-card shadow-xs', className)}>
         {renderHeader()}
         {data.length === 0 ? (
           <EmptyState
@@ -91,7 +95,7 @@ const OptimizedDataGridComponent = <T extends any>({
   }
 
   return (
-    <View className={cn('flex-1 rounded-2xl overflow-hidden border border-border bg-card', className)}>
+    <View className={cn('flex-1 rounded-2xl overflow-hidden border border-border/60 bg-card shadow-xs', className)}>
       {renderHeader()}
       <FlatList
         data={data}
@@ -108,7 +112,12 @@ const OptimizedDataGridComponent = <T extends any>({
         }
         refreshControl={
           onRefresh ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
           ) : undefined
         }
         onEndReached={onEndReached}

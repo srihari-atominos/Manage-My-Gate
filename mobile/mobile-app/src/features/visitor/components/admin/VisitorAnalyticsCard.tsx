@@ -1,7 +1,8 @@
 import React from 'react';
 import { View } from 'react-native';
-import { KPIRow } from '@/components/ui/KPIRow';
-import { KPICardProps } from '@/components/ui/KPICard';
+import { KPICard, KPICardProps } from '@/components/ui/KPICard';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { VisitorAnalyticsData } from '../../store/adminVisitorThunks';
@@ -53,39 +54,44 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
   ];
 
   return (
-    <View className={cn('bg-card border border-border rounded-2xl p-4 gap-3.5 shadow-xs', className)}>
+    <View className={cn('gap-3', className)}>
       {/* Header Row */}
-      <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
-        <View className="flex-row items-center gap-2">
-          <View className="size-8 rounded-full bg-primary/10 items-center justify-center border border-primary/20">
-            <TrendingUp size={16} className="text-primary" />
+      <View className="flex-row items-center justify-between gap-3">
+        <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <TrendingUp size={18} className="text-primary" />
           </View>
-          <Text className="text-sm font-bold text-foreground">Gate Entry Traffic Summary</Text>
+          <Text className="flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
+            Gate Entry Traffic Summary
+          </Text>
         </View>
-        <StatusBadge label="Today" variant="success" size="sm" dot />
+        <StatusBadge label="Today" variant="success" size="sm" dot className="self-center" />
       </View>
 
-      {/* 2x2 Normalized KPI Grid */}
-      <KPIRow
-        layout="grid"
-        cards={kpiCards}
-        loading={loading}
-        className="px-0"
-      />
+      {/* Metric tiles: 2 columns on phones, more on tablets */}
+      <AdaptiveGrid columns={{ phone: 2, tablet: 4 }}>
+        {loading
+          ? kpiCards.map((card) => (
+              <Skeleton key={card.title} variant="kpi" className="h-28 w-full rounded-2xl" />
+            ))
+          : kpiCards.map((card) => (
+              <KPICard key={card.title} {...card} className="w-full min-w-0" />
+            ))}
+      </AdaptiveGrid>
 
       {/* Footer Telemetry Information */}
-      <View className="flex-row items-center justify-between pt-2 border-t border-border/40">
-        <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
-          <Clock size={13} className="text-muted-foreground shrink-0" />
-          <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-            Peak Window: <Text className="font-bold text-foreground">{peakHour}</Text>
+      <View className="flex-row items-center justify-between gap-3 rounded-xl bg-muted px-3.5 py-3">
+        <View className="flex-1 min-w-0 flex-row items-center gap-2">
+          <Clock size={14} className="shrink-0 text-muted-foreground" />
+          <Text className="flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+            Peak Window: <Text className="text-xs font-bold text-foreground">{peakHour}</Text>
           </Text>
         </View>
 
         {blacklisted > 0 && (
-          <View className="flex-row items-center gap-1 shrink-0 bg-destructive/10 px-2 py-0.5 rounded-full border border-destructive/20">
-            <AlertTriangle size={11} className="text-destructive" />
-            <Text className="text-[11px] text-destructive font-bold">
+          <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1">
+            <AlertTriangle size={12} className="text-danger" />
+            <Text className="text-2xs font-bold text-danger">
               {blacklisted} Blocked
             </Text>
           </View>

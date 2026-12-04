@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Icon } from '@/components/ui/icon';
@@ -27,35 +27,37 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
   const displayTransactions = Array.isArray(transactions) ? transactions.slice(0, 3) : [];
 
   return (
-    <View className="p-5 mb-5 bg-card border border-border/50 rounded-2xl">
+    <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
       {/* Header Row */}
-      <View className="flex-row items-center justify-between mb-2.5 pb-2.5 border-b border-border/30">
-        <View className="flex-row items-center gap-2.5">
-          <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center">
-            <Icon as={Receipt} size={16} className="text-primary" />
+      <View className="mb-1 flex-row items-center justify-between">
+        <View className="min-w-0 flex-1 flex-row items-center gap-3">
+          <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <Icon as={Receipt} size={20} className="text-primary" />
           </View>
-          <Text className="text-sm font-bold text-foreground font-sans tracking-tight">
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
             Recent Activity
           </Text>
         </View>
 
         {/* View All Header Link */}
-        <TouchableOpacity
+        <Pressable
           onPress={onViewAllPress}
-          activeOpacity={0.7}
-          className="bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full flex-row items-center gap-1"
+          className="min-h-touch flex-row items-center gap-1 ps-3 active:opacity-70"
           accessibilityRole="button"
           accessibilityLabel="View All Financial Transactions">
-          <Text className="text-[11px] font-bold text-primary font-sans">View All</Text>
-          <Icon as={ChevronRight} size={12} className="text-primary" />
-        </TouchableOpacity>
+          <Text className="text-xs font-bold text-primary-ink">View All</Text>
+          <Icon as={ChevronRight} size={14} className="text-primary-ink" />
+        </Pressable>
       </View>
 
       {/* Transaction List */}
       {displayTransactions.length === 0 ? (
-        <View className="py-5 items-center justify-center bg-muted/15 rounded-xl border border-dashed border-border/60">
-          <Icon as={Clock} size={16} className="text-muted-foreground/60 mb-1" />
-          <Text className="text-xs text-muted-foreground font-medium">
+        <View className="mt-2 items-center justify-center rounded-xl bg-muted px-4 py-6">
+          <Icon as={Clock} size={20} className="mb-1.5 text-muted-foreground" />
+          <Text className="text-center text-xs font-medium text-muted-foreground">
             No transactions recorded for this selected period.
           </Text>
         </View>
@@ -88,56 +90,39 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
             return (
               <View
                 key={tx.id}
-                className={`py-2.5 flex-row items-center justify-between ${
-                  !isLast ? 'border-b border-border/30' : ''
+                className={`flex-row items-center justify-between py-3 ${
+                  !isLast ? 'border-b border-border' : ''
                 }`}>
                 {/* Left: Circular Avatar Icon & Details */}
                 <View className="flex-row items-center flex-1 min-w-0 pe-2">
                   <View
-                    className={`w-8 h-8 rounded-full items-center justify-center shrink-0 me-2.5 ${
-                      isRefund
-                        ? 'bg-amber-500/10'
-                        : isIncome
-                        ? 'bg-emerald-500/10'
-                        : 'bg-slate-500/10'
+                    className={`me-3 h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                      isRefund ? 'bg-warning-soft' : isIncome ? 'bg-success-soft' : 'bg-danger-soft'
                     }`}>
                     <Icon
                       as={isRefund ? RotateCcw : isIncome ? ArrowDownLeft : ArrowUpRight}
-                      size={14}
-                      className={
-                        isRefund
-                          ? 'text-amber-600 dark:text-amber-400'
-                          : isIncome
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-slate-600 dark:text-slate-400'
-                      }
+                      size={18}
+                      className={isRefund ? 'text-warning' : isIncome ? 'text-success' : 'text-danger'}
                     />
                   </View>
 
                   <View className="flex-1 min-w-0">
                     <Text
-                      className="text-xs font-semibold text-foreground font-sans leading-snug"
+                      className="text-sm font-semibold text-foreground"
                       numberOfLines={1}>
                       {tx.description || (isIncome ? 'Payment Receipt' : 'Expense Payment')}
                     </Text>
 
-                    <View className="flex-row items-center flex-wrap gap-1.5 mt-0.5">
-                      <Text className="text-[10px] text-muted-foreground font-sans">{dateStr}</Text>
-                      
-                    </View>
+                    <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">{dateStr}</Text>
                   </View>
                 </View>
 
                 {/* Right: Amount & Status Badge */}
-                <View className="items-end shrink-0 ps-1 max-w-[42%] gap-0.5">
+                <View className="max-w-[46%] shrink-0 items-end gap-1 ps-1">
                   <Text
                     numberOfLines={1}
-                    className={`text-xs font-bold ${
-                      isRefund
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : isIncome && !isNegative
-                        ? 'text-emerald-700 dark:text-emerald-400'
-                        : 'text-foreground'
+                    className={`text-sm font-semibold ${
+                      isRefund ? 'text-warning' : isIncome && !isNegative ? 'text-success' : 'text-danger'
                     }`}>
                     {displayAmount}
                   </Text>
@@ -152,7 +137,6 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
                     }
                     label={tx.status === 'RECONCILED' ? 'VERIFIED' : (tx.status === 'RECORDED' || !tx.status ? 'VERIFICATION PENDING' : tx.status)}
                     size="sm"
-                    className="py-0.2 px-2 rounded-full"
                   />
                 </View>
               </View>

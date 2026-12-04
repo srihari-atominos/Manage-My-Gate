@@ -1,5 +1,7 @@
 import React from 'react';
-import { Pressable, View, Text } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { useTheme } from '@/lib/theme/useTheme';
 import { Check, X } from 'lucide-react-native';
 
 export interface AIDeselectableChipProps {
@@ -27,6 +29,7 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
   onDeselect,
   className = '',
 }) => {
+  const { colors } = useTheme();
   const handlePress = () => {
     if (disabled) return;
     if (selected && allowDeselect && onDeselect) {
@@ -44,21 +47,22 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
       accessibilityRole="checkbox"
       accessibilityState={{ selected, disabled }}
       accessibilityLabel={`${label}${badge ? ` (${badge})` : ''}${selected ? ', selected' : ''}`}
-      className={`flex-row items-center justify-center px-3 py-1.5 min-h-[34px] rounded-full border shadow-2xs active:opacity-85 ${
+      hitSlop={{ top: 4, bottom: 4 }}
+      className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 py-1.5 active:opacity-80 ${
         selected
-          ? 'bg-primary border-primary text-primary-foreground'
-          : 'bg-card border-border/80 text-foreground active:bg-secondary/60'
+          ? 'border-primary bg-primary'
+          : 'border-border bg-card active:bg-muted'
       } ${disabled ? 'opacity-50' : ''} ${className}`}
     >
       {selected && (
-        <View className="me-1.5 w-3.5 h-3.5 rounded-full bg-white/20 items-center justify-center">
-          <Check size={11} color="white" strokeWidth={3} />
+        <View className="me-1.5 h-4 w-4 items-center justify-center rounded-full bg-primary-foreground/15">
+          <Check size={11} color={colors.onPrimary} strokeWidth={3} />
         </View>
       )}
 
       <Text
-        className={`text-xs font-semibold leading-tight ${
-          selected ? 'text-primary-foreground font-bold' : 'text-foreground'
+        className={`text-xs font-semibold ${
+          selected ? 'text-primary-foreground' : 'text-foreground'
         }`}
       >
         {label}
@@ -66,15 +70,13 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
 
       {badge && (
         <View
-          className={`ms-1.5 px-1.5 py-0.2 rounded-full border ${
-            selected
-              ? 'bg-white/25 border-white/40'
-              : 'bg-primary/10 border-primary/20'
+          className={`ms-1.5 rounded-full px-1.5 py-0.5 ${
+            selected ? 'bg-primary-foreground/15' : 'bg-primary/10'
           }`}
         >
           <Text
-            className={`text-[9px] font-bold ${
-              selected ? 'text-primary-foreground' : 'text-primary'
+            className={`text-micro font-bold ${
+              selected ? 'text-primary-foreground' : 'text-primary-ink'
             }`}
           >
             {badge}
@@ -84,13 +86,13 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
 
       {selected && allowDeselect && (
         <Pressable
-          hitSlop={6}
+          hitSlop={12}
           onPress={() => onDeselect ? onDeselect(value) : onPress(value)}
           accessibilityRole="button"
           accessibilityLabel={`Deselect ${label}`}
-          className="ms-1.5 p-0.5 rounded-full bg-white/20 active:bg-white/30"
+          className="ms-1.5 rounded-full bg-primary-foreground/15 p-1 active:bg-primary-foreground/25"
         >
-          <X size={10} color="white" strokeWidth={2.5} />
+          <X size={10} color={colors.onPrimary} strokeWidth={2.5} />
         </Pressable>
       )}
     </Pressable>

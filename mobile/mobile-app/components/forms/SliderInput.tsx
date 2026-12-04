@@ -30,28 +30,28 @@ export const SliderInput = ({
     <View className={cn('w-full py-2', className)}>
       <View className="flex-row items-center justify-between mb-2">
         {Boolean(label) && (
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">
+          <Text className="font-sans text-xs font-semibold text-foreground">
             {label}
           </Text>
         )}
-        <Text className="text-sm font-bold font-mono text-primary">
+        <Text className="font-sans text-sm font-bold text-primary-ink">
           {value}
         </Text>
       </View>
-      
-      <View className="h-10 justify-center">
+
+      <View className="h-11 justify-center">
         {/* Track */}
-        <View className="absolute left-0 right-0 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800" />
-        
+        <View className="absolute left-0 right-0 h-1.5 rounded-full bg-sunken" />
+
         {/* Filled Track */}
-        <View 
-          className="absolute left-0 h-1.5 rounded-full bg-primary" 
+        <View
+          className="absolute left-0 h-1.5 rounded-full bg-primary"
           style={{ width: `${percent}%` }}
         />
-        
+
         {/* Thumb */}
-        <View 
-          className="absolute h-6 w-6 rounded-full bg-white shadow-md border border-slate-200 dark:border-slate-700"
+        <View
+          className="absolute h-6 w-6 rounded-full border border-border bg-card shadow-md"
           style={{ left: `${Math.max(0, percent - 5)}%` }} // Adjust for thumb width approximation
         />
       </View>

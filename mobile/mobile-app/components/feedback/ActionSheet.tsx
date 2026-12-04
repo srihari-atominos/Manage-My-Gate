@@ -42,12 +42,12 @@ export const ActionSheet = ({
       className={className}
     >
       {Boolean(title) && (
-        <Text className="mb-4 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
+        <Text className="mb-4 text-center text-xs font-medium text-muted-foreground">
           {title}
         </Text>
       )}
-      
-      <View className="overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-900">
+
+      <View className="overflow-hidden rounded-2xl bg-muted">
         {options.map((option, index) => {
           const Icon = option.icon;
           return (
@@ -57,24 +57,23 @@ export const ActionSheet = ({
                 onSelect(option.key);
                 sheetRef.current?.close();
               }}
+              accessibilityRole="button"
               className={cn(
-                'flex-row items-center justify-center p-4',
-                index < options.length - 1 && 'border-b border-slate-200 dark:border-slate-800'
+                'min-h-14 flex-row items-center justify-center gap-2 px-4 active:bg-border/60',
+                index < options.length - 1 && 'border-b border-border'
               )}
             >
               {Icon && (
                 <Icon
                   size={20}
-                  className={cn(
-                    'mr-2',
-                    option.destructive ? 'text-red-500' : 'text-slate-700 dark:text-slate-300'
-                  )}
+                  className={option.destructive ? 'text-danger' : 'text-muted-foreground'}
                 />
               )}
               <Text
+                numberOfLines={1}
                 className={cn(
-                  'text-lg font-medium',
-                  option.destructive ? 'text-red-500' : 'text-primary'
+                  'text-base font-semibold',
+                  option.destructive ? 'text-danger' : 'text-foreground'
                 )}
               >
                 {option.label}
@@ -83,16 +82,17 @@ export const ActionSheet = ({
           );
         })}
       </View>
-      
+
       {onCancel && (
         <Pressable
           onPress={() => {
             onCancel();
             sheetRef.current?.close();
           }}
-          className="mt-4 items-center justify-center rounded-xl bg-slate-50 p-4 dark:bg-slate-900"
+          accessibilityRole="button"
+          className="mt-4 min-h-14 items-center justify-center rounded-2xl bg-muted px-4 active:bg-border/60"
         >
-          <Text className="text-lg font-bold text-slate-900 dark:text-white">
+          <Text className="text-base font-bold text-foreground">
             Cancel
           </Text>
         </Pressable>

@@ -3,7 +3,9 @@ import { View } from 'react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
-import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
+import { Icon } from '@/components/ui/icon';
+import { PriorityTag } from './PriorityTag';
+import { getComplaintCategoryVisual } from './ComplaintTypeSheet';
 import { TriageTicket } from '../hooks/useComplaintTriage';
 import { MapPin, User, Clock, Wrench, UserCheck, Radio } from 'lucide-react-native';
 
@@ -13,94 +15,86 @@ interface TicketDispatchCardProps {
   onBroadcastPress?: (item: TriageTicket) => void;
 }
 
-const mapPriorityVariant = (priority: string): StatusVariant => {
-  switch (priority) {
-    case 'Critical':
-      return 'danger';
-    case 'High':
-      return 'warning';
-    case 'Low':
-      return 'neutral';
-    case 'Medium':
-    default:
-      return 'info';
-  }
-};
-
 export const TicketDispatchCard: React.FC<TicketDispatchCardProps> = ({
   item,
   onAssignPress,
   onBroadcastPress,
 }) => {
-  const priorityVariant = mapPriorityVariant(item.priority);
+  const categoryVisual = getComplaintCategoryVisual(item.category);
 
   return (
     <ListCard
       title={item.title}
       subtitle={`${item.complaintNumber} • ${item.category}`}
-      leftIcon="Wrench"
-      leftIconBgColor="bg-destructive/10"
+      leftIcon={categoryVisual.icon}
+      leftIconColor={categoryVisual.color}
+      leftIconBgColor={categoryVisual.tint}
       status={{ label: 'NEEDS DISPATCH', variant: 'danger' }}
     >
-      {/* Priority Pill & SLA */}
-      <View className="flex-row items-center justify-between pt-1 border-t border-border/40">
-        <StatusBadge label={item.priority.toUpperCase()} variant={priorityVariant} size="sm" />
-        {item.slaDueDate && (
-          <View className="flex-row items-center gap-1">
-            <Clock size={12} className="text-muted-foreground" />
-            <Text className="text-[11px] text-muted-foreground">
-              Target SLA: {new Date(item.slaDueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+      <View className="mt-3 gap-3">
+        {/* Priority tag & SLA */}
+        <View className="flex-row items-center justify-between gap-2">
+          <PriorityTag priority={item.priority} />
+          {item.slaDueDate && (
+            <View className="flex-row items-center gap-1">
+              <Icon as={Clock} size={12} className="text-muted-foreground" />
+              <Text className="text-2xs font-medium text-muted-foreground">
+                Target SLA: {new Date(item.slaDueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Location & specialty match */}
+        <View className="gap-2 rounded-xl bg-muted p-3">
+          <View className="flex-row items-center gap-1.5">
+            <Icon as={MapPin} size={14} className="shrink-0 text-muted-foreground" />
+            <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground" numberOfLines={1}>
+              {item.location?.flat || 'Unit'}
+              {item.location?.building ? ` • ${item.location.building}` : ''}
             </Text>
           </View>
-        )}
-      </View>
-
-      {/* Location & Specialty Match */}
-      <View className="bg-muted/40 p-2.5 rounded-xl gap-1.5 mt-1">
-        <View className="flex-row items-center gap-1.5">
-          <MapPin size={13} className="text-primary shrink-0" />
-          <Text className="text-xs font-semibold text-foreground flex-1">
-            {item.location?.flat || 'Unit'}
-            {item.location?.building ? ` • ${item.location.building}` : ''}
-          </Text>
-        </View>
-        <View className="flex-row items-center justify-between text-xs text-muted-foreground ms-4">
-          <View className="flex-row items-center gap-1">
-            <User size={11} className="text-muted-foreground" />
-            <Text className="text-[11px] text-muted-foreground">{item.residentName || 'Resident'}</Text>
-          </View>
-          <View className="flex-row items-center gap-1 bg-primary/10 px-2 py-0.5 rounded-md">
-            <Wrench size={11} className="text-primary" />
-            <Text className="text-[11px] font-bold text-primary">Needs {item.category || 'Specialist'}</Text>
+          <View className="flex-row items-center justify-between gap-2">
+            <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+              <Icon as={User} size={14} className="shrink-0 text-muted-foreground" />
+              <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+                {item.residentName || 'Resident'}
+              </Text>
+            </View>
+            <View className="min-w-0 shrink flex-row items-center gap-1.5">
+              <Icon as={Wrench} size={12} className="shrink-0 text-primary" />
+              <Text className="shrink text-2xs font-bold text-primary-ink" numberOfLines={1}>
+                Needs {item.category || 'Specialist'}
+              </Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      {/* Dispatch Action Row */}
-      <View className="flex-row gap-2 pt-2 border-t border-border/40 mt-1">
-        {onBroadcastPress && (
+        {/* Dispatch actions */}
+        <View className="flex-row gap-2">
+          {onBroadcastPress && (
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={Radio}
+              onPress={() => onBroadcastPress(item)}
+              accessibilityLabel="Broadcast to Team"
+            >
+              Broadcast
+            </Button>
+          )}
+
           <Button
-            variant="outline"
+            variant="default"
             size="sm"
-            onPress={() => onBroadcastPress(item)}
-            className="flex-row items-center justify-center gap-1.5 h-10 px-3 rounded-xl border-primary/30 bg-primary/5"
-            accessibilityLabel="Broadcast to Team"
+            leftIcon={UserCheck}
+            onPress={() => onAssignPress(item)}
+            className="flex-1"
+            accessibilityLabel="Assign Technician"
           >
-            <Radio size={14} className="text-primary" />
-            <Text className="text-xs font-semibold text-primary">Broadcast</Text>
+            Assign Staff
           </Button>
-        )}
-
-        <Button
-          variant="default"
-          size="sm"
-          onPress={() => onAssignPress(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5 h-10 rounded-xl"
-          accessibilityLabel="Assign Technician"
-        >
-          <UserCheck size={14} className="text-primary-foreground" />
-          <Text className="text-xs font-bold text-primary-foreground">Assign Staff</Text>
-        </Button>
+        </View>
       </View>
     </ListCard>
   );

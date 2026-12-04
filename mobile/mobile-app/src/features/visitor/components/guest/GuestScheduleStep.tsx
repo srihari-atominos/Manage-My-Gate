@@ -1,5 +1,7 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { View, ScrollView } from 'react-native';
+import { useFormContentStyle } from '../shared/useFormContentStyle';
+import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Calendar, Clock, Sparkles } from 'lucide-react-native';
@@ -49,6 +51,7 @@ export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
   data,
   onChange,
 }) => {
+  const formContentStyle = useFormContentStyle();
   const handleSelectPreset = (id: string) => {
     let visitDate = toLocalDateKey();
     if (id === 'TOMORROW') {
@@ -67,7 +70,7 @@ export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="p-4 gap-4"
+      contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
     >
@@ -84,10 +87,11 @@ export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
         {SCHEDULE_PRESETS.map((preset) => {
           const isSelected = data.timeSlot === preset.id;
           return (
-            <TouchableOpacity
+            <PressableScale
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
               key={preset.id}
               onPress={() => handleSelectPreset(preset.id)}
-              activeOpacity={0.7}
               className={`p-4 rounded-2xl border flex-row items-center justify-between ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
@@ -97,7 +101,7 @@ export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
               <View className="gap-0.5 flex-1 pe-2">
                 <Text
                   className={`text-sm font-bold ${
-                    isSelected ? 'text-primary' : 'text-foreground'
+                    isSelected ? 'text-primary-ink' : 'text-foreground'
                   }`}
                 >
                   {preset.label}
@@ -112,9 +116,9 @@ export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
                   isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/40'
                 }`}
               >
-                {isSelected ? <View className="w-2 h-2 rounded-full bg-white" /> : null}
+                {isSelected ? <View className="w-2 h-2 rounded-full bg-primary-foreground" /> : null}
               </View>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>

@@ -1,9 +1,13 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import * as LucideIcons from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { PressableScale } from '@/lib/theme/motion';
+import { useTheme } from '@/lib/theme/useTheme';
+import { useResponsive } from '@/lib/theme/responsive';
 
 export interface QuickNavItem {
   id: string;
@@ -24,6 +28,8 @@ export interface ComplaintQuickNavHubProps {
 export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: ComplaintQuickNavHubProps) {
   const router = useRouter();
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const responsive = useResponsive();
 
   const navItems: QuickNavItem[] = [
     {
@@ -32,8 +38,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['raise', 'create', 'new', 'ticket', 'report', 'issue', 'complaint', 'upkeep'],
       route: '/(resident)/complaints/raise-ticket',
       iconName: 'PlusCircle',
-      colorBg: 'bg-blue-500/10',
-      colorIcon: '#3b82f6',
+      colorBg: 'bg-info-soft',
+      colorIcon: colors.info,
     },
     {
       id: 'feature_complaints_track_requests_name',
@@ -41,8 +47,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['my', 'tickets', 'track', 'status', 'list', 'history', 'complaints', 'upkeep'],
       route: '/(resident)/complaints/my-tickets',
       iconName: 'Search',
-      colorBg: 'bg-amber-500/10',
-      colorIcon: '#f59e0b',
+      colorBg: 'bg-warning-soft',
+      colorIcon: colors.warning,
     },
     {
       id: 'feature_complaints_complaint_management_name',
@@ -50,8 +56,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['management', 'admin', 'kanban', 'board', 'queue', 'upkeep', 'staff'],
       route: '/(resident)/complaints/manage',
       iconName: 'Kanban',
-      colorBg: 'bg-indigo-500/10',
-      colorIcon: '#6366f1',
+      colorBg: 'bg-primary/10',
+      colorIcon: colors.primary,
     },
     {
       id: 'staff_vendors',
@@ -59,8 +65,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['staff', 'vendors', 'technician', 'roster', 'contacts', 'directory', 'upkeep', 'maintenance', 'worker', 'crew'],
       route: '/(resident)/complaints/staff',
       iconName: 'Users',
-      colorBg: 'bg-emerald-500/10',
-      colorIcon: '#10b981',
+      colorBg: 'bg-success-soft',
+      colorIcon: colors.success,
     },
     {
       id: 'assignee_queue',
@@ -68,8 +74,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['assignee', 'queue', 'tasks', 'staff', 'technician', 'work orders', 'assigned'],
       route: '/(resident)/complaints/assignee',
       iconName: 'ClipboardList',
-      colorBg: 'bg-purple-500/10',
-      colorIcon: '#a855f7',
+      colorBg: 'bg-secondary',
+      colorIcon: colors.secondaryForeground,
     },
     {
       id: 'community_issue_reports',
@@ -77,8 +83,8 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
       keywords: ['issue', 'reports', 'resident', 'bug', 'inquiry', 'report an issue'],
       route: '/(resident)/complaints/issue-reports',
       iconName: 'AlertCircle',
-      colorBg: 'bg-rose-500/10',
-      colorIcon: '#f43f5e',
+      colorBg: 'bg-danger-soft',
+      colorIcon: colors.danger,
     },
   ];
 
@@ -92,59 +98,63 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
     return matchName || matchId || matchKeywords;
   });
 
+  const columns = responsive.columns({ phone: 3, tablet: 4, tabletLandscape: 6 });
+  const tileClass =
+    'min-h-[104px] items-center justify-center rounded-2xl border border-border/60 bg-card p-3 shadow-xs';
+  const tileLabelClass = 'text-center text-2xs font-semibold text-foreground';
+
   return (
-    <View className="mb-8">
-      <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mt-1 mb-4 px-1">
+    <View className="mb-6">
+      <Text className="mb-3 mt-1 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
         {t('complaints_maintenance_features', 'Complaints & Maintenance Features')}
       </Text>
 
       {filteredItems.length > 0 ? (
-        <View className="flex-row flex-wrap justify-start gap-x-[3.5%] gap-y-3">
+        <AdaptiveGrid columns={columns}>
           {filteredItems.map((item) => {
             const IconComp = (LucideIcons as Record<string, any>)[item.iconName] || LucideIcons.Circle;
             const displayName = t(item.id, item.name);
 
             return (
-              <Pressable
+              <PressableScale
                 key={item.id}
                 onPress={() => router.navigate(item.route as any)}
-                className="w-[31%] bg-card p-3 rounded-2xl border border-border items-center justify-center active:opacity-75 shadow-xs relative"
+                accessibilityRole="button"
+                accessibilityLabel={displayName}
+                className={tileClass}
               >
-                <View className={`w-11 h-11 rounded-2xl ${item.colorBg} items-center justify-center mb-2`}>
+                <View className={`mb-2 h-11 w-11 items-center justify-center rounded-xl ${item.colorBg}`}>
                   <IconComp size={20} color={item.colorIcon} />
                 </View>
 
-                <Text
-                  className="text-[11px] font-bold text-foreground text-center"
-                  numberOfLines={2}
-                >
+                <Text className={tileLabelClass} numberOfLines={2}>
                   {displayName}
                 </Text>
-              </Pressable>
+              </PressableScale>
             );
           })}
 
           {onFeedbackPress && (!searchQuery.trim() || 'feedback'.includes(searchQuery.toLowerCase())) ? (
-            <Pressable
+            <PressableScale
+              key="feedback"
               onPress={onFeedbackPress}
-              className="w-[31%] bg-card p-3 rounded-2xl border border-border items-center justify-center active:opacity-75 shadow-xs relative"
+              accessibilityRole="button"
+              accessibilityLabel={t('feedback', 'Feedback')}
+              className={tileClass}
             >
-              <View className="w-11 h-11 rounded-2xl bg-rose-500/10 items-center justify-center mb-2">
-                <LucideIcons.MessageSquare size={20} color="#f43f5e" />
+              <View className="mb-2 h-11 w-11 items-center justify-center rounded-xl bg-danger-soft">
+                <LucideIcons.MessageSquare size={20} color={colors.danger} />
               </View>
 
-              <Text
-                className="text-[11px] font-bold text-foreground text-center"
-                numberOfLines={2}
-              >
+              <Text className={tileLabelClass} numberOfLines={2}>
                 {t('feedback', 'Feedback')}
               </Text>
-            </Pressable>
+            </PressableScale>
           ) : null}
-        </View>
+        </AdaptiveGrid>
       ) : (
-        <View className="p-6 bg-card rounded-2xl border border-border items-center justify-center">
-          <Text className="text-xs text-muted-foreground">
+        <View className="items-center justify-center rounded-2xl bg-muted p-6">
+          <Text className="text-center text-xs font-medium text-muted-foreground">
             {t('no_matching_features', `No feature found for "${searchQuery}"`)}
           </Text>
         </View>

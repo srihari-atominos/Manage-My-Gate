@@ -34,7 +34,7 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="bg-card border-b border-border px-4 pb-3 gap-2"
+    <View className="bg-card px-4 pb-2 gap-2"
       style={{ paddingTop: Math.max(insets.top, 12) }}>
       {/* Top action row */}
       <View className="flex-row items-center justify-between">
@@ -43,7 +43,7 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
             <TouchableOpacity
               onPress={onBack}
               activeOpacity={0.7}
-              className="w-9 h-9 rounded-full bg-muted/60 items-center justify-center -ms-1"
+              className="h-11 w-11 rounded-full bg-muted items-center justify-center -ms-1"
               accessibilityRole="button"
               accessibilityLabel="Go back to previous step"
             >
@@ -56,24 +56,24 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
               adjustsFontSizeToFit
               minimumFontScale={0.8}
               numberOfLines={1}
-              className="text-sm sm:text-base font-bold text-foreground"
+              className="text-base font-semibold text-foreground"
             >
               {isEditing ? 'Edit Amenity' : 'Create Amenity'}
             </Text>
-            <Text variant="muted" className="text-xs sm:text-sm font-medium mt-0.5">
+            <Text variant="muted" className="text-2xs font-medium text-muted-foreground mt-0.5">
               Step {stepIndex + 1} of {totalSteps}
             </Text>
           </View>
         </View>
 
         {/* Active Archetype Badge (Read-only) */}
-        <View className="flex-row items-center gap-1 px-2 py-1 rounded-full border border-primary/20 bg-primary/10 shrink-0">
+        <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 shrink-0">
           <IconComp size={12} className="text-primary" />
           <Text
             adjustsFontSizeToFit
             minimumFontScale={0.85}
             numberOfLines={1}
-            className="text-[11px] sm:text-xs font-bold text-primary"
+            className="text-2xs font-bold text-primary-ink"
           >
             {currentMeta.label}
           </Text>
@@ -83,7 +83,7 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
         <TouchableOpacity
           onPress={onCancel}
           activeOpacity={0.7}
-          className="w-9 h-9 rounded-full bg-muted/60 items-center justify-center ms-2"
+          className="h-11 w-11 rounded-full bg-muted items-center justify-center ms-2"
           accessibilityRole="button"
           accessibilityLabel="Close creation wizard"
         >
@@ -93,11 +93,11 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
 
       {/* Step title & subtitle */}
       <View className="mt-1">
-        <Text className="text-lg sm:text-xl font-bold text-foreground tracking-tight" numberOfLines={1}>
+        <Text className="text-xl font-bold text-foreground tracking-tight" numberOfLines={1} accessibilityRole="header">
           {stepTitle}
         </Text>
         {stepSubtitle ? (
-          <Text variant="muted" className="text-xs sm:text-sm text-muted-foreground mt-1 font-medium leading-relaxed" numberOfLines={2}>
+          <Text variant="muted" className="text-xs font-medium text-muted-foreground mt-1" numberOfLines={2}>
             {stepSubtitle}
           </Text>
         ) : null}

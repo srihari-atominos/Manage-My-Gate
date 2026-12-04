@@ -60,8 +60,8 @@ function resolveOutcomeConfig({
   if (isPaid) {
     return {
       icon: CheckCircle2,
-      iconBgClass: 'bg-status-success/15',
-      iconTextClass: 'text-status-success',
+      iconBgClass: 'bg-success-soft',
+      iconTextClass: 'text-success',
       badgeVariant: 'success',
       title: 'Payment Confirmed!',
       description: `Invoice #${invoiceNumber} for ${unitName} has been fully settled.`,
@@ -71,8 +71,8 @@ function resolveOutcomeConfig({
   if (isChecking) {
     return {
       icon: RefreshCw,
-      iconBgClass: 'bg-primary/10',
-      iconTextClass: 'text-primary',
+      iconBgClass: 'bg-info-soft',
+      iconTextClass: 'text-info',
       badgeVariant: 'info',
       subTitle: 'Payment is being verified',
       title: "We're checking your payment status.",
@@ -83,8 +83,8 @@ function resolveOutcomeConfig({
   if (isPartial) {
     return {
       icon: Clock,
-      iconBgClass: 'bg-status-warning/15',
-      iconTextClass: 'text-status-warning',
+      iconBgClass: 'bg-warning-soft',
+      iconTextClass: 'text-warning',
       badgeVariant: 'warning',
       title: 'Partial Payment Received',
       description: `Partially settled balance. Remaining due: ₹${remainingDue.toLocaleString('en-IN')}.`,
@@ -94,8 +94,8 @@ function resolveOutcomeConfig({
   if (isPending) {
     return {
       icon: Clock,
-      iconBgClass: 'bg-primary/10',
-      iconTextClass: 'text-primary',
+      iconBgClass: 'bg-warning-soft',
+      iconTextClass: 'text-warning',
       badgeVariant: 'warning',
       subTitle: 'Submitted for Verification',
       title: 'Payment submitted — awaiting verification.',
@@ -106,8 +106,8 @@ function resolveOutcomeConfig({
   if (isRejected) {
     return {
       icon: XCircle,
-      iconBgClass: 'bg-destructive/15',
-      iconTextClass: 'text-destructive',
+      iconBgClass: 'bg-danger-soft',
+      iconTextClass: 'text-danger',
       badgeVariant: 'danger',
       title: 'Payment submission rejected.',
       description: rejectionReason
@@ -119,8 +119,8 @@ function resolveOutcomeConfig({
   if (isFailed) {
     return {
       icon: XCircle,
-      iconBgClass: 'bg-destructive/15',
-      iconTextClass: 'text-destructive',
+      iconBgClass: 'bg-danger-soft',
+      iconTextClass: 'text-danger',
       badgeVariant: 'danger',
       title: 'Payment Failed',
       description: 'Your transaction could not be completed by the gateway.',
@@ -193,37 +193,37 @@ export function PaymentResultHeroCard({
       accessible={true}
       accessibilityRole="summary"
       accessibilityLabel={`Payment outcome: ${outcome.title}. Amount: ₹${displayAmount.toLocaleString('en-IN')}`}
-      className={`bg-card border border-border rounded-2xl p-6 items-center shadow-xs ${className}`}
+      className={`bg-card border border-border/60 rounded-3xl px-5 py-8 items-center shadow-xs ${className}`}
     >
       {/* Header Outcome Icon */}
-      <View className={`w-16 h-16 rounded-full items-center justify-center mb-3 ${outcome.iconBgClass}`}>
-        <Icon as={outcome.icon} size={36} className={outcome.iconTextClass} />
+      <View className={`w-20 h-20 rounded-full items-center justify-center mb-4 ${outcome.iconBgClass}`}>
+        <Icon as={outcome.icon} size={40} className={outcome.iconTextClass} />
       </View>
 
       {/* Sub-headline category tag if present */}
       {outcome.subTitle ? (
-        <Text className="text-xs font-bold uppercase tracking-wider text-primary mb-1">
+        <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1.5 text-center">
           {outcome.subTitle}
         </Text>
       ) : null}
 
       {/* Main Headline Title */}
-      <Text skipTranslate className="text-xl font-extrabold text-foreground text-center mb-1">
+      <Text skipTranslate accessibilityRole="header" className="text-xl font-bold tracking-tight text-foreground text-center mb-1">
         {outcome.title}
       </Text>
 
       {/* Numerical Amount */}
-      <Text className="text-3xl font-black text-foreground tracking-tight my-1">
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} className="text-3xl font-extrabold text-foreground tracking-tight my-1">
         ₹{displayAmount.toLocaleString('en-IN')}
       </Text>
 
       {/* Contextual Subtitle Description */}
-      <Text className="text-xs text-muted-foreground text-center mt-1 px-4 leading-relaxed">
+      <Text className="text-sm font-medium text-muted-foreground text-center mt-1 px-2">
         {outcome.description}
       </Text>
 
       {/* Status Pill Badge */}
-      <View className="mt-3">
+      <View className="mt-4">
         <StatusBadge label={normStatus.replace(/_/g, ' ')} variant={outcome.badgeVariant} dot />
       </View>
     </View>
