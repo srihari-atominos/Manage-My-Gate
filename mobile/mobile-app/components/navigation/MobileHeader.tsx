@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { View, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { Bell, Home, Building2, ChevronDown, Sun, Moon, User, Sparkles } from 'lucide-react-native';
+import { Bell, Home, Building2, ChevronDown, Sun, Moon, User } from 'lucide-react-native';
+import { AiAssistantFab } from '@/components/ai/AiAssistantFab';
 import {
   useVoiceAssistant,
   VoiceAssistantModal,
@@ -334,20 +335,6 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             </View>
           </PressableScale>
 
-          {/* AI Assistant Trigger Icon Button (Gated strictly for Residents & Admins) */}
-          {canAccessAi ? (
-            <PressableScale
-              onPress={handleAiPress}
-              scaleTo={0.9}
-              accessibilityRole="button"
-              accessibilityLabel="Open AI Assistant"
-            >
-              <View className={iconButtonClass}>
-                <Icon as={Sparkles} size={20} className="text-primary" />
-              </View>
-            </PressableScale>
-          ) : null}
-
           {/* Notification Bell Icon Button */}
           <PressableScale
             onPress={handleBellPress}
@@ -466,6 +453,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           onClose={() => setNotifModalVisible(false)}
         />
       )}
+      {/* Movable Nahom AI Assistant button (residents & admins) */}
+      {canAccessAi ? <AiAssistantFab onPress={handleAiPress} /> : null}
       {/* Real-Time AI Voice Assistant Modal */}
       <VoiceAssistantModal />
       <AiDataConsentModal

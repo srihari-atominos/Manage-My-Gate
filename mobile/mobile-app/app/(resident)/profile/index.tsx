@@ -679,16 +679,6 @@ export default function ProfileScreen() {
       scrollable={false}
       showBackButton={true}
       onBackPress={handleBack}
-      headerRight={
-        <Pressable
-          onPress={() => router.push('/(resident)/settings' as any)}
-          className="h-9 w-9 items-center justify-center rounded-full active:bg-muted"
-          accessibilityRole="button"
-          accessibilityLabel={t('settings', 'Settings')}
-        >
-          <Icon as={Settings} size={20} className="text-foreground" />
-        </Pressable>
-      }
     >
       <ScrollView
         className="flex-1"
@@ -702,7 +692,7 @@ export default function ProfileScreen() {
         directionalLockEnabled={true}
         {...scrollHandlerProps}
       >
-        <ResponsiveContainer size="reading" className="gap-4">
+        <ResponsiveContainer size="reading" className="gap-3">
           {/* Profile Hero Header Card with Avatar & Live Camera / Photo Trigger */}
           <EnterView index={0}>
             <ProfileHeaderCard

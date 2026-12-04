@@ -49,10 +49,82 @@ export const ProfileHeaderCard = ({
   // Without an uploaded banner the hero sits on a calm tinted surface.
   const resolvedBannerUrl = bannerUrl ? getImageUrl(bannerUrl) : null;
 
+  const avatar = (size: number) => (
+    <>
+      <Avatar
+        source={resolvedAvatarUrl ? { uri: resolvedAvatarUrl } : null}
+        fallback={initialLetter}
+        size="xl"
+        style={{ width: size, height: size, borderRadius: size / 2 }}
+        className="border-4 border-background bg-primary shadow-sm"
+        fallbackClassName="text-3xl text-primary-foreground"
+      />
+      {isAvatarLoading ? (
+        <View className="absolute inset-0 items-center justify-center rounded-full bg-navy/50">
+          <ActivityIndicator size="small" color={colors.onNavy} />
+        </View>
+      ) : showCameraBadge ? (
+        <View className="absolute bottom-0 right-0 size-8 items-center justify-center rounded-full border-2 border-background bg-primary shadow-sm">
+          <Camera size={15} color={colors.onPrimary} strokeWidth={2.3} />
+        </View>
+      ) : null}
+    </>
+  );
+
+  const details = (
+    <>
+      <Text
+        className="text-2xl font-bold tracking-tight text-foreground"
+        accessibilityRole="header"
+        numberOfLines={1}
+      >
+        {name}
+      </Text>
+      <View className="flex-row flex-wrap gap-x-4 gap-y-1.5">
+        {unitName ? (
+          <TouchableOpacity
+            onPress={onUnitPress}
+            disabled={!onUnitPress}
+            activeOpacity={0.7}
+            hitSlop={10}
+            className="flex-row items-center gap-1.5"
+            accessibilityRole={onUnitPress ? 'button' : 'none'}
+            accessibilityLabel={onUnitPress ? t('switch_unit', 'Switch villa unit') : unitName}
+          >
+            <Building2 size={16} color={colors.mutedForeground} />
+            <Text className="text-sm font-medium text-muted-foreground">{unitName}</Text>
+          </TouchableOpacity>
+        ) : null}
+        <View className="flex-row items-center gap-1.5">
+          <Home size={16} color={colors.mutedForeground} />
+          <Text className="text-sm font-medium text-muted-foreground">{tRole(roleName, roleName)}</Text>
+        </View>
+      </View>
+    </>
+  );
+
+  // No uploaded banner: a compact identity card, with no empty banner area.
+  if (!resolvedBannerUrl && !onBannerPress) {
+    return (
+      <View className={cn('flex-row items-center gap-4 rounded-3xl bg-card p-4 shadow-sm', className)}>
+        <TouchableOpacity
+          onPress={onAvatarPress}
+          disabled={!onAvatarPress || isAvatarLoading}
+          activeOpacity={0.85}
+          accessibilityRole={onAvatarPress ? 'button' : 'none'}
+          accessibilityLabel={t('change_profile_photo', 'Change profile photo')}
+        >
+          {avatar(76)}
+        </TouchableOpacity>
+        <View className="min-w-0 flex-1 gap-1.5">{details}</View>
+      </View>
+    );
+  }
+
   return (
     <View className={cn('relative pb-2', className)}>
-      <TouchableOpacity 
-        activeOpacity={0.9} 
+      <TouchableOpacity
+        activeOpacity={0.9}
         disabled={!onBannerPress}
         onPress={onBannerPress}
         accessibilityRole={onBannerPress ? 'button' : 'none'}
@@ -80,57 +152,10 @@ export const ProfileHeaderCard = ({
         accessibilityRole={onAvatarPress ? 'button' : 'none'}
         accessibilityLabel={t('change_profile_photo', 'Change profile photo')}
       >
-        <Avatar
-          source={resolvedAvatarUrl ? { uri: resolvedAvatarUrl } : null}
-          fallback={initialLetter}
-          size="xl"
-          style={{ width: 96, height: 96, borderRadius: 48 }}
-          className="border-4 border-background bg-primary shadow-sm"
-          fallbackClassName="text-3xl text-primary-foreground"
-        />
-        {isAvatarLoading ? (
-          <View className="absolute inset-0 items-center justify-center rounded-full bg-navy/50">
-            <ActivityIndicator size="small" color={colors.onNavy} />
-          </View>
-        ) : showCameraBadge ? (
-          <View className="absolute bottom-0 right-0 size-9 items-center justify-center rounded-full border-2 border-background bg-primary shadow-sm">
-            <Camera size={16} color={colors.onPrimary} strokeWidth={2.3} />
-          </View>
-        ) : null}
+        {avatar(96)}
       </TouchableOpacity>
 
-      <View className="gap-2 px-1 pt-14">
-        <View className="flex-row items-center justify-between gap-3">
-          <Text
-            className="min-w-0 flex-1 text-2xl font-bold tracking-tight text-foreground"
-            accessibilityRole="header"
-            numberOfLines={1}
-          >
-            {name}
-          </Text>
-        </View>
-
-        <View className="flex-row flex-wrap gap-x-4 gap-y-2">
-          {unitName ? (
-            <TouchableOpacity
-              onPress={onUnitPress}
-              disabled={!onUnitPress}
-              activeOpacity={0.7}
-              hitSlop={10}
-              className="flex-row items-center gap-2"
-              accessibilityRole={onUnitPress ? 'button' : 'none'}
-              accessibilityLabel={onUnitPress ? t('switch_unit', 'Switch villa unit') : unitName}
-            >
-              <Building2 size={17} className="text-muted-foreground" />
-              <Text className="text-sm font-medium text-muted-foreground">{unitName}</Text>
-            </TouchableOpacity>
-          ) : null}
-          <View className="flex-row items-center gap-2">
-            <Home size={17} className="text-muted-foreground" />
-            <Text className="text-sm font-medium text-muted-foreground">{tRole(roleName, roleName)}</Text>
-          </View>
-        </View>
-      </View>
+      <View className="gap-2 px-1 pt-14">{details}</View>
     </View>
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { BannerArt } from './BannerArt';
 import {
   View,
   ScrollView,
@@ -55,6 +56,18 @@ export interface BannerItem {
   roleRoutes: BannerRoleRoute[];
   resolvedRoute?: string;
 }
+
+/** Gradient palette per banner (brand navy and orange, plus a module accent). */
+const BANNER_PALETTES: Record<string, { from: string; to: string; accent: string }> = {
+  '1': { from: '#FF8A24', to: '#FF5E1A', accent: '#FFD2A8' },
+  '2': { from: '#101D35', to: '#2B4A7A', accent: '#FF8A24' },
+  '3': { from: '#0F3D4A', to: '#128C7E', accent: '#FFB36B' },
+  '4': { from: '#2E2A6B', to: '#5B4FD1', accent: '#FFB36B' },
+  '5': { from: '#7A2E10', to: '#FF7A3D', accent: '#FFE1C4' },
+  '6': { from: '#6B1732', to: '#E23F67', accent: '#FFC2D1' },
+  '7': { from: '#15305E', to: '#2F6FD6', accent: '#9EC5FF' },
+  '8': { from: '#0B4F3E', to: '#14A37A', accent: '#B8F2DA' },
+};
 
 export const CANDIDATE_BANNERS: BannerItem[] = [
   {
@@ -588,16 +601,42 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                     className="w-full overflow-hidden rounded-3xl bg-navy">
                     {!isFailed ? (
                       <BannerParallax index={slideIndex} pageWidth={BANNER_WIDTH} scrollX={scrollX}>
-                        <Image
-                          source={banner.image}
-                          style={{ width: '100%', height: '100%' }}
-                          resizeMode="cover"
-                          fadeDuration={0}
-                          onError={() => handleImageError(banner.id)}
-                          accessibilityLabel={t(banner.titleKey, banner.defaultTitle)}
-                          {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
+                        <BannerArt
+                          id={banner.id}
+                          palette={BANNER_PALETTES[banner.id] ?? BANNER_PALETTES['1']}
+                          icon={banner.icon ?? Building2}
+                          width={BANNER_WIDTH}
+                          height={BANNER_HEIGHT}
                         />
                       </BannerParallax>
+                    ) : null}
+                    {!isFailed ? (
+                      <View pointerEvents="none" className="absolute inset-0 justify-between p-5">
+                        <View className="flex-row items-start justify-between">
+                          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-white/20">
+                            {IconComponent ? (
+                              <Icon as={IconComponent} size={22} className="text-white" />
+                            ) : null}
+                          </View>
+                          <View className="rounded-full bg-white/20 px-2.5 py-1">
+                            <Text className="font-bold text-micro uppercase tracking-widest text-white">NAHOM</Text>
+                          </View>
+                        </View>
+                        <View className="gap-1">
+                          <Text numberOfLines={1} className="font-extrabold text-xl tracking-tight text-white">
+                            {t(banner.titleKey, banner.defaultTitle)}
+                          </Text>
+                          {banner.subTitleKey ? (
+                            <Text numberOfLines={1} className="font-medium text-xs text-white/85">
+                              {t(banner.subTitleKey, banner.defaultSubTitle || '')}
+                            </Text>
+                          ) : null}
+                          <View className="mt-2 flex-row items-center gap-1 self-start rounded-full bg-white px-3 py-1.5">
+                            <Text className="font-bold text-xs text-navy">{t('explore', 'Explore')}</Text>
+                            <Text className="font-bold text-xs text-primary-ink">→</Text>
+                          </View>
+                        </View>
+                      </View>
                     ) : (
                       <View className="h-full w-full justify-between bg-navy p-4">
                         <View className="flex-row items-center justify-between">

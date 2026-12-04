@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Home,
   LayoutGrid,
+  Settings,
   Users,
 } from 'lucide-react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -36,7 +37,7 @@ import { useBottomNavScroll, useBottomNavCompact } from './BottomNavScrollContex
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
 
-export type MainTabKey = 'dashboard' | 'view_all' | 'directory';
+export type MainTabKey = 'dashboard' | 'view_all' | 'directory' | 'settings';
 
 const normalizeRoute = (path: string): string => {
   if (!path) return '';
@@ -72,7 +73,16 @@ const TAB_ITEMS: TabItem[] = [
     route: '/(resident)/directory',
     icon: Users,
   },
+  {
+    key: 'settings',
+    label: 'Settings',
+    route: '/(resident)/settings',
+    icon: Settings,
+  },
 ];
+
+/** Width given to each tab in the floating bar. */
+const TAB_BREADTH = 88;
 
 /** Spring used by the active-tab indicator. Skipped automatically when Reduce Motion is on. */
 const INDICATOR_SPRING = { ...motion.spring.snappy, reduceMotion: ReduceMotion.System };
@@ -182,12 +192,13 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = ({
   const { setIsCompact, scrollToTop } = useBottomNavScroll();
 
   // Breadth (width) dimensions — fixed to comfortable pill size
-  const FULL_BREADTH = Math.min(SCREEN_WIDTH - 32, 252);
+  const FULL_BREADTH = Math.min(SCREEN_WIDTH - 32, TAB_BREADTH * TAB_ITEMS.length);
   const containerBreadth = useSharedValue(FULL_BREADTH);
 
   const activeTab: MainTabKey = useMemo(() => {
     if (pathname.includes('/all-features')) return 'view_all';
     if (pathname.includes('/directory')) return 'directory';
+    if (pathname.includes('/settings') && !pathname.includes('/workspace-settings')) return 'settings';
     return 'dashboard';
   }, [pathname]);
 

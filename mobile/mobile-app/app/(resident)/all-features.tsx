@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { View, TouchableOpacity, ScrollView, TextInput, BackHandler, useWindowDimensions } from 'react-native';
+import { View, TouchableOpacity, ScrollView, TextInput, BackHandler, Pressable, useWindowDimensions } from 'react-native';
 import { useTabletLayout, getTileGrid } from '@/src/hooks/useTabletLayout';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { useColorScheme } from 'nativewind';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { Icon } from '@/components/ui/icon';
+import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { EnterView } from '@/lib/theme/motion';
+import { useTheme } from '@/lib/theme/useTheme';
 
 
 const FEATURES_BY_ID = new Map((ALL_AVAILABLE_FEATURES as any[]).map((f) => [f.id, f]));
@@ -56,6 +60,9 @@ export default function AllFeaturesScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const { isTablet, fullWidthStyle } = useTabletLayout();
   const tileGrid = getTileGrid((isTablet ? windowWidth : Math.min(windowWidth, 768)) - 32);
+  // Flat feature grid: three across on phones (labels stay whole words), six on tablets.
+  const flatColumns = isTablet ? 6 : 3;
+  const flatTileWidth = `${100 / flatColumns}%` as const;
   const params = useLocalSearchParams<{ category?: string }>();
   const { t, tCategoryName, tFeatureName, tFeatureSubtitle, translateText } = useTranslation();
   const { scrollHandlerProps } = useBottomNavScroll();
@@ -175,6 +182,7 @@ export default function AllFeaturesScreen() {
     }));
   };
 
+  const { colors } = useTheme();
   const isAdminRole = checkIsAdmin(user);
   const activeCategory = accessibleCategories?.find(cat => cat.categoryKey === selectedCategoryKey);
 
@@ -249,14 +257,14 @@ export default function AllFeaturesScreen() {
           {accessibleCategories && accessibleCategories.length > 0 ? (
             accessibleCategories
               .filter((cat) => !selectedCategoryKey || cat.categoryKey === selectedCategoryKey)
-              .map((category) => {
+              .map((category, categoryIndex) => {
                 const filteredItems = category.items;
 
                 if (filteredItems.length === 0) return null;
 
                 const isExpanded = Boolean(expandedCategories[category.categoryKey]) || Boolean(searchQuery);
-                const hasMore = filteredItems.length > 6;
-                const displayedItems = isExpanded ? filteredItems : filteredItems.slice(0, 6);
+                const hasMore = filteredItems.length > flatColumns * 2;
+                const displayedItems = isExpanded ? filteredItems : filteredItems.slice(0, flatColumns * 2);
                 const currentMeta = CATEGORY_META[category.categoryKey] || DEFAULT_CATEGORY_META;
 
                 const actionLabel = hasMore
@@ -266,39 +274,67 @@ export default function AllFeaturesScreen() {
                   : undefined;
 
                 return (
-                  <View key={category.categoryKey} className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
-                    <SectionHeader
-                      title={tCategoryName(category.categoryKey, category.categoryName)}
-                      subtitle={currentMeta.subKey ? t(currentMeta.subKey, currentMeta.subtitle) : translateText(currentMeta.subtitle)}
-                      count={filteredItems.length}
-                      icon={currentMeta.icon}
-                      iconColor={currentMeta.color}
-                      iconBgColor={isDark ? currentMeta.darkBgColor : currentMeta.bgColor}
-                      actionLabel={actionLabel}
-                      isExpanded={isExpanded}
-                      onAction={hasMore ? () => toggleCategoryExpand(category.categoryKey) : undefined}
-                      className="px-0 py-1"
-                    />
+                  <EnterView
+                    key={category.categoryKey}
+                    index={Math.min(categoryIndex, 6)}
+                    className={categoryIndex > 0 ? 'gap-3 border-t border-border/70 pt-4' : 'gap-3'}>
+                    {/* Section heading sits straight on the canvas: accent bar, title, count, action */}
+                    <View className="flex-row items-center gap-3">
+                      <View
+                        className="h-9 w-1 rounded-full"
+                        style={{ backgroundColor: currentMeta.color }}
+                      />
+                      <View className="min-w-0 flex-1">
+                        <Text
+                          accessibilityRole="header"
+                          numberOfLines={1}
+                          className="text-base font-bold tracking-tight text-foreground">
+                          {tCategoryName(category.categoryKey, category.categoryName)}
+                        </Text>
+                        <Text numberOfLines={1} className="text-2xs font-medium text-muted-foreground">
+                          {currentMeta.subKey ? t(currentMeta.subKey, currentMeta.subtitle) : translateText(currentMeta.subtitle)}
+                          {' · '}
+                          {filteredItems.length}
+                        </Text>
+                      </View>
+                      {hasMore ? (
+                        <Pressable
+                          onPress={() => toggleCategoryExpand(category.categoryKey)}
+                          hitSlop={10}
+                          accessibilityRole="button"
+                          accessibilityState={{ expanded: isExpanded }}
+                          className="min-h-9 flex-row items-center gap-0.5 active:opacity-70">
+                          <Text className="text-xs font-bold text-primary-ink">{actionLabel}</Text>
+                          <Icon
+                            as={isExpanded ? ChevronUp : ChevronDown}
+                            size={16}
+                            className="text-primary-ink"
+                          />
+                        </Pressable>
+                      ) : null}
+                    </View>
 
-                    <View className={`flex-row flex-wrap justify-start ${tileGrid.gridGapClassName}`}>
+                    <View className="flex-row flex-wrap justify-start" style={{ rowGap: 14 }}>
                       {displayedItems.map((item) => {
                         const meta = FEATURES_BY_ID.get(item.id);
                         const iconName = meta?.iconName || item.iconName;
                         const colorIcon = meta?.colorIcon || item.colorIcon || '#245FA8';
                         return (
-                          <ActionTile
-                            key={item.id}
-                            containerClassName={tileGrid.tileClassName}
-                            icon={<FeatureIcon iconName={iconName} color={colorIcon} size={25} strokeWidth={1.9} />}
-                            label={tFeatureName(item.id, meta?.name || item.name)}
-                            subtitle={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
-                            metaValue={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
-                            onPress={() => handleTileClick(item.id)}
-                          />
+                          <View key={item.id} style={{ width: flatTileWidth }}>
+                            <ActionTile
+                              containerClassName="w-full"
+                              iconBgColor={colors.card}
+                              icon={<FeatureIcon iconName={iconName} color={colorIcon} size={24} strokeWidth={1.9} />}
+                              label={tFeatureName(item.id, meta?.name || item.name)}
+                              subtitle={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
+                              metaValue={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
+                              onPress={() => handleTileClick(item.id)}
+                            />
+                          </View>
                         );
                       })}
                     </View>
-                  </View>
+                  </EnterView>
                 );
               })
           ) : (
