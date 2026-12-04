@@ -1,5 +1,8 @@
 import { Text } from '@/components/ui/text';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { vars } from 'nativewind';
+import { ArrowLeft } from 'lucide-react-native';
+import { GradientFill } from '@/components/auth/GradientFill';
 import * as WebBrowser from 'expo-web-browser';
 import {
   Mail,
@@ -95,6 +98,61 @@ interface PhoneFormValues {
   phone: string;
 }
 
+// The sign-in screen always sits on the navy photo hero, so its text and fields use the dark tokens
+// (the same values as `.dark:root` in global.css). Scoped to this subtree; the app theme is unchanged.
+const AUTH_DARK_VARS = vars({
+  '--background': '222 47% 11%',
+  '--foreground': '210 40% 96%',
+  '--card': '220 38% 15%',
+  '--card-foreground': '210 40% 96%',
+  '--primary': '28 100% 60%',
+  '--primary-foreground': '219 54% 14%',
+  '--primary-ink': '28 100% 68%',
+  '--secondary': '221 36% 20%',
+  '--secondary-foreground': '214 32% 91%',
+  '--muted': '221 36% 20%',
+  '--muted-foreground': '216 18% 68%',
+  '--border': '221 32% 24%',
+  '--input': '221 28% 30%',
+  '--ring': '28 100% 60%',
+  '--navy-foreground': '0 0% 100%',
+});
+
+const AUTH_PLACEHOLDER = '#8A95A8';
+
+/** Full-width pill used on the welcome screen: an orange gradient primary, or an outlined secondary. */
+const WelcomePill = ({
+  label,
+  icon: Icon,
+  onPress,
+  primary = false,
+  disabled = false,
+}: {
+  label: string;
+  icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+  onPress: () => void;
+  primary?: boolean;
+  disabled?: boolean;
+}) => (
+  <TouchableOpacity
+    onPress={onPress}
+    disabled={disabled}
+    activeOpacity={0.9}
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    className="h-14 w-full flex-row items-center justify-center gap-3 overflow-hidden rounded-full px-5"
+    style={
+      primary
+        ? { shadowColor: brand.orange, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 }
+        : { borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.22)', backgroundColor: 'rgba(0, 0, 0, 0.28)' }
+    }
+  >
+    {primary ? <GradientFill /> : null}
+    <Icon size={18} color={primary ? brand.navy : brand.orange} strokeWidth={2.2} />
+    <RNText style={{ color: primary ? brand.navy : '#FFFFFF', fontSize: 16, fontWeight: '700' }}>{label}</RNText>
+  </TouchableOpacity>
+);
+
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -129,6 +187,16 @@ export default function LoginScreen() {
   const hasPendingInvite = !!(params.inviteToken || params.token || getPendingInviteToken());
 
   const [authMode, setAuthMode] = React.useState<'basic' | 'phone'>('basic');
+  // Welcome screen first, with the sign-in method chosen from it. Invitations and context switches
+  // go straight to the form, where their banners are shown.
+  const [entryStage, setEntryStage] = React.useState<'welcome' | 'form'>(() =>
+    params.switchType || hasPendingInvite ? 'form' : 'welcome'
+  );
+  const chooseMethod = (mode: 'basic' | 'phone') => {
+    Keyboard.dismiss();
+    setAuthMode(mode);
+    setEntryStage('form');
+  };
   const [keepSignedIn, setKeepSignedIn] = React.useState(true);
   const handleKeepSignedInChange = React.useCallback((checked: boolean) => {
     setKeepSignedIn(checked);
@@ -684,13 +752,13 @@ export default function LoginScreen() {
   const splitLayout = responsive.isTablet && responsive.isLandscape;
   const anySubmitting = isSubmittingBasic || isSubmittingPhone;
   const inputWrapperStyle = (focused: boolean) => ({
-    backgroundColor: colors.card,
-    borderColor: focused ? colors.primary : colors.input,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    borderColor: focused ? brand.orange : 'rgba(255, 255, 255, 0.16)',
     borderWidth: focused ? 1.5 : 1,
     borderRadius: radius.xl,
     minHeight: sizes.input,
   });
-  const inputTextStyle = { fontSize: 16, fontWeight: '500' as const, color: colors.foreground, backgroundColor: 'transparent' };
+  const inputTextStyle = { fontSize: 16, fontWeight: '500' as const, color: '#F1F5F9', backgroundColor: 'transparent' };
   const feedbackContainerClassName = 'flex-row items-center gap-1 mt-1.5 ms-1';
   const errorClassName = 'text-2xs font-semibold text-danger';
 
@@ -740,7 +808,7 @@ export default function LoginScreen() {
           </TouchableOpacity>
         )}
       </View>
-      <OtpInputField length={length} value={code} onValueChange={onCodeChange} variant="light" error={Boolean(error)} />
+      <OtpInputField length={length} value={code} onValueChange={onCodeChange} variant="navy" error={Boolean(error)} />
     </View>
   );
 
@@ -750,7 +818,7 @@ export default function LoginScreen() {
         checked={keepSignedIn}
         onCheckedChange={handleKeepSignedInChange}
         label={t('stay_signed_in', 'Stay signed in')}
-        labelStyle={{ color: colors.foreground, fontSize: 14, fontWeight: '500' }}
+        labelStyle={{ color: '#F1F5F9', fontSize: 14, fontWeight: '500' }}
         className="items-center"
       />
     </View>
@@ -774,9 +842,9 @@ export default function LoginScreen() {
         accessibilityState={{ disabled, busy: submitting }}
         style={{
           height: sizes.buttonLg,
-          borderRadius: radius.xl,
-          backgroundColor: colors.primary,
-          shadowColor: colors.primary,
+          borderRadius: 999,
+          backgroundColor: 'transparent',
+          shadowColor: brand.orange,
           shadowOffset: { width: 0, height: 8 },
           shadowOpacity: 0.28,
           shadowRadius: 16,
@@ -785,6 +853,7 @@ export default function LoginScreen() {
         }}
         className="flex-row items-center justify-center gap-2 overflow-hidden relative"
       >
+        <GradientFill />
         {/* Subtle light sweep across the call to action */}
         <Animated.View
           style={{
@@ -899,15 +968,76 @@ export default function LoginScreen() {
     </View>
   );
 
+  const renderWelcome = () => (
+    <View className="w-full self-center gap-3" style={{ maxWidth: responsive.formMaxWidth ?? 480 }}>
+      <Text accessibilityRole="header" className="text-center text-2xl font-extrabold tracking-tight text-foreground">
+        {t('welcome_to_nahom', 'Welcome to NAHOM')}
+      </Text>
+      <Text className="mb-3 text-center text-sm font-medium text-muted-foreground">
+        {t('welcome_tagline', 'Your gated community, now in your hands')}
+      </Text>
+
+      <WelcomePill
+        primary
+        label={t('continue_with_mobile', 'Continue with Mobile')}
+        icon={Smartphone}
+        onPress={() => chooseMethod('phone')}
+        disabled={anySubmitting}
+      />
+      <WelcomePill
+        label={t('continue_with_email', 'Continue with Email')}
+        icon={Mail}
+        onPress={() => chooseMethod('basic')}
+        disabled={anySubmitting}
+      />
+
+      <View className="my-2 flex-row items-center gap-3">
+        <View className="h-px flex-1 bg-border" />
+        <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
+          {t('or_continue_with', 'Or Continue With')}
+        </Text>
+        <View className="h-px flex-1 bg-border" />
+      </View>
+
+      <View className="h-14 w-full">
+        <SocialAuthButton
+          provider="google"
+          variant="navy"
+          onPress={handleGoogleSignIn}
+          loading={googleLoading}
+          disabled={anySubmitting}
+        />
+      </View>
+      <View className="h-14 w-full">
+        <AppleSignInButton variant="navy" disabled={anySubmitting || googleLoading} />
+      </View>
+    </View>
+  );
+
   const form = (
     <View
       className="w-full self-center"
       style={{ maxWidth: responsive.formMaxWidth ?? 480 }}
     >
-      {/* Welcome */}
+      {/* Back to the sign-in options */}
+      <TouchableOpacity
+        onPress={() => { Keyboard.dismiss(); setEntryStage('welcome'); }}
+        disabled={isSubmittingBasic || isSubmittingPhone || googleLoading}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t('back_to_all_options', 'Back to all options')}
+        className="mb-4 h-10 flex-row items-center gap-2 self-start pe-3"
+      >
+        <ArrowLeft size={18} color={colors.foreground} strokeWidth={2.2} />
+        <Text className="text-sm font-semibold text-foreground">{t('back_to_all_options', 'Back to all options')}</Text>
+      </TouchableOpacity>
+
+      {/* Title */}
       <View className="mb-5">
         <Text accessibilityRole="header" className="text-2xl font-bold tracking-tight text-foreground">
-          {t('welcome_back', 'Welcome Back')}
+          {authMode === 'phone'
+            ? t('sign_in_with_mobile', 'Sign in with Mobile')
+            : t('sign_in_with_email', 'Sign in with Email')}
         </Text>
         <Text className="mt-1 text-sm font-medium text-muted-foreground">
           {t('sign_in_to_continue', 'Sign in to continue')}
@@ -971,6 +1101,7 @@ export default function LoginScreen() {
           otpLabel={t('phone_no', 'Phone No')}
           reduceMotion={reduceMotion}
           disabled={isSubmittingBasic || isSubmittingPhone || googleLoading}
+          tone="dark"
         />
 
         {authMode === 'basic' ? (
@@ -992,7 +1123,7 @@ export default function LoginScreen() {
                       onBlur();
                     }}
                     placeholder={t('enter_email', 'Enter your email')}
-                    placeholderTextColor={colors.subtle}
+                    placeholderTextColor={AUTH_PLACEHOLDER}
                     autoCapitalize="none"
                     autoCorrect={false}
                     keyboardType="email-address"
@@ -1040,7 +1171,7 @@ export default function LoginScreen() {
                     defaultCountry="IN"
                     label=""
                     placeholder="Enter your phone number"
-                    placeholderTextColor={colors.subtle}
+                    placeholderTextColor={AUTH_PLACEHOLDER}
                     wrapperStyle={inputWrapperStyle(isPhoneFocused)}
                     inputClassName="text-foreground text-[16px] font-medium"
                     codeClassName="text-foreground font-bold"
@@ -1088,13 +1219,13 @@ export default function LoginScreen() {
       <View className="flex-row items-center gap-3 w-full">
         <SocialAuthButton
           provider="google"
-          variant="compact"
+          variant="navy"
           onPress={handleGoogleSignIn}
           loading={googleLoading}
           disabled={anySubmitting}
         />
         <AppleSignInButton
-          variant="compact"
+          variant="navy"
           disabled={anySubmitting || googleLoading}
         />
       </View>
@@ -1140,8 +1271,9 @@ export default function LoginScreen() {
           top: -12,
           left: -24,
           right: -24,
-          height: splitLayout ? undefined : Math.round(windowHeight * 0.56),
+          height: splitLayout ? undefined : windowHeight + 24,
           bottom: splitLayout ? -12 : undefined,
+          // Phones: the photo runs the full height so the lower half is not a flat colour.
           transform: [{ scale: bgScale }, { translateX: bgTranslateX }],
         }}
         pointerEvents="none"
@@ -1159,7 +1291,7 @@ export default function LoginScreen() {
             <LinearGradient id="authHeroScrim" x1="0%" y1="0%" x2="0%" y2="100%">
               <Stop offset="0%" stopColor={brand.navy} stopOpacity="0.62" />
               <Stop offset="38%" stopColor={brand.navy} stopOpacity="0.8" />
-              <Stop offset={splitLayout ? '100%' : '56%'} stopColor={brand.navy} stopOpacity={splitLayout ? '0.92' : '1'} />
+              <Stop offset={splitLayout ? '100%' : '62%'} stopColor={brand.navy} stopOpacity={splitLayout ? '0.92' : '0.96'} />
               <Stop offset="100%" stopColor={brand.navy} stopOpacity={splitLayout ? '0.92' : '1'} />
             </LinearGradient>
           </Defs>
@@ -1202,7 +1334,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <View className="flex-1 overflow-hidden relative" style={{ backgroundColor: brand.navy }}>
+    <View className="flex-1 overflow-hidden relative" style={[{ backgroundColor: brand.navy }, AUTH_DARK_VARS]}>
       {heroBackdrop}
       {/* Keeps the area revealed by a bottom over-scroll the same colour as the sheet */}
       <View className="absolute left-0 right-0 bottom-0 bg-background" style={{ height: '30%' }} pointerEvents="none" />
@@ -1234,10 +1366,11 @@ export default function LoginScreen() {
             paddingHorizontal: responsive.isTablet ? 32 : responsive.isCompact ? 16 : 22,
             paddingBottom: Math.max(insets.bottom, 16) + 20,
             // Set through style: className is not applied to RN Animated views on web.
-            backgroundColor: colors.background,
+            // The sheet is transparent so the navy photo hero carries through to the sign-in content.
+            backgroundColor: 'transparent',
           }}
         >
-          {form}
+          {entryStage === 'welcome' ? renderWelcome() : form}
         </Animated.View>
       </KeyboardAwareScrollView>
     </View>

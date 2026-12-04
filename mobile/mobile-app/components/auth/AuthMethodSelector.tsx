@@ -7,15 +7,20 @@ import { elevation, radius } from '@/lib/theme/tokens';
 
 type AuthMode = 'basic' | 'phone';
 
-export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, reduceMotion, disabled = false }: {
+export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, reduceMotion, disabled = false, tone = 'light' }: {
   value: AuthMode;
   onChange: (value: AuthMode) => void;
   emailLabel: string;
   otpLabel: string;
   reduceMotion: boolean;
   disabled?: boolean;
+  /** 'dark' for the navy sign-in hero. */
+  tone?: 'light' | 'dark';
 }) {
-  const { colors } = useTheme();
+  const { colors: themeColors } = useTheme();
+  const colors = tone === 'dark'
+    ? { ...themeColors, muted: 'rgba(255, 255, 255, 0.08)', card: 'rgba(255, 255, 255, 0.16)', foreground: '#FFFFFF', mutedForeground: 'rgba(255, 255, 255, 0.6)', primary: '#FF8A24' }
+    : themeColors;
   const [width, setWidth] = React.useState(0);
   const position = React.useRef(new Animated.Value(value === 'basic' ? 0 : 1)).current;
   const segmentWidth = Math.max(0, (width - 8) / 2);
