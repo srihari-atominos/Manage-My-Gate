@@ -147,7 +147,7 @@ const PaymentTab = ({
           <div className="panel-body">
             {!hasGeneratedOrder ? (
               <div className="alert alert-warning mt-2">
-                <strong>⚠️ Order &amp; Free Trial Not Generated Yet</strong>
+                <strong>Order &amp; Free Trial Not Generated Yet</strong>
                 <p>
                   No active quote or order has been generated for{' '}
                   <strong>{lead?.organizationName || 'this community'}</strong>. Please switch to
@@ -170,7 +170,7 @@ const PaymentTab = ({
 
                 {isPaid ? (
                   <div className="alert alert-success mt-3">
-                    <strong>✓ Payment Completed &amp; Reconciled</strong>
+                    <strong>Payment Completed &amp; Reconciled</strong>
                     <p>
                       The payment of ₹{(postTrialTotal || 0).toLocaleString('en-IN')} has been
                       received. Tenant provisioning workflow is live in the{' '}
@@ -184,14 +184,14 @@ const PaymentTab = ({
                       onClick={handleOpenRazorpayModal}
                       disabled={isInitializing}
                     >
-                      {isInitializing ? 'Opening Razorpay...' : '💳 Open Razorpay Checkout'}
+                      {isInitializing ? 'Opening Razorpay...' : 'Open Razorpay Checkout'}
                     </button>
                     <button
                       className="btn success"
                       onClick={handleMarkPaid}
                       disabled={isReconciling}
                     >
-                      {isReconciling ? 'Processing...' : '✓ Mark Paid / Reconcile'}
+                      {isReconciling ? 'Processing...' : 'Mark Paid / Reconcile'}
                     </button>
                     <button className="btn" onClick={handleCopy}>
                       {copied ? 'Copied!' : 'Copy Link'}
@@ -204,7 +204,7 @@ const PaymentTab = ({
                       {isSendingReminder
                         ? 'Sending...'
                         : reminded
-                          ? 'Reminder Sent ✓'
+                          ? 'Reminder Sent'
                           : 'Send Email Reminder'}
                     </button>
                   </div>

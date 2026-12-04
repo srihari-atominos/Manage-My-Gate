@@ -49,7 +49,7 @@ sosAlertEvents.on('SOS_TRIGGERED', async ({ alert, guardUsers = [], neighborUser
 
   const villaLabel = alert.villaNumber ? `Villa ${alert.villaNumber}` : 'Residence';
   const descSuffix = alert.description ? ` — ${alert.description}` : '';
-  const title = `🚨 SOS Emergency: ${villaLabel}`;
+  const title = `SOS Emergency: ${villaLabel}`;
   const body = `${alert.residentName} triggered an SOS alert at ${villaLabel}${descSuffix}`;
 
   const recipientIds = [

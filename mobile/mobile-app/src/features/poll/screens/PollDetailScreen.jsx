@@ -161,12 +161,12 @@ export default function PollDetailScreen() {
       iconName="BarChart2"
       scrollable
     >
-      <View className="px-4 py-4">
+      <View className="px-4 py-4 pb-10 w-full max-w-2xl self-center">
         {/* Top Poll Card Header */}
         <View className="bg-card rounded-2xl border border-border p-4 mb-4 shadow-sm">
-          <View className="flex-row justify-between items-start mb-2">
-            <View className="flex-1 me-3">
-              <Text className="text-lg font-bold text-foreground">
+          <View className="flex-row justify-between items-start gap-2.5 mb-2">
+            <View className="flex-1 min-w-0">
+              <Text className="text-lg font-bold text-foreground leading-snug">
                 {translateText(poll.question)}
               </Text>
               {Boolean(poll.description) && (
@@ -175,10 +175,12 @@ export default function PollDetailScreen() {
                 </Text>
               )}
             </View>
-            <StatusBadge
-              label={t(`status_${poll.status.toLowerCase()}`, poll.status)}
-              variant={poll.status === 'Active' ? 'success' : 'neutral'}
-            />
+            <View className="shrink-0">
+              <StatusBadge
+                label={t(`status_${poll.status.toLowerCase()}`, poll.status)}
+                variant={poll.status === 'Active' ? 'success' : 'neutral'}
+              />
+            </View>
           </View>
 
           {/* Target Audience / Metadata pill row */}
@@ -196,7 +198,7 @@ export default function PollDetailScreen() {
             {hasVoted && (
               <View className="bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
                 <Text className="text-[10px] text-primary font-bold">
-                  ✓ {t('you_voted', 'You Voted')}
+{t('you_voted', 'You Voted')}
                 </Text>
               </View>
             )}
@@ -205,18 +207,21 @@ export default function PollDetailScreen() {
 
         {/* Draft Poll Notice Callout */}
         {poll.status === 'Draft' && (
-          <View className="bg-amber-500/10 rounded-2xl border border-amber-500/20 p-4 mb-4 flex-row items-center gap-3">
-            <Lock size={20} className="text-amber-600 dark:text-amber-400 shrink-0" />
-            <View className="flex-1 min-w-0">
-              <Text className="text-sm font-bold text-foreground">{t('draft_poll_not_published', 'Draft Poll (Not Published)')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">
-                {t('draft_poll_desc', 'This poll is currently saved as a draft. Voting will open once it is published.')}
-              </Text>
+          <View className="bg-amber-500/10 rounded-2xl border border-amber-500/20 p-4 mb-4 gap-3">
+            <View className="flex-row items-start gap-3">
+              <Lock size={20} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <View className="flex-1 min-w-0">
+                <Text className="text-sm font-bold text-foreground">{t('draft_poll_not_published', 'Draft Poll (Not Published)')}</Text>
+                <Text className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                  {t('draft_poll_desc', 'This poll is currently saved as a draft. Voting will open once it is published.')}
+                </Text>
+              </View>
             </View>
             {isCommunityAdmin && (
               <Button
                 variant="outline"
                 size="sm"
+                className="self-start"
                 onPress={() =>
                   router.navigate({
                     pathname: '/(resident)/community-engagement/edit',
@@ -230,7 +235,7 @@ export default function PollDetailScreen() {
           </View>
         )}
 
-        {/* Social Engagement & Reactions Bar: 👍 Helpful  ❤️ Important  🙏 Thanks */}
+        {/* Social Engagement & Reactions Bar: Helpful Important Thanks */}
         <PollEngagementBar
           reactions={poll.reactionCounts || poll.reactions}
           userReaction={poll.userReaction}
@@ -240,8 +245,8 @@ export default function PollDetailScreen() {
           onLikePress={() => reactToPoll(poll._id, 'HELPFUL')}
         />
 
-        {/* Voting Section (Shown only if Active and not yet voted) */}
-        {poll.status === 'Active' && (
+        {/* Voting Section (Shown when Active and either not yet voted or vote change is allowed) */}
+        {poll.status === 'Active' && (!hasVoted || Boolean(poll.allowVoteChange)) && (
           <PollVotingSection
             poll={poll}
             onVote={handleVote}

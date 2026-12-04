@@ -93,10 +93,10 @@ const PollCard = ({ poll, onVote, onDelete, onPublish, onClosePoll, onReopenPoll
               style={{ fontSize: '10px' }}
             >
               {poll.visibility === 'Community Admin Only'
-                ? '👨‍💼'
+                ? '‍'
                 : poll.visibility === 'Residents Only'
-                  ? '🏠'
-                  : '🌍'}{' '}
+                  ? ''
+                  : ''}{' '}
               {poll.visibility || 'Everyone'}
             </CBadge>
             <CBadge

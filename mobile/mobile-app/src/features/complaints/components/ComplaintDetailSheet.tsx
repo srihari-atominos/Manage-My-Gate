@@ -280,7 +280,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
 
                 {complaint.residentMobile ? (
                   <Text className="text-[11px] font-medium text-muted-foreground mt-0.5 text-start">
-                    📞 {complaint.residentMobile}
+{complaint.residentMobile}
                   </Text>
                 ) : null}
               </View>
@@ -697,7 +697,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                   ) : (
                     <TouchableOpacity activeOpacity={0.7} onPress={() => setShowRating(true)}>
                       <Text className="text-xs font-bold text-amber-800 dark:text-amber-300 text-center">
-                        ★ Rate the service (optional)
+Rate the service (optional)
                       </Text>
                     </TouchableOpacity>
                   )}

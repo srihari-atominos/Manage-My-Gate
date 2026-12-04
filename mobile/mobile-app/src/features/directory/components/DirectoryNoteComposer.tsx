@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
+import { NoteIcon } from './NoteIcon';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
@@ -97,9 +98,12 @@ export const DirectoryNoteComposer = ({
                       {formatExpirationCountdown(myActiveNote.expiresAt)}
                     </Text>
                   </View>
-                  <Text className="text-xs font-bold text-foreground mt-1" numberOfLines={2}>
-                    {myActiveNote.emoji ? `${myActiveNote.emoji} ` : ''}{myActiveNote.text}
-                  </Text>
+                  <View className="flex-row items-center gap-1.5 mt-1">
+                    <NoteIcon name={myActiveNote.emoji} size={13} />
+                    <Text className="text-xs font-bold text-foreground flex-1" numberOfLines={2}>
+                      {myActiveNote.text}
+                    </Text>
+                  </View>
                 </View>
                 <Button
                   variant="destructive"
@@ -134,7 +138,7 @@ export const DirectoryNoteComposer = ({
                     onPress={() => onSelectPreset(preset.id, preset.defaultText)}
                     className="bg-muted/60 border border-border/50 rounded-xl px-3 py-2 flex-row items-center gap-1.5 active:bg-primary/10"
                   >
-                    <Text className="text-sm">{preset.emoji}</Text>
+                    <NoteIcon name={preset.emoji} size={14} />
                     <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
                   </TouchableOpacity>
                 ))}
@@ -236,7 +240,7 @@ export const DirectoryNoteComposer = ({
                               <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                             </View>
                             <Text className="text-[11px] text-muted-foreground font-medium mt-0.5" numberOfLines={1}>
-                              {authorUnit}{phoneNum ? ` • 📞 ${phoneNum}` : ''}
+                              {authorUnit}{phoneNum ? ` •${phoneNum}` : ''}
                             </Text>
                           </View>
                         </View>

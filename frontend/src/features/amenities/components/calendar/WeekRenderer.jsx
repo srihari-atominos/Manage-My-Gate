@@ -132,7 +132,7 @@ const WeekRenderer = memo(({ currentDate, events = [], onEventClick }) => {
                             }}
                           >
                             {evt.paymentStatus === 'PAID'
-                              ? '✓ Paid'
+                              ? 'Paid'
                               : evt.paymentStatus === 'PARTIALLY_PAID'
                                 ? '◐ Partial'
                                 : '! Unpaid'}

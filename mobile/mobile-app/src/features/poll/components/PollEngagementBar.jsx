@@ -1,25 +1,29 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
+import { ThumbsUp, Heart, Award } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 
 export const POLL_REACTIONS = [
   {
     type: 'HELPFUL',
-    emoji: '👍',
+    Icon: ThumbsUp,
+    color: '#2563eb',
     label: 'Helpful',
     activeBg: 'bg-blue-500/15 border-blue-500/40',
     activeText: 'text-blue-600 dark:text-blue-400',
   },
   {
     type: 'IMPORTANT',
-    emoji: '❤️',
+    Icon: Heart,
+    color: '#e11d48',
     label: 'Important',
     activeBg: 'bg-rose-500/15 border-rose-500/40',
     activeText: 'text-rose-600 dark:text-rose-400',
   },
   {
     type: 'THANKS',
-    emoji: '🙏',
+    Icon: Award,
+    color: '#d97706',
     label: 'Thanks',
     activeBg: 'bg-amber-500/15 border-amber-500/40',
     activeText: 'text-amber-600 dark:text-amber-400',
@@ -29,7 +33,7 @@ export const POLL_REACTIONS = [
 /**
  * PollEngagementBar Component (Pure JSX)
  * Clean, lightweight, purposeful reactions bar:
- * 👍 Helpful  ❤️ Important  🙏 Thanks
+ *Helpful Important Thanks
  */
 export function PollEngagementBar({
   reactions = {},
@@ -77,11 +81,12 @@ export function PollEngagementBar({
         </Text>
       </View>
 
-      {/* 3-Reaction Bar: 👍 Helpful  ❤️ Important  🙏 Thanks */}
+      {/* 3-Reaction Bar: Helpful Important Thanks */}
       <View className="flex-row flex-wrap items-center gap-2">
         {POLL_REACTIONS.map((item) => {
           const isActive = currentReaction === item.type;
           const count = counts[item.type] || 0;
+          const ReactionIcon = item.Icon;
 
           return (
             <TouchableOpacity
@@ -97,7 +102,7 @@ export function PollEngagementBar({
               accessibilityRole="button"
               accessibilityLabel={`${item.label} reaction, count ${count}`}
             >
-              <Text className="text-sm me-1.5">{item.emoji}</Text>
+              <ReactionIcon size={14} color={isActive ? item.color : '#737373'} className="me-1.5" />
               <Text
                 className={`text-xs font-semibold ${
                   isActive ? item.activeText : 'text-foreground'

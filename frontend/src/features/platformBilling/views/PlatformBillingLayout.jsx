@@ -31,7 +31,7 @@ const navGroups = [
     group: 'CRM',
     items: [
       { id: 'meetings', label: 'Meetings', icon: '◷' },
-      { id: 'conversations', label: 'Conversations', icon: '✉' },
+      { id: 'conversations', label: 'Conversations', icon: '' },
     ],
   },
 ]

@@ -38,20 +38,18 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
   const targetVersionLabel = `v${targetVersion}`;
 
   return (
-    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
+    <Modal
+      supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       animationType="fade"
-      transparent={false}
+      transparent
       onRequestClose={() => {}}
     >
-      <ScrollView
-        className="flex-1 bg-background"
-        contentContainerStyle={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingVertical: 56 }}
-      >
-        <View className="w-full max-w-sm items-center">
+      <View className="flex-1 bg-black/60 items-center justify-center p-5">
+        <View className="w-full max-w-[340px] bg-card border border-border/80 rounded-[28px] p-6 shadow-2xl items-center">
           {/* Critical Icon Shield */}
-          <View className="w-20 h-20 rounded-3xl bg-destructive/10 border border-destructive/20 items-center justify-center mb-4 shadow-sm">
-            <ShieldAlert size={40} className="text-destructive" />
+          <View className="w-16 h-16 rounded-2xl bg-destructive/10 border border-destructive/20 items-center justify-center mb-3">
+            <ShieldAlert size={32} className="text-destructive" />
           </View>
 
           <StatusBadge
@@ -60,21 +58,21 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
             size="sm"
           />
 
-          <Text className="text-2xl font-black text-foreground text-center mt-3 mb-2">
+          <Text className="text-xl font-black text-foreground text-center mt-3 mb-1.5">
             NAHOM Update Required
           </Text>
 
-          <Text className="text-xs text-muted-foreground text-center leading-relaxed mb-6">
+          <Text className="text-xs text-muted-foreground text-center leading-relaxed mb-4">
             Your current version of NAHOM is no longer supported. Update the application to continue.
           </Text>
 
           {/* Version Specs Card */}
-          <View className="w-full bg-card rounded-2xl p-4 border border-border mb-6">
-            <View className="flex-row items-center justify-between mb-2">
+          <View className="w-full bg-muted/30 rounded-2xl p-3.5 border border-border/70 mb-4">
+            <View className="flex-row items-center justify-between mb-1.5">
               <Text className="text-xs text-muted-foreground">Installed Version</Text>
               <Text className="text-xs font-bold text-foreground">{currentVersionLabel}</Text>
             </View>
-            <View className="h-px bg-border/60 my-1.5" />
+            <View className="h-px bg-border/60 my-1" />
             <View className="flex-row items-center justify-between">
               <Text className="text-xs text-muted-foreground">Required Version</Text>
               <Text className="text-xs font-bold text-primary">{targetVersionLabel}</Text>
@@ -83,8 +81,8 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
 
           {/* Release Notes Preview */}
           {policy.releaseNotes && policy.releaseNotes.length > 0 && (
-            <View className="w-full bg-muted/30 rounded-2xl p-4 border border-border/40 mb-6 max-h-36">
-              <Text className="text-xs font-bold text-foreground mb-1.5">Update Details:</Text>
+            <View className="w-full bg-muted/20 rounded-2xl p-3.5 border border-border/40 mb-5 max-h-28">
+              <Text className="text-xs font-bold text-foreground mb-1">Update Details:</Text>
               <ScrollView showsVerticalScrollIndicator={false}>
                 {policy.releaseNotes.map((note, idx) => (
                   <View key={idx} className="flex-row items-start gap-2 mb-1">
@@ -97,15 +95,15 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
           )}
 
           {/* Action CTAs */}
-          <View className="w-full gap-3">
+          <View className="w-full gap-2.5">
             <Button
               variant="default"
               onPress={onUpdateNow}
               accessibilityRole="button"
               accessibilityLabel="Update Now"
-              className="w-full h-12"
+              className="w-full h-11 rounded-2xl"
             >
-              <Download size={18} className="text-primary-foreground me-2" />
+              <Download size={16} className="text-primary-foreground me-2" />
               <Text className="font-bold text-sm text-primary-foreground">Update Now</Text>
             </Button>
 
@@ -114,9 +112,9 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
               onPress={onOpenStore}
               accessibilityRole="button"
               accessibilityLabel={Platform.OS === 'ios' ? 'Open App Store' : 'Open Google Play Store'}
-              className="w-full h-11"
+              className="w-full h-10 rounded-2xl"
             >
-              <ExternalLink size={16} className="text-foreground me-1.5" />
+              <ExternalLink size={15} className="text-foreground me-1.5" />
               <Text className="font-semibold text-xs text-foreground">
                 {Platform.OS === 'ios' ? 'Open App Store' : 'Open Google Play Store'}
               </Text>
@@ -128,7 +126,7 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
               disabled={isChecking}
               accessibilityRole="button"
               accessibilityLabel="Retry Check"
-              className="w-full h-10"
+              className="w-full h-9"
             >
               <RefreshCw size={14} className={`text-muted-foreground me-1.5 ${isChecking ? 'animate-spin' : ''}`} />
               <Text className="font-medium text-xs text-muted-foreground">
@@ -137,7 +135,7 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
             </Button>
           </View>
         </View>
-      </ScrollView>
+      </View>
     </Modal>
   );
 };

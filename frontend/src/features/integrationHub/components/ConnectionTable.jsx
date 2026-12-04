@@ -160,12 +160,12 @@ export const ConnectionTable = ({
                       <CTableDataCell className="py-3">
                         {conn.lastCheck?.ok === true && (
                           <CBadge color="success" className="d-inline-flex align-items-center gap-1">
-                            ✓ {t('integrationHub.table.verified', 'Verified')}
+{t('integrationHub.table.verified', 'Verified')}
                           </CBadge>
                         )}
                         {conn.lastCheck?.ok === false && (
                           <CBadge color="danger" className="d-inline-flex align-items-center gap-1" title={conn.lastCheck.message}>
-                            ✕ {t('integrationHub.table.failed', 'Failed')}
+{t('integrationHub.table.failed', 'Failed')}
                           </CBadge>
                         )}
                         {!conn.lastCheck && (

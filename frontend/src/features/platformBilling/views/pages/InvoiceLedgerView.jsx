@@ -87,7 +87,7 @@ const InvoiceLedgerView = () => {
                     >
                       {downloadingId === (item._id || item.id)
                         ? 'Rendering PDF...'
-                        : '📄 Download Invoice (PDF)'}
+                        : 'Download Invoice (PDF)'}
                     </button>
                   ) : item.paymentLinkUrl ? (
                     <a

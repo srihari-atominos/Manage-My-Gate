@@ -62,7 +62,7 @@ const mapNoticeToSlide = (notice) => {
 
 /**
  * Notice Board Dashboard Banner Hook
- * Filters and sorts active notices for hero display (Pinned first ➔ Priority levels ➔ Chronological recency)
+ * Filters and sorts active notices for hero display (Pinned first Priority levels Chronological recency)
  * Maps them directly to slides expected by the global HeroBanner UI component.
  */
 export function useHeroNotices() {

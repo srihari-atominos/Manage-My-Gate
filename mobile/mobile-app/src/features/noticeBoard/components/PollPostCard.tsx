@@ -19,9 +19,16 @@ import {
 export interface PollPostCardProps {
   poll: any;
   onPress: (poll: any) => void;
+  onVoteOption?: (poll: any, optionIndex: number) => void;
+  isVoting?: boolean;
 }
 
-export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => {
+export const PollPostCard: React.FC<PollPostCardProps> = ({
+  poll,
+  onPress,
+  onVoteOption,
+  isVoting = false,
+}) => {
   const { t, translateText } = useTranslation();
   if (!poll) return null;
 
@@ -33,11 +40,22 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
   const totalVotes =
     typeof poll.totalVotes === 'number'
       ? poll.totalVotes
-      : options.reduce((sum: number, opt: any) => sum + (Number(opt?.votes) || 0), 0);
+      : options.reduce((sum: number, opt: any) => sum + (Number(opt?.votesCount ?? opt?.votes) || 0), 0);
   const hasVoted = Boolean(poll.hasVoted || poll.userVoted);
   const isClosed = poll.status === 'Closed';
   const isDraft = poll.status === 'Draft';
   const choiceType = poll.choiceType || 'SINGLE_CHOICE';
+  const isPerUnit = poll.votingMode === 'ONE_PER_UNIT';
+  const canQuickVote =
+    Boolean(onVoteOption) &&
+    !isClosed &&
+    !isDraft &&
+    (!hasVoted || poll.allowVoteChange !== false);
+  const votedIndices: number[] = Array.isArray(poll.votedOptions)
+    ? poll.votedOptions
+    : poll.votedOptionIndex != null
+      ? [poll.votedOptionIndex]
+      : [];
   const quorumMet = Boolean(poll.quorumMet);
   const quorumPercentage = Number(poll.quorumPercentage) || 0;
 
@@ -100,29 +118,31 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
             <BarChart3 size={18} color="#00A6A6" />
           </View>
 
-          <View className="flex-1">
+          <View className="flex-1 min-w-0">
             <View className="flex-row items-center gap-1.5 flex-wrap">
-              <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+              <Text className="text-sm font-bold text-foreground shrink" numberOfLines={1}>
                 {t('community_poll_survey', 'Community Poll & Survey')}
               </Text>
-              <View className="bg-[#00A6A6]/10 px-1.5 py-0.5 rounded-md border border-[#00A6A6]/20">
+              <View className="bg-[#00A6A6]/10 px-1.5 py-0.5 rounded-md border border-[#00A6A6]/20 shrink-0">
                 <Text className="text-[10px] font-bold text-[#00A6A6]">
                   {t('vote_action', 'VOTE')}
                 </Text>
               </View>
             </View>
-            <Text className="text-xs text-muted-foreground mt-0.5">
+            <Text className="text-xs text-muted-foreground mt-0.5" numberOfLines={1}>
               {formatRelativeTime(poll.createdAt)} • {t('official_ballot', 'Official Ballot')}
             </Text>
           </View>
         </View>
 
-        <StatusBadge
-          label={(isClosed ? t('status_closed', 'Closed') : poll.status === 'Draft' ? t('status_draft', 'Draft') : t('status_active', 'Active')).toUpperCase()}
-          variant={isClosed ? 'neutral' : poll.status === 'Draft' ? 'warning' : 'success'}
-          size="sm"
-          dot={!isClosed}
-        />
+        <View className="shrink-0">
+          <StatusBadge
+            label={(isClosed ? t('status_closed', 'Closed') : poll.status === 'Draft' ? t('status_draft', 'Draft') : t('status_active', 'Active')).toUpperCase()}
+            variant={isClosed ? 'neutral' : poll.status === 'Draft' ? 'warning' : 'success'}
+            size="sm"
+            dot={!isClosed}
+          />
+        </View>
       </TouchableOpacity>
 
       {/* 2. Poll Question & Description */}
@@ -145,13 +165,28 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
       <View className="px-4 pb-3 gap-2">
         {options.slice(0, 3).map((option: any, index: number) => {
           const optText = typeof option === 'string' ? option : option?.text || `Option ${index + 1}`;
-          const optVotes = typeof option === 'object' ? Number(option?.votes) || 0 : 0;
+          const optVotes = typeof option === 'object' ? Number(option?.votesCount ?? option?.votes) || 0 : 0;
           const percentage = totalVotes > 0 ? Math.round((optVotes / totalVotes) * 100) : 0;
+          const isSelectedOption = votedIndices.includes(index);
+
+          const handleOptionPress = () => {
+            if (isVoting || !canQuickVote || !onVoteOption) return;
+            onVoteOption(poll, index);
+          };
 
           return (
-            <View
+            <TouchableOpacity
               key={index}
-              className="bg-muted/50 rounded-xl p-2.5 border border-border/50 relative overflow-hidden"
+              onPress={handleOptionPress}
+              disabled={isVoting || !canQuickVote}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel={`Vote for ${optText}`}
+              className={`rounded-xl p-2.5 border relative overflow-hidden ${
+                isSelectedOption
+                  ? 'bg-[#00A6A6]/10 border-[#00A6A6]'
+                  : 'bg-muted/50 border-border/50'
+              }`}
             >
               {/* Live progress fill */}
               {totalVotes > 0 && (
@@ -161,25 +196,35 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
                 />
               )}
 
-              <View className="flex-row items-center justify-between z-10">
-                <View className="flex-row items-center gap-2 flex-1 me-2">
-                  <View className="w-5 h-5 rounded-full bg-card items-center justify-center border border-border">
-                    <Text className="text-[10px] font-bold text-muted-foreground">
+              <View className="flex-row items-center justify-between z-10 gap-2">
+                <View className="flex-row items-center gap-2 flex-1 min-w-0">
+                  <View
+                    className={`w-5 h-5 rounded-full items-center justify-center border shrink-0 ${
+                      isSelectedOption
+                        ? 'bg-[#00A6A6] border-[#00A6A6]'
+                        : 'bg-card border-border'
+                    }`}
+                  >
+                    <Text
+                      className={`text-[10px] font-bold ${
+                        isSelectedOption ? 'text-white' : 'text-muted-foreground'
+                      }`}
+                    >
                       {String.fromCharCode(65 + index)}
                     </Text>
                   </View>
-                  <Text className="text-xs font-semibold text-foreground flex-1" numberOfLines={3}>
+                  <Text className="text-xs font-semibold text-foreground flex-1 min-w-0" numberOfLines={3}>
                     {translateText(optText)}
                   </Text>
                 </View>
 
                 {totalVotes > 0 && (
-                  <Text className="text-xs font-bold text-[#00A6A6]">
+                  <Text className="text-xs font-bold text-[#00A6A6] shrink-0">
                     {percentage}%
                   </Text>
                 )}
               </View>
-            </View>
+            </TouchableOpacity>
           );
         })}
 

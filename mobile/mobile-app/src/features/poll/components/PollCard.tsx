@@ -133,21 +133,21 @@ export function PollCard({
           {helpfulCount > 0 && (
             <View className="flex-row items-center px-2 py-0.5 rounded-md border bg-blue-500/10 border-blue-500/20">
               <Text className="text-[10px] font-semibold text-blue-600 dark:text-blue-400">
-                👍 {helpfulCount}
+{helpfulCount}
               </Text>
             </View>
           )}
           {importantCount > 0 && (
             <View className="flex-row items-center px-2 py-0.5 rounded-md border bg-rose-500/10 border-rose-500/20">
               <Text className="text-[10px] font-semibold text-rose-600 dark:text-rose-400">
-                ❤️ {importantCount}
+{importantCount}
               </Text>
             </View>
           )}
           {thanksCount > 0 && (
             <View className="flex-row items-center px-2 py-0.5 rounded-md border bg-amber-500/10 border-amber-500/20">
               <Text className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                🙏 {thanksCount}
+{thanksCount}
               </Text>
             </View>
           )}

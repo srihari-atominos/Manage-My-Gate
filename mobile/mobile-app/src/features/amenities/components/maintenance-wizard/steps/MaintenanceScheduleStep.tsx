@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, TouchableOpacity, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { DatePicker } from '@/components/common/DatePicker';
+import { TimePicker } from '@/components/common/TimePicker';
 import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
-import { Calendar, Clock, Repeat } from 'lucide-react-native';
+import { Calendar, Repeat } from 'lucide-react-native';
 
 export interface MaintenanceScheduleStepProps {
   isRecurring: boolean;
@@ -104,6 +105,38 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
     return `${y}-${m}-${d}`;
   };
 
+  const formatTimeString = (date: Date): string => {
+    const h = String(date.getHours()).padStart(2, '0');
+    const m = String(date.getMinutes()).padStart(2, '0');
+    return `${h}:${m}`;
+  };
+
+  const parseHmToDate = (dateStr: string, hm: string): Date | null => {
+    const match = String(hm || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) return null;
+    const h = Number(match[1]);
+    const m = Number(match[2]);
+    if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+    const base = dateStr ? new Date(`${dateStr}T00:00:00`) : new Date();
+    if (isNaN(base.getTime())) return null;
+    base.setHours(h, m, 0, 0);
+    return base;
+  };
+
+  const today = new Date();
+  const todayStr = formatDateString(today);
+  const minEndDate = startDate ? new Date(`${startDate}T00:00:00`) : today;
+
+  // Hide presets whose start time has already passed when scheduling for today.
+  const availableTimePresets = useMemo(() => {
+    if (startDate !== todayStr) return TIME_PRESETS;
+    const nowMinutes = today.getHours() * 60 + today.getMinutes();
+    return TIME_PRESETS.filter((preset) => {
+      const [h, m] = preset.start.split(':').map(Number);
+      return h * 60 + m > nowMinutes;
+    });
+  }, [startDate, todayStr]);
+
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Recurring Series Switch */}
@@ -130,10 +163,11 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
               <DatePicker
                 label="Start Date *"
                 value={startDate ? new Date(`${startDate}T00:00:00`) : new Date()}
+                minDate={today}
                 onChange={(d: Date) => {
                   const s = formatDateString(d);
                   onChangeStartDate(s);
-                  if (!endDate) onChangeEndDate(s);
+                  if (!endDate || endDate < s) onChangeEndDate(s);
                 }}
               />
             </View>
@@ -141,6 +175,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
               <DatePicker
                 label="End Date *"
                 value={endDate ? new Date(`${endDate}T00:00:00`) : new Date()}
+                minDate={minEndDate}
                 onChange={(d: Date) => onChangeEndDate(formatDateString(d))}
               />
             </View>
@@ -148,57 +183,57 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
 
           <View className="flex-row gap-2.5">
             <View className="flex-1">
-              <TextInput
-                label="Start Time"
-                placeholder="00:00"
-                value={startTime}
-                onChangeText={onChangeStartTime}
-                leftIcon={<Clock size={15} className="text-muted-foreground" />}
+              <TimePicker
+                label="Start Time *"
+                placeholder="Select start time"
+                value={parseHmToDate(startDate, startTime)}
+                onChange={(d: Date) => onChangeStartTime(formatTimeString(d))}
               />
             </View>
             <View className="flex-1">
-              <TextInput
-                label="End Time"
-                placeholder="17:00"
-                value={endTime}
-                onChangeText={onChangeEndTime}
-                leftIcon={<Clock size={15} className="text-muted-foreground" />}
+              <TimePicker
+                label="End Time *"
+                placeholder="Select end time"
+                value={parseHmToDate(endDate || startDate, endTime)}
+                onChange={(d: Date) => onChangeEndTime(formatTimeString(d))}
               />
             </View>
           </View>
 
           {/* Time Presets */}
-          <View className="gap-1.5 pt-1">
-            <Text className="text-[11px] font-semibold text-muted-foreground">
-              Quick Time Presets:
-            </Text>
-            <View className="flex-row flex-wrap gap-1.5">
-              {TIME_PRESETS.map((preset) => {
-                const isActive = startTime === preset.start && endTime === preset.end;
-                return (
-                  <TouchableOpacity
-                    key={preset.label}
-                    onPress={() => {
-                      onChangeStartTime(preset.start);
-                      onChangeEndTime(preset.end);
-                    }}
-                    activeOpacity={0.7}
-                    className={`px-2.5 py-1 rounded-lg border ${
-                      isActive ? 'bg-primary/15 border-primary' : 'bg-muted/40 border-border'
-                    }`}
-                  >
-                    <Text
-                      className={`text-xs font-medium ${
-                        isActive ? 'text-primary font-bold' : 'text-muted-foreground'
+          {availableTimePresets.length > 0 ? (
+            <View className="gap-1.5 pt-1">
+              <Text className="text-[11px] font-semibold text-muted-foreground">
+                Quick Time Presets:
+              </Text>
+              <View className="flex-row flex-wrap gap-1.5">
+                {availableTimePresets.map((preset) => {
+                  const isActive = startTime === preset.start && endTime === preset.end;
+                  return (
+                    <TouchableOpacity
+                      key={preset.label}
+                      onPress={() => {
+                        onChangeStartTime(preset.start);
+                        onChangeEndTime(preset.end);
+                      }}
+                      activeOpacity={0.7}
+                      className={`px-2.5 py-1 rounded-lg border ${
+                        isActive ? 'bg-primary/15 border-primary' : 'bg-muted/40 border-border'
                       }`}
                     >
-                      {preset.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+                      <Text
+                        className={`text-xs font-medium ${
+                          isActive ? 'text-primary font-bold' : 'text-muted-foreground'
+                        }`}
+                      >
+                        {preset.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
-          </View>
+          ) : null}
         </View>
       ) : (
         /* ── Recurring Series Configuration ─────────────────────── */
@@ -272,27 +307,26 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
           <DatePicker
             label="First Occurrence Date *"
             value={startDate ? new Date(`${startDate}T00:00:00`) : new Date()}
+            minDate={today}
             onChange={(d: Date) => onChangeStartDate(formatDateString(d))}
           />
 
           {/* Operating Time Range */}
           <View className="flex-row gap-2.5">
             <View className="flex-1">
-              <TextInput
-                label="Daily Start Time"
-                placeholder="00:00"
-                value={startTime}
-                onChangeText={onChangeStartTime}
-                leftIcon={<Clock size={15} className="text-muted-foreground" />}
+              <TimePicker
+                label="Daily Start Time *"
+                placeholder="Select start time"
+                value={parseHmToDate(startDate, startTime)}
+                onChange={(d: Date) => onChangeStartTime(formatTimeString(d))}
               />
             </View>
             <View className="flex-1">
-              <TextInput
-                label="Daily End Time"
-                placeholder="17:00"
-                value={endTime}
-                onChangeText={onChangeEndTime}
-                leftIcon={<Clock size={15} className="text-muted-foreground" />}
+              <TimePicker
+                label="Daily End Time *"
+                placeholder="Select end time"
+                value={parseHmToDate(startDate, endTime)}
+                onChange={(d: Date) => onChangeEndTime(formatTimeString(d))}
               />
             </View>
           </View>

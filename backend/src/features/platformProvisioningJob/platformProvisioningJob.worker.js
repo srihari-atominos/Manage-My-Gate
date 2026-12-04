@@ -97,7 +97,7 @@ let pollingInterval = null;
  * @param {number} [intervalMs=30000]
  */
 export function initWorker(intervalMs = 30000) {
-  logger.info('⚙️ Platform Provisioning Worker initialized.');
+  logger.info('Platform Provisioning Worker initialized.');
   if (pollingInterval) clearInterval(pollingInterval);
 
   pollingInterval = setInterval(async () => {
@@ -116,7 +116,7 @@ export function stopWorker() {
   if (pollingInterval) {
     clearInterval(pollingInterval);
     pollingInterval = null;
-    logger.info('⚙️ Platform Provisioning Worker stopped.');
+    logger.info('Platform Provisioning Worker stopped.');
   }
 }
 

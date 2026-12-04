@@ -326,7 +326,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
         {conflictWarning ? (
           <View className="mb-4 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3">
             <Text className="text-xs font-bold text-amber-700 dark:text-amber-400">
-              ⚠️ Schedule Conflict Detected
+Schedule Conflict Detected
             </Text>
             <Text className="text-xs text-amber-700 dark:text-amber-400 mt-1">
               {conflictWarning}

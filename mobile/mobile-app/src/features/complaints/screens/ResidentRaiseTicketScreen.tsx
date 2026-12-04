@@ -164,7 +164,6 @@ export function ResidentRaiseTicketScreen() {
 
   // Workflow State
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showDuplicateWarning, setShowDuplicateWarning] = useState(false);
   const [submittedTicket, setSubmittedTicket] = useState<any>(null);
 
   // Clean up camera stream on unmount
@@ -354,7 +353,7 @@ export function ResidentRaiseTicketScreen() {
     if (step < 3) {
       setStep((prev) => (prev + 1) as any);
     } else {
-      handleSubmit(false);
+      handleSubmit();
     }
   };
 
@@ -416,7 +415,7 @@ export function ResidentRaiseTicketScreen() {
     }
   };
 
-  const handleSubmit = async (ignoreWarning = false) => {
+  const handleSubmit = async () => {
     try {
       setIsSubmitting(true);
       const photoUrls = await uploadPhotos(attachments);
@@ -437,7 +436,6 @@ export function ResidentRaiseTicketScreen() {
         preferredVisitDate: preferredVisitDate ? preferredVisitDate.toISOString() : undefined,
         preferredVisitTime,
         attachments: photoUrls,
-        ignoreDuplicateWarning: ignoreWarning,
       };
 
       const res = await createComplaint(payload);
@@ -448,14 +446,8 @@ export function ResidentRaiseTicketScreen() {
           priority: payload.priority,
         }
       );
-      setShowDuplicateWarning(false);
     } catch (err: any) {
-      const msg = err?.message?.toLowerCase() || '';
-      if (err?.status === 409 || msg.includes('duplicate') || msg.includes('similar')) {
-        setShowDuplicateWarning(true);
-      } else {
-        console.error('Failed to raise ticket:', err);
-      }
+      console.error('Failed to raise ticket:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -463,7 +455,6 @@ export function ResidentRaiseTicketScreen() {
 
   const resetForm = () => {
     setSubmittedTicket(null);
-    setShowDuplicateWarning(false);
     setStep(1);
     setCategory('Plumbing');
     setCustomCategory('');
@@ -814,39 +805,6 @@ export function ResidentRaiseTicketScreen() {
                   </View>
                 </View>
               </View>
-
-              {/* DUPLICATE TICKET WARNING CARD */}
-              {showDuplicateWarning && (
-                <View className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 gap-2.5">
-                  <View className="flex-row items-center">
-                    <Icon as={AlertTriangle} size={18} className="text-amber-500 me-2" />
-                    <Text className="font-extrabold text-xs text-amber-900 dark:text-amber-200">
-                      Similar Issue Already Reported
-                    </Text>
-                  </View>
-                  <Text className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
-                    An active ticket with a similar subject already exists for your unit. Would you still like to lodge this request?
-                  </Text>
-                  <View className="flex-row gap-2 mt-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 bg-card border-border"
-                      onPress={() => router.navigate('/(resident)/complaints/my-tickets' as any)}
-                    >
-                      View Existing
-                    </Button>
-                    <Button
-                      variant="default"
-                      size="sm"
-                      className="flex-1 bg-amber-600 border-amber-600"
-                      onPress={() => handleSubmit(true)}
-                    >
-                      Continue Anyway
-                    </Button>
-                  </View>
-                </View>
-              )}
             </View>
           )}
         </KeyboardAwareScrollView>

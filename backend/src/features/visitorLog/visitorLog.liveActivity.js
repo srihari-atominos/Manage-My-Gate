@@ -90,7 +90,7 @@ export const buildTripwirePushPayload = (log) => {
   const logId = String(log?._id || '');
 
   return {
-    title: `🚨 ${attributes.category} at ${attributes.gateName}`,
+    title: `${attributes.category} at ${attributes.gateName}`,
     body: `${attributes.visitorName} is requesting entry for your villa.${
       attributes.vehicleNumber ? ` [${attributes.vehicleNumber}]` : ''
     }`,

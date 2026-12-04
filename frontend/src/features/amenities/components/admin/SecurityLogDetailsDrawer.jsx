@@ -110,14 +110,14 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
       steps.push({
         icon: 'fa-door-open',
         iconBg: '#dcfce7',
-        title: '✅ Entry Granted',
+        title: 'Entry Granted',
         subtitle: scanTime ? `Scanned at ${scanTime.toLocaleTimeString()}` : 'Entry recorded',
       })
     } else if (log.scanType === 'Exit' && isSuccess) {
       steps.push({
         icon: 'fa-door-closed',
         iconBg: '#dcfce7',
-        title: '✅ Exit Recorded',
+        title: 'Exit Recorded',
         subtitle: scanTime ? `Scanned at ${scanTime.toLocaleTimeString()}` : 'Exit recorded',
       })
       steps.push({
@@ -130,7 +130,7 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
       steps.push({
         icon: 'fa-hand',
         iconBg: '#fee2e2',
-        title: '❌ Access Denied',
+        title: 'Access Denied',
         subtitle: log.reason || 'Scan rejected',
         isDenied: true,
       })
@@ -138,28 +138,28 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
       steps.push({
         icon: 'fa-user-check',
         iconBg: '#fef3c7',
-        title: '🔍 Manual Verification',
+        title: 'Manual Verification',
         subtitle: `Guard: ${log.guardName || 'Security'}`,
       })
     } else if (log.scanType === 'Booking Cancelled') {
       steps.push({
         icon: 'fa-ban',
         iconBg: '#f1f5f9',
-        title: '⚠ Booking Cancelled',
+        title: 'Booking Cancelled',
         subtitle: log.reason || 'Booking was cancelled',
       })
     } else if (log.scanType === 'QR Expired') {
       steps.push({
         icon: 'fa-clock-rotate-left',
         iconBg: '#ffedd5',
-        title: '⚠ QR Code Expired',
+        title: 'QR Code Expired',
         subtitle: log.reason || 'QR pass reached expiration time',
       })
     } else if (log.scanType === 'Refund') {
       steps.push({
         icon: 'fa-rotate-left',
         iconBg: '#ede9fe',
-        title: '✅ Refund Processed',
+        title: 'Refund Processed',
         subtitle: log.remarks || 'Refund was issued to wallet',
       })
     }

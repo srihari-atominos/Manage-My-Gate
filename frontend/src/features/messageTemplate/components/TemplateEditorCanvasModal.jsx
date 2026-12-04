@@ -68,7 +68,7 @@ export const TemplateEditorCanvasModal = ({ visible, onClose, initialPurpose }) 
     >
       <CModalHeader>
         <CModalTitle style={{ fontSize: '1rem', fontWeight: 700 }}>
-          ✉️ Configure Message Template
+Configure Message Template
         </CModalTitle>
       </CModalHeader>
 
@@ -110,7 +110,7 @@ export const TemplateEditorCanvasModal = ({ visible, onClose, initialPurpose }) 
             </div>
           ) : availableTypes.length === 0 && connectedTypes.length > 0 ? (
             <CAlert color="warning" className="my-2 small">
-              ⚠️ <strong>Email required:</strong> this template is sent by email only. Connect an
+<strong>Email required:</strong> this template is sent by email only. Connect an
               SMTP or Resend provider in the <strong>Integration Hub</strong> to customise it.
             </CAlert>
           ) : availableTypes.length === 0 ? (

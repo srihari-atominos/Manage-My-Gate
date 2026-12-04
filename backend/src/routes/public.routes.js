@@ -204,7 +204,7 @@ export const buildInvoiceHtml = (checkoutInfo) => {
   <div class="invoice-card">
     <div class="inv-header">
       <div>
-        <div class="brand">🏢 Nahom Platform</div>
+        <div class="brand">Nahom Platform</div>
         <div style="font-size: 13px; color: #64748b; margin-top: 4px;">Gated Community & Property Management SaaS</div>
       </div>
       <div style="text-align: right;">
@@ -229,7 +229,7 @@ export const buildInvoiceHtml = (checkoutInfo) => {
       </div>
       <div>
         <div class="inv-meta-label">Payment Status & Txn Ref</div>
-        <div><span class="badge">${isPaid ? '✓ PAID / VERIFIED' : 'PENDING'}</span></div>
+        <div><span class="badge">${isPaid ? 'PAID / VERIFIED' : 'PENDING'}</span></div>
         <div style="font-size: 11px; font-family: monospace; color: #475569; margin-top: 6px;">Ref: ${txnId}</div>
       </div>
     </div>

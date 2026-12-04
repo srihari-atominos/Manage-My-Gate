@@ -27,7 +27,7 @@ const communityNoteSchema = new mongoose.Schema(
     },
     emoji: {
       type: String,
-      default: '💬',
+      default: 'message-square',
     },
     expiresAt: {
       type: Date,

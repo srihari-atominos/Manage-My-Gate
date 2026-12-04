@@ -50,21 +50,21 @@ export function getTripwireCategoryDefinition() {
     actions: [
       {
         identifier: GATE_TRIPWIRE_ACTIONS.APPROVE,
-        buttonTitle: '✅ Allow Entry',
+        buttonTitle: 'Allow Entry',
         options: {
           opensAppToForeground: false, // ZERO UNLOCK: Clears gate directly from lock screen
         },
       },
       {
         identifier: GATE_TRIPWIRE_ACTIONS.LEAVE_AT_GATE,
-        buttonTitle: '📦 Leave at Gate',
+        buttonTitle: 'Leave at Gate',
         options: {
           opensAppToForeground: false,
         },
       },
       {
         identifier: GATE_TRIPWIRE_ACTIONS.DENY,
-        buttonTitle: '❌ Deny',
+        buttonTitle: 'Deny',
         options: {
           isDestructive: true,
           opensAppToForeground: false,

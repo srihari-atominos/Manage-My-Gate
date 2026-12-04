@@ -153,7 +153,7 @@ const ConversationsView = () => {
               fontWeight: 700,
             }}
           >
-            💬 WhatsApp
+WhatsApp
           </span>
         )
       case 'SMS':
@@ -169,7 +169,7 @@ const ConversationsView = () => {
               fontWeight: 700,
             }}
           >
-            📱 SMS
+SMS
           </span>
         )
       case 'GMAIL':
@@ -186,7 +186,7 @@ const ConversationsView = () => {
               fontWeight: 700,
             }}
           >
-            ✉️ Gmail
+Gmail
           </span>
         )
     }
@@ -245,7 +245,7 @@ const ConversationsView = () => {
                     {inq.organizationName || 'Organization'}
                   </div>
                   <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>
-                    👤 {inq.contactName || 'Contact'}
+{inq.contactName || 'Contact'}
                   </div>
                   <div
                     style={{
@@ -255,10 +255,10 @@ const ConversationsView = () => {
                       wordBreak: 'break-all',
                     }}
                   >
-                    ✉️ {inq.email || 'N/A'}
+{inq.email || 'N/A'}
                   </div>
                   <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
-                    📱 {inq.phone || 'N/A'}
+{inq.phone || 'N/A'}
                   </div>
                 </div>
               )
@@ -348,7 +348,7 @@ const ConversationsView = () => {
                       gap: '6px',
                     }}
                   >
-                    <span>💬</span> WhatsApp
+                    <span></span> WhatsApp
                   </button>
 
                   <button
@@ -368,7 +368,7 @@ const ConversationsView = () => {
                       gap: '6px',
                     }}
                   >
-                    <span>📱</span> SMS
+                    <span></span> SMS
                   </button>
 
                   <button
@@ -389,7 +389,7 @@ const ConversationsView = () => {
                       gap: '6px',
                     }}
                   >
-                    <span>✉️</span> Gmail
+                    <span></span> Gmail
                   </button>
                 </div>
               </div>
@@ -473,7 +473,7 @@ const ConversationsView = () => {
                           minute: '2-digit',
                         })}
                       </span>
-                      <span style={{ color: '#16a34a', fontWeight: 'bold' }}>✓ Sent</span>
+                      <span style={{ color: '#16a34a', fontWeight: 'bold' }}>Sent</span>
                     </div>
                   </div>
                 ))}
@@ -553,7 +553,7 @@ const ConversationsView = () => {
                       alignSelf: 'stretch',
                     }}
                   >
-                    {sending ? 'Sending...' : `Send ${selectedChannel} 🚀`}
+                    {sending ? 'Sending...' : `Send ${selectedChannel}`}
                   </button>
                 </div>
               </form>

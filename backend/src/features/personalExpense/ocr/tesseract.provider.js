@@ -255,6 +255,20 @@ export class TesseractProvider extends BaseOcrProvider {
 
       best.result.merchant = trimMerchantNoise(best.result.merchant, best.text);
 
+      // The date is decided by all passes, weighted by OCR confidence, so one misread digit cannot win.
+      const dateVotes = new Map();
+      for (const r of completedRuns) {
+        const date = r.result.receiptDate || r.result.expenseDate;
+        if (date) dateVotes.set(date, (dateVotes.get(date) || 0) + (r.confidence ?? 50) / 100);
+      }
+      const votedDate = [...dateVotes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (votedDate && votedDate !== (best.result.receiptDate || best.result.expenseDate)) {
+        best.result = analyzeReceiptExtraction(
+          { ...best.result, receiptDate: votedDate, expenseDate: votedDate },
+          { ocrConfidence: best.confidence ?? null }
+        );
+      }
+
       const extractedFields = {
         ...createEmptyExtractedFields(),
         ...best.result,

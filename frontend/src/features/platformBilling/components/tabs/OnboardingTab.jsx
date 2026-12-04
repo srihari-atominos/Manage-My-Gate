@@ -32,7 +32,7 @@ const OnboardingTab = ({ currentStepIndex = 1 }) => {
 
               return (
                 <div key={idx} className={`step ${statusClass}`}>
-                  <div className="step-icon">{idx < simulatedStepIndex ? '✓' : step.icon}</div>
+                  <div className="step-icon">{idx < simulatedStepIndex ? '' : step.icon}</div>
                   {step.label}
                 </div>
               )
@@ -45,7 +45,7 @@ const OnboardingTab = ({ currentStepIndex = 1 }) => {
               onClick={handleAdvance}
               disabled={simulatedStepIndex >= steps.length}
             >
-              {simulatedStepIndex >= steps.length ? 'Completed' : 'Simulate Progress ➔'}
+              {simulatedStepIndex >= steps.length ? 'Completed' : 'Simulate Progress'}
             </button>
           </div>
         </div>

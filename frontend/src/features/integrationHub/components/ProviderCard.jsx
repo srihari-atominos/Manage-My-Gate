@@ -3,8 +3,44 @@ import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { CCard, CCardBody } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilChevronRight } from '@coreui/icons'
+import {
+  cilChevronRight,
+  cilCreditCard,
+  cilBank,
+  cilEnvelopeClosed,
+  cilBolt,
+  cilScreenSmartphone,
+  cilChatBubble,
+  cilSend,
+  cilFire,
+  cilSettings,
+  cilMicrophone,
+  cilPuzzle,
+} from '@coreui/icons'
 import '../styles/_integrationHub.scss'
+
+const PROVIDER_ICON_MAP = {
+  razorpay: cilCreditCard,
+  'credit-card': cilCreditCard,
+  banking: cilBank,
+  landmark: cilBank,
+  smtp: cilEnvelopeClosed,
+  mail: cilEnvelopeClosed,
+  resend: cilBolt,
+  zap: cilBolt,
+  twilio: cilScreenSmartphone,
+  smartphone: cilScreenSmartphone,
+  messagecentral: cilChatBubble,
+  'message-square': cilChatBubble,
+  msg91: cilSend,
+  send: cilSend,
+  firebase: cilFire,
+  flame: cilFire,
+  openai: cilSettings,
+  bot: cilSettings,
+  gemini: cilMicrophone,
+  mic: cilMicrophone,
+}
 
 /**
  * Dumb UI component for rendering supported integration providers.
@@ -58,7 +94,14 @@ export const ProviderCard = ({ provider, onClick }) => {
               fontSize: '1.25rem',
             }}
           >
-            {provider.icon ? <span>{provider.icon}</span> : provider.name.charAt(0).toUpperCase()}
+            <CIcon
+              icon={
+                PROVIDER_ICON_MAP[String(provider.id || '').toLowerCase()] ||
+                PROVIDER_ICON_MAP[String(provider.icon || '').toLowerCase()] ||
+                cilPuzzle
+              }
+              size="xl"
+            />
           </div>
           <div>
             <h5 className="provider-name mb-1 fw-semibold">{provider.name}</h5>

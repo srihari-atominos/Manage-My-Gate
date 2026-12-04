@@ -77,7 +77,7 @@ const ProvisioningJobsView = () => {
             <div className="modal-head">
               <h2>Provisioning Checkpoints — {selectedJob.workflowNumber || selectedJob._id}</h2>
               <button className="close-btn" onClick={() => setSelectedJob(null)}>
-                ✕
+
               </button>
             </div>
             <div className="modal-body">
@@ -129,7 +129,7 @@ const ProvisioningJobsView = () => {
                     }}
                   >
                     <span>{name}</span>
-                    <span className="badge green">✓ COMPLETED</span>
+                    <span className="badge green">COMPLETED</span>
                   </div>
                 ))}
               </div>

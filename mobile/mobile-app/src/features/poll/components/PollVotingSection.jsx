@@ -33,6 +33,7 @@ export function PollVotingSection({
   const [validationError, setValidationError] = useState('');
 
   const handleToggleOption = (index) => {
+    if (submitting) return;
     setValidationError('');
     if (isMultiple) {
       if (selectedIndices.includes(index)) {
@@ -107,12 +108,14 @@ export function PollVotingSection({
             <TouchableOpacity
               key={opt._id || index}
               onPress={() => handleToggleOption(index)}
+              disabled={submitting}
               activeOpacity={0.7}
               className={cn(
                 'flex-row items-center p-3.5 rounded-xl border transition-colors',
                 isSelected
                   ? 'border-emerald-500 bg-emerald-500/10'
-                  : 'border-border bg-background'
+                  : 'border-border bg-background',
+                submitting && 'opacity-60'
               )}
             >
               {/* Radio or Checkbox icon */}

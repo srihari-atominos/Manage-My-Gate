@@ -30,7 +30,7 @@ export class AmenityOutboxWorker {
     if (options.batchSize) this.batchSize = options.batchSize;
     if (options.staleProcessingTimeoutMs) this.staleProcessingTimeoutMs = options.staleProcessingTimeoutMs;
 
-    logger.info(`⚙️ [AmenityOutboxWorker] Initialized. Polling every ${this.intervalMs}ms (batchSize: ${this.batchSize})`);
+    logger.info(`[AmenityOutboxWorker] Initialized. Polling every ${this.intervalMs}ms (batchSize: ${this.batchSize})`);
 
     this.intervalId = setInterval(async () => {
       try {
@@ -48,7 +48,7 @@ export class AmenityOutboxWorker {
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = null;
-      logger.info('⚙️ [AmenityOutboxWorker] Stopped successfully.');
+      logger.info('[AmenityOutboxWorker] Stopped successfully.');
     }
   }
 

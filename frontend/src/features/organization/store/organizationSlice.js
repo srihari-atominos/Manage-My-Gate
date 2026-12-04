@@ -270,6 +270,7 @@ export const organizationSlice = createSlice({
       .addCase(updateOrgFeatures.fulfilled, (state, action) => {
         if (state.selectedOrganization && state.selectedOrganization.organization) {
           state.selectedOrganization.organization.allowedFeatures =
+            action.payload.data?.organization?.allowedFeatures ||
             action.payload.data?.allowedFeatures ||
             action.payload.organization?.allowedFeatures ||
             state.selectedOrganization.organization.allowedFeatures

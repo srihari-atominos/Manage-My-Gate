@@ -2907,7 +2907,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
 
         let proposalMessage;
         if (totalAmount > 0) {
-          proposalMessage = `${formattedSummary}\n\nThe total amount for this booking is ${priceDisplay}. How would you like to pay?\n\n1. 💳 Pay Online Instant (Google Pay, PhonePe, UPI, Cards)\n2. 🪙 NAHOM Wallet (${residentWalletBalance >= totalAmount ? `₹${residentWalletBalance} available` : `₹${residentWalletBalance} available - ₹${shortageAmount} short`})\n\nPlease select your preferred payment option below to proceed.`;
+          proposalMessage = `${formattedSummary}\n\nThe total amount for this booking is ${priceDisplay}. How would you like to pay?\n\n1. Pay Online Instant (Google Pay, PhonePe, UPI, Cards)\n2. NAHOM Wallet (${residentWalletBalance >= totalAmount ? `₹${residentWalletBalance} available` : `₹${residentWalletBalance} available - ₹${shortageAmount} short`})\n\nPlease select your preferred payment option below to proceed.`;
         } else {
           proposalMessage = `${formattedSummary}\n\nThis booking is completely free of charge. Please confirm to reserve your slot.`;
         }
@@ -3724,7 +3724,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           `* Description: ${description}`,
         ];
         if (isDuplicate) {
-          summaryLines.push(`* ⚠️ Note: Existing Open Ticket Detected (#${duplicateTicketNumber}). If this is a follow-up, you can add a remark or track the existing ticket.`);
+          summaryLines.push(`*Note: Existing Open Ticket Detected (#${duplicateTicketNumber}). If this is a follow-up, you can add a remark or track the existing ticket.`);
         }
         const summary = summaryLines.join('\n');
 
@@ -3844,7 +3844,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           `* Location: ${locationFlat}`,
         ];
         if (isDuplicate) {
-          summaryLines.push(`* ⚠️ Note: Existing Open Ticket Detected (#${duplicateTicketNumber}). If this is a follow-up, you can add a remark or track the existing ticket.`);
+          summaryLines.push(`*Note: Existing Open Ticket Detected (#${duplicateTicketNumber}). If this is a follow-up, you can add a remark or track the existing ticket.`);
         }
         const summary = summaryLines.join('\n');
 

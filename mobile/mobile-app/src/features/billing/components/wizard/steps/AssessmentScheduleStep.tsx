@@ -104,7 +104,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                   collectionMethod === 'LUMP_SUM' ? 'text-primary' : 'text-foreground'
                 }`}
               >
-                💰 Lump Sum
+Lump Sum
               </Text>
               <Text className="text-[10px] text-muted-foreground mt-0.5">One-time collection</Text>
             </TouchableOpacity>
@@ -123,7 +123,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                   collectionMethod === 'INSTALLMENT' ? 'text-primary' : 'text-foreground'
                 }`}
               >
-                📆 Installment Plan
+Installment Plan
               </Text>
               <Text className="text-[10px] text-muted-foreground mt-0.5">Split over months</Text>
             </TouchableOpacity>
@@ -208,7 +208,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                 </View>
               ) : (
                 <Text className="text-xs font-bold text-destructive mt-1">
-                  ⚠️ Please select at least one day of the week.
+Please select at least one day of the week.
                 </Text>
               )}
             </View>
@@ -295,7 +295,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                   triggerMode === 'IMMEDIATE' ? 'text-primary' : 'text-foreground'
                 }`}
               >
-                ⚡ Immediate Run
+Immediate Run
               </Text>
               <Text className="text-[10px] text-muted-foreground mt-0.5">Generate right away</Text>
             </TouchableOpacity>
@@ -314,7 +314,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                   triggerMode === 'SCHEDULED' ? 'text-primary' : 'text-foreground'
                 }`}
               >
-                📅 Specific Schedule
+Specific Schedule
               </Text>
               <Text className="text-[10px] text-muted-foreground mt-0.5">Pick future date/time</Text>
             </TouchableOpacity>

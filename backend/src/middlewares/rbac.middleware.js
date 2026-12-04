@@ -22,6 +22,7 @@ export const hasOrganizationFeature = (allowedFeatures = [], feature) =>
   allowedFeatures.includes(feature) ||
   (allowedFeatures.includes("administration_security") &&
     ADMINISTRATION_SECURITY_FEATURES.includes(feature)) ||
+  (feature === "polls" && allowedFeatures.includes("notices")) ||
   (allowedFeatures.includes("visitor") &&
     ["staff", "technician", "staffAttendance", "staffUnitAssociation"].includes(feature));
 import Workspace from "../features/workspace/workspace.model.js";

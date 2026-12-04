@@ -493,7 +493,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         </View>
         <View className="bg-primary/10 border border-primary/20 rounded-lg p-2.5 mt-1">
           <Text className="text-[11px] text-foreground leading-relaxed">
-            💳 Payment method (<Text className="font-semibold text-primary">Digital Wallet</Text> or <Text className="font-semibold text-primary">Pay Online</Text>) will be chosen on the final payment page.
+Payment method (<Text className="font-semibold text-primary">Digital Wallet</Text> or <Text className="font-semibold text-primary">Pay Online</Text>) will be chosen on the final payment page.
           </Text>
         </View>
       </View>

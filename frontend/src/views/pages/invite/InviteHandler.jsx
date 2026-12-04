@@ -185,7 +185,7 @@ export default function InviteHandler() {
               fontSize: '32px',
             }}
           >
-            🏢
+
           </div>
           <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '10px' }}>
             {t('auth.invite.stepIntoCommunity', 'Step into your Community')}
@@ -214,7 +214,7 @@ export default function InviteHandler() {
                 boxShadow: '0 4px 12px rgba(244, 90, 10, 0.3)',
               }}
             >
-              📱 {t('auth.invite.openInApp', 'Open in Nahom App')}
+{t('auth.invite.openInApp', 'Open in Nahom App')}
             </button>
 
             <button
@@ -232,7 +232,7 @@ export default function InviteHandler() {
                 cursor: 'pointer',
               }}
             >
-              📥 {isAndroid ? t('auth.invite.getOnPlayStore', 'Get on Google Play') : t('auth.invite.getOnAppStore', 'Get on App Store')}
+{isAndroid ? t('auth.invite.getOnPlayStore', 'Get on Google Play') : t('auth.invite.getOnAppStore', 'Get on App Store')}
             </button>
 
             <button
@@ -251,7 +251,7 @@ export default function InviteHandler() {
                 marginTop: '4px',
               }}
             >
-              🌐 {t('auth.invite.continueInWeb', 'Continue in Web Browser')}
+{t('auth.invite.continueInWeb', 'Continue in Web Browser')}
             </button>
           </div>
         </div>
@@ -302,7 +302,7 @@ export default function InviteHandler() {
               fontSize: '24px',
             }}
           >
-            ⚠️
+
           </div>
           <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '12px' }}>
             {t('auth.invite.accountMismatchTitle', 'Invitation Account Mismatch')}

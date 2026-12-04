@@ -256,20 +256,20 @@ export function buildVisitorPassShareMessage(options: BuildVisitorPassShareTextO
 
   const barcodeImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=12&data=${encodeURIComponent(options.barcodePayload)}`;
 
-  const destinationLine = options.destination ? `📍 *Destination Unit:* ${options.destination}\n` : '';
+  const destinationLine = options.destination ? `*Destination Unit:* ${options.destination}\n` : '';
 
   const qrSection =
-    `📱 *QR PASS:*\n` +
+    `*QR PASS:*\n` +
     `\`\`\`\n` +
     `QR image attached separately by Nahom.\n` +
     `\`\`\`\n\n` +
-    `📱 *Barcode / QR Pass Link:*\n${barcodeImageUrl}\n\n`;
+    `*Barcode / QR Pass Link:*\n${barcodeImageUrl}\n\n`;
 
   return (
-    `🚪 *NAHOM VISITOR PASS* 🚪\n\n` +
-    `🔑 *PASS CODE:* *${code}*\n` +
-    `👤 *Visitor:* ${visitor}\n` +
-    `🎫 *Pass Type:* ${typeLabel}\n` +
+    `*NAHOM VISITOR PASS*\n\n` +
+    `*PASS CODE:* *${code}*\n` +
+    `*Visitor:* ${visitor}\n` +
+    `*Pass Type:* ${typeLabel}\n` +
     destinationLine +
     `⏰ *Valid Until:* ${formattedValidity}\n\n` +
     qrSection +
@@ -313,22 +313,22 @@ export function buildAmenityPassShareMessage(options: BuildAmenityPassShareTextO
 
   const barcodeImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=12&data=${encodeURIComponent(payload)}`;
 
-  const destinationLine = options.destinationUnit ? `📍 *Unit / Villa:* ${options.destinationUnit}\n` : '';
-  const locationLine = options.location ? `📍 *Location:* ${options.location}\n` : '';
+  const destinationLine = options.destinationUnit ? `*Unit / Villa:* ${options.destinationUnit}\n` : '';
+  const locationLine = options.location ? `*Location:* ${options.location}\n` : '';
 
   const qrSection =
-    `📱 *QR PASS:*\n` +
+    `*QR PASS:*\n` +
     `\`\`\`\n` +
     `QR image attached separately by Nahom.\n` +
     `\`\`\`\n\n` +
-    `📱 *Barcode / QR Pass Link:*\n${barcodeImageUrl}\n\n`;
+    `*Barcode / QR Pass Link:*\n${barcodeImageUrl}\n\n`;
 
   return (
-    `🚪 *NAHOM AMENITY PASS* 🚪\n\n` +
-    `🔑 *PASS CODE:* *${code}*\n` +
-    `🏢 *Facility:* ${facility}\n` +
-    `👤 *Passholder / Visitor:* ${resident}\n` +
-    `🎫 *Pass Type:* Amenity Booking\n` +
+    `*NAHOM AMENITY PASS*\n\n` +
+    `*PASS CODE:* *${code}*\n` +
+    `*Facility:* ${facility}\n` +
+    `*Passholder / Visitor:* ${resident}\n` +
+    `*Pass Type:* Amenity Booking\n` +
     destinationLine +
     locationLine +
     `⏰ *Valid Until:* ${formattedValidity}\n\n` +

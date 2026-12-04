@@ -362,7 +362,7 @@ const PublicCheckoutPage = () => {
                   fontWeight: 'bold',
                 }}
               >
-                ✕
+
               </button>
             </div>
             <div style={{ flex: 1, padding: 0, overflowY: 'auto', backgroundColor: '#ffffff' }}>
@@ -418,7 +418,7 @@ const PublicCheckoutPage = () => {
                   cursor: 'pointer',
                 }}
               >
-                📥 Download Invoice PDF / HTML
+Download Invoice PDF / HTML
               </button>
             </div>
           </div>
@@ -515,7 +515,7 @@ const PublicCheckoutPage = () => {
                       marginBottom: '6px',
                     }}
                   >
-                    <span style={{ color: '#10b981' }}>✓</span>
+                    <span style={{ color: '#10b981' }}></span>
                     <span>{cap}</span>
                   </div>
                 ))}
@@ -669,12 +669,12 @@ const PublicCheckoutPage = () => {
                       marginBottom: '16px',
                     }}
                   >
-                    <span style={{ fontSize: '36px' }}>🎉</span>
+                    <span style={{ fontSize: '36px' }}></span>
                     <div>
                       <h3
                         style={{ margin: 0, color: '#065f46', fontSize: '22px', fontWeight: 800 }}
                       >
-                        Payment Completed & Workspace Active! ✓
+                        Payment Completed & Workspace Active!
                       </h3>
                       <p style={{ margin: '4px 0 0 0', color: '#047857', fontSize: '14px' }}>
                         Thank you! Payment of{' '}
@@ -709,7 +709,7 @@ const PublicCheckoutPage = () => {
                       <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
                         Payment Status
                       </span>
-                      <strong style={{ color: '#047857' }}>✓ PAID / CAPTURED</strong>
+                      <strong style={{ color: '#047857' }}>PAID / CAPTURED</strong>
                     </div>
                     <div>
                       <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
@@ -743,7 +743,7 @@ const PublicCheckoutPage = () => {
                       <span style={{ color: '#64748b', fontSize: '12px', display: 'block' }}>
                         Invoice Status
                       </span>
-                      <strong style={{ color: '#047857' }}>✓ PAID</strong>
+                      <strong style={{ color: '#047857' }}>PAID</strong>
                     </div>
                   </div>
                 </div>
@@ -798,7 +798,7 @@ const PublicCheckoutPage = () => {
                         gap: '6px',
                       }}
                     >
-                      👁️ View Invoice
+View Invoice
                     </button>
                     <button
                       onClick={handleDownloadInvoice}
@@ -817,7 +817,7 @@ const PublicCheckoutPage = () => {
                         boxShadow: '0 4px 12px rgba(37, 99, 235, 0.2)',
                       }}
                     >
-                      📥 Download Invoice
+Download Invoice
                     </button>
                   </div>
                 </div>
@@ -1102,7 +1102,7 @@ const PublicCheckoutPage = () => {
                       fontWeight: 700,
                     }}
                   >
-                    ✓ Full Enterprise Suite
+Full Enterprise Suite
                   </span>
                 </div>
                 <div
@@ -1127,7 +1127,7 @@ const PublicCheckoutPage = () => {
                     >
                       <div>
                         <div style={{ fontWeight: 700, fontSize: '13.5px', color: '#0f172a' }}>
-                          ✓ {feat.name}
+{feat.name}
                         </div>
                         <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '2px' }}>
                           {feat.limits || 'Active Module'}
@@ -1190,7 +1190,7 @@ const PublicCheckoutPage = () => {
                     }}
                   >
                     <div style={{ fontWeight: 700, color: '#1e3a8a', marginBottom: '8px' }}>
-                      👤 Customer Profile
+Customer Profile
                     </div>
                     <p style={{ margin: '4px 0' }}>
                       <strong>Name:</strong> {checkoutData?.contactName}
@@ -1216,7 +1216,7 @@ const PublicCheckoutPage = () => {
                     }}
                   >
                     <div style={{ fontWeight: 700, color: '#1e3a8a', marginBottom: '8px' }}>
-                      🏢 Community Profile
+Community Profile
                     </div>
                     <p style={{ margin: '4px 0' }}>
                       <strong>Organization:</strong> {checkoutData?.organizationName}
@@ -1267,7 +1267,7 @@ const PublicCheckoutPage = () => {
                       </h4>
                       <p style={{ margin: '6px 0' }}>
                         <strong>Status:</strong>{' '}
-                        <span style={{ color: '#059669', fontWeight: 700 }}>✓ ACTIVE</span>
+                        <span style={{ color: '#059669', fontWeight: 700 }}>ACTIVE</span>
                       </p>
                       <p style={{ margin: '6px 0' }}>
                         <strong>Subscription ID:</strong>{' '}
@@ -1347,7 +1347,7 @@ const PublicCheckoutPage = () => {
                             gap: '8px',
                           }}
                         >
-                          🔐 Password Configured! Click Here to Sign In ➔
+Password Configured! Click Here to Sign In
                         </button>
                         <button
                           onClick={() =>
@@ -1367,7 +1367,7 @@ const PublicCheckoutPage = () => {
                             width: '100%',
                           }}
                         >
-                          🔑 Change Account Password
+Change Account Password
                         </button>
                       </>
                     ) : (
@@ -1396,7 +1396,7 @@ const PublicCheckoutPage = () => {
                             gap: '8px',
                           }}
                         >
-                          🔑 Click Here to Set Password & Access Workspace
+Click Here to Set Password & Access Workspace
                         </button>
 
                         <button
@@ -1415,7 +1415,7 @@ const PublicCheckoutPage = () => {
                             width: '100%',
                           }}
                         >
-                          Go to Registered Community Login Page ➔
+                          Go to Registered Community Login Page
                         </button>
                       </>
                     )}
@@ -1455,7 +1455,7 @@ const PublicCheckoutPage = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}>🛡️</div>
+                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
                       <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
                         Razorpay
                       </div>
@@ -1473,7 +1473,7 @@ const PublicCheckoutPage = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}>📱</div>
+                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
                       <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
                         Google Pay
                       </div>
@@ -1491,7 +1491,7 @@ const PublicCheckoutPage = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}>💜</div>
+                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
                       <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
                         PhonePe
                       </div>
@@ -1509,7 +1509,7 @@ const PublicCheckoutPage = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}>⚡</div>
+                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
                       <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
                         UPI / Paytm
                       </div>
@@ -1527,7 +1527,7 @@ const PublicCheckoutPage = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}>💳</div>
+                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
                       <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
                         Cards
                       </div>
@@ -1547,7 +1547,7 @@ const PublicCheckoutPage = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      <div style={{ fontSize: '24px', marginBottom: '4px' }}>🏦</div>
+                      <div style={{ fontSize: '24px', marginBottom: '4px' }}></div>
                       <div style={{ fontWeight: 700, fontSize: '13px', color: '#1e293b' }}>
                         NetBanking
                       </div>
@@ -1572,7 +1572,7 @@ const PublicCheckoutPage = () => {
                   >
                     {isRazorpayLoading
                       ? 'Launching Gateway...'
-                      : `🔒 Proceed to Pay ₹${(checkoutData?.amount || 0).toLocaleString('en-IN')} via ${getGatewayLabel(selectedMethod)}`}
+                      : `Proceed to Pay ₹${(checkoutData?.amount || 0).toLocaleString('en-IN')} via ${getGatewayLabel(selectedMethod)}`}
                   </button>
                 </div>
               )}

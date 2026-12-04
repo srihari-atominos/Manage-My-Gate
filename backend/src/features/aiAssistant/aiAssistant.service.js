@@ -29,6 +29,45 @@ export function filterAuthorizedToolDeclarations(user, tenant) {
   return ASSISTANT_TOOL_DECLARATIONS.filter((tool) => isOperationAuthorized(tool.name, user, tenant));
 }
 
+export const DEFAULT_CHAT_MODEL = 'gemini-3.6-flash';
+const FALLBACK_CHAT_MODELS = [DEFAULT_CHAT_MODEL, 'gemini-3.5-flash-lite'];
+
+/** The configured model first, then current models, so a retired setting cannot silence the chat. */
+export function getChatModelChain(configuredModel) {
+  return [...new Set([configuredModel, ...FALLBACK_CHAT_MODELS].filter(Boolean).map((m) => m.replace(/^models\//, '')))];
+}
+
+function buildGenerateRequest(model, { systemInstruction, contents, tools }) {
+  const body = { systemInstruction, contents, tools };
+  // Gemini 3 Flash thinks at "medium" by default, which is slow for chat. Older and lite models are left alone.
+  if (/^gemini-3[\d.]*-flash$/.test(model)) {
+    body.generationConfig = { thinkingConfig: { thinkingLevel: 'low' } };
+  }
+  return body;
+}
+
+/**
+ * True for questions and writing requests that need a conversational answer rather than a form.
+ * "Can you book..." is a command, so it is deliberately not matched.
+ */
+export function isOpenQuestion(message) {
+  const text = String(message || '').trim().toLowerCase().replace(/^(hi|hey|hello|ok|okay|so|and|please|pls)[,!.\s]+/, '');
+  return /^(how (do|does|can|could|should|to|is|are|would)\b|why\b|what (is|are|does|happens|should|if)\b|explain\b|can i\b|could i\b|should i\b|am i\b|is it\b|do i need\b|does\b|tell me (about|how|why|what)\b|help me (understand|write|draft)\b|(write|draft|compose)\b)/.test(text);
+}
+
+/** History for the model, without the current message if the client already appended it. */
+function buildHistoryContents(history, message) {
+  const recent = Array.isArray(history) ? history.slice(-20) : [];
+  const last = recent[recent.length - 1];
+  if (last?.role === 'user' && String(last.text || '').trim() === String(message || '').trim()) recent.pop();
+  return recent
+    .filter((h) => h.text && typeof h.text === 'string')
+    .map((h) => ({
+      role: h.role === 'model' || h.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: h.text.slice(0, 4000) }],
+    }));
+}
+
 /**
  * Universal Data Synthesizer
  * Converts raw domain tool responses into natural, informative conversational answers
@@ -62,7 +101,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
 
       const totalDue = Number(data.totalOutstandingDues || 0).toLocaleString('en-IN');
       if (Number(data.totalOutstandingDues || 0) === 0) {
-        return '🎉 Great news! You currently have ₹0 in outstanding maintenance dues. Your account is fully settled.';
+        return 'Great news! You currently have ₹0 in outstanding maintenance dues. Your account is fully settled.';
       }
 
       let reply = `You currently have ₹${totalDue} in outstanding maintenance dues.`;
@@ -105,7 +144,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
 
     case 'get_personal_expense_summary': {
       const totalExp = Number(data.totalExpenses || 0).toLocaleString('en-IN');
-      let reply = `💰 Let's make those numbers behave! Your recorded personal expenses this period total ₹${totalExp}.`;
+      let reply = `Let's make those numbers behave! Your recorded personal expenses this period total ₹${totalExp}.`;
       if (Array.isArray(data.categoryBreakdown) && data.categoryBreakdown.length > 0) {
         reply += '\nTop categories:\n' + data.categoryBreakdown.slice(0, 3).map((c) => `• ${c.name}: ₹${Number(c.amount || 0).toLocaleString('en-IN')}`).join('\n');
       }
@@ -176,7 +215,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
       if (count === 0) {
         return 'There are currently no walk-in visitors waiting for gate approval at the security gate.';
       }
-      let reply = `⚠️ Attention: You have ${count} visitor(s) awaiting approval at the gate:`;
+      let reply = `Attention: You have ${count} visitor(s) awaiting approval at the gate:`;
       if (Array.isArray(data.pendingApprovals) && data.pendingApprovals.length > 0) {
         reply += '\n' + data.pendingApprovals.map((a) => `• ${a.visitorName} (${a.visitorType || 'Guest'}, Gate: ${a.gateNumber || 'Main Gate'}) - Arrived: ${a.entryTime || 'Just now'}`).join('\n');
       }
@@ -190,7 +229,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
         return `No staff members found matching "${queryContext.query || queryContext.role || 'your query'}". Tap below to view the complete staff directory.`;
       }
       let reply = `Found ${staffList.length} staff member(s):`;
-      reply += '\n' + staffList.slice(0, 4).map((s) => `• ${s.name} (${s.designation || s.role || 'Staff'}${s.department ? `, Dept: ${s.department}` : ''}): 📞 ${s.phone || 'Intercom ' + s.intercomNumber}`).join('\n');
+      reply += '\n' + staffList.slice(0, 4).map((s) => `• ${s.name} (${s.designation || s.role || 'Staff'}${s.department ? `, Dept: ${s.department}` : ''}):${s.phone || 'Intercom ' + s.intercomNumber}`).join('\n');
       reply += '\n\nTap below to contact or view staff profiles.';
       return reply;
     }
@@ -200,7 +239,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
       if (staffList.length === 0) {
         return 'No domestic staff or service workers are currently assigned to your unit. Tap below to manage unit staff.';
       }
-      let reply = `🧹 **My Domestic Help & Unit Staff (${staffList.length} linked)**:\n`;
+      let reply = `**My Domestic Help & Unit Staff (${staffList.length} linked)**:\n`;
       reply += staffList.slice(0, 4).map((s) => `• ${s.staffName || s.name} (${s.department || s.serviceType || s.role || 'Daily Help'}${s.schedule ? ` - ${s.schedule}` : ''})`).join('\n');
       reply += '\n\nTap below to manage domestic help.';
       return reply;
@@ -211,7 +250,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
       if (count === 0) {
         return 'No domestic staff or service technicians are currently checked in inside the community.';
       }
-      let reply = `🦸 Staff on duty: Currently ${count} active staff member(s) checked in inside our community:`;
+      let reply = `Staff on duty: Currently ${count} active staff member(s) checked in inside our community:`;
       if (Array.isArray(data.activeInsideStaff) && data.activeInsideStaff.length > 0) {
         reply += '\n' + data.activeInsideStaff.slice(0, 4).map((s) => `• ${s.staffName} (${s.designation || 'Staff'}, Duty: ${s.unitName || 'Campus'})`).join('\n');
       }
@@ -233,7 +272,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
     case 'get_my_vehicles_and_parking': {
       const vehicles = Array.isArray(data.vehicles) ? data.vehicles : [];
       const slots = Array.isArray(data.allocatedParkingSlots) ? data.allocatedParkingSlots : [];
-      let reply = `🚗 Registered Vehicles & Parking for ${data.unitName || 'your unit'}:`;
+      let reply = `Registered Vehicles & Parking for ${data.unitName || 'your unit'}:`;
       if (slots.length > 0) {
         reply += `\n• Assigned Parking Slots: ${slots.join(', ')}`;
       }
@@ -251,7 +290,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
       if (count === 0) {
         return 'There are no active community notices or announcements published at this time.';
       }
-      let reply = `📢 Community Broadcast Center: Found ${count} active notice(s):`;
+      let reply = `Community Broadcast Center: Found ${count} active notice(s):`;
       if (Array.isArray(data.notices) && data.notices.length > 0) {
         reply += '\n' + data.notices.slice(0, 4).map((n) => `• ${n.title} (${n.priority || 'Normal'}, ${n.category || 'General'}) - ${n.publishedDate || 'Recent'}`).join('\n');
       }
@@ -264,13 +303,13 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
         return 'Could not locate the requested notice details. Tap below to open the notice board.';
       }
       const n = data.notice;
-      let reply = `📢 Notice: ${n.title}\n`;
+      let reply = `Notice: ${n.title}\n`;
       reply += `• Category: ${n.category || 'General'}\n`;
       reply += `• Priority: ${n.priority || 'Normal'}\n`;
       reply += `• Date: ${n.publishedDate || 'Recent'}\n`;
       reply += `• Content: ${n.content || n.description || 'No description provided.'}`;
       if (n.requiresAcknowledgement) {
-        reply += `\n\n⚠️ This is an urgent notice requiring acknowledgement.`;
+        reply += `\n\n This is an urgent notice requiring acknowledgement.`;
       }
       return reply;
     }
@@ -280,8 +319,8 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
       if (polls.length === 0) {
         return 'There are currently no active community polls open for voting.';
       }
-      let reply = `🗳️ Active Community Polls (${polls.length} open):`;
-      reply += '\n' + polls.slice(0, 3).map((p) => `• ${p.title} (${p.optionsCount || (p.options || []).length} choices${p.hasVoted ? ' - ✅ Voted' : ' - ⏳ Vote open'})`).join('\n');
+      let reply = `Active Community Polls (${polls.length} open):`;
+      reply += '\n' + polls.slice(0, 3).map((p) => `• ${p.title} (${p.optionsCount || (p.options || []).length} choices${p.hasVoted ? ' -Voted' : ' - ⏳ Vote open'})`).join('\n');
       reply += '\n\nTap below to cast your vote.';
       return reply;
     }
@@ -291,19 +330,19 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
         return 'Could not locate the requested poll details. Tap below to browse community polls.';
       }
       const p = data.poll;
-      let reply = `🗳️ Community Poll: ${p.title}\n`;
+      let reply = `Community Poll: ${p.title}\n`;
       if (p.description) reply += `Description: ${p.description}\n`;
       reply += `Options:\n`;
       if (Array.isArray(p.options)) {
         reply += p.options.map((o, idx) => `  ${idx + 1}. ${o.text || o.title} (${o.votesCount || o.voteCount || 0} votes)`).join('\n');
       }
-      reply += `\nStatus: ${p.hasVoted ? '✅ You have already voted' : '⏳ You have not voted yet'}`;
+      reply += `\nStatus: ${p.hasVoted ? 'You have already voted' : '⏳ You have not voted yet'}`;
       return reply;
     }
 
     case 'get_wallet_balance': {
       const balStr = Number(data.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      let reply = `💳 Digital Wallet: Your current balance is ₹${balStr}.`;
+      let reply = `Digital Wallet: Your current balance is ₹${balStr}.`;
       if (data.activePassesCount > 0) {
         reply += ` You also have ${data.activePassesCount} active amenity pass(es).`;
       }
@@ -316,8 +355,8 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
       if (txs.length === 0) {
         return 'No recent wallet transactions found on record. Tap below to view your Digital Wallet.';
       }
-      let reply = `📜 Wallet Transaction Ledger: Found ${data.count || txs.length} recent transaction(s):`;
-      reply += '\n' + txs.slice(0, 4).map((t) => `• ${t.type === 'CREDIT' ? '🟢 Credit' : '🔴 Debit'}: ₹${Number(t.amount || 0).toLocaleString('en-IN')} - ${t.description || 'Wallet transaction'}`).join('\n');
+      let reply = `Wallet Transaction Ledger: Found ${data.count || txs.length} recent transaction(s):`;
+      reply += '\n' + txs.slice(0, 4).map((t) => `• ${t.type === 'CREDIT' ? 'Credit' : 'Debit'}: ₹${Number(t.amount || 0).toLocaleString('en-IN')} - ${t.description || 'Wallet transaction'}`).join('\n');
       reply += '\n\nTap below to view complete wallet statements.';
       return reply;
     }
@@ -336,12 +375,12 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
     }
 
     case 'get_emergency_contacts': {
-      let reply = `🚨 Community Emergency & Security Contacts:`;
+      let reply = `Community Emergency & Security Contacts:`;
       if (Array.isArray(data.emergencyContacts) && data.emergencyContacts.length > 0) {
-        reply += '\n' + data.emergencyContacts.map((c) => `• ${c.role}: 📞 ${c.phone} (Intercom: ${c.intercom})`).join('\n');
+        reply += '\n' + data.emergencyContacts.map((c) => `• ${c.role}:${c.phone} (Intercom: ${c.intercom})`).join('\n');
       }
       if (Array.isArray(data.directoryStaff) && data.directoryStaff.length > 0) {
-        reply += '\n\nSecurity Staff on Duty:\n' + data.directoryStaff.map((s) => `• ${s.name} (${s.designation || s.role}): 📞 ${s.phone || 'Intercom ' + s.intercomNumber}`).join('\n');
+        reply += '\n\nSecurity Staff on Duty:\n' + data.directoryStaff.map((s) => `• ${s.name} (${s.designation || s.role}):${s.phone || 'Intercom ' + s.intercomNumber}`).join('\n');
       }
       reply += '\n\nTap below to open the complete Community Directory.';
       return reply;
@@ -349,9 +388,9 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
 
     case 'get_my_notifications': {
       const unreadStr = data.unreadCount > 0 ? ` (${data.unreadCount} unread)` : '';
-      let reply = `🔔 Notifications Center: You have ${data.totalRecords || (data.notifications || []).length} notification(s)${unreadStr}.`;
+      let reply = `Notifications Center: You have ${data.totalRecords || (data.notifications || []).length} notification(s)${unreadStr}.`;
       if (Array.isArray(data.notifications) && data.notifications.length > 0) {
-        reply += '\n' + data.notifications.slice(0, 3).map((n) => `• ${n.isRead ? '⚪' : '🔵'} ${n.title}: ${n.message}`).join('\n');
+        reply += '\n' + data.notifications.slice(0, 3).map((n) => `• ${n.isRead ? '' : ''} ${n.title}: ${n.message}`).join('\n');
       }
       reply += '\n\nTap below to view all community notifications.';
       return reply;
@@ -359,7 +398,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
 
     case 'get_issue_reports': {
       const reps = Array.isArray(data.reports) ? data.reports : [];
-      let reply = `🛠️ Technical Issue Reports: Found ${data.count || reps.length} issue report(s).`;
+      let reply = `Technical Issue Reports: Found ${data.count || reps.length} issue report(s).`;
       if (reps.length > 0) {
         reply += '\n' + reps.slice(0, 3).map((r) => `• #${r.reportNumber} [${r.status}]: ${r.title} (${r.reportType})`).join('\n');
       }
@@ -368,18 +407,18 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
     }
 
     case 'get_my_settings_and_preferences': {
-      return `⚙️ User Settings & Preferences: Notification preferences, quick actions, and theme settings are active. Tap below to manage your settings.`;
+      return `User Settings & Preferences: Notification preferences, quick actions, and theme settings are active. Tap below to manage your settings.`;
     }
 
     case 'get_admin_analytics_summary': {
       if (data.authorized === false) {
         return data.message || 'Platform analytics are restricted to community administrators.';
       }
-      return `📊 Community Admin Analytics Summary:\n• Total Units: ${data.totalUnits || 0}\n• Active Residents: ${data.activeResidents || 0}\n• Monthly Invoiced: ₹${Number(data.monthlyInvoiced || 0).toLocaleString('en-IN')}\n• Open Maintenance Tickets: ${data.openTickets || 0}\n\nTap below to open the Executive Admin Console.`;
+      return `Community Admin Analytics Summary:\n• Total Units: ${data.totalUnits || 0}\n• Active Residents: ${data.activeResidents || 0}\n• Monthly Invoiced: ₹${Number(data.monthlyInvoiced || 0).toLocaleString('en-IN')}\n• Open Maintenance Tickets: ${data.openTickets || 0}\n\nTap below to open the Executive Admin Console.`;
     }
 
     case 'get_admin_security_summary': {
-      return `🛡️ **Administration & Security Suite**\n` +
+      return `**Administration & Security Suite**\n` +
         `• Registered Members: ${data.totalUsers || 0}\n` +
         `• Community Units: ${data.totalUnits || 0} (${data.occupiedUnits || 0} occupied, ${data.vacantUnits || 0} vacant)\n` +
         `• Active Visitors Inside: ${data.activeVisitorsInside || 0}\n` +
@@ -388,13 +427,13 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
     }
 
     case 'get_admin_users_overview': {
-      return `👥 **Community User Management**\n` +
+      return `**Community User Management**\n` +
         `• Total Community Members: ${data.totalUsers || 0}\n` +
         `Tap below to manage resident rosters, pending invitations, or account roles.`;
     }
 
     case 'get_unit_management_summary': {
-      return `🏢 **Unit & Villa Management**\n` +
+      return `**Unit & Villa Management**\n` +
         `• Total Units: ${data.totalUnits || 0}\n` +
         `• Occupied Units: ${data.occupiedUnits || 0} (${data.occupancyRate || '0%'})\n` +
         `• Vacant Units: ${data.vacantUnits || 0}\n\n` +
@@ -402,32 +441,32 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
     }
 
     case 'get_role_builder_summary': {
-      return `🔑 **Role Builder & RBAC Permissions**\n` +
+      return `**Role Builder & RBAC Permissions**\n` +
         `• Total Roles: ${data.totalRoles || 0}\n` +
         `Dynamic custom roles and administrative security permissions are active. Tap below to configure roles.`;
     }
 
     case 'get_security_gate_status': {
-      return `🚪 **Security Gate Console**\n` +
+      return `**Security Gate Console**\n` +
         `• Visitors Currently Inside: ${data.activeVisitorsInside || 0}\n` +
         `• Today's Walk-in Entries: ${data.todayWalkIns || 0}\n` +
         `Gate check-in scanners and entry queues are operational. Tap below to open the console.`;
     }
 
     case 'get_visitor_blacklist_summary': {
-      return `⛔ **Security Visitor Blacklist**\n` +
+      return `**Security Visitor Blacklist**\n` +
         `• Total Flagged Records: ${data.blacklistCount || 0}\n` +
         `Restricted visitor protection is active. Tap below to view or manage security alerts.`;
     }
 
     case 'get_audit_logs_summary': {
-      return `📜 **Security Audit Trail**\n` +
+      return `**Security Audit Trail**\n` +
         `• Total Logged Events: ${data.totalAuditLogs || 0}\n` +
         `Immutable security audit logging is active. Tap below to review the audit trail.`;
     }
 
     case 'get_workspace_settings_summary': {
-      return `⚙️ **Workspace Settings & Modules**\n` +
+      return `**Workspace Settings & Modules**\n` +
         `• Active Modules: ${data.activeModulesCount || 0} / ${data.totalConfiguredModules || 0}\n` +
         `Community features and tenant parameters are active. Tap below to open settings.`;
     }
@@ -437,7 +476,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
       if (list.length === 0) {
         return 'No staff members found matching your search criteria. Tap below to view the full directory.';
       }
-      let reply = `👥 **Community Staff Directory (${data.totalEligibleStaff || list.length} members)**:\n`;
+      let reply = `**Community Staff Directory (${data.totalEligibleStaff || list.length} members)**:\n`;
       reply += list.slice(0, 4).map((s) => `• ${s.name} (${s.designation || s.department || 'Staff'})`).join('\n');
       reply += '\n\nTap below to view complete roster and details.';
       return reply;
@@ -772,6 +811,11 @@ Behavior Guidelines:
      * If the image is a store receipt or bill and the user asks to log it as an expense, extract the merchant, date, category, and total amount, and offer to prepare an expense entry with 'prepare_personal_expense'.
      * If the image shows a maintenance issue (e.g. leaking pipe, damaged fixture), describe what you observe and offer to prepare a maintenance request with 'prepare_maintenance_request'.
 18. Speak politely, accurately, and concisely. Keep answers informative yet easy to read on mobile.
+19. General Conversation: You are also a capable general-purpose assistant. Answer everyday questions, explain ideas, give advice, help write messages or letters, and chat naturally. Permission limits apply to community data and actions, not to general conversation. Call a tool only when live community data or an action is actually needed.
+20. Questions vs. Requests: When the user asks how something works or how to do it, answer the question first, then offer to do it for them. Do not start a form or an action they did not ask for.
+21. Multiple Requests: If one message contains several questions or tasks, handle every one of them, calling as many tools as needed, and reply in one coherent answer.
+22. Language & Tone: Reply in the language and style the user writes in, including mixed forms such as Hinglish. Understand typos, slang and incomplete sentences from context.
+23. Honesty: Never invent community rules, prices, contacts or app features. If you do not know, say so and suggest who can help.
 
 ${contextGuidance}
 
@@ -868,8 +912,8 @@ class AIAssistantService {
    * @returns {Promise<object>} Resolved runtime configuration
    */
   async resolveRuntimeConfig() {
-    const defaultModel = config.aiAssistant?.geminiModel || 'gemini-2.0-flash';
-    const defaultChatModel = config.aiAssistant?.geminiChatModel || 'gemini-2.0-flash';
+    const defaultModel = config.aiAssistant?.geminiModel || 'gemini-3.8-live';
+    const defaultChatModel = config.aiAssistant?.geminiChatModel || DEFAULT_CHAT_MODEL;
     const defaultDuration = config.aiAssistant?.sessionDurationSec || 600;
     const defaultMaxSessions = config.aiAssistant?.maxDailySessions || 5;
 
@@ -999,7 +1043,7 @@ class AIAssistantService {
     return {
       enabled: runtime.enabled,
       model: runtime.model,
-      chatModel: runtime.chatModel || 'gemini-2.0-flash',
+      chatModel: runtime.chatModel || DEFAULT_CHAT_MODEL,
       liveEndpoint,
       sessionDurationSec: runtime.sessionDurationSec,
       sessionDurationSeconds: runtime.sessionDurationSec,
@@ -1292,7 +1336,8 @@ class AIAssistantService {
 
     const referenceDate = context?.referenceDate ? new Date(context.referenceDate) : new Date();
 
-    const compoundParts = splitCompoundQuery(message);
+    const llmAvailable = Boolean(runtime.enabled && runtime.apiKey && !runtime.killSwitched && config.aiAssistant?.enabled !== false);
+    const compoundParts = llmAvailable ? null : splitCompoundQuery(message);
     if (compoundParts && compoundParts.length >= 2) {
       logger.info(`[AIAssistant] Compound multi-intent detected (${compoundParts.length} sub-intents): ${compoundParts.map((p) => p.intent).join(', ')}`);
       return await this.processMultiIntentCompoundRequest(
@@ -1311,6 +1356,17 @@ class AIAssistantService {
       referenceDate,
       { user, tenant, authorizedFeatures, attachments }
     );
+
+    // A question such as "how do I book the court?" must be answered, not turned into a form.
+    // The rule engine's own reading is kept for the case where no model can be reached.
+    const ruleState = conversationState;
+    if (llmAvailable && ['clarification', 'navigating'].includes(conversationState.interactionType) && isOpenQuestion(message)) {
+      const previous = { ...(context?.conversationState || {}) };
+      for (const key of ['nextQuestion', 'missingFields', 'options', 'interactiveConfig', 'selectedOptions', 'creationTemplate', 'complaintTemplate', 'bookingTemplate', 'visitorTemplate', 'targetRoute', 'targetName']) {
+        delete previous[key];
+      }
+      conversationState = { ...previous, interactionType: 'answering' };
+    }
 
     // If permission was denied by conversation analysis, return clear rejection immediately
     if (conversationState.interactionType === 'permission_denied') {
@@ -1363,7 +1419,7 @@ class AIAssistantService {
     }
 
     // If user asked to book an amenity without specifying a facility, dynamically fetch active community amenities catalog
-    if (conversationState?.activeIntent === 'amenity_booking' && !conversationState?.collectedDetails?.amenityName) {
+    if (conversationState?.interactionType !== 'answering' && conversationState?.activeIntent === 'amenity_booking' && !conversationState?.collectedDetails?.amenityName) {
       const catalogRes = await executeAssistantTool(user, tenant, 'get_amenities_catalog', {}, authorizedFeatures);
       const amenities = (catalogRes?.data?.amenities || []);
       conversationState.presentedAmenities = amenities.map((a) => a.name);
@@ -1395,7 +1451,7 @@ class AIAssistantService {
         conversationState.presentedAmenities = [];
       }
       conversationState.nextQuestion = reply;
-    } else if (conversationState?.activeIntent === 'amenity_booking' && conversationState?.collectedDetails?.amenityName && !conversationState.bookingTemplate) {
+    } else if (conversationState?.interactionType !== 'answering' && conversationState?.activeIntent === 'amenity_booking' && conversationState?.collectedDetails?.amenityName && !conversationState.bookingTemplate) {
       const amenityName = conversationState.collectedDetails.amenityName;
       const targetDate = conversationState.collectedDetails.date || new Date(Date.now() + 86400000).toISOString().split('T')[0];
       const slotRes = await executeAssistantTool(
@@ -1494,13 +1550,7 @@ class AIAssistantService {
 
     const tools = [{ functionDeclarations: filterAuthorizedToolDeclarations(user, tenant) }];
 
-    const contents = [];
-    const recentHistory = Array.isArray(history) ? history.slice(-20) : [];
-    for (const h of recentHistory) {
-      if (!h.text || typeof h.text !== 'string') continue;
-      const role = h.role === 'model' || h.role === 'assistant' ? 'model' : 'user';
-      contents.push({ role, parts: [{ text: h.text.slice(0, 2000) }] });
-    }
+    const contents = buildHistoryContents(history, message);
     const userParts = await this.buildGeminiUserParts(message, attachments);
     contents.push({ role: 'user', parts: userParts });
 
@@ -1561,13 +1611,7 @@ class AIAssistantService {
       });
     }
 
-    const modelsToTry = [
-      runtime.chatModel,
-      'gemini-2.0-flash',
-      'gemini-1.5-flash',
-      'gemini-2.0-flash-lite',
-      'gemini-1.5-pro',
-    ].filter(Boolean).filter((m, idx, arr) => arr.indexOf(m) === idx);
+    const modelsToTry = getChatModelChain(runtime.chatModel);
 
     const activeFetch = injectedFetch || globalThis.fetch;
     let lastError = null;
@@ -1578,7 +1622,7 @@ class AIAssistantService {
 
       try {
         let turn = 0;
-        const maxTurns = 3;
+        const maxTurns = 5;
         let finalReply = '';
         let lastExecutedToolName = null;
         const collectedActions = [...initialActions];
@@ -1587,12 +1631,12 @@ class AIAssistantService {
         while (turn < maxTurns) {
           turn += 1;
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 14000);
+          const timeoutId = setTimeout(() => controller.abort(), 20000);
 
           const response = await activeFetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ systemInstruction, contents, tools }),
+            body: JSON.stringify(buildGenerateRequest(cleanModel, { systemInstruction, contents, tools })),
             signal: controller.signal,
           });
           clearTimeout(timeoutId);
@@ -1618,7 +1662,7 @@ class AIAssistantService {
           const functionCalls = [];
 
           for (const p of parts) {
-            if (p.text) finalReply += p.text;
+            if (p.text && !p.thought) finalReply += p.text;
             if (p.functionCall) {
               hasFunctionCall = true;
               functionCalls.push(p.functionCall);
@@ -1668,6 +1712,7 @@ class AIAssistantService {
 
             functionResponseParts.push({
               functionResponse: {
+                ...(fc.id ? { id: fc.id } : {}),
                 name: fc.name,
                 response: {
                   output: toolResult.data || { success: toolResult.success, error: toolResult.error },
@@ -1824,12 +1869,16 @@ class AIAssistantService {
 
     // If upstream cloud LLM failed (e.g. 403 quota/billing, 404 deprecated models, timeout, or network down),
     // execute deterministic domain tools and synthesize a conversational response so resident chat never fails with an error bubble.
-    logger.info(`[AIAssistant] Upstream cloud model generation unavailable (${lastError?.message || 'all models exhausted'}); invoking deterministic domain fallback engine.`);
+    logger.warn(`[AIAssistant] Upstream cloud model generation unavailable (${lastError?.message || 'all models exhausted'}); invoking deterministic domain fallback engine.`);
+    const offlineParts = splitCompoundQuery(message);
+    if (offlineParts && offlineParts.length >= 2) {
+      return await this.processMultiIntentCompoundRequest(user, tenant, offlineParts, authorizedFeatures, correlationId);
+    }
     return await this.generateDeterministicFallbackResponse(
       user,
       tenant,
       message,
-      conversationState,
+      ruleState,
       authorizedFeatures,
       correlationId
     );
@@ -1855,7 +1904,8 @@ class AIAssistantService {
 
     const referenceDate = context?.referenceDate ? new Date(context.referenceDate) : new Date();
 
-    const compoundParts = splitCompoundQuery(message);
+    const llmAvailable = Boolean(runtime.enabled && runtime.apiKey && !runtime.killSwitched && config.aiAssistant?.enabled !== false);
+    const compoundParts = llmAvailable ? null : splitCompoundQuery(message);
     if (compoundParts && compoundParts.length >= 2) {
       logger.info(`[AIAssistant] Compound multi-intent detected (${compoundParts.length} sub-intents): ${compoundParts.map((p) => p.intent).join(', ')}`);
       const compoundResult = await this.processMultiIntentCompoundRequest(
@@ -1932,13 +1982,7 @@ class AIAssistantService {
 
     const tools = [{ functionDeclarations: filterAuthorizedToolDeclarations(user, tenant) }];
 
-    const contents = [];
-    const recentHistory = Array.isArray(history) ? history.slice(-20) : [];
-    for (const h of recentHistory) {
-      if (!h.text || typeof h.text !== 'string') continue;
-      const role = h.role === 'model' || h.role === 'assistant' ? 'model' : 'user';
-      contents.push({ role, parts: [{ text: h.text.slice(0, 2000) }] });
-    }
+    const contents = buildHistoryContents(history, message);
     const userParts = await this.buildGeminiUserParts(message, attachments);
     contents.push({ role: 'user', parts: userParts });
 
@@ -1999,13 +2043,7 @@ class AIAssistantService {
       });
     }
 
-    const modelsToTry = [
-      runtime.chatModel,
-      'gemini-2.0-flash',
-      'gemini-1.5-flash',
-      'gemini-2.0-flash-lite',
-      'gemini-1.5-pro',
-    ].filter(Boolean).filter((m, idx, arr) => arr.indexOf(m) === idx);
+    const modelsToTry = getChatModelChain(runtime.chatModel);
 
     const activeFetch = injectedFetch || globalThis.fetch;
 
@@ -2031,7 +2069,7 @@ class AIAssistantService {
           const preflightRes = await activeFetch(nonStreamEndpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ systemInstruction, contents, tools }),
+            body: JSON.stringify(buildGenerateRequest(cleanModel, { systemInstruction, contents, tools })),
             signal: preflightController.signal,
           });
           clearTimeout(preflightTimer);
@@ -2088,6 +2126,7 @@ class AIAssistantService {
 
             functionResponseParts.push({
               functionResponse: {
+                ...(fc.id ? { id: fc.id } : {}),
                 name: fc.name,
                 response: {
                   output: toolResult.data || { success: toolResult.success, error: toolResult.error },
@@ -2108,7 +2147,7 @@ class AIAssistantService {
         const response = await activeFetch(streamEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemInstruction, contents, tools }),
+          body: JSON.stringify(buildGenerateRequest(cleanModel, { systemInstruction, contents, tools })),
           signal: controller.signal,
         });
         clearTimeout(timeoutId);
@@ -2151,7 +2190,7 @@ class AIAssistantService {
               const parsed = JSON.parse(jsonStr);
               const parts = parsed?.candidates?.[0]?.content?.parts || [];
               for (const p of parts) {
-                if (p.text) {
+                if (p.text && !p.thought) {
                   fullAnswer += p.text;
                   res.write(`data: ${JSON.stringify({ type: 'chunk', text: p.text })}\n\n`);
                 }
@@ -2578,8 +2617,8 @@ class AIAssistantService {
             type: opt.id,
             value: opt.id === 'WALLET' ? 'pay via wallet' : 'pay online instant',
             label: opt.id === 'WALLET'
-              ? (opt.isSufficient ? `🪙 Pay via Wallet (₹${opt.balance})` : `🪙 Top Up Wallet (₹${opt.shortageAmount} short)`)
-              : '💳 Pay Online Instant',
+              ? (opt.isSufficient ? `Pay via Wallet (₹${opt.balance})` : `Top Up Wallet (₹${opt.shortageAmount} short)`)
+              : 'Pay Online Instant',
             description: opt.id === 'WALLET'
               ? (opt.isSufficient ? 'Instant deduction from NAHOM Wallet' : 'Add balance to your digital wallet')
               : 'Google Pay, PhonePe, UPI, Debit/Credit Cards',
@@ -2689,7 +2728,7 @@ class AIAssistantService {
     if (conversationState?.workflow === 'amenity_policy_inquiry') {
       const aName = conversationState.collectedDetails?.amenityName;
       const policyReply = aName
-        ? `🏊 **Cancellation & Refund Policy for ${aName}**:\n` +
+        ? `**Cancellation & Refund Policy for ${aName}**:\n` +
           `• **Cancellation Window**: Free cancellation allowed up to 2 hours before the scheduled slot.\n` +
           `• **Refund Rules**:\n` +
           `  - Cancellation more than 12 hours before slot: 100% refund of booking fee.\n` +
@@ -2697,7 +2736,7 @@ class AIAssistantService {
           `  - Cancellation within 2 hours of slot: Non-refundable (0% refund).\n` +
           `• **Security Deposit**: Refunded 100% in full for all cancellations (facility unused).\n` +
           `• **Refund Destination**: Credited directly to your Digital Wallet upon cancellation.`
-        : `🏊 **Amenity Cancellation & Refund Policy**:\n` +
+        : `**Amenity Cancellation & Refund Policy**:\n` +
           `• **Cancellation Window**: Free cancellation allowed up to 2 hours before the scheduled slot.\n` +
           `• **Refund Rules**:\n` +
           `  - Cancellation more than 12 hours before slot: 100% refund of booking fee.\n` +
@@ -2900,8 +2939,8 @@ class AIAssistantService {
         };
         conversationState.interactionType = 'confirmation';
         return {
-          message: toolRes.data.message || `💸 Cha-ching! Expense entry of ₹${conversationState.collectedDetails.amount} for "${conversationState.collectedDetails.categoryName || conversationState.collectedDetails.merchantOrSource}" is ready to log. Please confirm!`,
-          reply: toolRes.data.message || `💸 Cha-ching! Expense entry of ₹${conversationState.collectedDetails.amount} for "${conversationState.collectedDetails.categoryName || conversationState.collectedDetails.merchantOrSource}" is ready to log. Please confirm!`,
+          message: toolRes.data.message || `Cha-ching! Expense entry of ₹${conversationState.collectedDetails.amount} for "${conversationState.collectedDetails.categoryName || conversationState.collectedDetails.merchantOrSource}" is ready to log. Please confirm!`,
+          reply: toolRes.data.message || `Cha-ching! Expense entry of ₹${conversationState.collectedDetails.amount} for "${conversationState.collectedDetails.categoryName || conversationState.collectedDetails.merchantOrSource}" is ready to log. Please confirm!`,
           actions: toolRes.action ? [toolRes.action] : [],
           toolCall: toolRes.action ? { targetRoute: toolRes.action.route, targetName: toolRes.action.targetName } : null,
           data: toolRes.data,
@@ -2932,8 +2971,8 @@ class AIAssistantService {
         };
         conversationState.interactionType = 'confirmation';
         return {
-          message: toolRes.data.message || `📢 Official community notice "${conversationState.collectedDetails.title}" is ready for publication. Please confirm to broadcast!`,
-          reply: toolRes.data.message || `📢 Official community notice "${conversationState.collectedDetails.title}" is ready for publication. Please confirm to broadcast!`,
+          message: toolRes.data.message || `Official community notice "${conversationState.collectedDetails.title}" is ready for publication. Please confirm to broadcast!`,
+          reply: toolRes.data.message || `Official community notice "${conversationState.collectedDetails.title}" is ready for publication. Please confirm to broadcast!`,
           actions: toolRes.action ? [toolRes.action] : [],
           toolCall: toolRes.action ? { targetRoute: toolRes.action.route, targetName: toolRes.action.targetName } : null,
           data: toolRes.data,
@@ -3808,7 +3847,7 @@ class AIAssistantService {
       if (expRes?.success) {
         const d = expRes.data;
         const totalExp = Number(d.totalExpenses || 0).toLocaleString('en-IN');
-        let reply = `💰 Let's make those numbers behave! Your recorded personal expenses this period total ₹${totalExp}.`;
+        let reply = `Let's make those numbers behave! Your recorded personal expenses this period total ₹${totalExp}.`;
         if (Array.isArray(d.categoryBreakdown) && d.categoryBreakdown.length > 0) {
           reply += '\nTop categories:\n' + d.categoryBreakdown.slice(0, 3).map((c) => `• ${c.name}: ₹${Number(c.amount || 0).toLocaleString('en-IN')}`).join('\n');
         }
@@ -3835,7 +3874,7 @@ class AIAssistantService {
       if (wallRes?.success) {
         const d = wallRes.data;
         const balStr = Number(d.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        let reply = `💳 Digital Wallet: Your current balance is ₹${balStr}.`;
+        let reply = `Digital Wallet: Your current balance is ₹${balStr}.`;
         if (d.activePassesCount > 0) {
           reply += ` You also have ${d.activePassesCount} active amenity pass(es).`;
         }
@@ -3860,9 +3899,9 @@ class AIAssistantService {
       if (txPermDenied) return txPermDenied;
       if (txRes?.success) {
         const d = txRes.data;
-        let reply = `📜 Wallet Transaction Ledger: Found ${d.count || 0} recent transaction(s).`;
+        let reply = `Wallet Transaction Ledger: Found ${d.count || 0} recent transaction(s).`;
         if (Array.isArray(d.transactions) && d.transactions.length > 0) {
-          reply += '\n' + d.transactions.map((t) => `• ${t.type === 'CREDIT' ? '🟢 Credit' : '🔴 Debit'}: ₹${Number(t.amount || 0).toLocaleString('en-IN')} - ${t.description}`).join('\n');
+          reply += '\n' + d.transactions.map((t) => `• ${t.type === 'CREDIT' ? 'Credit' : 'Debit'}: ₹${Number(t.amount || 0).toLocaleString('en-IN')} - ${t.description}`).join('\n');
         }
         reply += '\n\nTap below to view complete wallet statements.';
         return {
@@ -3884,9 +3923,9 @@ class AIAssistantService {
       if (notifRes?.success) {
         const d = notifRes.data;
         const unreadStr = d.unreadCount > 0 ? ` (${d.unreadCount} unread)` : '';
-        let reply = `🔔 Notifications Center: You have ${d.totalRecords || (d.notifications || []).length} notification(s)${unreadStr}.`;
+        let reply = `Notifications Center: You have ${d.totalRecords || (d.notifications || []).length} notification(s)${unreadStr}.`;
         if (Array.isArray(d.notifications) && d.notifications.length > 0) {
-          reply += '\n' + d.notifications.slice(0, 3).map((n) => `• ${n.isRead ? '⚪' : '🔵'} ${n.title}: ${n.message}`).join('\n');
+          reply += '\n' + d.notifications.slice(0, 3).map((n) => `• ${n.isRead ? '' : ''} ${n.title}: ${n.message}`).join('\n');
         }
         reply += '\n\nTap below to view all community notifications.';
         return {
@@ -3922,12 +3961,12 @@ class AIAssistantService {
       const emRes = await executeAssistantTool(user, tenant, 'get_emergency_contacts', conversationState?.collectedDetails || {}, authorizedFeatures);
       if (emRes?.success) {
         const d = emRes.data;
-        let reply = `🚨 Community Emergency & Security Contacts:`;
+        let reply = `Community Emergency & Security Contacts:`;
         if (Array.isArray(d.emergencyContacts) && d.emergencyContacts.length > 0) {
-          reply += '\n' + d.emergencyContacts.map((c) => `• ${c.role}: 📞 ${c.phone} (Intercom: ${c.intercom})`).join('\n');
+          reply += '\n' + d.emergencyContacts.map((c) => `• ${c.role}:${c.phone} (Intercom: ${c.intercom})`).join('\n');
         }
         if (Array.isArray(d.directoryStaff) && d.directoryStaff.length > 0) {
-          reply += '\n\nSecurity Staff on Duty:\n' + d.directoryStaff.map((s) => `• ${s.name} (${s.designation || s.role}): 📞 ${s.phone || 'Intercom ' + s.intercomNumber}`).join('\n');
+          reply += '\n\nSecurity Staff on Duty:\n' + d.directoryStaff.map((s) => `• ${s.name} (${s.designation || s.role}):${s.phone || 'Intercom ' + s.intercomNumber}`).join('\n');
         }
         reply += '\n\nTap below to open the complete Community Directory.';
         return {
@@ -3948,7 +3987,7 @@ class AIAssistantService {
       const repRes = await executeAssistantTool(user, tenant, 'get_issue_reports', conversationState?.collectedDetails || {}, authorizedFeatures);
       if (repRes?.success) {
         const d = repRes.data;
-        let reply = `🛠️ Technical Issue Reports: Found ${d.count || 0} issue report(s).`;
+        let reply = `Technical Issue Reports: Found ${d.count || 0} issue report(s).`;
         if (Array.isArray(d.reports) && d.reports.length > 0) {
           reply += '\n' + d.reports.map((r) => `• #${r.reportNumber} [${r.status}]: ${r.title} (${r.reportType})`).join('\n');
         }

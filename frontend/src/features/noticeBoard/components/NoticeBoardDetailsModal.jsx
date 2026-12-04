@@ -214,7 +214,7 @@ export const NoticeBoardDetailsModal = ({ visible, notice, onClose }) => {
                     rel="noopener noreferrer"
                     className="text-decoration-none text-info d-inline-flex align-items-center gap-2 small fw-semibold"
                   >
-                    📎{' '}
+{' '}
                     {t('noticeBoard.attachmentItem', {
                       index: index + 1,
                       defaultValue: 'Attachment #{{index}}',

@@ -59,17 +59,17 @@ export const useSecurityLogs = () => {
       dispatch(addLogRealTime(logData))
 
       if (logData.scanType === 'Entry' && logData.status === 'Success') {
-        toast.success('✅ Resident entered successfully.')
+        toast.success('Resident entered successfully.')
       } else if (logData.scanType === 'Exit' && logData.status === 'Success') {
-        toast.success('✅ Resident exited successfully.')
+        toast.success('Resident exited successfully.')
       } else if (logData.status === 'Denied') {
-        toast.error(`❌ Access denied: ${logData.reason || 'Invalid scan'}`)
+        toast.error(`Access denied: ${logData.reason || 'Invalid scan'}`)
       } else if (logData.scanType === 'Refund') {
-        toast.success('✅ Refund processed successfully.')
+        toast.success('Refund processed successfully.')
       } else if (logData.scanType === 'Booking Cancelled') {
-        toast('⚠ Booking cancelled.', { icon: '⚠️' })
+        toast('Booking cancelled.', { icon: '' })
       } else if (logData.scanType === 'QR Expired') {
-        toast('⚠ QR Code expired.', { icon: '⚠️' })
+        toast('QR Code expired.', { icon: '' })
       }
     })
 

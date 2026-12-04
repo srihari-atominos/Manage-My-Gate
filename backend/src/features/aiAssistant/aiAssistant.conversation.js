@@ -2695,8 +2695,8 @@ export function formatMaintenanceSummary(collected = {}) {
 export function formatComplaintIntakeQuestion(collected = {}, seed = '') {
   if (!collected.title && !collected.location) {
     const variations = [
-      `🛠️ Something broken? Tell me what went wrong, and let's get it sorted before it turns into community drama! 😅\n\nTell me in one message:\n• 📍 Location: Where is the issue? (e.g. Flat 402, Block B, Master Bathroom)\n• 🔧 Problem description: What happened? (e.g. Water pipe leaking heavily under the sink)\n• ⚠️ Priority / Urgency: Low, Medium, High, or Urgent/Critical?\n\nExample: Water pipe leaking in Flat 402, urgent.\nI'll get a technician dispatched right away! ⚡`,
-      `🔧 Maintenance Ninja on standby! Let's tackle that problem before it spreads! 🚀\n\nTell me in one message:\n• 📍 Location: Where is the issue? (e.g. 3rd Floor Corridor, Block A)\n• 🔧 Problem description: What's broken or malfunctioning?\n• ⚠️ Priority: Low, Medium, High, or Urgent?\n\nExample: Corridor lights flickering on 3rd floor, Medium priority.\nI'll raise the ticket and alert our team! 🛠️`
+      `Something broken? Tell me what went wrong, and let's get it sorted before it turns into community drama!\n\nTell me in one message:\n•Location: Where is the issue? (e.g. Flat 402, Block B, Master Bathroom)\n•Problem description: What happened? (e.g. Water pipe leaking heavily under the sink)\n•Priority / Urgency: Low, Medium, High, or Urgent/Critical?\n\nExample: Water pipe leaking in Flat 402, urgent.\nI'll get a technician dispatched right away!`,
+      `Maintenance Ninja on standby! Let's tackle that problem before it spreads!\n\nTell me in one message:\n•Location: Where is the issue? (e.g. 3rd Floor Corridor, Block A)\n•Problem description: What's broken or malfunctioning?\n•Priority: Low, Medium, High, or Urgent?\n\nExample: Corridor lights flickering on 3rd floor, Medium priority.\nI'll raise the ticket and alert our team!`
     ];
     return pickVariation(variations, seed);
   }
@@ -3355,7 +3355,7 @@ function pickVariation(list = [], seed = '') {
 function formatAmenityBookingQuestion(collected = {}, missing = [], seed = '') {
   if (collected.headcount && !collected.amenityName && !collected.date && !collected.slotTime) {
     const countStr = collected.headcount === 2 ? 'Two people' : `${collected.headcount} members`;
-    return `😎 ${countStr}, one awesome plan! Which amenity would you like to book, and for what date and time?`;
+    return `${countStr}, one awesome plan! Which amenity would you like to book, and for what date and time?`;
   }
 
   if (!collected.amenityName && !collected.date && !collected.slotTime) {
@@ -3371,7 +3371,7 @@ function formatAmenityBookingQuestion(collected = {}, missing = [], seed = '') {
   }
 
   if (!collected.date && !collected.slotTime) {
-    return `📋 **${collected.amenityName} — Booking Template**\n` +
+    return `**${collected.amenityName} — Booking Template**\n` +
       `Tap **[Open ${collected.amenityName} Booking Form]** below to choose your date and slot from the facility calendar, or tell me what date and time you prefer!`;
   }
 
@@ -3398,11 +3398,11 @@ export function formatVisitorPassQuestion(collected = {}, missing = [], seed = '
   if (missing.includes('passType') || (!collected.passType && !collected.visitorName && !collected.date && !collected.slotTime)) {
     return (
       `Which type of visitor pass would you like to create?\n\n` +
-      `• 👤 **Guest Pass** — Pre-approve individual friends, family, or personal visitors\n` +
-      `• 👥 **Group Visit** (*Multi-Guest*) — Host events, parties, or bulk visitors with a single pass\n` +
-      `• 🚗 **Cab / Auto** — Pre-approve Uber, Ola, or taxi vehicles for auto gate barrier opening\n` +
-      `• 📦 **Delivery** — Quick entry pass for Swiggy, Zomato, Amazon, courier agents\n` +
-      `• 🔧 **Service / Staff** (*Recurring*) — Long-term entry pass for maid, driver, electrician, daily staff`
+      `•**Guest Pass** — Pre-approve individual friends, family, or personal visitors\n` +
+      `•**Group Visit** (*Multi-Guest*) — Host events, parties, or bulk visitors with a single pass\n` +
+      `•**Cab / Auto** — Pre-approve Uber, Ola, or taxi vehicles for auto gate barrier opening\n` +
+      `•**Delivery** — Quick entry pass for Swiggy, Zomato, Amazon, courier agents\n` +
+      `•**Service / Staff** (*Recurring*) — Long-term entry pass for maid, driver, electrician, daily staff`
     );
   }
 
@@ -3491,7 +3491,7 @@ export function formatVisitorPassQuestion(collected = {}, missing = [], seed = '
   }
 
   if (!collected.date && !collected.slotTime) {
-    return `👋 Rolling out the red carpet for **${collected.visitorName}**! What date will ${collected.visitorName} be visiting and what time are they arriving? (e.g. Tomorrow at 5 PM). Tell me in one quick reply and I'll prepare the pass! 🎫`;
+    return `Rolling out the red carpet for **${collected.visitorName}**! What date will ${collected.visitorName} be visiting and what time are they arriving? (e.g. Tomorrow at 5 PM). Tell me in one quick reply and I'll prepare the pass!`;
   }
 
   if (!collected.date) {
@@ -3510,8 +3510,8 @@ export function formatVisitorPassQuestion(collected = {}, missing = [], seed = '
  */
 function formatExpenseIntakeQuestion(collected = {}, seed = '') {
   const variations = [
-    `💸 Cha-ching! Let's get those numbers recorded before the receipt vanishes into thin air! 😂\n\nTell me in one message:\n• 💰 Amount: How much was it? (e.g. ₹450)\n• 📂 Category: Groceries, Dining, Fuel, Utilities, or Shopping?\n• 🏪 Merchant: Where was it spent? (optional)\n\nExample: ₹450 groceries at Supermarket.\nI'll log it and balance the books immediately! 🧾`,
-    `💰 Money tracking mode activated! Let's make those numbers behave! 📊\n\nTell me in one message:\n• 💰 Amount: How much was spent? (e.g. ₹1,200)\n• 📂 Category: Groceries, Dining, Maintenance, or Travel?\n• 🏪 Merchant: Store or service name? (optional)\n\nExample: ₹1,200 dinner at Pizza Bistro.\nI'll file the transaction right away! 🧾`
+    `Cha-ching! Let's get those numbers recorded before the receipt vanishes into thin air!\n\nTell me in one message:\n•Amount: How much was it? (e.g. ₹450)\n•Category: Groceries, Dining, Fuel, Utilities, or Shopping?\n•Merchant: Where was it spent? (optional)\n\nExample: ₹450 groceries at Supermarket.\nI'll log it and balance the books immediately!`,
+    `Money tracking mode activated! Let's make those numbers behave!\n\nTell me in one message:\n•Amount: How much was spent? (e.g. ₹1,200)\n•Category: Groceries, Dining, Maintenance, or Travel?\n•Merchant: Store or service name? (optional)\n\nExample: ₹1,200 dinner at Pizza Bistro.\nI'll file the transaction right away!`
   ];
   return pickVariation(variations, seed);
 }
@@ -3958,8 +3958,8 @@ function formatAmenityCreationQuestion(collected = {}, missing = [], seed = '') 
  */
 function formatNoticeIntakeQuestion(collected = {}, seed = '') {
   const variations = [
-    `📢 Got news? Let's make sure the whole community hears it! 🚀\n\nSend me the details in one go:\n• 🏷️ Notice title: What is the headline? (e.g. Water Supply Maintenance Shutdown)\n• 📝 Announcement message: What should residents know? (e.g. Water supply will be halted tomorrow from 10 AM to 2 PM for pump maintenance)\n• ⚠️ Priority: Low, Medium, High, or Critical?\n• 📂 Category: General, Maintenance, Events, Security, or Billing?\n\nExample: Water shutdown tomorrow 10 AM to 2 PM, Maintenance, High priority.\nDrop everything in one message and I'll prepare the official notice card! 📜`,
-    `📣 Megaphone ready! Let's broadcast your announcement loud and clear! 🎈\n\nSend me the details in one go:\n• 🏷️ Notice title: What is the headline? (e.g. Community Yoga Camp this Sunday)\n• 📝 Announcement message: Details of the event or update?\n• ⚠️ Priority: Low, Medium, High, or Critical?\n• 📂 Category: General, Maintenance, Events, Security, or Billing?\n\nExample: Yoga Camp this Sunday at 7 AM in Central Park, Events, Medium priority.\nI'll prepare the community broadcast card! 📢`
+    `Got news? Let's make sure the whole community hears it!\n\nSend me the details in one go:\n•Notice title: What is the headline? (e.g. Water Supply Maintenance Shutdown)\n•Announcement message: What should residents know? (e.g. Water supply will be halted tomorrow from 10 AM to 2 PM for pump maintenance)\n•Priority: Low, Medium, High, or Critical?\n•Category: General, Maintenance, Events, Security, or Billing?\n\nExample: Water shutdown tomorrow 10 AM to 2 PM, Maintenance, High priority.\nDrop everything in one message and I'll prepare the official notice card!`,
+    `Megaphone ready! Let's broadcast your announcement loud and clear!\n\nSend me the details in one go:\n•Notice title: What is the headline? (e.g. Community Yoga Camp this Sunday)\n•Announcement message: Details of the event or update?\n•Priority: Low, Medium, High, or Critical?\n•Category: General, Maintenance, Events, Security, or Billing?\n\nExample: Yoga Camp this Sunday at 7 AM in Central Park, Events, Medium priority.\nI'll prepare the community broadcast card!`
   ];
   return pickVariation(variations, seed);
 }
@@ -3969,8 +3969,8 @@ function formatNoticeIntakeQuestion(collected = {}, seed = '') {
  */
 function formatStaffIntakeQuestion(collected = {}, seed = '') {
   const variations = [
-    `🦸 Let's organize our community superheroes! Tell me in one message:\n• 👤 Staff Name: Full name of the staff member\n• 🏢 Department & Role: Housekeeping, Maintenance, Security, or Management\n• ⏰ Shift timings: Morning, evening, or specific hours (e.g. 9 AM to 5 PM)\n• 📱 Contact: Phone or extension (optional)\n\nExample: Ramesh, Maintenance, Electrician, 9 AM to 5 PM.\nI'll get them rostered into the community team right away! 💪`,
-    `🛡️ Reinforcements incoming! Let's keep our community operating like clockwork! ⚡\n\nTell me in one message:\n• 👤 Staff Name: Who is joining the roster?\n• 🏢 Department & Role: Security, Housekeeping, Maintenance, or Administration\n• ⏰ Shift timings: Shift hours or schedule\n• 📱 Contact: Mobile number (optional)\n\nExample: Priya, Security, Gate Officer, Night Shift.\nI'll update the staff schedule in seconds! 🦸`
+    `Let's organize our community superheroes! Tell me in one message:\n•Staff Name: Full name of the staff member\n•Department & Role: Housekeeping, Maintenance, Security, or Management\n• ⏰ Shift timings: Morning, evening, or specific hours (e.g. 9 AM to 5 PM)\n•Contact: Phone or extension (optional)\n\nExample: Ramesh, Maintenance, Electrician, 9 AM to 5 PM.\nI'll get them rostered into the community team right away!`,
+    `Reinforcements incoming! Let's keep our community operating like clockwork!\n\nTell me in one message:\n•Staff Name: Who is joining the roster?\n•Department & Role: Security, Housekeeping, Maintenance, or Administration\n• ⏰ Shift timings: Shift hours or schedule\n•Contact: Mobile number (optional)\n\nExample: Priya, Security, Gate Officer, Night Shift.\nI'll update the staff schedule in seconds!`
   ];
   return pickVariation(variations, seed);
 }

@@ -24,7 +24,7 @@ export function initProvisioningJobListeners() {
     }
   });
 
-  logger.info('⚙️ Provisioning domain event listeners registered successfully.');
+  logger.info('Provisioning domain event listeners registered successfully.');
 }
 
 // Auto-register listeners when module is imported

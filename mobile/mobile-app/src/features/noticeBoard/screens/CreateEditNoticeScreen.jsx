@@ -642,11 +642,11 @@ export default function CreateEditNoticeScreen() {
             {/* Helpful description banner */}
             <View className="bg-primary/5 border border-primary/20 rounded-xl p-2.5">
               <Text className="text-xs text-primary/90 font-medium">
-                {watchTargetType === 'ALL' && '📢 Broadcast to all community residents, owners, staff, and guards.'}
-                {watchTargetType === 'STAFF_ONLY' && '🛡️ Only staff, technicians, and security guards will see this notice.'}
-                {watchTargetType === 'OWNERS_ONLY' && '🏠 Only villa & property owners will see this notice.'}
-                {watchTargetType === 'SPECIFIC_RESIDENT' && '👤 Confidential notice visible only to the selected member and admins.'}
-                {watchTargetType === 'SPECIFIC_ROLE' && '🎯 Targeted notice visible only to members assigned to the chosen role.'}
+                {watchTargetType === 'ALL' && 'Broadcast to all community residents, owners, staff, and guards.'}
+                {watchTargetType === 'STAFF_ONLY' && 'Only staff, technicians, and security guards will see this notice.'}
+                {watchTargetType === 'OWNERS_ONLY' && 'Only villa & property owners will see this notice.'}
+                {watchTargetType === 'SPECIFIC_RESIDENT' && 'Confidential notice visible only to the selected member and admins.'}
+                {watchTargetType === 'SPECIFIC_ROLE' && 'Targeted notice visible only to members assigned to the chosen role.'}
               </Text>
             </View>
           </View>

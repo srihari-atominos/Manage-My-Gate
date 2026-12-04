@@ -239,7 +239,7 @@ export async function processOutboxEvents() {
  * Initialize worker polling interval
  */
 export function init() {
-  logger.info('⚙️ Outbox Worker initialized.');
+  logger.info('Outbox Worker initialized.');
 
   let isReconciling = false;
   let isProcessing = false;

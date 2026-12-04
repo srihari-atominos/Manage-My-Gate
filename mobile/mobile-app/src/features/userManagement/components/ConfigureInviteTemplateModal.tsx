@@ -87,13 +87,13 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
 
     const channels = [];
     if (activeProviders.includes('smtp') || activeProviders.includes('resend') || activeProviders.length === 0) {
-      channels.push({ label: '📧 Email Channel (SMTP/Resend)', value: 'email' });
+      channels.push({ label: 'Email Channel (SMTP/Resend)', value: 'email' });
     }
     if (activeProviders.includes('twilio')) {
-      channels.push({ label: '💬 SMS Channel (Twilio)', value: 'sms' });
+      channels.push({ label: 'SMS Channel (Twilio)', value: 'sms' });
     }
     if (channels.length === 0) {
-      channels.push({ label: '📧 Email Channel (Default)', value: 'email' });
+      channels.push({ label: 'Email Channel (Default)', value: 'email' });
     }
     return channels;
   }, [connections]);

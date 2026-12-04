@@ -264,7 +264,7 @@ userEvents.on('USER_INVITED', async ({ email, phone, orgId, invitationToken, inv
             <td style="padding: 0 32px 32px 32px;">
               <div style="background-color: #f8fafc; border-radius: 14px; padding: 24px; text-align: center; border: 1px solid #e2e8f0;">
                 <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">
-                  📱 Access via Mobile App
+Access via Mobile App
                 </div>
                 <div style="font-size: 13px; color: #64748b; margin-bottom: 16px;">
                   Download Nahom for iOS and Android to manage passes & gate access:
@@ -410,7 +410,7 @@ userEvents.on('USER_ADDED', async ({ email, orgId }) => {
     });
 
     const mailOptions = {
-      from: credentials.authUsername,
+      from: (credentials.fromEmail && credentials.fromEmail.trim()) || credentials.authUsername,
       to: email,
       subject,
       html: bodyTemplate,

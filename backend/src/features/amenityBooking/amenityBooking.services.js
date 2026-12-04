@@ -271,7 +271,8 @@ export class AmenityBookingService {
       }
 
       // 8, 10 & 11. Overlapping Slot, Buffer Time, and Capacity Validation
-      const sessionOpt = session?.inTransaction() ? session : undefined;
+      // sessionOpt is declared at the top of createBooking; redeclaring it here would put the
+      // earlier write-lock reference in the temporal dead zone (ReferenceError on replica sets).
       const conflicts = await amenityBookingRepository.findConflicts(orgId, amenityId, bookingDate, startTime, endTime, sessionOpt);
       
       // Daily pricing is exclusive per day regardless of capacity

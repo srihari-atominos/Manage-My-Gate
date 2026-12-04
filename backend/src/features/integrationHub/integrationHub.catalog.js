@@ -13,7 +13,7 @@ export const INTEGRATION_CATALOG = [
     id: 'razorpay',
     name: 'Razorpay Gateway',
     category: 'Payments',
-    icon: '💳',
+    icon: 'credit-card',
     scope: 'community',
     description: 'Collect maintenance dues and amenity payments online (UPI, cards, net banking).',
     fields: [
@@ -25,7 +25,7 @@ export const INTEGRATION_CATALOG = [
     id: 'banking',
     name: 'Banking Vault',
     category: 'Payments',
-    icon: '🏦',
+    icon: 'landmark',
     scope: 'community',
     description: 'The community bank account that receives settlements. Stored encrypted.',
     fields: [
@@ -38,7 +38,7 @@ export const INTEGRATION_CATALOG = [
     id: 'smtp',
     name: 'SMTP Email Server',
     category: 'Email',
-    icon: '✉️',
+    icon: 'mail',
     scope: 'community',
     description: 'Send community emails (notices, receipts, invites) from your own mailbox.',
     fields: [
@@ -46,13 +46,14 @@ export const INTEGRATION_CATALOG = [
       { name: 'port', label: 'Port', type: 'text', required: true, placeholder: '587 or 465' },
       { name: 'authUsername', label: 'Username / Email', type: 'text', required: true },
       { name: 'authPassword', label: 'Password / App password', type: 'password', required: true },
+      { name: 'fromEmail', label: 'Sender / Alias Email (Optional)', type: 'text', required: false, placeholder: 'alias@yourdomain.com (defaults to Username)' },
     ],
   },
   {
     id: 'resend',
     name: 'Resend',
     category: 'Email',
-    icon: '⚡',
+    icon: 'zap',
     scope: 'platform',
     description: 'Transactional email delivery (login codes, invitations).',
     fields: [{ name: 'apiKey', label: 'API Key', type: 'password', required: true }],
@@ -61,7 +62,7 @@ export const INTEGRATION_CATALOG = [
     id: 'twilio',
     name: 'Twilio',
     category: 'SMS & Phone',
-    icon: '📱',
+    icon: 'smartphone',
     scope: 'platform',
     description: 'SMS delivery for login codes and alerts.',
     fields: [
@@ -73,7 +74,7 @@ export const INTEGRATION_CATALOG = [
     id: 'messagecentral',
     name: 'Message Central',
     category: 'SMS & Phone',
-    icon: '💬',
+    icon: 'message-square',
     scope: 'platform',
     description: 'SMS OTP delivery through Message Central.',
     fields: [
@@ -89,7 +90,7 @@ export const INTEGRATION_CATALOG = [
     id: 'msg91',
     name: 'MSG91 SMS OTP',
     category: 'SMS & Phone',
-    icon: '📨',
+    icon: 'send',
     scope: 'platform',
     description: 'SMS OTP delivery through MSG91.',
     fields: [
@@ -102,7 +103,7 @@ export const INTEGRATION_CATALOG = [
     id: 'firebase',
     name: 'Firebase Authentication',
     category: 'SMS & Phone',
-    icon: '🔥',
+    icon: 'flame',
     scope: 'platform',
     description: 'Phone-number sign-in through Firebase.',
     fields: [
@@ -118,7 +119,7 @@ export const INTEGRATION_CATALOG = [
     id: 'openai',
     name: 'OpenAI',
     category: 'AI',
-    icon: '🤖',
+    icon: 'bot',
     scope: 'community',
     description: 'AI assistance (for example complaint triage) using your own OpenAI key.',
     fields: [{ name: 'apiKey', label: 'API Key', type: 'password', required: true, placeholder: 'sk-…' }],
@@ -127,7 +128,7 @@ export const INTEGRATION_CATALOG = [
     id: 'gemini',
     name: 'Google Gemini AI',
     category: 'AI',
-    icon: '🎙️',
+    icon: 'mic',
     scope: 'platform',
     description: 'Unified conversational text chat and real-time voice assistant powered by Google Gemini.',
     fields: [

@@ -40,7 +40,7 @@ export const useCommunityNote = () => {
   const [feedCategoryFilter, setFeedCategoryFilter] = useState<NoteCategory | 'ALL'>('ALL');
   // Composer category (defaults to GENERAL, updated when selecting presets or editing active note)
   const [composerCategory, setComposerCategory] = useState<NoteCategory>('GENERAL');
-  const [selectedEmoji, setSelectedEmoji] = useState('💬');
+  const [selectedEmoji, setSelectedEmoji] = useState('message-square');
   const [noteSearchQuery, setNoteSearchQuery] = useState('');
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export const useCommunityNote = () => {
     } else if (myActiveNote === null) {
       setNoteText('');
       setComposerCategory('GENERAL');
-      setSelectedEmoji('💬');
+      setSelectedEmoji('message-square');
     }
   }, [myActiveNote]);
 
@@ -114,7 +114,7 @@ export const useCommunityNote = () => {
     await dispatch(deleteCommunityNote(noteId));
     setNoteText('');
     setComposerCategory('GENERAL');
-    setSelectedEmoji('💬');
+    setSelectedEmoji('message-square');
     dispatch(fetchActiveNotes());
   }, [dispatch, myActiveNote]);
 

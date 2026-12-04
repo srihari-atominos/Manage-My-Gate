@@ -3,7 +3,7 @@ import communityNoteEvents from './communityNote.events.js';
 import HttpError from '../../utils/httpError.utils.js';
 
 export const communityNoteService = {
-  async createNote({ userId, orgId, text, category = 'GENERAL', emoji = '💬' }) {
+  async createNote({ userId, orgId, text, category = 'GENERAL', emoji = 'message-square' }) {
     if (!text || typeof text !== 'string') {
       throw new Error('Note text is required');
     }
@@ -30,7 +30,7 @@ export const communityNoteService = {
       orgId,
       text: cleanText,
       category: validCategory,
-      emoji: emoji || '💬',
+      emoji: emoji || 'message-square',
       expiresAt,
       isActive: true,
     });

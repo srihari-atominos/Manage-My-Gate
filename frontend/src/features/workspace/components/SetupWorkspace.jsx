@@ -154,19 +154,19 @@ export const SetupWorkspace = () => {
                         )}
                         {!checking && isAvailable === true && (
                           <span style={styles.availableText}>
-                            ✓{' '}
+{' '}
                             {t('workspace.setup.available', { defaultValue: 'Name is available' })}
                           </span>
                         )}
                         {!checking && isAvailable === false && !checkError && (
                           <span style={styles.unavailableText}>
-                            ✗{' '}
+{' '}
                             {t('workspace.setup.taken', {
                               defaultValue: 'Community name is already taken',
                             })}
                           </span>
                         )}
-                        {checkError && <span style={styles.unavailableText}>✗ {checkError}</span>}
+                        {checkError && <span style={styles.unavailableText}>{checkError}</span>}
                       </div>
                     )}
                   </div>

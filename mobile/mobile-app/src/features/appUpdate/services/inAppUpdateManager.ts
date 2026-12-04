@@ -157,14 +157,58 @@ class InAppUpdateManager {
 
   /**
    * Start store update flow:
-   * Redirects directly to Google Play Store on Android and Apple App Store on iOS.
+   * Uses Google Play In-App Updates on Android when available, falling back to
+   * Google Play Store (com.android.vending) or Apple App Store listing.
    */
   async startUpdate(
-    _kind: InAppUpdateKind = 'FLEXIBLE',
+    kind: InAppUpdateKind = 'FLEXIBLE',
     onStatusChange?: (status: InAppUpdateStatus) => void,
     customUrl?: string
   ): Promise<boolean> {
     this.statusListener = onStatusChange || null;
+
+    if (Platform.OS === 'android' && this.isAvailableOnPlatform && this.inAppUpdatesInstance) {
+      try {
+        const curVersion =
+          Application.nativeApplicationVersion ||
+          Constants.expoConfig?.version ||
+          '1.0.9';
+        const check = await this.inAppUpdatesInstance.checkNeedsUpdate({ curVersion });
+        if (check?.shouldUpdate) {
+          const { IAUUpdateKind, IAUInstallStatus } = require('sp-react-native-in-app-updates');
+          const updateType =
+            kind === 'IMMEDIATE' ? IAUUpdateKind?.IMMEDIATE ?? 1 : IAUUpdateKind?.FLEXIBLE ?? 0;
+
+          if (typeof this.inAppUpdatesInstance.addStatusListener === 'function') {
+            this.inAppUpdatesInstance.addStatusListener((event: any) => {
+              const status = event?.status;
+              if (status === IAUInstallStatus?.DOWNLOADING) {
+                const total = Number(event?.totalBytesToDownload || 0);
+                const downloaded = Number(event?.bytesDownloaded || 0);
+                const progressPercent = total > 0 ? Math.min(100, Math.round((downloaded / total) * 100)) : 0;
+                this.statusListener?.({ status: 'DOWNLOADING', bytesDownloaded: downloaded, totalBytesToDownload: total, progressPercent });
+              } else if (status === IAUInstallStatus?.DOWNLOADED) {
+                this.statusListener?.({ status: 'DOWNLOADED', progressPercent: 100 });
+              } else if (status === IAUInstallStatus?.INSTALLING) {
+                this.statusListener?.({ status: 'INSTALLING' });
+              } else if (status === IAUInstallStatus?.INSTALLED) {
+                this.statusListener?.({ status: 'INSTALLED' });
+              } else if (status === IAUInstallStatus?.CANCELED) {
+                this.statusListener?.({ status: 'CANCELED' });
+              } else if (status === IAUInstallStatus?.FAILED) {
+                this.statusListener?.({ status: 'FAILED' });
+              }
+            });
+          }
+
+          await this.inAppUpdatesInstance.startUpdate({ updateType });
+          return true;
+        }
+      } catch (err: any) {
+        console.log('[InAppUpdateManager] Native Play In-App Update unavailable, falling back to Play Store:', err?.message || err);
+      }
+    }
+
     return await this.openStoreListing(customUrl);
   }
 
@@ -186,10 +230,13 @@ class InAppUpdateManager {
   }
 
   /**
-   * Direct user to the official Apple App Store or Google Play Store listing
+   * Direct user to the official Apple App Store or Google Play Store listing.
+   * On Android, explicitly targets com.android.vending so OEM stores (e.g., Vivo V-Appstore)
+   * cannot hijack generic market:// intents.
    */
   async openStoreListing(customUrl?: string): Promise<boolean> {
     const isIOS = Platform.OS === 'ios';
+    const packageId = Application.applicationId || 'com.atominosconsulting.nahom';
     const defaultUrl = isIOS ? DEFAULT_APP_STORE_URL : DEFAULT_PLAY_STORE_URL;
     const isPlatformUrlValid =
       customUrl &&
@@ -197,19 +244,19 @@ class InAppUpdateManager {
         ? customUrl.includes('apps.apple.com') || customUrl.startsWith('itms-apps://')
         : customUrl.includes('play.google.com') || customUrl.startsWith('market://'));
     const targetUrl = isPlatformUrlValid ? customUrl : defaultUrl;
-    const marketUrl = isIOS
+    const storeDeepLink = isIOS
       ? 'itms-apps://apps.apple.com/app/id6809765747'
-      : 'market://details?id=com.atominosconsulting.nahom';
+      : `intent://details?id=${encodeURIComponent(packageId)}#Intent;scheme=market;package=com.android.vending;end`;
 
     try {
-      let canOpenMarket = false;
+      let canOpenStore = false;
       try {
-        canOpenMarket = await Linking.canOpenURL(marketUrl);
+        canOpenStore = await Linking.canOpenURL(storeDeepLink);
       } catch {
-        canOpenMarket = false;
+        canOpenStore = false;
       }
-      if (canOpenMarket) {
-        await Linking.openURL(marketUrl);
+      if (canOpenStore) {
+        await Linking.openURL(storeDeepLink);
         return true;
       }
       await Linking.openURL(targetUrl);

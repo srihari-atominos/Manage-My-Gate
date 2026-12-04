@@ -141,7 +141,7 @@ const MonthRenderer = memo(
                         <span className="rcv-event-chip-title">{e.amenityName || e.title}</span>
                         {!isMaint && e.paymentStatus === 'PAID' && (
                           <span className="text-success ms-1 fw-bold" style={{ fontSize: '9px' }}>
-                            ✓
+
                           </span>
                         )}
                         {!isMaint && e.paymentStatus === 'PARTIALLY_PAID' && (

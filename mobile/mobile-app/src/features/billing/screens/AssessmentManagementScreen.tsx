@@ -593,7 +593,7 @@ export function AssessmentManagementScreen() {
             {/* Assessment Rule Details */}
             <View className="gap-1.5 rounded-xl border border-primary/20 bg-primary/5 p-3">
               <Text className="font-bold text-xs text-primary">
-                📊 Rule: {selectedAssessment?.name}
+Rule: {selectedAssessment?.name}
               </Text>
               <Text className="text-xs text-muted-foreground">
                 This action will calculate and generate maintenance invoices for all targeted
@@ -657,10 +657,10 @@ export function AssessmentManagementScreen() {
 
               <Text className="ms-1 text-[11px] text-muted-foreground">
                 {selectedAssessment?.billingCycle === 'WEEKLY'
-                  ? '💡 Tip: ISO Week code format YYYY-Wxx (e.g. 2026-W36)'
+                  ? 'Tip: ISO Week code format YYYY-Wxx (e.g. 2026-W36)'
                   : selectedAssessment?.billingCycle === 'QUARTERLY'
-                    ? '💡 Tip: Quarter code format YYYY-Qx (e.g. 2026-Q3)'
-                    : '💡 Tip: Use Prev/Next or type YYYY-MM directly (e.g. 2026-07 for July)'}
+                    ? 'Tip: Quarter code format YYYY-Qx (e.g. 2026-Q3)'
+                    : 'Tip: Use Prev/Next or type YYYY-MM directly (e.g. 2026-07 for July)'}
               </Text>
             </View>
 

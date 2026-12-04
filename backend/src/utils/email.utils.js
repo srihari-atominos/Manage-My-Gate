@@ -29,6 +29,7 @@ export const getSmtpTransporter = async (orgId = null) => {
     let port = parseInt(process.env.SYSTEM_SMTP_PORT || process.env.SMTP_PORT || '587', 10);
     let authUsername = process.env.SYSTEM_SMTP_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
     let authPassword = process.env.SYSTEM_SMTP_PASS || process.env.SMTP_PASS || process.env.GMAIL_PASS;
+    let fromEmail = process.env.SYSTEM_SMTP_FROM || process.env.SMTP_FROM || '';
 
     if (smtpIntegration && smtpIntegration.credentials && smtpIntegration.credentials.length > 0) {
       const getCred = (key) => {
@@ -40,12 +41,15 @@ export const getSmtpTransporter = async (orgId = null) => {
       port = parseInt(getCred('port') || port, 10);
       authUsername = getCred('authUsername') || authUsername;
       authPassword = getCred('authPassword') || authPassword;
+      fromEmail = getCred('fromEmail') || fromEmail;
     }
 
     if (!host || !authUsername || !authPassword) {
       logger.warn('[getSmtpTransporter] SMTP credentials missing.');
       return null;
     }
+
+    const senderEmail = (fromEmail && fromEmail.trim()) || authUsername;
 
     const transporter = nodemailer.createTransport({
       host,
@@ -56,7 +60,8 @@ export const getSmtpTransporter = async (orgId = null) => {
 
     return {
       transporter,
-      from: `"${smtpIntegration?.accountLabel || 'Nahom'}" <${authUsername}>`,
+      from: `"${smtpIntegration?.accountLabel || 'Nahom'}" <${senderEmail}>`,
+      fromEmail: senderEmail,
       authUsername,
     };
   } catch (err) {
@@ -77,9 +82,10 @@ export const sendEmail = async (orgId, to, subject, htmlBody, options = {}) => {
       return false;
     }
 
-    const { transporter, authUsername } = smtpObj;
+    const { transporter, fromEmail, authUsername } = smtpObj;
+    const senderEmail = fromEmail || authUsername;
     const safeName = options.fromName ? String(options.fromName).replace(/["<>\r\n]/g, '').trim() : '';
-    const from = safeName ? `"${safeName}" <${authUsername}>` : smtpObj.from;
+    const from = safeName ? `"${safeName}" <${senderEmail}>` : smtpObj.from;
 
     const mailOptions = {
       from,

@@ -41,7 +41,7 @@ export class AmenityHoldExpirationWorker {
     if (options.intervalMs) this.intervalMs = options.intervalMs;
     if (options.batchSize) this.batchSize = options.batchSize;
 
-    logger.info(`⚙️ [AmenityHoldWorker] Initialized. Polling every ${this.intervalMs}ms (batchSize: ${this.batchSize})`);
+    logger.info(`[AmenityHoldWorker] Initialized. Polling every ${this.intervalMs}ms (batchSize: ${this.batchSize})`);
 
     // Holds used to be deleted by a TTL index the moment they expired, before this worker
     // could release their quota, and before a late gateway capture could be matched.
@@ -63,7 +63,7 @@ export class AmenityHoldExpirationWorker {
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = null;
-      logger.info('⚙️ [AmenityHoldWorker] Stopped successfully.');
+      logger.info('[AmenityHoldWorker] Stopped successfully.');
     }
   }
 

@@ -670,7 +670,7 @@ export const RegisterForm = () => {
                   disabled={loading}
                   className="w-100"
                 >
-                  <span style={styles.msIcon}>❖</span>
+                  <span style={styles.msIcon}></span>
                   Continue with Microsoft
                 </CButton>
               </CCol>

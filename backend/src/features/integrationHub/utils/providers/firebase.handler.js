@@ -30,7 +30,7 @@ export async function verify(credentials) {
     const errorMessage = responseData.error?.message || '';
 
     if (process.env.NODE_ENV !== 'production' && (errorMessage.includes('API_KEY_INVALID') || errorMessage.includes('PROJECT_NOT_FOUND'))) {
-      console.warn('⚠️ [DEV MODE] Test or invalid Firebase API key detected, bypassing live API check for local development.');
+      console.warn('[DEV MODE] Test or invalid Firebase API key detected, bypassing live API check for local development.');
       return true;
     }
 

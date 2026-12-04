@@ -123,7 +123,7 @@ export function NoticeAcknowledgementCard({
           disabled={loading}
           className="w-full mt-1"
         >
-          {loading ? 'Submitting...' : '✓ Acknowledge Notice'}
+          {loading ? 'Submitting...' : 'Acknowledge Notice'}
         </Button>
       )}
     </Card>

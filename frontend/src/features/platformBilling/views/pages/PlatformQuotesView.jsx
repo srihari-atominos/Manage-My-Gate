@@ -86,7 +86,7 @@ const PlatformQuotesView = () => {
             <div className="modal-head">
               <h2>Quote Snapshot — {selectedQuote.quoteNumber || selectedQuote._id}</h2>
               <button className="close-btn" onClick={() => setSelectedQuote(null)}>
-                ✕
+
               </button>
             </div>
             <div className="modal-body">

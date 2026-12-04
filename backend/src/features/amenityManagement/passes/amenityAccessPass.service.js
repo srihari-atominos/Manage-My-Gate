@@ -715,11 +715,32 @@ export class AmenityAccessPassService {
         };
       }
 
-      if (pass.isRevoked) throw new HttpError(403, 'Access denied: pass is revoked');
-      if (!pass.checkInTimestamp) throw new HttpError(400, 'Check-out rejected: pass has not been checked in yet');
+      if (!pass.checkInTimestamp) {
+        if (pass.isRevoked) throw new HttpError(403, 'Access denied: pass is revoked');
+        throw new HttpError(400, 'Check-out rejected: pass has not been checked in yet');
+      }
       if (pass.checkOutTimestamp) throw new HttpError(409, 'Pass has already been checked out');
 
       const reservation = await amenityReservationRepository.findById(pass.reservationId, null, trx);
+
+      // A pass revoked after entry (e.g. emergency maintenance closure) must still let the holder
+      // leave. If the revocation already closed the booking, only the exit is recorded so the
+      // deposit is not settled a second time.
+      const bookingStillOpen = reservation?.bookingStatus === 'CONFIRMED' && reservation?.completionStatus === 'PENDING';
+      if (pass.isRevoked && !bookingStillOpen) {
+        const exitedPass = await amenityAccessPassRepository.recordCheckOut(
+          { orgId, passTokenHash: pass.passTokenHash },
+          trx
+        );
+        if (!exitedPass) throw new HttpError(409, 'Pass has already been checked out');
+        return {
+          pass: exitedPass,
+          reservation: reservation || null,
+          deposit: { paid: 0, retained: 0, refunded: 0, uncoveredDamage: 0 },
+          revokedExit: true,
+        };
+      }
+
       if (!reservation) throw new HttpError(404, 'Associated reservation not found');
       const facility = await amenityFacilityRepository.findById(reservation.facilityId?._id || reservation.facilityId, orgId, trx);
       const { default: lifecycle, requiresReturnInspection, depositPaidOf } = await import(

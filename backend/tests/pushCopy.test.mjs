@@ -36,11 +36,11 @@ test('variants stay within the title limit and only come from the known options'
     seen.add(out.title);
   }
   assert.ok(seen.size >= 2);
-  assert.ok([...seen].every((t) => ['🛠️ Help is on the way!', '🔧 Your technician is assigned', '🛠️ Fix-it help is on the way!'].includes(t)));
+  assert.ok([...seen].every((t) => ['Help is on the way!', 'Your technician is assigned', 'Fix-it help is on the way!'].includes(t)));
 });
 
 test('unknown titles pass through, empty ones fall back to the type, and no ttl is set for ordinary alerts', () => {
   assert.equal(buildPushCopy({ title: 'Society AGM on Sunday', body: 'b' }, 'NOTICE').title, 'Society AGM on Sunday');
-  assert.equal(buildPushCopy({ title: '', body: '' }, 'POLL').title, '🗳️ Community poll');
+  assert.equal(buildPushCopy({ title: '', body: '' }, 'POLL').title, 'Community poll');
   assert.equal('ttl' in buildPushCopy({ title: 'x', body: 'y' }, 'NOTICE'), false);
 });

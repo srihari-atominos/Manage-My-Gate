@@ -1,7 +1,22 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Trash2, Lock, Edit2, ChevronRight } from 'lucide-react-native';
+import {
+  Trash2,
+  Lock,
+  Edit2,
+  Mail,
+  Smartphone,
+  Bot,
+  Zap,
+  Flame,
+  CreditCard,
+  Landmark,
+  MessageSquare,
+  Send,
+  Mic,
+  Plug,
+} from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusVariant } from '@/components/ui/StatusBadge';
 import { IntegrationConnection } from '../services/integrationHubApi';
@@ -22,21 +37,27 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
   const getProviderIcon = (provider: string) => {
     switch (provider.toLowerCase()) {
       case 'smtp':
-        return '✉️';
+        return Mail;
       case 'twilio':
-        return '📱';
+        return Smartphone;
       case 'openai':
-        return '🤖';
+        return Bot;
       case 'resend':
-        return '⚡';
+        return Zap;
       case 'firebase':
-        return '🔥';
+        return Flame;
       case 'razorpay':
-        return '💳';
+        return CreditCard;
       case 'banking':
-        return '🏦';
+        return Landmark;
+      case 'messagecentral':
+        return MessageSquare;
+      case 'msg91':
+        return Send;
+      case 'gemini':
+        return Mic;
       default:
-        return '🔌';
+        return Plug;
     }
   };
 
@@ -52,7 +73,7 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
     <ListCard
       title={connection.accountLabel || `${connection.provider.toUpperCase()} Connection`}
       subtitle={`Provider: ${connection.provider.toUpperCase()} • ID: ${connection.id.slice(-6)}`}
-      leftAvatarFallback={getProviderIcon(connection.provider)}
+      leftIcon={getProviderIcon(connection.provider)}
       status={{
         label: connection.status === 'disconnected' ? 'DISCONNECTED' : checkFailed ? 'NEEDS ATTENTION' : 'CONNECTED',
         variant: mapStatusVariant(),

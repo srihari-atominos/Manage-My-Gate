@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Share, ActivityIndicator } from 'react-native';
+import { View, Share, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 
@@ -182,18 +182,22 @@ function NoticeDetailContent() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollContainer contentContainerStyle={{ paddingBottom: 125 }}>
-        <View className="p-4">
+      <ScrollContainer
+        className="bg-background"
+        contentClassName="p-4 w-full max-w-2xl self-center"
+        contentContainerStyle={{ paddingBottom: 125 }}
+      >
+        <View>
           {/* 1. Header Badges: Priority, Pinned, Category, Status */}
           <View className="flex-row flex-wrap items-center gap-2 mb-3">
             {selectedNotice.priority === 'High' && (
-              <StatusBadge label="🟠 HIGH PRIORITY" variant="warning" size="md" />
+              <StatusBadge label="HIGH PRIORITY" variant="warning" size="md" />
             )}
             {selectedNotice.priority === 'Medium' && (
-              <StatusBadge label="🟡 MEDIUM PRIORITY" variant="info" size="sm" />
+              <StatusBadge label="MEDIUM PRIORITY" variant="info" size="sm" />
             )}
             {selectedNotice.priority === 'Low' && (
-              <StatusBadge label="🟢 LOW PRIORITY" variant="neutral" size="sm" />
+              <StatusBadge label="LOW PRIORITY" variant="neutral" size="sm" />
             )}
             {selectedNotice.isPinned && (
               <View className="flex-row items-center bg-primary/10 px-2 py-1 rounded-md">
@@ -251,8 +255,8 @@ function NoticeDetailContent() {
                     key={idx}
                     className="flex-row items-center bg-muted/60 border border-border rounded-xl p-3"
                   >
-                    <FileText size={20} color="#2563eb" className="me-3" />
-                    <View className="flex-1">
+                    <FileText size={20} color="#2563eb" className="me-3 shrink-0" />
+                    <View className="flex-1 min-w-0">
                       <Text className="text-foreground font-medium text-sm" numberOfLines={1}>
                         {attName}
                       </Text>
@@ -272,7 +276,7 @@ function NoticeDetailContent() {
           {/* 7. Horizontal Divider */}
           <Divider className="my-2" />
 
-          {/* 8. Social Engagement Bar: 💬 Comments & Community Reactions */}
+          {/* 8. Social Engagement Bar: Comments & Community Reactions */}
           <NoticeEngagementBar
             commentCount={comments.length}
             reactions={reactions?.counts || selectedNotice?.reactionCounts || selectedNotice?.reactions}
@@ -301,17 +305,18 @@ function NoticeDetailContent() {
 
           {/* 11. Collapsible Notice Details Metadata */}
           <View className="mt-2 mb-4 bg-card border border-border rounded-xl overflow-hidden">
-            <Button
-              variant="ghost"
-              size="sm"
+            <TouchableOpacity
               onPress={() => setShowMetadata((prev) => !prev)}
-              className="flex-row items-center justify-between px-4 py-3 w-full"
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityLabel={showMetadata ? t('hide_notice_details', 'Hide Notice Details') : t('view_notice_details', 'View Notice Details & Audience')}
+              className="flex-row items-center justify-between px-4 py-3 w-full gap-2"
             >
-              <Text className="text-muted-foreground font-semibold text-xs uppercase tracking-wider">
+              <Text className="text-muted-foreground font-semibold text-xs uppercase tracking-wider flex-1 min-w-0" numberOfLines={1}>
                 {showMetadata ? t('hide_notice_details', 'Hide Notice Details') : t('view_notice_details', 'View Notice Details & Audience')}
               </Text>
-              {showMetadata ? <ChevronUp size={16} color="#737373" /> : <ChevronDown size={16} color="#737373" />}
-            </Button>
+              {showMetadata ? <ChevronUp size={16} color="#737373" className="shrink-0" /> : <ChevronDown size={16} color="#737373" className="shrink-0" />}
+            </TouchableOpacity>
 
             {showMetadata && (
               <View className="p-4 pt-0">
@@ -391,7 +396,7 @@ export default function NoticeDetailScreen() {
               })}
               accessibilityLabel="Edit Notice"
             >
-              {t('edit', 'Edit')}
+              <Text className="text-xs font-semibold text-foreground">{t('edit', 'Edit')}</Text>
             </Button>
           ) : null
         }

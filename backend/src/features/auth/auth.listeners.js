@@ -26,6 +26,7 @@ export const sendOtpNotification = async ({ identifier, code, type }) => {
           const port = getCred('port');
           const authUsername = getCred('authUsername');
           const authPassword = getCred('authPassword');
+          const fromEmail = (getCred('fromEmail') || '').trim() || authUsername;
 
           if (host && port && authUsername && authPassword) {
             const transporter = nodemailer.createTransport({
@@ -39,7 +40,7 @@ export const sendOtpNotification = async ({ identifier, code, type }) => {
             });
 
             await transporter.sendMail({
-              from: `"${smtpIntegration.accountLabel || 'Nahom'}" <${authUsername}>`,
+              from: `"${smtpIntegration.accountLabel || 'Nahom'}" <${fromEmail}>`,
               to: identifier,
               subject: 'Your One-Time Password (OTP)',
               html: `<h3>Your Verification Code</h3><p>Your code is: <strong>${code}</strong></p><p>This code will expire in 15 minutes.</p>`,

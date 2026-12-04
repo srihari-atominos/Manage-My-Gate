@@ -287,7 +287,7 @@ export function CreatePollModal({
               isAnonymous ? 'bg-primary border-primary' : 'border-muted-foreground'
             }`}
           >
-            {isAnonymous && <Text className="text-white text-xs font-bold">✓</Text>}
+            {isAnonymous && <Text className="text-white text-xs font-bold"></Text>}
           </View>
         </TouchableOpacity>
 

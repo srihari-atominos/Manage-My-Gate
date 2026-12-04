@@ -53,12 +53,12 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
         <View className="flex-row items-center gap-3 text-xs text-muted-foreground">
           {details.phone ? (
             <Text variant="muted" className="text-xs">
-              📞 {details.phone}
+{details.phone}
             </Text>
           ) : null}
           {details.purpose ? (
             <Text variant="muted" className="text-xs">
-              🎯 {details.purpose}
+{details.purpose}
             </Text>
           ) : null}
         </View>

@@ -226,7 +226,7 @@ const TenantSubscriptionCenter = () => {
             />
             <div>
               <span className="text-lg font-medium text-gray-800 block">Extend 1 Year</span>
-              <span className="text-sm font-semibold text-green-600">★ Recommended</span>
+              <span className="text-sm font-semibold text-green-600">Recommended</span>
             </div>
             <span className="ml-auto font-bold text-gray-600">
               ₹{(baseMonthlyRate * 12).toFixed(2)}

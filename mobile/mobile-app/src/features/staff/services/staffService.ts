@@ -308,9 +308,16 @@ export const staffService = {
     return res?.data || { success: true };
   },
 
-  getMyProfile: async (): Promise<StaffMember> => {
+  getMyProfile: async (): Promise<StaffMember | null> => {
     const res: any = await apiClient.get(`${BASE_URL}/me`);
-    return res?.data?.data || res?.data || res;
+    if (res && typeof res === 'object' && 'data' in res) {
+      const inner = res.data;
+      if (inner && typeof inner === 'object' && 'data' in inner) {
+        return inner.data ?? null;
+      }
+      return inner ?? null;
+    }
+    return res ?? null;
   },
 
   getMyAuthorizedUnits: async (): Promise<AuthorizedUnit[]> => {

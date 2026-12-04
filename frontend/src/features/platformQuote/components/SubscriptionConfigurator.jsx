@@ -409,7 +409,7 @@ const SubscriptionConfigurator = ({ quoteId, onQuoteTotalChange }) => {
             }}
           >
             <span style={{ color: '#137333', fontSize: '15px' }}>
-              🎁 Due Today (14-Day Free Trial)
+Due Today (14-Day Free Trial)
             </span>
             <span style={{ color: '#137333', fontSize: '20px', fontWeight: '900' }}>₹0</span>
           </div>

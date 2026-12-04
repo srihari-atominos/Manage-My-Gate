@@ -50,7 +50,7 @@ export const InvitationSuccessModal = ({ visible, onClose, passData }) => {
     <CModal visible={visible} onClose={onClose} alignment="center" size="sm" backdrop="static">
       <CModalHeader closeButton>
         <CModalTitle className="w-100 text-center text-success font-weight-bold">
-          🎉 Invitation Created!
+Invitation Created!
         </CModalTitle>
       </CModalHeader>
       <CModalBody className="text-center py-4 bg-body-secondary">
@@ -75,7 +75,7 @@ export const InvitationSuccessModal = ({ visible, onClose, passData }) => {
           className="w-100 text-white font-weight-semibold py-2 d-flex align-items-center justify-content-center gap-2"
           onClick={handleNativeShare}
         >
-          📤 Share QR Pass Image
+Share QR Pass Image
         </CButton>
 
         <div className="d-flex gap-2 w-100">
@@ -85,7 +85,7 @@ export const InvitationSuccessModal = ({ visible, onClose, passData }) => {
             className="w-50 small d-flex align-items-center justify-content-center gap-1 py-2"
             onClick={handleWhatsAppShare}
           >
-            💬 WhatsApp
+WhatsApp
           </CButton>
           <CButton
             color="secondary"
@@ -93,7 +93,7 @@ export const InvitationSuccessModal = ({ visible, onClose, passData }) => {
             className="w-50 small d-flex align-items-center justify-content-center gap-1 py-2"
             onClick={handleCopyLink}
           >
-            📋 Copy Text
+Copy Text
           </CButton>
         </div>
 

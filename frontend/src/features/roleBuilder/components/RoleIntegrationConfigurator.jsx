@@ -19,14 +19,14 @@ import useRoleIntegrationConfigurator from '../hooks/useRoleIntegrationConfigura
 
 // Providers metadata matching the backend catalog list
 const PROVIDERS = [
-  { id: 'smtp', name: 'SMTP Email', icon: '✉️' },
-  { id: 'twilio', name: 'Twilio SMS', icon: '📱' },
-  { id: 'openai', name: 'OpenAI (AI)', icon: '🤖' },
-  { id: 'resend', name: 'Resend Email', icon: '✉️' },
-  { id: 'firebase', name: 'Firebase', icon: '🔥' },
-  { id: 'messagecentral', name: 'Message Central', icon: '💬' },
-  { id: 'banking', name: 'Bank Details', icon: '🏦' },
-  { id: 'razorpay', name: 'Razorpay', icon: '💳' },
+  { id: 'smtp', name: 'SMTP Email', icon: '' },
+  { id: 'twilio', name: 'Twilio SMS', icon: '' },
+  { id: 'openai', name: 'OpenAI (AI)', icon: '' },
+  { id: 'resend', name: 'Resend Email', icon: '' },
+  { id: 'firebase', name: 'Firebase', icon: '' },
+  { id: 'messagecentral', name: 'Message Central', icon: '' },
+  { id: 'banking', name: 'Bank Details', icon: '' },
+  { id: 'razorpay', name: 'Razorpay', icon: '' },
 ]
 
 /**

@@ -92,7 +92,7 @@ const CreateOrganizationWizard = () => {
           <CCard className="mt-4 shadow-sm text-center p-5">
             <CCardBody>
               <div className="mb-4">
-                <div style={{ fontSize: '4rem', color: 'green' }}>✅</div>
+                <div style={{ fontSize: '4rem', color: 'green' }}></div>
                 <h2 className="mt-3">
                   {t('organization.wizard.successTitle', {
                     defaultValue: 'Organization Created Successfully!',

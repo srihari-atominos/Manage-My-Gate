@@ -211,7 +211,7 @@ const RoleFormModal = ({
                 className="fw-semibold"
                 onClick={() => setIsConfiguratorOpen(!isConfiguratorOpen)}
               >
-                {isConfiguratorOpen ? 'Hide Configurator' : '🔗 Configure Integrations'}
+                {isConfiguratorOpen ? 'Hide Configurator' : 'Configure Integrations'}
               </CButton>
               <span className="small text-body-secondary">
                 {activeMappingsCount > 0

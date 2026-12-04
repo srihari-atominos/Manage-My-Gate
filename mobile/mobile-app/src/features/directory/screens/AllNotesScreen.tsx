@@ -10,6 +10,7 @@ import { getLocalizedPresetNotes } from '../types/communityNoteTypes';
 import { useCommunityNote, formatExpirationCountdown } from '../hooks/useCommunityNote';
 import { DirectoryQuickMessageSheet } from '../components/DirectoryQuickMessageSheet';
 import { ReportNoteModal } from '../components/ReportNoteModal';
+import { NoteIcon } from '../components/NoteIcon';
 import { getBlockedResidentIds, blockResident } from '../utils/blockStorage';
 import { submitContentReport } from '../services/contentReportService';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
@@ -181,9 +182,12 @@ export function AllNotesScreen() {
                     </Text>
                   </View>
                 </View>
-                <Text className="text-sm font-bold text-foreground">
-                  {myActiveNote.emoji ? `${myActiveNote.emoji} ` : ''}{myActiveNote.text}
-                </Text>
+                <View className="flex-row items-center gap-2">
+                  <NoteIcon name={myActiveNote.emoji} size={15} />
+                  <Text className="text-sm font-bold text-foreground flex-1">
+                    {myActiveNote.text}
+                  </Text>
+                </View>
               </View>
             ) : (
               <View className="bg-muted/40 border border-border p-4 rounded-2xl gap-1">
@@ -211,7 +215,7 @@ export function AllNotesScreen() {
                     onPress={() => onSelectPreset(preset.id, preset.defaultText)}
                     className="bg-card border border-border rounded-xl px-3.5 py-2 flex-row items-center gap-1.5 active:bg-primary/10"
                   >
-                    <Text className="text-base">{preset.emoji}</Text>
+                    <NoteIcon name={preset.emoji} size={15} />
                     <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
                   </TouchableOpacity>
                 ))}
@@ -330,7 +334,7 @@ export function AllNotesScreen() {
                             <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                           </View>
                           <Text className="text-xs text-muted-foreground font-medium mt-0.5" numberOfLines={1}>
-                            {authorUnit}{phoneNum ? ` • 📞 ${phoneNum}` : ''}
+                            {authorUnit}{phoneNum ? ` •${phoneNum}` : ''}
                           </Text>
                         </View>
                       </View>
@@ -358,9 +362,10 @@ export function AllNotesScreen() {
                     </View>
 
                     {/* Note Content Bubble */}
-                    <View className="bg-secondary/40 rounded-xl p-3.5 border border-border/40">
-                      <Text className="text-sm font-medium text-foreground leading-relaxed">
-                        {note.emoji ? `${note.emoji} ` : ''}{note.text}
+                    <View className="bg-secondary/40 rounded-xl p-3.5 border border-border/40 flex-row items-center gap-2">
+                      <NoteIcon name={note.emoji} size={15} />
+                      <Text className="text-sm font-medium text-foreground leading-relaxed flex-1">
+                        {note.text}
                       </Text>
                     </View>
 
@@ -375,7 +380,7 @@ export function AllNotesScreen() {
                         textClassName="text-xs font-bold text-primary-foreground"
                       >
                         {interestedNoteIds.has(noteId)
-                          ? t('btn_interested_selected', 'Interested ✓')
+                          ? t('btn_interested_selected', 'Interested')
                           : t('btn_interested', 'Interested')}
                       </Button>
 

@@ -121,7 +121,7 @@ export class OrganizationService {
       // Generate a new token if userId is provided
       let token = null;
       let userPayload = null;
-      if (userId) {
+      if (userId && !isPlatformUser) {
         const authService = (await import('../auth/auth.services.js')).default;
         const user = await authService.getUserById(userId);
         const targetScopeOrgId = (isPlatformUser || user.isPlatform) ? null : orgId;

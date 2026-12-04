@@ -124,7 +124,7 @@ export const CreateOrganizationForm = () => {
                         )}
                         {!checking && isAvailable === true && (
                           <span className="feedback-available">
-                            ✓{' '}
+{' '}
                             {t('organization.create.available', {
                               defaultValue: 'Name is available',
                             })}
@@ -132,13 +132,13 @@ export const CreateOrganizationForm = () => {
                         )}
                         {!checking && isAvailable === false && !checkError && (
                           <span className="feedback-unavailable">
-                            ✗{' '}
+{' '}
                             {t('organization.create.taken', {
                               defaultValue: 'Community name is already taken',
                             })}
                           </span>
                         )}
-                        {checkError && <span className="feedback-unavailable">✗ {checkError}</span>}
+                        {checkError && <span className="feedback-unavailable">{checkError}</span>}
                       </div>
                     )}
                   </div>

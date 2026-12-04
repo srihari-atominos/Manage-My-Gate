@@ -301,7 +301,7 @@ export class PlatformInvoiceService {
       <body>
         <div class="container">
           <div class="header">
-            <div class="logo">🏢 Nahom Platform</div>
+            <div class="logo">Nahom Platform</div>
             <div class="inv-title">
               <h1>TAX INVOICE</h1>
               <p># ${invoiceNumber}</p>

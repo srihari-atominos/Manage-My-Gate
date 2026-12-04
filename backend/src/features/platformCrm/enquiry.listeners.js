@@ -73,6 +73,7 @@ enquiryEvents.on('enquiry_created', async (enquiry) => {
       const port = getCred('port');
       const authUsername = getCred('authUsername');
       const authPassword = getCred('authPassword');
+      const fromEmail = (getCred('fromEmail') || '').trim() || authUsername;
 
       if (host && port && authUsername && authPassword) {
         const transporter = nodemailer.createTransport({
@@ -86,7 +87,7 @@ enquiryEvents.on('enquiry_created', async (enquiry) => {
         });
 
         await transporter.sendMail({
-          from: `"${smtpIntegration.accountLabel || 'Nahom'}" <${authUsername}>`,
+          from: `"${smtpIntegration.accountLabel || 'Nahom'}" <${fromEmail}>`,
           to: identifier,
           subject: subject,
           html: html,
@@ -133,7 +134,7 @@ enquiryEvents.on('enquiry_created', async (enquiry) => {
     
     // Simulate email in console for local development
     console.log(`\n======================================================`);
-    console.log(`📧 SIMULATED EMAIL to [${identifier}]:`);
+    console.log(`SIMULATED EMAIL to [${identifier}]:`);
     console.log(`Subject: ${subject}`);
     console.log(`Hello ${username},`);
     console.log(`Thank you for registering your organization "${orgName}".`);

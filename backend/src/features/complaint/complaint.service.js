@@ -79,28 +79,6 @@ class ComplaintService {
   async createComplaint(orgId, residentId, residentName, data, metaData = {}) {
     if (!orgId || !residentId) throw new HttpError(400, 'Missing required orgId or residentId');
 
-    // Duplicate Prevention Engine
-    const duplicateWindowMs = 60 * 60 * 1000 * 24; // Check within last 24 hours
-    const recentComplaints = await complaintRepository.findAll(orgId, {
-      residentId,
-      category: data.category,
-      title: data.title,
-      ...(data.location?.flat ? { 'location.flat': data.location.flat } : {}),
-      createdAt: { $gte: new Date(Date.now() - duplicateWindowMs) },
-      status: { $in: ['Open', 'In Progress', 'Assigned', 'Escalated'] } // Only active tickets
-    }, { skip: 0, limit: 1 }, {});
-    
-    const duplicateTicket = recentComplaints.data[0];
-    if (duplicateTicket && !data.ignoreDuplicateWarning) {
-      throw new HttpError(409, 'Possible duplicate complaint found. Do you still want to continue?', { duplicateTicket });
-    }
-
-    // Smart Anti-Spam (Fuzzy Matching)
-    const fuzzyDuplicates = await complaintRepository.findFuzzyDuplicates(orgId, residentId, data.title);
-    if (fuzzyDuplicates.length > 0 && !data.ignoreDuplicateWarning) {
-      throw new HttpError(409, 'A similar complaint was recently submitted (Spam Prevention).', { duplicateTicket: fuzzyDuplicates[0] });
-    }
-
     const complaintNumber = await this.generateComplaintNumber(orgId);
     
     // Emergency Handling
@@ -114,7 +92,7 @@ class ComplaintService {
     // Auto-map department (placeholder for dynamic config lookup)
     const department = data.department || 'General Maintenance';
 
-    const { orgId: _ignoredOrg, residentId: _ignoredRes, communityId: _ignoredComm, ...cleanData } = data;
+    const { orgId: _ignoredOrg, residentId: _ignoredRes, communityId: _ignoredComm, ignoreDuplicateWarning: _ignoredDup, ...cleanData } = data;
 
     const newComplaint = {
       ...cleanData,

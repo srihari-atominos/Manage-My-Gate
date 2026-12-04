@@ -40,7 +40,7 @@ export const UpdatePromptModal: React.FC<UpdatePromptModalProps> = ({
       <View className="flex-1 bg-black/60 items-center justify-center p-6">
         <View className="w-full max-w-[320px] bg-card border border-border/80 rounded-[28px] p-6 shadow-2xl text-center relative items-center">
           
-          {/* Top Right Close '✕' Button */}
+          {/* Top Right Close '' Button */}
           <TouchableOpacity
             onPress={onLater}
             accessibilityRole="button"

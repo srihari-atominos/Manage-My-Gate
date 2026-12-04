@@ -422,7 +422,7 @@ export const AuditLogViewer = () => {
                     className="d-flex align-items-center gap-1"
                     onClick={() => setShowSettingsModal(true)}
                   >
-                    <span>⚙</span> Retention Policy
+                    <span></span> Retention Policy
                   </CButton>
                   <CButton
                     color="dark"
@@ -431,7 +431,7 @@ export const AuditLogViewer = () => {
                     className="d-flex align-items-center gap-1"
                     onClick={handleOpenDockerMonitor}
                   >
-                    <span>🐳</span> Container Logs
+                    <span></span> Container Logs
                   </CButton>
                 </div>
               </CCardHeader>
@@ -488,7 +488,7 @@ export const AuditLogViewer = () => {
                             <CTableRow>
                               <CTableDataCell colSpan={5} className="text-center py-5 text-muted">
                                 <div className="py-3">
-                                  <span className="fs-3 d-block mb-2">📋</span>
+                                  <span className="fs-3 d-block mb-2"></span>
                                   No administrative audit events recorded in the last {activeDays} days.
                                 </div>
                               </CTableDataCell>
@@ -725,7 +725,7 @@ export const AuditLogViewer = () => {
       <CModal visible={showDockerModal} onClose={() => setShowDockerModal(false)} size="xl" alignment="center">
         <CModalHeader closeButton className="pb-2">
           <div className="d-flex align-items-center gap-2">
-            <span className="fs-5">🐳</span>
+            <span className="fs-5"></span>
             <CModalTitle className="fs-5 fw-bold">Docker Container Log Monitor</CModalTitle>
             <CBadge color="secondary" className="ms-2 fw-normal">Decoupled from Audit Log</CBadge>
           </div>
@@ -740,7 +740,7 @@ export const AuditLogViewer = () => {
           {/* Retention & Rotation Policy Info Banner */}
           <div className="p-2 mb-3 bg-light rounded border d-flex flex-wrap align-items-center justify-content-between small">
             <div>
-              <span className="fw-semibold text-dark">📦 Container Retention Policy: </span>
+              <span className="fw-semibold text-dark">Container Retention Policy: </span>
               <span className="text-muted">
                 json-file driver (max 10MB per file, 5 rotated backups). Older logs (&gt;30 days) automatically truncated daily by <code>nahom-log-cleaner</code>.
               </span>
@@ -854,7 +854,7 @@ export const AuditLogViewer = () => {
                 size="sm"
                 onClick={handleCopyLogs}
               >
-                {copiedLogs ? '✓ Copied' : '📋 Copy All'}
+                {copiedLogs ? 'Copied' : 'Copy All'}
               </CButton>
               <CButton
                 color="secondary"

@@ -8,9 +8,9 @@ import { Icon } from '@/components/ui/icon';
 import { Check, CheckSquare, Square, Filter, Home, Layers } from 'lucide-react-native';
 
 const SCOPE_OPTIONS: DropdownOption[] = [
-  { label: '🌐 Entire Community (All Active Residents)', value: 'ALL_COMMUNITY' },
-  { label: '📍 Filter & Select Villa Units (By Block or BHK)', value: 'SPECIFIC_UNITS' },
-  { label: '👤 Specific Resident Users', value: 'SPECIFIC_USERS' },
+  { label: 'Entire Community (All Active Residents)', value: 'ALL_COMMUNITY' },
+  { label: 'Filter & Select Villa Units (By Block or BHK)', value: 'SPECIFIC_UNITS' },
+  { label: 'Specific Resident Users', value: 'SPECIFIC_USERS' },
 ];
 
 interface ScopeRowItem {
@@ -184,7 +184,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
         {checkedRoles.length === 0 && (
           <View className="flex-row items-center justify-between mt-1">
             <Text className="text-xs font-bold text-destructive">
-              ⚠️ Please select at least one resident role.
+Please select at least one resident role.
             </Text>
             <TouchableOpacity
               onPress={() => {

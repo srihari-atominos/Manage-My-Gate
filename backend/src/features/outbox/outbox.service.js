@@ -119,7 +119,7 @@ export class OutboxService {
       return;
     }
 
-    const notifTitle = isCritical ? `⚠️ Critical Notice: ${title}` : `New Community Notice: ${title}`;
+    const notifTitle = isCritical ? `Critical Notice: ${title}` : `New Community Notice: ${title}`;
     const notifBody = description
       ? `${description.slice(0, 150)}${description.length > 150 ? '...' : ''}`
       : title;

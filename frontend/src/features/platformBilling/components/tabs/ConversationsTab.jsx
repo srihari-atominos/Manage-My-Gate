@@ -178,11 +178,11 @@ const ConversationsTab = ({ lead }) => {
       setInputValue('')
 
       if (selectedChannel === 'GMAIL') {
-        toast.success(`✉️ Gmail sent live to ${email}! Check inbox!`, { id: 'crm-send' })
+        toast.success(`Gmail sent live to ${email}! Check inbox!`, { id: 'crm-send' })
       } else if (selectedChannel === 'WHATSAPP') {
-        toast.success(`💬 Opening WhatsApp web chat for ${phone}...`, { id: 'crm-send' })
+        toast.success(`Opening WhatsApp web chat for ${phone}...`, { id: 'crm-send' })
       } else {
-        toast.success(`📱 SMS dispatched to ${phone}!`, { id: 'crm-send' })
+        toast.success(`SMS dispatched to ${phone}!`, { id: 'crm-send' })
       }
     } catch (err) {
       console.error('[ConversationsTab] Error sending message:', err)
@@ -219,8 +219,8 @@ const ConversationsTab = ({ lead }) => {
             className="text-sm text-muted d-flex align-center gap-3"
             style={{ whiteSpace: 'nowrap' }}
           >
-            {phone && <span>📞 {phone}</span>}
-            {email && <span>✉️ {email}</span>}
+            {phone && <span>{phone}</span>}
+            {email && <span>{email}</span>}
           </div>
         </div>
         <div

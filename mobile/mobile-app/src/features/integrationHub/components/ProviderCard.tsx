@@ -1,8 +1,43 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { Plug, Check } from 'lucide-react-native';
+import {
+  Plug,
+  Mail,
+  Zap,
+  Smartphone,
+  MessageSquare,
+  Send,
+  Flame,
+  CreditCard,
+  Landmark,
+  Bot,
+  Mic,
+} from 'lucide-react-native';
 import { ProviderCatalogItem } from '../services/integrationHubApi';
 import { Text } from '@/components/ui/text';
+
+const PROVIDER_ICON_MAP: Record<string, React.ComponentType<any>> = {
+  smtp: Mail,
+  mail: Mail,
+  resend: Zap,
+  zap: Zap,
+  twilio: Smartphone,
+  smartphone: Smartphone,
+  messagecentral: MessageSquare,
+  'message-square': MessageSquare,
+  msg91: Send,
+  send: Send,
+  firebase: Flame,
+  flame: Flame,
+  razorpay: CreditCard,
+  'credit-card': CreditCard,
+  banking: Landmark,
+  landmark: Landmark,
+  openai: Bot,
+  bot: Bot,
+  gemini: Mic,
+  mic: Mic,
+};
 
 interface ProviderCardProps {
   provider: ProviderCatalogItem;
@@ -51,7 +86,13 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
             provider.id
           )}`}
         >
-          <Text className="text-base">{provider.icon || '🔌'}</Text>
+          {(() => {
+            const IconComponent =
+              PROVIDER_ICON_MAP[provider.id?.toLowerCase()] ||
+              PROVIDER_ICON_MAP[String(provider.icon || '').toLowerCase()] ||
+              Plug;
+            return <IconComponent size={18} color="#0f766e" />;
+          })()}
         </View>
 
         <View

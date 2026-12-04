@@ -97,7 +97,7 @@ export const AmenityDetails: React.FC<AmenityDetailsProps> = ({
         onBookingConfirmed(bookingData);
       } else {
         Alert.alert(
-          'Reservation Confirmed! 🎉',
+          'Reservation Confirmed!',
           `Your slot for ${amenity.name} on ${selectedDate} (${selectedSlots.map((s) => s.startTime).join(', ')}) has been reserved.`,
           [{ text: 'Great!', onPress: () => onBack?.() }]
         );
