@@ -71,6 +71,7 @@ import { useGlobalAppSocket } from '@/src/hooks/useGlobalAppSocket';
 import { getDeferredHandoffContext } from '@/src/features/auth/services/deferredDeepLinkService';
 import { GlobalNotificationPresenter } from '@/components/feedback/GlobalNotificationPresenter';
 import { AnimatedSplash } from '@/components/feedback/AnimatedSplash';
+import { SignInSplash } from '@/components/feedback/SignInSplash';
 import { ForceUpdateGate } from '@/components/feedback/ForceUpdateGate';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { NetworkRecoveryProvider } from '@/src/features/network/NetworkRecoveryProvider';
@@ -326,6 +327,7 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
       <ForceUpdateGate />
       <GlobalNotificationPresenter />
       <PortalHost />
+      <SignInSplash />
       <AnimatedSplash />
     </>
   );

@@ -89,6 +89,11 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
       }
     };
 
+    const iosKeyboardInset =
+      Platform.OS === 'ios' && keyboardShown && props.automaticallyAdjustKeyboardInsets !== true
+        ? { bottom: keyboardHeight }
+        : undefined;
+
     const scrollView = (
       <ScrollView
         ref={scrollViewRef}
@@ -96,6 +101,10 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
         keyboardDismissMode={keyboardDismissMode}
         showsVerticalScrollIndicator={showsVerticalScrollIndicator}
         automaticallyAdjustKeyboardInsets={false}
+        // iOS does not resize the window for the keyboard. Reserve its height at the bottom
+        // so the last field and any button under it can always be scrolled into view.
+        contentInset={iosKeyboardInset}
+        scrollIndicatorInsets={iosKeyboardInset}
         decelerationRate="normal"
         scrollEventThrottle={16}
         alwaysBounceVertical={false}

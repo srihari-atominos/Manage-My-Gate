@@ -21,7 +21,7 @@ export interface AppleSignInButtonProps {
 export function AppleSignInButton(props: AppleSignInButtonProps = {}) {
   const { disabled = false, variant = 'glass', className = '', style, ...authOptions } = props;
   const { handleAppleSignIn, loading, isAvailable } = useAppleAuthSession(authOptions);
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const isNavy = variant === 'navy';
   // Matches the Google button so the two social options read as a pair.
   const buttonHeight = 52;
@@ -86,9 +86,10 @@ export function AppleSignInButton(props: AppleSignInButtonProps = {}) {
         {
           height: buttonHeight,
           borderRadius: isNavy ? 28 : radius.xl,
-          borderColor: isNavy ? 'rgba(255, 255, 255, 0.22)' : undefined,
-          borderWidth: isNavy ? 1.2 : 0,
-          backgroundColor: isNavy ? 'rgba(0, 0, 0, 0.45)' : undefined,
+          // Same hairline as the Google button; Apple's own black outline style is not used.
+          borderColor: isNavy ? 'rgba(255, 255, 255, 0.22)' : colors.input,
+          borderWidth: isNavy ? 1.2 : 1,
+          backgroundColor: isNavy ? 'rgba(0, 0, 0, 0.45)' : colors.card,
         },
         style,
       ]}
@@ -96,7 +97,7 @@ export function AppleSignInButton(props: AppleSignInButtonProps = {}) {
     >
       <AppleAuthentication.AppleAuthenticationButton
         buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-        buttonStyle={isNavy ? AppleAuthentication.AppleAuthenticationButtonStyle.BLACK : isDark ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE}
+        buttonStyle={isNavy ? AppleAuthentication.AppleAuthenticationButtonStyle.BLACK : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
         cornerRadius={isNavy ? 28 : radius.xl}
         style={{ width: '100%', height: buttonHeight, opacity: loading ? 0.6 : 1 }}
         onPress={() => {

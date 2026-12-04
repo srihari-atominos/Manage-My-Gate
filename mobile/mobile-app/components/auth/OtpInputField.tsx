@@ -33,8 +33,9 @@ export const OtpInputField = ({
   const { colors } = useTheme();
   // 'navy' sits on a dark hero surface; 'card' and 'light' follow the theme.
   const isNavy = variant === 'navy';
-  const cellWidth = length >= 6 ? 48 : 60;
-  const cellHeight = 56;
+  // Compact cells: the six-digit row stays well inside a 340pt phone.
+  const cellWidth = length >= 6 ? 42 : 52;
+  const cellHeight = 46;
 
   const renderCells = () => {
     const cells = [];
@@ -65,7 +66,7 @@ export const OtpInputField = ({
             height: cellHeight,
             alignItems: 'center',
             justifyContent: 'center',
-            borderRadius: radius.lg,
+            borderRadius: radius.md,
             backgroundColor: isNavy
               ? 'rgba(255, 255, 255, 0.08)'
               : error
@@ -78,11 +79,11 @@ export const OtpInputField = ({
         >
           <Text
             style={{
-              fontSize: length >= 6 ? 22 : 25,
+              fontSize: length >= 6 ? 19 : 22,
               fontFamily: fontFamily.bold,
               color: isNavy ? '#FFFFFF' : colors.foreground,
               textAlign: 'center',
-              lineHeight: length >= 6 ? 28 : 32,
+              lineHeight: length >= 6 ? 24 : 28,
               includeFontPadding: false,
             }}
           >
@@ -99,7 +100,7 @@ export const OtpInputField = ({
       className={cn('flex-row items-center justify-between relative w-full', className)}
       onPress={handlePress}
     >
-      <View pointerEvents="none" className="flex-row items-center justify-between w-full gap-2">
+      <View pointerEvents="none" className="flex-row items-center justify-center w-full gap-2">
         {renderCells()}
       </View>
 

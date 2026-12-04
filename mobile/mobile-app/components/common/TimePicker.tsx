@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Pressable, Platform, Modal, TouchableOpacity, TextInput } from 'react-native';
+import { View, Pressable, Platform, Modal, TouchableOpacity, TextInput, KeyboardAvoidingView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Clock, X, Minus, Plus } from 'lucide-react-native';
@@ -176,7 +176,11 @@ export const TimePicker = ({
         animationType="fade"
         onRequestClose={() => setModalVisible(false)}
       >
-        <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          className="flex-1 items-center justify-center p-4"
+          style={{ backgroundColor: colors.overlay }}
+        >
           <Animated.View entering={enter.pop()} className="w-full max-w-[480px] gap-4 rounded-3xl bg-popover p-5 shadow-2xl">
             {/* Header */}
             <View className="flex-row items-center justify-between">
@@ -326,7 +330,7 @@ export const TimePicker = ({
               Set Time
             </Button>
           </Animated.View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

@@ -28,6 +28,7 @@ import {
   KeyboardAvoidingView,
   Image,
   Keyboard,
+  LayoutAnimation,
   AccessibilityInfo,
   Text as RNText,
   useWindowDimensions,
@@ -826,7 +827,16 @@ export default function LoginScreen() {
     </Animated.View>
   );
 
-  const emblemSize = splitLayout ? 132 : isVeryCompact ? 56 : isCompact ? 68 : 84;
+  // While the keyboard is open on a phone the hero shrinks to a compact brand strip,
+  // so the field being typed in and the submit button stay above the keyboard.
+  const keyboardCompact = keyboardShown && !splitLayout && Platform.OS !== 'web';
+  React.useEffect(() => {
+    if (Platform.OS === 'ios' && !splitLayout) {
+      LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'opacity'));
+    }
+  }, [keyboardCompact, splitLayout]);
+
+  const emblemSize = splitLayout ? 132 : keyboardCompact ? 40 : isVeryCompact ? 56 : isCompact ? 68 : 84;
 
   const hero = (
     <View
@@ -835,8 +845,8 @@ export default function LoginScreen() {
         splitLayout
           ? { flex: 1 }
           : {
-              paddingTop: Math.max(insets.top, 16) + (isCompact ? 8 : 20),
-              paddingBottom: isCompact ? 20 : 30,
+              paddingTop: Math.max(insets.top, 16) + (keyboardCompact ? 2 : isCompact ? 8 : 20),
+              paddingBottom: keyboardCompact ? 12 : isCompact ? 20 : 30,
             }
       }
     >
@@ -859,17 +869,17 @@ export default function LoginScreen() {
           opacity: wordmarkOpacity,
           transform: [{ translateY: wordmarkTranslateY }],
           alignItems: 'center',
-          marginTop: isCompact ? 6 : 10,
+          marginTop: keyboardCompact ? 2 : isCompact ? 6 : 10,
         }}
         pointerEvents="none"
       >
         <NahomThemedTitle
-          fontSize={splitLayout ? 40 : isCompact ? 24 : 28}
+          fontSize={splitLayout ? 40 : keyboardCompact ? 18 : isCompact ? 24 : 28}
           variant="house"
           textColor={brand.white}
           orangeColor={brand.orange}
         />
-        <View className="flex-row items-center gap-2.5 mt-2">
+        <View className="flex-row items-center gap-2.5 mt-2" style={keyboardCompact ? { display: 'none' } : undefined}>
           <View style={{ height: 1.5, width: 18, backgroundColor: brand.orange, borderRadius: 1 }} />
           <RNText
             style={{
@@ -1220,7 +1230,7 @@ export default function LoginScreen() {
             transform: [{ translateY: cardTranslateY }],
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
-            paddingTop: isCompact ? 22 : 28,
+            paddingTop: keyboardCompact ? 16 : isCompact ? 22 : 28,
             paddingHorizontal: responsive.isTablet ? 32 : responsive.isCompact ? 16 : 22,
             paddingBottom: Math.max(insets.bottom, 16) + 20,
             // Set through style: className is not applied to RN Animated views on web.
