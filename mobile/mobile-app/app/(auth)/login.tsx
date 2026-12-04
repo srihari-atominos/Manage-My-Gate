@@ -1046,10 +1046,24 @@ export default function LoginScreen() {
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={t('back_to_all_options', 'Back to all options')}
-        className="mb-4 h-10 flex-row items-center gap-2 self-start pe-3"
+        className="mb-4 flex-row items-center gap-3 self-start pe-3"
+        hitSlop={8}
       >
-        <ArrowLeft size={18} color={colors.foreground} strokeWidth={2.2} />
-        <Text className="text-sm font-semibold text-foreground">{t('back_to_all_options', 'Back to all options')}</Text>
+        <View
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(255, 255, 255, 0.12)',
+            borderWidth: 1,
+            borderColor: 'rgba(255, 255, 255, 0.22)',
+          }}
+        >
+          <ArrowLeft size={20} color="#FFFFFF" strokeWidth={2.4} />
+        </View>
+        <RNText style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '600' }}>{t('back_to_all_options', 'Back to all options')}</RNText>
       </TouchableOpacity>
 
       {/* Title */}
