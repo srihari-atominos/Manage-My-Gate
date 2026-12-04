@@ -42,7 +42,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { useGoogleAuthSession } from '@/src/features/auth/hooks/useGoogleAuthSession';
-import { AppleSignInButton } from '@/src/features/auth/components/AppleSignInButton';
+import { useAppleAuthSession } from '@/src/features/auth/hooks/useAppleAuthSession';
 import {
   NahomEmblem,
   NahomWordmark,
@@ -50,7 +50,8 @@ import {
   NahomThemedTitle,
 } from '@/components/auth/NahomBrandLogo';
 import { AuthMethodSelector } from '@/components/auth/AuthMethodSelector';
-import { SocialAuthButton } from '@/components/auth/SocialAuthButton';
+import { AppleIcon, GoogleIcon } from '@/components/auth/SocialAuthButton';
+import { PressableScale } from '@/lib/theme/motion';
 import { TextInput } from '@/components/forms/TextInput';
 import { PasswordInput } from '@/components/forms/PasswordInput';
 import { OtpInputField } from '@/components/auth/OtpInputField';
@@ -120,37 +121,49 @@ const AUTH_DARK_VARS = vars({
 
 const AUTH_PLACEHOLDER = '#8A95A8';
 
-/** Full-width pill used on the welcome screen: an orange gradient primary, or an outlined secondary. */
-const WelcomePill = ({
+/** One style for every sign-in option, so mobile, email, Google and Apple read as a single set. */
+const AUTH_PILL_STYLE = {
+  width: '100%' as const,
+  height: 56,
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  justifyContent: 'center' as const,
+  gap: 12,
+  paddingHorizontal: 20,
+  borderRadius: 28,
+  borderWidth: 1,
+  borderColor: 'rgba(255, 255, 255, 0.22)',
+  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+} as const;
+
+/** Full-width pill button with spring press feedback. Used for every sign-in option. */
+const AuthPillButton = ({
   label,
-  icon: Icon,
+  icon,
   onPress,
-  primary = false,
   disabled = false,
+  loading = false,
 }: {
   label: string;
-  icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+  icon: React.ReactNode;
   onPress: () => void;
-  primary?: boolean;
   disabled?: boolean;
+  loading?: boolean;
 }) => (
-  <TouchableOpacity
+  <PressableScale
+    scaleTo={0.96}
     onPress={onPress}
-    disabled={disabled}
-    activeOpacity={0.9}
+    disabled={disabled || loading}
     accessibilityRole="button"
     accessibilityLabel={label}
-    className="h-14 w-full flex-row items-center justify-center gap-3 overflow-hidden rounded-full px-5"
-    style={
-      primary
-        ? { shadowColor: brand.orange, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 }
-        : { borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.22)', backgroundColor: 'rgba(0, 0, 0, 0.28)' }
-    }
+    accessibilityState={{ disabled: disabled || loading, busy: loading }}
+    style={[AUTH_PILL_STYLE, { opacity: disabled && !loading ? 0.6 : 1 }]}
   >
-    {primary ? <GradientFill /> : null}
-    <Icon size={18} color={primary ? brand.navy : brand.orange} strokeWidth={2.2} />
-    <RNText style={{ color: primary ? brand.navy : '#FFFFFF', fontSize: 16, fontWeight: '700' }}>{label}</RNText>
-  </TouchableOpacity>
+    {loading ? <ActivityIndicator color="#FFFFFF" size="small" /> : icon}
+    <RNText numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '700' }}>
+      {label}
+    </RNText>
+  </PressableScale>
 );
 
 export default function LoginScreen() {
@@ -169,6 +182,7 @@ export default function LoginScreen() {
   // Keep this card for account and validation errors only.
   const showAuthError = Boolean(error) && !isConnectivityErrorMessage(error);
   const { handleGoogleSignIn, loading: googleLoading } = useGoogleAuthSession();
+  const { handleAppleSignIn, loading: appleLoading } = useAppleAuthSession();
   const params = useLocalSearchParams<{
     intent?: string;
     email?: string;
@@ -248,6 +262,12 @@ export default function LoginScreen() {
   // Keyboard state & scroll ref
   const { keyboardShown } = useKeyboard();
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
+  // Once a code is sent, bring the number field and the code boxes into view together.
+  React.useEffect(() => {
+    if (!otpSent) return;
+    const timer = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 350);
+    return () => clearTimeout(timer);
+  }, [otpSent]);
 
 
 
@@ -808,7 +828,7 @@ export default function LoginScreen() {
           </TouchableOpacity>
         )}
       </View>
-      <OtpInputField length={length} value={code} onValueChange={onCodeChange} variant="navy" error={Boolean(error)} />
+      <OtpInputField length={length} value={code} onValueChange={onCodeChange} variant="navy" error={Boolean(error)} autoFocus />
     </View>
   );
 
@@ -977,16 +997,15 @@ export default function LoginScreen() {
         {t('welcome_tagline', 'Your gated community, now in your hands')}
       </Text>
 
-      <WelcomePill
-        primary
+      <AuthPillButton
         label={t('continue_with_mobile', 'Continue with Mobile')}
-        icon={Smartphone}
+        icon={<Smartphone size={18} color={brand.orange} strokeWidth={2.2} />}
         onPress={() => chooseMethod('phone')}
         disabled={anySubmitting}
       />
-      <WelcomePill
+      <AuthPillButton
         label={t('continue_with_email', 'Continue with Email')}
-        icon={Mail}
+        icon={<Mail size={18} color={brand.orange} strokeWidth={2.2} />}
         onPress={() => chooseMethod('basic')}
         disabled={anySubmitting}
       />
@@ -999,18 +1018,20 @@ export default function LoginScreen() {
         <View className="h-px flex-1 bg-border" />
       </View>
 
-      <View className="h-14 w-full">
-        <SocialAuthButton
-          provider="google"
-          variant="navy"
-          onPress={handleGoogleSignIn}
-          loading={googleLoading}
-          disabled={anySubmitting}
-        />
-      </View>
-      <View className="h-14 w-full">
-        <AppleSignInButton variant="navy" disabled={anySubmitting || googleLoading} />
-      </View>
+      <AuthPillButton
+        label={t('continue_with_google', 'Continue with Google')}
+        icon={<GoogleIcon size={18} />}
+        onPress={() => { void handleGoogleSignIn(); }}
+        loading={googleLoading}
+        disabled={anySubmitting}
+      />
+      <AuthPillButton
+        label={t('continue_with_apple', 'Continue with Apple')}
+        icon={<AppleIcon size={18} color="#FFFFFF" />}
+        onPress={() => { void handleAppleSignIn(); }}
+        loading={appleLoading}
+        disabled={anySubmitting || googleLoading}
+      />
     </View>
   );
 
@@ -1206,29 +1227,34 @@ export default function LoginScreen() {
         )}
       </View>
 
-      {/* OR CONTINUE WITH Divider */}
-      <View className={isCompact ? 'flex-row items-center my-4 gap-3' : 'flex-row items-center my-5 gap-3'}>
-        <View className="flex-1 h-px bg-border" />
-        <Text className="text-micro font-bold tracking-widest uppercase text-muted-foreground">
-          {t('or_continue_with', 'Or Continue With')}
-        </Text>
-        <View className="flex-1 h-px bg-border" />
-      </View>
-
-      {/* Social Authentication: Google ID & Apple ID */}
-      <View className="flex-row items-center gap-3 w-full">
-        <SocialAuthButton
-          provider="google"
-          variant="navy"
-          onPress={handleGoogleSignIn}
-          loading={googleLoading}
-          disabled={anySubmitting}
-        />
-        <AppleSignInButton
-          variant="navy"
-          disabled={anySubmitting || googleLoading}
-        />
-      </View>
+      {/* OR CONTINUE WITH Divider and social options; hidden while a code is entered so it stays on screen */}
+      {!otpSent && (
+        <>
+          <View className={isCompact ? 'flex-row items-center my-4 gap-3' : 'flex-row items-center my-5 gap-3'}>
+            <View className="flex-1 h-px bg-border" />
+            <Text className="text-micro font-bold tracking-widest uppercase text-muted-foreground">
+              {t('or_continue_with', 'Or Continue With')}
+            </Text>
+            <View className="flex-1 h-px bg-border" />
+          </View>
+          <View className="gap-3 w-full">
+            <AuthPillButton
+              label={t('continue_with_google', 'Continue with Google')}
+              icon={<GoogleIcon size={18} />}
+              onPress={() => { void handleGoogleSignIn(); }}
+              loading={googleLoading}
+              disabled={anySubmitting}
+            />
+            <AuthPillButton
+              label={t('continue_with_apple', 'Continue with Apple')}
+              icon={<AppleIcon size={18} color="#FFFFFF" />}
+              onPress={() => { void handleAppleSignIn(); }}
+              loading={appleLoading}
+              disabled={anySubmitting || googleLoading}
+            />
+          </View>
+        </>
+      )}
 
       {/* Legal Links: Privacy Policy & Terms of Service (App Store Review Guideline 5.1.1) */}
       <View className="flex-row items-center justify-center gap-2 mt-5">

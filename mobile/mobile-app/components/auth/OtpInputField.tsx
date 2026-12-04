@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
@@ -12,6 +12,8 @@ export interface OtpInputFieldProps {
   className?: string;
   cellClassName?: string;
   variant?: 'card' | 'light' | 'navy';
+  /** Focus the first code cell once it is shown. */
+  autoFocus?: boolean;
 }
 
 export const OtpInputField = ({
@@ -22,6 +24,7 @@ export const OtpInputField = ({
   className,
   cellClassName,
   variant = 'card',
+  autoFocus = false,
 }: OtpInputFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -29,6 +32,12 @@ export const OtpInputField = ({
   const handlePress = () => {
     inputRef.current?.focus();
   };
+
+  useEffect(() => {
+    if (!autoFocus) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 400);
+    return () => clearTimeout(timer);
+  }, [autoFocus]);
 
   const { colors } = useTheme();
   // 'navy' sits on a dark hero surface; 'card' and 'light' follow the theme.
