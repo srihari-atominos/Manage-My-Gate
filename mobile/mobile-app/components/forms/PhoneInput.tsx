@@ -71,6 +71,36 @@ const buildFullNumber = (digits: string, country: PhoneCountry): string => {
   return parsed && parsed.isPossible() ? parsed.number : `${country.dialCode}${digits}`;
 };
 
+/**
+ * Country marker shown beside the dial code: the ISO code in a small chip.
+ * Flag emoji are not used because they do not render on every device and build.
+ */
+const CountryBadge: React.FC<{ code: string; size?: 'sm' | 'lg'; onNavy?: boolean }> = ({
+  code,
+  size = 'sm',
+  onNavy = false,
+}) => (
+  <View
+    className={cn(
+      'items-center justify-center rounded-md',
+      size === 'lg' ? 'h-8 w-11' : 'h-6 w-8',
+      onNavy ? 'bg-navy-foreground/15' : 'bg-primary/10'
+    )}
+  >
+    <Text
+      skipTranslate
+      allowFontScaling={false}
+      className={cn(
+        'font-bold tracking-wide',
+        size === 'lg' ? 'text-xs' : 'text-2xs',
+        onNavy ? 'text-navy-foreground' : 'text-primary-ink'
+      )}
+    >
+      {code}
+    </Text>
+  </View>
+);
+
 export const PhoneInput: React.FC<PhoneInputProps> = ({
   label = 'Mobile Number',
   required = false,
@@ -239,7 +269,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           accessibilityLabel={`Selected country ${selectedCountry.name}, dial code ${selectedCountry.dialCode}. Tap to change.`}
           testID={testID ? `${testID}-country` : undefined}
         >
-          <Text className="text-base">{selectedCountry.flag}</Text>
+          <CountryBadge code={selectedCountry.code} onNavy={isNavy} />
           <Text className={cn('text-sm font-semibold', isNavy ? 'text-navy-foreground' : 'text-foreground', codeClassName)}>
             {selectedCountry.dialCode}
           </Text>
@@ -410,7 +440,9 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                     accessibilityState={{ selected: selectedCountry.code === item.code }}
                   >
                     <View className="min-w-0 flex-1 flex-row items-center">
-                      <Text className="me-3 text-2xl">{item.flag}</Text>
+                      <View className="me-3">
+                        <CountryBadge code={item.code} size="lg" />
+                      </View>
                       <View className="min-w-0 flex-1">
                         <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{item.name}</Text>
                         <Text className="text-xs text-muted-foreground">{item.dialCode}</Text>

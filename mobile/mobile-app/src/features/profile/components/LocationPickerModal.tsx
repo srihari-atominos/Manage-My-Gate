@@ -253,7 +253,7 @@ export function LocationPickerModal({
               <View className="flex-1">
                 <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
                   {step === 'country' && t('select_country', 'Select Country')}
-                  {step === 'state' && `${selectedCountry?.flag || ''} ${t('select_state', 'Select State / Region')}`}
+                  {step === 'state' && t('select_state', 'Select State / Region')}
                   {step === 'city' && t('select_city', 'Select City / Area')}
                 </Text>
                 <Text className="text-xs text-muted-foreground" numberOfLines={1}>
@@ -452,7 +452,11 @@ export function LocationPickerModal({
                       }`}
                     >
                       <View className="flex-row items-center gap-3">
-                        <Text className="text-lg">{c.flag}</Text>
+                        <View className="h-6 w-8 items-center justify-center rounded-md bg-primary/10">
+                          <Text skipTranslate allowFontScaling={false} className="text-2xs font-bold tracking-wide text-primary-ink">
+                            {c.code}
+                          </Text>
+                        </View>
                         <Text className="text-sm font-semibold text-foreground">
                           {c.name}
                         </Text>
@@ -474,7 +478,7 @@ export function LocationPickerModal({
               <View className="gap-1.5 pb-4">
                 <View className="flex-row items-center justify-between mb-1">
                   <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
-                    {selectedCountry.flag} {selectedCountry.name} {t('states_provinces', 'States / Provinces')}
+                    {selectedCountry.name} {t('states_provinces', 'States / Provinces')}
                   </Text>
                   <Text className="text-xs text-muted-foreground font-medium">
                     {filteredStates.length} {t('available', 'available')}

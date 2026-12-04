@@ -14,7 +14,7 @@ import { getPhoneCountries, setDefaultPhoneCountry } from '@/src/utils/phone';
 import { validatePhone } from '@/src/utils/validation';
 
 const COUNTRY_OPTIONS = getPhoneCountries().map((c) => ({
-  label: `${c.flag} ${c.name} (${c.dialCode})`,
+  label: `${c.name} (${c.dialCode})`,
   value: c.code,
 }));
 
