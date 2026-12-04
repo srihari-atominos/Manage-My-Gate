@@ -557,7 +557,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                           <Pressable
                             onPress={handleCopyLink}
                             hitSlop={6}
-                            className="min-h-[36px] flex-row items-center gap-1.5 rounded-lg bg-primary/10 px-3 active:opacity-80"
+                            className="min-h-9 flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3.5 active:opacity-80"
                             accessibilityRole="button"
                             accessibilityLabel="Copy invitation link"
                           >

@@ -82,13 +82,12 @@ export const CreateVisitorPassSheet: React.FC<CreateVisitorPassSheetProps> = ({
                       accessibilityState={{ selected: isSelected }}
                       className={`min-h-touch justify-center px-3.5 rounded-full border ${
                         isSelected
-                          ? 'bg-foreground border-foreground'
-                          : 'bg-card border-border'
+                          ? 'bg-primary border-primary'
+                          : 'bg-card border-transparent shadow-xs'
                       }`}
                     >
                       <Text
-                        className={`text-xs font-semibold ${
-                          isSelected ? 'text-background' : 'text-foreground'
+                        className={`text-xs font-bold ${isSelected ? 'text-primary-foreground' : 'text-muted-foreground'
                         }`}
                       >
                         {type.label}

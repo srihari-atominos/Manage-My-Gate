@@ -49,7 +49,7 @@ export const CommunityFinanceHeader: React.FC<CommunityFinanceHeaderProps> = ({ 
               onPress={onPressTransactions}
               accessibilityRole="button"
               accessibilityLabel="Open financial ledger"
-              className="min-h-touch flex-row items-center gap-1.5 rounded-xl border border-navy-foreground/25 bg-navy-foreground/10 px-3.5 active:opacity-80">
+              className="min-h-touch flex-row items-center gap-1.5 rounded-full border border-navy-foreground/25 bg-navy-foreground/10 px-3.5 active:opacity-80">
               <Text className="text-xs font-bold text-navy-foreground">Ledger</Text>
               <Icon as={ArrowUpRight} size={14} className="text-navy-foreground" />
             </Pressable>

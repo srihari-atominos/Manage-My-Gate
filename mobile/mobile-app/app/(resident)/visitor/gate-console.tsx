@@ -6,7 +6,9 @@ import { Plus } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Redirect } from 'expo-router';
 import { TabBar } from '@/components/ui/TabBar';
-import { KPIRow } from '@/components/ui/KPIRow';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { VisitorStatTile } from '@/src/features/visitor/components/shared/VisitorPanels';
+import { EnterView, useTheme, brand } from '@/lib/theme';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
@@ -45,6 +47,7 @@ import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
 export default function GateConsoleScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const GATE_TABS = [
     { key: 'CONSOLE', label: t('console', 'Console') },
     { key: 'WALK_INS', label: t('walk_ins', 'Walk-Ins') },
@@ -614,36 +617,34 @@ export default function GateConsoleScreen() {
       }
     >
       <View className="flex-1 bg-background">
-        {/* Live Gate Operational KPI Strip */}
-        <View className="py-2.5 bg-background border-b border-border/40">
-          <KPIRow
-            cards={[
-              ({
-                title: 'Inside Now',
-                value: String(activeVisitors?.length || 0),
-                subtitle: 'Active Visitors',
-                iconName: 'Users',
-                variant: 'success',
-                onPress: () => setActiveTab('INSIDE'),
-              } as any),
-              ({
-                title: 'Pending Walk-Ins',
-                value: String(pendingCount),
-                subtitle: 'Awaiting Host',
-                iconName: 'Clock',
-                variant: pendingCount > 0 ? 'warning' : 'default',
-                onPress: () => setActiveTab('WALK_INS'),
-              } as any),
-              ({
-                title: 'Gate Status',
-                value: 'Active',
-                subtitle: 'Main Gate Desk',
-                iconName: 'ShieldCheck',
-                variant: 'info',
-              } as any),
-            ]}
-          />
-        </View>
+        {/* Live Gate Operational stat row */}
+        <EnterView index={0} className="px-4 pt-3">
+          <AdaptiveGrid columns={3} gap={10}>
+            <VisitorStatTile
+              label="Inside Now"
+              value={String(activeVisitors?.length || 0)}
+              caption="Active Visitors"
+              iconName="Users"
+              tone="success"
+              onPress={() => setActiveTab('INSIDE')}
+            />
+            <VisitorStatTile
+              label="Pending Walk-Ins"
+              value={String(pendingCount)}
+              caption="Awaiting Host"
+              iconName="Clock"
+              tone={pendingCount > 0 ? 'warning' : 'primary'}
+              onPress={() => setActiveTab('WALK_INS')}
+            />
+            <VisitorStatTile
+              label="Gate Status"
+              value="Active"
+              caption="Main Gate Desk"
+              iconName="ShieldCheck"
+              tone="info"
+            />
+          </AdaptiveGrid>
+        </EnterView>
 
         {/* Canonical TabBar: Console vs Walk-In Queue vs Inside Visitors vs Directory */}
         <TabBar
@@ -670,17 +671,21 @@ export default function GateConsoleScreen() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} />}
           >
             {statusMessage && (
-              <View className="p-3 bg-primary/10 border border-primary/20 rounded-xl flex-row items-center gap-2">
-                <CheckCircle2 size={16} className="text-primary shrink-0" />
-                <Text className="text-xs font-semibold text-primary flex-1">{statusMessage}</Text>
+              <View className="flex-row items-center gap-3 rounded-2xl bg-primary/10 p-3.5">
+                <CheckCircle2 size={18} color={colors.primaryInk} />
+                <Text className="flex-1 text-xs font-semibold text-foreground">{statusMessage}</Text>
               </View>
             )}
-            {/* Verification Card with Integrated Minimized Barcode Scanner */}
-            <View className="bg-card border border-border rounded-2xl p-4 gap-3 overflow-hidden shadow-sm">
-              <View className="flex-row items-center justify-between border-b border-border/40 pb-2.5">
-                <View className="flex-row items-center gap-2">
-                  <Barcode size={18} className="text-success" />
-                  <Text className="text-sm font-bold text-foreground">{t('barcode_qr_gate_scanner', 'Barcode & QR Gate Scanner')}</Text>
+            {/* Verification panel with integrated minimized barcode scanner */}
+            <EnterView index={1} className="gap-4 overflow-hidden rounded-3xl bg-card p-4 shadow-sm">
+              <View className="flex-row items-center justify-between gap-3">
+                <View className="min-w-0 flex-1 flex-row items-center gap-3">
+                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-soft">
+                    <Barcode size={20} color={colors.success} />
+                  </View>
+                  <Text numberOfLines={2} className="flex-1 text-lg font-bold tracking-tight text-foreground">
+                    {t('barcode_qr_gate_scanner', 'Barcode & QR Gate Scanner')}
+                  </Text>
                 </View>
 
                 {/* Top Controls: Light / Torch, Minimize/Expand, Fullscreen */}
@@ -688,62 +693,66 @@ export default function GateConsoleScreen() {
                   {cameraPermission?.granted && !isScannerMinimized && (
                     <TouchableOpacity
                       onPress={() => setInlineTorchOn((prev) => !prev)}
-                      className={`p-1.5 rounded-lg border ${
-                        inlineTorchOn
-                          ? 'bg-amber-400 border-amber-300'
-                          : 'bg-muted border-border'
+                      hitSlop={4}
+                      className={`h-10 w-10 items-center justify-center rounded-full ${
+                        inlineTorchOn ? 'bg-primary' : 'bg-muted'
                       }`}
+                      accessibilityRole="button"
                       accessibilityLabel={t('toggle_scanner_light', 'Toggle Scanner Light')}
                     >
                       {inlineTorchOn ? (
-                        <Zap size={14} color="#000000" fill="#000000" />
+                        <Zap size={16} color={colors.onPrimary} fill={colors.onPrimary} />
                       ) : (
-                        <ZapOff size={14} className="text-muted-foreground" />
+                        <ZapOff size={16} color={colors.mutedForeground} />
                       )}
                     </TouchableOpacity>
                   )}
 
                   <TouchableOpacity
                     onPress={() => setIsScannerMinimized((prev) => !prev)}
-                    className="p-1.5 rounded-lg border border-border bg-muted"
+                    hitSlop={4}
+                    className="h-10 w-10 items-center justify-center rounded-full bg-muted"
+                    accessibilityRole="button"
                     accessibilityLabel={isScannerMinimized ? t('expand_scanner', 'Expand scanner') : t('minimize_scanner', 'Minimize scanner')}
                   >
                     {isScannerMinimized ? (
-                      <Maximize2 size={14} className="text-foreground" />
+                      <Maximize2 size={16} color={colors.foreground} />
                     ) : (
-                      <Minimize2 size={14} className="text-foreground" />
+                      <Minimize2 size={16} color={colors.foreground} />
                     )}
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     onPress={() => setQrScannerOpen(true)}
-                    className="p-1.5 rounded-lg border border-border bg-muted"
+                    hitSlop={4}
+                    className="h-10 w-10 items-center justify-center rounded-full bg-muted"
+                    accessibilityRole="button"
                     accessibilityLabel={t('open_fullscreen_scanner', 'Open Fullscreen Scanner')}
                   >
-                    <Maximize2 size={14} className="text-foreground" />
+                    <Maximize2 size={16} color={colors.foreground} />
                   </TouchableOpacity>
                 </View>
               </View>
 
-              {/* Minimized Live Camera Viewport */}
+              {/* Minimized Live Camera Viewport (camera surface stays black) */}
               {!isScannerMinimized ? (
                 !cameraPermission?.granted ? (
-                  <View className="h-44 w-full rounded-xl bg-black/90 items-center justify-center p-4 border border-border/40 gap-2">
-                    <Camera size={28} color="#94a3b8" />
-                    <Text className="text-xs text-white/80 font-semibold text-center">
+                  <View className="h-48 w-full items-center justify-center gap-2 rounded-2xl bg-navy p-4">
+                    <Camera size={28} color={colors.onNavy} />
+                    <Text className="text-center text-xs font-semibold text-navy-foreground">
                       {t('camera_access_required_to_scan_barcodes', 'Camera access needed to scan barcodes')}
                     </Text>
                     <Button
                       size="sm"
                       variant="default"
                       onPress={requestCameraPermission}
-                      className="bg-emerald-600 px-4 py-1.5 rounded-lg mt-1"
+                      className="mt-1 px-5"
                     >
-                      <Text className="text-xs font-bold text-white">{t('continue', 'Continue')}</Text>
+                      <Text className="text-xs font-bold text-primary-foreground">{t('continue', 'Continue')}</Text>
                     </Button>
                   </View>
                 ) : (
-                  <View className="h-48 w-full rounded-xl overflow-hidden bg-black relative border border-success/20">
+                  <View className="relative h-52 w-full overflow-hidden rounded-2xl bg-black">
                     <CameraView
                       facing="back"
                       enableTorch={Boolean(inlineTorchOn)}
@@ -764,11 +773,12 @@ export default function GateConsoleScreen() {
               ) : (
                 <TouchableOpacity
                   onPress={() => setIsScannerMinimized(false)}
-                  className="flex-row items-center justify-between p-3 rounded-xl bg-muted/60 border border-border"
+                  accessibilityRole="button"
+                  className="min-h-touch flex-row items-center justify-between gap-3 rounded-full bg-muted px-4 py-2.5"
                 >
-                  <View className="flex-row items-center gap-2">
-                    <Barcode size={16} className="text-success" />
-                    <Text className="text-xs font-semibold text-foreground">{t('scanner_minimized', 'Scanner Minimized')}</Text>
+                  <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                    <Barcode size={16} color={colors.success} />
+                    <Text numberOfLines={1} className="shrink text-xs font-semibold text-foreground">{t('scanner_minimized', 'Scanner Minimized')}</Text>
                   </View>
                   <Text className="text-xs font-bold text-success">{t('expand_camera', 'Expand Camera')}</Text>
                 </TouchableOpacity>
@@ -788,31 +798,28 @@ export default function GateConsoleScreen() {
                   />
                 </View>
                 <Button
-                  size="sm"
+                  variant="success"
                   onPress={() => handleVerifyPass()}
                   disabled={loading || !passCode.trim()}
-                  className="h-12 px-4 rounded-xl bg-emerald-600 active:bg-emerald-700"
+                  className="h-[52px] w-[52px] px-0"
                   accessibilityLabel={t('search_pass_code', 'Search Pass Code')}
                 >
-                  <Search size={18} color="#FFFFFF" strokeWidth={2.5} />
+                  <Search size={20} color={brand.white} strokeWidth={2.5} />
                 </Button>
               </View>
 
               {/* Fullscreen Modal Option */}
               <Button
-                variant="outline"
-                className="flex-row items-center justify-center gap-2 h-11 rounded-xl border-success/20 bg-success-soft active:bg-success-soft"
+                variant="edit"
                 onPress={() => setQrScannerOpen(true)}
                 accessibilityLabel={t('open_fullscreen_barcode_scanner', 'Open Fullscreen Barcode Scanner')}
               >
-                <Barcode size={18} className="text-success" />
-                <Text className="text-xs font-bold text-success">
+                <Barcode size={18} color={colors.success} />
+                <Text className="text-sm font-bold text-success">
                   {t('open_fullscreen_scanner', 'Open Fullscreen Scanner')}
                 </Text>
               </Button>
-            </View>
-
-            
+            </EnterView>
           </ScrollView>
         )}
       </View>

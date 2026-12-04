@@ -292,7 +292,7 @@ const VoiceAssistantModalContent: React.FC = () => {
 
         {/* Central Audio Waveform Bar (Active in Voice Mode when keyboard is closed) */}
         {isConnectedVoice && !keyboardShown && (
-          <View className="my-1 w-full items-center justify-center rounded-2xl bg-navy py-3">
+          <View className="my-1 w-full items-center justify-center rounded-3xl bg-navy py-3">
             <VoiceWaveform status={status} barCount={9} testID="voice-waveform" />
           </View>
         )}
@@ -467,11 +467,11 @@ const VoiceAssistantModalContent: React.FC = () => {
 
         {/* Unified Input Dock: Stable layout with permanent Mic button, Text input, and Action button */}
         <View className={`w-full px-0.5 pt-1 ${keyboardShown ? 'pb-1' : 'pb-2.5'}`}>
-          <View className="flex-row items-center gap-2 rounded-2xl border border-input bg-card p-1.5">
+          <View className="flex-row items-center gap-2 rounded-full border border-input bg-card p-1.5">
             {/* Mic / Mode Button — ALWAYS rendered at fixed size so the input bar layout never jumps */}
             <Pressable
               onPress={handleMicButtonPress}
-              className={`h-11 w-11 items-center justify-center rounded-xl active:opacity-80 ${
+              className={`h-11 w-11 items-center justify-center rounded-full active:opacity-80 ${
                 isVoiceMode
                   ? isMuted
                     ? 'bg-danger-soft'
@@ -534,7 +534,7 @@ const VoiceAssistantModalContent: React.FC = () => {
                 variant="destructive"
                 size="icon"
                 onPress={interruptAssistant}
-                className="h-11 w-11 items-center justify-center rounded-xl"
+                className="h-11 w-11 items-center justify-center rounded-full"
                 accessibilityLabel="Stop response"
               >
                 <Square size={14} color={colors.onDestructive} />
@@ -545,7 +545,7 @@ const VoiceAssistantModalContent: React.FC = () => {
                 size="icon"
                 onPress={handleSendText}
                 disabled={!inputText.trim() || isGeneratingText}
-                className="h-11 w-11 items-center justify-center rounded-xl"
+                className="h-11 w-11 items-center justify-center rounded-full"
                 accessibilityLabel="Send message"
               >
                 <Send size={18} color={colors.onPrimary} />
@@ -558,7 +558,7 @@ const VoiceAssistantModalContent: React.FC = () => {
             <View className="mt-2.5 w-full flex-row items-center justify-between">
               <Pressable
                 onPress={switchToChatMode}
-                className="min-h-touch flex-row items-center gap-1.5 rounded-lg px-2 active:opacity-80"
+                className="min-h-touch flex-row items-center gap-1.5 rounded-full px-3 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Switch to text mode"
               >

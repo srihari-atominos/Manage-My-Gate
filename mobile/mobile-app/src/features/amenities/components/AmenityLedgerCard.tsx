@@ -55,6 +55,8 @@ export const ledgerState = (b: AmenityBooking): { key: string; label: string; va
   }
 };
 
+const TABULAR = { fontVariant: ['tabular-nums' as const] };
+
 export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedgerCardProps) {
   const { t } = useTranslation();
   const b = booking as any;
@@ -86,9 +88,9 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
       onPress={() => onPress(booking)}
       className={cn('mb-3', className)}
     >
-      <View className="gap-2.5 pt-2 border-t border-border/40">
+      <View className="gap-2.5 pt-2">
         {/* Booking details */}
-        <View className="gap-1.5 bg-muted p-2.5 rounded-xl">
+        <View className="gap-1.5">
           <View className="flex-row flex-wrap items-center justify-between gap-y-1.5">
             <View className="flex-row items-center gap-1.5">
               <CalendarClock size={13} className="text-muted-foreground" />
@@ -108,20 +110,32 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
         </View>
 
         {/* Money */}
-        <View className="flex-row items-end justify-between">
-          <View className="gap-0.5">
-            <Text className="text-2xs text-muted-foreground">{t('amenity_payment_total', 'Total')}</Text>
-            <Text className="text-sm font-semibold text-foreground">{total > 0 ? formatAmenityAmount(total) : t('amenity_payment_free', 'Free')}</Text>
+        <View className="flex-row items-stretch gap-2">
+          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-2.5">
+            <Text className="text-2xs font-medium text-muted-foreground">{t('amenity_payment_total', 'Total')}</Text>
+            <Text className="text-sm font-bold text-foreground" style={TABULAR} numberOfLines={1}>
+              {total > 0 ? formatAmenityAmount(total) : t('amenity_payment_free', 'Free')}
+            </Text>
           </View>
-          <View className="gap-0.5 items-center">
-            <Text className="text-2xs text-muted-foreground">{t('amenity_payment_paid', 'Paid')}</Text>
-            <Text className="text-sm font-semibold text-foreground">{formatAmenityAmount(paid)}</Text>
+          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-2.5">
+            <Text className="text-2xs font-medium text-muted-foreground">{t('amenity_payment_paid', 'Paid')}</Text>
+            <Text
+              className={cn('text-sm font-bold', paid > 0 ? 'text-success' : 'text-foreground')}
+              style={TABULAR}
+              numberOfLines={1}
+            >
+              {formatAmenityAmount(paid)}
+            </Text>
           </View>
-          <View className="gap-0.5 items-end">
-            <Text className="text-2xs text-muted-foreground">
+          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-2.5">
+            <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {refunded > 0 ? t('amenity_ledger_refunded', 'Refunded') : t('amenity_payment_balance', 'Balance due')}
             </Text>
-            <Text className={cn('text-sm font-bold', due > 0 ? 'text-status-warning' : 'text-foreground')}>
+            <Text
+              className={cn('text-sm font-bold', refunded > 0 ? 'text-foreground' : due > 0 ? 'text-danger' : 'text-foreground')}
+              style={TABULAR}
+              numberOfLines={1}
+            >
               {formatAmenityAmount(refunded > 0 ? refunded : due)}
             </Text>
           </View>

@@ -395,7 +395,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
 
         {/* Error message banner */}
         {error ? (
-          <View className="p-3 rounded-xl bg-danger-soft border border-danger/20">
+          <View className="p-3 rounded-2xl bg-danger-soft">
             <Text className="text-xs font-medium text-danger">{error}</Text>
           </View>
         ) : null}

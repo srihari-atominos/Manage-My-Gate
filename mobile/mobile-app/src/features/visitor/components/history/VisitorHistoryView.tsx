@@ -1,6 +1,8 @@
 import { runSoon } from '@/src/utils/runSoon';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { TabBar } from '@/components/ui/TabBar';
@@ -98,7 +100,7 @@ export const VisitorHistoryView: React.FC = () => {
   const isLoadingInitial = status === 'loading' && !refreshing && !loadingMore && passes.length === 0;
 
   const renderHeader = () => (
-    <View className="gap-3 mb-3">
+    <EnterView index={0} className="gap-3 mb-1">
       {/* Status Tab Bar */}
       <TabBar
         tabs={tabs}
@@ -128,7 +130,7 @@ export const VisitorHistoryView: React.FC = () => {
           className="my-1"
         />
       )}
-    </View>
+    </EnterView>
   );
 
   return (
@@ -151,10 +153,10 @@ export const VisitorHistoryView: React.FC = () => {
         emptyIcon="History"
         emptyTitle={t('no_recent_visitor_activity', 'No History Passes Found')}
         emptySubtitle={`${t('no_recent_visitor_sub', 'No visitor passes found.')}`}
-        contentContainerClassName="px-4 pt-3 pb-28"
-        renderItem={(pass) => {
+        contentContainerClassName="px-4 pt-4 pb-28 gap-3"
+        renderItem={(pass, index) => {
           if (!pass) return null;
-          return (
+          const card = (
             <VisitorPassCard
               pass={pass}
               onPress={(p) => {
@@ -167,6 +169,8 @@ export const VisitorHistoryView: React.FC = () => {
               }}
             />
           );
+          // Only the first rows animate in; later rows of the paginated list render immediately.
+          return index <= 8 ? <Animated.View entering={enter.rise(index)}>{card}</Animated.View> : card;
         }}
       />
 

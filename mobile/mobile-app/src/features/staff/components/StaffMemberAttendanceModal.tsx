@@ -66,7 +66,7 @@ export const StaffMemberAttendanceModal: React.FC<StaffMemberAttendanceModalProp
       <ScrollView className="px-4 py-2" contentContainerStyle={{ paddingBottom: 40 }}>
         <ResponsiveContainer size="reading" noGutter>
           {/* Overview Header Card */}
-          <View className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
             <View className="mb-3 flex-row items-center justify-between gap-2">
               <View className="min-w-0 flex-1">
                 <Text className="text-base font-semibold tracking-tight text-foreground" numberOfLines={1}>{staffName}</Text>
@@ -106,7 +106,7 @@ export const StaffMemberAttendanceModal: React.FC<StaffMemberAttendanceModalProp
           </Text>
 
           {records.length === 0 ? (
-            <View className="items-center justify-center rounded-2xl border border-border/60 bg-card p-6 shadow-xs">
+            <View className="items-center justify-center rounded-2xl bg-card p-6 shadow-xs">
               <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-muted">
                 <Icon as={Clock} size={22} className="text-muted-foreground" />
               </View>
@@ -115,7 +115,7 @@ export const StaffMemberAttendanceModal: React.FC<StaffMemberAttendanceModalProp
               </Text>
             </View>
           ) : (
-            <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="rounded-2xl bg-card p-4 shadow-xs">
               {records.map((rec, index) => {
                 const isOpen = rec.status === 'Open';
                 const isLast = index === records.length - 1;

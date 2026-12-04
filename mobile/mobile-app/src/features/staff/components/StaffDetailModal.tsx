@@ -416,7 +416,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               <Text className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Employment Specifications
               </Text>
-              <View className="rounded-2xl border border-border/60 bg-card px-4 py-1">
+              <View className="rounded-2xl bg-card px-4 py-1 shadow-xs">
                 <DetailRow label="Department" value={getDepartmentLabel(member)} />
                 <DetailRow label="Role / Designation" value={member.designation || 'Staff Member'} />
                 {member.staffCode ? (
@@ -457,7 +457,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
               <Text className="mb-2 px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 {'Contact & Communication'}
               </Text>
-              <View className="rounded-2xl border border-border/60 bg-card px-4 py-1">
+              <View className="rounded-2xl bg-card px-4 py-1 shadow-xs">
                 <DetailRow label="Phone" value={member.phone} copyable />
                 <DetailRow
                   label="Email"
@@ -550,7 +550,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                   return (
                     <View
                       key={rec._id}
-                      className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+                      className="mb-3 rounded-2xl bg-card p-4 shadow-xs"
                     >
                       <View className="mb-3 flex-row items-center justify-between gap-2">
                         <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
@@ -638,7 +638,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                 associations.map((assoc) => (
                   <View
                     key={assoc._id}
-                    className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+                    className="mb-3 rounded-2xl bg-card p-4 shadow-xs"
                   >
                     <View className="flex-row items-center justify-between gap-2">
                       <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
@@ -694,7 +694,7 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
                   </Text>
                 </View>
               ) : (
-                <View className="rounded-2xl border border-border/60 bg-card px-4 pt-4">
+                <View className="rounded-2xl bg-card px-4 pt-4 shadow-xs">
                   {timelineActivities.map((act, index) => {
                     const isLast = index === timelineActivities.length - 1;
                     return (

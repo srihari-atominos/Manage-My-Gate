@@ -920,7 +920,7 @@ export default function ExpenseDetailsScreen() {
             </View>
 
             {returnedResponse ? (
-              <View className="rounded-xl bg-warning-soft border border-warning/20 p-3">
+              <View className="rounded-2xl bg-warning-soft p-3">
                 <Text className="text-xs text-foreground font-medium">
                   UPI status: {returnedResponse.status}. Suggested: {suggestedOutcome || 'UNKNOWN'}
                 </Text>

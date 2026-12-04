@@ -94,7 +94,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Resident Interactions Section */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-4">
+        <View className="rounded-3xl bg-card p-4 shadow-sm gap-4">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Resident Interaction
           </Text>
@@ -143,7 +143,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Governance & Sign-off Section */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-4">
+        <View className="rounded-3xl bg-card p-4 shadow-sm gap-4">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Compliance & Alerts
           </Text>
@@ -213,7 +213,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Photos & Document Attachments (Details first, media at bottom) */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
+        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <Paperclip size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">

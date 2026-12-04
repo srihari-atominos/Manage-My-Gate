@@ -41,7 +41,7 @@ export function FinancialRecoveryBanner({
   return (
     <View
       testID="financial-recovery-banner"
-      className="bg-warning-soft border border-warning/20 rounded-2xl p-4 gap-3 mb-3"
+      className="bg-warning-soft rounded-2xl p-4 gap-3 mb-3"
       accessible={true}
       accessibilityRole="summary"
       accessibilityLabel={`Financial recovery center: ${count} active or unresolved transaction${count > 1 ? 's' : ''}`}

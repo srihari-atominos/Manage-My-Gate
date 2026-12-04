@@ -512,7 +512,7 @@ export default function RecordExpenseScreen() {
         {currentSlide === 0 && (
           <>
             {/* RECEIPT PROOF & OCR SCAN */}
-            <View className="rounded-2xl bg-card p-4 gap-4 shadow-xs">
+            <View className="rounded-3xl bg-card p-4 gap-4 shadow-sm">
               {sectionHeader(
                 FileText,
                 'Receipt / Proof (Optional)',
@@ -709,7 +709,7 @@ export default function RecordExpenseScreen() {
         {currentSlide === 1 && (
           <>
             {/* SECTION 1: EXTRACTED BILL SPECIFICATIONS */}
-            <View className="rounded-2xl bg-card p-4 gap-4 shadow-xs">
+            <View className="rounded-3xl bg-card p-4 gap-4 shadow-sm">
               {sectionHeader(
                 DollarSign,
                 'Bill Specifications',
@@ -717,7 +717,7 @@ export default function RecordExpenseScreen() {
               )}
 
               {hasReviewFields && (
-                <View className="flex-row items-start gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+                <View className="flex-row items-start gap-2.5 rounded-2xl bg-warning-soft p-3">
                   <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warning" />
                   <Text className="flex-1 text-xs font-medium text-foreground">
                     OCR values are pre-filled. Please confirm fields highlighted in amber before saving.
@@ -788,7 +788,7 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 2: CLASSIFICATION & PURPOSE */}
-            <View className="rounded-2xl bg-card p-4 gap-4 shadow-xs">
+            <View className="rounded-3xl bg-card p-4 gap-4 shadow-sm">
               {sectionHeader(
                 FileEdit,
                 'Classification',
@@ -834,7 +834,7 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 3: PAYMENT & SETTLEMENT */}
-            <View className="rounded-2xl bg-card p-4 gap-4 shadow-xs">
+            <View className="rounded-3xl bg-card p-4 gap-4 shadow-sm">
               {sectionHeader(
                 CreditCard,
                 'Payment & Settlement',
@@ -851,7 +851,7 @@ export default function RecordExpenseScreen() {
 
               <View>
                 <Text className="text-xs font-semibold text-foreground mb-1.5">Payment Status</Text>
-                <View className="flex-row rounded-xl bg-muted p-1">
+                <View className="flex-row rounded-full bg-muted p-1">
                   <Pressable
                     onPress={() => set('settlement', 'PAID')}
                     className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-lg ${
@@ -895,7 +895,7 @@ export default function RecordExpenseScreen() {
             {/* SLIDE 2 ACTIONS: BACK & SAVE */}
             <View className="pt-2 pb-6 gap-3">
               {Object.keys(fieldErrors).length > 0 ? (
-                <View accessibilityRole="alert" className="flex-row items-center gap-2.5 rounded-xl bg-danger-soft border border-danger/20 p-3">
+                <View accessibilityRole="alert" className="flex-row items-center gap-2.5 rounded-2xl bg-danger-soft p-3">
                   <AlertTriangle size={16} className="text-danger shrink-0" />
                   <Text className="text-xs font-semibold text-danger flex-1">
                     {Object.values(fieldErrors)[0]}

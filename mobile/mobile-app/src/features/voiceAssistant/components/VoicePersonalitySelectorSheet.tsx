@@ -135,7 +135,7 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                       handlePreview(preset);
                     }}
                     hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-[36px] flex-row items-center gap-1.5 rounded-lg px-3 active:opacity-80 ${
+                    className={`min-h-9 flex-row items-center gap-1.5 rounded-full px-3.5 active:opacity-80 ${
                       isPreviewing ? 'bg-primary/10' : 'bg-muted'
                     }`}
                     accessibilityRole="button"
@@ -158,7 +158,7 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                   <Pressable
                     onPress={() => handleSelect(preset)}
                     hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-[36px] justify-center rounded-lg px-3 active:opacity-80 ${
+                    className={`min-h-9 justify-center rounded-full px-3.5 active:opacity-80 ${
                       isSelected ? 'bg-primary/10' : 'border border-border bg-card'
                     }`}
                     accessibilityRole="button"

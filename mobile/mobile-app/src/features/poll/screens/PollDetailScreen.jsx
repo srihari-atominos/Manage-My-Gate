@@ -165,7 +165,7 @@ export default function PollDetailScreen() {
     >
       <ResponsiveContainer size="reading" className="py-4">
         {/* Top Poll Card Header */}
-        <EnterView index={0} className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <EnterView index={0} className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
           <View className="mb-2 flex-row items-start justify-between">
             <View className="me-3 min-w-0 flex-1">
               <Text accessibilityRole="header" className="text-lg font-bold leading-snug tracking-tight text-foreground">
@@ -185,18 +185,18 @@ export default function PollDetailScreen() {
 
           {/* Target Audience / Metadata pill row */}
           <View className="mt-2 flex-row flex-wrap gap-1.5 border-t border-border/60 pt-3">
-            <View className="rounded-md bg-muted px-2 py-1">
+            <View className="rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-medium text-muted-foreground">
                 {t('audience', 'Audience')}: {poll.targetAudience?.targetType || t('all_community_residents', 'ALL RESIDENTS')}
               </Text>
             </View>
-            <View className="rounded-md bg-muted px-2 py-1">
+            <View className="rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-medium text-muted-foreground">
                 {t('ends', 'Ends')}: {poll.endDate ? new Date(poll.endDate).toLocaleDateString() : t('no_expiry_set', 'No expiry set')}
               </Text>
             </View>
             {hasVoted && (
-              <View className="rounded-md bg-primary/10 px-2 py-1">
+              <View className="rounded-full bg-primary/10 px-2 py-1">
                 <Text className="text-2xs font-bold text-primary-ink">
                   ✓ {t('you_voted', 'You Voted')}
                 </Text>
@@ -207,7 +207,7 @@ export default function PollDetailScreen() {
 
         {/* Draft Poll Notice Callout */}
         {poll.status === 'Draft' && (
-          <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-warning/20 bg-warning-soft p-4">
+          <View className="mb-4 flex-row items-center gap-3 rounded-2xl bg-warning-soft p-4">
             <Lock size={20} color={colors.warning} />
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-bold text-foreground">{t('draft_poll_not_published', 'Draft Poll (Not Published)')}</Text>
@@ -254,7 +254,7 @@ export default function PollDetailScreen() {
 
         {/* Already Voted Notice */}
         {!isClosed && hasVoted && (
-          <View className="bg-primary/10 rounded-2xl border border-primary/20 p-4 mb-4 flex-row items-center gap-3">
+          <View className="mb-4 flex-row items-center gap-3 rounded-2xl bg-primary/10 p-4">
             <ShieldCheck size={24} color={colors.primary} />
             <View className="flex-1 min-w-0">
               <Text className="text-sm font-bold text-foreground">{t('your_vote_recorded', 'Your Vote Has Been Recorded')}</Text>
@@ -283,7 +283,7 @@ export default function PollDetailScreen() {
           canSeeResults ? (
             <PollResultsView poll={poll} results={results} />
           ) : (
-            <View className="mb-4 items-center justify-center rounded-2xl border border-border/60 bg-card px-4 py-8 shadow-xs">
+            <View className="mb-4 items-center justify-center rounded-3xl bg-card px-4 py-8 shadow-sm">
               <Lock size={28} color={colors.subtle} />
               <Text className="mt-2 text-sm font-bold text-foreground">{t('results_are_hidden', 'Results are Hidden')}</Text>
               <Text className="mt-1 px-4 text-center text-xs font-medium text-muted-foreground">

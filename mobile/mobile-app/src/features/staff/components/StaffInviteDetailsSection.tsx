@@ -48,7 +48,7 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
   const { t } = useTranslation();
 
   return (
-    <View className="gap-5 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="gap-5 rounded-2xl bg-card p-4 shadow-xs">
       {/* Photo */}
       <StaffPhotoPicker photo={photo} onChange={onPhotoChange} disabled={disabled} centered />
 

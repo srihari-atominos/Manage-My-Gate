@@ -93,7 +93,7 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
             <PieChart size={20} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
-            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {displayTitle}
             </Text>
             <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>

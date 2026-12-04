@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
-import { View, ScrollView, Alert, TouchableOpacity, Platform, Image as RNImage, KeyboardAvoidingView, Keyboard } from 'react-native';
+import { View, ScrollView, Alert, Pressable, Platform, Image as RNImage, KeyboardAvoidingView, Keyboard } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
@@ -8,7 +9,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { prepareImageForUpload } from '@/src/utils/imageUpload';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
-import { Card } from '@/components/common/Card';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { TextInput } from '@/components/forms/TextInput';
@@ -17,6 +17,9 @@ import { DatePicker } from '@/components/common/DatePicker';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { Button } from '@/components/ui/button';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView, PressableScale, enter } from '@/lib/theme';
+import { cn } from '@/lib/utils';
 import {
   Camera,
   Image as ImageIcon,
@@ -484,59 +487,66 @@ export function ResidentRaiseTicketScreen() {
 
     return (
       <ScreenShell title={t('ticket_submitted', 'Ticket Submitted')} subtitle={t('request_routed_maintenance', 'Request routed to maintenance')} iconName="CheckCircle2">
-        <View className="flex-1 bg-background px-4 py-6 items-center justify-center">
-          <View className="w-16 h-16 rounded-full bg-emerald-500/10 items-center justify-center mb-4">
-            <Icon as={CheckCircle2} size={36} className="text-emerald-500" />
-          </View>
-          <Text className="text-2xl font-black text-foreground text-center mb-1">
-            {t('ticket_submitted_success', 'Ticket Submitted!')}
-          </Text>
-          <Text className="text-xs text-muted-foreground text-center mb-4">
-            {t('ticket_assigned_desc', 'Your request has been logged and assigned to the maintenance team.')}
-          </Text>
-
-          <View className="bg-primary/10 border border-primary/30 rounded-full px-4 py-1.5 mb-6">
-            <Text className="text-xs font-black text-primary">
-              {`${t('ticket_id', 'Ticket ID')}: #${submittedTicket.complaintNumber || 'TKT-10098'}`}
+        <View className="flex-1 justify-center bg-background py-6">
+          <ResponsiveContainer size="form" className="items-center">
+            <Animated.View
+              entering={enter.pop(0)}
+              className="mb-4 h-20 w-20 items-center justify-center rounded-full bg-success-soft"
+            >
+              <Icon as={CheckCircle2} size={40} className="text-success" />
+            </Animated.View>
+            <Text accessibilityRole="header" className="mb-1 text-center text-2xl font-bold tracking-tight text-foreground">
+              {t('ticket_submitted_success', 'Ticket Submitted!')}
             </Text>
-          </View>
+            <Text className="mb-4 text-center text-sm font-medium text-muted-foreground">
+              {t('ticket_assigned_desc', 'Your request has been logged and assigned to the maintenance team.')}
+            </Text>
 
-          <Card className="w-full bg-card border border-border rounded-2xl p-4 gap-3 mb-6 shadow-xs">
-            <View className="flex-row items-center justify-between pb-2.5 border-b border-border/40">
-              <Text className="text-xs text-muted-foreground font-medium">{t('category', 'Category')}</Text>
-              <Text className="text-xs font-bold text-foreground">{translateText(category === 'Others' ? customCategory : category)}</Text>
+            <View className="mb-6 rounded-full bg-primary/10 px-4 py-1.5">
+              <Text className="text-xs font-bold text-primary-ink">
+                {`${t('ticket_id', 'Ticket ID')}: #${submittedTicket.complaintNumber || 'TKT-10098'}`}
+              </Text>
             </View>
 
-            <View className="flex-row items-center justify-between pb-2.5 border-b border-border/40">
-              <Text className="text-xs text-muted-foreground font-medium">{t('priority_level', 'Priority Level')}</Text>
-              <StatusBadge
-                label={submittedTicket.priority || priority}
-                variant={priority === 'Critical' ? 'danger' : priority === 'High' ? 'warning' : 'info'}
-              />
-            </View>
+            <EnterView index={1} className="mb-6 w-full rounded-3xl bg-card px-4 py-1 shadow-sm">
+              <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+                <Text className="text-xs font-medium text-muted-foreground">{t('category', 'Category')}</Text>
+                <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>
+                  {translateText(category === 'Others' ? customCategory : category)}
+                </Text>
+              </View>
 
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs text-muted-foreground font-medium">{t('expected_sla', 'Expected SLA')}</Text>
-              <Text className="text-xs font-extrabold text-amber-600 dark:text-amber-400">{slaLabel}</Text>
-            </View>
-          </Card>
+              <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+                <Text className="text-xs font-medium text-muted-foreground">{t('priority_level', 'Priority Level')}</Text>
+                <StatusBadge
+                  label={submittedTicket.priority || priority}
+                  variant={priority === 'Critical' ? 'danger' : priority === 'High' ? 'warning' : 'info'}
+                />
+              </View>
 
-          <View className="w-full gap-3">
-            <Button
-              variant="default"
-              size="lg"
-              onPress={() => router.replace('/(resident)/complaints/my-tickets' as any)}
-            >
-              {t('track_request_status', 'Track Request Status')}
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              onPress={resetForm}
-            >
-              {t('raise_another_ticket', 'Raise Another Ticket')}
-            </Button>
-          </View>
+              <View className="flex-row items-center justify-between gap-3 py-3">
+                <Text className="text-xs font-medium text-muted-foreground">{t('expected_sla', 'Expected SLA')}</Text>
+                <Text className="min-w-0 flex-1 text-right text-sm font-bold text-warning">{slaLabel}</Text>
+              </View>
+            </EnterView>
+
+            <EnterView index={2} className="w-full gap-3">
+              <Button
+                variant="default"
+                size="lg"
+                onPress={() => router.replace('/(resident)/complaints/my-tickets' as any)}
+              >
+                {t('track_request_status', 'Track Request Status')}
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                onPress={resetForm}
+              >
+                {t('raise_another_ticket', 'Raise Another Ticket')}
+              </Button>
+            </EnterView>
+          </ResponsiveContainer>
         </View>
       </ScreenShell>
     );
@@ -557,29 +567,30 @@ export function ResidentRaiseTicketScreen() {
     >
       <View className="flex-1 bg-background">
         {/* 3-STEP PROGRESS BAR (WITHOUT PERCENTAGE TEXT) */}
-        <View className="px-4 pt-3 pb-3 bg-card border-b border-border/60">
-          <View className="mb-2">
-            <Text className="text-xs font-black text-foreground">
+        <View className="px-4 tablet:px-6 pb-3 pt-3">
+          <ResponsiveContainer size="form" noGutter>
+            <Text className="mb-2 text-xs font-bold text-foreground">
               {`${t('step', 'Step')} ${step} ${t('of', 'of')} 3: ${stepTitles[step]}`}
             </Text>
-          </View>
 
-          {/* 3 Segmented Progress Line Bars */}
-          <View className="flex-row gap-2 h-1.5 w-full">
-            <View className={`flex-1 rounded-full ${step >= 1 ? 'bg-primary' : 'bg-muted/70'}`} />
-            <View className={`flex-1 rounded-full ${step >= 2 ? 'bg-primary' : 'bg-muted/70'}`} />
-            <View className={`flex-1 rounded-full ${step >= 3 ? 'bg-primary' : 'bg-muted/70'}`} />
-          </View>
+            {/* 3 Segmented Progress Line Bars */}
+            <View className="h-1.5 w-full flex-row gap-2">
+              <View className={cn('flex-1 rounded-full', step >= 1 ? 'bg-primary' : 'bg-muted')} />
+              <View className={cn('flex-1 rounded-full', step >= 2 ? 'bg-primary' : 'bg-muted')} />
+              <View className={cn('flex-1 rounded-full', step >= 3 ? 'bg-primary' : 'bg-muted')} />
+            </View>
+          </ResponsiveContainer>
         </View>
 
         {/* MAIN FORM SCROLL AREA */}
         <KeyboardAwareScrollView
           extraScrollHeight={56}
-          className="flex-1 px-4 py-4"
+          className="flex-1 px-4 tablet:px-6 py-2"
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           contentContainerStyle={{ paddingBottom: 130 }}
         >
+          <ResponsiveContainer size="form" noGutter>
           {error ? (
             <View className="mb-3">
               <ErrorBanner message={error} onDismiss={clearErrors} />
@@ -588,10 +599,10 @@ export function ResidentRaiseTicketScreen() {
 
           {/* STEP 1: ISSUE CATEGORY & SUBJECT */}
           {step === 1 && (
-            <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
+            <EnterView key="step-1" className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
               <View>
-                <Text className="text-base font-black text-foreground">Issue Information</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Select category and describe your maintenance issue.</Text>
+                <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Issue Information</Text>
+                <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Select category and describe your maintenance issue.</Text>
               </View>
 
               {/* 1. Category Dropdown */}
@@ -623,33 +634,36 @@ export function ResidentRaiseTicketScreen() {
 
                 {/* SUGGESTED ISSUE CHIPS BELOW INPUT */}
                 {activeSuggestedIssues.length > 0 && (
-                  <View className="mt-2 bg-muted/40 border border-border/60 rounded-xl p-3">
-                    <View className="flex-row items-center mb-2">
-                      <Icon as={Sparkles} size={13} className="text-amber-500 me-1.5" />
-                      <Text className="text-[11px] font-bold text-muted-foreground uppercase">
+                  <View className="mt-2 rounded-2xl bg-muted p-3">
+                    <View className="mb-2.5 flex-row items-center gap-1.5">
+                      <Icon as={Sparkles} size={14} className="text-primary" />
+                      <Text className="min-w-0 flex-1 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                         Suggested Common Issues ({category})
                       </Text>
                     </View>
-                    <View className="flex-row flex-wrap gap-1.5">
-                      {activeSuggestedIssues.map((issue) => (
-                        <TouchableOpacity
-                          key={issue}
-                          activeOpacity={0.7}
-                          onPress={() => setTitle(issue)}
-                          className={`px-3 py-1.5 rounded-full border ${
-                            title === issue
-                              ? 'bg-primary border-primary'
-                              : 'bg-card border-border active:bg-muted'
-                          }`}
-                        >
-                          <Text
-                            className={`text-[11px] font-semibold ${
-                              title === issue ? 'text-primary-foreground font-bold' : 'text-foreground'
-                            }`}
+                    <View className="flex-row flex-wrap gap-2">
+                      {activeSuggestedIssues.map((issue, index) => (
+                        <Animated.View key={issue} entering={enter.pop(Math.min(index, 8))}>
+                          <Pressable
+                            onPress={() => setTitle(issue)}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected: title === issue }}
+                            hitSlop={4}
+                            className={cn(
+                              'min-h-9 items-center justify-center rounded-full px-4 active:opacity-80',
+                              title === issue ? 'bg-primary' : 'bg-card'
+                            )}
                           >
-                            {issue}
-                          </Text>
-                        </TouchableOpacity>
+                            <Text
+                              className={cn(
+                                'text-xs',
+                                title === issue ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                              )}
+                            >
+                              {issue}
+                            </Text>
+                          </Pressable>
+                        </Animated.View>
                       ))}
                     </View>
                   </View>
@@ -665,56 +679,48 @@ export function ResidentRaiseTicketScreen() {
                 multiline
                 numberOfLines={3}
               />
-            </View>
+            </EnterView>
           )}
 
           {/* STEP 2: EVIDENCE & VISIT SCHEDULE */}
           {step === 2 && (
-            <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
+            <EnterView key="step-2" className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
               <View>
-                <Text className="text-base font-black text-foreground">Evidence & Preferred Schedule</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">Attach photos and select your preferred visit time window.</Text>
+                <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">{'Evidence & Preferred Schedule'}</Text>
+                <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Attach photos and select your preferred visit time window.</Text>
               </View>
 
               {/* DUAL CAMERA & GALLERY ACTION BUTTONS */}
               <View>
-                <Text className="text-xs font-bold text-muted-foreground uppercase mb-2">
+                <Text className="mb-2 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   ISSUE PHOTOS / EVIDENCE ({attachments.length}/5)
                 </Text>
 
-                <View className="flex-row gap-2.5 mb-3">
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={handleTakePhoto}
-                    className="flex-1 bg-card border border-border rounded-xl p-3.5 items-center justify-center flex-row gap-2 active:bg-muted"
-                  >
-                    <Icon as={Camera} size={18} className="text-foreground" />
-                    <Text className="text-xs font-bold text-foreground">Take Photo</Text>
-                  </TouchableOpacity>
+                <View className="mb-3 flex-row gap-2.5">
+                  <Button variant="secondary" leftIcon={Camera} onPress={handleTakePhoto} className="min-w-0 flex-1 px-3" numberOfLines={1}>
+                    Take Photo
+                  </Button>
 
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={handleChooseGallery}
-                    className="flex-1 bg-card border border-border rounded-xl p-3.5 items-center justify-center flex-row gap-2 active:bg-muted"
-                  >
-                    <Icon as={ImageIcon} size={18} className="text-foreground" />
-                    <Text className="text-xs font-bold text-foreground">Choose Photo</Text>
-                  </TouchableOpacity>
+                  <Button variant="secondary" leftIcon={ImageIcon} onPress={handleChooseGallery} className="min-w-0 flex-1 px-3" numberOfLines={1}>
+                    Choose Photo
+                  </Button>
                 </View>
 
                 {/* ATTACHMENT PHOTO THUMBNAILS */}
                 {attachments.length > 0 && (
-                  <View className="flex-row flex-wrap gap-2">
+                  <View className="flex-row flex-wrap gap-2.5">
                     {attachments.map((item, index) => (
-                      <View key={index} className="w-16 h-16 rounded-xl border border-border overflow-hidden relative bg-muted">
-                        <RNImage source={{ uri: item.uri }} className="w-full h-full object-cover" />
-                        <TouchableOpacity
-                          activeOpacity={0.8}
+                      <View key={index} className="relative h-20 w-20 overflow-hidden rounded-2xl bg-muted">
+                        <RNImage source={{ uri: item.uri }} className="h-full w-full object-cover" />
+                        <Pressable
                           onPress={() => handleRemovePhoto(index)}
-                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-destructive items-center justify-center"
+                          accessibilityRole="button"
+                          accessibilityLabel="Remove photo"
+                          hitSlop={10}
+                          className="absolute right-1 top-1 h-6 w-6 items-center justify-center rounded-full bg-destructive active:opacity-80"
                         >
-                          <Icon as={X} size={12} className="text-white" />
-                        </TouchableOpacity>
+                          <Icon as={X} size={14} className="text-destructive-foreground" />
+                        </Pressable>
                       </View>
                     ))}
                   </View>
@@ -722,7 +728,7 @@ export function ResidentRaiseTicketScreen() {
               </View>
 
               {/* Preferred Visit Scheduling */}
-              <View className="gap-3.5 pt-2.5 border-t border-border/40">
+              <View className="gap-3.5 border-t border-border/60 pt-4">
                 <DatePicker
                   label="Preferred Visit Date (Optional)"
                   value={preferredVisitDate}
@@ -740,115 +746,116 @@ export function ResidentRaiseTicketScreen() {
                   onValueChange={(val) => setPreferredVisitTime(val)}
                 />
               </View>
-            </View>
+            </EnterView>
           )}
 
           {/* STEP 3: URGENCY & REVIEW SUMMARY */}
           {step === 3 && (
-            <View className="gap-3.5">
-              <View className="bg-card border border-border rounded-2xl p-4 gap-4 shadow-xs">
+            <View className="gap-4">
+              <EnterView key="step-3" className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
                 <View>
-                  <Text className="text-base font-black text-foreground">Set Urgency & Review</Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5">Select priority level for SLA response timeline.</Text>
+                  <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">{'Set Urgency & Review'}</Text>
+                  <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Select priority level for SLA response timeline.</Text>
                 </View>
 
                 {/* Priority Selection Cards */}
                 <View className="flex-row gap-2">
-                  <TouchableOpacity
-                    activeOpacity={0.8}
+                  <PressableScale
                     onPress={() => setPriority('Medium')}
-                    className={`flex-1 border rounded-xl p-3 items-center justify-center ${
-                      priority === 'Low' || priority === 'Medium'
-                        ? 'bg-blue-500/10 border-blue-500'
-                        : 'bg-card border-border opacity-70'
-                    }`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: (priority === 'Low' || priority === 'Medium') }}
+                    className={cn(
+                      'min-h-touch flex-1 items-center justify-center rounded-2xl border p-3',
+                      (priority === 'Low' || priority === 'Medium') ? 'border-info bg-info-soft' : 'border-transparent bg-muted'
+                    )}
                   >
-                    <Text className="font-extrabold text-xs text-blue-600 dark:text-blue-400">Standard</Text>
-                    <Text className="text-[10px] text-muted-foreground mt-0.5">48h SLA</Text>
-                  </TouchableOpacity>
+                    <Text className={cn('text-sm font-bold', (priority === 'Low' || priority === 'Medium') ? 'text-info' : 'text-foreground')}>Standard</Text>
+                    <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">48h SLA</Text>
+                  </PressableScale>
 
-                  <TouchableOpacity
-                    activeOpacity={0.8}
+                  <PressableScale
                     onPress={() => setPriority('High')}
-                    className={`flex-1 border rounded-xl p-3 items-center justify-center ${
-                      priority === 'High'
-                        ? 'bg-amber-500/10 border-amber-500'
-                        : 'bg-card border-border opacity-70'
-                    }`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: priority === 'High' }}
+                    className={cn(
+                      'min-h-touch flex-1 items-center justify-center rounded-2xl border p-3',
+                      priority === 'High' ? 'border-warning bg-warning-soft' : 'border-transparent bg-muted'
+                    )}
                   >
-                    <Text className="font-extrabold text-xs text-amber-600 dark:text-amber-400">High</Text>
-                    <Text className="text-[10px] text-muted-foreground mt-0.5">24h SLA</Text>
-                  </TouchableOpacity>
+                    <Text className={cn('text-sm font-bold', priority === 'High' ? 'text-warning' : 'text-foreground')}>High</Text>
+                    <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">24h SLA</Text>
+                  </PressableScale>
 
-                  <TouchableOpacity
-                    activeOpacity={0.8}
+                  <PressableScale
                     onPress={() => setPriority('Critical')}
-                    className={`flex-1 border rounded-xl p-3 items-center justify-center ${
-                      priority === 'Critical'
-                        ? 'bg-rose-500/10 border-rose-500'
-                        : 'bg-card border-border opacity-70'
-                    }`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: priority === 'Critical' }}
+                    className={cn(
+                      'min-h-touch flex-1 items-center justify-center rounded-2xl border p-3',
+                      priority === 'Critical' ? 'border-danger bg-danger-soft' : 'border-transparent bg-muted'
+                    )}
                   >
-                    <Text className="font-extrabold text-xs text-rose-600 dark:text-rose-400">Critical</Text>
-                    <Text className="text-[10px] text-muted-foreground mt-0.5">Immediate</Text>
-                  </TouchableOpacity>
+                    <Text className={cn('text-sm font-bold', priority === 'Critical' ? 'text-danger' : 'text-foreground')}>Critical</Text>
+                    <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">Immediate</Text>
+                  </PressableScale>
                 </View>
 
                 {/* Ticket Summary Review */}
-                <View className="pt-2 border-t border-border/40 gap-2">
-                  <Text className="text-xs font-bold text-muted-foreground uppercase mb-1">Ticket Summary Review</Text>
-                  
-                  <View className="bg-muted/30 border border-border/40 rounded-xl p-3.5 gap-2.5">
-                    <View className="flex-row justify-between items-center">
-                      <Text className="text-xs text-muted-foreground">Category:</Text>
-                      <Text className="text-xs font-bold text-foreground">{category === 'Others' ? customCategory : category}</Text>
+                <View className="gap-2 border-t border-border/60 pt-4">
+                  <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Ticket Summary Review</Text>
+
+                  <View className="gap-2.5 rounded-2xl bg-muted p-3.5">
+                    <View className="flex-row items-center justify-between gap-3">
+                      <Text className="text-xs font-medium text-muted-foreground">Category:</Text>
+                      <Text className="min-w-0 flex-1 text-right text-xs font-bold text-foreground" numberOfLines={1}>{category === 'Others' ? customCategory : category}</Text>
                     </View>
-                    <View className="flex-row justify-between items-center">
-                      <Text className="text-xs text-muted-foreground">Subject:</Text>
-                      <Text className="text-xs font-bold text-foreground flex-1 text-right ms-2" numberOfLines={1}>{title}</Text>
+                    <View className="flex-row items-center justify-between gap-3">
+                      <Text className="text-xs font-medium text-muted-foreground">Subject:</Text>
+                      <Text className="min-w-0 flex-1 text-right text-xs font-bold text-foreground" numberOfLines={1}>{title}</Text>
                     </View>
-                    <View className="flex-row justify-between items-center">
-                      <Text className="text-xs text-muted-foreground">Attachments:</Text>
+                    <View className="flex-row items-center justify-between gap-3">
+                      <Text className="text-xs font-medium text-muted-foreground">Attachments:</Text>
                       <Text className="text-xs font-bold text-foreground">{attachments.length} file(s)</Text>
                     </View>
                   </View>
                 </View>
-              </View>
+              </EnterView>
 
               {/* DUPLICATE TICKET WARNING CARD */}
               {showDuplicateWarning && (
-                <View className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 gap-2.5">
-                  <View className="flex-row items-center">
-                    <Icon as={AlertTriangle} size={18} className="text-amber-500 me-2" />
-                    <Text className="font-extrabold text-xs text-amber-900 dark:text-amber-200">
+                <EnterView accessibilityRole="alert" className="gap-2.5 rounded-3xl bg-warning-soft p-4">
+                  <View className="flex-row items-center gap-2">
+                    <Icon as={AlertTriangle} size={18} className="text-warning" />
+                    <Text className="min-w-0 flex-1 text-sm font-bold text-foreground">
                       Similar Issue Already Reported
                     </Text>
                   </View>
-                  <Text className="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
+                  <Text className="text-xs font-medium leading-snug text-foreground">
                     An active ticket with a similar subject already exists for your unit. Would you still like to lodge this request?
                   </Text>
-                  <View className="flex-row gap-2 mt-1">
+                  <View className="mt-1 flex-row gap-2">
                     <Button
                       variant="outline"
                       size="sm"
-                      className="flex-1 bg-card border-border"
+                      className="min-w-0 flex-1"
                       onPress={() => router.navigate('/(resident)/complaints/my-tickets' as any)}
                     >
                       View Existing
                     </Button>
                     <Button
-                      variant="default"
+                      variant="warning-solid"
                       size="sm"
-                      className="flex-1 bg-amber-600 border-amber-600"
+                      className="min-w-0 flex-1"
                       onPress={() => handleSubmit(true)}
                     >
                       Continue Anyway
                     </Button>
                   </View>
-                </View>
+                </EnterView>
               )}
             </View>
           )}
+          </ResponsiveContainer>
         </KeyboardAwareScrollView>
 
         {/* STICKY BOTTOM ACTION FOOTER */}
@@ -856,92 +863,57 @@ export function ResidentRaiseTicketScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
         >
-          <View 
-            className="px-4 pt-3 bg-card/95 backdrop-blur-md border-t border-border/60 flex-row items-center gap-3 z-30"
+          <View
+            className="z-30 bg-card px-4 tablet:px-6 pt-3 shadow-md"
             style={{ paddingBottom: Math.max(insets.bottom, 16) }}
           >
-            {step > 1 ? (
-              <Button
-                variant="outline"
-                size="lg"
-                onPress={handlePrevStep}
-                disabled={isSubmitting}
-                className="w-28"
-              >
-                ← Back
-              </Button>
-            ) : null}
+            <ResponsiveContainer size="form" noGutter className="flex-row items-center gap-3">
+              {step > 1 ? (
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onPress={handlePrevStep}
+                  disabled={isSubmitting}
+                  className="w-28"
+                >
+                  ← Back
+                </Button>
+              ) : null}
 
-            <Button
-              variant="default"
-              size="lg"
-              loading={isSubmitting}
-              onPress={handleNextStep}
-              className={`flex-1 ${step === 3 ? 'bg-emerald-600 active:bg-emerald-700 border-0' : ''}`}
-            >
-              {step === 3 ? (isSubmitting ? 'Submitting...' : 'Submit Ticket →') : 'Continue →'}
-            </Button>
+              <Button
+                variant={step === 3 ? 'success' : 'default'}
+                size="lg"
+                loading={isSubmitting}
+                onPress={handleNextStep}
+                className="min-w-0 flex-1"
+              >
+                {step === 3 ? (isSubmitting ? 'Submitting...' : 'Submit Ticket →') : 'Continue →'}
+              </Button>
+            </ResponsiveContainer>
           </View>
         </KeyboardAvoidingView>
 
         {/* LIVE WEB CAMERA VIEWFINDER MODAL */}
         {showCameraModal && (
-          <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 9999,
-              backgroundColor: 'rgba(0, 0, 0, 0.9)',
-              justifyContent: 'center',
-              alignItems: 'center',
-              padding: 16,
-            }}
-          >
-            <View
-              style={{
-                width: '100%',
-                maxWidth: 480,
-                backgroundColor: '#0f172a',
-                borderRadius: 24,
-                overflow: 'hidden',
-                borderWidth: 1,
-                borderColor: '#334155',
-              }}
-            >
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  paddingHorizontal: 20,
-                  paddingVertical: 16,
-                  backgroundColor: '#1e293b',
-                  borderBottomWidth: 1,
-                  borderBottomColor: '#334155',
-                }}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Icon as={Camera} size={18} className="text-primary me-2" />
-                  <Text className="text-sm font-bold text-white">Live Camera Photo Capture</Text>
+          <View className="absolute inset-0 z-50 items-center justify-center bg-black/90 p-4">
+            <View className="w-full max-w-[480px] overflow-hidden rounded-3xl bg-navy">
+              <View className="flex-row items-center justify-between px-5 py-4">
+                <View className="min-w-0 flex-1 flex-row items-center gap-2">
+                  <Icon as={Camera} size={18} className="text-primary" />
+                  <Text className="text-sm font-bold text-navy-foreground" numberOfLines={1}>Live Camera Photo Capture</Text>
                 </View>
-                <TouchableOpacity onPress={stopWebCamera} style={{ padding: 4 }}>
-                  <Icon as={X} size={20} className="text-white" />
-                </TouchableOpacity>
+                <Pressable
+                  onPress={stopWebCamera}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close camera"
+                  hitSlop={8}
+                  className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
+                >
+                  <Icon as={X} size={20} className="text-navy-foreground" />
+                </Pressable>
               </View>
 
-              <View
-                style={{
-                  width: '100%',
-                  height: 320,
-                  backgroundColor: '#000',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  position: 'relative',
-                }}
-              >
+              <View className="relative h-80 w-full items-center justify-center bg-black">
                 {Platform.OS === 'web' && (
                   <video
                     ref={videoRef}
@@ -953,42 +925,16 @@ export function ResidentRaiseTicketScreen() {
                 )}
               </View>
 
-              <View
-                style={{
-                  paddingVertical: 20,
-                  backgroundColor: '#1e293b',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <TouchableOpacity
-                  activeOpacity={0.7}
+              <View className="items-center justify-center py-5">
+                <Pressable
                   onPress={captureWebPhoto}
-                  style={{
-                    width: 64,
-                    height: 64,
-                    borderRadius: 32,
-                    backgroundColor: '#ffffff',
-                    borderWidth: 4,
-                    borderColor: '#94a3b8',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    shadowColor: '#000',
-                    shadowOpacity: 0.3,
-                    shadowRadius: 6,
-                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Capture photo"
+                  className="h-16 w-16 items-center justify-center rounded-full border-4 border-white/40 bg-white active:opacity-80"
                 >
-                  <View
-                    style={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 24,
-                      borderWidth: 2,
-                      borderColor: '#0f172a',
-                    }}
-                  />
-                </TouchableOpacity>
-                <Text className="text-[11px] font-semibold text-slate-400 mt-2">
+                  <View className="h-12 w-12 rounded-full border-2 border-navy" />
+                </Pressable>
+                <Text className="mt-2 text-2xs font-semibold text-navy-foreground/70">
                   Tap shutter to capture live photo
                 </Text>
               </View>

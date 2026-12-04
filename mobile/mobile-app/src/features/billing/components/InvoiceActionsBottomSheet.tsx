@@ -237,7 +237,7 @@ export function InvoiceActionsBottomSheet({
 
           {/* Pending Verification Notice */}
           {isPendingVerification ? (
-            <View className="flex-row items-start gap-3 rounded-xl border border-warning/20 bg-warning-soft p-3">
+            <View className="flex-row items-start gap-3 rounded-2xl bg-warning-soft p-3">
               <Icon as={methodMeta.icon} size={20} className="mt-0.5 text-warning" />
               <View className="min-w-0 flex-1">
                 <Text className="text-sm font-semibold text-foreground">

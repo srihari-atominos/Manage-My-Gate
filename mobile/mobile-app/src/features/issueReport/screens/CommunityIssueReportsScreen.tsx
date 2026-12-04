@@ -2,7 +2,8 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
-import { Text } from '@/components/ui/text';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { EnterView, useTheme } from '@/lib/theme';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
@@ -15,6 +16,7 @@ import { IssueReportItem } from '../types/issueReport.types';
 
 export function CommunityIssueReportsScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const { reportId } = useLocalSearchParams<{ reportId?: string }>();
 
   const {
@@ -116,11 +118,11 @@ export function CommunityIssueReportsScreen() {
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 120 }}
           refreshControl={
-            <RefreshControl refreshing={loading} onRefresh={loadData} tintColor="#6366f1" />
+            <RefreshControl refreshing={loading} onRefresh={loadData} tintColor={colors.primary} />
           }
         >
           {/* SEARCH & FILTER BAR */}
-          <View className="px-4 pt-3 pb-1">
+          <EnterView index={0} className="px-4 tablet:px-6 pt-3 pb-1">
             <SearchFilterBar
               searchValue={searchQuery}
               onSearchChange={(val) => {
@@ -137,12 +139,12 @@ export function CommunityIssueReportsScreen() {
               variant="default"
               className="px-0 py-0 border-0"
             />
-          </View>
+          </EnterView>
 
           {/* REPORTS LIST FEED */}
-          <View className="px-4 pt-2">
+          <EnterView index={1} className="px-4 tablet:px-6 pt-2">
             {filteredReports.length === 0 ? (
-              <View className="pt-6">
+              <View className="mt-2 rounded-3xl bg-card p-4 shadow-sm">
                 <EmptyState
                   icon={reports.length === 0 ? CheckCircle2 : FileQuestion}
                   title={reports.length === 0 ? 'No Issue Reports Yet' : 'No Matching Reports'}
@@ -154,15 +156,17 @@ export function CommunityIssueReportsScreen() {
                 />
               </View>
             ) : (
-              filteredReports.map((reportItem: IssueReportItem) => (
-                <CommunityIssueReportCard
-                  key={reportItem._id || reportItem.id || reportItem.reportNumber}
-                  report={reportItem}
-                  onPress={() => handleReportPress(reportItem)}
-                />
-              ))
+              <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }}>
+                {filteredReports.map((reportItem: IssueReportItem) => (
+                  <CommunityIssueReportCard
+                    key={reportItem._id || reportItem.id || reportItem.reportNumber}
+                    report={reportItem}
+                    onPress={() => handleReportPress(reportItem)}
+                  />
+                ))}
+              </AdaptiveGrid>
             )}
-          </View>
+          </EnterView>
         </ScrollView>
 
         {/* READ-ONLY DETAIL SHEET */}

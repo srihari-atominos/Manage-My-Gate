@@ -11,7 +11,8 @@ import { ActionGrid } from '@/components/ui/ActionGrid';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { contentWidth, sizes, useResponsive, useTheme } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
+import { contentWidth, sizes, useResponsive, useTheme, EnterView, enter } from '@/lib/theme';
 
 import { usePolls } from '../hooks/usePolls.js';
 import { usePollSocket } from '../hooks/usePollSocket';
@@ -272,31 +273,39 @@ export default function PollDashboardScreen() {
   const renderHeader = () => (
     <View className="mb-1 gap-4">
       {/* Universal KPI Statistics Strip */}
-      <KPIDashboardStrip cards={pollKpis} />
+      <EnterView index={0}>
+        <KPIDashboardStrip cards={pollKpis} />
+      </EnterView>
 
       {/* Universal 3-Column ActionGrid - Community Admin only */}
       {isCommunityAdmin && (
-        <ActionGrid title="Quick Actions" items={pollActions} />
+        <EnterView index={1}>
+          <ActionGrid title="Quick Actions" items={pollActions} className="mb-0" />
+        </EnterView>
       )}
 
       {/* Tab Navigation - Community Admin only */}
       {isCommunityAdmin && (
-        <TabBar
-          tabs={tabs}
-          activeTab={activeTab}
-          onTabChange={(tab) => {
-            setActiveTab(tab);
-            setPageByTab((current) => ({ ...current, [tab]: 1 }));
-          }}
-          variant="pill"
-        />
+        <EnterView index={2}>
+          <TabBar
+            tabs={tabs}
+            activeTab={activeTab}
+            onTabChange={(tab) => {
+              setActiveTab(tab);
+              setPageByTab((current) => ({ ...current, [tab]: 1 }));
+            }}
+            variant="pill"
+          />
+        </EnterView>
       )}
 
       {/* Section Header */}
-      <SectionHeader
-        title={!isCommunityAdmin || activeTab === 'active' ? 'Active Polls' : activeTab === 'closed' ? 'Closed Polls' : 'My Created Polls'}
-        className="bg-transparent px-0"
-      />
+      <EnterView index={3}>
+        <SectionHeader
+          title={!isCommunityAdmin || activeTab === 'active' ? 'Active Polls' : activeTab === 'closed' ? 'Closed Polls' : 'My Created Polls'}
+          className="bg-transparent px-0"
+        />
+      </EnterView>
     </View>
   );
 
@@ -325,14 +334,16 @@ export default function PollDashboardScreen() {
         {/* Paginated Polls List with ListHeaderComponent */}
         <PaginatedList
           data={currentList}
-          renderItem={(item) => (
-            <PollCard
-              poll={item}
-              currentUser={user}
-              showViewDetails={true}
-              onPress={() => handleCardPress(item)}
-              onVote={(optionIndex) => handleDirectVote(item, optionIndex)}
-            />
+          renderItem={(item, index) => (
+            <Animated.View entering={index <= 8 ? enter.rise(index) : undefined}>
+              <PollCard
+                poll={item}
+                currentUser={user}
+                showViewDetails={true}
+                onPress={() => handleCardPress(item)}
+                onVote={(optionIndex) => handleDirectVote(item, optionIndex)}
+              />
+            </Animated.View>
           )}
           keyExtractor={(item) => item._id}
           loading={isLoading && currentList.length === 0}

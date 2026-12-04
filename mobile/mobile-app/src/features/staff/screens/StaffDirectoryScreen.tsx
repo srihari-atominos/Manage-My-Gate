@@ -17,6 +17,8 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/lib/theme/useTheme';
 import { useResponsive } from '@/lib/theme/responsive';
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme/motion';
 import { useStaffManagement, DEPARTMENTS } from '../hooks/useStaffManagement';
 import { useStaffToast } from '../hooks/useStaffToast';
 import { useStaffDeleteImpact, buildStaffDeleteMessage } from '../hooks/useStaffDeleteImpact';
@@ -227,62 +229,60 @@ export const StaffDirectoryScreen: React.FC = () => {
           showsHorizontalScrollIndicator={false}
           contentContainerClassName="flex-row items-center gap-2 pe-4"
         >
-          <Chip
-            label={t('staff_dir_all', 'All Staff')}
-            selected={selectedDepartment === 'ALL'}
-            onPress={() => setSelectedDepartment('ALL')}
-          />
-          {DEPARTMENTS.map((dept) => (
+          <Animated.View entering={enter.pop(0)}>
             <Chip
-              key={dept}
-              label={dept}
-              selected={selectedDepartment === dept}
-              onPress={() => setSelectedDepartment(dept)}
+              label={t('staff_dir_all', 'All Staff')}
+              selected={selectedDepartment === 'ALL'}
+              onPress={() => setSelectedDepartment('ALL')}
             />
+          </Animated.View>
+          {DEPARTMENTS.map((dept, index) => (
+            <Animated.View key={dept} entering={enter.pop(Math.min(index + 1, 8))}>
+              <Chip
+                label={dept}
+                selected={selectedDepartment === dept}
+                onPress={() => setSelectedDepartment(dept)}
+              />
+            </Animated.View>
           ))}
         </ScrollView>
       </View>
 
       {/* Metrics Row: Total Staff, On-Site, Active, Vendors */}
-      <View className="px-4 py-2">
-        <View className="flex-row items-stretch rounded-2xl border border-border/60 bg-card py-3 shadow-xs">
-          <View className="min-w-0 flex-1 items-center justify-center px-1">
-            <Text className="text-base font-bold tracking-tight text-foreground" numberOfLines={1}>
-              {metrics.total}
-            </Text>
-            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-              {t('staff_dir_total', 'Total Staff')}
-            </Text>
-          </View>
-          <View className="w-px bg-border" />
-          <View className="min-w-0 flex-1 items-center justify-center px-1">
-            <Text className="text-base font-bold tracking-tight text-success" numberOfLines={1}>
-              {onSiteCount}
-            </Text>
-            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-              {t('staff_dir_on_site', 'On-Site')}
-            </Text>
-          </View>
-          <View className="w-px bg-border" />
-          <View className="min-w-0 flex-1 items-center justify-center px-1">
-            <Text className="text-base font-bold tracking-tight text-info" numberOfLines={1}>
-              {metrics.active}
-            </Text>
-            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-              {t('staff_dir_active', 'Active')}
-            </Text>
-          </View>
-          <View className="w-px bg-border" />
-          <View className="min-w-0 flex-1 items-center justify-center px-1">
-            <Text className="text-base font-bold tracking-tight text-warning" numberOfLines={1}>
-              {metrics.vendor}
-            </Text>
-            <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-              {t('staff_dir_vendors', 'Vendors')}
-            </Text>
-          </View>
+      <EnterView index={1} className="flex-row items-stretch gap-2 px-4 py-2">
+        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+          <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1}>
+            {metrics.total}
+          </Text>
+          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            {t('staff_dir_total', 'Total Staff')}
+          </Text>
         </View>
-      </View>
+        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+          <Text className="text-xl font-extrabold tracking-tight text-success" numberOfLines={1}>
+            {onSiteCount}
+          </Text>
+          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            {t('staff_dir_on_site', 'On-Site')}
+          </Text>
+        </View>
+        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+          <Text className="text-xl font-extrabold tracking-tight text-info" numberOfLines={1}>
+            {metrics.active}
+          </Text>
+          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            {t('staff_dir_active', 'Active')}
+          </Text>
+        </View>
+        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+          <Text className="text-xl font-extrabold tracking-tight text-warning" numberOfLines={1}>
+            {metrics.vendor}
+          </Text>
+          <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            {t('staff_dir_vendors', 'Vendors')}
+          </Text>
+        </View>
+      </EnterView>
 
       {/* Main Staff Registry List */}
       <FlatList
@@ -321,6 +321,7 @@ export const StaffDirectoryScreen: React.FC = () => {
           isLoading ? (
             <SkeletonLoader count={4} />
           ) : (
+            <View className="rounded-3xl bg-card p-4 shadow-sm">
             <EmptyState
               title={t('staff_dir_empty_title', 'No Staff Members Found')}
               description={
@@ -331,10 +332,12 @@ export const StaffDirectoryScreen: React.FC = () => {
               actionLabel={hasManagePermission && !searchQuery && activeFilterCount === 0 ? 'Add Staff' : undefined}
               onAction={hasManagePermission && !searchQuery && activeFilterCount === 0 ? handleOpenCreate : undefined}
             />
+            </View>
           )
         }
-        renderItem={({ item }) => (
-          <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+        renderItem={({ item, index }) => {
+          const cellStyle = listColumns > 1 ? ({ flex: 1, maxWidth: `${100 / listColumns}%` } as const) : undefined;
+          const card = (
             <StaffCard
               member={item}
               canManage={hasManagePermission}
@@ -342,8 +345,16 @@ export const StaffDirectoryScreen: React.FC = () => {
               onEdit={handleOpenEdit}
               onDelete={handleAskDelete}
             />
-          </View>
-        )}
+          );
+          // Only the first screenful animates in; later (virtualised) rows render at rest.
+          return index <= 8 ? (
+            <EnterView index={index} style={cellStyle}>
+              {card}
+            </EnterView>
+          ) : (
+            <View style={cellStyle}>{card}</View>
+          );
+        }}
       />
 
       {/* Modals & Sheets */}

@@ -41,7 +41,7 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="relative self-center overflow-hidden rounded-3xl border border-border/60 bg-card shadow-xs"
+          className="relative self-center overflow-hidden rounded-3xl bg-card shadow-sm"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_complaints.png')}
@@ -58,7 +58,7 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
         <View className="mt-2 flex-row items-center justify-between gap-2 px-1">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/raise-ticket' as any)}
-            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Raise Support Ticket"
           >
@@ -67,7 +67,7 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/my-tickets' as any)}
-            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Track My Tickets"
           >
@@ -76,7 +76,7 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/dashboard' as any)}
-            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="View SLA Dashboard"
           >

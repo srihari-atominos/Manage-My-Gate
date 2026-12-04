@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { PaginatedList } from '@/components/ui/PaginatedList';
@@ -64,7 +66,7 @@ export default function AdminBlacklistScreen() {
   );
 
   const renderHeader = () => (
-    <View className="mb-3">
+    <EnterView index={0} className="mb-1">
       {removeError ? (
         <ErrorBanner message={removeError} onDismiss={() => setRemoveError(null)} className="mb-3" />
       ) : null}
@@ -75,7 +77,7 @@ export default function AdminBlacklistScreen() {
         variant="default"
         className="px-0 py-0 border-0"
       />
-    </View>
+    </EnterView>
   );
 
   return (
@@ -96,7 +98,15 @@ export default function AdminBlacklistScreen() {
         {/* High-Performance Paginated List */}
         <PaginatedList<BlacklistEntry>
           data={(filteredBlacklist || []) as BlacklistEntry[]}
-          renderItem={(item) => item ? renderEntry(item) : null}
+          renderItem={(item, index) =>
+            item ? (
+              index <= 8 ? (
+                <Animated.View entering={enter.rise(index)}>{renderEntry(item)}</Animated.View>
+              ) : (
+                renderEntry(item)
+              )
+            ) : null
+          }
           keyExtractor={(item, index) => item?._id || `empty-${index}`}
           pagination={{
             currentPage: 1,
@@ -111,7 +121,7 @@ export default function AdminBlacklistScreen() {
           emptyIcon="ShieldAlert"
           emptyTitle={t('no_blacklisted_visitors', 'No Blacklisted Visitors')}
           emptySubtitle={t('add_individuals_to_prevent_gate_entry_across_the_community', 'Add individuals to prevent gate entry across the community.')}
-          contentContainerClassName="px-4 pt-3 pb-28"
+          contentContainerClassName="px-4 pt-4 pb-28 gap-3"
         />
       </View>
 

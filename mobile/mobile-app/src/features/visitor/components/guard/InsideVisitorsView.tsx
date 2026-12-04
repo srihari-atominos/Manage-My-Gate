@@ -107,18 +107,17 @@ export const InsideVisitorsView: React.FC = () => {
           onPress={() => setActiveCategory('VISITORS')}
           className={`flex-1 min-h-touch px-3 rounded-full border flex-row items-center justify-center gap-2 active:opacity-80 ${
             activeCategory === 'VISITORS'
-              ? 'bg-foreground border-foreground'
-              : 'bg-card border-border'
+              ? 'bg-primary border-primary'
+              : 'bg-card border-transparent shadow-xs'
           }`}
           accessibilityRole="button"
           accessibilityState={{ selected: activeCategory === 'VISITORS' }}
           accessibilityLabel="View Visitors Inside"
         >
-          <Users size={15} color={activeCategory === 'VISITORS' ? colors.background : colors.mutedForeground} />
+          <Users size={15} color={activeCategory === 'VISITORS' ? colors.onPrimary : colors.mutedForeground} />
           <Text
             numberOfLines={1}
-            className={`shrink text-xs font-semibold ${
-              activeCategory === 'VISITORS' ? 'text-background' : 'text-foreground'
+            className={`shrink text-xs font-bold ${activeCategory === 'VISITORS' ? 'text-primary-foreground' : 'text-muted-foreground'
             }`}
           >
             Visitors ({activeVisitors.length})
@@ -132,18 +131,17 @@ export const InsideVisitorsView: React.FC = () => {
           }}
           className={`flex-1 min-h-touch px-3 rounded-full border flex-row items-center justify-center gap-2 active:opacity-80 ${
             activeCategory === 'STAFF'
-              ? 'bg-foreground border-foreground'
-              : 'bg-card border-border'
+              ? 'bg-primary border-primary'
+              : 'bg-card border-transparent shadow-xs'
           }`}
           accessibilityRole="button"
           accessibilityState={{ selected: activeCategory === 'STAFF' }}
           accessibilityLabel="View Staff On Duty"
         >
-          <HardHat size={15} color={activeCategory === 'STAFF' ? colors.background : colors.mutedForeground} />
+          <HardHat size={15} color={activeCategory === 'STAFF' ? colors.onPrimary : colors.mutedForeground} />
           <Text
             numberOfLines={1}
-            className={`shrink text-xs font-semibold ${
-              activeCategory === 'STAFF' ? 'text-background' : 'text-foreground'
+            className={`shrink text-xs font-bold ${activeCategory === 'STAFF' ? 'text-primary-foreground' : 'text-muted-foreground'
             }`}
           >
             Staff On-Duty ({activeStaff.length})

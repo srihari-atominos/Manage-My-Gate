@@ -285,7 +285,7 @@ export function PaymentCheckoutSheet({
 
           {/* Payment Disabled Alert */}
           {isPaymentDisabled ? (
-            <View className="mb-4 flex-row items-center gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+            <View className="mb-4 flex-row items-center gap-2.5 rounded-2xl bg-warning-soft p-3">
               <Icon as={AlertCircle} size={16} className="text-warning" />
               <Text className="flex-1 text-xs font-medium text-foreground">
                 {isPaid ? 'This invoice has already been fully settled.' :
@@ -379,7 +379,7 @@ export function PaymentCheckoutSheet({
               </View>
               <View className="shrink-0 items-end">
                 <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{t('remaining_after_payment', 'Remaining After Payment')}</Text>
-                <Text numberOfLines={1} className="mt-0.5 text-base font-semibold text-foreground">₹{remainingAfterPayment.toLocaleString('en-IN')}</Text>
+                <Text numberOfLines={1} className="mt-0.5 text-sm font-bold text-foreground">₹{remainingAfterPayment.toLocaleString('en-IN')}</Text>
               </View>
             </View>
           </View>

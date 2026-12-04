@@ -259,7 +259,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
         </View>
 
         {/* Daily Working Hours & Shift Window */}
-        <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="mb-4 rounded-2xl bg-card p-4 shadow-xs">
           <Text className="mb-1 text-base font-semibold tracking-tight text-foreground">
             Daily Working Hours (Start - End)
           </Text>

@@ -121,7 +121,7 @@ export default function RoleBuilderScreen() {
         <TouchableOpacity
           onPress={() => { if (currentPage > 1) setCurrentPage(currentPage - 1); }}
           disabled={currentPage <= 1 || isLoading}
-          className={`min-h-touch flex-row items-center gap-1 rounded-xl border border-input bg-card px-3.5 ${
+          className={`min-h-touch flex-row items-center gap-1 rounded-full bg-card px-4 shadow-xs ${
             currentPage <= 1 || isLoading ? 'opacity-40' : 'active:bg-muted'
           }`}
           accessibilityRole="button"
@@ -141,7 +141,7 @@ export default function RoleBuilderScreen() {
             }
           }}
           disabled={totalPages <= 1}
-          className="min-h-touch flex-row items-center justify-center rounded-xl bg-muted px-3.5 active:opacity-80"
+          className="min-h-touch flex-row items-center justify-center rounded-full bg-muted px-4 active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel="Current page"
         >
@@ -153,7 +153,7 @@ export default function RoleBuilderScreen() {
         <TouchableOpacity
           onPress={() => { if (currentPage < totalPages) setCurrentPage(currentPage + 1); }}
           disabled={currentPage >= totalPages || isLoading}
-          className={`min-h-touch flex-row items-center gap-1 rounded-xl border border-input bg-card px-3.5 ${
+          className={`min-h-touch flex-row items-center gap-1 rounded-full bg-card px-4 shadow-xs ${
             currentPage >= totalPages || isLoading ? 'opacity-40' : 'active:bg-muted'
           }`}
           accessibilityRole="button"

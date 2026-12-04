@@ -309,14 +309,14 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
       {/* 4. Context Specifications Row */}
       <View className="flex-row flex-wrap items-center gap-1.5 px-4 pb-1 pt-3">
         {/* Audience Pill */}
-        <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+        <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
           <Icon as={Users} size={12} className="text-muted-foreground" />
           <Text className="text-2xs font-medium text-foreground">{audienceLabel}</Text>
         </View>
 
         {/* Expiry Pill */}
         {expiryCountdown && (
-          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Icon as={Clock} size={12} className="text-muted-foreground" />
             <Text className="text-2xs font-medium text-foreground">
               {expiryCountdown}
@@ -351,7 +351,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
 
         {/* Documents Pill */}
         {notice.attachments?.length > 0 && (
-          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Icon as={FileText} size={12} className="text-muted-foreground" />
             <Text className="text-2xs font-medium text-foreground">
               {t('doc_count', '{{count}} Doc', { count: notice.attachments.length })}
@@ -421,7 +421,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
                 onPress(notice);
               }
             }}
-            className="w-full rounded-xl"
+            className="w-full"
             textClassName="text-xs"
             adjustsFontSizeToFit
             accessibilityLabel="Acknowledge notice"
@@ -434,7 +434,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
             size="sm"
             rightIcon={ViewIcon}
             onPress={() => onPress(notice)}
-            className="w-full rounded-xl"
+            className="w-full"
             textClassName="text-xs"
             adjustsFontSizeToFit
             accessibilityLabel="View full announcement"

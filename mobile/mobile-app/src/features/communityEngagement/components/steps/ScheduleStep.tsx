@@ -160,7 +160,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
 
         {/* Notice Pinning Card */}
         {isNotice && (
-          <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-2 mt-2">
+          <View className="rounded-3xl bg-card p-4 shadow-sm gap-2 mt-2">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
                 <View className="h-11 w-11 rounded-xl bg-warning-soft items-center justify-center shrink-0">

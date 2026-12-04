@@ -5,6 +5,7 @@
  * pricing snapshot, and cancellation action.
  */
 
+import { EnterView } from '@/lib/theme';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
 import { Calendar, Users, Clock, Building2, MapPin, AlertCircle, Ban, CalendarClock } from 'lucide-react-native';
@@ -131,7 +132,7 @@ export function ResidentReservationDetailView({
       contentContainerClassName="px-4 pt-4 pb-28 gap-4"
     >
       {/* 1. Hero Header Card */}
-      <View className="bg-card p-5 rounded-3xl gap-2 shadow-sm">
+      <EnterView index={0} className="gap-2 rounded-3xl bg-card p-5 shadow-sm">
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1 gap-1">
             <Text className="font-bold text-xl text-foreground" numberOfLines={2}>
@@ -154,7 +155,7 @@ export function ResidentReservationDetailView({
             variant={getBookingStatusVariant(reservation.bookingStatus)}
           />
         </View>
-      </View>
+      </EnterView>
 
       {/* Staff review (no-show, unpaid balance, overdue return) */}
       {review ? (
@@ -201,109 +202,113 @@ export function ResidentReservationDetailView({
       </View>
 
       {/* 3. Authoritative Lifecycle States (Five Orthogonal Dimensions) */}
-      <DetailSection
-        title="Authoritative Lifecycle States"
-        iconName="ShieldCheck"
-      >
-        <DetailRow
-          label={t('booking_status', 'Booking Status')}
-          value={
-            <StatusBadge
-              label={formatBookingStatusLabel(reservation.bookingStatus)}
-              variant={getBookingStatusVariant(reservation.bookingStatus)}
-            />
-          }
-        />
-        <DetailRow
-          label={t('payment_status', 'Payment Status')}
-          value={
-            <StatusBadge
-              label={formatPaymentStatusLabel(reservation.paymentStatus)}
-              variant={getPaymentStatusVariant(reservation.paymentStatus)}
-            />
-          }
-        />
-        <DetailRow
-          label={t('approval_status', 'Approval Status')}
-          value={
-            <StatusBadge
-              label={formatApprovalStatusLabel(reservation.approvalStatus)}
-              variant={getApprovalStatusVariant(reservation.approvalStatus)}
-            />
-          }
-        />
-        <DetailRow
-          label={t('access_status', 'Access Status')}
-          value={
-            <StatusBadge
-              label={formatAccessStatusLabel(reservation.accessStatus)}
-              variant={getAccessStatusVariant(reservation.accessStatus)}
-            />
-          }
-        />
-        <DetailRow
-          label={t('completion_status', 'Completion Status')}
-          value={
-            <StatusBadge
-              label={formatCompletionStatusLabel(reservation.completionStatus)}
-              variant={getCompletionStatusVariant(reservation.completionStatus)}
-            />
-          }
-          isLast={!reservation.rejectionReason && !reservation.cancellationReason}
-        />
-        {reservation.rejectionReason ? (
+      <EnterView index={1}>
+        <DetailSection
+          title="Authoritative Lifecycle States"
+          iconName="ShieldCheck"
+        >
           <DetailRow
-            label="Rejection Reason"
-            value={reservation.rejectionReason}
-            isLast={!reservation.cancellationReason}
+            label={t('booking_status', 'Booking Status')}
+            value={
+              <StatusBadge
+                label={formatBookingStatusLabel(reservation.bookingStatus)}
+                variant={getBookingStatusVariant(reservation.bookingStatus)}
+              />
+            }
           />
-        ) : null}
-        {reservation.cancellationReason ? (
           <DetailRow
-            label="Cancellation Reason"
-            value={reservation.cancellationReason}
-            isLast={true}
+            label={t('payment_status', 'Payment Status')}
+            value={
+              <StatusBadge
+                label={formatPaymentStatusLabel(reservation.paymentStatus)}
+                variant={getPaymentStatusVariant(reservation.paymentStatus)}
+              />
+            }
           />
-        ) : null}
-      </DetailSection>
+          <DetailRow
+            label={t('approval_status', 'Approval Status')}
+            value={
+              <StatusBadge
+                label={formatApprovalStatusLabel(reservation.approvalStatus)}
+                variant={getApprovalStatusVariant(reservation.approvalStatus)}
+              />
+            }
+          />
+          <DetailRow
+            label={t('access_status', 'Access Status')}
+            value={
+              <StatusBadge
+                label={formatAccessStatusLabel(reservation.accessStatus)}
+                variant={getAccessStatusVariant(reservation.accessStatus)}
+              />
+            }
+          />
+          <DetailRow
+            label={t('completion_status', 'Completion Status')}
+            value={
+              <StatusBadge
+                label={formatCompletionStatusLabel(reservation.completionStatus)}
+                variant={getCompletionStatusVariant(reservation.completionStatus)}
+              />
+            }
+            isLast={!reservation.rejectionReason && !reservation.cancellationReason}
+          />
+          {reservation.rejectionReason ? (
+            <DetailRow
+              label="Rejection Reason"
+              value={reservation.rejectionReason}
+              isLast={!reservation.cancellationReason}
+            />
+          ) : null}
+          {reservation.cancellationReason ? (
+            <DetailRow
+              label="Cancellation Reason"
+              value={reservation.cancellationReason}
+              isLast={true}
+            />
+          ) : null}
+        </DetailSection>
+      </EnterView>
 
       {/* 4. Reservation Details */}
-      <DetailSection
-        title="Reservation Details"
-        iconName="Calendar"
-      >
-        <DetailRow label="Start Time" value={startFormatted} />
-        <DetailRow label="End Time" value={endFormatted} />
-        {durationText ? <DetailRow label="Duration" value={durationText} /> : null}
-        <DetailRow label="Headcount" value={`${reservation.headcount} Guests`} />
-        <DetailRow label="Quantity" value={`${reservation.quantity} Units`} />
-        {reservation.userName ? (
-          <DetailRow label="Reserved For" value={reservation.userName} />
-        ) : null}
-        {reservation.unitId ? (
-          <DetailRow label="Unit / Villa" value={reservation.unitId} />
-        ) : null}
-        {reservation.notes ? (
-          <DetailRow label="Notes" value={reservation.notes} isLast={!reservation.guests || reservation.guests.length === 0} />
-        ) : null}
+      <EnterView index={2}>
+        <DetailSection
+          title="Reservation Details"
+          iconName="Calendar"
+        >
+          <DetailRow label="Start Time" value={startFormatted} />
+          <DetailRow label="End Time" value={endFormatted} />
+          {durationText ? <DetailRow label="Duration" value={durationText} /> : null}
+          <DetailRow label="Headcount" value={`${reservation.headcount} Guests`} />
+          <DetailRow label="Quantity" value={`${reservation.quantity} Units`} />
+          {reservation.userName ? (
+            <DetailRow label="Reserved For" value={reservation.userName} />
+          ) : null}
+          {reservation.unitId ? (
+            <DetailRow label="Unit / Villa" value={reservation.unitId} />
+          ) : null}
+          {reservation.notes ? (
+            <DetailRow label="Notes" value={reservation.notes} isLast={!reservation.guests || reservation.guests.length === 0} />
+          ) : null}
 
-        {/* Guest Information */}
-        {reservation.guests && reservation.guests.length > 0 ? (
-          <View className="mt-2 pt-2 border-t border-border/50 gap-1.5">
-            <Text variant="muted" className="text-xs font-semibold text-foreground">
-              Registered Guests ({reservation.guests.length}):
-            </Text>
-            {reservation.guests.map((guest, idx) => (
-              <View key={idx} className="flex-row items-center justify-between py-1">
-                <Text className="text-xs font-medium text-foreground">{guest.name}</Text>
-                {guest.phone ? (
-                  <Text variant="muted" className="text-xs text-muted-foreground">{guest.phone}</Text>
-                ) : null}
-              </View>
-            ))}
-          </View>
-        ) : null}
-      </DetailSection>
+          {/* Guest Information */}
+          {reservation.guests && reservation.guests.length > 0 ? (
+            <View className="mt-2 pt-2 border-t border-border/50 gap-1.5">
+              <Text variant="muted" className="text-xs font-semibold text-foreground">
+                Registered Guests ({reservation.guests.length}):
+              </Text>
+              {reservation.guests.map((guest, idx) => (
+                <View key={idx} className="flex-row items-center justify-between py-1">
+                  <Text className="text-xs font-medium text-foreground">{guest.name}</Text>
+                  {guest.phone ? (
+                    <Text variant="muted" className="text-xs text-muted-foreground">{guest.phone}</Text>
+                  ) : null}
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </DetailSection>
+      </EnterView>
 
 
       {/* 6. Change time / Cancellation actions */}

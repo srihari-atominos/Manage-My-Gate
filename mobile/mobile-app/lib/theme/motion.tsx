@@ -33,7 +33,7 @@ export function timing(duration: number = motion.duration.base) {
  * `index` staggers siblings (list rows, dashboard sections).
  * With Reduce Motion on, Reanimated skips these and renders the final state.
  */
-export const enter = {
+const presets = {
   fade: (index = 0) =>
     FadeIn.duration(motion.duration.base)
       .delay(index * motion.duration.stagger)
@@ -59,6 +59,30 @@ export const enter = {
       .delay(index * motion.duration.stagger)
       .reduceMotion(ReduceMotion.System),
 };
+
+type EnterPreset = keyof typeof presets;
+
+/**
+ * Builds a preset defensively: environments with a partial Reanimated (some
+ * Jest mocks) lack the chained builder methods. There the entrance is simply
+ * skipped, which renders the final state.
+ */
+function safePreset(name: EnterPreset) {
+  return (index = 0) => {
+    try {
+      return presets[name](index);
+    } catch {
+      return undefined;
+    }
+  };
+}
+
+export const enter = {
+  fade: safePreset('fade'),
+  rise: safePreset('rise'),
+  drop: safePreset('drop'),
+  pop: safePreset('pop'),
+} as const;
 
 /**
  * Press-scale feedback. Returns handlers to spread on a Pressable and an

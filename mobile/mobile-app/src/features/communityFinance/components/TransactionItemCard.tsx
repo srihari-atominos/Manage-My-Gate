@@ -79,7 +79,7 @@ export const TransactionItemCard: React.FC<TransactionItemCardProps> = ({
 
           {/* Description & Metadata */}
           <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {transaction.description || (isIncome ? 'Payment Receipt' : 'Expense Payment')}
             </Text>
 

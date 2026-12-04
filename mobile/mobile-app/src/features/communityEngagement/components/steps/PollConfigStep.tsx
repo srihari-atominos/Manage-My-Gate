@@ -97,7 +97,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Dynamic Options List */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
+        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="text-sm font-bold text-foreground">
               Options ({options.length}/10)
@@ -146,7 +146,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Choice Type (Single vs Multi) */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
+        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <CheckSquare size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Selection Format</Text>
@@ -219,7 +219,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Voting Mode (User vs Unit) */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
+        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <Users size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Voting Mode</Text>
@@ -277,7 +277,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Results Visibility */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
+        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <Eye size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Results Visibility</Text>
@@ -319,7 +319,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Quorum Percentage Presets */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs gap-3">
+        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <Percent size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Minimum Quorum</Text>
@@ -359,7 +359,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Anonymous Ballot Toggle */}
-        <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View className="rounded-3xl bg-card p-4 shadow-sm">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
               <View className="h-11 w-11 rounded-xl bg-info-soft items-center justify-center shrink-0">

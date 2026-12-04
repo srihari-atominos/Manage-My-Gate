@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { CalendarCheck } from 'lucide-react-native';
 import Animated from 'react-native-reanimated';
-import { enter, sizes, useResponsive } from '@/lib/theme';
+import { EnterView, enter, sizes, useResponsive } from '@/lib/theme';
 
 import { useResidentAmenities } from '@/src/features/amenities/hooks/useResidentAmenities';
 import { ResidentAmenityDetailSheet } from '@/src/features/amenities/components/ResidentAmenityDetailSheet';
@@ -114,7 +114,7 @@ export default function DiscoverAmenitiesScreen() {
   };
 
   const renderHeader = () => (
-    <View className="mb-3 gap-3">
+    <EnterView index={0} className="mb-3 gap-3">
       {/* Unified Search & Exact v2 Archetype Filter Bar */}
       <SearchFilterBar
         searchValue={searchQuery}
@@ -148,7 +148,7 @@ export default function DiscoverAmenitiesScreen() {
           ) : null}
         </View>
       ) : null}
-    </View>
+    </EnterView>
   );
 
   const renderAmenityCard = (item: AmenityFacility) => (

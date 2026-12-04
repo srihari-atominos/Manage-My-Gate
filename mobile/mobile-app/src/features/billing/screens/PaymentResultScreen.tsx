@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { EnterView } from '@/lib/theme';
 import { View, ScrollView, Share, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -215,6 +216,7 @@ export function PaymentResultScreen() {
         {/* Scrollable Receipt Body with pb-32 Bottom Clearance */}
         <ScrollView className="flex-1" contentContainerClassName="p-4 gap-4 pb-8 w-full max-w-[752px] self-center">
           {/* Domain Hero Outcome Card */}
+          <EnterView index={0} variant="pop">
           <PaymentResultHeroCard
             status={status}
             amount={totalDue}
@@ -225,8 +227,10 @@ export function PaymentResultScreen() {
             reference={refStr}
             rejectionReason={(invoice as any)?.rejectionReason || (invoice as any)?.offlinePayment?.rejectionReason}
           />
+          </EnterView>
 
           {/* Payment Summary Details Section */}
+          <EnterView index={1}>
           <DetailSection title="Transaction Details">
             <DetailRow label="Invoice Number" value={invNo} copyable />
             <DetailRow label="Unit & Period" value={`${unitStr} (${periodStr})`} />
@@ -244,6 +248,7 @@ export function PaymentResultScreen() {
               isLast
             />
           </DetailSection>
+          </EnterView>
         </ScrollView>
 
         {/* Sticky Bottom Completion CTAs */}

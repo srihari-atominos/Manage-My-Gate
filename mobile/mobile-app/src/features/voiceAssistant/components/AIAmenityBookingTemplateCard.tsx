@@ -169,7 +169,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
 
   const chipBase = 'min-h-[36px] justify-center rounded-full border px-3.5';
   const chipIdle = 'bg-card border-border active:bg-muted';
-  const chipSelected = 'bg-foreground border-foreground';
+  const chipSelected = 'bg-primary border-primary';
   const sectionLabel = 'text-2xs font-bold uppercase tracking-wider text-foreground';
   const fieldCaption = 'text-2xs font-semibold uppercase text-muted-foreground';
   const inputClass = 'min-h-touch rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground';
@@ -185,7 +185,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
           <Icon as={Calendar} size={20} className="text-primary" />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-base font-bold tracking-tight text-foreground" numberOfLines={2}>
+          <Text skipTranslate className="text-base font-bold tracking-tight text-foreground" numberOfLines={2}>
             {template.amenityName}
           </Text>
           <View className="mt-1 flex-row flex-wrap items-center gap-1.5">
@@ -196,14 +196,14 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 size="sm"
               />
             )}
-            <Text className="text-2xs font-medium text-muted-foreground">
+            <Text skipTranslate className="text-2xs font-medium text-muted-foreground">
               {template.operatingHours || '06:00 - 22:00'} • Max {maxCapacity} users
             </Text>
           </View>
         </View>
         <View className="shrink-0 items-end">
-          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">Rate</Text>
-          <Text className="text-sm font-bold text-success">
+          <Text skipTranslate className="text-micro font-bold uppercase tracking-widest text-muted-foreground">Rate</Text>
+          <Text skipTranslate className="text-sm font-bold text-success">
             {priceDisplay}
           </Text>
         </View>
@@ -216,11 +216,11 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         <View className="flex-row items-center justify-between gap-2">
           <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
             <Icon as={Calendar} size={16} className="text-primary" />
-            <Text className={sectionLabel} numberOfLines={1}>
+            <Text skipTranslate className={sectionLabel} numberOfLines={1}>
               1. Date Selection
             </Text>
           </View>
-          <Text className="text-xs font-semibold text-primary-ink">
+          <Text skipTranslate className="text-xs font-semibold text-primary-ink">
             {customDate || selectedDate}
           </Text>
         </View>
@@ -238,8 +238,8 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 accessibilityState={{ selected: isSelected, disabled }}
                 className={`${chipBase} ${isSelected ? chipSelected : chipIdle}`}
               >
-                <Text
-                  className={`text-xs font-semibold ${isSelected ? 'text-background' : 'text-foreground'}`}
+                <Text skipTranslate
+                  className={`text-xs font-semibold ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`}
                 >
                   {preset}
                 </Text>
@@ -256,18 +256,18 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         <View className="flex-row items-center justify-between gap-2">
           <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
             <Icon as={Clock} size={16} className="text-primary" />
-            <Text className={sectionLabel} numberOfLines={1}>
+            <Text skipTranslate className={sectionLabel} numberOfLines={1}>
               2. Open Time Slots
             </Text>
           </View>
-          <Text className="text-2xs font-medium text-success">
+          <Text skipTranslate className="text-2xs font-medium text-success">
             ● Full Slots Hidden
           </Text>
         </View>
 
         {availableSlots.length === 0 ? (
           <View className="rounded-xl border border-warning/20 bg-warning-soft p-3">
-            <Text className="text-xs font-medium text-foreground">
+            <Text skipTranslate className="text-xs font-medium text-foreground">
               All slots for this facility on {selectedDate} are currently booked out. Please pick another date.
             </Text>
           </View>
@@ -286,16 +286,16 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                     isSelected ? chipSelected : chipIdle
                   }`}
                 >
-                  <Text
+                  <Text skipTranslate
                     className={`min-w-0 flex-1 text-xs font-semibold ${
-                      isSelected ? 'text-background' : 'text-foreground'
+                      isSelected ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                     numberOfLines={1}
                   >
                     {slot.label || `${slot.startTime} - ${slot.endTime}`}
                   </Text>
                   <View className="shrink-0 rounded-md bg-success-soft px-2 py-0.5">
-                    <Text className="text-2xs font-semibold text-success">
+                    <Text skipTranslate className="text-2xs font-semibold text-success">
                       {slot.badge || `${slot.remainingCapacity} spots left`}
                     </Text>
                   </View>
@@ -313,11 +313,11 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         <View className="flex-row items-center justify-between gap-2">
           <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
             <Icon as={Users} size={16} className="text-primary" />
-            <Text className={sectionLabel} numberOfLines={1}>
+            <Text skipTranslate className={sectionLabel} numberOfLines={1}>
               3. Participants (Max {maxCapacity})
             </Text>
           </View>
-          <Text className="text-xs font-semibold text-primary-ink">
+          <Text skipTranslate className="text-xs font-semibold text-primary-ink">
             {headcount} {headcount === 1 ? 'Player' : 'Players'}
           </Text>
         </View>
@@ -337,8 +337,8 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                   isSelected ? chipSelected : isExceeded ? 'opacity-40 bg-muted border-border' : chipIdle
                 }`}
               >
-                <Text
-                  className={`text-xs font-semibold ${isSelected ? 'text-background' : 'text-foreground'}`}
+                <Text skipTranslate
+                  className={`text-xs font-semibold ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`}
                 >
                   {cnt === 1 ? '1 Solo' : `${cnt} Players`}
                 </Text>
@@ -350,7 +350,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         {isOverSlotCapacity && (
           <View className="flex-row items-center gap-2 rounded-xl border border-warning/20 bg-warning-soft p-3">
             <Icon as={AlertCircle} size={16} className="text-warning" />
-            <Text className="flex-1 text-2xs font-medium text-foreground">
+            <Text skipTranslate className="flex-1 text-2xs font-medium text-foreground">
               Only {remainingForSlot} spot(s) remain for this slot. Please choose {remainingForSlot} or fewer.
             </Text>
           </View>
@@ -370,12 +370,12 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
         >
           <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
             <Icon as={Pencil} size={16} className="text-primary" />
-            <Text className={sectionLabel} numberOfLines={1}>
+            <Text skipTranslate className={sectionLabel} numberOfLines={1}>
               4. Custom Details & Notes
             </Text>
           </View>
           <View className="shrink-0 flex-row items-center gap-1">
-            <Text className="text-2xs font-semibold text-primary-ink">
+            <Text skipTranslate className="text-2xs font-semibold text-primary-ink">
               {isCustomEditExpanded ? 'Collapse' : 'Fill Custom'}
             </Text>
             <Icon as={isCustomEditExpanded ? ChevronUp : ChevronDown} size={16} className="text-primary" />
@@ -388,7 +388,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
             <View className="gap-1.5">
               <View className="flex-row items-center gap-1.5">
                 <Icon as={Calendar} size={14} className="text-muted-foreground" />
-                <Text className={fieldCaption}>
+                <Text skipTranslate className={fieldCaption}>
                   Custom Date (YYYY-MM-DD):
                 </Text>
               </View>
@@ -409,7 +409,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
             <View className="gap-1.5">
               <View className="flex-row items-center gap-1.5">
                 <Icon as={Clock} size={14} className="text-muted-foreground" />
-                <Text className={fieldCaption}>
+                <Text skipTranslate className={fieldCaption}>
                   Custom Start Time:
                 </Text>
               </View>
@@ -431,11 +431,11 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
               <View className="flex-row items-center justify-between gap-2">
                 <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
                   <Icon as={Users} size={14} className="text-muted-foreground" />
-                  <Text className={fieldCaption} numberOfLines={1}>
+                  <Text skipTranslate className={fieldCaption} numberOfLines={1}>
                     Custom Headcount:
                   </Text>
                 </View>
-                <Text className="text-2xs font-bold text-primary-ink">
+                <Text skipTranslate className="text-2xs font-bold text-primary-ink">
                   {headcount} / {remainingForSlot} spots
                 </Text>
               </View>
@@ -453,7 +453,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 </Pressable>
 
                 <View className="h-touch flex-1 items-center justify-center rounded-xl border border-input bg-card">
-                  <Text className="text-sm font-bold text-foreground">
+                  <Text skipTranslate className="text-sm font-bold text-foreground">
                     {headcount} {headcount === 1 ? 'person' : 'people'}
                   </Text>
                 </View>
@@ -478,7 +478,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
             <View className="gap-1.5">
               <View className="flex-row items-center gap-1.5">
                 <Icon as={FileText} size={14} className="text-muted-foreground" />
-                <Text className={`${fieldCaption} flex-1`}>
+                <Text skipTranslate className={`${fieldCaption} flex-1`}>
                   Booking Purpose / Special Request:
                 </Text>
               </View>
@@ -500,14 +500,14 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
       {/* 6. Pricing & Final Pay Page Notice (NO In-Chat Payment Options) */}
       <View className="gap-2.5">
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs font-medium text-muted-foreground">Estimated Fee:</Text>
-          <Text className="text-sm font-bold text-success">
+          <Text skipTranslate className="text-xs font-medium text-muted-foreground">Estimated Fee:</Text>
+          <Text skipTranslate className="text-sm font-bold text-success">
             {priceDisplay}
           </Text>
         </View>
         <View className="rounded-xl bg-secondary p-3">
-          <Text className="text-2xs font-medium leading-relaxed text-secondary-foreground">
-            💳 Payment method (<Text className="text-2xs font-semibold text-primary-ink">Digital Wallet</Text> or <Text className="text-2xs font-semibold text-primary-ink">Pay Online</Text>) will be chosen on the final payment page.
+          <Text skipTranslate className="text-2xs font-medium leading-relaxed text-secondary-foreground">
+            💳 Payment method (<Text skipTranslate className="text-2xs font-semibold text-primary-ink">Digital Wallet</Text> or <Text skipTranslate className="text-2xs font-semibold text-primary-ink">Pay Online</Text>) will be chosen on the final payment page.
           </Text>
         </View>
       </View>

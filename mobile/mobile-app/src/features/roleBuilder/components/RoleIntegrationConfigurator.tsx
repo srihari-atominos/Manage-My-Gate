@@ -71,14 +71,14 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
                 hitSlop={{ top: 4, bottom: 4 }}
                 className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
                   isSelected
-                    ? 'border-foreground bg-foreground'
+                    ? 'border-primary bg-primary'
                     : 'border-border bg-card'
                 }`}
               >
                 <Text className="text-xs">{provider.icon}</Text>
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-background' : 'text-foreground'
+                    isSelected ? 'text-primary-foreground' : 'text-muted-foreground'
                   }`}
                 >
                   {provider.name}

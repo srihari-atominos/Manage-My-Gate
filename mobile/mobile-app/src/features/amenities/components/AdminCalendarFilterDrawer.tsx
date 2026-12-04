@@ -1,3 +1,4 @@
+import { useTheme } from '@/lib/theme';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, TextInput as RNTextInput, Pressable, ScrollView, TouchableOpacity } from 'react-native';
 import { GlobalFilterPanel, FilterCategoryConfig } from '@/components/ui/GlobalFilterPanel';
@@ -42,6 +43,7 @@ export function AdminCalendarFilterDrawer({
   availableResources = [],
 }: AdminCalendarFilterDrawerProps) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
 
   const availabilityOptions = useMemo(() => [
     { id: 'ALL', label: t('all_availability', 'All Availability') },
@@ -196,7 +198,7 @@ export function AdminCalendarFilterDrawer({
             value={facilitySearch}
             onChangeText={setFacilitySearch}
             placeholder={t('search_facility_or_feature', 'Search facility or feature...')}
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={colors.subtle}
             className="h-full min-w-0 flex-1 p-0 font-sans text-xs font-medium text-foreground"
           />
           {facilitySearch ? (

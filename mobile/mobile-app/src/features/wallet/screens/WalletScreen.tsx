@@ -22,6 +22,7 @@ import { RazorpayCheckoutModal } from '@/src/features/billing/components/Razorpa
 import { WalletHeroCard } from '../components/WalletHeroCard';
 import { FinancialTransactionCard } from '@/src/features/billing/components/FinancialTransactionCard';
 import { useTranslation } from '@/src/utils/i18n';
+import { EnterView } from '@/lib/theme';
 
 export function WalletScreen() {
   const router = useRouter();
@@ -250,10 +251,10 @@ export function WalletScreen() {
             onRefresh={handleRefresh}
             loading={isLoading}
             ListHeaderComponent={
-              <View className="mb-3">
+              <EnterView index={0} className="mb-3">
                 {/* Gateway unconfigured notice */}
                 {!isGatewayReady && !isLoading ? (
-                  <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 mb-3 flex-row items-center">
+                  <View className="bg-warning-soft rounded-2xl p-4 mb-3 flex-row items-center">
                     <Icon as={AlertCircle} size={16} className="text-warning me-2.5 shrink-0" />
                     <Text className="text-xs text-foreground font-medium flex-1">
                       Online Top-Up Disabled: Community administrator has not configured Razorpay in the Integration Hub.
@@ -275,7 +276,7 @@ export function WalletScreen() {
                     Transaction Statement ({history.length})
                   </Text>
                 </View>
-              </View>
+              </EnterView>
             }
             emptyIcon="Receipt"
             emptyTitle="No Wallet Transactions Yet"
@@ -300,7 +301,7 @@ export function WalletScreen() {
                 </Text>
               </View>
               {!isGatewayReady ? (
-                <View className="bg-warning-soft border border-warning/20 rounded-xl p-3">
+                <View className="bg-warning-soft rounded-2xl p-3">
                   <Text className="text-xs text-foreground font-medium">
                     Online Top-Up Unavailable: Community management has not configured an online merchant account.
                   </Text>
@@ -410,7 +411,7 @@ export function WalletScreen() {
                 />
               ) : null}
 
-              <View className="bg-info-soft border border-info/20 rounded-xl p-3 flex-row items-start">
+              <View className="bg-info-soft rounded-2xl p-3 flex-row items-start">
                 <Icon as={RotateCcw} size={18} className="text-info mt-0.5 me-2.5 shrink-0" />
                 <View className="flex-1">
                   <Text className="font-semibold text-sm text-foreground mb-1">{t('refund_to_paid_account', 'Refund to your paid account')}</Text>

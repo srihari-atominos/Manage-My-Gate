@@ -41,7 +41,7 @@ export const StaffBannerCard: React.FC<StaffBannerCardProps> = ({
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="relative self-center overflow-hidden rounded-3xl border border-border/60 bg-card shadow-xs"
+          className="relative self-center overflow-hidden rounded-3xl bg-card shadow-sm"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_staff.png')}
@@ -58,7 +58,7 @@ export const StaffBannerCard: React.FC<StaffBannerCardProps> = ({
         <View className="mt-3 flex-row items-center justify-between gap-2">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/staff/my-staff' as any)}
-            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Household Staff"
           >
@@ -67,7 +67,7 @@ export const StaffBannerCard: React.FC<StaffBannerCardProps> = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/admin/staff/directory' as any)}
-            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Staff Directory"
           >
@@ -76,7 +76,7 @@ export const StaffBannerCard: React.FC<StaffBannerCardProps> = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/admin/staff/attendance' as any)}
-            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-2.5 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Staff Attendance"
           >

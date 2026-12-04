@@ -12,10 +12,12 @@ import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
-import { EnterView, PressableScale, sizes, useTheme } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
+import { EnterView, PressableScale, enter, sizes, useTheme } from '@/lib/theme';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
 import { type KPICardProps } from '@/components/ui/KPICard';
-import { SectionHeader } from '@/components/common/SectionHeader';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { ListCard } from '@/components/ui/ListCard';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { StatusVariant } from '@/components/ui/StatusBadge';
@@ -130,7 +132,7 @@ export function CommunityEngagementDashboardScreen() {
           <RefreshControl refreshing={isRefreshing} onRefresh={refreshDashboard} />
         }
       >
-        <ResponsiveContainer size="reading" className="gap-section pt-4">
+        <ResponsiveContainer size="reading" className="gap-4 pt-4">
           {/* Notice Board & Polls High-Resolution Feature Banner */}
           <EnterView index={0}>
             <NoticeBoardBannerCard showQuickPills={false} className="mb-0" />
@@ -146,21 +148,22 @@ export function CommunityEngagementDashboardScreen() {
           </EnterView>
 
           {/* 2. Quick Actions Row */}
-          <EnterView index={2} className="flex-row gap-3">
+          <EnterView index={2} className="flex-row rounded-3xl bg-card px-2 py-4 shadow-sm">
             <PressableScale
               onPress={() => router.navigate('/(resident)/community-engagement/ledger' as any)}
-              className="min-h-[112px] flex-1 justify-between rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+              scaleTo={0.94}
+              className="min-w-0 flex-1 items-center px-2"
               accessibilityRole="button"
               accessibilityLabel={t('manage_engagements')}
             >
-              <View className="mb-3 h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
-                <Icon as={FileText} size={20} className="text-primary" />
-              </View>
-              <View>
-                <Text className="text-sm font-bold leading-snug text-foreground" numberOfLines={2}>
+              <Animated.View entering={enter.pop(2)} className="mb-2 h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+                <Icon as={FileText} size={24} className="text-primary" />
+              </Animated.View>
+              <View className="items-center">
+                <Text className="text-center text-xs font-semibold leading-tight text-foreground" numberOfLines={2}>
                   {t('manage_engagements')}
                 </Text>
-                <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                   {t('manage_engagements_desc')}
                 </Text>
               </View>
@@ -168,18 +171,19 @@ export function CommunityEngagementDashboardScreen() {
 
             <PressableScale
               onPress={() => router.navigate('/(resident)/notices/active-board' as any)}
-              className="min-h-[112px] flex-1 justify-between rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+              scaleTo={0.94}
+              className="min-w-0 flex-1 items-center px-2"
               accessibilityRole="button"
               accessibilityLabel={t('resident_view')}
             >
-              <View className="mb-3 h-11 w-11 items-center justify-center rounded-xl bg-success-soft">
-                <Icon as={Users} size={20} className="text-success" />
-              </View>
-              <View>
-                <Text className="text-sm font-bold leading-snug text-foreground" numberOfLines={2}>
+              <Animated.View entering={enter.pop(3)} className="mb-2 h-14 w-14 items-center justify-center rounded-full bg-success-soft">
+                <Icon as={Users} size={24} className="text-success" />
+              </Animated.View>
+              <View className="items-center">
+                <Text className="text-center text-xs font-semibold leading-tight text-foreground" numberOfLines={2}>
                   {t('resident_view')}
                 </Text>
-                <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
+                <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={2}>
                   {t('resident_view_desc')}
                 </Text>
               </View>
@@ -187,12 +191,23 @@ export function CommunityEngagementDashboardScreen() {
           </EnterView>
 
           {/* 3. Recent Activity Section (Strict 3-Item Limit) */}
-          <EnterView index={3} className="gap-3">
-            <SectionHeader
-              title={t('recent_activity')}
-              actionLabel={t('see_all')}
-              onAction={() => router.navigate('/(resident)/community-engagement/ledger' as any)}
-            />
+          <EnterView index={3} className="rounded-3xl bg-card p-4 shadow-sm">
+            <View className="mb-1 flex-row items-center justify-between gap-3">
+              <Text
+                accessibilityRole="header"
+                className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground"
+                numberOfLines={1}
+              >
+                {t('recent_activity')}
+              </Text>
+              <Button
+                variant="link"
+                size="sm"
+                onPress={() => router.navigate('/(resident)/community-engagement/ledger' as any)}
+              >
+                {t('see_all')}
+              </Button>
+            </View>
 
             {recentEngagements.length === 0 && !loading ? (
               <EmptyState
@@ -202,8 +217,8 @@ export function CommunityEngagementDashboardScreen() {
                 className="py-6"
               />
             ) : (
-              <View className="gap-2.5">
-                {recentEngagements.map((item) => {
+              <View>
+                {recentEngagements.map((item, index) => {
                   const isNotice = item.type === 'NOTICE';
                   const subtitleDisplay = !isNotice
                     ? t('poll_subtitle_meta', {
@@ -236,6 +251,10 @@ export function CommunityEngagementDashboardScreen() {
                       timestamp={item.createdAt}
                       showChevron={true}
                       onPress={() => router.navigate(item.route as any)}
+                      className={cn(
+                        'mb-0 rounded-none bg-transparent px-0 py-3 shadow-none',
+                        index < recentEngagements.length - 1 && 'border-b border-border/60',
+                      )}
                     />
                   );
                 })}

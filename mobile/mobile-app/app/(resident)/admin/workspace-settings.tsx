@@ -6,6 +6,7 @@ import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { WorkspaceModulesForm } from '@/src/features/workspace/components/WorkspaceModulesForm';
 import { WorkspaceSettingsForm } from '@/src/features/workspace/components/WorkspaceSettingsForm';
 import { useTranslation } from '@/src/utils/i18n';
+import { EnterView } from '@/lib/theme';
 
 export default function WorkspaceSettingsScreen() {
   const { t } = useTranslation();
@@ -37,7 +38,9 @@ export default function WorkspaceSettingsScreen() {
         contentContainerStyle={{ paddingTop: 16, paddingBottom: 60 }}
       >
         <ResponsiveContainer size={activeTab === 'modules' ? 'reading' : 'form'}>
-          {activeTab === 'modules' ? <WorkspaceModulesForm /> : <WorkspaceSettingsForm />}
+          <EnterView key={activeTab} index={0}>
+            {activeTab === 'modules' ? <WorkspaceModulesForm /> : <WorkspaceSettingsForm />}
+          </EnterView>
         </ResponsiveContainer>
       </ScrollView>
     </ScreenShell>

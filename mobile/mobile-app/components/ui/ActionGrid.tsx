@@ -76,7 +76,7 @@ export function ActionGrid({
 
       {/* Icon grid: 3 columns on small phones, 4 on phones, more on tablets */}
       {filteredItems.length > 0 ? (
-        <View className="flex-row flex-wrap justify-start" style={{ marginHorizontal: -4, rowGap: 16 }}>
+        <View className="flex-row flex-wrap justify-start" style={{ rowGap: 16 }}>
           {filteredItems.map((item, index) => {
             const IconComp = item.iconName ? getLucideIcon(item.iconName) : Circle;
 
@@ -95,7 +95,7 @@ export function ActionGrid({
               <Animated.View
                 key={item.id}
                 entering={index <= 8 ? enter.pop(index) : undefined}
-                style={{ width: cellWidth, paddingHorizontal: 4 }}
+                style={{ width: cellWidth, paddingHorizontal: 1 }}
               >
                 <PressableScale
                   scaleTo={0.9}
@@ -150,7 +150,7 @@ export function ActionGrid({
                     numberOfLines={2}
                     adjustsFontSizeToFit
                     minimumFontScale={0.85}
-                    className="w-full text-center text-xs font-semibold text-foreground"
+                    className="w-full text-center text-xs font-semibold leading-4 tracking-tight text-foreground"
                   >
                     {displayName}
                   </Text>

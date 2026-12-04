@@ -183,8 +183,10 @@ export default function NoticeDashboardScreen() {
                     priority={activity.priority || 'Normal'}
                     status={activity.status || 'Active'}
                     createdAt={activity.createdAt || activity.date}
-                    variant="row"
-                    isLastItem={index === Math.min(recentActivity.length, 3) - 1}
+                    variant="card"
+                    className={`mb-0 rounded-none bg-transparent px-0 py-3 shadow-none ${
+                      index === Math.min(recentActivity.length, 3) - 1 ? '' : 'border-b border-border/60'
+                    }`}
                     onPress={() => router.navigate({
                       pathname: '/(resident)/notices/[id]',
                       params: { id: activity.id || activity._id }

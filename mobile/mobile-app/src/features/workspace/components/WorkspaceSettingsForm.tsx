@@ -90,7 +90,7 @@ export const WorkspaceSettingsForm = () => {
   }
 
   return (
-    <View className="gap-5">
+    <View className="gap-5 rounded-3xl bg-card p-4 shadow-sm">
       <View>
         <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">General Information</Text>
         <Text className="mt-1 text-xs font-medium text-muted-foreground">Update your community's primary details and branding.</Text>

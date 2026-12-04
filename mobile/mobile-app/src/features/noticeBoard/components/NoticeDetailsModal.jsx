@@ -92,7 +92,7 @@ export function NoticeDetailsModal({
             <View className="flex-row items-center justify-between">
               <View className="me-2 flex-1 flex-row items-center gap-1.5">
                 {isPinned && (
-                  <View className="flex-row items-center gap-1 rounded-md bg-primary/15 px-2 py-1">
+                  <View className="flex-row items-center gap-1 rounded-full bg-primary/15 px-2 py-1">
                     <Pin size={12} color={colors.primary} />
                     <Text className="text-2xs font-bold text-primary-ink">{t('pinned', 'PINNED')}</Text>
                   </View>
@@ -256,7 +256,7 @@ export function NoticeDetailsModal({
                 params: { id: notice._id },
               });
             }}
-            className="flex-row items-center justify-center gap-2 rounded-xl"
+            className="flex-row items-center justify-center gap-2"
             accessibilityLabel="View Full Screen Notice"
           >
             <Text className="text-sm font-semibold text-foreground">{t('open_fullscreen_notice', 'Open Full Screen Notice')}</Text>

@@ -89,7 +89,7 @@ export function PollVotingSection({
   };
 
   return (
-    <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
       <View className="mb-4">
         <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
           {t('cast_your_vote', 'Cast Your Vote')}

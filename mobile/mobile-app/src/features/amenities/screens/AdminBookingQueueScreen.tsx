@@ -5,6 +5,8 @@
  * with the refund shown first.
  */
 
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme';
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -101,7 +103,15 @@ export function AdminBookingQueueScreen() {
         <PaginatedList<AmenityReservation>
           data={queue.items}
           keyExtractor={(item) => item._id}
-          renderItem={(item) => <AdminBookingQueueCard key={item._id} reservation={item} onPress={queue.select} />}
+          renderItem={(item, index) =>
+            index <= 8 ? (
+              <Animated.View key={item._id} entering={enter.rise(index)}>
+                <AdminBookingQueueCard reservation={item} onPress={queue.select} />
+              </Animated.View>
+            ) : (
+              <AdminBookingQueueCard key={item._id} reservation={item} onPress={queue.select} />
+            )
+          }
           pagination={queue.pagination}
           onLoadMore={queue.loadMore}
           onRefresh={queue.refresh}
@@ -109,7 +119,7 @@ export function AdminBookingQueueScreen() {
           loading={queue.loading}
           paginationSummary
           ListHeaderComponent={
-            <View className="mb-3 gap-3">
+            <EnterView index={0} className="mb-3 gap-3">
               <KPIRow
                 layout="grid"
                 className="px-0"
@@ -151,7 +161,7 @@ export function AdminBookingQueueScreen() {
               {queue.error ? (
                 <ErrorBanner message={queue.error} onDismiss={queue.clearError} onRetry={queue.refresh} />
               ) : null}
-            </View>
+            </EnterView>
           }
           emptyIcon="CalendarCheck"
           emptyTitle={t('amenity_admin_empty_title', 'Nothing here')}

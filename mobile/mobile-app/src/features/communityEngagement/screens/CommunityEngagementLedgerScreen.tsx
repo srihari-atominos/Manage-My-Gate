@@ -19,7 +19,8 @@ import {
 import * as noticeBoardService from '@/src/features/noticeBoard/services/noticeBoardService';
 import { pollApi } from '@/src/features/poll/services/pollApi';
 import { useTranslation } from '@/src/utils/i18n';
-import { contentWidth, sizes, useResponsive } from '@/lib/theme';
+import Animated from 'react-native-reanimated';
+import { contentWidth, sizes, useResponsive, EnterView, enter } from '@/lib/theme';
 
 const DEFAULT_FILTERS: CommunityEngagementFilterValues = {
   datePreset: 'ALL_TIME',
@@ -410,7 +411,7 @@ export function CommunityEngagementLedgerScreen() {
           </View>
         ) : null}
 
-        <View className="w-full self-center" style={feedWidthStyle}>
+        <EnterView index={0} className="w-full self-center" style={feedWidthStyle}>
           {/* 1. Search Bar First */}
           <SearchFilterBar
             searchValue={searchInput}
@@ -431,7 +432,7 @@ export function CommunityEngagementLedgerScreen() {
             noticeCount={rawNotices.length}
             pollCount={rawPolls.length}
           />
-        </View>
+        </EnterView>
 
         {/* 3. Paginated Record Feed */}
         <PaginatedList<EngagementCardItem>
@@ -451,12 +452,16 @@ export function CommunityEngagementLedgerScreen() {
           keyExtractor={(item) => `${item.type}-${item.id}`}
           contentContainerClassName="w-full self-center px-4 pt-2 gap-3"
           contentContainerStyle={[{ paddingBottom: sizes.bottomNavClearance }, feedWidthStyle]}
-          renderItem={(item) => (
-            <EngagementCard
+          renderItem={(item, index) => (
+            <Animated.View
               key={`${item.type}-${item.id}`}
-              item={item}
-              onPress={() => setSelectedItem(item)}
-            />
+              entering={index <= 8 ? enter.rise(index) : undefined}
+            >
+              <EngagementCard
+                item={item}
+                onPress={() => setSelectedItem(item)}
+              />
+            </Animated.View>
           )}
         />
 

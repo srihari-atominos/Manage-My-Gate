@@ -33,7 +33,7 @@ export const WorkspaceModulesForm = () => {
 
   return (
     <View className="gap-4 pb-8">
-      <View>
+      <View className="px-1">
         <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">Active Modules</Text>
         <Text className="mt-1 text-xs font-medium text-muted-foreground">
           Enable or disable high-level features for your community workspace.
@@ -53,7 +53,7 @@ export const WorkspaceModulesForm = () => {
         </TouchableOpacity>
       ) : null}
 
-      <View className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+      <View className="overflow-hidden rounded-3xl bg-card shadow-sm">
         {allModules.length === 0 && !loading && (
           <View className="items-center p-8">
             <Text className="text-center text-sm font-medium text-muted-foreground">No modules available.</Text>
@@ -93,15 +93,15 @@ export const WorkspaceModulesForm = () => {
               accessibilityState={{ checked: !!module.enabled, disabled: saving }}
               accessibilityLabel={module.moduleName}
               className={`min-h-[64px] flex-row items-center justify-between px-4 py-3 ${
-                index > 0 ? 'border-t border-border' : ''
+                index > 0 ? 'border-t border-border/60' : ''
               }`}
             >
               <View className="min-w-0 flex-1 flex-row items-center gap-3 pe-3">
-                <View className={`h-11 w-11 shrink-0 items-center justify-center rounded-xl ${colorBg}`}>
+                <View className={`h-11 w-11 shrink-0 items-center justify-center rounded-full ${colorBg}`}>
                   <FeatureIcon iconName={iconName} size={20} color={colorIcon} />
                 </View>
                 <View className="min-w-0 flex-1">
-                  <Text className={`text-sm font-semibold ${module.enabled ? 'text-foreground' : 'text-muted-foreground'}`} numberOfLines={1}>
+                  <Text className={`text-sm font-bold ${module.enabled ? 'text-foreground' : 'text-muted-foreground'}`} numberOfLines={1}>
                     {module.moduleName}
                   </Text>
                   <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>

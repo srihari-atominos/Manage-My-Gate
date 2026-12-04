@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { View, Alert } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSelector } from 'react-redux';
+import { EnterView, enter } from '@/lib/theme';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
@@ -196,7 +198,7 @@ function AdminGateLogsContent() {
   };
 
   const renderHeader = () => (
-    <View className="gap-3 mb-3">
+    <EnterView index={0} className="gap-3 mb-1">
       {/* Search & Filter Bar with Uniform Horizontal Status Pills */}
       <SearchFilterBar
         searchValue={search}
@@ -226,7 +228,7 @@ function AdminGateLogsContent() {
           className="my-1"
         />
       )}
-    </View>
+    </EnterView>
   );
 
   return (
@@ -257,15 +259,25 @@ function AdminGateLogsContent() {
           emptyIcon="ClipboardList"
           emptyTitle={t('no_audit_logs_found', 'No Audit Logs Found')}
           emptySubtitle={t('no_visitor_entry_exit_records_match_your_filt', 'No visitor entry/exit records match your filter criteria.')}
-          contentContainerClassName="px-4 pt-2 pb-28"
-          renderItem={(log) => (
-            <AdminGateLogCard
-              key={log._id}
-              log={log}
-              onForceCheckout={handleOpenForceCheckout}
-              onPress={handleOpenDetails}
-            />
-          )}
+          contentContainerClassName="px-4 pt-4 pb-28 gap-3"
+          renderItem={(log, index) => {
+            const card = (
+              <AdminGateLogCard
+                key={log._id}
+                log={log}
+                onForceCheckout={handleOpenForceCheckout}
+                onPress={handleOpenDetails}
+              />
+            );
+            // Only the first rows animate in; later rows of the paginated list render immediately.
+            return index <= 8 ? (
+              <Animated.View key={log._id} entering={enter.rise(index)}>
+                {card}
+              </Animated.View>
+            ) : (
+              card
+            );
+          }}
         />
       </View>
 

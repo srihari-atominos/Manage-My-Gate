@@ -109,13 +109,12 @@ export const GuardVillaDirectoryView: React.FC = () => {
             accessibilityState={{ selected: statusFilter === st }}
             className={`min-h-touch px-3.5 py-2 rounded-full border items-center justify-center ${
               statusFilter === st
-                ? 'bg-foreground border-foreground'
-                : 'bg-card border-border'
+                ? 'bg-primary border-primary'
+                : 'bg-card border-transparent shadow-xs'
             }`}
           >
             <Text
-              className={`text-xs font-semibold ${
-                statusFilter === st ? 'text-background' : 'text-foreground'
+              className={`text-xs font-bold ${statusFilter === st ? 'text-primary-foreground' : 'text-muted-foreground'
               }`}
             >
               {st === 'ALL' ? t('all_units', 'All Units') : st === 'Occupied' ? t('occupied', 'Occupied') : t('vacant', 'Vacant')}

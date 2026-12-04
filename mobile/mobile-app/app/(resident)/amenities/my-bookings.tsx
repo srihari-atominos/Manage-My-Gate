@@ -4,6 +4,8 @@
  * Consumes Phase 6C.1 useResidentReservations foundation and preserves the five orthogonal backend status dimensions.
  */
 
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { useRouter, Redirect } from 'expo-router';
@@ -111,7 +113,7 @@ export default function MyBookingsScreen() {
     }
   };
 
-  const renderReservationItem = (item: AmenityReservation) => (
+  const renderReservationCard = (item: AmenityReservation) => (
     <ResidentReservationCard
       key={`${item._id}-${language}`}
       reservation={item}
@@ -122,8 +124,16 @@ export default function MyBookingsScreen() {
     />
   );
 
+  // Only the first screenful animates in; later rows render immediately.
+  const renderReservationItem = (item: AmenityReservation, index: number) =>
+    index <= 8 ? (
+      <Animated.View entering={enter.rise(index)}>{renderReservationCard(item)}</Animated.View>
+    ) : (
+      renderReservationCard(item)
+    );
+
   const renderHeader = () => (
-    <View className="gap-3 mb-3">
+    <EnterView index={0} className="mb-3 gap-3">
       {/* Real-Time Keyword Search Bar & Moveable Slide Status Filter */}
       <SearchFilterBar
         searchValue={searchQuery}
@@ -135,7 +145,7 @@ export default function MyBookingsScreen() {
         variant="default"
         className="px-0 py-0 border-0"
       />
-    </View>
+    </EnterView>
   );
 
   return (

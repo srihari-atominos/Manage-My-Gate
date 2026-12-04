@@ -100,7 +100,7 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
 
   const columns = responsive.columns({ phone: 3, tablet: 4, tabletLandscape: 6 });
   const tileClass =
-    'min-h-[104px] items-center justify-center rounded-2xl border border-border/60 bg-card p-3 shadow-xs';
+    'min-h-[104px] items-center justify-center rounded-2xl bg-card p-3 shadow-xs';
   const tileLabelClass = 'text-center text-2xs font-semibold text-foreground';
 
   return (
@@ -123,7 +123,7 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
                 accessibilityLabel={displayName}
                 className={tileClass}
               >
-                <View className={`mb-2 h-11 w-11 items-center justify-center rounded-xl ${item.colorBg}`}>
+                <View className={`mb-2 h-11 w-11 items-center justify-center rounded-full ${item.colorBg}`}>
                   <IconComp size={20} color={item.colorIcon} />
                 </View>
 
@@ -142,7 +142,7 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
               accessibilityLabel={t('feedback', 'Feedback')}
               className={tileClass}
             >
-              <View className="mb-2 h-11 w-11 items-center justify-center rounded-xl bg-danger-soft">
+              <View className="mb-2 h-11 w-11 items-center justify-center rounded-full bg-danger-soft">
                 <LucideIcons.MessageSquare size={20} color={colors.danger} />
               </View>
 

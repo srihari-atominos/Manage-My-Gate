@@ -32,7 +32,8 @@ describe('Button (Common)', () => {
     const button = getByRole('button', { name: 'Submitting application' });
     expect(button.props.accessibilityState).toEqual({ disabled: true, busy: true });
     // common/Button is the canonical ui/button: loading shows the shared AppLoader.
-    expect(getByRole('progressbar')).toBeTruthy();
+    // The loader fades in after a short delay, so it starts at opacity 0.
+    expect(getByRole('progressbar', { includeHiddenElements: true })).toBeTruthy();
 
     fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();

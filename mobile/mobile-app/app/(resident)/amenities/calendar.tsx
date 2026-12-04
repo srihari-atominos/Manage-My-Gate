@@ -98,19 +98,15 @@ export default function ResidentAmenityCalendarScreen() {
         activeOpacity={isAvailable ? 0.7 : 1}
         accessibilityRole="button"
         accessibilityLabel={`Slot ${slot.startTime} to ${slot.endTime}${isAvailable ? ', available, tap to book' : ', unavailable'}`}
-        className={`flex-row items-center justify-between p-3 rounded-2xl border mb-2 ${
-          isSelected
-            ? 'bg-primary border-primary'
-            : isAvailable
-            ? 'bg-card border-border active:bg-muted/60'
-            : 'bg-muted/30 border-border/40 opacity-60'
+        className={`mb-2 min-h-touch flex-row items-center justify-between rounded-2xl p-3 ${
+          isSelected ? 'bg-primary' : isAvailable ? 'bg-muted active:opacity-80' : 'bg-muted opacity-60'
         }`}
       >
         {/* Time Window + Fee */}
         <View className="flex-row items-center gap-2.5">
           <View
-            className={`p-2 rounded-xl ${
-              isSelected ? 'bg-primary-foreground/20' : isAvailable ? 'bg-primary/10' : 'bg-muted'
+            className={`h-10 w-10 items-center justify-center rounded-full ${
+              isSelected ? 'bg-primary-foreground/20' : 'bg-card'
             }`}
           >
             <Clock

@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
-import { PressableScale } from '@/lib/theme/motion';
+import { EnterView, PressableScale } from '@/lib/theme/motion';
 import { useTheme } from '@/lib/theme/useTheme';
 import { useResponsive } from '@/lib/theme/responsive';
 import { useStaffManagement } from '../hooks/useStaffManagement';
@@ -244,38 +244,34 @@ export const StaffAttendanceScreen: React.FC = () => {
       }
     >
       {/* Attendance Summary Metrics */}
-      <View className="px-4 py-2">
-        <View className="flex-row items-stretch rounded-2xl border border-border/60 bg-card py-3 shadow-xs">
-          <View className="min-w-0 flex-1 items-center justify-center px-1">
-            <Text className="text-base font-bold tracking-tight text-foreground" numberOfLines={1}>
+      <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+            <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1}>
               {attendanceStats?.totalSessions ?? 0}
             </Text>
             <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               Total
             </Text>
           </View>
-          <View className="w-px bg-border" />
-          <View className="min-w-0 flex-1 items-center justify-center px-1">
-            <Text className="text-base font-bold tracking-tight text-warning" numberOfLines={1}>
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+            <Text className="text-xl font-extrabold tracking-tight text-warning" numberOfLines={1}>
               {attendanceStats?.openSessions ?? 0}
             </Text>
             <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               On-Site
             </Text>
           </View>
-          <View className="w-px bg-border" />
-          <View className="min-w-0 flex-1 items-center justify-center px-1">
-            <Text className="text-base font-bold tracking-tight text-success" numberOfLines={1}>
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+            <Text className="text-xl font-extrabold tracking-tight text-success" numberOfLines={1}>
               {attendanceStats?.closedSessions ?? 0}
             </Text>
             <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               Completed
             </Text>
           </View>
-          <View className="w-px bg-border" />
-          <View className="min-w-0 flex-1 items-center justify-center px-1">
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
             <Text
-              className={`text-base font-bold tracking-tight ${
+              className={`text-xl font-extrabold tracking-tight ${
                 (attendanceStats?.missingCheckoutSessions ?? 0) > 0 ? 'text-danger' : 'text-foreground'
               }`}
             >
@@ -292,8 +288,7 @@ export const StaffAttendanceScreen: React.FC = () => {
               Exceptions
             </Text>
           </View>
-        </View>
-      </View>
+      </EnterView>
 
       {/* Search & Filter Bar */}
       <SearchFilterBar
@@ -359,6 +354,7 @@ export const StaffAttendanceScreen: React.FC = () => {
         {isAttendanceLoading && attendanceRecords.length === 0 ? (
           <SkeletonLoader count={4} />
         ) : attendanceRecords.length === 0 ? (
+          <View className="rounded-3xl bg-card p-4 shadow-sm">
           <EmptyState
             title="No Attendance Records"
             description={
@@ -370,6 +366,7 @@ export const StaffAttendanceScreen: React.FC = () => {
             actionLabel={activeAttendanceFilterCount > 0 ? 'Clear All Filters' : undefined}
             onAction={activeAttendanceFilterCount > 0 ? handleResetAttendanceFilters : undefined}
           />
+          </View>
         ) : (
           <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }} gap={isTablet ? 12 : 0}>
             {attendanceRecords.map((record) => {
@@ -440,11 +437,11 @@ export const StaffAttendanceScreen: React.FC = () => {
               handleExportCSV();
             }}
             disabled={isExporting}
-            className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4"
+            className="flex-row items-center gap-3 rounded-2xl bg-muted p-4"
             accessibilityRole="button"
             accessibilityLabel="Download CSV report"
           >
-            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
               <Icon as={FileDown} size={20} className="text-primary" />
             </View>
             <View className="min-w-0 flex-1">
@@ -462,11 +459,11 @@ export const StaffAttendanceScreen: React.FC = () => {
               handleExportExcel();
             }}
             disabled={isExporting}
-            className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4"
+            className="flex-row items-center gap-3 rounded-2xl bg-muted p-4"
             accessibilityRole="button"
             accessibilityLabel="Download Excel workbook"
           >
-            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success-soft">
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-success-soft">
               <Icon as={FileSpreadsheet} size={20} className="text-success" />
             </View>
             <View className="min-w-0 flex-1">
@@ -480,11 +477,11 @@ export const StaffAttendanceScreen: React.FC = () => {
           <PressableScale
             onPress={() => { setShowExportSheet(false); handleExportPDF(); }}
             disabled={isExporting}
-            className="flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4"
+            className="flex-row items-center gap-3 rounded-2xl bg-muted p-4"
             accessibilityRole="button"
             accessibilityLabel="Download PDF report"
           >
-            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-danger-soft">
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-soft">
               <Icon as={FileText} size={20} className="text-danger" />
             </View>
             <View className="min-w-0 flex-1">

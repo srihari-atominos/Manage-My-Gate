@@ -1,3 +1,5 @@
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme';
 import React, { useState, useMemo } from 'react';
 import { View } from 'react-native';
 import { Redirect } from 'expo-router';
@@ -90,7 +92,7 @@ export default function AmenitySecurityLogsScreen() {
   );
 
   const renderHeader = () => (
-    <View className="mb-3 gap-3">
+    <EnterView index={0} className="mb-3 gap-3">
       {/* 2x2 Telemetry Header KPI Grid */}
       <KPIRow layout="grid" cards={kpiCards} loading={loading && logs.length === 0} className="px-0" />
 
@@ -127,7 +129,7 @@ export default function AmenitySecurityLogsScreen() {
           className="my-1"
         />
       )}
-    </View>
+    </EnterView>
   );
 
   return (
@@ -143,12 +145,10 @@ export default function AmenitySecurityLogsScreen() {
         {/* Virtualized Paginated Log List */}
         <PaginatedList<SecurityLog>
           data={logs}
-          renderItem={(item) => (
-            <AmenitySecurityLogCard
-              key={item._id}
-              log={item}
-              onPress={setSelectedLog}
-            />
+          renderItem={(item, index) => (
+            <Animated.View key={item._id} entering={index <= 8 ? enter.rise(index) : undefined}>
+              <AmenitySecurityLogCard log={item} onPress={setSelectedLog} />
+            </Animated.View>
           )}
           pagination={{
             currentPage: (pagination as any).currentPage || pagination.page || 1,

@@ -1,3 +1,4 @@
+import { EnterView } from '@/lib/theme';
 import React, { useState, useMemo } from 'react';
 import { View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
@@ -125,8 +126,8 @@ export default function AdminAmenityCalendarScreen() {
     return (
       <View key={group.date} className="gap-2 mb-3">
         {/* Date Section Header */}
-        <View className="flex-row items-center justify-between px-1 border-b border-border/40 pb-1">
-          <Text className="font-bold text-xs text-foreground uppercase tracking-wider font-sans">
+        <View className="flex-row items-center justify-between px-1 pt-1">
+          <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             {group.formattedDate} · {group.bookings.length} {group.bookings.length === 1 ? 'reservation' : 'reservations'}
           </Text>
         </View>
@@ -147,7 +148,7 @@ export default function AdminAmenityCalendarScreen() {
   };
 
   const renderHeader = () => (
-    <View className="mb-2.5 gap-2.5">
+    <EnterView index={0} className="mb-3 gap-3">
       {/* Search Bar with Filter Drawer Trigger */}
       <SearchFilterBar
         searchValue={searchQuery}
@@ -184,8 +185,8 @@ export default function AdminAmenityCalendarScreen() {
       <AdminAvailabilitySummary items={availabilitySummary} />
 
       {/* Selected Date / Range Header & Total Reservation Count */}
-      <View className="flex-row items-center justify-between px-1 pt-1">
-        <View>
+      <View className="flex-row items-center justify-between gap-3 rounded-3xl bg-card p-4 shadow-sm">
+        <View className="min-w-0 flex-1">
           <View className="flex-row items-center gap-2">
             <Text className="text-xs font-semibold text-muted-foreground">
               Selected
@@ -195,7 +196,7 @@ export default function AdminAmenityCalendarScreen() {
                 variant="ghost"
                 size="sm"
                 onPress={selectWholeMonth}
-                className="h-6 px-2 py-0 bg-primary/10 border border-primary/20 active:bg-primary/20"
+                className="min-h-9 bg-primary/10 px-3 active:bg-primary/20"
                 accessibilityRole="button"
                 accessibilityLabel="View all month"
               >
@@ -214,11 +215,11 @@ export default function AdminAmenityCalendarScreen() {
             )}
           </View>
         </View>
-        <Text variant="large" className="font-bold text-foreground text-base">
+        <Text variant="large" className="text-base font-bold text-foreground">
           Reservations ({selectedRangeBookings.length})
         </Text>
       </View>
-    </View>
+    </EnterView>
   );
 
   const hasActiveFilters =

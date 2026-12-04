@@ -130,6 +130,7 @@ Rules:
 - Nothing readable below `text-2xs` (12). `text-micro` is for short uppercase overlines and badges only.
 - Secondary text is `text-muted-foreground`, not reduced opacity.
 - Weights: 500 body, 600 labels and row titles, 700 headings and buttons, 800 display only.
+- The app `Text` translates plain string children through the i18n layer. When a file that used React Native's `Text` moves to the app `Text`, pass `skipTranslate` so its wording does not change.
 - The `Text` component respects the size you pass. (Historically a responsive default overrode it on phones 390pt and wider; that is fixed in `components/ui/text.tsx`.)
 
 ---
@@ -215,7 +216,7 @@ Import from `@/components/ds`. Each name maps to exactly one implementation, so 
 | `PrimaryButton` | `components/ui/button.tsx` (variant `default`) | The main action. One per view. |
 | `SecondaryButton` | same (`outline` default, or `secondary` / `ghost`) | Supporting actions |
 | `Button` | same | All variants: `destructive`, `destructive-outline`, `success`, `edit`, `warning`, `info`, `link`… sizes `sm`, `default`, `lg`, `icon` |
-| `ScreenShell` | `components/ui/ScreenShell.tsx` | Standard screen frame: canvas, header, back, loading/error, bottom nav |
+| `ScreenShell` | `components/ui/ScreenShell.tsx` | Standard screen frame: navy header band (title, back, actions), content sheet with rounded top corners rising over it, loading/error, bottom nav |
 | `AppHeader` | `components/ds/AppHeader.tsx` | Header for flows that hide the shell header |
 | `AppCard` | `components/common/Card.tsx` | Content card (`default`, `elevated`, `outline`) |
 | `ListCard` | `components/ui/ListCard.tsx` | List row with icon/avatar, title, subtitle, status |
@@ -232,12 +233,49 @@ Import from `@/components/ds`. Each name maps to exactly one implementation, so 
 | `ResponsiveContainer` | `components/ds/ResponsiveContainer.tsx` | Gutter + max-width wrapper |
 | `AdaptiveGrid` | `components/ds/AdaptiveGrid.tsx` | Grid that re-flows by device and orientation |
 | `PressableScale`, `EnterView` | `lib/theme/motion.tsx` | Press feedback, entrance animation |
+| `ActionGrid` | `components/ui/ActionGrid.tsx` | Titled panel of icon-circle shortcuts used on module dashboards |
+| `QuickActionCard` | `components/dashboard/QuickActionCard.tsx` | Home-screen shortcut: icon circle with label |
 
 `@/components/common/Button` is a re-export of `components/ui/button.tsx`; there is one button.
 
 ### Recipes
 
-**Card**
+**Screen layout.** Every screen reads the same way: a navy header band, then an ivory sheet holding
+a stack of white section panels. Group related content in one panel with its title inside it; do not
+put bordered cards inside a panel.
+
+**Section panel** (the default container)
+```tsx
+<View className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
+  <Text className="text-lg font-bold tracking-tight text-foreground">Quick Actions</Text>
+  …
+</View>
+```
+
+**Icon-circle shortcut** (grids of features and actions; no card around each item)
+```tsx
+<PressableScale scaleTo={0.9} onPress={…} accessibilityRole="button">
+  <View className="items-center gap-2 py-1.5">
+    <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+      <Icon as={Users} size={24} className="text-primary" />
+    </View>
+    <Text numberOfLines={2} className="text-center text-xs font-semibold leading-4 text-foreground">Visitors</Text>
+  </View>
+</PressableScale>
+```
+Lay these out with `AdaptiveGrid` (3 columns on compact phones, 4 on phones, 6 on tablets and in
+landscape). A solid `bg-primary` circle marks at most one featured item per grid.
+
+**Buttons and chips are pills.** Every `Button` size is `rounded-full`; chips and segmented controls
+follow. Square corners are for panels and inputs only.
+
+**Screen header.** `ScreenShell` draws the header in `bg-navy` with `text-navy-foreground`. Header
+actions passed through `headerRight` sit in a white capsule, so any button variant stays legible.
+The title wraps to two lines when an action is present. The header stays fixed while content scrolls.
+`ScreenShell` sets light status-bar content only while its screen is focused; a screen that draws
+its own dark header must do the same (`useIsFocused`) and never mount an unconditional `StatusBar`.
+
+**Card** (a single standalone item, such as a list entry)
 ```tsx
 <View className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">…</View>   // or <AppCard>
 ```
@@ -306,6 +344,9 @@ All motion comes from `lib/theme/motion.tsx` and `tokens.motion`.
 | `pressScale` | 0.97 | Press feedback |
 
 - **Entrance:** wrap sections in `<EnterView index={n}>`. Stagger at most the first eight items; never animate every row of a long list.
+- **Presets:** `enter.rise(i)` (fade up; sections and sheets), `enter.pop(i)` (spring scale-in; icon circles and small tiles), `enter.drop(i)` (from above; headers), `enter.fade(i)`. Each returns `undefined` when Reanimated layout animations are unavailable, so components render unanimated in tests.
+- **Launch:** `components/feedback/AnimatedSplash.tsx` draws the logo mark stroke by stroke, raises the wordmark letter by letter, then opens to the app with an iris reveal. It stays up for at least 1.15s and at most 2.4s, and cross-fades instead when Reduce Motion is on.
+- **Home:** the banner carousel scales and fades neighbouring slides and moves its artwork in parallax; pager dots stretch for the active slide; the bottom navigation's active capsule springs between tabs.
 - **Press:** buttons already scale. Use `PressableScale` for tappable cards and tiles.
 - **Screen transitions:** `src/utils/screenTransitions.ts` presets, applied in stack layouts. Do not define per-screen transitions.
 - **Sheets and modals:** use the shared `BottomSheet` / `CustomModal` so presentation is consistent.

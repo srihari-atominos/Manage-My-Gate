@@ -44,7 +44,7 @@ export const UnitStaffCard: React.FC<UnitStaffCardProps> = ({
   };
 
   return (
-    <View className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-3 rounded-2xl bg-card p-4 shadow-xs">
       {/* Top Header Row */}
       <View className="flex-row items-start justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
@@ -52,7 +52,7 @@ export const UnitStaffCard: React.FC<UnitStaffCardProps> = ({
             <StaffAvatar name={staffName} photoUrl={staff?.photoUrl} size={48} />
           </View>
           <View className="min-w-0 flex-1">
-            <Text className="text-base font-semibold tracking-tight text-foreground" numberOfLines={1}>
+            <Text className="text-sm font-bold tracking-tight text-foreground" numberOfLines={1}>
               {staffName}
             </Text>
             <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>

@@ -21,10 +21,12 @@ export const StaffInsideNowCard: React.FC<StaffInsideNowCardProps> = ({ staff })
   if (staff.length === 0) return null;
 
   return (
-    <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
-      <View className="mb-1 flex-row items-center gap-1.5">
-        <Icon as={UserCheck} size={16} className="text-success" />
-        <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
+    <View className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
+      <View className="mb-1 flex-row items-center gap-2">
+        <View className="h-8 w-8 items-center justify-center rounded-full bg-success-soft">
+          <Icon as={UserCheck} size={16} className="text-success" />
+        </View>
+        <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
           Inside Community Now ({staff.length})
         </Text>
       </View>
@@ -39,7 +41,7 @@ export const StaffInsideNowCard: React.FC<StaffInsideNowCardProps> = ({ staff })
             <StaffAvatar name={s.name} photoUrl={s.photoUrl} size={40} />
           </View>
           <View className="min-w-0 flex-1">
-            <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{s.name}</Text>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>{s.name}</Text>
             <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {[s.designation || s.department, s.unitNumbers.join(', ')].filter(Boolean).join(' · ')}
             </Text>

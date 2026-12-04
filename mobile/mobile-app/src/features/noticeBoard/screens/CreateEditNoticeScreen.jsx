@@ -359,7 +359,7 @@ export default function CreateEditNoticeScreen() {
           )}
 
           {/* Section 1: Notice Content Details */}
-          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <FileText size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -411,7 +411,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 2: Classification & Urgency (Pill Selectors matching Visitor Management) */}
-          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <Tag size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -514,7 +514,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 3: Target Audience (Everyone, All Staff, Owners Only, Specific Resident, Specific Role) */}
-          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <Users size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -659,7 +659,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 4: Publishing & Schedule (Status Pills & Date Controls) */}
-          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <Calendar size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -751,7 +751,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 4: Security & Compliance */}
-          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <ShieldAlert size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -811,7 +811,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 5: Media Attachments */}
-          <View className="mb-4 gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <Paperclip size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">

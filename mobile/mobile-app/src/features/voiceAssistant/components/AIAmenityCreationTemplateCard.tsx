@@ -322,7 +322,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                 }}
                 className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                   isSelected
-                    ? 'bg-foreground border-foreground'
+                    ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
                 }`}
                 accessibilityRole="button"
@@ -330,7 +330,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-background' : 'text-foreground'
+                    isSelected ? 'text-primary-foreground' : 'text-foreground'
                   }`}
                 >
                   {cat}
@@ -348,7 +348,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             }}
             className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
               isCustomCategory
-                ? 'bg-foreground border-foreground'
+                ? 'bg-primary border-primary'
                 : 'bg-card border-border active:bg-muted'
             }`}
             accessibilityRole="button"
@@ -356,7 +356,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
           >
             <Text
               className={`text-xs font-semibold ${
-                isCustomCategory ? 'text-background' : 'text-foreground'
+                isCustomCategory ? 'text-primary-foreground' : 'text-foreground'
               }`}
             >
               + Custom
@@ -418,7 +418,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                 }}
                 className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
                   isSelected
-                    ? 'bg-foreground border-foreground'
+                    ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
                 }`}
                 accessibilityRole="button"
@@ -426,7 +426,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-background' : 'text-foreground'
+                    isSelected ? 'text-primary-foreground' : 'text-foreground'
                   }`}
                 >
                   {cnt}
@@ -441,7 +441,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             onPress={() => setIsCustomCapacity(true)}
             className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
               isCustomCapacity
-                ? 'bg-foreground border-foreground'
+                ? 'bg-primary border-primary'
                 : 'bg-card border-border active:bg-muted'
             }`}
             accessibilityRole="button"
@@ -449,7 +449,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
           >
             <Text
               className={`text-xs font-semibold ${
-                isCustomCapacity ? 'text-background' : 'text-foreground'
+                isCustomCapacity ? 'text-primary-foreground' : 'text-foreground'
               }`}
             >
               Custom
@@ -518,12 +518,12 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                   setSlotDuration(dur);
                 }}
                 className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
-                  !isCustomSlot && slotDuration === dur ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
+                  !isCustomSlot && slotDuration === dur ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
                 }`}
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    !isCustomSlot && slotDuration === dur ? 'text-background' : 'text-foreground'
+                    !isCustomSlot && slotDuration === dur ? 'text-primary-foreground' : 'text-foreground'
                   }`}
                 >
                   {dur}m
@@ -535,12 +535,12 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               accessibilityRole="button"
               onPress={() => setIsCustomSlot(true)}
               className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
-                isCustomSlot ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
+                isCustomSlot ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  isCustomSlot ? 'text-background' : 'text-foreground'
+                  isCustomSlot ? 'text-primary-foreground' : 'text-foreground'
                 }`}
               >
                 Custom
@@ -588,13 +588,13 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                 }}
                 className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
                   isSelected
-                    ? 'bg-foreground border-foreground'
+                    ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
                 }`}
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-background' : 'text-foreground'
+                    isSelected ? 'text-primary-foreground' : 'text-foreground'
                   }`}
                 >
                   {buf === 0 ? 'None' : `${buf}m`}
@@ -607,12 +607,12 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             disabled={disabled || isSubmitting}
             onPress={() => setIsCustomBuffer(true)}
             className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${
-              isCustomBuffer ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
+              isCustomBuffer ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
             }`}
           >
             <Text
               className={`text-xs font-semibold ${
-                isCustomBuffer ? 'text-background' : 'text-foreground'
+                isCustomBuffer ? 'text-primary-foreground' : 'text-foreground'
               }`}
             >
               Custom
@@ -647,12 +647,12 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               disabled={disabled || isSubmitting}
               onPress={() => setIsPaid(false)}
               className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
-                !isPaid ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
+                !isPaid ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  !isPaid ? 'text-background' : 'text-foreground'
+                  !isPaid ? 'text-primary-foreground' : 'text-foreground'
                 }`}
               >
                 Free
@@ -663,12 +663,12 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               disabled={disabled || isSubmitting}
               onPress={() => setIsPaid(true)}
               className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
-                isPaid ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
+                isPaid ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  isPaid ? 'text-background' : 'text-foreground'
+                  isPaid ? 'text-primary-foreground' : 'text-foreground'
                 }`}
               >
                 Paid

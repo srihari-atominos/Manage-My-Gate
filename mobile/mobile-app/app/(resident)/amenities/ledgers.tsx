@@ -2,6 +2,8 @@
  * Amenity ledger: every booking with its money, laid out like the visitor Admin Gate
  * Audit Logs — search and status pills above a paginated list, export in the header.
  */
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme';
 import React, { useState } from 'react';
 import { View, Alert } from 'react-native';
 import { Redirect } from 'expo-router';
@@ -91,7 +93,7 @@ function AmenityLedgerContent() {
   const summary = ledger.summary;
 
   const renderHeader = () => (
-    <View className="gap-3 mb-3">
+    <EnterView index={0} className="mb-3 gap-3">
       <SearchFilterBar
         searchValue={ledger.search}
         onSearchChange={ledger.setSearch}
@@ -110,7 +112,7 @@ function AmenityLedgerContent() {
       />
 
       {summary ? (
-        <Text testID="ledger-summary" variant="muted" className="text-xs px-1">
+        <Text testID="ledger-summary" variant="muted" className="rounded-2xl bg-card px-4 py-3 text-xs font-semibold text-muted-foreground shadow-xs">
           {t('amenity_ledger_summary', '{count} bookings · Net {net} · Due {due} · Refunded {refunded}', {
             count: summary.totalBookings,
             net: formatAmenityAmount(summary.totalRevenue),
@@ -121,7 +123,7 @@ function AmenityLedgerContent() {
       ) : null}
 
       {ledger.error ? <ErrorBanner message={ledger.error} onRetry={ledger.retry} className="my-1" /> : null}
-    </View>
+    </EnterView>
   );
 
   return (
@@ -135,7 +137,15 @@ function AmenityLedgerContent() {
         <PaginatedList<AmenityBooking>
           data={ledger.items}
           keyExtractor={(item) => item._id}
-          renderItem={(item) => <AmenityLedgerCard key={item._id} booking={item} onPress={ledger.select} />}
+          renderItem={(item, index) =>
+            index <= 8 ? (
+              <Animated.View key={item._id} entering={enter.rise(index)}>
+                <AmenityLedgerCard booking={item} onPress={ledger.select} />
+              </Animated.View>
+            ) : (
+              <AmenityLedgerCard key={item._id} booking={item} onPress={ledger.select} />
+            )
+          }
           pagination={ledger.pagination}
           onLoadMore={ledger.loadMore}
           onRefresh={ledger.refresh}

@@ -80,7 +80,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
         </View>
 
         {/* Live Simulation Card */}
-        <View className="bg-card border border-primary/20 rounded-3xl p-4 shadow-sm gap-3.5">
+        <View className="gap-3.5 rounded-3xl bg-card p-4 shadow-sm">
           {/* Header row */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2 flex-wrap flex-1 pe-2">
@@ -230,7 +230,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
         </View>
 
         {/* Backend Target & Lifecycle Telemetry Card */}
-        <View className="bg-muted/30 border border-border rounded-2xl p-4 gap-3">
+        <View className="gap-3 rounded-2xl bg-muted p-4">
           <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
             Targeting & Delivery Breakdown
           </Text>

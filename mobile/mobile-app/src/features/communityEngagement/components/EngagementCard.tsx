@@ -124,7 +124,7 @@ export const EngagementCard: React.FC<EngagementCardProps> = ({
       {/* Enhanced Secondary Meta Row */}
       <View className="mt-3 flex-row flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">
         {/* Content Type Tag (Notice / Poll) */}
-        <View className={`rounded-md px-2 py-1 ${isNotice ? 'bg-primary/10' : 'bg-info-soft'}`}>
+        <View className={`rounded-full px-2 py-1 ${isNotice ? 'bg-primary/10' : 'bg-info-soft'}`}>
           <Text className={`text-2xs font-bold ${isNotice ? 'text-primary-ink' : 'text-info'}`}>
             {isNotice ? t('notice', 'Notice') : t('poll', 'Poll')}
           </Text>
@@ -132,7 +132,7 @@ export const EngagementCard: React.FC<EngagementCardProps> = ({
 
         {/* Pinned Pill */}
         {isNotice && item.isPinned ? (
-          <View className="flex-row items-center gap-1 rounded-md bg-warning-soft px-2 py-1">
+          <View className="flex-row items-center gap-1 rounded-full bg-warning-soft px-2 py-1">
             <Icon as={Pin} size={12} className="text-warning" />
             <Text className="text-2xs font-bold text-warning">{t('pinned')}</Text>
           </View>
@@ -140,21 +140,21 @@ export const EngagementCard: React.FC<EngagementCardProps> = ({
 
         {/* Sign-off Required Pill */}
         {isNotice && item.requiresAcknowledgement ? (
-          <View className="flex-row items-center gap-1 rounded-md bg-info-soft px-2 py-1">
+          <View className="flex-row items-center gap-1 rounded-full bg-info-soft px-2 py-1">
             <Icon as={CheckSquare} size={12} className="text-info" />
             <Text className="text-2xs font-bold text-info">{t('signoff_req')}</Text>
           </View>
         ) : null}
 
         {/* Target Audience Scope */}
-        <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+        <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
           <Icon as={Users} size={12} className="text-muted-foreground" />
           <Text className="text-2xs font-medium text-foreground">{audienceLabel}</Text>
         </View>
 
         {/* Poll Voting Mode */}
         {!isNotice ? (
-          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Icon
               as={item.votingMode === 'ANONYMOUS' ? Shield : BarChart2}
               size={12}

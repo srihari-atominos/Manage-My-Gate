@@ -319,7 +319,7 @@ export function OfflineSettleSheet({
             <View className="gap-4">
               {/* Submission Blocked Guard */}
               {isSubmissionBlocked ? (
-                <View className="flex-row items-center gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+                <View className="flex-row items-center gap-2.5 rounded-2xl bg-warning-soft p-3">
                   <Icon as={AlertCircle} size={16} className="text-warning" />
                   <Text className="flex-1 text-xs font-medium text-foreground">
                     {isPaid

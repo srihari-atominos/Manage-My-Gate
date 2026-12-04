@@ -95,7 +95,7 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
               onPress={handleReset}
               accessibilityRole="button"
               accessibilityLabel="Reset period filter to default"
-              className="min-h-touch flex-row items-center justify-center gap-1 rounded-xl bg-muted px-2.5 active:opacity-80">
+              className="min-h-touch flex-row items-center justify-center gap-1 rounded-full bg-muted px-2.5 active:opacity-80">
               <Icon as={RotateCcw} size={14} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-muted-foreground">Reset</Text>
             </Pressable>
@@ -106,7 +106,7 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
             onPress={handleOpenFilter}
             accessibilityRole="button"
             accessibilityLabel="Open reporting period filter"
-            className={`min-h-touch flex-row items-center justify-center gap-1.5 rounded-xl border px-3.5 active:opacity-80 ${
+            className={`min-h-touch flex-row items-center justify-center gap-1.5 rounded-full border px-3.5 active:opacity-80 ${
               isFiltered ? 'border-primary bg-primary' : 'border-border bg-card'
             }`}>
             <Icon as={Filter} size={16} className={isFiltered ? 'text-primary-foreground' : 'text-primary'} />

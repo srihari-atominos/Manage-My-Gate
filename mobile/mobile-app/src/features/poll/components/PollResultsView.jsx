@@ -27,7 +27,7 @@ export function PollResultsView({ poll, results }) {
   const winningOption = poll.winningOption;
 
   return (
-    <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
       {/* Header */}
       <View className="mb-4 flex-row items-center justify-between gap-2">
         <Text

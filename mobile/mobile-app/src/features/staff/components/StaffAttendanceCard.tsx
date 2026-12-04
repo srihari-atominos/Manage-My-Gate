@@ -71,7 +71,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
   );
 
   return (
-    <View className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-3 rounded-2xl bg-card p-4 shadow-xs">
       {/* Header */}
       {!hideStaffHeader ? (
         <View className="mb-3 flex-row items-center justify-between gap-2">

@@ -13,6 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
+import { PressableScale } from '@/lib/theme';
 import { useTranslation } from '@/src/utils/i18n';
 import { ScreenshotFile } from '../types/issueReport.types';
 import { ISSUE_REPORT_CONSTRAINTS } from '../constants/issueReport.constants';
@@ -174,40 +175,35 @@ export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
   };
 
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-xs font-bold text-foreground uppercase tracking-wider font-sans">
+    <View className="gap-3">
+      <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
           {t('screenshot_optional', 'Screenshot (Optional)')}
         </Text>
-        <Text className="text-[11px] text-muted-foreground font-sans">
+        <Text className="text-2xs font-medium text-muted-foreground">
           {t('max_10mb_image', 'Max 10 MB • JPG, PNG, WebP')}
         </Text>
       </View>
 
       {screenshot ? (
-        <View className="flex-row items-center justify-between bg-card border border-border rounded-2xl p-3 shadow-xs">
-          <View className="flex-row items-center flex-1 me-3">
-            <View className="w-12 h-12 rounded-xl bg-muted overflow-hidden border border-border/60 me-3 shrink-0 items-center justify-center">
-              <RNImage
-                source={{ uri: screenshot.uri }}
-                className="w-full h-full"
-                resizeMode="cover"
-              />
-            </View>
+        <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-3">
+          <View className="h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card">
+            <RNImage
+              source={{ uri: screenshot.uri }}
+              className="h-full w-full"
+              resizeMode="cover"
+            />
+          </View>
 
-            <View className="flex-1">
-              <Text
-                className="text-xs font-bold text-foreground font-sans"
-                numberOfLines={1}
-              >
-                {screenshot.name}
+          <View className="min-w-0 flex-1">
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+              {screenshot.name}
+            </Text>
+            {screenshot.size ? (
+              <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
+                {formatBytes(screenshot.size)}
               </Text>
-              {screenshot.size ? (
-                <Text className="text-[11px] text-muted-foreground font-sans mt-0.5">
-                  {formatBytes(screenshot.size)}
-                </Text>
-              ) : null}
-            </View>
+            ) : null}
           </View>
 
           <Pressable
@@ -215,33 +211,34 @@ export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
             disabled={disabled}
             accessibilityLabel={t('remove_screenshot', 'Remove screenshot')}
             accessibilityRole="button"
-            className="w-8 h-8 rounded-full bg-muted/80 items-center justify-center active:bg-destructive/20"
+            hitSlop={6}
+            className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card active:bg-danger-soft"
           >
-            <Icon as={X} size={16} className="text-muted-foreground active:text-destructive" />
+            <Icon as={X} size={16} className="text-muted-foreground" />
           </Pressable>
         </View>
       ) : (
-        <Pressable
+        <PressableScale
           onPress={handlePickPress}
           disabled={disabled}
           accessibilityLabel={t('add_screenshot', 'Add Screenshot')}
           accessibilityRole="button"
           className={cn(
-            'flex-row items-center justify-center gap-2 border border-dashed border-border rounded-2xl py-3.5 px-4 bg-card/60 active:bg-muted/40 transition-all',
+            'min-h-touch flex-row items-center justify-center gap-2.5 rounded-2xl border border-dashed border-input bg-muted/50 px-4 py-4',
             disabled && 'opacity-60'
           )}
         >
-          <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center">
-            <Icon as={ImageIcon} size={16} className="text-primary" />
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+            <Icon as={ImageIcon} size={20} className="text-primary" />
           </View>
-          <Text className="text-xs font-bold text-primary font-sans">
+          <Text className="text-sm font-bold text-primary-ink">
             {t('add_screenshot_cta', '+ Add Screenshot')}
           </Text>
-        </Pressable>
+        </PressableScale>
       )}
 
       {error ? (
-        <Text className="text-xs text-destructive font-sans mt-0.5">
+        <Text accessibilityRole="alert" className="text-xs font-medium text-danger">
           {error}
         </Text>
       ) : null}

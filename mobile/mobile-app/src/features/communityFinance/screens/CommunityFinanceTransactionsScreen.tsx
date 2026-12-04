@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import Animated from 'react-native-reanimated';
+import { EnterView, enter, useTheme } from '@/lib/theme';
 import { View, FlatList, ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -47,6 +49,7 @@ const TYPE_TABS: { id: TransactionTypeFilter; label: string }[] = [
 ];
 
 export const CommunityFinanceTransactionsScreen: React.FC = () => {
+  const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const searchParams = useLocalSearchParams<{ period?: string; type?: string }>();
@@ -291,7 +294,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() => setShowExportSheet(true)}
               disabled={isExporting}
-              className="h-8 px-3 rounded-xl border border-border bg-card flex-row items-center justify-center gap-1.5 active:opacity-80"
+              className="min-h-9 px-4 rounded-full bg-card shadow-xs flex-row items-center justify-center gap-1.5 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel="Export Transaction Records">
               {isExporting ? (
@@ -317,28 +320,31 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
           <FlatList<NormalizedTransaction>
             data={transactions}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <TransactionItemCard
-                transaction={item}
-                onPress={() => selectTransaction(item)}
-              />
-            )}
+            renderItem={({ item, index }) =>
+              index > 8 ? (
+                <TransactionItemCard transaction={item} onPress={() => selectTransaction(item)} />
+              ) : (
+                <Animated.View entering={enter.rise(index)}>
+                  <TransactionItemCard transaction={item} onPress={() => selectTransaction(item)} />
+                </Animated.View>
+              )
+            }
             contentContainerClassName="p-4 pb-20"
             contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
             ListHeaderComponent={
               transactions.length > 0 ? (
-                <View className="mb-4 p-3.5 rounded-2xl bg-card shadow-xs flex-row items-center justify-between">
+                <EnterView index={0} className="mb-4 p-4 rounded-3xl bg-card shadow-sm flex-row items-center justify-between">
                   {/* Inflow */}
                   <View className="items-center flex-1">
                     <Text className="text-xs font-medium text-muted-foreground mb-0.5">
                       Inflow
                     </Text>
-                    <Text className="text-sm font-bold text-success">
+                    <Text className="text-base font-bold text-success">
                       +{formatINR(filteredInflow)}
                     </Text>
                   </View>
 
-                  <View className="h-6 w-px bg-border/40" />
+                  <View className="h-8 w-px bg-border/60" />
 
                   {/* Outflow */}
                   <View className="items-center flex-1">
@@ -350,7 +356,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                     </Text>
                   </View>
 
-                  <View className="h-6 w-px bg-border/40" />
+                  <View className="h-8 w-px bg-border/60" />
 
                   {/* Transactions */}
                   <View className="items-center flex-1">
@@ -361,15 +367,15 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                       {pagination.totalRecords}
                     </Text>
                   </View>
-                </View>
+                </EnterView>
               ) : undefined
             }
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
                 onRefresh={refreshTransactions}
-                tintColor="#EA580C"
-                colors={['#EA580C']}
+                tintColor={colors.primary}
+                colors={[colors.primary]}
               />
             }
             onEndReached={loadMore}
@@ -388,7 +394,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             ListFooterComponent={
               loadingMore ? (
                 <View className="py-4 items-center justify-center">
-                  <ActivityIndicator size="small" color="#EA580C" />
+                  <ActivityIndicator size="small" color={colors.primary} />
                   <Text className="text-xs text-muted-foreground mt-2">
                     Loading more records...
                   </Text>

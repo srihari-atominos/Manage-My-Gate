@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { Text } from '@/components/ui/text';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { PaginatedList } from '@/components/ui/PaginatedList';
-import { FAB } from '@/components/ui/FAB';
 import { VisitorPassCard } from '@/src/features/visitor/components/VisitorPassCard';
 import { VisitorPassDetailsModal } from '@/src/features/visitor/components/VisitorPassDetailsModal';
 import { AdminVillaFilterSheet } from '@/src/features/visitor/components/admin/AdminVillaFilterSheet';
@@ -16,12 +16,15 @@ import { useVisitorPass } from '@/src/features/visitor/hooks/useVisitorPass';
 import { VisitorPass } from '@/src/features/visitor/store/visitorPassSlice';
 import { PassTypeKey } from '@/src/features/visitor/mocks/visitorMocks';
 import { Button } from '@/components/ui/button';
-import { Building2, Home, UserPlus, Filter, ShieldAlert, ChevronDown, Plus } from 'lucide-react-native';
+import { Building2, Home, ShieldAlert, ChevronDown, Plus } from 'lucide-react-native';
+import { EnterView, PressableScale, enter, useTheme } from '@/lib/theme';
+import { VisitorFilterChip } from '@/src/features/visitor/components/shared/VisitorPanels';
 import { useTranslation } from '@/src/utils/i18n';
 
 export default function AdminCommunityPassesScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const {
     communityPasses,
     pagination,
@@ -80,56 +83,31 @@ export default function AdminCommunityPassesScreen() {
   const pendingWalkInCount = walkIns?.pendingList?.length || 0;
 
   const renderHeader = () => (
-    <View className="gap-3 mb-3">
-      {/* Admin Scope Switcher (All Passes vs Community Only) */}
-      <View className="p-1 bg-muted/60 rounded-2xl flex-row gap-1">
-        <TouchableOpacity
+    <EnterView index={0} className="gap-3 mb-1">
+      {/* Admin Scope Switcher */}
+      <View className="flex-row flex-wrap gap-2">
+        <VisitorFilterChip
+          index={0}
+          label="All Passes"
+          selected={adminViewScope === 'ALL'}
+          icon={<Home size={15} color={adminViewScope === 'ALL' ? colors.onPrimary : colors.mutedForeground} />}
           onPress={() => {
             setAdminViewScope('ALL');
             setSelectedVillaId(undefined);
             setSelectedVillaName('All Villas');
           }}
-          activeOpacity={0.8}
-          className={`flex-1 flex-row items-center justify-center py-2.5 px-3 rounded-xl gap-1.5 ${
-            adminViewScope === 'ALL' ? 'bg-card shadow-xs' : 'bg-transparent'
-          }`}
-        >
-          <Home
-            size={15}
-            className={adminViewScope === 'ALL' ? 'text-primary' : 'text-muted-foreground'}
-          />
-          <Text
-            className={`text-xs font-bold ${
-              adminViewScope === 'ALL' ? 'text-primary' : 'text-muted-foreground'
-            }`}
-          >
-            All Passes
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
+        />
+        <VisitorFilterChip
+          index={1}
+          label="Community Only"
+          selected={adminViewScope === 'COMMUNITY'}
+          icon={<Building2 size={15} color={adminViewScope === 'COMMUNITY' ? colors.onPrimary : colors.mutedForeground} />}
           onPress={() => {
             setAdminViewScope('COMMUNITY');
             setSelectedVillaId(undefined);
             setSelectedVillaName('Community Areas');
           }}
-          activeOpacity={0.8}
-          className={`flex-1 flex-row items-center justify-center py-2.5 px-3 rounded-xl gap-1.5 ${
-            adminViewScope === 'COMMUNITY' ? 'bg-card shadow-xs' : 'bg-transparent'
-          }`}
-        >
-          <Building2
-            size={15}
-            className={adminViewScope === 'COMMUNITY' ? 'text-primary' : 'text-muted-foreground'}
-          />
-          <Text
-            className={`text-xs font-bold ${
-              adminViewScope === 'COMMUNITY' ? 'text-primary' : 'text-muted-foreground'
-            }`}
-          >
-            Community Only
-          </Text>
-        </TouchableOpacity>
+        />
       </View>
 
       {/* Villa Filter Trigger Pill in All Community Mode */}
@@ -138,37 +116,38 @@ export default function AdminCommunityPassesScreen() {
           variant="outline"
           size="sm"
           onPress={() => setVillaSheetOpen(true)}
-          className="flex-row items-center justify-between border-primary/30 bg-primary/5 h-9 px-3.5 rounded-xl"
+          className="justify-between px-4"
         >
-          <View className="flex-row items-center gap-2">
-            <Home size={14} className="text-primary" />
-            <Text className="text-xs font-semibold text-foreground">
+          <View className="min-w-0 flex-1 flex-row items-center gap-2">
+            <Home size={15} color={colors.primary} />
+            <Text numberOfLines={1} className="shrink text-xs font-semibold text-foreground">
               Filter: {selectedVillaName}
             </Text>
           </View>
-          <ChevronDown size={14} className="text-primary" />
+          <ChevronDown size={16} color={colors.mutedForeground} />
         </Button>
       )}
 
       {/* Pending Walk-In Approval Alert Banner */}
       {pendingWalkInCount > 0 && (
-        <TouchableOpacity
+        <PressableScale
           onPress={() => router.navigate('/(resident)/visitor/admin/walk-in-console' as any)}
-          activeOpacity={0.8}
-          className="bg-warning-soft border border-warning/20 p-3 rounded-2xl flex-row items-center justify-between"
+          className="min-h-touch flex-row items-center justify-between gap-3 rounded-2xl bg-warning-soft p-3.5"
           accessibilityRole="button"
           accessibilityLabel="Review pending walk-in approvals"
         >
-          <View className="flex-row items-center gap-2 flex-1 me-2">
-            <ShieldAlert size={18} className="text-warning shrink-0" />
-            <Text className="text-xs font-bold text-warning flex-1">
-              {pendingWalkInCount} Walk-In Approval{pendingWalkInCount > 1 ? 's' : ''} Waiting at Gate
+          <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
+            <ShieldAlert size={18} color={colors.warning} />
+          </View>
+          <Text className="flex-1 text-xs font-bold text-foreground">
+            {pendingWalkInCount} Walk-In Approval{pendingWalkInCount > 1 ? 's' : ''} Waiting at Gate
+          </Text>
+          <View className="shrink-0 rounded-full bg-card px-3 py-1.5">
+            <Text className="text-xs font-bold text-warning">
+              Review →
             </Text>
           </View>
-          <Text className="text-xs font-extrabold text-warning underline">
-            Review →
-          </Text>
-        </TouchableOpacity>
+        </PressableScale>
       )}
 
       {/* Search & Filter Bar */}
@@ -188,7 +167,7 @@ export default function AdminCommunityPassesScreen() {
         variant="default"
         className="px-0 py-0 border-0"
       />
-    </View>
+    </EnterView>
   );
 
   return (
@@ -218,8 +197,8 @@ export default function AdminCommunityPassesScreen() {
           emptyIcon="QrCode"
           emptyTitle="No Community Passes Found"
           emptySubtitle="No passes matched your search or villa filter parameters."
-          contentContainerClassName="px-4 pt-3 pb-28"
-          renderItem={(pass) => {
+          contentContainerClassName="px-4 pt-4 pb-28 gap-3"
+          renderItem={(pass, index) => {
             const isInside = activeVisitors?.some((l: any) => {
               const lPassId = (l.passId?._id || l.passId)?.toString();
               return lPassId && (lPassId === pass._id || lPassId === (pass as any).id);
@@ -230,7 +209,7 @@ export default function AdminCommunityPassesScreen() {
               ? (villaRaw?.unitNumber ? `Villa ${villaRaw.unitNumber}${villaRaw.blockOrBuilding ? ` - ${villaRaw.blockOrBuilding}` : ''}` : (villaRaw?.name || 'Community'))
               : ((pass as any).villaName || (pass as any).villaNumber || 'Community');
 
-            return (
+            const card = (
               <VisitorPassCard
                 key={pass._id}
                 pass={pass}
@@ -245,6 +224,15 @@ export default function AdminCommunityPassesScreen() {
                   setDetailsModalOpen(true);
                 }}
               />
+            );
+
+            // Only the first rows animate in; later rows of the paginated list render immediately.
+            return index <= 8 ? (
+              <Animated.View key={pass._id} entering={enter.rise(index)}>
+                {card}
+              </Animated.View>
+            ) : (
+              card
             );
           }}
         />

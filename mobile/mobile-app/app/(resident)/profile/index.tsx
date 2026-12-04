@@ -53,9 +53,9 @@ import { reverseGeocodeCoords } from '@/src/features/profile/data/locationData';
 import { AppLoader } from '@/components/ui/AppLoader';
 
 /** Suggestion chips: ink when selected, hairline card otherwise (design system chip recipe). */
-const CHIP_BASE = 'min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 active:opacity-80';
-const CHIP_IDLE = 'border-border bg-card';
-const CHIP_SELECTED = 'border-foreground bg-foreground';
+const CHIP_BASE = 'min-h-9 flex-row items-center justify-center rounded-full px-4 active:opacity-80';
+const CHIP_IDLE = 'bg-muted';
+const CHIP_SELECTED = 'bg-primary';
 const CHIP_HIT_SLOP = { top: 4, bottom: 4 };
 
 interface SelectedAvatarFile {
@@ -682,7 +682,7 @@ export default function ProfileScreen() {
       headerRight={
         <Pressable
           onPress={() => router.push('/(resident)/settings' as any)}
-          className="h-11 w-11 items-center justify-center rounded-full bg-secondary active:bg-muted"
+          className="h-9 w-9 items-center justify-center rounded-full active:bg-muted"
           accessibilityRole="button"
           accessibilityLabel={t('settings', 'Settings')}
         >
@@ -702,7 +702,7 @@ export default function ProfileScreen() {
         directionalLockEnabled={true}
         {...scrollHandlerProps}
       >
-        <ResponsiveContainer size="reading" className="gap-6">
+        <ResponsiveContainer size="reading" className="gap-4">
           {/* Profile Hero Header Card with Avatar & Live Camera / Photo Trigger */}
           <EnterView index={0}>
             <ProfileHeaderCard
@@ -721,15 +721,15 @@ export default function ProfileScreen() {
           </EnterView>
 
           {/* Section: Organisation, Role & Villa Switching */}
-          <EnterView index={1} className="gap-3">
-            <Text accessibilityRole="header" className="px-1 text-lg font-bold tracking-tight text-foreground">
+          <EnterView index={1} className="overflow-hidden rounded-3xl bg-card shadow-sm">
+            <Text accessibilityRole="header" className="px-4 pb-1 pt-4 text-lg font-bold tracking-tight text-foreground">
               {t('workspace_context', 'Organisation, Role & Villa')}
             </Text>
 
-            <View className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+            <View>
               {/* Current Organisation */}
               <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
-                <View className="h-11 w-11 items-center justify-center rounded-xl bg-info-soft">
+                <View className="h-11 w-11 items-center justify-center rounded-full bg-info-soft">
                   <Icon as={Building2} size={20} className="text-info" />
                 </View>
                 <View className="min-w-0 flex-1">
@@ -746,7 +746,7 @@ export default function ProfileScreen() {
 
               {/* Current Role */}
               <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
-                <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
                   <Icon as={ShieldCheck} size={20} className="text-primary" />
                 </View>
                 <View className="min-w-0 flex-1">
@@ -769,7 +769,7 @@ export default function ProfileScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={t('switch_unit', 'Switch Villa Unit')}
                   >
-                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-success-soft">
+                    <View className="h-11 w-11 items-center justify-center rounded-full bg-success-soft">
                       <Icon as={Home} size={20} className="text-success" />
                     </View>
                     <View className="min-w-0 flex-1">
@@ -797,7 +797,7 @@ export default function ProfileScreen() {
                 <>
                   <View className="ms-[72px] h-px bg-border" />
                   <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
-                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-info-soft">
+                    <View className="h-11 w-11 items-center justify-center rounded-full bg-info-soft">
                       <Icon as={MapPin} size={20} className="text-info" />
                     </View>
                     <View className="min-w-0 flex-1">
@@ -814,10 +814,10 @@ export default function ProfileScreen() {
 
               {/* Action Buttons (Rendered if multiple switchable options exist) */}
               {(hasMultipleOrgs || hasMultipleRoles || (isResidentRole && hasMultipleUnits) || hasMultipleAssignments) && (
-                <View className="gap-2.5 border-t border-border p-4">
+                <View className="gap-2.5 border-t border-border/60 p-4">
                   {hasMultipleOrgs && (
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="default"
                       className="w-full"
                       leftIcon={Building2}
@@ -829,7 +829,7 @@ export default function ProfileScreen() {
 
                   {hasMultipleRoles && (
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="default"
                       className="w-full"
                       leftIcon={ShieldCheck}
@@ -841,7 +841,7 @@ export default function ProfileScreen() {
 
                   {isResidentRole && hasMultipleUnits && (
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="default"
                       className="w-full"
                       leftIcon={Home}
@@ -853,7 +853,7 @@ export default function ProfileScreen() {
 
                   {hasMultipleAssignments && (
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="default"
                       className="w-full"
                       leftIcon={MapPin}
@@ -868,12 +868,12 @@ export default function ProfileScreen() {
           </EnterView>
 
           {/* Section: Personal Details & Edit Form */}
-          <EnterView index={2} className="gap-3">
-            <Text accessibilityRole="header" className="px-1 text-lg font-bold tracking-tight text-foreground">
+          <EnterView index={2} className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+            <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
               {t('personal_details', 'Personal Details')}
             </Text>
 
-            <View className="gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+            <View className="gap-4">
               <TextInput
                 label={t('full_name', 'Full Name')}
                 required
@@ -965,7 +965,7 @@ export default function ProfileScreen() {
                         accessibilityState={{ selected: bio === suggestion }}
                         className={cn(CHIP_BASE, bio === suggestion ? CHIP_SELECTED : CHIP_IDLE)}
                       >
-                        <Text className={cn('text-xs font-semibold', bio === suggestion ? 'text-background' : 'text-foreground')} numberOfLines={1}>
+                        <Text className={cn('text-xs font-semibold', bio === suggestion ? 'text-primary-foreground' : 'text-muted-foreground')} numberOfLines={1}>
                           {suggestion}
                         </Text>
                       </Pressable>
@@ -1002,7 +1002,7 @@ export default function ProfileScreen() {
                         accessibilityState={{ selected: work === w }}
                         className={cn(CHIP_BASE, work === w ? CHIP_SELECTED : CHIP_IDLE)}
                       >
-                        <Text className={cn('text-xs font-semibold', work === w ? 'text-background' : 'text-foreground')}>
+                        <Text className={cn('text-xs font-semibold', work === w ? 'text-primary-foreground' : 'text-muted-foreground')}>
                           {w}
                         </Text>
                       </Pressable>
@@ -1092,7 +1092,7 @@ export default function ProfileScreen() {
                         accessibilityState={{ selected: isSelected }}
                         className={cn(CHIP_BASE, isSelected ? CHIP_SELECTED : CHIP_IDLE)}
                       >
-                        <Text className={cn('text-xs font-semibold', isSelected ? 'text-background' : 'text-foreground')}>
+                        <Text className={cn('text-xs font-semibold', isSelected ? 'text-primary-foreground' : 'text-muted-foreground')}>
                           {cityName}
                         </Text>
                       </Pressable>
@@ -1141,7 +1141,7 @@ export default function ProfileScreen() {
                   accessibilityRole="button"
                   className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
                     <Icon as={Camera} size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -1162,7 +1162,7 @@ export default function ProfileScreen() {
                   accessibilityRole="button"
                   className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-info-soft">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-info-soft">
                     <Icon as={ImageIcon} size={20} className="text-info" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -1183,7 +1183,7 @@ export default function ProfileScreen() {
                   accessibilityRole="button"
                   className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-success-soft">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-success-soft">
                     <Icon as={FileUp} size={20} className="text-success" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -1204,7 +1204,7 @@ export default function ProfileScreen() {
                   accessibilityRole="button"
                   className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-danger-soft"
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-danger-soft">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-danger-soft">
                     <Icon as={Trash2} size={20} className="text-danger" />
                   </View>
                   <View className="min-w-0 flex-1">

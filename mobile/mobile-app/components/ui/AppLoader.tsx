@@ -78,6 +78,7 @@ export const AppLoader = React.memo(function AppLoader({
 
   return (
     <Animated.View
+      accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label || 'Loading'}
       style={containerStyle}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Image, TouchableOpacity, Modal } from 'react-native';
+import { View, Image, Pressable, Modal } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
@@ -18,6 +19,7 @@ import { IssueReportItem } from '../types/issueReport.types';
 import { useAttachmentSource } from '../hooks/useAttachmentSource';
 import { REPORT_TYPES, FEATURE_MODULES } from '../constants/issueReport.constants';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { PressableScale } from '@/lib/theme';
 
 export interface CommunityIssueReportDetailSheetProps {
   visible: boolean;
@@ -47,6 +49,7 @@ export function CommunityIssueReportDetailSheet({
   onClose,
 }: CommunityIssueReportDetailSheetProps) {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const insets = useSafeAreaInsets();
 
   if (!visible) return null;
 
@@ -80,20 +83,20 @@ export function CommunityIssueReportDetailSheet({
           ) : loading && !report ? (
             <View className="py-12 items-center justify-center">
               <AppLoader variant="block" />
-              <Text className="text-xs text-muted-foreground mt-3 font-medium">
+              <Text className="mt-3 text-xs font-medium text-muted-foreground">
                 Loading issue report details...
               </Text>
             </View>
           ) : report ? (
             <View className="flex-1 px-4 pt-2">
               {/* HEADER BADGES */}
-              <View className="flex-row items-center justify-between mb-3 gap-2 flex-wrap">
+              <View className="mb-3 flex-row flex-wrap items-center gap-2">
                 <StatusBadge variant={typeConfig.color} label={typeConfig.label} size="md" />
                 <StatusBadge variant="neutral" label="Source: Contact Support" size="md" />
               </View>
 
               {/* TITLE */}
-              <Text className="text-lg font-bold text-foreground mb-3">{title}</Text>
+              <Text accessibilityRole="header" className="mb-4 text-xl font-bold tracking-tight text-foreground">{title}</Text>
 
               {/* REPORT DETAILS SECTION */}
               <DetailSection title="Report Metadata" iconName="Layers">
@@ -103,14 +106,14 @@ export function CommunityIssueReportDetailSheet({
               </DetailSection>
 
               {/* DESCRIPTION SECTION */}
-              <View className="bg-card p-4 rounded-2xl border border-border mb-4 shadow-xs">
-                <View className="flex-row items-center gap-2 mb-2">
+              <View className="mb-4 rounded-2xl bg-card p-4 shadow-xs">
+                <View className="mb-2 flex-row items-center gap-2">
                   <Icon as={FileText} size={16} className="text-primary" />
-                  <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                     Description
                   </Text>
                 </View>
-                <Text className="text-sm text-foreground leading-relaxed font-sans">{description}</Text>
+                <Text className="text-sm font-medium leading-relaxed text-foreground">{description}</Text>
               </View>
 
               {/* REPORTER INFORMATION */}
@@ -132,33 +135,34 @@ export function CommunityIssueReportDetailSheet({
 
               {/* ATTACHMENTS VIEW */}
               {hasAttachments ? (
-                <View className="bg-card p-4 rounded-2xl border border-border mb-4 shadow-xs">
-                  <View className="flex-row items-center gap-2 mb-3">
+                <View className="mb-4 rounded-2xl bg-card p-4 shadow-xs">
+                  <View className="mb-3 flex-row items-center gap-2">
                     <Icon as={Paperclip} size={16} className="text-primary" />
-                    <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                    <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                       Attachments & Screenshots
                     </Text>
                   </View>
 
                   <View className="flex-row flex-wrap gap-3">
                     {report.attachments!.map((attachment, idx) => (
-                      <TouchableOpacity
+                      <PressableScale
                         key={attachment.url || idx}
-                        activeOpacity={0.8}
                         onPress={() => setPreviewImage(attachment.url)}
-                        className="w-24 h-24 rounded-xl overflow-hidden border border-border bg-muted items-center justify-center relative"
+                        accessibilityRole="imagebutton"
+                        accessibilityLabel={`View attachment ${idx + 1}`}
+                        className="relative h-24 w-24 items-center justify-center overflow-hidden rounded-2xl bg-muted"
                       >
                         <AttachmentImage url={attachment.url} className="w-full h-full" resizeMode="cover" />
-                      </TouchableOpacity>
+                      </PressableScale>
                     ))}
                   </View>
                 </View>
               ) : null}
 
               {/* READ-ONLY DISCLAIMER */}
-              <View className="bg-muted/50 p-3 rounded-xl border border-border/50 items-center justify-center flex-row gap-2 mb-6">
-                <Icon as={CheckCircle2} size={14} className="text-muted-foreground" />
-                <Text className="text-xs text-muted-foreground text-center font-medium">
+              <View className="mb-6 flex-row items-center justify-center gap-2 rounded-2xl bg-muted p-3">
+                <Icon as={CheckCircle2} size={14} className="shrink-0 text-muted-foreground" />
+                <Text className="shrink text-center text-xs font-medium text-muted-foreground">
                   Read-Only Inspection Mode. Issue reports cannot be altered.
                 </Text>
               </View>
@@ -171,12 +175,15 @@ export function CommunityIssueReportDetailSheet({
       {previewImage ? (
         <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={true} transparent animationType="fade" onRequestClose={() => setPreviewImage(null)}>
           <View className="flex-1 bg-black/90 items-center justify-center relative p-4">
-            <TouchableOpacity
+            <Pressable
               onPress={() => setPreviewImage(null)}
-              className="absolute top-12 right-6 p-2 rounded-full bg-white/20 z-10"
+              accessibilityRole="button"
+              accessibilityLabel="Close preview"
+              style={{ top: Math.max(insets.top, 16) + 8 }}
+              className="absolute right-4 z-10 h-touch w-touch items-center justify-center rounded-full bg-white/20 active:opacity-70"
             >
               <Icon as={X} size={24} className="text-white" />
-            </TouchableOpacity>
+            </Pressable>
 
             <AttachmentImage url={previewImage} className="w-full h-4/5 rounded-2xl" resizeMode="contain" />
           </View>

@@ -9,7 +9,7 @@ export const NoticeBoardLoadingSkeleton = () => {
   return (
     <View className="gap-3">
       {[1, 2, 3].map((key) => (
-        <View key={key} className="rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+        <View key={key} className="rounded-2xl bg-card p-4 shadow-xs">
           <View className="flex-row items-center gap-3 mb-3">
             <Skeleton variant="circle" width={40} height={40} />
             <View className="flex-1 gap-2">

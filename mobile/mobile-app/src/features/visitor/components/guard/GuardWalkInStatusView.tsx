@@ -95,13 +95,12 @@ export const GuardWalkInStatusView: React.FC = () => {
               hitSlop={4}
               className={`min-h-[36px] justify-center px-3.5 rounded-full border ${
                 filter === f
-                  ? 'bg-foreground border-foreground'
-                  : 'bg-card border-border'
+                  ? 'bg-primary border-primary'
+                  : 'bg-card border-transparent shadow-xs'
               }`}
             >
               <Text
-                className={`text-xs font-semibold ${
-                  filter === f ? 'text-background' : 'text-foreground'
+                className={`text-xs font-bold ${filter === f ? 'text-primary-foreground' : 'text-muted-foreground'
                 }`}
               >
                 {f}

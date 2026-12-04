@@ -157,10 +157,10 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
                 key={item._id}
                 onPress={() => setSelectedComplaint(item)}
                 accessibilityRole="button"
-                className="flex-row items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+                className="flex-row items-center justify-between gap-3 rounded-2xl bg-card p-4 shadow-xs"
               >
                 <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
                     <Icon as={Wrench} size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -212,7 +212,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
             <View className="w-full max-w-[480px] gap-4 rounded-3xl bg-popover p-5 shadow-2xl">
               <View className="flex-row items-center justify-between gap-2">
                 <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-warning-soft">
+                  <View className="h-11 w-11 items-center justify-center rounded-full bg-warning-soft">
                     <Icon as={Bell} size={20} className="text-warning" />
                   </View>
                   <Text className="flex-1 text-lg font-bold tracking-tight text-foreground">

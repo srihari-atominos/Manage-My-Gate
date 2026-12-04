@@ -32,7 +32,7 @@ export const StaffProfileCard: React.FC<StaffProfileCardProps> = ({
   onOpenQrPass,
 }) => {
   return (
-    <View className="mb-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-4 rounded-2xl bg-card p-4 shadow-xs">
       {/* Top Profile Summary */}
       <View className="relative items-center border-b border-border/60 pb-4">
         {onOpenQrPass ? (

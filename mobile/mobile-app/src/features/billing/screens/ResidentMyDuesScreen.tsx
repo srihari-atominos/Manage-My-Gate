@@ -185,7 +185,7 @@ export function ResidentMyDuesScreen() {
             </View>
 
             {/* Wallet and history shortcuts */}
-            <View className="bg-card rounded-2xl px-4 shadow-xs">
+            <View className="bg-card rounded-3xl px-4 py-1 shadow-sm">
               <View className="flex-row items-center justify-between py-3 gap-2">
                 <View className="flex-row items-center flex-1 min-w-0 me-2">
                   <View className="w-11 h-11 rounded-full bg-success-soft items-center justify-center me-3 shrink-0">
@@ -195,7 +195,7 @@ export function ResidentMyDuesScreen() {
                     <Text numberOfLines={1} className="text-xs text-muted-foreground font-medium">
                       {t('digital_wallet', 'Digital Wallet')}
                     </Text>
-                    <Text numberOfLines={1} className="text-base font-semibold text-foreground">
+                    <Text numberOfLines={1} className="text-sm font-bold text-foreground">
                       ₹{walletBalance.toLocaleString('en-IN')}
                     </Text>
                   </View>
@@ -243,7 +243,7 @@ export function ResidentMyDuesScreen() {
           {/* Pending Verification Clearing Banner */}
           {isClearing ? (
             <View className="px-4 py-2">
-              <View className="bg-info-soft border border-info/20 rounded-xl p-3 flex-row items-center">
+              <View className="bg-info-soft rounded-2xl p-4 flex-row items-center">
                 <Icon as={Clock} size={20} className="text-info me-3 shrink-0" />
                 <View className="flex-1 min-w-0">
                   <Text className="text-xs font-semibold text-foreground">
@@ -273,7 +273,7 @@ export function ResidentMyDuesScreen() {
               />
             ) : (
               <View className="gap-3">
-                {duesList.map((item) => {
+                {duesList.map((item, rowIndex) => {
                   const invoiceId = item.invoiceId || (item as any)._id;
                   const invNo = item.invoiceNumber || invoiceId || '—';
                   const unitStr = item.unitNumber ? `Villa ${item.unitNumber}` : 'Villa Unit';
@@ -302,8 +302,9 @@ export function ResidentMyDuesScreen() {
                   } as Invoice;
 
                   return (
-                    <View
+                    <EnterView
                       key={invoiceId}
+                      index={Math.min(rowIndex + 1, 8)}
                       className="bg-card rounded-2xl p-4 shadow-xs"
                     >
                       <Pressable
@@ -317,7 +318,7 @@ export function ResidentMyDuesScreen() {
                             <Icon as={Receipt} size={20} className="text-primary" />
                           </View>
                           <View className="flex-1 min-w-0">
-                            <Text numberOfLines={1} className="text-foreground font-semibold text-base">
+                            <Text numberOfLines={1} className="text-foreground font-bold text-sm">
                               {item.assessmentName || 'Maintenance Assessment'}
                             </Text>
                             <Text numberOfLines={1} className="text-muted-foreground text-xs font-medium mt-0.5">
@@ -381,7 +382,7 @@ export function ResidentMyDuesScreen() {
                           )}
                         </View>
                       </View>
-                    </View>
+                    </EnterView>
                   );
                 })}
               </View>
@@ -397,7 +398,7 @@ export function ResidentMyDuesScreen() {
                 </Text>
               </View>
 
-              <View className="bg-card rounded-2xl p-4 gap-3 shadow-xs">
+              <View className="bg-card rounded-3xl p-4 gap-3 shadow-sm">
                 {activeDues.secondaryCompliance.map((arrear: any, idx: number) => (
                   <View key={arrear._id || idx} className="flex-row items-center justify-between">
                     <View className="flex-row items-center flex-1 min-w-0 me-2">

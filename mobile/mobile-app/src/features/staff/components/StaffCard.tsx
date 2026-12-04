@@ -48,14 +48,14 @@ export const StaffCard: React.FC<StaffCardProps> = ({
     : getDepartmentLabel(member);
 
   return (
-    <View className="mb-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+    <View className="mb-3 rounded-2xl bg-card p-4 shadow-xs">
       <View className="flex-row items-center gap-3">
         <View className="shrink-0">
           <StaffAvatar name={member.name} photoUrl={member.photoUrl} size={48} />
         </View>
         <View className="min-w-0 flex-1">
           <View className="flex-row flex-wrap items-center gap-1.5">
-            <Text className="shrink text-base font-semibold tracking-tight text-foreground" numberOfLines={1}>
+            <Text className="shrink text-sm font-bold tracking-tight text-foreground" numberOfLines={1}>
               {member.name}
             </Text>
             {member.staffCode ? (

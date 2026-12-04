@@ -245,7 +245,7 @@ export const FinanceExportSheet: React.FC<FinanceExportSheetProps> = ({
 
         {/* 3. Empty data notice if 0 records */}
         {totalRecords === 0 && (
-          <View className="rounded-xl border border-info/20 bg-info-soft p-3">
+          <View className="rounded-2xl bg-info-soft p-3">
             <Text className="text-xs font-medium text-foreground">
               {hasCustomFilters
                 ? 'No transactions match the selected filters. Export will generate a statement for this scope.'

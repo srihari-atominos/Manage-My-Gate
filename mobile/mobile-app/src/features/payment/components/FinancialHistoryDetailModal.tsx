@@ -262,7 +262,7 @@ export function FinancialHistoryDetailModal({
               accessibilityRole="button"
               accessibilityLabel={t('view_in_app_receipt', 'View In-App Receipt')}
             >
-              <Receipt size={16} color="#ffffff" />
+              <Receipt size={16} className="text-primary-foreground" />
               <Text className="font-bold text-primary-foreground">{t('view_in_app_receipt', 'View In-App Receipt')}</Text>
             </Button>
           )}

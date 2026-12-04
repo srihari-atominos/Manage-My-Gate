@@ -64,7 +64,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 }) => {
   return (
     <View className="gap-4">
-      <View className="flex-row items-center gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3">
+      <View className="flex-row items-center gap-2.5 rounded-2xl bg-info-soft p-3">
         <Icon as={Calculator} size={16} className="shrink-0 text-info" />
         <Text className="text-xs text-foreground font-medium flex-1">
           Select how fee amounts will be calculated for each villa or resident unit.

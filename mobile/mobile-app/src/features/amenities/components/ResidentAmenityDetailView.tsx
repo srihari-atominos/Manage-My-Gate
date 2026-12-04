@@ -96,7 +96,7 @@ export function ResidentAmenityDetailView({
     <View className="gap-3 py-2 pb-6">
       {/* 1. Hero image with a soft navy scrim */}
       {imageUrl ? (
-        <EnterView index={0} variant="fade" className="h-52 w-full overflow-hidden rounded-3xl bg-navy tablet:h-72">
+        <EnterView index={0} className="h-52 w-full overflow-hidden rounded-3xl bg-navy tablet:h-72">
           <Image source={{ uri: imageUrl }} className="h-full w-full" resizeMode="cover" />
           <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-16 bg-navy/30" />
         </EnterView>

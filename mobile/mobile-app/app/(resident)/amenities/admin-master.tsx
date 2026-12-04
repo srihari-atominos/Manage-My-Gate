@@ -1,3 +1,5 @@
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -116,7 +118,7 @@ export default function AdminAmenityMasterScreen() {
   }, [search, statusFilter, activeFilterCount]);
 
   const renderHeader = () => (
-    <View className="mb-3">
+    <EnterView index={0} className="mb-3">
       {/* Search & Status Filter Bar with Filter Drawer Trigger */}
       <SearchFilterBar
         searchValue={search}
@@ -130,7 +132,7 @@ export default function AdminAmenityMasterScreen() {
         variant="default"
         className="px-0 py-0 border-0"
       />
-    </View>
+    </EnterView>
   );
 
   return (
@@ -154,15 +156,16 @@ export default function AdminAmenityMasterScreen() {
         {/* Master Amenity List */}
         <PaginatedList<AmenityFacility>
           data={filteredAmenities}
-          renderItem={(item) => (
-            <AmenityMasterCard
-              key={item._id}
-              item={item}
-              onPress={(f) => setSelectedAmenityDetail(f)}
-              onEdit={(f) => handleOpenEditModal(f)}
-              onToggleStatus={(f) => handleToggleStatus(f)}
-              onDelete={(f) => setDeleteTarget(f)}
-            />
+          renderItem={(item, index) => (
+            <Animated.View key={item._id} entering={index <= 8 ? enter.rise(index) : undefined}>
+              <AmenityMasterCard
+                item={item}
+                onPress={(f) => setSelectedAmenityDetail(f)}
+                onEdit={(f) => handleOpenEditModal(f)}
+                onToggleStatus={(f) => handleToggleStatus(f)}
+                onDelete={(f) => setDeleteTarget(f)}
+              />
+            </Animated.View>
           )}
           pagination={pagination || { currentPage: 1, totalPages: 1, totalRecords: filteredAmenities.length, limit: 50 }}
           onLoadMore={handleLoadMore}

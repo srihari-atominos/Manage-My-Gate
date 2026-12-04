@@ -38,6 +38,7 @@ import { AssessmentDetailModal } from '../components/AssessmentDetailModal';
 import { checkIsAdmin } from '@/src/utils/rbac';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { useTheme } from '@/lib/theme/useTheme';
+import { EnterView } from '@/lib/theme/motion';
 import { useResponsive } from '@/lib/theme/responsive';
 
 function extractPeriodFromTitle(title?: string, billingCycle?: string): string | null {
@@ -496,11 +497,11 @@ export function AssessmentManagementScreen() {
                 </View>
               ) : (
                 <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 2 }} gap={isTablet ? gridGap : 0}>
-                {filteredAssessments.map((rule) => {
+                {filteredAssessments.map((rule, ruleIndex) => {
                   const ruleId = rule._id || rule.id;
                   return (
+                    <EnterView key={ruleId} index={Math.min(ruleIndex, 8)}>
                     <AssessmentRuleCard
-                      key={ruleId}
                       rule={rule}
                       className={isTablet ? 'mb-0' : undefined}
                       onPress={(r) => {
@@ -517,6 +518,7 @@ export function AssessmentManagementScreen() {
                         setShowDeleteConfirmModal(true);
                       }}
                     />
+                    </EnterView>
                   );
                 })}
                 </AdaptiveGrid>
@@ -676,7 +678,7 @@ export function AssessmentManagementScreen() {
 
             {/* Cycle Already Run Warning */}
             {selectedAssessment?.lastBilledPeriod === billingPeriodString.trim() ? (
-              <View className="flex-row items-start gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+              <View className="flex-row items-start gap-2.5 rounded-2xl bg-warning-soft p-3">
                 <Icon as={Clock} size={16} className="mt-0.5 text-warning" />
                 <View className="min-w-0 flex-1">
                   <Text className="text-xs font-bold text-foreground">

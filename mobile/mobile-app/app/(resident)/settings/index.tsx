@@ -24,7 +24,7 @@ import { ResidentDirectoryModal } from '@/components/settings/ResidentDirectoryM
 import { SettingToggleRow } from '@/src/features/settings/components/SettingToggleRow';
 import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useIsFocused } from 'expo-router';
 import { useTranslation, LANGUAGE_OPTIONS } from '@/src/utils/i18n';
 import { VillaSwitchModal } from '@/components/navigation/VillaSwitchModal';
 import { OrgSwitchModal } from '@/components/navigation/OrgSwitchModal';
@@ -50,6 +50,7 @@ import { StatusBar } from 'expo-status-bar';
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { scrollHandlerProps } = useBottomNavScroll();
@@ -304,7 +305,8 @@ export default function SettingsScreen() {
 
   return (
     <View className="flex-1 bg-navy">
-      <StatusBar style="light" />
+      {/* Light status-bar content only while this screen is focused; it stays mounted underneath others. */}
+      {isFocused ? <StatusBar style="light" /> : null}
       {/* 1. Header: Back (left), Title (center), Help (right) */}
       <View
         style={{ paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 20) }}

@@ -486,7 +486,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
             accessibilityRole="button"
             testID="copy-pass-code-btn"
             onPress={() => setCopiedCode(true)}
-            className="min-h-touch flex-1 py-2.5 px-3 rounded-xl bg-secondary flex-row items-center justify-center gap-1.5 active:bg-secondary/70"
+            className="min-h-touch flex-1 py-2.5 px-3 rounded-full bg-secondary flex-row items-center justify-center gap-1.5 active:bg-secondary/70"
           >
             {copiedCode ? (
               <>
@@ -505,7 +505,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
             accessibilityRole="button"
             testID="view-passes-btn"
             onPress={() => onNavigate?.('/(resident)/visitor/passes')}
-            className="min-h-touch flex-1 py-2.5 px-3 rounded-xl bg-primary flex-row items-center justify-center gap-1.5 active:opacity-90"
+            className="min-h-touch flex-1 py-2.5 px-3 rounded-full bg-primary flex-row items-center justify-center gap-1.5 active:opacity-90"
           >
             <Text className="text-xs font-semibold text-primary-foreground">View Pass</Text>
             <Icon as={ArrowUpRight} size={14} className="text-primary-foreground" />
@@ -552,13 +552,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               }}
               className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                 isSelected
-                  ? 'bg-foreground border-foreground'
+                  ? 'bg-primary border-primary'
                   : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  isSelected ? 'text-background' : 'text-foreground'
+                  isSelected ? 'text-primary-foreground' : 'text-foreground'
                 }`}
               >
                 {getArchetypeChipLabel(type)}
@@ -613,12 +613,12 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   key={p}
                   onPress={() => setPurpose(p)}
                   className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
-                    purpose === p ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
+                    purpose === p ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
                   }`}
                 >
                   <Text
                     className={`text-xs font-semibold ${
-                      purpose === p ? 'text-background' : 'text-foreground'
+                      purpose === p ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     {p}
@@ -661,13 +661,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                     }}
                     className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                       isSelected
-                        ? 'bg-foreground border-foreground'
+                        ? 'bg-primary border-primary'
                         : 'bg-card border-border active:bg-muted'
                     }`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        isSelected ? 'text-background' : 'text-foreground'
+                        isSelected ? 'text-primary-foreground' : 'text-foreground'
                       }`}
                     >
                       {prov}
@@ -754,13 +754,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                     }}
                     className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                       isSelected
-                        ? 'bg-foreground border-foreground'
+                        ? 'bg-primary border-primary'
                         : 'bg-card border-border active:bg-muted'
                     }`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        isSelected ? 'text-background' : 'text-foreground'
+                        isSelected ? 'text-primary-foreground' : 'text-foreground'
                       }`}
                     >
                       {partner}
@@ -807,12 +807,12 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   key={action}
                   onPress={() => setDeliveryAction(action)}
                   className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
-                    deliveryAction === action ? 'bg-foreground border-foreground' : 'bg-card border-border active:bg-muted'
+                    deliveryAction === action ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
                   }`}
                 >
                   <Text
                     className={`text-xs font-semibold ${
-                      deliveryAction === action ? 'text-background' : 'text-foreground'
+                      deliveryAction === action ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     {action}
@@ -852,13 +852,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                     }}
                     className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                       isSelected
-                        ? 'bg-foreground border-foreground'
+                        ? 'bg-primary border-primary'
                         : 'bg-card border-border active:bg-muted'
                     }`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        isSelected ? 'text-background' : 'text-foreground'
+                        isSelected ? 'text-primary-foreground' : 'text-foreground'
                       }`}
                     >
                       {cat}
@@ -957,13 +957,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                     }}
                     className={`min-h-[36px] min-w-[44px] items-center justify-center rounded-full border px-3 ${
                       isSelected
-                        ? 'bg-foreground border-foreground'
+                        ? 'bg-primary border-primary'
                         : 'bg-card border-border active:bg-muted'
                     }`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
-                        isSelected ? 'text-background' : 'text-foreground'
+                        isSelected ? 'text-primary-foreground' : 'text-foreground'
                       }`}
                     >
                       {cnt}
@@ -1039,13 +1039,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   }}
                   className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                     isSelected
-                      ? 'bg-foreground border-foreground'
+                      ? 'bg-primary border-primary'
                       : 'bg-card border-border active:bg-muted'
                   }`}
                 >
                   <Text
                     className={`text-xs font-semibold ${
-                      isSelected ? 'text-background' : 'text-foreground'
+                      isSelected ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     {preset}
@@ -1065,13 +1065,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               }}
               className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                 isCustomDate
-                  ? 'bg-foreground border-foreground'
+                  ? 'bg-primary border-primary'
                   : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  isCustomDate ? 'text-background' : 'text-foreground'
+                  isCustomDate ? 'text-primary-foreground' : 'text-foreground'
                 }`}
               >
                 Custom Date...
@@ -1124,13 +1124,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   }}
                   className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                     isSelected
-                      ? 'bg-foreground border-foreground'
+                      ? 'bg-primary border-primary'
                       : 'bg-card border-border active:bg-muted'
                   }`}
                 >
                   <Text
                     className={`text-xs font-semibold ${
-                      isSelected ? 'text-background' : 'text-foreground'
+                      isSelected ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     {preset}
@@ -1150,13 +1150,13 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
               }}
               className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                 isCustomTime
-                  ? 'bg-foreground border-foreground'
+                  ? 'bg-primary border-primary'
                   : 'bg-card border-border active:bg-muted'
               }`}
             >
               <Text
                 className={`text-xs font-semibold ${
-                  isCustomTime ? 'text-background' : 'text-foreground'
+                  isCustomTime ? 'text-primary-foreground' : 'text-foreground'
                 }`}
               >
                 Custom Time...
@@ -1184,11 +1184,11 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   accessibilityRole="button"
                   testID="meridian-am"
                   onPress={() => setTimeMeridian('AM')}
-                  className={`px-2.5 py-1.5 ${timeMeridian === 'AM' ? 'bg-foreground' : 'bg-transparent'}`}
+                  className={`px-2.5 py-1.5 ${timeMeridian === 'AM' ? 'bg-primary' : 'bg-transparent'}`}
                 >
                   <Text
                     className={`text-xs font-semibold ${
-                      timeMeridian === 'AM' ? 'text-background' : 'text-foreground'
+                      timeMeridian === 'AM' ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     AM
@@ -1198,11 +1198,11 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   accessibilityRole="button"
                   testID="meridian-pm"
                   onPress={() => setTimeMeridian('PM')}
-                  className={`px-2.5 py-1.5 ${timeMeridian === 'PM' ? 'bg-foreground' : 'bg-transparent'}`}
+                  className={`px-2.5 py-1.5 ${timeMeridian === 'PM' ? 'bg-primary' : 'bg-transparent'}`}
                 >
                   <Text
                     className={`text-xs font-semibold ${
-                      timeMeridian === 'PM' ? 'text-background' : 'text-foreground'
+                      timeMeridian === 'PM' ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     PM
@@ -1234,7 +1234,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
           testID="btn-generate-security-pass"
           disabled={disabled || isSubmitting}
           onPress={handleGeneratePass}
-          className={`min-h-touch w-full py-3 rounded-xl flex-row items-center justify-center gap-2 ${
+          className={`min-h-touch w-full py-3 rounded-full flex-row items-center justify-center gap-2 ${
             disabled || isSubmitting ? 'bg-primary/50' : 'bg-primary active:opacity-90'
           }`}
         >

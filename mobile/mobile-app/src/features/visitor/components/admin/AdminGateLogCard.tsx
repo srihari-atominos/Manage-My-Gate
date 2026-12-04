@@ -1,6 +1,5 @@
 import React from 'react';
 import { View } from 'react-native';
-import { ListCard } from '@/components/ui/ListCard';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -55,7 +54,7 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
   onForceCheckout,
   className,
 }) => {
-  const { t } = useTranslation();
+  const { t, translateText } = useTranslation();
   const { colors } = useTheme();
   const visitorName = log.visitorName || log.rawPass?.visitorName || 'Visitor';
   const passType = (log.passType || log.category || log.rawPass?.passType || 'GUEST').toUpperCase();
@@ -110,19 +109,23 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
   const durationStr = formatDuration();
 
   return (
-    <ListCard
-      title={visitorName}
-      subtitle={`Pass #${shortKey} • ${passType}${log.provider ? ` (${log.provider})` : ''}`}
-      leftIcon={LeftIconComponent}
-      leftIconBgColor={iconBg}
-      leftIconColor={iconFg}
-      status={{
-        label: statusLabel,
-        variant: statusVariant,
-      }}
-      className={cn('mb-3', className)}
-    >
-      <View className="gap-3 pt-3">
+    <View className={cn('gap-3 rounded-2xl bg-card p-4 shadow-xs', className)}>
+      <View className="flex-row items-center gap-3">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: iconBg }}>
+          <LeftIconComponent size={20} color={iconFg} />
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} className="text-sm font-bold text-foreground">
+            {translateText(visitorName)}
+          </Text>
+          <Text numberOfLines={2} className="mt-0.5 text-xs font-medium text-muted-foreground">
+            {translateText(`Pass #${shortKey} • ${passType}${log.provider ? ` (${log.provider})` : ''}`)}
+          </Text>
+        </View>
+        <StatusBadge label={statusLabel} variant={statusVariant} size="sm" />
+      </View>
+
+      <View className="gap-3">
         {/* Metadata well */}
         <View className="gap-2 rounded-xl bg-muted p-3">
           <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
@@ -172,13 +175,13 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
             </Button>
           ) : null}
 
-          <Button variant="outline" size="sm">
+          <Button variant="secondary" size="sm">
             <Text className="text-xs font-semibold text-foreground">{t('inspect_trail', 'Inspect Trail')}</Text>
             <ChevronRight size={15} className="text-muted-foreground" />
           </Button>
         </View>
       </View>
-    </ListCard>
+    </View>
   );
 };
 

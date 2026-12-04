@@ -41,7 +41,7 @@ export const DirectoryBannerCard: React.FC<DirectoryBannerCardProps> = ({
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="relative self-center overflow-hidden rounded-3xl border border-border/60 bg-card shadow-xs"
+          className="relative self-center overflow-hidden rounded-3xl bg-card shadow-xs"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_directory.png')}

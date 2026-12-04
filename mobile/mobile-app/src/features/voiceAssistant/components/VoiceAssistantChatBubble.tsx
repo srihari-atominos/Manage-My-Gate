@@ -181,7 +181,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                   setIsEditing(false);
                   setEditText(message.text);
                 }}
-                className="min-h-touch justify-center px-3 py-1.5 rounded-lg border border-border bg-card active:bg-secondary"
+                className="min-h-touch justify-center px-4 py-1.5 rounded-full border border-border bg-card active:bg-secondary"
                 accessibilityRole="button"
                 accessibilityLabel="Cancel editing"
                 testID={`cancel-edit-${message.id}`}
@@ -198,7 +198,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     onEditPrompt?.(message.id, updated);
                   }
                 }}
-                className={`min-h-touch px-3 py-1.5 rounded-lg flex-row items-center gap-1.5 ${
+                className={`min-h-touch px-4 py-1.5 rounded-full flex-row items-center gap-1.5 ${
                   !editText.trim() || editText.trim() === message.text
                     ? 'bg-primary/40'
                     : 'bg-primary active:bg-primary/90'
@@ -611,7 +611,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                               </Text>
 
                               <View
-                                className="flex-row items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5"
+                                className="flex-row items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5"
                               >
                                 <Text className="text-xs font-bold text-primary-foreground">
                                   {opt.actionLabel || (isWallet && !isSufficient ? 'Top Up' : 'Pay')}
@@ -627,7 +627,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     <Pressable
                       disabled={isActionExecuting}
                       onPress={() => onCancelAction?.(actionCard.actionId)}
-                      className="min-h-touch py-2.5 px-3 rounded-xl border border-border bg-card active:bg-secondary items-center justify-center mt-1"
+                      className="min-h-touch py-2.5 px-3 rounded-full border border-border bg-card active:bg-secondary items-center justify-center mt-1"
                       accessibilityRole="button"
                       accessibilityLabel={actionCard.cancelLabel || 'Cancel'}
                     >
@@ -641,7 +641,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     <Pressable
                       disabled={isActionExecuting}
                       onPress={() => onCancelAction?.(actionCard.actionId)}
-                      className="min-h-touch flex-1 py-2 px-1 rounded-lg border border-border bg-card active:bg-secondary items-center justify-center min-w-[70px]"
+                      className="min-h-touch flex-1 py-2 px-1 rounded-full border border-border bg-card active:bg-secondary items-center justify-center min-w-[70px]"
                       accessibilityRole="button"
                       accessibilityLabel={actionCard.cancelLabel || 'Cancel'}
                     >
@@ -653,7 +653,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     <Pressable
                       disabled={isActionExecuting}
                       onPress={() => setIsModifyingDetails(true)}
-                      className="min-h-touch flex-1 py-2 px-1 rounded-lg border border-border bg-card active:bg-secondary items-center justify-center flex-row gap-1 min-w-[85px]"
+                      className="min-h-touch flex-1 py-2 px-1 rounded-full border border-border bg-card active:bg-secondary items-center justify-center flex-row gap-1 min-w-[85px]"
                       accessibilityRole="button"
                       accessibilityLabel="Change Details"
                     >
@@ -666,7 +666,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     <Pressable
                       disabled={isActionExecuting}
                       onPress={() => onConfirmAction?.(actionCard.actionId, actionCard.confirmationToken)}
-                      className="min-h-touch flex-1 py-2 px-1 rounded-lg bg-primary active:bg-primary-strong items-center justify-center flex-row gap-1 min-w-[75px]"
+                      className="min-h-touch flex-1 py-2 px-1 rounded-full bg-primary active:bg-primary-strong items-center justify-center flex-row gap-1 min-w-[75px]"
                       accessibilityRole="button"
                       accessibilityLabel={actionCard.confirmLabel || 'Confirm'}
                     >
@@ -776,7 +776,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                 <Text className="text-xs text-danger font-medium">Request failed</Text>
                 <Pressable
                   onPress={() => onRetry(message.failedPrompt!)}
-                  className="min-h-touch bg-primary/10 px-3 py-1.5 rounded-lg flex-row items-center gap-1.5 active:bg-primary/20"
+                  className="min-h-touch bg-primary/10 px-4 py-1.5 rounded-full flex-row items-center gap-1.5 active:bg-primary/20"
                   accessibilityRole="button"
                   accessibilityLabel="Retry sending message"
                 >

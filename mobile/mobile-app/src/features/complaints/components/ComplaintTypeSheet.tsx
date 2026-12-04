@@ -167,10 +167,10 @@ export const ComplaintTypeSheet: React.FC<ComplaintTypeSheetProps> = ({
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={option.title}
-                className="min-h-touch flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs"
+                className="min-h-touch flex-row items-center gap-3 rounded-2xl bg-card p-4 shadow-xs"
               >
                 <View
-                  className={cn('h-11 w-11 shrink-0 items-center justify-center rounded-xl', !tint && 'bg-primary/10')}
+                  className={cn('h-11 w-11 shrink-0 items-center justify-center rounded-full', !tint && 'bg-primary/10')}
                   style={tint ? { backgroundColor: tint } : undefined}
                 >
                   {option.iconColor ? (

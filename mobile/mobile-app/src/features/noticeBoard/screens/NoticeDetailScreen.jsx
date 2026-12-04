@@ -200,7 +200,7 @@ function NoticeDetailContent() {
               <StatusBadge label="🟢 LOW PRIORITY" variant="neutral" size="sm" />
             )}
             {selectedNotice.isPinned && (
-              <View className="flex-row items-center rounded-md bg-primary/10 px-2 py-1">
+              <View className="flex-row items-center rounded-full bg-primary/10 px-2 py-1">
                 <Icon as={Pin} size={12} className="me-1 text-primary" />
                 <Text className="text-2xs font-semibold text-primary-ink">{t('pinned', 'Pinned')}</Text>
               </View>
@@ -306,7 +306,7 @@ function NoticeDetailContent() {
           />
 
           {/* 11. Collapsible Notice Details Metadata */}
-          <View className="mb-4 mt-2 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+          <View className="mb-4 mt-2 overflow-hidden rounded-2xl bg-card shadow-xs">
             <Button
               variant="ghost"
               size="sm"

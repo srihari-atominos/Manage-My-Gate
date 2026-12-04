@@ -284,7 +284,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
             testID={`submit-multiselect-${messageId}`}
             disabled={disabled || selectedValues.length === 0}
             onPress={handleMultiSubmit}
-            className={`min-h-touch px-4 py-1.5 rounded-xl flex-row items-center gap-1.5 ${
+            className={`min-h-touch px-4 py-1.5 rounded-full flex-row items-center gap-1.5 ${
               selectedValues.length === 0 || disabled
                 ? 'bg-primary/40'
                 : 'bg-primary active:bg-primary-strong'

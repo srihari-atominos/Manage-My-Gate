@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, Alert } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
-import { Text } from '@/components/ui/text';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -15,6 +14,7 @@ import { ComplaintDetailSheet } from '../components/ComplaintDetailSheet';
 import { ComplaintFilterDrawer, ComplaintFilterValues } from '../components/ComplaintFilterDrawer';
 import { Complaint } from '../types';
 import { useTranslation } from '@/src/utils/i18n';
+import { EnterView } from '@/lib/theme';
 
 export function ResidentMyTicketsScreen() {
   const { t } = useTranslation();
@@ -173,19 +173,27 @@ export function ResidentMyTicketsScreen() {
 
             </>
           }
-          renderItem={(ticket) => (
-            <View className="px-4 tablet:px-6 pb-3">
+          renderItem={(ticket, index) => {
+            const card = (
               <ComplaintCard
                 complaint={ticket}
                 onPress={() => setSelectedComplaint(ticket)}
                 onConfirmPress={() => setSelectedComplaint(ticket)}
                 onCancelPress={() => setCancelTicketId(ticket._id)}
               />
-            </View>
-          )}
+            );
+            // Only the first screenful animates in; later (virtualised) rows render at rest.
+            return index <= 8 ? (
+              <EnterView index={index} className="px-4 tablet:px-6 pb-3">
+                {card}
+              </EnterView>
+            ) : (
+              <View className="px-4 tablet:px-6 pb-3">{card}</View>
+            );
+          }}
           ListEmptyComponent={
             !isLoading && error && complaints.length === 0 ? (
-              <View className="px-4 pt-6">
+              <View className="mx-4 tablet:mx-6 mt-4 rounded-3xl bg-card p-4 shadow-sm">
                 <EmptyState
                   icon={CloudOff}
                   title={t('tickets_load_failed', "Couldn't load your tickets")}
@@ -195,7 +203,7 @@ export function ResidentMyTicketsScreen() {
                 />
               </View>
             ) : !isLoading ? (
-              <View className="px-4 pt-6">
+              <View className="mx-4 tablet:mx-6 mt-4 rounded-3xl bg-card p-4 shadow-sm">
                 <EmptyState
                   icon={CheckCircle2}
                   title={t('no_tickets_found', 'No Tickets Found')}

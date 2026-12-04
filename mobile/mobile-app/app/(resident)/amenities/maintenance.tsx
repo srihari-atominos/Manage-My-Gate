@@ -1,3 +1,5 @@
+import Animated from 'react-native-reanimated';
+import { EnterView, enter } from '@/lib/theme';
 import React, { useState, useMemo } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -206,8 +208,8 @@ export default function AmenityMaintenanceScheduleScreen() {
     return `Facility:\n${facName}\n\nMaintenance:\n${maintTitle}\n\nDate:\n${dateStr}\n\nTime:\n${timeStr}\n\nAre you sure you want to cancel this maintenance window?`;
   }, [deleteTargetTask, currentSelectedAmenity]);
 
-  const renderItem = (item: AmenityMaintenanceItem) => {
-    return (
+  const renderItem = (item: AmenityMaintenanceItem, index: number) => {
+    const card = (
       <AmenityMaintenanceCard
         key={item.amenity._id}
         amenity={item.amenity}
@@ -216,11 +218,19 @@ export default function AmenityMaintenanceScheduleScreen() {
         onPress={(amenity) => setSelectedFacilityForDetails(amenity)}
       />
     );
+    // Only the first screenful animates in; later rows render immediately.
+    return index <= 8 ? (
+      <Animated.View key={item.amenity._id} entering={enter.rise(index)}>
+        {card}
+      </Animated.View>
+    ) : (
+      card
+    );
   };
 
   const renderListHeader = () => {
     return (
-      <View className="gap-3 mb-2">
+      <EnterView index={0} className="mb-2 gap-3">
         {/* Search & Status Filter Bar with Filter Icon Modal */}
         <SearchFilterBar
           searchValue={searchQuery}
@@ -234,8 +244,8 @@ export default function AmenityMaintenanceScheduleScreen() {
         />
 
         {/* Section Counter & Reset */}
-        <View className="flex-row items-center justify-between mt-1">
-          <Text className="text-sm font-bold text-foreground font-sans">
+        <View className="mt-1 flex-row items-center justify-between">
+          <Text className="text-lg font-bold tracking-tight text-foreground">
             Facilities ({filteredItems.length}
             {filteredItems.length !== amenityMaintenanceItems.length
               ? ` of ${amenityMaintenanceItems.length}`
@@ -243,13 +253,18 @@ export default function AmenityMaintenanceScheduleScreen() {
             )
           </Text>
           {(searchQuery || statusFilter !== 'ALL') && (
-            <TouchableOpacity onPress={resetFilters} className="flex-row items-center gap-1">
-              <RotateCcw size={12} className="text-muted-foreground" />
-              <Text className="text-xs font-medium text-muted-foreground">Reset</Text>
+            <TouchableOpacity
+              onPress={resetFilters}
+              accessibilityRole="button"
+              hitSlop={8}
+              className="min-h-9 flex-row items-center gap-1.5 rounded-full bg-card px-4 shadow-xs"
+            >
+              <RotateCcw size={14} className="text-muted-foreground" />
+              <Text className="text-xs font-semibold text-muted-foreground">Reset</Text>
             </TouchableOpacity>
           )}
         </View>
-      </View>
+      </EnterView>
     );
   };
 

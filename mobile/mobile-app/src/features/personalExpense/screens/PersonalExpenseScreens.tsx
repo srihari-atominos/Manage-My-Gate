@@ -1013,7 +1013,7 @@ function TransactionForm({
           <>
             {/* OCR Confidence Header if available */}
             {review && (
-              <View className="flex-row items-center justify-between rounded-xl bg-info-soft border border-info/20 p-3">
+              <View className="flex-row items-center justify-between rounded-2xl bg-info-soft p-3">
                 <View className="flex-row items-center gap-2">
                   <Sparkles size={16} className="text-primary" />
                   <Text className="font-bold text-xs text-foreground">

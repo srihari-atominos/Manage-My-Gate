@@ -90,7 +90,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
   };
 
   return (
-    <View className="mb-3 overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+    <View className="mb-3 overflow-hidden rounded-2xl bg-card shadow-xs">
       {/* 1. Publisher & Category Header */}
       <TouchableOpacity
         onPress={() => onPress(poll)}
@@ -108,7 +108,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
               <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                 {t('community_poll_survey', 'Community Poll & Survey')}
               </Text>
-              <View className="rounded-md bg-info-soft px-1.5 py-0.5">
+              <View className="rounded-full bg-info-soft px-1.5 py-0.5">
                 <Text className="text-micro font-bold text-info">
                   {t('vote_action', 'VOTE')}
                 </Text>
@@ -197,18 +197,18 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
       {/* 4. Ballot Context Chips */}
       <View className="flex-row flex-wrap items-center gap-1.5 border-t border-border/60 px-4 py-3">
         {isAnonymous ? (
-          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Lock size={12} color={colors.mutedForeground} />
             <Text className="text-2xs font-medium text-foreground">{t('anonymous', 'Anonymous')}</Text>
           </View>
         ) : (
-          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Globe size={12} color={colors.mutedForeground} />
             <Text className="text-2xs font-medium text-foreground">{t('public_ballot', 'Public Ballot')}</Text>
           </View>
         )}
 
-        <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+        <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
           <CheckSquare size={12} color={colors.mutedForeground} />
           <Text className="text-2xs font-medium text-foreground">
             {choiceType === 'MULTIPLE_CHOICE' ? t('multi_choice', 'Multi-Choice') : t('single_choice', 'Single Choice')}
@@ -216,7 +216,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
         </View>
 
         {closingCountdown && (
-          <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+          <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Clock size={12} color={colors.mutedForeground} />
             <Text className="text-2xs font-medium text-foreground">
               {closingCountdown}

@@ -316,7 +316,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
                 }}
                 className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
                   isSelected
-                    ? 'bg-foreground border-foreground'
+                    ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
                 }`}
                 accessibilityRole="button"
@@ -324,7 +324,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
               >
                 <Text
                   className={`text-xs font-semibold ${
-                    isSelected ? 'text-background' : 'text-foreground'
+                    isSelected ? 'text-primary-foreground' : 'text-foreground'
                   }`}
                 >
                   {cat}
@@ -342,7 +342,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
             }}
             className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
               isCustomCategory
-                ? 'bg-foreground border-foreground'
+                ? 'bg-primary border-primary'
                 : 'bg-card border-border active:bg-muted'
             }`}
             accessibilityRole="button"
@@ -350,7 +350,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
           >
             <Text
               className={`text-xs font-semibold ${
-                isCustomCategory ? 'text-background' : 'text-foreground'
+                isCustomCategory ? 'text-primary-foreground' : 'text-foreground'
               }`}
             >
               + Custom

@@ -503,7 +503,7 @@ const PermissionMatrixGrid = ({
             {/* Category Header */}
             <View className="flex-row items-center justify-between gap-2 border-b border-border/60 px-3.5 py-3">
               <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
-                <View className="h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                   <Icon as={CategoryIcon} size={18} className="text-primary" />
                 </View>
                 <View className="min-w-0 flex-1">

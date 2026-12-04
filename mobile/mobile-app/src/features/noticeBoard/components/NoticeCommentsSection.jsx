@@ -268,7 +268,7 @@ export function NoticeCommentsSection({
                           {authorDisplayName}
                         </Text>
                         {isAdminComment && (
-                          <View className="rounded-md bg-primary/15 px-1.5 py-0.5">
+                          <View className="rounded-full bg-primary/15 px-1.5 py-0.5">
                             <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
                               Admin
                             </Text>

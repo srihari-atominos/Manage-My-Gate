@@ -210,7 +210,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
       {/* ── ALL COMMUNITY NOTICE ─────────────────────────────────────── */}
       {scopeType === 'ALL_COMMUNITY' && (
-        <View className="flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3">
+        <View className="flex-row items-center gap-2.5 rounded-2xl bg-success-soft p-3">
           <Icon as={Check} size={16} className="shrink-0 text-success" />
           <Text className="flex-1 text-xs font-medium text-foreground">
             Applies to all active homes across the community matching the selected roles.

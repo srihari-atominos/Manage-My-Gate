@@ -201,7 +201,7 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
 
         {/* Role Selector when SPECIFIC_ROLE is selected */}
         {targetType === 'SPECIFIC_ROLE' && (
-          <View className="mt-2 p-4 bg-muted/20 border border-border rounded-2xl gap-2">
+          <View className="mt-2 gap-2 rounded-2xl bg-muted p-4">
             <Text className="text-xs font-bold text-foreground">Select Target Role</Text>
             <DropdownSelect
               label="Role"
@@ -215,7 +215,7 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
 
         {/* User Selector when SPECIFIC_RESIDENT is selected */}
         {targetType === 'SPECIFIC_RESIDENT' && (
-          <View className="mt-2 p-4 bg-muted/20 border border-border rounded-2xl gap-2">
+          <View className="mt-2 gap-2 rounded-2xl bg-muted p-4">
             <Text className="text-xs font-bold text-foreground">Select Resident</Text>
             <DropdownSelect
               label="Resident Account"

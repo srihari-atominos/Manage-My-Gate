@@ -60,7 +60,7 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
         </View>
       )}
 
-      <Text
+      <Text skipTranslate
         className={`text-xs font-semibold ${
           selected ? 'text-primary-foreground' : 'text-foreground'
         }`}
@@ -74,7 +74,7 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
             selected ? 'bg-primary-foreground/15' : 'bg-primary/10'
           }`}
         >
-          <Text
+          <Text skipTranslate
             className={`text-micro font-bold ${
               selected ? 'text-primary-foreground' : 'text-primary-ink'
             }`}

@@ -205,7 +205,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 32 }}
             >
               {errorMsg ? (
-                <View accessibilityRole="alert" className="mb-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
+                <View accessibilityRole="alert" className="mb-3 rounded-2xl bg-danger-soft p-3">
                   <Text className="text-xs font-semibold text-danger">{errorMsg}</Text>
                 </View>
               ) : null}

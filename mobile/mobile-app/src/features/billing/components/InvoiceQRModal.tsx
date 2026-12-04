@@ -100,7 +100,7 @@ export const InvoiceQRModal: React.FC<InvoiceQRModalProps> = ({
         />
 
         {/* Front-Desk Settlement Instruction */}
-        <View className="flex-row items-start gap-2.5 bg-info-soft border border-info/20 rounded-xl p-3 w-full">
+        <View className="flex-row items-start gap-2.5 bg-info-soft rounded-2xl p-3 w-full">
           <ShieldCheck size={18} className="text-info mt-0.5 shrink-0" />
           <View className="flex-1">
             <Text className="text-xs font-semibold text-foreground">Front-Desk Fast Checkout</Text>

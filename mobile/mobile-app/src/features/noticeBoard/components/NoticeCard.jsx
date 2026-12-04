@@ -11,7 +11,7 @@ import { useTheme } from '@/lib/theme';
 // Button icon slot: routed through `Icon` so the label colour class applies.
 const ReadIcon = (props) => <Icon as={ChevronRight} {...props} />;
 
-const reactionChipClass = 'flex-row items-center rounded-md bg-muted px-1.5 py-0.5';
+const reactionChipClass = 'flex-row items-center rounded-full bg-muted px-1.5 py-0.5';
 
 /**
  * NoticeCard Component
@@ -189,7 +189,7 @@ export function NoticeCard({
         {(isPinned || (isAdmin && notice?.targetAudience?.targetType)) && (
           <View className="flex-row flex-wrap items-center gap-1.5">
             {isPinned && (
-              <View className="flex-row items-center gap-1 rounded-md bg-warning-soft px-2 py-1">
+              <View className="flex-row items-center gap-1 rounded-full bg-warning-soft px-2 py-1">
                 <Pin size={12} color={colors.warning} />
                 <Text className="text-2xs font-bold text-warning">
                   {t('pinned', 'Pinned to Top')}
@@ -197,7 +197,7 @@ export function NoticeCard({
               </View>
             )}
             {isAdmin && notice?.targetAudience?.targetType && (
-              <View className="flex-row items-center gap-1 rounded-md bg-muted px-2 py-1">
+              <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
                 <Users size={12} color={colors.mutedForeground} />
                 <Text className="text-2xs font-bold text-foreground">
                   {notice.targetAudience.targetType === 'ALL'

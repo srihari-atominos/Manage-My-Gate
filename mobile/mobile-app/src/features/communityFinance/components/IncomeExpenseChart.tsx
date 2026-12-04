@@ -243,7 +243,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
       </View>
 
       {/* ── 2. Timeframe Selector Tabs (Daily, Monthly, Yearly, All) ── */}
-      <View className="mb-4 flex-row items-center justify-between rounded-xl bg-muted p-1">
+      <View className="mb-4 flex-row items-center justify-between rounded-full bg-muted p-1">
         {(['daily', 'monthly', 'yearly', 'all'] as const).map((mode) => {
           const isActive = activeGrouping === mode;
           const label =

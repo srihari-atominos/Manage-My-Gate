@@ -51,7 +51,7 @@ export const PasswordStrengthIndicator = ({
         <View className={cn('h-1.5 flex-1 rounded-full', getStrengthColor(3))} />
       </View>
       {password.length > 0 && (
-        <Text className={cn('mt-1 text-right text-2xs font-semibold', getStrengthTextColor())}>
+        <Text skipTranslate className={cn('mt-1 text-right text-2xs font-semibold', getStrengthTextColor())}>
           {getStrengthText()}
         </Text>
       )}

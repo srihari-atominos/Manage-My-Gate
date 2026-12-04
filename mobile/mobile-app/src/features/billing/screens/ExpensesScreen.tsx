@@ -5,6 +5,8 @@ import { useRouter, useFocusEffect, useLocalSearchParams, usePathname } from 'ex
 import { Receipt, RotateCcw, Plus, CreditCard, ChevronRight, FileDown, FileSpreadsheet, FileText, X, CheckCircle2 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useTheme } from '@/lib/theme/useTheme';
+import Animated from 'react-native-reanimated';
+import { enter } from '@/lib/theme/motion';
 import { useResponsive } from '@/lib/theme/responsive';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
 import { KPICard as StatCard } from '@/components/ui/KPICard';
@@ -479,7 +481,7 @@ export default function ExpensesScreen() {
             disabled={isExporting}
             accessibilityRole="button"
             accessibilityLabel="Export Expense Records"
-            className="min-h-touch px-3.5 rounded-xl border border-border bg-card flex-row items-center justify-center gap-1.5 active:bg-muted"
+            className="min-h-touch px-3.5 rounded-full border border-border bg-card flex-row items-center justify-center gap-1.5 active:bg-muted"
           >
             {isExporting ? (
               <ActivityIndicator size="small" color={colors.primary} />
@@ -553,7 +555,7 @@ export default function ExpensesScreen() {
             }
           />
         }
-        renderItem={({ item }: any) => {
+        renderItem={({ item, index }: any) => {
           const isPaid = item.settlementStatus === 'PAID';
           const isPartial = item.settlementStatus === 'PARTIALLY_PAID';
           const badgeVariant = isPaid ? 'success' : isPartial ? 'warning' : 'danger';
@@ -573,7 +575,8 @@ export default function ExpensesScreen() {
             } as any);
 
           return (
-            <View
+            <Animated.View
+              entering={index > 8 ? undefined : enter.rise(index)}
               className="rounded-2xl bg-card p-4 shadow-xs"
               style={listColumns > 1 ? { flex: 1, maxWidth: '50%' } : undefined}
             >
@@ -606,7 +609,7 @@ export default function ExpensesScreen() {
                 {/* Middle Row: Expense Name, Subtitle, and Amount */}
                 <View className="flex-row items-start justify-between gap-3">
                   <View className="flex-1 min-w-0">
-                    <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
+                    <Text className="text-sm font-bold text-foreground" numberOfLines={2}>
                       {item.name}
                     </Text>
                     <Text className="mt-0.5 text-xs text-muted-foreground capitalize" numberOfLines={1}>
@@ -649,7 +652,7 @@ export default function ExpensesScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={`Mark expense ${item.name} as paid`}
                       hitSlop={8}
-                      className="min-h-[36px] flex-row items-center gap-1.5 px-3 rounded-lg bg-success-soft active:opacity-75"
+                      className="min-h-[36px] flex-row items-center gap-1.5 px-3 rounded-full bg-success-soft active:opacity-75"
                     >
                       <CheckCircle2 size={14} className="text-success" />
                       <Text className="text-xs font-bold text-success">
@@ -669,7 +672,7 @@ export default function ExpensesScreen() {
                   </Pressable>
                 </View>
               </View>
-            </View>
+            </Animated.View>
           );
         }}
       />
@@ -712,12 +715,12 @@ export default function ExpensesScreen() {
       >
         <View className="p-4 gap-3">
           {/* Export Scope Selector (All Time vs Current Filter) */}
-          <View className="flex-row rounded-xl bg-muted p-1">
+          <View className="flex-row rounded-full bg-muted p-1">
             <Pressable
               onPress={() => setExportScope('ALL_TIME')}
               accessibilityRole="button"
               accessibilityState={{ selected: exportScope === 'ALL_TIME' }}
-              className={`flex-1 min-h-touch px-2 items-center justify-center rounded-lg ${
+              className={`flex-1 min-h-touch px-2 items-center justify-center rounded-full ${
                 exportScope === 'ALL_TIME' ? 'bg-card shadow-xs' : ''
               }`}
             >
@@ -736,7 +739,7 @@ export default function ExpensesScreen() {
               onPress={() => setExportScope('CURRENT_FILTER')}
               accessibilityRole="button"
               accessibilityState={{ selected: exportScope === 'CURRENT_FILTER' }}
-              className={`flex-1 min-h-touch px-2 items-center justify-center rounded-lg ${
+              className={`flex-1 min-h-touch px-2 items-center justify-center rounded-full ${
                 exportScope === 'CURRENT_FILTER' ? 'bg-card shadow-xs' : ''
               }`}
             >

@@ -15,7 +15,8 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { cn } from '@/lib/utils';
-import { PressableScale } from '@/lib/theme/motion';
+import Animated from 'react-native-reanimated';
+import { EnterView, PressableScale, enter } from '@/lib/theme/motion';
 import { useTheme } from '@/lib/theme/useTheme';
 import { useResponsive } from '@/lib/theme/responsive';
 import {
@@ -390,22 +391,22 @@ export default function StaffManagementScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerClassName="flex-row gap-1 rounded-xl bg-muted p-1"
+          contentContainerClassName="flex-row gap-2"
         >
           {canAccessDirectory && (
             <Pressable
               onPress={() => setActiveTab('directory')}
               className={cn(
-                'min-h-touch flex-row items-center justify-center gap-1.5 rounded-lg px-3.5 active:opacity-80',
-                activeTab === 'directory' && 'bg-card shadow-xs'
+                'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80',
+                activeTab === 'directory' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
               accessibilityState={{ selected: activeTab === 'directory' }}
               accessibilityLabel="Staff Directory Tab"
             >
-              <Icon as={Users} size={14} className={activeTab === 'directory' ? 'text-primary' : 'text-muted-foreground'} />
+              <Icon as={Users} size={14} className={activeTab === 'directory' ? 'text-primary-foreground' : 'text-muted-foreground'} />
               <Text
-                className={cn('text-xs font-bold', activeTab === 'directory' ? 'text-foreground' : 'text-muted-foreground')}
+                className={cn('text-xs', activeTab === 'directory' ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground')}
               >
                 Directory
               </Text>
@@ -419,16 +420,16 @@ export default function StaffManagementScreen() {
                 loadAttendance();
               }}
               className={cn(
-                'min-h-touch flex-row items-center justify-center gap-1.5 rounded-lg px-3.5 active:opacity-80',
-                activeTab === 'attendance' && 'bg-card shadow-xs'
+                'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80',
+                activeTab === 'attendance' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
               accessibilityState={{ selected: activeTab === 'attendance' }}
               accessibilityLabel="Attendance Logs Tab"
             >
-              <Icon as={CalendarClock} size={14} className={activeTab === 'attendance' ? 'text-primary' : 'text-muted-foreground'} />
+              <Icon as={CalendarClock} size={14} className={activeTab === 'attendance' ? 'text-primary-foreground' : 'text-muted-foreground'} />
               <Text
-                className={cn('text-xs font-bold', activeTab === 'attendance' ? 'text-foreground' : 'text-muted-foreground')}
+                className={cn('text-xs', activeTab === 'attendance' ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground')}
               >
                 Attendance Logs
               </Text>
@@ -442,16 +443,16 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('allocations')}
               className={cn(
-                'min-h-touch flex-row items-center justify-center gap-1.5 rounded-lg px-3.5 active:opacity-80',
-                activeTab === 'allocations' && 'bg-card shadow-xs'
+                'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80',
+                activeTab === 'allocations' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
               accessibilityState={{ selected: activeTab === 'allocations' }}
               accessibilityLabel="Unit Allocations Tab"
             >
-              <Icon as={Home} size={14} className={activeTab === 'allocations' ? 'text-primary' : 'text-muted-foreground'} />
+              <Icon as={Home} size={14} className={activeTab === 'allocations' ? 'text-primary-foreground' : 'text-muted-foreground'} />
               <Text
-                className={cn('text-xs font-bold', activeTab === 'allocations' ? 'text-foreground' : 'text-muted-foreground')}
+                className={cn('text-xs', activeTab === 'allocations' ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground')}
               >
                 Unit Allocations
               </Text>
@@ -462,16 +463,16 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('portal')}
               className={cn(
-                'min-h-touch flex-row items-center justify-center gap-1.5 rounded-lg px-3.5 active:opacity-80',
-                activeTab === 'portal' && 'bg-card shadow-xs'
+                'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80',
+                activeTab === 'portal' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
               accessibilityState={{ selected: activeTab === 'portal' }}
               accessibilityLabel="Staff Member Portal Tab"
             >
-              <Icon as={UserCheck} size={14} className={activeTab === 'portal' ? 'text-primary' : 'text-muted-foreground'} />
+              <Icon as={UserCheck} size={14} className={activeTab === 'portal' ? 'text-primary-foreground' : 'text-muted-foreground'} />
               <Text
-                className={cn('text-xs font-bold', activeTab === 'portal' ? 'text-foreground' : 'text-muted-foreground')}
+                className={cn('text-xs', activeTab === 'portal' ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground')}
               >
                 {'Staff Portal & Pass'}
               </Text>
@@ -495,45 +496,40 @@ export default function StaffManagementScreen() {
           />
 
           {/* Metrics Row */}
-          <View className="px-4 py-2">
-            <View className="flex-row items-stretch rounded-2xl border border-border/60 bg-card py-3 shadow-xs">
-              <View className="min-w-0 flex-1 items-center justify-center px-1">
-                <Text className={'text-base font-bold tracking-tight text-foreground'} numberOfLines={1}>
+          <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+                <Text className={'text-xl font-extrabold tracking-tight text-foreground'} numberOfLines={1}>
                   {metrics.total}
                 </Text>
                 <Text className={'mt-0.5 text-center text-2xs font-medium text-muted-foreground'} numberOfLines={1}>
                   Total Staff
                 </Text>
               </View>
-              <View className="w-px bg-border" />
-              <View className="min-w-0 flex-1 items-center justify-center px-1">
-                <Text className={'text-base font-bold tracking-tight text-success'} numberOfLines={1}>
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+                <Text className={'text-xl font-extrabold tracking-tight text-success'} numberOfLines={1}>
                   {metrics.active}
                 </Text>
                 <Text className={'mt-0.5 text-center text-2xs font-medium text-muted-foreground'} numberOfLines={1}>
                   Active
                 </Text>
               </View>
-              <View className="w-px bg-border" />
-              <View className="min-w-0 flex-1 items-center justify-center px-1">
-                <Text className={'text-base font-bold tracking-tight text-primary-ink'} numberOfLines={1}>
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+                <Text className={'text-xl font-extrabold tracking-tight text-primary-ink'} numberOfLines={1}>
                   {metrics.inHouse}
                 </Text>
                 <Text className={'mt-0.5 text-center text-2xs font-medium text-muted-foreground'} numberOfLines={1}>
                   In-House
                 </Text>
               </View>
-              <View className="w-px bg-border" />
-              <View className="min-w-0 flex-1 items-center justify-center px-1">
-                <Text className={'text-base font-bold tracking-tight text-foreground'} numberOfLines={1}>
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+                <Text className={'text-xl font-extrabold tracking-tight text-foreground'} numberOfLines={1}>
                   {metrics.vendor}
                 </Text>
                 <Text className={'mt-0.5 text-center text-2xs font-medium text-muted-foreground'} numberOfLines={1}>
                   Vendors
                 </Text>
               </View>
-            </View>
-          </View>
+          </EnterView>
 
           {/* Main Staff Registry List */}
           <FlatList
@@ -592,8 +588,9 @@ export default function StaffManagementScreen() {
                 />
               )
             }
-            renderItem={({ item }) => (
-              <View style={listColumns > 1 ? { flex: 1, maxWidth: `${100 / listColumns}%` } : undefined}>
+            renderItem={({ item, index }) => {
+              const cellStyle = listColumns > 1 ? ({ flex: 1, maxWidth: `${100 / listColumns}%` } as const) : undefined;
+              const card = (
                 <StaffCard
                   member={item}
                   canManage={hasManagePermission}
@@ -601,8 +598,16 @@ export default function StaffManagementScreen() {
                   onEdit={handleOpenEdit}
                   onDelete={setDeletingStaff}
                 />
-              </View>
-            )}
+              );
+              // Only the first screenful animates in; later (virtualised) rows render at rest.
+              return index <= 8 ? (
+                <EnterView index={index} style={cellStyle}>
+                  {card}
+                </EnterView>
+              ) : (
+                <View style={cellStyle}>{card}</View>
+              );
+            }}
           />
 
           {/* Floating Action Button for Adding Staff */}
@@ -618,45 +623,40 @@ export default function StaffManagementScreen() {
         /* TAB 2: ATTENDANCE LOGS & REPORTING */
         <>
           {/* Attendance Summary Metrics */}
-          <View className="px-4 py-2">
-            <View className="flex-row items-stretch rounded-2xl border border-border/60 bg-card py-3 shadow-xs">
-              <View className="min-w-0 flex-1 items-center justify-center px-1">
-                <Text className={'text-base font-bold tracking-tight text-foreground'} numberOfLines={1}>
+          <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+                <Text className={'text-xl font-extrabold tracking-tight text-foreground'} numberOfLines={1}>
                   {attendanceStats?.totalSessions ?? 0}
                 </Text>
                 <Text className={'mt-0.5 text-center text-2xs font-medium text-muted-foreground'} numberOfLines={1}>
                   Total
                 </Text>
               </View>
-              <View className="w-px bg-border" />
-              <View className="min-w-0 flex-1 items-center justify-center px-1">
-                <Text className={'text-base font-bold tracking-tight text-warning'} numberOfLines={1}>
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+                <Text className={'text-xl font-extrabold tracking-tight text-warning'} numberOfLines={1}>
                   {attendanceStats?.openSessions ?? 0}
                 </Text>
                 <Text className={'mt-0.5 text-center text-2xs font-medium text-muted-foreground'} numberOfLines={1}>
                   On-Site
                 </Text>
               </View>
-              <View className="w-px bg-border" />
-              <View className="min-w-0 flex-1 items-center justify-center px-1">
-                <Text className={'text-base font-bold tracking-tight text-success'} numberOfLines={1}>
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+                <Text className={'text-xl font-extrabold tracking-tight text-success'} numberOfLines={1}>
                   {attendanceStats?.closedSessions ?? 0}
                 </Text>
                 <Text className={'mt-0.5 text-center text-2xs font-medium text-muted-foreground'} numberOfLines={1}>
                   Completed
                 </Text>
               </View>
-              <View className="w-px bg-border" />
-              <View className="min-w-0 flex-1 items-center justify-center px-1">
-                <Text className={cn('text-base font-bold tracking-tight', (attendanceStats?.missingCheckoutSessions ?? 0) > 0 ? 'text-danger' : 'text-foreground')} numberOfLines={1}>
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+                <Text className={cn('text-xl font-extrabold tracking-tight', (attendanceStats?.missingCheckoutSessions ?? 0) > 0 ? 'text-danger' : 'text-foreground')} numberOfLines={1}>
                   {attendanceStats?.missingCheckoutSessions ?? 0}
                 </Text>
                 <Text className={cn('mt-0.5 text-center text-2xs', (attendanceStats?.missingCheckoutSessions ?? 0) > 0 ? 'font-semibold text-danger' : 'font-medium text-muted-foreground')} numberOfLines={1}>
                   Exceptions
                 </Text>
               </View>
-            </View>
-          </View>
+          </EnterView>
 
           {/* Search, Filter & Export Action Bar */}
           <View className="px-4 py-2">
@@ -722,27 +722,28 @@ export default function StaffManagementScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerClassName="px-4 gap-2 items-center"
             >
-              {(['ALL', 'Open', 'Closed', 'Missing Checkout'] as const).map((status) => {
+              {(['ALL', 'Open', 'Closed', 'Missing Checkout'] as const).map((status, index) => {
                 const isSelected = attendanceStatusFilter === status;
                 return (
+                  <Animated.View key={status} entering={enter.pop(index)}>
                   <Pressable
-                    key={status}
                     onPress={() => setAttendanceStatusFilter(status)}
                     hitSlop={4}
                     className={cn(
-                      'min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 active:opacity-80',
-                      isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                      'min-h-9 flex-row items-center justify-center rounded-full px-4 active:opacity-80',
+                      isSelected ? 'bg-primary' : 'bg-card'
                     )}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isSelected }}
                     accessibilityLabel={`Filter ${status}`}
                   >
                     <Text
-                      className={cn('text-xs font-semibold', isSelected ? 'text-background' : 'text-foreground')}
+                      className={cn('text-xs', isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground')}
                     >
                       {status === 'ALL' ? 'All' : status}
                     </Text>
                   </Pressable>
+                  </Animated.View>
                 );
               })}
             </ScrollView>
@@ -778,6 +779,7 @@ export default function StaffManagementScreen() {
             {isAttendanceLoading && attendanceRecords.length === 0 ? (
               <SkeletonLoader count={4} />
             ) : attendanceRecords.length === 0 ? (
+              <View className="rounded-3xl bg-card p-4 shadow-sm">
               <EmptyState
                 title="No Attendance Records"
                 description={
@@ -789,6 +791,7 @@ export default function StaffManagementScreen() {
                 actionLabel={attendanceStatusFilter !== 'ALL' ? 'Clear Filter' : undefined}
                 onAction={attendanceStatusFilter !== 'ALL' ? () => setAttendanceStatusFilter('ALL') : undefined}
               />
+              </View>
             ) : (
               <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }} gap={responsive.isTablet ? 12 : 0}>
                 {attendanceRecords.map((record) => {

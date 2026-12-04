@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { View, Pressable } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon as UIIcon } from '@/components/ui/icon';
 import { useTranslation } from '@/src/utils/i18n';
-import { useResponsive, contentWidth, sizes } from '@/lib/theme';
+import { useResponsive, contentWidth, sizes, enter, PressableScale } from '@/lib/theme';
 
 import { useNoticeBoard } from '../hooks/useNoticeBoard';
 import { useNoticeSocket } from '../hooks/useNoticeSocket';
@@ -440,50 +441,48 @@ export default function ActiveBoardScreen() {
             count: polls?.length || 0,
             icon: BarChart3,
           },
-        ].map((item) => {
+        ].map((item, index) => {
           const isSelected = perspectiveMode === item.id;
           return (
-            <Pressable
-              key={item.id}
-              onPress={() => setPerspectiveMode(item.id)}
-              className={`min-h-[60px] min-w-0 flex-1 items-center justify-center rounded-xl border px-1.5 py-2 active:opacity-80 ${
-                isSelected
-                  ? 'border-primary bg-primary'
-                  : 'border-border/60 bg-card shadow-xs'
-              }`}
-              accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`${item.label}, ${item.count}`}
-            >
-              <View className="flex-row items-center justify-center gap-1.5 mb-1">
+            <Animated.View key={item.id} entering={enter.pop(index)} className="min-w-0 flex-1">
+              <PressableScale
+                scaleTo={0.95}
+                onPress={() => setPerspectiveMode(item.id)}
+                className={`min-h-touch flex-row items-center justify-center gap-1.5 rounded-full px-2 ${
+                  isSelected ? 'bg-primary' : 'bg-card shadow-xs'
+                }`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                accessibilityLabel={`${item.label}, ${item.count}`}
+              >
                 <UIIcon
                   as={item.icon}
                   size={14}
-                  className={isSelected ? 'text-primary-foreground' : 'text-primary'}
+                  className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}
                 />
+                <Text
+                  numberOfLines={1}
+                  className={`shrink text-2xs leading-tight ${
+                    isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
+                  }`}
+                >
+                  {item.label}
+                </Text>
                 <View
-                  className={`items-center justify-center rounded-full px-1.5 ${
-                    isSelected ? 'bg-primary-foreground/10' : 'bg-primary/10'
+                  className={`min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 ${
+                    isSelected ? 'bg-primary-foreground/10' : 'bg-muted'
                   }`}
                 >
                   <Text
                     className={`text-2xs font-bold ${
-                      isSelected ? 'text-primary-foreground' : 'text-primary-ink'
+                      isSelected ? 'text-primary-foreground' : 'text-foreground'
                     }`}
                   >
                     {item.count}
                   </Text>
                 </View>
-              </View>
-              <Text
-                numberOfLines={1}
-                className={`text-center text-2xs leading-tight ${
-                  isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-foreground'
-                }`}
-              >
-                {item.label}
-              </Text>
-            </Pressable>
+              </PressableScale>
+            </Animated.View>
           );
         })}
       </View>

@@ -1,7 +1,10 @@
 import React from 'react';
-import { ListCard } from '@/components/ui/ListCard';
+import { View } from 'react-native';
+import { formatRelativeTime } from '@/components/ui/ListCard';
+import { Text } from '@/components/ui/text';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { IconButton } from '@/components/common/IconButton';
-import { Trash2 } from 'lucide-react-native';
+import { ShieldAlert, Trash2 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { useTheme } from '@/lib/theme';
 
@@ -21,14 +24,14 @@ export interface BlacklistEntryCardProps {
 
 /**
  * BlacklistEntryCard Component
- * Canonical ListCard implementation for Security Blacklist items.
- * Purely wraps ListCard with theme tokens, ShieldAlert indicator, and destructive action trigger.
+ * Record panel for Security Blacklist items: ShieldAlert indicator, restriction badge
+ * and a destructive remove action.
  */
 export function BlacklistEntryCard({
   entry,
   onRemovePress,
 }: BlacklistEntryCardProps) {
-  const { t } = useTranslation();
+  const { t, translateText } = useTranslation();
   const { colors } = useTheme();
   const subtitleParts: string[] = [];
   if (entry.reason) subtitleParts.push(`${t('reason', 'Reason')}: ${entry.reason}`);
@@ -36,15 +39,26 @@ export function BlacklistEntryCard({
   if (entry.idProofNumber) subtitleParts.push(`${t('id', 'ID')}: ${entry.idProofNumber}`);
 
   return (
-    <ListCard
-      title={entry.visitorName}
-      subtitle={subtitleParts.join(' • ')}
-      timestamp={entry.createdAt}
-      leftIcon="ShieldAlert"
-      leftIconBgColor={colors.dangerSoft}
-      leftIconColor={colors.danger}
-      status={{ label: t('restricted', 'RESTRICTED'), variant: 'danger' }}
-      rightContent={
+    <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+      <View className="flex-row items-center gap-3">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-soft">
+          <ShieldAlert size={20} color={colors.danger} />
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} className="text-sm font-bold text-foreground">
+            {translateText(entry.visitorName)}
+          </Text>
+          <Text numberOfLines={2} className="mt-0.5 text-xs font-medium text-muted-foreground">
+            {translateText(subtitleParts.join(' • '))}
+          </Text>
+        </View>
+        <StatusBadge label={t('restricted', 'RESTRICTED')} variant="danger" size="sm" />
+      </View>
+
+      <View className="flex-row items-center justify-between gap-3 border-t border-border/60 pt-3">
+        <Text numberOfLines={1} className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground">
+          {entry.createdAt ? formatRelativeTime(entry.createdAt, t) : ''}
+        </Text>
         <IconButton
           icon={Trash2}
           variant="destructive"
@@ -55,8 +69,8 @@ export function BlacklistEntryCard({
           }}
           accessibilityLabel={`Remove ${entry.visitorName} from blacklist`}
         />
-      }
-    />
+      </View>
+    </View>
   );
 }
 

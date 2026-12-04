@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { View, TouchableOpacity, Text as RNText } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Text } from '../ui/text';
 import Animated, {
@@ -11,7 +11,7 @@ import Animated, {
   Easing,
   useReducedMotion,
 } from 'react-native-reanimated';
-import { ChevronDown, MapPin } from 'lucide-react-native';
+import { ChevronDown, Hand, MapPin } from 'lucide-react-native';
 import { Icon } from '../ui/icon';
 import { cn } from '../../lib/utils';
 import { useResponsive } from '../../lib/theme/responsive';
@@ -34,6 +34,7 @@ export interface RoleBasedGreetingProps {
 const WavingHand: React.FC = () => {
   const rotation = useSharedValue(0);
   const reduceMotion = useReducedMotion();
+  const { colors } = useTheme();
 
   useEffect(() => {
     if (reduceMotion) {
@@ -61,9 +62,7 @@ const WavingHand: React.FC = () => {
 
   return (
     <Animated.View style={animatedStyle} className="items-center justify-center">
-      <RNText style={{ fontSize: 26, lineHeight: 34 }} allowFontScaling={false}>
-        {'\uD83D\uDC4B'}
-      </RNText>
+      <Hand size={26} color={colors.primary} strokeWidth={2} />
     </Animated.View>
   );
 };

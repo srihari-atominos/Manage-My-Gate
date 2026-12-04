@@ -33,7 +33,7 @@ export const BiometricUnlockButton = ({
     >
       <View className="items-center justify-center">
         <Icon size={32} color={colors.primary} />
-        <Text className="mt-2 text-xs font-semibold text-muted-foreground">
+        <Text skipTranslate className="mt-2 text-xs font-semibold text-muted-foreground">
           {displayType === 'face' ? 'Face ID' : 'Touch ID'}
         </Text>
       </View>

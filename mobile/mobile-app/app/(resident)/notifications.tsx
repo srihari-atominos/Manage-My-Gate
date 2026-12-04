@@ -37,7 +37,6 @@ import {
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/src/store/store';
 import { switchWorkspaceContextThunk } from '@/src/features/auth/store/authSlice';
-import { getStatusTabStyle } from '@/components/ui/statusTabColors';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useTranslation } from '@/src/utils/i18n';
 
@@ -453,7 +452,7 @@ export default function NotificationsScreen() {
             </TouchableOpacity>
           )}
         </TouchableOpacity>
-      </View>
+      </Animated.View>
     );
   };
 

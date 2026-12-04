@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
-import { KPICard, KPICardProps } from '@/components/ui/KPICard';
+import type { KPICardProps } from '@/components/ui/KPICard';
+import { VisitorStatTile } from '../shared/VisitorPanels';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { Text } from '@/components/ui/text';
@@ -58,7 +59,7 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
       {/* Header Row */}
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
-          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <TrendingUp size={18} className="text-primary" />
           </View>
           <Text className="flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={2}>
@@ -69,13 +70,27 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
       </View>
 
       {/* Metric tiles: 2 columns on phones, more on tablets */}
-      <AdaptiveGrid columns={{ phone: 2, tablet: 4 }}>
+      <AdaptiveGrid columns={{ phone: 2, tablet: 4 }} gap={12}>
         {loading
           ? kpiCards.map((card) => (
               <Skeleton key={card.title} variant="kpi" className="h-28 w-full rounded-2xl" />
             ))
           : kpiCards.map((card) => (
-              <KPICard key={card.title} {...card} className="w-full min-w-0" />
+              <VisitorStatTile
+                key={card.title}
+                label={card.title}
+                value={card.value}
+                iconName={card.iconName}
+                tone={
+                  card.variant === 'success'
+                    ? 'success'
+                    : card.variant === 'warning'
+                    ? 'warning'
+                    : card.variant === 'destructive'
+                    ? 'danger'
+                    : 'primary'
+                }
+              />
             ))}
       </AdaptiveGrid>
 

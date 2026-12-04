@@ -1,3 +1,4 @@
+import { EnterView } from '@/lib/theme';
 import React from 'react';
 import { View, ScrollView, Share } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -184,109 +185,113 @@ export function BookingResultView({
       ) : null}
 
       {/* Five Orthogonal Reservation Dimensions */}
-      <DetailSection
-        title={t('authoritative_reservation_states', 'Authoritative Reservation States')}
-       >
-        <DetailRow
-          label={t('booking_status', 'Booking Status')}
-          value={
-            <StatusBadge
-              label={formatBookingStatusLabel(reservation.bookingStatus)}
-              variant={isConfirmed ? 'success' : isPendingApproval ? 'warning' : 'danger'}
-            />
-          }
-        />
-        <DetailRow
-          label={t('payment_status', 'Payment Status')}
-          value={
-            <StatusBadge
-              label={formatPaymentStatusLabel(reservation.paymentStatus)}
-              variant={
-                reservation.paymentStatus === 'PAID' || reservation.paymentStatus === 'NOT_REQUIRED'
-                  ? 'success'
-                  : reservation.paymentStatus === 'FAILED'
-                    ? 'danger'
-                    : 'warning'
-              }
-            />
-          }
-        />
-        <DetailRow
-          label={t('approval_status', 'Approval Status')}
-          value={
-            <StatusBadge
-              label={formatApprovalStatusLabel(reservation.approvalStatus)}
-              variant={
-                reservation.approvalStatus === 'APPROVED' ||
-                reservation.approvalStatus === 'NOT_REQUIRED'
-                  ? 'success'
-                  : reservation.approvalStatus === 'REJECTED'
-                    ? 'danger'
-                    : 'warning'
-              }
-            />
-          }
-        />
-        <DetailRow
-          label={t('access_status', 'Access Status')}
-          value={
-            <StatusBadge
-              label={formatAccessStatusLabel(reservation.accessStatus)}
-              variant={
-                reservation.accessStatus === 'PASS_GENERATED' ||
-                reservation.accessStatus === 'CHECKED_IN'
-                  ? 'success'
-                  : reservation.accessStatus === 'ACCESS_REVOKED'
-                    ? 'danger'
-                    : 'neutral'
-              }
-            />
-          }
-        />
-        <DetailRow
-          label={t('completion_status', 'Completion Status')}
-          value={
-            <StatusBadge
-              label={formatCompletionStatusLabel(reservation.completionStatus)}
-              variant={
-                reservation.completionStatus === 'COMPLETED'
-                  ? 'success'
-                  : reservation.completionStatus === 'NO_SHOW' ||
-                      reservation.completionStatus === 'ABANDONED'
-                    ? 'danger'
-                    : 'neutral'
-              }
-            />
-          }
-          isLast
-        />
-      </DetailSection>
+      <EnterView index={1}>
+        <DetailSection
+          title={t('authoritative_reservation_states', 'Authoritative Reservation States')}
+         >
+          <DetailRow
+            label={t('booking_status', 'Booking Status')}
+            value={
+              <StatusBadge
+                label={formatBookingStatusLabel(reservation.bookingStatus)}
+                variant={isConfirmed ? 'success' : isPendingApproval ? 'warning' : 'danger'}
+              />
+            }
+          />
+          <DetailRow
+            label={t('payment_status', 'Payment Status')}
+            value={
+              <StatusBadge
+                label={formatPaymentStatusLabel(reservation.paymentStatus)}
+                variant={
+                  reservation.paymentStatus === 'PAID' || reservation.paymentStatus === 'NOT_REQUIRED'
+                    ? 'success'
+                    : reservation.paymentStatus === 'FAILED'
+                      ? 'danger'
+                      : 'warning'
+                }
+              />
+            }
+          />
+          <DetailRow
+            label={t('approval_status', 'Approval Status')}
+            value={
+              <StatusBadge
+                label={formatApprovalStatusLabel(reservation.approvalStatus)}
+                variant={
+                  reservation.approvalStatus === 'APPROVED' ||
+                  reservation.approvalStatus === 'NOT_REQUIRED'
+                    ? 'success'
+                    : reservation.approvalStatus === 'REJECTED'
+                      ? 'danger'
+                      : 'warning'
+                }
+              />
+            }
+          />
+          <DetailRow
+            label={t('access_status', 'Access Status')}
+            value={
+              <StatusBadge
+                label={formatAccessStatusLabel(reservation.accessStatus)}
+                variant={
+                  reservation.accessStatus === 'PASS_GENERATED' ||
+                  reservation.accessStatus === 'CHECKED_IN'
+                    ? 'success'
+                    : reservation.accessStatus === 'ACCESS_REVOKED'
+                      ? 'danger'
+                      : 'neutral'
+                }
+              />
+            }
+          />
+          <DetailRow
+            label={t('completion_status', 'Completion Status')}
+            value={
+              <StatusBadge
+                label={formatCompletionStatusLabel(reservation.completionStatus)}
+                variant={
+                  reservation.completionStatus === 'COMPLETED'
+                    ? 'success'
+                    : reservation.completionStatus === 'NO_SHOW' ||
+                        reservation.completionStatus === 'ABANDONED'
+                      ? 'danger'
+                      : 'neutral'
+                }
+              />
+            }
+            isLast
+          />
+        </DetailSection>
+      </EnterView>
 
       {/* Booking Summary */}
-      <DetailSection title="Booking Details">
-        <DetailRow label="Facility" value={facility.name} />
-        {reservation.reservationNumber ? (
-          <DetailRow label="Reservation #" value={reservation.reservationNumber} />
-        ) : null}
-        <DetailRow
-          label={t('amenity_booking_when', 'When')}
-          value={formatBookingWindow(
-            reservation.requestedStartDateTime || reservation.startDateTime,
-            reservation.requestedEndDateTime || reservation.endDateTime,
-            facility.timezone || reservation.facilityTimezone || 'Asia/Kolkata'
-          )}
-        />
-        {Number(reservation.paidAmount || 0) > 0 ? (
-          <DetailRow label={t('amenity_booking_paid', 'Paid')} value={`₹${Number(reservation.paidAmount).toLocaleString('en-IN')}`} />
-        ) : null}
-        {balanceDue > 0 ? (
-          <DetailRow label={t('amenity_booking_balance_due', 'Balance due')} value={`₹${balanceDue.toLocaleString('en-IN')}`} />
-        ) : null}
-        <DetailRow label="Headcount" value={String(reservation.headcount || 1)} />
-        {reservation.paymentReference ? (
-          <DetailRow label="Payment Ref" value={reservation.paymentReference} isLast />
-        ) : null}
-      </DetailSection>
+      <EnterView index={2}>
+        <DetailSection title="Booking Details">
+          <DetailRow label="Facility" value={facility.name} />
+          {reservation.reservationNumber ? (
+            <DetailRow label="Reservation #" value={reservation.reservationNumber} />
+          ) : null}
+          <DetailRow
+            label={t('amenity_booking_when', 'When')}
+            value={formatBookingWindow(
+              reservation.requestedStartDateTime || reservation.startDateTime,
+              reservation.requestedEndDateTime || reservation.endDateTime,
+              facility.timezone || reservation.facilityTimezone || 'Asia/Kolkata'
+            )}
+          />
+          {Number(reservation.paidAmount || 0) > 0 ? (
+            <DetailRow label={t('amenity_booking_paid', 'Paid')} value={`₹${Number(reservation.paidAmount).toLocaleString('en-IN')}`} />
+          ) : null}
+          {balanceDue > 0 ? (
+            <DetailRow label={t('amenity_booking_balance_due', 'Balance due')} value={`₹${balanceDue.toLocaleString('en-IN')}`} />
+          ) : null}
+          <DetailRow label="Headcount" value={String(reservation.headcount || 1)} />
+          {reservation.paymentReference ? (
+            <DetailRow label="Payment Ref" value={reservation.paymentReference} isLast />
+          ) : null}
+        </DetailSection>
+      </EnterView>
 
       {/* Action Buttons */}
       <View className="gap-2.5 pt-2">

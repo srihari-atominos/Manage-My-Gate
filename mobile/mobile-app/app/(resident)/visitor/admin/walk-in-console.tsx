@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { TabBar } from '@/components/ui/TabBar';
-import { KPIRow } from '@/components/ui/KPIRow';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
+import { VisitorStatTile } from '@/src/features/visitor/components/shared/VisitorPanels';
+import { EnterView } from '@/lib/theme';
 import { WalkInApprovalsView } from '@/src/features/visitor/components/walkin/WalkInApprovalsView';
 import { InsideVisitorsView } from '@/src/features/visitor/components/guard/InsideVisitorsView';
 import { AdminVillaFilterSheet } from '@/src/features/visitor/components/admin/AdminVillaFilterSheet';
@@ -116,36 +118,34 @@ export default function AdminWalkInConsoleScreen() {
       iconName="ShieldAlert"
     >
       <View className="flex-1 bg-background">
-        {/* Top KPI Summary Strip */}
-        <View className="py-2.5 bg-background border-b border-border/40">
-          <KPIRow
-            cards={[
-              {
-                title: 'Pending Approvals',
-                value: String(pendingCount),
-                subtitle: 'Awaiting Host',
-                iconName: 'Clock',
-                variant: pendingCount > 0 ? 'warning' : 'default',
-                onPress: () => setActiveTab('PENDING'),
-              },
-              {
-                title: 'Inside Community',
-                value: String(insideCount),
-                subtitle: 'Active Visitors',
-                iconName: 'Users',
-                variant: 'success',
-                onPress: () => setActiveTab('INSIDE'),
-              },
-              {
-                title: 'Security Desk',
-                value: 'Online',
-                subtitle: 'Supervisor Mode',
-                iconName: 'ShieldCheck',
-                variant: 'info',
-              },
-            ]}
-          />
-        </View>
+        {/* Top stat row */}
+        <EnterView index={0} className="px-4 pt-3">
+          <AdaptiveGrid columns={3} gap={10}>
+            <VisitorStatTile
+              label="Pending Approvals"
+              value={String(pendingCount)}
+              caption="Awaiting Host"
+              iconName="Clock"
+              tone={pendingCount > 0 ? 'warning' : 'primary'}
+              onPress={() => setActiveTab('PENDING')}
+            />
+            <VisitorStatTile
+              label="Inside Community"
+              value={String(insideCount)}
+              caption="Active Visitors"
+              iconName="Users"
+              tone="success"
+              onPress={() => setActiveTab('INSIDE')}
+            />
+            <VisitorStatTile
+              label="Security Desk"
+              value="Online"
+              caption="Supervisor Mode"
+              iconName="ShieldCheck"
+              tone="info"
+            />
+          </AdaptiveGrid>
+        </EnterView>
 
         {/* TabBar navigation */}
         <TabBar

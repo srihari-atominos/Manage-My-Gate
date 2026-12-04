@@ -22,7 +22,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -44,7 +44,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -78,7 +78,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 h-11 w-11 sm:h-10 sm:w-10 rounded-xl shadow-2xs shrink-0 min-h-11 min-w-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs h-touch w-touch rounded-full shrink-0 min-h-11 min-w-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -100,7 +100,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -134,7 +134,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs rounded-2xl px-6 sm:px-7 sm:min-h-12 min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs rounded-full px-6 py-3 min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -156,7 +156,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base tracking-tight font-sans text-primary-foreground font-bold text-[17px] text-center"
+      className="tracking-tight font-sans text-primary-foreground font-bold text-[17px] text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -190,7 +190,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center bg-primary active:opacity-90 shadow-2xs gap-1.5 rounded-xl px-3 sm:px-4 sm:min-h-9.5 min-w-0 min-h-11"
+    className="group flex-row items-center justify-center bg-primary active:bg-primary-strong shadow-xs gap-1.5 rounded-full px-4 py-2 min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -212,7 +212,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base tracking-tight font-sans text-primary-foreground font-bold text-[14px] text-center"
+      className="tracking-tight font-sans text-primary-foreground font-bold text-[14px] text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -248,7 +248,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -270,7 +270,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -304,7 +304,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -326,7 +326,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -362,7 +362,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-rose-600 active:bg-rose-700 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-destructive active:opacity-90 shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -384,7 +384,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-white font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-destructive-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -418,7 +418,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-rose-600 active:bg-rose-700 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-destructive active:opacity-90 shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -440,7 +440,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-white font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-destructive-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -476,7 +476,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-primary/10 active:text-primary px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-muted px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -498,7 +498,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary dark:text-foreground font-semibold group-active:text-primary text-center"
+      className="text-[16px] tracking-tight font-sans text-foreground font-semibold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -532,7 +532,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-primary/10 active:text-primary px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-muted px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -554,7 +554,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary dark:text-foreground font-semibold group-active:text-primary text-center"
+      className="text-[16px] tracking-tight font-sans text-foreground font-semibold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -590,7 +590,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 border border-blue-500/30 bg-blue-50/80 dark:bg-blue-950/40 active:bg-blue-100 dark:active:bg-blue-900/60 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-info/25 bg-info-soft active:opacity-80 px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -612,7 +612,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-blue-700 dark:text-blue-400 font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-info font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -646,7 +646,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 border border-blue-500/30 bg-blue-50/80 dark:bg-blue-950/40 active:bg-blue-100 dark:active:bg-blue-900/60 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-info/25 bg-info-soft active:opacity-80 px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -668,7 +668,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-blue-700 dark:text-blue-400 font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-info font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -704,7 +704,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none min-h-12 px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0"
+    className="group flex-row items-center justify-center gap-2 shadow-none min-h-control px-5 py-2.5 rounded-full min-w-0"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -726,7 +726,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary font-bold group-active:underline text-center"
+      className="text-[16px] tracking-tight font-sans text-primary-ink font-bold group-active:underline text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -760,7 +760,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none min-h-12 px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0"
+    className="group flex-row items-center justify-center gap-2 shadow-none min-h-control px-5 py-2.5 rounded-full min-w-0"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -782,7 +782,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary font-bold group-active:underline text-center"
+      className="text-[16px] tracking-tight font-sans text-primary-ink font-bold group-active:underline text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -818,7 +818,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 border border-primary/30 dark:border-border/80 bg-card active:bg-secondary/70 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-input bg-card active:bg-muted px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -840,7 +840,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary dark:text-foreground font-semibold group-active:text-primary text-center"
+      className="text-[16px] tracking-tight font-sans text-foreground font-semibold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -874,7 +874,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 border border-primary/30 dark:border-border/80 bg-card active:bg-secondary/70 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-input bg-card active:bg-muted px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -896,7 +896,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary dark:text-foreground font-semibold group-active:text-primary text-center"
+      className="text-[16px] tracking-tight font-sans text-foreground font-semibold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -932,7 +932,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -954,7 +954,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -988,7 +988,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1010,7 +1010,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-primary-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -1046,7 +1046,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-secondary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none bg-secondary active:opacity-85 px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1068,7 +1068,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-secondary-foreground font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-secondary-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -1102,7 +1102,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-secondary active:opacity-90 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none bg-secondary active:opacity-85 px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1124,7 +1124,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-secondary-foreground font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-secondary-foreground font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -1160,7 +1160,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1182,7 +1182,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-white font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-white font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -1216,7 +1216,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1238,7 +1238,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-white font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-white font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -1274,7 +1274,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 border border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-900/60 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-warning/25 bg-warning-soft active:opacity-80 px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1296,7 +1296,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-amber-700 dark:text-amber-400 font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-warning font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -1330,7 +1330,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 border border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/40 active:bg-amber-100 dark:active:bg-amber-900/60 shadow-2xs px-4 py-2.5 sm:px-5 sm:min-h-11 rounded-2xl min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-warning/25 bg-warning-soft active:opacity-80 px-5 py-2.5 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1352,7 +1352,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="phone-md:text-base text-[16px] tracking-tight font-sans text-amber-700 dark:text-amber-400 font-bold text-center"
+      className="text-[16px] tracking-tight font-sans text-warning font-bold text-center"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
@@ -1369,6 +1369,7 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
   className="dark"
 >
   <View
+    accessibilityLabel=": ₹12,400"
     accessibilityState={
       {
         "busy": undefined,
@@ -1387,7 +1388,7 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
       }
     }
     accessible={true}
-    className="w-[150px] rounded-2xl p-3 phone-md:p-3.5 border justify-between active:bg-secondary/70 min-h-[118px] phone-md:min-h-[124px] bg-card border-border/70 shadow-2xs"
+    className="min-h-[124px] w-[150px] justify-between rounded-2xl bg-card p-3.5 shadow-xs"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1399,28 +1400,40 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
     onResponderTerminate={[Function]}
     onResponderTerminationRequest={[Function]}
     onStartShouldSetResponder={[Function]}
+    style={
+      [
+        {
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
+        },
+        undefined,
+      ]
+    }
   >
     <View
-      className="flex-row items-center justify-between mb-1"
+      className="mb-2 flex-row items-center justify-between"
     >
       <View />
     </View>
     <View
-      className="justify-end min-h-[58px]"
+      className="min-h-[58px] justify-end"
     >
       <Text
         adjustsFontSizeToFit={true}
-        className="text-left text-base phone-md:text-lg font-bold text-foreground tracking-tight"
+        className="text-left text-2xl font-extrabold tracking-tight text-foreground"
         dir="ltr"
         maxFontSizeMultiplier={1.35}
-        minimumFontScale={0.8}
+        minimumFontScale={0.7}
         numberOfLines={1}
       >
         ₹12,400
       </Text>
       <Text
         adjustsFontSizeToFit={true}
-        className="phone-md:text-base text-left text-xs font-semibold text-muted-foreground mt-0.5 leading-snug"
+        className="text-left mt-0.5 text-xs font-medium text-muted-foreground"
         dir="ltr"
         maxFontSizeMultiplier={1.35}
         minimumFontScale={0.82}
@@ -1437,6 +1450,7 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
 exports[`design system — token & structure snapshots KPICard renders unchanged in light scheme: light 1`] = `
 <View>
   <View
+    accessibilityLabel=": ₹12,400"
     accessibilityState={
       {
         "busy": undefined,
@@ -1455,7 +1469,7 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
       }
     }
     accessible={true}
-    className="w-[150px] rounded-2xl p-3 phone-md:p-3.5 border justify-between active:bg-secondary/70 min-h-[118px] phone-md:min-h-[124px] bg-card border-border/70 shadow-2xs"
+    className="min-h-[124px] w-[150px] justify-between rounded-2xl bg-card p-3.5 shadow-xs"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1467,28 +1481,40 @@ exports[`design system — token & structure snapshots KPICard renders unchanged
     onResponderTerminate={[Function]}
     onResponderTerminationRequest={[Function]}
     onStartShouldSetResponder={[Function]}
+    style={
+      [
+        {
+          "transform": [
+            {
+              "scale": 1,
+            },
+          ],
+        },
+        undefined,
+      ]
+    }
   >
     <View
-      className="flex-row items-center justify-between mb-1"
+      className="mb-2 flex-row items-center justify-between"
     >
       <View />
     </View>
     <View
-      className="justify-end min-h-[58px]"
+      className="min-h-[58px] justify-end"
     >
       <Text
         adjustsFontSizeToFit={true}
-        className="text-left text-base phone-md:text-lg font-bold text-foreground tracking-tight"
+        className="text-left text-2xl font-extrabold tracking-tight text-foreground"
         dir="ltr"
         maxFontSizeMultiplier={1.35}
-        minimumFontScale={0.8}
+        minimumFontScale={0.7}
         numberOfLines={1}
       >
         ₹12,400
       </Text>
       <Text
         adjustsFontSizeToFit={true}
-        className="phone-md:text-base text-left text-xs font-semibold text-muted-foreground mt-0.5 leading-snug"
+        className="text-left mt-0.5 text-xs font-medium text-muted-foreground"
         dir="ltr"
         maxFontSizeMultiplier={1.35}
         minimumFontScale={0.82}
@@ -1510,7 +1536,7 @@ exports[`design system — token & structure snapshots Skeleton (loading state) 
     className="w-full flex-col"
   >
     <View
-      className="h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card"
+      className="mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl bg-card p-4 shadow-xs"
       style={
         [
           {
@@ -1522,21 +1548,21 @@ exports[`design system — token & structure snapshots Skeleton (loading state) 
       }
     >
       <View
-        className="h-10 w-10 rounded-full bg-muted shrink-0"
+        className="h-11 w-11 shrink-0 rounded-full bg-muted"
       />
       <View
         className="flex-1 justify-center gap-2"
       >
         <View
-          className="h-4 w-[60%] rounded-sm bg-muted"
+          className="h-3.5 w-[60%] rounded-full bg-muted"
         />
         <View
-          className="h-3 w-[40%] rounded-sm bg-muted"
+          className="h-3 w-[40%] rounded-full bg-muted"
         />
       </View>
     </View>
     <View
-      className="h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card"
+      className="mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl bg-card p-4 shadow-xs"
       style={
         [
           {
@@ -1548,16 +1574,16 @@ exports[`design system — token & structure snapshots Skeleton (loading state) 
       }
     >
       <View
-        className="h-10 w-10 rounded-full bg-muted shrink-0"
+        className="h-11 w-11 shrink-0 rounded-full bg-muted"
       />
       <View
         className="flex-1 justify-center gap-2"
       >
         <View
-          className="h-4 w-[60%] rounded-sm bg-muted"
+          className="h-3.5 w-[60%] rounded-full bg-muted"
         />
         <View
-          className="h-3 w-[40%] rounded-sm bg-muted"
+          className="h-3 w-[40%] rounded-full bg-muted"
         />
       </View>
     </View>
@@ -1571,7 +1597,7 @@ exports[`design system — token & structure snapshots Skeleton (loading state) 
     className="w-full flex-col"
   >
     <View
-      className="h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card"
+      className="mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl bg-card p-4 shadow-xs"
       style={
         [
           {
@@ -1583,21 +1609,21 @@ exports[`design system — token & structure snapshots Skeleton (loading state) 
       }
     >
       <View
-        className="h-10 w-10 rounded-full bg-muted shrink-0"
+        className="h-11 w-11 shrink-0 rounded-full bg-muted"
       />
       <View
         className="flex-1 justify-center gap-2"
       >
         <View
-          className="h-4 w-[60%] rounded-sm bg-muted"
+          className="h-3.5 w-[60%] rounded-full bg-muted"
         />
         <View
-          className="h-3 w-[40%] rounded-sm bg-muted"
+          className="h-3 w-[40%] rounded-full bg-muted"
         />
       </View>
     </View>
     <View
-      className="h-[72px] w-full rounded-lg p-3 mb-2 flex-row items-center gap-3 border border-border bg-card"
+      className="mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl bg-card p-4 shadow-xs"
       style={
         [
           {
@@ -1609,16 +1635,16 @@ exports[`design system — token & structure snapshots Skeleton (loading state) 
       }
     >
       <View
-        className="h-10 w-10 rounded-full bg-muted shrink-0"
+        className="h-11 w-11 shrink-0 rounded-full bg-muted"
       />
       <View
         className="flex-1 justify-center gap-2"
       >
         <View
-          className="h-4 w-[60%] rounded-sm bg-muted"
+          className="h-3.5 w-[60%] rounded-full bg-muted"
         />
         <View
-          className="h-3 w-[40%] rounded-sm bg-muted"
+          className="h-3 w-[40%] rounded-full bg-muted"
         />
       </View>
     </View>
@@ -1634,13 +1660,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: CRITICAL"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#f3e8ff",
-          "borderColor": "#e9d5ff",
-          "borderWidth": 1,
+          "backgroundColor": "#F1EAFE",
         },
         undefined,
       ]
@@ -1648,13 +1672,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#7e22ce",
+          "color": "#6D28D9",
         }
       }
     >
@@ -1670,13 +1695,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: CRITICAL"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#f3e8ff",
-          "borderColor": "#e9d5ff",
-          "borderWidth": 1,
+          "backgroundColor": "#F1EAFE",
         },
         undefined,
       ]
@@ -1684,13 +1707,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#7e22ce",
+          "color": "#6D28D9",
         }
       }
     >
@@ -1708,13 +1732,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: danger"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#fee2e2",
-          "borderColor": "#fecaca",
-          "borderWidth": 1,
+          "backgroundColor": "#FDECEA",
         },
         undefined,
       ]
@@ -1722,13 +1744,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#b91c1c",
+          "color": "#D92D20",
         }
       }
     >
@@ -1744,13 +1767,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: danger"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#fee2e2",
-          "borderColor": "#fecaca",
-          "borderWidth": 1,
+          "backgroundColor": "#FDECEA",
         },
         undefined,
       ]
@@ -1758,13 +1779,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#b91c1c",
+          "color": "#D92D20",
         }
       }
     >
@@ -1782,13 +1804,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: gold"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#fbf7ee",
-          "borderColor": "#f0e3c5",
-          "borderWidth": 1,
+          "backgroundColor": "#FBF3DF",
         },
         undefined,
       ]
@@ -1796,13 +1816,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#997328",
+          "color": "#8A6516",
         }
       }
     >
@@ -1818,13 +1839,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: gold"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#fbf7ee",
-          "borderColor": "#f0e3c5",
-          "borderWidth": 1,
+          "backgroundColor": "#FBF3DF",
         },
         undefined,
       ]
@@ -1832,13 +1851,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#997328",
+          "color": "#8A6516",
         }
       }
     >
@@ -1856,13 +1876,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: info"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#dbeafe",
-          "borderColor": "#bfdbfe",
-          "borderWidth": 1,
+          "backgroundColor": "#E2EEFE",
         },
         undefined,
       ]
@@ -1870,13 +1888,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#1d4ed8",
+          "color": "#1E5FB8",
         }
       }
     >
@@ -1892,13 +1911,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: info"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#dbeafe",
-          "borderColor": "#bfdbfe",
-          "borderWidth": 1,
+          "backgroundColor": "#E2EEFE",
         },
         undefined,
       ]
@@ -1906,13 +1923,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#1d4ed8",
+          "color": "#1E5FB8",
         }
       }
     >
@@ -1930,13 +1948,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: neutral"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#f3f4f6",
-          "borderColor": "#e5e7eb",
-          "borderWidth": 1,
+          "backgroundColor": "#F6EEEA",
         },
         undefined,
       ]
@@ -1944,13 +1960,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#374151",
+          "color": "#586174",
         }
       }
     >
@@ -1966,13 +1983,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: neutral"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#f3f4f6",
-          "borderColor": "#e5e7eb",
-          "borderWidth": 1,
+          "backgroundColor": "#F6EEEA",
         },
         undefined,
       ]
@@ -1980,13 +1995,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#374151",
+          "color": "#586174",
         }
       }
     >
@@ -2004,13 +2020,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: Success"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#dcfce7",
-          "borderColor": "#bbf7d0",
-          "borderWidth": 1,
+          "backgroundColor": "#E4F6EB",
         },
         undefined,
       ]
@@ -2018,13 +2032,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#15803d",
+          "color": "#198754",
         }
       }
     >
@@ -2040,13 +2055,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: Success"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#dcfce7",
-          "borderColor": "#bbf7d0",
-          "borderWidth": 1,
+          "backgroundColor": "#E4F6EB",
         },
         undefined,
       ]
@@ -2054,13 +2067,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#15803d",
+          "color": "#198754",
         }
       }
     >
@@ -2078,13 +2092,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: warning"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#fef3c7",
-          "borderColor": "#fde68a",
-          "borderWidth": 1,
+          "backgroundColor": "#FFF3D1",
         },
         undefined,
       ]
@@ -2092,13 +2104,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#b45309",
+          "color": "#B86A05",
         }
       }
     >
@@ -2114,13 +2127,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: warning"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center rounded-full self-start shadow-2xs h-[26px] px-2.5 gap-1.5"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
     style={
       [
         {
-          "backgroundColor": "#fef3c7",
-          "borderColor": "#fde68a",
-          "borderWidth": 1,
+          "backgroundColor": "#FFF3D1",
         },
         undefined,
       ]
@@ -2128,13 +2139,14 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
   >
     <Text
       adjustsFontSizeToFit={false}
-      className="text-foreground phone-md:text-base text-left font-bold font-sans text-[12.5px] tracking-wide"
+      className="text-foreground text-left font-bold text-2xs tracking-wide"
       dir="ltr"
       maxFontSizeMultiplier={1.35}
       minimumFontScale={0.85}
+      numberOfLines={1}
       style={
         {
-          "color": "#b45309",
+          "color": "#B86A05",
         }
       }
     >
@@ -2150,24 +2162,19 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
     className="w-full"
   >
     <View
-      className="flex-row items-center justify-between gap-2 mb-1.5"
+      className="mb-1.5 flex-row items-center justify-between gap-2"
     >
       <Text
         adjustsFontSizeToFit={true}
-        className="flex-1 min-w-0 text-xs font-bold text-foreground"
+        className="min-w-0 flex-1 font-sans text-xs font-semibold text-foreground"
         minimumFontScale={0.75}
         numberOfLines={2}
-        style={
-          {
-            "fontWeight": "bold",
-          }
-        }
       >
         Flat number
       </Text>
     </View>
     <View
-      className="flex-row rounded-2xl border dark:bg-[#1C1C20] px-3.5 py-3 transition-colors items-center dark:border-border/50 border-destructive bg-destructive/5 shadow-sm"
+      className="min-h-[52px] flex-row rounded-2xl bg-card px-4 items-center border-[1.5px] border-danger"
     >
       <TextInput
         accessibilityLabel="Flat number"
@@ -2176,12 +2183,12 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
             "disabled": false,
           }
         }
-        className="min-w-0 flex-1 text-[13.5px] text-foreground self-stretch outline-none focus:outline-none focus-visible:outline-none font-sans py-1.5 min-h-[38px]"
+        className="min-w-0 flex-1 self-stretch text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none font-medium min-h-[44px] py-1.5"
         maxFontSizeMultiplier={1.35}
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
-        placeholderTextColor="#5F6B7A"
+        placeholderTextColor="#8A93A3"
         style={
           [
             {
@@ -2191,7 +2198,7 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
               "outlineColor": "transparent",
               "outlineStyle": "none",
               "outlineWidth": 0,
-              "paddingHorizontal": 4,
+              "paddingHorizontal": 0,
               "paddingVertical": 4,
               "textAlign": "left",
               "textAlignVertical": "center",
@@ -2203,10 +2210,11 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
       />
     </View>
     <View
-      className="flex-row items-center gap-1 mt-1 ms-1"
+      accessibilityRole="alert"
+      className="flex-row items-center gap-1.5 mt-1.5 ms-0.5"
     >
       <Text
-        className="flex-1 min-w-0 text-xs text-destructive font-semibold"
+        className="min-w-0 flex-1 font-sans text-xs font-medium text-danger"
       >
         Enter a valid flat number
       </Text>
@@ -2223,24 +2231,19 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
     className="w-full"
   >
     <View
-      className="flex-row items-center justify-between gap-2 mb-1.5"
+      className="mb-1.5 flex-row items-center justify-between gap-2"
     >
       <Text
         adjustsFontSizeToFit={true}
-        className="flex-1 min-w-0 text-xs font-bold text-foreground"
+        className="min-w-0 flex-1 font-sans text-xs font-semibold text-foreground"
         minimumFontScale={0.75}
         numberOfLines={2}
-        style={
-          {
-            "fontWeight": "bold",
-          }
-        }
       >
         Flat number
       </Text>
     </View>
     <View
-      className="flex-row rounded-2xl border bg-card dark:bg-[#1C1C20] px-3.5 py-3 shadow-2xs transition-colors items-center border-border/80 dark:border-border/50"
+      className="min-h-[52px] flex-row rounded-2xl border border-input bg-card px-4 items-center"
     >
       <TextInput
         accessibilityLabel="Flat number"
@@ -2249,13 +2252,13 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
             "disabled": false,
           }
         }
-        className="min-w-0 flex-1 text-[13.5px] text-foreground self-stretch outline-none focus:outline-none focus-visible:outline-none font-sans py-1.5 min-h-[38px]"
+        className="min-w-0 flex-1 self-stretch text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none font-medium min-h-[44px] py-1.5"
         maxFontSizeMultiplier={1.35}
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
         placeholder="e.g. A-204"
-        placeholderTextColor="#5F6B7A"
+        placeholderTextColor="#8A93A3"
         style={
           [
             {
@@ -2265,7 +2268,7 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
               "outlineColor": "transparent",
               "outlineStyle": "none",
               "outlineWidth": 0,
-              "paddingHorizontal": 4,
+              "paddingHorizontal": 0,
               "paddingVertical": 4,
               "textAlign": "left",
               "textAlignVertical": "center",
@@ -2286,24 +2289,19 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
     className="w-full"
   >
     <View
-      className="flex-row items-center justify-between gap-2 mb-1.5"
+      className="mb-1.5 flex-row items-center justify-between gap-2"
     >
       <Text
         adjustsFontSizeToFit={true}
-        className="flex-1 min-w-0 text-xs font-bold text-foreground"
+        className="min-w-0 flex-1 font-sans text-xs font-semibold text-foreground"
         minimumFontScale={0.75}
         numberOfLines={2}
-        style={
-          {
-            "fontWeight": "bold",
-          }
-        }
       >
         Flat number
       </Text>
     </View>
     <View
-      className="flex-row rounded-2xl border bg-card dark:bg-[#1C1C20] px-3.5 py-3 shadow-2xs transition-colors items-center border-border/80 dark:border-border/50"
+      className="min-h-[52px] flex-row rounded-2xl border border-input bg-card px-4 items-center"
     >
       <TextInput
         accessibilityLabel="Flat number"
@@ -2312,13 +2310,13 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
             "disabled": false,
           }
         }
-        className="min-w-0 flex-1 text-[13.5px] text-foreground self-stretch outline-none focus:outline-none focus-visible:outline-none font-sans py-1.5 min-h-[38px]"
+        className="min-w-0 flex-1 self-stretch text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none font-medium min-h-[44px] py-1.5"
         maxFontSizeMultiplier={1.35}
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
         placeholder="e.g. A-204"
-        placeholderTextColor="#5F6B7A"
+        placeholderTextColor="#8A93A3"
         style={
           [
             {
@@ -2328,7 +2326,7 @@ exports[`design system — token & structure snapshots TextInput (canonical: com
               "outlineColor": "transparent",
               "outlineStyle": "none",
               "outlineWidth": 0,
-              "paddingHorizontal": 4,
+              "paddingHorizontal": 0,
               "paddingVertical": 4,
               "textAlign": "left",
               "textAlignVertical": "center",

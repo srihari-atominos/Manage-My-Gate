@@ -129,35 +129,35 @@ export function PollCard({
       <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
         <View className="flex-row flex-wrap items-center gap-1.5">
           {helpfulCount > 0 && (
-            <View className="flex-row items-center rounded-md bg-muted px-2 py-1">
+            <View className="flex-row items-center rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-semibold text-foreground">
                 👍 {helpfulCount}
               </Text>
             </View>
           )}
           {importantCount > 0 && (
-            <View className="flex-row items-center rounded-md bg-muted px-2 py-1">
+            <View className="flex-row items-center rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-semibold text-foreground">
                 ❤️ {importantCount}
               </Text>
             </View>
           )}
           {thanksCount > 0 && (
-            <View className="flex-row items-center rounded-md bg-muted px-2 py-1">
+            <View className="flex-row items-center rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-semibold text-foreground">
                 🙏 {thanksCount}
               </Text>
             </View>
           )}
           {poll.quorumPercentage > 0 && (
-            <View className="rounded-md bg-muted px-2 py-1">
+            <View className="rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-medium text-muted-foreground">
                 Quorum: {poll.quorumPercentage}%
               </Text>
             </View>
           )}
           {poll.isAnonymous && (
-            <View className="rounded-md bg-info-soft px-2 py-1">
+            <View className="rounded-full bg-info-soft px-2 py-1">
               <Text className="text-2xs font-semibold text-info">
                 Anonymous
               </Text>

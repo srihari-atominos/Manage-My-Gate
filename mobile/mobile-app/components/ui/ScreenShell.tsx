@@ -12,7 +12,7 @@ import {
 import Animated from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { useRouter, usePathname, useNavigation } from 'expo-router';
+import { useRouter, usePathname, useNavigation, useIsFocused } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
 import { ChevronLeft, AlertCircle, Compass, Mail, Layers } from 'lucide-react-native';
@@ -31,6 +31,16 @@ import { AppBackground } from './AppBackground';
 import { useTabletLayout } from '../../src/hooks/useTabletLayout';
 import { enter } from '../../lib/theme/motion';
 import { useTheme } from '../../lib/theme/useTheme';
+
+/** Focus state that also works when the shell is rendered outside a navigator (tests, previews). */
+function useSafeIsFocused(): boolean {
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    return useIsFocused();
+  } catch {
+    return true;
+  }
+}
 
 /** How far the content sheet rises over the navy header band. */
 const SHEET_OVERLAP = 20;
@@ -225,11 +235,13 @@ export function ScreenShell({
   const topInsetPadding = Math.max(insets.top, 12);
 
   const showHeader = !hideHeader;
+  const isFocused = useSafeIsFocused();
 
   return (
     <View className={cn('flex-1 relative', showHeader ? 'bg-navy' : 'bg-background', className)}>
-      {/* The header is a navy band, so status-bar content is light while this screen is on top. */}
-      {showHeader ? <StatusBar style="light" /> : null}
+      {/* The header is a navy band, so status-bar content is light while this screen is focused.
+          Screens kept mounted underneath must not hold the status bar style. */}
+      {showHeader && isFocused ? <StatusBar style="light" /> : null}
 
       {/* Header band: navy surface carrying the title, back button and actions.
           Standard screens own the top inset here; full-screen flows render a custom
@@ -286,7 +298,8 @@ export function ScreenShell({
                     accessibilityHint="Double tap header title to switch active Role or Villa Unit"
                   >
                     <Text
-                      numberOfLines={1}
+                      numberOfLines={headerRight ? 2 : 1}
+                      adjustsFontSizeToFit
                       minimumFontScale={0.75}
                       className="text-navy-foreground text-xl tablet:text-2xl font-bold tracking-tight leading-tight"
                     >

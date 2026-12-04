@@ -95,9 +95,11 @@ export const CycleLedgerGroupCard: React.FC<CycleLedgerGroupCardProps> = ({
       {/* Header */}
       <View className="flex-row items-start justify-between">
         <View className="flex-1 me-3">
-          <View className="flex-row items-center gap-1.5 mb-1">
-            <Icon as={Layers} size={16} className="text-primary" />
-            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+          <View className="flex-row items-center gap-2.5 mb-1.5">
+            <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
+              <Icon as={Layers} size={18} className="text-primary" />
+            </View>
+            <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
               {assessmentName}
             </Text>
           </View>
@@ -178,7 +180,8 @@ export const CycleLedgerGroupCard: React.FC<CycleLedgerGroupCardProps> = ({
                     billingPeriodString,
                   })
                 }
-                className="flex-row items-center justify-between p-2.5 rounded-xl bg-muted active:opacity-80"
+                className="min-h-touch flex-row items-center justify-between p-3 rounded-2xl bg-muted active:opacity-80"
+                accessibilityRole="button"
               >
                 <View className="flex-1 me-2">
                   <View className="flex-row items-center gap-1.5">

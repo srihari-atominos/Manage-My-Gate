@@ -33,7 +33,7 @@ import {
   Check,
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
-import { useTheme } from '@/lib/theme';
+import { EnterView, useTheme } from '@/lib/theme';
 
 const STATUS_FILTER_OPTIONS = [
   { label: 'All', value: 'ALL' },
@@ -223,43 +223,43 @@ function ManageNoticesContent() {
 
   // Visitor Management style ListHeaderComponent
   const renderHeader = () => (
-    <View className="gap-3 mb-3">
+    <EnterView index={0} className="mb-3 gap-3">
       {/* Filter Mode Switcher (Status vs Priority vs Category) */}
       <View className="flex-row items-center justify-between px-1">
         <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
           Filter by:
         </Text>
-        <View className="flex-row gap-1 rounded-xl bg-muted p-1">
+        <View className="flex-row gap-1 rounded-full bg-card p-1 shadow-xs">
           <TouchableOpacity
             onPress={() => setFilterType('STATUS')}
             hitSlop={{ top: 6, bottom: 6 }}
-            className={`min-h-[32px] justify-center rounded-lg px-3 ${filterType === 'STATUS' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
+            className={`min-h-9 justify-center rounded-full px-4 ${filterType === 'STATUS' ? 'bg-primary' : 'bg-transparent'}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: filterType === 'STATUS' }}
           >
-            <Text className={`text-xs font-bold ${filterType === 'STATUS' ? 'text-foreground' : 'text-muted-foreground'}`}>
+            <Text className={`text-xs font-bold ${filterType === 'STATUS' ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
               Status
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setFilterType('PRIORITY')}
             hitSlop={{ top: 6, bottom: 6 }}
-            className={`min-h-[32px] justify-center rounded-lg px-3 ${filterType === 'PRIORITY' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
+            className={`min-h-9 justify-center rounded-full px-4 ${filterType === 'PRIORITY' ? 'bg-primary' : 'bg-transparent'}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: filterType === 'PRIORITY' }}
           >
-            <Text className={`text-xs font-bold ${filterType === 'PRIORITY' ? 'text-foreground' : 'text-muted-foreground'}`}>
+            <Text className={`text-xs font-bold ${filterType === 'PRIORITY' ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
               Priority
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => setFilterType('CATEGORY')}
             hitSlop={{ top: 6, bottom: 6 }}
-            className={`min-h-[32px] justify-center rounded-lg px-3 ${filterType === 'CATEGORY' ? 'bg-card shadow-xs' : 'bg-transparent'}`}
+            className={`min-h-9 justify-center rounded-full px-4 ${filterType === 'CATEGORY' ? 'bg-primary' : 'bg-transparent'}`}
             accessibilityRole="tab"
             accessibilityState={{ selected: filterType === 'CATEGORY' }}
           >
-            <Text className={`text-xs font-bold ${filterType === 'CATEGORY' ? 'text-foreground' : 'text-muted-foreground'}`}>
+            <Text className={`text-xs font-bold ${filterType === 'CATEGORY' ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
               Category
             </Text>
           </TouchableOpacity>
@@ -301,7 +301,7 @@ function ManageNoticesContent() {
         variant="default"
         className="px-0 py-0 border-0"
       />
-    </View>
+    </EnterView>
   );
 
   return (

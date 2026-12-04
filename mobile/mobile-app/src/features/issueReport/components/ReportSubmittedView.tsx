@@ -1,9 +1,11 @@
 import React from 'react';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { CheckCircle2 } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { Card } from '@/components/common/Card';
+import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
+import { EnterView, enter } from '@/lib/theme';
 import { Button } from '@/components/common/Button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useTranslation } from '@/src/utils/i18n';
@@ -51,84 +53,86 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
   }, [createdAt]);
 
   return (
-    <View className="flex-1 bg-background px-5 py-8 items-center justify-center">
-      {/* 1. Success Icon */}
-      <View className="w-20 h-20 rounded-full bg-emerald-500/10 items-center justify-center mb-5">
-        <Icon as={CheckCircle2} size={44} className="text-emerald-500" />
-      </View>
-
-      {/* 2. Heading & Subtitle */}
-      <Text className="text-2xl font-black text-foreground text-center font-sans mb-1.5">
-        {t('report_submitted_title', 'Report Submitted')}
-      </Text>
-      <Text className="text-sm text-muted-foreground text-center font-sans max-w-[280px] mb-5">
-        {t(
-          'report_submitted_desc',
-          'Thank you for helping us improve Nahom. Our technical team has received your report.'
-        )}
-      </Text>
-
-      {/* 3. Generated Report Number Pill */}
-      <View className="bg-primary/10 border border-primary/30 rounded-full px-5 py-2 mb-6 shadow-xs">
-        <Text className="text-sm font-black text-primary font-sans">
-          {`${t('report_number_label', 'Report #')}: ${reportNumber}`}
-        </Text>
-      </View>
-
-      {/* 4. Report Summary Card */}
-      <Card className="w-full bg-card border border-border rounded-2xl p-4 gap-3 mb-8 shadow-xs">
-        <View className="flex-row items-center justify-between pb-2.5 border-b border-border/40">
-          <Text className="text-xs text-muted-foreground font-medium font-sans">
-            {t('report_type_label', 'Report Type')}
-          </Text>
-          <StatusBadge
-            label={reportTypeLabel}
-            variant={reportType === 'BUG' ? 'danger' : reportType === 'FEATURE_REQUEST' ? 'info' : 'neutral'}
-          />
-        </View>
-
-        <View className="flex-row items-center justify-between pb-2.5 border-b border-border/40">
-          <Text className="text-xs text-muted-foreground font-medium font-sans">
-            {t('feature_module_label', 'Feature / Module')}
-          </Text>
-          <Text className="text-xs font-bold text-foreground font-sans">
-            {featureLabel}
-          </Text>
-        </View>
-
-        <View className="flex-row items-center justify-between pb-2.5 border-b border-border/40">
-          <Text className="text-xs text-muted-foreground font-medium font-sans">
-            {t('title_label', 'Title')}
-          </Text>
-          <Text
-            className="text-xs font-bold text-foreground font-sans max-w-[180px] text-end"
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
-        </View>
-
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xs text-muted-foreground font-medium font-sans">
-            {t('submitted_at_label', 'Submitted At')}
-          </Text>
-          <Text className="text-xs font-semibold text-muted-foreground font-sans">
-            {formattedDate}
-          </Text>
-        </View>
-      </Card>
-
-      {/* 5. Primary Action */}
-      <View className="w-full">
-        <Button
-          variant="primary"
-          size="lg"
-          onPress={onDone}
-          accessibilityLabel={t('done', 'Done')}
+    <View className="flex-1 justify-center bg-background py-8">
+      <ResponsiveContainer size="form" className="items-center">
+        {/* 1. Success Icon */}
+        <Animated.View
+          entering={enter.pop(0)}
+          className="mb-5 h-20 w-20 items-center justify-center rounded-full bg-success-soft"
         >
-          {t('done', 'Done')}
-        </Button>
-      </View>
+          <Icon as={CheckCircle2} size={40} className="text-success" />
+        </Animated.View>
+
+        {/* 2. Heading & Subtitle */}
+        <Text accessibilityRole="header" className="mb-1.5 text-center text-2xl font-bold tracking-tight text-foreground">
+          {t('report_submitted_title', 'Report Submitted')}
+        </Text>
+        <Text className="mb-5 max-w-xs text-center text-sm font-medium text-muted-foreground">
+          {t(
+            'report_submitted_desc',
+            'Thank you for helping us improve Nahom. Our technical team has received your report.'
+          )}
+        </Text>
+
+        {/* 3. Generated Report Number Pill */}
+        <View className="mb-6 rounded-full bg-primary/10 px-5 py-2">
+          <Text className="text-sm font-bold text-primary-ink">
+            {`${t('report_number_label', 'Report #')}: ${reportNumber}`}
+          </Text>
+        </View>
+
+        {/* 4. Report Summary Card */}
+        <EnterView index={1} className="mb-8 w-full rounded-3xl bg-card px-4 py-1 shadow-sm">
+          <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+            <Text className="text-xs font-medium text-muted-foreground">
+              {t('report_type_label', 'Report Type')}
+            </Text>
+            <StatusBadge
+              label={reportTypeLabel}
+              variant={reportType === 'BUG' ? 'danger' : reportType === 'FEATURE_REQUEST' ? 'info' : 'neutral'}
+            />
+          </View>
+
+          <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+            <Text className="text-xs font-medium text-muted-foreground">
+              {t('feature_module_label', 'Feature / Module')}
+            </Text>
+            <Text className="min-w-0 flex-1 text-end text-sm font-semibold text-foreground" numberOfLines={1}>
+              {featureLabel}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
+            <Text className="text-xs font-medium text-muted-foreground">
+              {t('title_label', 'Title')}
+            </Text>
+            <Text className="min-w-0 flex-1 text-end text-sm font-semibold text-foreground" numberOfLines={1}>
+              {title}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center justify-between gap-3 py-3">
+            <Text className="text-xs font-medium text-muted-foreground">
+              {t('submitted_at_label', 'Submitted At')}
+            </Text>
+            <Text className="min-w-0 flex-1 text-end text-xs font-semibold text-muted-foreground" numberOfLines={1}>
+              {formattedDate}
+            </Text>
+          </View>
+        </EnterView>
+
+        {/* 5. Primary Action */}
+        <EnterView index={2} className="w-full">
+          <Button
+            variant="primary"
+            size="lg"
+            onPress={onDone}
+            accessibilityLabel={t('done', 'Done')}
+          >
+            {t('done', 'Done')}
+          </Button>
+        </EnterView>
+      </ResponsiveContainer>
     </View>
   );
 };

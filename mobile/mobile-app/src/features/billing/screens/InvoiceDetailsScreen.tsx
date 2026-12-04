@@ -499,7 +499,7 @@ export function InvoiceDetailsScreen() {
 
             {/* Rejection Info Banner */}
             {((invoice as any)?.rejectionReason || (invoice as any)?.auditHistory?.some((a: any) => a.action === 'OFFLINE_PAYMENT_REJECTED')) && !isPendingVerification ? (
-              <View className="border border-danger/20 bg-danger-soft rounded-xl p-3 flex-row items-start">
+              <View className=" bg-danger-soft rounded-2xl p-3 flex-row items-start">
                 <Icon as={AlertCircle} size={20} className="me-3 mt-0.5 text-danger" />
                 <View className="flex-1">
                   <Text accessibilityRole="alert" className="text-sm font-semibold text-danger">

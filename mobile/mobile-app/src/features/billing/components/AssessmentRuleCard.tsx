@@ -92,7 +92,6 @@ export const AssessmentRuleCard: React.FC<AssessmentRuleCardProps> = ({
       title={rule.name}
       subtitle={`${rule.billingCycle || 'MONTHLY'} • ${rule.type || 'RECURRING'}`}
       leftIcon="Sliders"
-      leftIconBgColor="bg-primary/10"
       onPress={() => onPress && onPress(rule)}
       status={{
         label: rule.isActive !== false ? 'ACTIVE' : 'INACTIVE',

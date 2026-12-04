@@ -8,6 +8,7 @@ import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme/useTheme';
 import { useResponsive } from '@/lib/theme/responsive';
+import { EnterView } from '@/lib/theme/motion';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { TextInput } from '@/components/forms/TextInput';
@@ -148,14 +149,14 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
                 accessibilityState={{ selected: selectedVillaId === 'all' }}
                 hitSlop={4}
                 className={cn(
-                  'min-h-[36px] items-center justify-center rounded-full border px-3.5 active:opacity-80',
-                  selectedVillaId === 'all' ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                  'min-h-9 items-center justify-center rounded-full px-4 active:opacity-80',
+                  selectedVillaId === 'all' ? 'bg-primary' : 'bg-card'
                 )}
               >
                 <Text
                   className={cn(
-                    'text-xs font-semibold',
-                    selectedVillaId === 'all' ? 'text-background' : 'text-foreground'
+                    'text-xs',
+                    selectedVillaId === 'all' ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
                   )}
                 >
                   All Units ({myUnits.length})
@@ -173,17 +174,17 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
                     accessibilityState={{ selected: isSelected }}
                     hitSlop={4}
                     className={cn(
-                      'min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 active:opacity-80',
-                      isSelected ? 'border-foreground bg-foreground' : 'border-border bg-card'
+                      'min-h-9 flex-row items-center gap-1.5 rounded-full px-4 active:opacity-80',
+                      isSelected ? 'bg-primary' : 'bg-card'
                     )}
                   >
                     <Icon
                       as={Home}
                       size={12}
-                      className={isSelected ? 'text-background' : 'text-muted-foreground'}
+                      className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}
                     />
                     <Text
-                      className={cn('text-xs font-semibold', isSelected ? 'text-background' : 'text-foreground')}
+                      className={cn('text-xs', isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground')}
                     >
                       {label}
                     </Text>
@@ -210,9 +211,12 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
             />
           }
         >
-          <StaffInsideNowCard staff={staffInside} />
+          <EnterView index={0}>
+            <StaffInsideNowCard staff={staffInside} />
+          </EnterView>
 
           {filteredAssociations.length === 0 ? (
+            <EnterView index={1} className="rounded-3xl bg-card p-4 shadow-sm">
             <EmptyState
               icon={UsersRound}
               title={
@@ -228,6 +232,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
               actionLabel={undefined}
               onAction={undefined}
             />
+            </EnterView>
           ) : (
             <AdaptiveGrid columns={{ phone: 1, tablet: 2, tabletLandscape: 3 }} gap={isTablet ? 12 : 0}>
               {filteredAssociations.map((assoc) => (
