@@ -328,7 +328,7 @@ export const routes = [
   },
   {
     path: '/admin/amenities/security-logs',
-    name: 'Security Logs',
+    name: 'Amenity Security Logs',
     element: SecurityLogsView,
     requiredPermission: 'amenities:security_logs',
   },

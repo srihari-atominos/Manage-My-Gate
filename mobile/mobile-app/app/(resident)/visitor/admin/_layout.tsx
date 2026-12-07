@@ -1,14 +1,24 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, useSegments } from 'expo-router';
 import { useSelector } from 'react-redux';
 import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { premiumScreenTransition } from '@/src/utils/screenTransitions';
 
+// Each screen answers to its own Role Builder switch, so a role with only the blocklist can open it
+// without the Admin Console. Deep links must not bypass the role.
+const SCREEN_FEATURE: Record<string, { id: string; permission: string }> = {
+  blacklist: { id: 'visitor_blacklist', permission: 'visitor:blocklist' },
+  'community-passes': { id: 'visitor_community_passes', permission: 'visitor:community_passes' },
+};
+const CONSOLE_FEATURE = { id: 'visitor_admin_dashboard', permission: 'visitor:admin_console' };
+
 export default function VisitorAdminLayout() {
   const authUser = useSelector(selectAuthUser);
-  // Every screen in this stack is a community-admin console; deep links must not bypass the role.
-  const hasAdminAccess = isFeatureAllowedForUser({ id: 'visitor_admin_dashboard', permission: 'visitor:admin' }, authUser);
-  if (authUser && !hasAdminAccess) {
+  const segments = useSegments() as string[];
+  const screen = segments[segments.indexOf('admin') + 1] || 'index';
+  const feature = SCREEN_FEATURE[screen] || CONSOLE_FEATURE;
+  const hasAccess = isFeatureAllowedForUser(feature, authUser);
+  if (authUser && !hasAccess) {
     return <Redirect href="/(resident)/dashboard" />;
   }
 

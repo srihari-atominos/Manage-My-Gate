@@ -318,6 +318,21 @@ export class VisitorLogRepository {
     const totalRecords = result[0]?.metadata[0]?.totalRecords || 0;
     return { data, totalRecords };
   }
+
+  async purgeExpiredLogs(cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
+    return await VisitorLog.deleteMany({ createdAt: { $lt: cutoffDate } });
+  }
+
+  async ensureTTLIndex() {
+    try {
+      await VisitorLog.collection.createIndex(
+        { createdAt: 1 },
+        { expireAfterSeconds: 30 * 24 * 60 * 60, name: 'visitor_log_30_day_ttl', background: true }
+      );
+    } catch {
+      // Ignore if index already exists or is building
+    }
+  }
 }
 
 export default new VisitorLogRepository();

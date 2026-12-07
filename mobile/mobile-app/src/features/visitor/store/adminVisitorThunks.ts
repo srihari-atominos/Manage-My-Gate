@@ -1,5 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import visitorAdminService from '../services/visitorAdminService';
+import visitorService from '../services/visitorService';
 import apiClient from '../../../services/apiClient';
 import { mapBackendWalkInToApprovalItem } from '../utils/mapBackendWalkInToApprovalItem';
 import { toListPass } from '../utils/mapBackendPassToHistoryItem';
@@ -11,6 +12,7 @@ export interface BlacklistVisitorItem {
   phone?: string;
   idProofNumber?: string;
   reason: string;
+  photoUrl?: string;
   blacklistedByName?: string;
   createdAt: string;
 }
@@ -112,11 +114,30 @@ export const fetchBlacklist = createAsyncThunk(
 export const addBlacklistEntry = createAsyncThunk(
   'visitorPass/addBlacklistEntry',
   async (
-    payload: { orgId: string; visitorName?: string; name?: string; phone?: string; idProofNumber?: string; plate?: string; vehicleNumber?: string; reason: string },
+    payload: {
+      orgId: string;
+      visitorName?: string;
+      name?: string;
+      phone?: string;
+      idProofNumber?: string;
+      plate?: string;
+      vehicleNumber?: string;
+      reason: string;
+      /** Photo of the person being blocked; uploaded first and stored with the block. */
+      photo?: any;
+    },
     { rejectWithValue }
   ) => {
     try {
-      const response = await visitorAdminService.addToBlacklist(payload);
+      const { photo, ...entry } = payload;
+      let photoUrl: string | undefined;
+      if (photo) {
+        // A failed upload stops here, so the person is never blocked without the photo the admin chose.
+        const uploaded: any = await visitorService.uploadVisitorPhoto(photo);
+        photoUrl = uploaded?.photoUrl;
+        if (!photoUrl) throw new Error('Photo upload did not return a file path.');
+      }
+      const response = await visitorAdminService.addToBlacklist({ ...entry, photoUrl });
       const body = response && (response as any).success !== undefined ? response : (response as any)?.data;
       const rawItem = body?.data?.data || body?.data || body;
       return {

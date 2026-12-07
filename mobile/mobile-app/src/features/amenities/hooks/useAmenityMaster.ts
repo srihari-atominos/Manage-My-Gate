@@ -298,16 +298,17 @@ export const useAmenityMaster = (initialArchetype: ArchetypeFilterOption = 'All'
     setIsArchetypeSheetOpen(false);
   };
 
-  const handleOpenEditModal = async (amenity: AmenityFacility) => {
-    // If it's a ROOM_RESOURCE, we must fetch its sub-rooms so the UI doesn't overwrite them with defaults
+  const enrichAmenityWithSubRooms = async (amenity: AmenityFacility): Promise<AmenityFacility> => {
     let fullAmenity = { ...amenity };
-    if (amenity.archetype === 'ROOM_RESOURCE') {
+    if (
+      amenity.archetype === 'ROOM_RESOURCE' &&
+      (!Array.isArray((amenity as any).subRooms) || (amenity as any).subRooms.length === 0)
+    ) {
       try {
         const facilityId = amenity._id || (amenity as any).id;
         const res = await amenityManagementService.getResources({ facilityId: String(facilityId), limit: 100 });
         const rawItems = res?.data?.data || res?.data || (res as any)?.items || [];
-        
-        // Map to the format expected by RoomResourceConfigStep: { id, name, capacity }
+
         if (Array.isArray(rawItems) && rawItems.length > 0) {
           (fullAmenity as any).subRooms = rawItems.map((r: any) => ({
             id: r._id || r.id || r.identifier,
@@ -317,10 +318,20 @@ export const useAmenityMaster = (initialArchetype: ArchetypeFilterOption = 'All'
           }));
         }
       } catch (err) {
-        console.error('Failed to fetch sub-rooms for editing:', err);
+        console.error('Failed to fetch sub-rooms:', err);
       }
     }
+    return fullAmenity;
+  };
 
+  const handleOpenDetailModal = async (amenity: AmenityFacility) => {
+    setSelectedAmenityDetail(amenity);
+    const enriched = await enrichAmenityWithSubRooms(amenity);
+    setSelectedAmenityDetail(enriched);
+  };
+
+  const handleOpenEditModal = async (amenity: AmenityFacility) => {
+    const fullAmenity = await enrichAmenityWithSubRooms(amenity);
     setEditingAmenity(fullAmenity);
     if (fullAmenity.archetype) {
       setCreationArchetype(fullAmenity.archetype);
@@ -569,6 +580,7 @@ export const useAmenityMaster = (initialArchetype: ArchetypeFilterOption = 'All'
     handleOpenCreateModal,
     handleSelectArchetypeForCreation,
     handleCloseArchetypeSheet,
+    handleOpenDetailModal,
     handleOpenEditModal,
     handleCloseFormModal,
     handleFormSubmit,

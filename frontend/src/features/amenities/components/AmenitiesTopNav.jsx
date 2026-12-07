@@ -71,7 +71,7 @@ const navItems = [
     requiredPermission: 'amenities:scanner',
   },
   {
-    name: 'Security Logs',
+    name: 'Amenity Security Logs',
     to: '/admin/amenities/security-logs',
     icon: cilList,
     requiredPermission: 'amenities:security_logs',

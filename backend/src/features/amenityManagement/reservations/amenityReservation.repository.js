@@ -88,7 +88,7 @@ export class AmenityReservationRepository {
    * @param {string|mongoose.Types.ObjectId} params.facilityId
    * @param {mongoose.ClientSession} [session]
    */
-  async findFutureActiveReservations({ orgId, facilityId }, session) {
+  async findFutureActiveReservations({ orgId, facilityId, resourceId }, session) {
     const now = new Date();
     const filter = {
       orgId,
@@ -96,6 +96,7 @@ export class AmenityReservationRepository {
       bookingStatus: { $in: ['PENDING_APPROVAL', 'CONFIRMED'] },
       effectiveEndDateTime: { $gte: now },
     };
+    if (resourceId) filter.resourceId = resourceId;
     return AmenityReservation.find(filter).session(getValidSession(session));
   }
 

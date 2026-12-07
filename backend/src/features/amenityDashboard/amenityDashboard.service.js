@@ -254,13 +254,30 @@ class AmenityDashboardService {
       },
       recentActivities: recent.map((r) => {
         const row = toBookingRow(r);
+        const unitLabel = row.flatNumber
+          ? (row.building ? `${row.building}-${row.flatNumber}` : row.flatNumber)
+          : 'Unit';
         return {
           id: row.id,
+          _id: row._id,
           type: 'booking',
           title: `${row.amenityName} · ${row.status.replace('_', ' ').toLowerCase()}`,
           subtitle: `${row.residentName} • ${row.date} ${row.start}`,
           timestamp: r.updatedAt,
           status: row.status,
+          residentName: row.residentName,
+          residentPhoto: row.residentPhoto,
+          unitInfo: unitLabel,
+          flatNumber: row.flatNumber,
+          amenityName: row.amenityName,
+          bookingId: row.bookingId,
+          bookingReference: row.reservationNumber || row.bookingId,
+          bookingDate: row.date,
+          startTime: row.start,
+          endTime: row.end,
+          cancellationReason: row.cancellationReason,
+          scanTime: r.updatedAt || row.createdAt,
+          createdAt: row.createdAt,
         };
       }),
     };

@@ -185,7 +185,9 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
               <Users size={12} className="text-muted-foreground" />
               <Text className="text-[11px] font-semibold text-foreground">
-                {t('cap', 'Cap').replace(/:+$/, '')}: {capacity} ({t('max', 'Max').replace(/:+$/, '')}: {maxHeadcount})
+                {archetypeMeta.archetype === 'ROOM_RESOURCE' && Array.isArray((item as any).subRooms) && (item as any).subRooms.length > 0
+                  ? `${(item as any).subRooms.length} ${(item as any).subRooms.length === 1 ? 'Room' : 'Rooms'} (${(item as any).subRooms.reduce((s: number, r: any) => s + (Number(r?.capacity) || 0), 0)} seats)`
+                  : `${t('cap', 'Cap').replace(/[:\s]+$/, '')}: ${capacity} (${t('max', 'Max').replace(/[:\s]+$/, '')}: ${maxHeadcount})`}
               </Text>
             </View>
 

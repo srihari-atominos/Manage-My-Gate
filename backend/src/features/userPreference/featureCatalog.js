@@ -10,11 +10,11 @@ export const SYSTEM_FEATURE_CATALOG = [
     actionButton: { label: 'View all', type: 'link', route: '/(resident)/visitor/resident-passes' },
     items: [
       { id: 'visitor_resident_passes', name: 'Resident Passes', permission: 'visitor:resident', iconName: 'BadgeCheck', colorBg: 'bg-sky-500/15', colorIcon: '#0284c7', route: '/(resident)/visitor/resident-passes' },
-      { id: 'visitor_admin_dashboard', name: 'Admin Visitor Console', permission: 'visitor:admin', iconName: 'ContactRound', colorBg: 'bg-purple-500/15', colorIcon: '#8b5cf6', route: '/(resident)/visitor/admin' },
-      { id: 'visitor_community_passes', name: 'All Community Passes', permission: 'visitor:admin', iconName: 'TicketCheck', colorBg: 'bg-cyan-500/15', colorIcon: '#06b6d4', route: '/(resident)/visitor/admin/community-passes' },
-      { id: 'visitor_blacklist', name: 'Visitor Blacklist', permission: 'visitor:admin', iconName: 'ShieldX', colorBg: 'bg-rose-500/15', colorIcon: '#f43f5e', route: '/(resident)/visitor/admin/blacklist' },
-      { id: 'visitor_admin_logs', name: 'Admin Gate Logs', permission: 'visitor:admin', iconName: 'History', colorBg: 'bg-amber-500/15', colorIcon: '#d97706', route: '/(resident)/visitor/admin-logs' },
-      { id: 'visitor_gate_console', name: 'Gate Console', permission: 'visitor:guard', iconName: 'DoorOpen', colorBg: 'bg-emerald-500/15', colorIcon: '#10b981', route: '/(resident)/visitor/gate-console' }
+      { id: 'visitor_admin_dashboard', name: 'Admin Visitor Console', permission: 'visitor:admin_console', iconName: 'ContactRound', colorBg: 'bg-purple-500/15', colorIcon: '#8b5cf6', route: '/(resident)/visitor/admin' },
+      { id: 'visitor_community_passes', name: 'All Community Passes', permission: 'visitor:community_passes', iconName: 'TicketCheck', colorBg: 'bg-cyan-500/15', colorIcon: '#06b6d4', route: '/(resident)/visitor/admin/community-passes' },
+      { id: 'visitor_blacklist', name: 'Visitor Blacklist', permission: 'visitor:blocklist', iconName: 'ShieldX', colorBg: 'bg-rose-500/15', colorIcon: '#f43f5e', route: '/(resident)/visitor/admin/blacklist' },
+      { id: 'visitor_admin_logs', name: 'Admin Gate Logs', permission: 'visitor:security_logs', iconName: 'History', colorBg: 'bg-amber-500/15', colorIcon: '#d97706', route: '/(resident)/visitor/admin-logs' },
+      { id: 'visitor_gate_console', name: 'Gate Console', permission: 'visitor:gate_console', iconName: 'DoorOpen', colorBg: 'bg-emerald-500/15', colorIcon: '#10b981', route: '/(resident)/visitor/gate-console' }
     ]
   },
   {

@@ -20,6 +20,7 @@ const schema = yup.object().shape({
   roleScope: yup.string().oneOf(ROLE_SCOPE_VALUES).optional().default('GLOBAL'),
   permissions: yup.array().of(yup.string().required()).required('Permissions array is required'),
   integrationMappings: yup.object().optional().default({}),
+  visitorConfig: yup.object().optional().default({}),
 })
 
 export const useRoleForm = ({ role, visible, onSave }) => {
@@ -51,12 +52,14 @@ export const useRoleForm = ({ role, visible, onSave }) => {
   const isTenantRole = watch('isTenantRole') || false
   const roleScope = watch('roleScope') || (isTenantRole ? 'UNIT' : 'GLOBAL')
   const integrationMappings = watch('integrationMappings') || {}
+  const visitorConfig = watch('visitorConfig') || {}
   const activeMappingsCount = Object.keys(integrationMappings).length
 
   useEffect(() => {
     setSaveError(null)
     register('permissions')
     register('integrationMappings')
+    register('visitorConfig')
     register('roleScope')
     if (visible && role) {
       const derivedScope = role.roleScope || (role.isTenantRole ? 'UNIT' : 'GLOBAL')
@@ -67,6 +70,7 @@ export const useRoleForm = ({ role, visible, onSave }) => {
         roleScope: derivedScope,
         permissions: role.permissions || [],
         integrationMappings: role.integrationMappings || {},
+        visitorConfig: role.visitorConfig || {},
       })
     } else if (!visible) {
       reset({
@@ -203,6 +207,7 @@ export const useRoleForm = ({ role, visible, onSave }) => {
       name,
       permissions: getValues('permissions') || [],
       integrationMappings: getValues('integrationMappings') || {},
+      visitorConfig: getValues('visitorConfig') || {},
     }
 
     setSaveError(null)
@@ -224,6 +229,9 @@ export const useRoleForm = ({ role, visible, onSave }) => {
     isTenantRole,
     roleScope,
     integrationMappings,
+    visitorConfig,
+    handleChangeVisitorConfig: (nextConfig) =>
+      setValue('visitorConfig', nextConfig, { shouldDirty: true }),
     activeMappingsCount,
     setValue,
     handleSelectAllGroup,

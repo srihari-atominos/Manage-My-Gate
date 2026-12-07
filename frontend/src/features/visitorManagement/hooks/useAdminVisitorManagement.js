@@ -589,12 +589,15 @@ export const useAdminVisitorManagement = () => {
       const records = arg(blacklist)
       const newlyAdded = records[0]
 
+      // The form shows "—" for blank fields; sending it made the phone check reject the whole block.
+      const clean = (value) => (value && value !== '—' ? value : undefined)
       const payload = {
         orgId: activeOrgId || '60c72b2f9b1d8e25d88db652',
         name: newlyAdded.name,
-        phone: newlyAdded.phone,
-        plate: newlyAdded.plate,
+        phone: clean(newlyAdded.phone),
+        plate: clean(newlyAdded.plate),
         reason: newlyAdded.reason,
+        photoUrl: newlyAdded.photoUrl || undefined,
       }
 
       try {

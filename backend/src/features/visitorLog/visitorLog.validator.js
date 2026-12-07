@@ -23,7 +23,11 @@ export const preApprovedEntryRules = [
     .isString()
     .trim()
     .isLength({ max: 120 })
-    .withMessage('Gate name must be at most 120 characters')
+    .withMessage('Gate name must be at most 120 characters'),
+
+  body('clientRequestId').optional().isString().trim().isLength({ max: 100 }),
+  body('offline').optional().isBoolean(),
+  body('occurredAt').optional().isISO8601().withMessage('occurredAt must be a date-time')
 ];
 
 export const walkInRequestRules = [

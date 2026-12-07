@@ -119,6 +119,16 @@ export const VisitorAPI = {
   getPendingApprovals: async (orgId) => {
     return await axios.get(`/visitor-log/org/${orgId}/pending`)
   },
+
+  /**
+   * Fetch the current user's live role visitorConfig (pass types and providers).
+   * @returns {Promise<Object|null>} The visitorConfig object or null.
+   */
+  getMyVisitorConfig: async () => {
+    const res = await axios.get('/visitor-pass/my-config')
+    const body = res?.data?.data ?? res?.data ?? res
+    return body?.visitorConfig ?? null
+  },
 }
 
 export default VisitorAPI

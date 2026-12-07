@@ -1,6 +1,6 @@
 import sosAlertService from './sosAlert.services.js';
 
-const RESPOND_PERMISSIONS = new Set(['*', 'sos:respond', 'sos:manage', 'visitor:guard', 'visitor:admin']);
+const RESPOND_PERMISSIONS = new Set(['*', 'sos:respond', 'sos:manage', 'visitor:guard']);
 
 const userCanRespond = (req) => {
   const perms = req.tenantPermissions || [];

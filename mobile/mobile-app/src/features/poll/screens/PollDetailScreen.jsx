@@ -117,7 +117,8 @@ export default function PollDetailScreen() {
 
   if (!poll && loading) {
     return (
-      <ScreenShell title="Poll Details" iconName="BarChart2">
+      <ScreenShell
+      scrollable={false} title="Poll Details" iconName="BarChart2">
         <View className="flex-1 items-center justify-center p-6">
           <Text className="text-muted-foreground text-sm">Loading poll details...</Text>
         </View>
@@ -127,7 +128,8 @@ export default function PollDetailScreen() {
 
   if (!poll) {
     return (
-      <ScreenShell title="Poll Details" iconName="BarChart2">
+      <ScreenShell
+      scrollable={false} title="Poll Details" iconName="BarChart2">
         <View className="flex-1 items-center justify-center p-6">
           <Text className="text-destructive font-bold text-base mb-2">Poll Not Found</Text>
           <Text className="text-muted-foreground text-sm text-center mb-4">
@@ -161,7 +163,7 @@ export default function PollDetailScreen() {
       iconName="BarChart2"
       scrollable
     >
-      <View className="px-4 py-4 pb-10 w-full max-w-2xl self-center">
+      <View className="px-4 py-4 pb-36 w-full max-w-2xl self-center">
         {/* Top Poll Card Header */}
         <View className="bg-card rounded-2xl border border-border p-4 mb-4 shadow-sm">
           <View className="flex-row justify-between items-start gap-2.5 mb-2">

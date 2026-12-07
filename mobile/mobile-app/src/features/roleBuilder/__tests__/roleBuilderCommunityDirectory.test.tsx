@@ -135,6 +135,7 @@ describe('Role Builder — Community Directory & Notes Dynamic Permissions', () 
     const guardPreset = COMMUNITY_DEFAULT_ROLE_PRESETS.find((p) => p.name === 'Security Guard');
     expect(guardPreset?.permissions).toEqual([
       'visitor:guard',
+      'visitor:gate_console',
       'amenities:scanner',
       'amenities:security_logs',
       'directory:read',

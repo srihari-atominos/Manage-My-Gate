@@ -61,6 +61,21 @@ export function AmenityDetailSheet({
   const maxHeadcount =
     amenity.maxHeadcountPerReservation || amenity.maxBookingsPerUserPerSlot || 1;
   const capacity = amenity.maxCapacity || amenity.capacity || 1;
+  const subRooms: Array<{ id?: string; name: string; capacity?: number }> =
+    Array.isArray(amenity.subRooms) && amenity.subRooms.length > 0
+      ? amenity.subRooms
+      : Array.isArray(amenity.resources)
+      ? amenity.resources.map((r: any) => ({
+          id: r._id || r.id || r.identifier,
+          name: r.name,
+          capacity: r.capacity || 1,
+        }))
+      : [];
+  const roomAmenities: string[] = Array.isArray(amenity.roomAmenities)
+    ? amenity.roomAmenities
+    : [];
+  const totalRoomSeats = subRooms.reduce((sum, r) => sum + (Number(r?.capacity) || 0), 0);
+  const maxBookingsPerDay = Number(amenity.maxBookingsPerDay) || 0;
 
   const openDays: number[] =
     amenity.openDays ||
@@ -146,14 +161,6 @@ export function AmenityDetailSheet({
             <DetailRow label="Facility Code" value={amenity.code} copyable={true} iconName="Tag" />
           ) : null}
 
-          <DetailRow label="System ID" value={amenity._id} copyable={true} iconName="Hash" />
-
-          <DetailRow
-            label="Canonical Archetype"
-            value={`${archetypeMeta.label} (${archetypeMeta.shortLabel})`}
-            iconName="Layers"
-          />
-
           <DetailRow
             label="Pricing Structure"
             value={pricingInfo.displayRate}
@@ -168,15 +175,25 @@ export function AmenityDetailSheet({
 
           <DetailRow
             label="Capacity Limits"
-            value={`Max ${capacity} Total (${maxHeadcount} per booking)`}
+            value={
+              archetypeMeta.archetype === 'ROOM_RESOURCE' && subRooms.length > 0
+                ? `${subRooms.length} Room Unit${subRooms.length > 1 ? 's' : ''} (${totalRoomSeats} total seats)`
+                : `Max ${capacity} Total (${maxHeadcount} per booking)`
+            }
             iconName="Users"
+          />
+
+          <DetailRow
+            label="Daily Booking Limit"
+            value={maxBookingsPerDay > 0 ? `Max ${maxBookingsPerDay} bookings / day` : 'Unlimited'}
+            iconName="CalendarCheck"
           />
 
           <DetailRow
             label="Slot Specs"
             value={
-              amenity.pricingConfig?.type === 'DAILY'
-                ? 'Full Day Booking'
+              amenity.pricingConfig?.type === 'DAILY' || amenity.stayMode === 'OVERNIGHT'
+                ? 'Full Day / Overnight Stay'
                 : `${slotDuration} Min Slot${setupBuffer > 0 ? ` + ${setupBuffer}m Buffer` : ''}`
             }
             iconName="Timer"
@@ -194,8 +211,45 @@ export function AmenityDetailSheet({
             iconName="ShieldCheck"
           />
 
-          {amenity.timezone ? (
-            <DetailRow label="Facility Timezone" value={amenity.timezone} iconName="Globe" />
+          {archetypeMeta.archetype === 'ROOM_RESOURCE' && subRooms.length > 0 ? (
+            <View className="py-2.5 border-b border-border/40">
+              <Text className="text-xs text-muted-foreground mb-1.5 font-medium">
+                Sub-Rooms ({subRooms.length})
+              </Text>
+              <View className="gap-1.5">
+                {subRooms.map((room, idx) => (
+                  <View
+                    key={room.id || `${room.name}-${idx}`}
+                    className="flex-row items-center justify-between bg-card px-2.5 py-2 rounded-xl border border-border/60"
+                  >
+                    <Text className="text-xs font-semibold text-foreground">{room.name}</Text>
+                    <Text className="text-xs font-medium text-muted-foreground">
+                      {room.capacity || 1} {(room.capacity || 1) === 1 ? 'seat' : 'seats'}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : null}
+
+          {archetypeMeta.archetype === 'ROOM_RESOURCE' && roomAmenities.length > 0 ? (
+            <View className="py-2.5 border-b border-border/40">
+              <Text className="text-xs text-muted-foreground mb-1.5 font-medium">
+                In-Room Equipment
+              </Text>
+              <View className="flex-row flex-wrap gap-1.5">
+                {roomAmenities.map((item) => (
+                  <View
+                    key={item}
+                    className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20"
+                  >
+                    <Text className="text-[11px] font-semibold text-primary capitalize">
+                      {String(item).replace(/[_-]/g, ' ')}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
           ) : null}
 
           {/* Operating Days */}

@@ -29,6 +29,7 @@ import {
   fetchMyAttendanceThunk,
 } from '../features/staff/store/staffSlice';
 import { getUserRoleName } from '../utils/rbac';
+import { visitorRefetchPlan } from './socketLifecycle';
 
 // Event names as emitted by the backend dispatchers (see backend/src/features/*/*.socket.js, visitorPass.events.js)
 const VISITOR_PASS_EVENTS = [
@@ -140,13 +141,23 @@ export const useGlobalAppSocket = () => {
     };
 
     // 3. Visitor Management Pass & Log Updates
+    // Every pass and gate entry in the community reaches every phone. Reloading on each of them made a
+    // busy gate drain residents' batteries, so a resident reloads only for their own passes/visitors.
+    const pendingVisitorPlan = { passes: false, activeVisitors: false };
     const handleVisitorUpdate = (payload?: any) => {
       if (!isMatchingTenant(payload)) return;
+      // No payload = resync after a reconnect or return to the app: reload this user's own lists.
+      const plan = visitorRefetchPlan(payload ?? {}, currentUserRef.current);
+      if (!plan.passes && !plan.activeVisitors) return;
+      pendingVisitorPlan.passes = pendingVisitorPlan.passes || plan.passes;
+      pendingVisitorPlan.activeVisitors = pendingVisitorPlan.activeVisitors || plan.activeVisitors;
       debounceDispatch('visitor', () => {
         const u = currentUserRef.current;
         const orgId = u?.orgId || u?.activeOrgId || '';
-        dispatch(getPasses({ orgId, params: { page: 1, limit: 20 } })).catch(() => {});
-        dispatch(fetchActiveVisitorsThunk(orgId)).catch(() => {});
+        if (pendingVisitorPlan.passes) dispatch(getPasses({ orgId, params: { page: 1, limit: 20 } })).catch(() => {});
+        if (pendingVisitorPlan.activeVisitors) dispatch(fetchActiveVisitorsThunk(orgId)).catch(() => {});
+        pendingVisitorPlan.passes = false;
+        pendingVisitorPlan.activeVisitors = false;
       });
     };
 

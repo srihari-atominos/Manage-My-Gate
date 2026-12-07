@@ -33,6 +33,10 @@ export const createRoleRules = [
     .optional()
     .isObject()
     .withMessage('integrationMappings must be an object'),
+  body('visitorConfig')
+    .optional()
+    .isObject()
+    .withMessage('visitorConfig must be an object'),
   body('integrationMappings.*')
     .optional()
     .isMongoId()
@@ -96,6 +100,10 @@ export const updateRoleRules = [
     .optional()
     .isObject()
     .withMessage('integrationMappings must be an object'),
+  body('visitorConfig')
+    .optional()
+    .isObject()
+    .withMessage('visitorConfig must be an object'),
   body('integrationMappings.*')
     .optional()
     .isMongoId()

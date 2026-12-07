@@ -4,6 +4,7 @@ import visitorPassTokenRepository from '../visitorPassToken/visitorPassToken.rep
 import HttpError from '../../utils/httpError.utils.js';
 import {
   assertPassAccess,
+  assertPassTypePermission,
   assertResidentOwnsVilla,
   assertVisitorPermission,
   getActorId,
@@ -17,6 +18,7 @@ export class VisitorPassController {
   async create(req, res, next) {
     try {
       assertVisitorPermission(['resident', 'manager'], req.user);
+      assertPassTypePermission(req.user, req.body.passType || 'GUEST');
       if (req.body.orgId && String(req.body.orgId) !== String(req.tenant.orgId)) {
         throw new HttpError(403, 'Forbidden. Passes must be created in the active community.');
       }
@@ -30,6 +32,83 @@ export class VisitorPassController {
         createdById,
       });
       res.success(data, 'Visitor pass created successfully', 201);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * The caller's current visitor configuration (allowed pass types and providers) read from their role
+   * now, not from the login token. A role edited after login otherwise stays unseen until the next login.
+   */
+  async getMyConfig(req, res, next) {
+    try {
+      const membership = req.tenantMembership;
+      const roleIds = [...(Array.isArray(membership?.roleIds) ? membership.roleIds : []), membership?.roleId]
+        .filter(Boolean)
+        .map(String);
+      let visitorConfig = null;
+      if (roleIds.length > 0) {
+        const Role = (await import('../role/role.model.js')).default;
+        const roles = await Role.find({ _id: { $in: [...new Set(roleIds)] } }).select('name visitorConfig').lean();
+        const active = roles.find((r) => r.name === req.tenant?.role) || roles[0];
+        visitorConfig = active?.visitorConfig || null;
+      }
+      res.success({ visitorConfig }, 'Visitor configuration retrieved successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Passes a guard phone keeps for offline verification: everything in this community that is usable
+   * between now and the next 24 hours, with its gate codes. Only the fields needed to admit or refuse
+   * at the gate are sent (no phone numbers or ID documents).
+   */
+  async getGateRoster(req, res, next) {
+    try {
+      assertVisitorPermission(['gate', 'manager'], req.user);
+      const orgId = req.tenant.orgId;
+      const now = new Date();
+      const horizon = new Date(now.getTime() + 24 * 3600 * 1000);
+      const { VisitorPass } = await import('./visitorPass.model.js');
+      const { VisitorPassToken } = await import('../visitorPassToken/visitorPassToken.model.js');
+      const passes = await VisitorPass.find({
+        orgId,
+        status: { $in: ['PENDING', 'ACTIVE'] },
+        'validity.endDate': { $gte: now },
+        'validity.startDate': { $lte: horizon },
+      })
+        .select('passType status purpose visitorDetails.name vehicleDetails.number validity usageLimit createdById')
+        .limit(3000)
+        .lean();
+      const tokens = await VisitorPassToken.find({ orgId, passId: { $in: passes.map((p) => p._id) } })
+        .select('passId shortKey')
+        .lean();
+      const codesByPass = new Map();
+      for (const t of tokens) {
+        const key = String(t.passId);
+        if (!codesByPass.has(key)) codesByPass.set(key, []);
+        codesByPass.get(key).push(String(t.shortKey));
+      }
+      res.success(
+        {
+          generatedAt: now.toISOString(),
+          passes: passes.map((p) => ({
+            passId: String(p._id),
+            codes: codesByPass.get(String(p._id)) || [],
+            passType: p.passType,
+            status: p.status,
+            purpose: p.purpose,
+            visitorName: p.visitorDetails?.name || null,
+            vehicleNumber: p.vehicleDetails?.number || null,
+            hostId: p.createdById ? String(p.createdById) : null,
+            validity: p.validity,
+            usageLimit: p.usageLimit,
+          })),
+        },
+        'Gate roster retrieved successfully'
+      );
     } catch (error) {
       next(error);
     }

@@ -100,7 +100,7 @@ export const mapDeliveryFormToApiPayload = (
       ? customPartnerName.trim()
       : partner;
 
-  const partnerName = (rawPartner || 'DELIVERY').toUpperCase();
+  const partnerName = (rawPartner || 'DELIVERY').replace(/_/g, ' ').toUpperCase();
   const visitorName = `${partnerName} Delivery Agent`;
   const parsedCount = parseInt(details.packageCount, 10);
   const packageCount = !isNaN(parsedCount) && parsedCount > 0 ? parsedCount : 1;

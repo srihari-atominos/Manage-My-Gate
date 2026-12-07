@@ -43,14 +43,24 @@ function GlobalNetworkBanner() {
 
   const offline = !network.isOnline || network.issue === 'offline';
   const Icon = offline ? WifiOff : CloudOff;
+  const maintenance = network.issue === 'maintenance';
+  const untilText = network.maintenanceUntil
+    ? new Date(network.maintenanceUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : null;
   const message = offline
-    ? "You're offline. Saved information stays available."
-    : network.issue === 'timeout'
+    ? "You're offline. Showing your last saved information."
+    : maintenance
+      ? untilText
+        ? `Scheduled maintenance until ${untilText}.`
+        : 'Scheduled maintenance in progress.'
+      : network.issue === 'timeout'
       ? 'Connection is taking longer than usual.'
       : 'Service is temporarily unavailable.';
   const detail = offline
     ? 'Check your internet connection to continue.'
-    : network.issue === 'timeout'
+    : maintenance
+      ? network.maintenanceMessage || 'Your information is safe. Saved information is shown meanwhile.'
+      : network.issue === 'timeout'
       ? 'Your information is safe. You can try again shortly.'
       : 'Your information is safe. Please try again shortly.';
   // Nahom's warm ivory/orange theme, so the notice reads as part of the app rather than a system overlay

@@ -1,3 +1,4 @@
+import { isGateOfflineNow, useOfflineGate } from '@/src/features/visitor/offline/useOfflineGate';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -57,7 +58,7 @@ export default function GateConsoleScreen() {
   ];
   const activeOrgId = useSelector(selectActiveOrgId);
   const authUser = useSelector(selectAuthUser);
-  const hasGateAccess = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:guard' }, authUser);
+  const hasGateAccess = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:gate_console' }, authUser);
   if (authUser && !hasGateAccess) {
     return <Redirect href="/(resident)/dashboard" />;
   }
@@ -75,6 +76,8 @@ export default function GateConsoleScreen() {
     processPreApproved,
     checkoutVisitor,
   } = useVisitorPass();
+  // Offline gate mode: verify against the saved pass list and queue entries when the server is unreachable.
+  const offlineGate = useOfflineGate(activeOrgId);
 
   const [passCode, setPassCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -165,6 +168,45 @@ export default function GateConsoleScreen() {
   };
 
   const isStaffResult = scanResult?.passType === 'STAFF';
+
+  /** Shows the result of checking a code against the saved pass list (offline gate mode). */
+  const showOfflineResult = async (cleanCode: string, raw: string) => {
+    const found = await offlineGate.lookupOffline(cleanCode);
+    setLoading(false);
+    // Probe the server in the background: if it answers, the gate leaves offline mode by itself.
+    void offlineGate.refresh();
+    if (found.kind === 'no_list') {
+      setStatusMessage(
+        'No connection and no recent pass list on this phone. Call the resident or the office to confirm this visitor.'
+      );
+      return;
+    }
+    const savedTime = new Date(found.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (found.kind === 'not_found') {
+      setStatusMessage(`Offline: no pass "${raw}" in the list saved at ${savedTime}. Call the resident to confirm.`);
+      return;
+    }
+    const { pass, failure } = found;
+    setIsInsideAction(false);
+    setActiveLogId(null);
+    setGroupCheckoutLogId(null);
+    setGroupAdmitAllowed(true);
+    setScanResult({
+      success: false,
+      status: failure ? 'REJECTED' : 'PENDING',
+      statusLabel: failure ? 'OFFLINE · NOT VALID' : 'VERIFIED OFFLINE',
+      title: failure ? 'Pass not valid (offline check)' : 'Pass verified offline',
+      message: failure
+        ? failure
+        : `Checked against the pass list saved at ${savedTime}. Passes cancelled after that time cannot be detected offline. The entry will be sent to the server when the connection returns.`,
+      visitorName: pass.visitorName || 'Guest Visitor',
+      passType: pass.passType || 'GUEST',
+      bookingReference: pass.codes[0] || cleanCode,
+      validityWindow: `${new Date(pass.validity.startDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })} - ${new Date(pass.validity.endDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`,
+      metadata: { passId: pass.passId, code: pass.codes[0] || cleanCode, offline: '1' },
+    });
+    setScanResultSheetOpen(true);
+  };
 
   const handleVerifyPass = async (codeToVerify?: string) => {
     const raw = (codeToVerify || passCode).trim();
@@ -268,6 +310,12 @@ export default function GateConsoleScreen() {
     setLoading(true);
     setStatusMessage(null);
 
+    // No connection to the server: skip the online lookups (each would wait for a timeout).
+    if (isGateOfflineNow()) {
+      await showOfflineResult(cleanCode, raw);
+      return;
+    }
+
     let passData: any = null;
 
     try {
@@ -315,6 +363,12 @@ export default function GateConsoleScreen() {
       if (matched) {
         passData = matched;
       }
+    }
+
+    // The connection dropped during the lookups: fall back to the saved list.
+    if (!(passData && (passData._id || passData.visitorName || passData.visitorDetails)) && isGateOfflineNow()) {
+      await showOfflineResult(cleanCode, raw);
+      return;
     }
 
     setLoading(false);
@@ -525,13 +579,36 @@ export default function GateConsoleScreen() {
     }
 
     setAdmitLoading(true);
+    const gateName = t('default_gate_name', 'Main gate');
+    const admitOffline = async (passId: string) => {
+      await offlineGate.admitOffline({ passId, gateName });
+      setScanResultSheetOpen(false);
+      setPassCode('');
+      setStatusMessage(
+        `Visitor ${scanResult.visitorName || ''} admitted offline. The entry will be sent when the connection returns.`
+      );
+    };
     try {
-      await processPreApproved({
-        passId: scanResult.metadata?.passId,
-        code: scanResult.metadata?.code || scanResult.bookingReference,
-        orgId: activeOrgId,
-        gateName: t('default_gate_name', 'Main gate'),
-      });
+      if (scanResult.metadata?.offline === '1' && scanResult.metadata?.passId) {
+        await admitOffline(scanResult.metadata.passId);
+        return;
+      }
+      try {
+        await processPreApproved({
+          passId: scanResult.metadata?.passId,
+          code: scanResult.metadata?.code || scanResult.bookingReference,
+          orgId: activeOrgId,
+          gateName,
+        });
+      } catch (onlineErr) {
+        // The pass was already verified online; if only the connection failed, save the entry for later.
+        const passId = scanResult.metadata?.passId;
+        if (passId && isGateOfflineNow()) {
+          await admitOffline(passId);
+          return;
+        }
+        throw onlineErr;
+      }
 
       setScanResultSheetOpen(false);
       setPassCode('');

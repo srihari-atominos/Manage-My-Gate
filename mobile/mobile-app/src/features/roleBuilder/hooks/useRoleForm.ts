@@ -42,6 +42,7 @@ const schema = yup.object().shape({
   communityOnly: yup.boolean().optional().default(false),
   permissions: yup.array().of(yup.string().required()).required('Permissions array is required'),
   integrationMappings: yup.object().optional().default({}),
+  visitorConfig: yup.object().optional().default({}),
 });
 
 interface RoleData {
@@ -52,6 +53,7 @@ interface RoleData {
   communityOnly?: boolean;
   permissions?: string[];
   integrationMappings?: Record<string, string>;
+  visitorConfig?: Record<string, any>;
 }
 
 interface UseRoleFormProps {
@@ -92,10 +94,12 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }: 
   const selectedPermissions = watch('permissions') || [];
   const isTenantRole = watch('isTenantRole') || false;
   const integrationMappings = watch('integrationMappings') || {};
+  const visitorConfig = watch('visitorConfig') || {};
 
   useEffect(() => {
     register('permissions');
     register('integrationMappings');
+    register('visitorConfig');
     register('roleScope');
     register('isTenantRole');
     register('communityOnly');
@@ -112,6 +116,7 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }: 
         communityOnly: derivedScope === 'COMMUNITY_STAFF' && role.communityOnly === true,
         permissions: role.permissions || [],
         integrationMappings: role.integrationMappings || {},
+        visitorConfig: (role as any).visitorConfig || {},
       });
     } else if (visible && !role) {
       setActiveRoleScope('GLOBAL');
@@ -358,6 +363,7 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }: 
       isTenantRole: isTenantScope(activeRoleScope),
       permissions: getValues('permissions') || [],
       integrationMappings: getValues('integrationMappings') || {},
+      visitorConfig: getValues('visitorConfig') || {},
     };
 
     // Authorization is evaluated by the API from the active community role.
@@ -381,6 +387,9 @@ export const useRoleForm = ({ role, visible, onSave, allowedPermissions = [] }: 
     communityOnly: watch('communityOnly') || false,
     handleSelectScope,
     integrationMappings,
+    visitorConfig,
+    handleChangeVisitorConfig: (nextConfig: any) =>
+      setValue('visitorConfig', nextConfig, { shouldDirty: true }),
     isIntegrationDrawerOpen,
     toggleIntegrationDrawer,
     setValue,

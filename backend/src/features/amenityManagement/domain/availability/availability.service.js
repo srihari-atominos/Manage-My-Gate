@@ -77,6 +77,10 @@ export class AvailabilityService {
       if (!resource || !resource.isActive || resource.isDeleted || String(resource.facilityId) !== String(facility._id)) {
         return unavailable('Resource is not active or does not exist');
       }
+      // An item the admin pulled for repair is not bookable, whatever its schedule says.
+      if (resource.assetState === 'MAINTENANCE') {
+        return unavailable('This room or item is under maintenance and cannot be booked');
+      }
     }
 
     const profile = getProfile(facility);
@@ -131,6 +135,32 @@ export class AvailabilityService {
           ? 'Requested time is already booked or held'
           : `Only ${availableUnits} of ${capacity} place(s) left for the requested time`;
       return unavailable(reason, { ...win, fields: { availableUnits, maxCapacity: capacity } });
+    }
+
+    const maxPerDay = Number(facility.maxBookingsPerDay) || 0;
+    if (maxPerDay > 0) {
+      const tz = facility.timezone || DEFAULT_TIMEZONE;
+      const dayStart = moment.tz(start, tz).startOf('day').toDate();
+      const dayEnd = moment.tz(start, tz).endOf('day').toDate();
+      const [dayHolds, dayReservations] = await Promise.all([
+        amenityReservationHoldRepository.findOverlappingActiveHolds(
+          { orgId, facilityId, effectiveStartDateTime: dayStart, effectiveEndDateTime: dayEnd },
+          session
+        ),
+        amenityReservationRepository.findOverlappingActiveReservations(
+          { orgId, facilityId, effectiveStartDateTime: dayStart, effectiveEndDateTime: dayEnd },
+          session
+        ),
+      ]);
+      const dayCount =
+        dayHolds.length +
+        dayReservations.filter((r) => String(r._id) !== String(excludeReservationId)).length;
+      if (dayCount >= maxPerDay) {
+        return unavailable(
+          `Daily booking limit (${maxPerDay} per day) reached for this facility`,
+          win
+        );
+      }
     }
 
     return {

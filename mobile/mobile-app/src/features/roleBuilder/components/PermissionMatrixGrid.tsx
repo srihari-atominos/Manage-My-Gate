@@ -1,4 +1,5 @@
 import React from 'react';
+import { VisitorManagementConfigCard } from './VisitorManagementConfigCard';
 import { View, Text, TouchableOpacity } from 'react-native';
 import {
   Shield,
@@ -37,6 +38,19 @@ const formatPermissionLabel = (permissionString: string) => {
     'notices:manage_notices': 'Manage Engagement',
     'directory:read': 'Community Directory',
     'directory:notes': 'Community Notes',
+    'visitor:resident': 'Resident Guest Invites',
+    'visitor:guard': 'Security Guard Scanning',
+    'visitor:admin': 'Visitor Administration',
+    'visitor:admin_console': 'Admin Console',
+    'visitor:community_passes': 'Community Pass',
+    'visitor:blocklist': 'Visitor Blocklist',
+    'visitor:security_logs': 'Gate Security Logs',
+    'visitor:gate_console': 'Gate Console',
+    'visitor:guest_pass': 'Guest Pass',
+    'visitor:group_visit': 'Group Visit',
+    'visitor:cab_auto': 'Cab / Auto',
+    'visitor:delivery': 'Delivery',
+    'visitor:service_staff': 'Service / Staff',
   };
   if (!permissionString) return '';
   const normalized = String(permissionString).toLowerCase().replace(/\./g, ':');
@@ -77,6 +91,16 @@ const getPermissionDescription = (permissionString: string) => {
       return 'Resident and neighbor directory access';
     case 'directory:notes':
       return 'Community notes feed, posting, and reactions';
+    case 'visitor:guest_pass':
+      return 'Pre-approve individual friends, family, or personal visitors';
+    case 'visitor:group_visit':
+      return 'Host events, parties, or bulk visitors with a single pass';
+    case 'visitor:cab_auto':
+      return 'Pre-approve Uber, Ola, or taxi vehicles for gate entry';
+    case 'visitor:delivery':
+      return 'Quick entry pass for courier and delivery agents';
+    case 'visitor:service_staff':
+      return 'Long-term recurring entry pass for maid, driver, or technician';
     default:
       return '';
   }
@@ -211,6 +235,8 @@ interface PermissionMatrixGridProps {
   selectedIds: string[];
   onSelectAllGroup: (groupCodes: string[], checked: boolean) => void;
   onTogglePermission: (permValue: string, checked: boolean) => void;
+  visitorConfig?: any;
+  onChangeVisitorConfig?: (config: any) => void;
 }
 
 const PermissionMatrixGrid = ({
@@ -218,6 +244,8 @@ const PermissionMatrixGrid = ({
   selectedIds,
   onSelectAllGroup,
   onTogglePermission,
+  visitorConfig,
+  onChangeVisitorConfig,
 }: PermissionMatrixGridProps) => {
   const { rawSelectedSet, normalizedSelectedSet } = React.useMemo(() => {
     const raw = new Set<string>();
@@ -395,6 +423,20 @@ const PermissionMatrixGrid = ({
   return (
     <View className="flex-col gap-4">
       {categories.map((category) => {
+        if (category === 'sos') return null;
+        if (category === 'visitor') {
+          return (
+            <VisitorManagementConfigCard
+              key={category}
+              selectedIds={selectedIds}
+              visitorConfig={visitorConfig}
+              onTogglePermission={onTogglePermission}
+              onSelectAllGroup={onSelectAllGroup}
+              onChangeVisitorConfig={onChangeVisitorConfig || (() => {})}
+            />
+          );
+        }
+
         let perms = [...(normalizedGroupedPermissions[category] || [])];
 
         if (category === 'complaints') {

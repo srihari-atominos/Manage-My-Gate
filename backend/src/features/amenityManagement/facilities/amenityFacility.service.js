@@ -532,7 +532,31 @@ export class AmenityFacilityService {
    * @param {Object} queryParams
    */
   async listFacilities(queryParams) {
-    return amenityFacilityRepository.findWithPagination(queryParams);
+    const result = await amenityFacilityRepository.findWithPagination(queryParams);
+    const items = result?.data;
+    if (Array.isArray(items) && items.length > 0) {
+      await Promise.all(
+        items.map(async (f) => {
+          if (
+            f?.archetype === 'ROOM_RESOURCE' &&
+            (!Array.isArray(f.subRooms) || f.subRooms.length === 0)
+          ) {
+            const resources = await amenityResourceService
+              .getAllResourcesByFacilityId(f._id, f.orgId)
+              .catch(() => []);
+            if (Array.isArray(resources) && resources.length > 0) {
+              f.subRooms = resources.map((r) => ({
+                id: String(r._id || r.id || r.identifier),
+                name: r.name,
+                capacity: Number(r.totalBulkStock) || 1,
+                isActive: r.isActive,
+              }));
+            }
+          }
+        })
+      );
+    }
+    return result;
   }
 }
 

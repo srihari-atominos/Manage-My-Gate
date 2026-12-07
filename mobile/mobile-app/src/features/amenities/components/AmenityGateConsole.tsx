@@ -31,7 +31,7 @@ import { useSecurityLogs } from '../hooks/useSecurityLogs';
 
 const AMENITY_TABS = [
   { key: 'CONSOLE', label: 'Console' },
-  { key: 'LOGS', label: 'Security Logs' },
+  { key: 'LOGS', label: 'Amenity Security Logs' },
 ];
 
 const SCAN_TYPE_TABS = [

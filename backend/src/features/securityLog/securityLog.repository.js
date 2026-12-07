@@ -138,6 +138,21 @@ class SecurityLogRepository {
       orgId: new mongoose.Types.ObjectId(orgId) 
     });
   }
+
+  async purgeExpiredLogs(cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
+    return await SecurityLog.deleteMany({ createdAt: { $lt: cutoffDate } });
+  }
+
+  async ensureTTLIndex() {
+    try {
+      await SecurityLog.collection.createIndex(
+        { createdAt: 1 },
+        { expireAfterSeconds: 30 * 24 * 60 * 60, name: 'security_log_30_day_ttl', background: true }
+      );
+    } catch {
+      // Ignore if index already exists or is building
+    }
+  }
 }
 
 export default new SecurityLogRepository();

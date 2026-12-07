@@ -49,10 +49,12 @@ const RoleFormModal = ({
     isTenantRole,
     roleScope,
     integrationMappings,
+    visitorConfig,
     activeMappingsCount,
     setValue,
     handleSelectAllGroup,
     handleTogglePermission,
+    handleChangeVisitorConfig,
   } = useRoleForm({ role, visible, onSave })
 
   const handleSelectScope = (scope) => {
@@ -247,6 +249,8 @@ const RoleFormModal = ({
                 selectedIds={selectedPermissions}
                 onSelectAllGroup={handleSelectAllGroup}
                 onTogglePermission={handleTogglePermission}
+                visitorConfig={visitorConfig}
+                onChangeVisitorConfig={handleChangeVisitorConfig}
               />
             )}
           </div>

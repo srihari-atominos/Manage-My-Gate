@@ -1,4 +1,5 @@
 import userService from '../user/user.services.js';
+import { isUserContactVerified } from '../user/user.model.js';
 import roleService from '../role/role.services.js';
 import rolePermissionService from '../rolePermission/rolePermission.services.js';
 import { comparePassword } from '../../utils/crypto.utils.js';
@@ -546,6 +547,12 @@ async getScopedTokenPayload(user, targetOrgId = null, targetRole = null, targetV
 
     authEvents.emit('LOGIN_SUCCESS', { userId: user._id, method });
 
+    if (tokenPayload.roleId && !tokenPayload.visitorConfig) {
+      const RoleModel = (await import('../role/role.model.js')).default;
+      const roleDoc = await RoleModel.findById(tokenPayload.roleId).select('visitorConfig').lean().catch(() => null);
+      tokenPayload.visitorConfig = roleDoc?.visitorConfig || null;
+    }
+
     return {
       token,
       refreshToken,
@@ -687,6 +694,7 @@ emitInvitationAccepted(user._id, orgId);
       roleId: tokenPayload.roleId,
       roles: tokenPayload.roles,
       permissions: permissions,
+      visitorConfig: tokenPayload.visitorConfig || null,
       orgId: tokenPayload.orgId,
       activeOrgId: tokenPayload.orgId,
       orgName: tokenPayload.orgName,
@@ -1449,6 +1457,7 @@ emitInvitationAccepted(user._id, orgId);
       roleScope: tokenPayload.roleScope || 'GLOBAL',
       roles: tokenPayload.roles,
       permissions: permissions,
+      visitorConfig: tokenPayload.visitorConfig || null,
       orgId: tokenPayload.orgId,
       activeOrgId: tokenPayload.orgId,
       orgName: tokenPayload.orgName,
@@ -1492,7 +1501,7 @@ emitInvitationAccepted(user._id, orgId);
 
     assertAccountEnabled(user);
 
-    if ((user.status === 'Pending Verification' || user.emailVerified === false) && !inviteToken) {
+    if ((user.status === 'Pending Verification' || !isUserContactVerified(user)) && !inviteToken) {
       throw new HttpError(403, 'Email verification required. Please verify your email before logging in.');
     }
 
@@ -1621,6 +1630,12 @@ emitInvitationAccepted(user._id, orgId);
 
     // Generate fresh JWT token
     const token = signToken(tokenPayload);
+
+    if (tokenPayload.roleId && !tokenPayload.visitorConfig) {
+      const RoleModel = (await import('../role/role.model.js')).default;
+      const roleDoc = await RoleModel.findById(tokenPayload.roleId).select('visitorConfig').lean().catch(() => null);
+      tokenPayload.visitorConfig = roleDoc?.visitorConfig || null;
+    }
 
     return {
       token,
@@ -3538,6 +3553,12 @@ emitInvitationAccepted(user._id, orgId);
 
     authEvents.emit('LOGIN_SUCCESS', { userId: user._id, method: 'first_time_setup' });
 
+    if (tokenPayload.roleId && !tokenPayload.visitorConfig) {
+      const RoleModel = (await import('../role/role.model.js')).default;
+      const roleDoc = await RoleModel.findById(tokenPayload.roleId).select('visitorConfig').lean().catch(() => null);
+      tokenPayload.visitorConfig = roleDoc?.visitorConfig || null;
+    }
+
     return {
       token,
       refreshToken,
@@ -3625,6 +3646,12 @@ emitInvitationAccepted(user._id, orgId);
     // Emit domain event
     authEvents.emit('MOBILE_HANDOFF_EXCHANGED', { userId: user._id, orgId });
     authEvents.emit('LOGIN_SUCCESS', { userId: user._id, method: 'mobile_handoff' });
+
+    if (tokenPayload.roleId && !tokenPayload.visitorConfig) {
+      const RoleModel = (await import('../role/role.model.js')).default;
+      const roleDoc = await RoleModel.findById(tokenPayload.roleId).select('visitorConfig').lean().catch(() => null);
+      tokenPayload.visitorConfig = roleDoc?.visitorConfig || null;
+    }
 
     return {
       token,

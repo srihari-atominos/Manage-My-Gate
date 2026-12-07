@@ -35,6 +35,7 @@ export interface AmenityCreationFormState {
   bufferTimeMinutes: number | string;
   advanceBookingDays: number | string;
   advanceNoticeHours: number | string;
+  maxBookingsPerDay?: number | string;
   requiresApproval: boolean;
   isMultiResourceFacility: boolean;
   subRooms?: Array<{ id: string; name: string; capacity: number }>;
@@ -137,6 +138,8 @@ export function mapAmenityCreationPayloadStrategy(
     : 'ACTIVE';
   const isActive = effectiveIsDraft ? false : form.status !== 'inactive';
 
+  const parsedMaxPerDay = parseInt(String(form.maxBookingsPerDay || ''), 10);
+
   // Base facility object
   const basePayload: any = {
     name: form.name.trim(),
@@ -151,6 +154,7 @@ export function mapAmenityCreationPayloadStrategy(
     cancellationPolicy,
     paymentPolicy,
     advanceBookingDays: Math.max(1, parseInt(String(form.advanceBookingDays || 7), 10) || 7),
+    maxBookingsPerDay: !isNaN(parsedMaxPerDay) && parsedMaxPerDay > 0 ? parsedMaxPerDay : null,
     isActive,
     status,
     isDraft: effectiveIsDraft,

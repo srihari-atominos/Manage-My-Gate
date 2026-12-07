@@ -84,9 +84,10 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
     bufferTimeMinutes: 0,
     advanceBookingDays: 7,
     advanceNoticeHours: 72,
+    maxBookingsPerDay: '',
     requiresApproval: false,
     isMultiResourceFacility: false,
-    subRooms: [{ id: 'room-1', name: 'Conference Suite A', capacity: 10 }],
+    subRooms: [],
     roomAmenities: ['wifi', 'projector'],
     availableStock: 5,
     maxLoanHours: 24,
@@ -175,14 +176,13 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
           amenity.bookingRules?.minNoticeHours ||
           amenity.minNoticeHours ||
           72,
+        maxBookingsPerDay: amenity.maxBookingsPerDay ? String(amenity.maxBookingsPerDay) : '',
         requiresApproval:
           amenity.bookingRules?.requiresApproval ??
           amenity.requiresApproval ??
           false,
         isMultiResourceFacility: amenity.isMultiResourceFacility || false,
-        subRooms: amenity.subRooms || [
-          { id: 'room-1', name: 'Conference Suite A', capacity: 10 },
-        ],
+        subRooms: Array.isArray(amenity.subRooms) ? amenity.subRooms : [],
         roomAmenities: amenity.roomAmenities || ['wifi', 'projector'],
         availableStock: amenity.availableStock || amenity.maxCapacity || 5,
         maxLoanHours: amenity.maxLoanHours || 24,
@@ -257,9 +257,10 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
         bufferTimeMinutes: 0,
         advanceBookingDays: initialArchetype === 'EVENT_SPACE' ? 30 : 7,
         advanceNoticeHours: 72,
+        maxBookingsPerDay: '',
         requiresApproval: initialArchetype === 'EVENT_SPACE',
         isMultiResourceFacility: initialArchetype === 'ROOM_RESOURCE',
-        subRooms: [{ id: 'room-1', name: 'Conference Suite A', capacity: 10 }],
+        subRooms: [],
         roomAmenities: ['wifi', 'projector'],
         availableStock: 5,
         maxLoanHours: 24,
@@ -498,6 +499,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
                 checkInTime: form.checkInTime,
                 checkOutTime: form.checkOutTime,
                 maxNights: form.maxNights,
+                maxBookingsPerDay: form.maxBookingsPerDay,
               }}
               onChange={(updated) => setForm((prev) => ({ ...prev, ...updated }))}
               errors={stepErrors as any}
@@ -529,6 +531,7 @@ export const AmenityCreationWizard: React.FC<AmenityCreationWizardProps> = ({
                 paymentMode: form.paymentMode,
                 advanceType: form.advanceType,
                 advanceValue: form.advanceValue,
+                maxBookingsPerDay: form.maxBookingsPerDay,
               }}
               onChange={(updated) => setForm((prev) => ({ ...prev, ...updated }))}
               errors={stepErrors as any}

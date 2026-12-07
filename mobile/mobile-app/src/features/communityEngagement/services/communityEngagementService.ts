@@ -87,21 +87,36 @@ export const buildEngagementPayload = (
 
     formData.append('targetAudience', JSON.stringify(targetAudience));
 
-    // Handle attachments
-    if (data.images && data.images.length > 0) {
-      data.images.forEach((img) => {
-        if (!img.isRemote) {
-          if (img.file) {
-            formData.append('images', img.file);
-          } else {
-            formData.append('images', {
-              uri: img.uri,
-              name: img.name || `photo_${Date.now()}.jpg`,
-              type: img.type || 'image/jpeg',
-            } as any);
-          }
+    // Handle attachments (preserve remaining remote images and upload new local ones)
+    const remoteImages = (data.images || [])
+      .filter((img) => img.isRemote)
+      .map((img) => {
+        let relativeUrl = img.uri || '';
+        if (relativeUrl.includes('/public/uploads/notices/')) {
+          relativeUrl = '/public/uploads/notices/' + relativeUrl.split('/public/uploads/notices/').pop();
         }
+        return {
+          url: relativeUrl,
+          filename: img.name || 'image.jpg',
+        };
       });
+    formData.append('existingImages', JSON.stringify(remoteImages));
+
+    const localImages = (data.images || []).filter((img) => !img.isRemote);
+    localImages.forEach((img) => {
+      if (img.file) {
+        formData.append('images', img.file);
+      } else {
+        formData.append('images', {
+          uri: img.uri,
+          name: img.name || `photo_${Date.now()}.jpg`,
+          type: img.type || 'image/jpeg',
+        } as any);
+      }
+    });
+
+    if (remoteImages.length === 0 && localImages.length === 0) {
+      formData.append('image', '');
     }
 
     return formData;

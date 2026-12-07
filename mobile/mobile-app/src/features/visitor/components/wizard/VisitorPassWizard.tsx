@@ -8,6 +8,9 @@ import { VisitorPassFlowHeader } from '../shared/VisitorPassFlowHeader';
 import { VisitorPassStepIndicator } from '../shared/VisitorPassStepIndicator';
 import { VisitorPassFlowFooter } from '../shared/VisitorPassFlowFooter';
 import { VisitorInvitationTypeSheet } from '../shared/VisitorInvitationTypeSheet';
+import { getAllowedVisitorPassTypes, VisitorPassScope } from '../../utils/visitorPassPermissions';
+import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { GeneratedPassView, GeneratedPassData } from '../shared/GeneratedPassView';
 import { PassTypeKey } from '../../mocks/visitorMocks';
 import { mapFormToApiPayloadStrategy, PassPayloadContext } from '../../utils/mapFormToApiPayloadStrategy';
@@ -92,7 +95,15 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   adminScope: controlledAdminScope,
   onAdminScopeChange,
 }) => {
-  const [selectedPassType, setSelectedPassType] = useState<PassTypeKey>(initialType);
+  const { user: sessionUser } = useAuth();
+  const user = useLiveVisitorConfig(sessionUser);
+  const passScope: VisitorPassScope = roleContext.role === 'ADMIN' ? 'communityPass' : 'residentPass';
+  const allowedPassTypes = useMemo(() => getAllowedVisitorPassTypes(user, passScope), [user, passScope]);
+  const resolvedInitialType = useMemo<PassTypeKey>(() => {
+    if (allowedPassTypes.includes(initialType)) return initialType;
+    return allowedPassTypes[0] || initialType;
+  }, [allowedPassTypes, initialType]);
+  const [selectedPassType, setSelectedPassType] = useState<PassTypeKey>(resolvedInitialType);
   const [typeSheetOpen, setTypeSheetOpen] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [loading, setLoading] = useState(false);

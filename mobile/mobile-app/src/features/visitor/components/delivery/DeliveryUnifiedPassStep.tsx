@@ -10,6 +10,9 @@ import { Package, DoorOpen, Shield, Check, Calendar } from 'lucide-react-native'
 import { DatePicker } from '@/components/common/DatePicker';
 import { toLocalDateKey } from '../../utils/localDate';
 import { useTranslation } from '@/src/utils/i18n';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { resolveProviderOptions } from '../../utils/configuredProviders';
+import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
 
 export interface DeliveryUnifiedPassStepProps {
   selectedPartner: string;
@@ -33,6 +36,24 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
   onValidityChange,
 }) => {
   const { t } = useTranslation();
+  const { user: sessionUser } = useAuth();
+  const user = useLiveVisitorConfig(sessionUser);
+  // The role's configured Delivery partners; the full built-in list only when none were configured.
+  const partnerOptions = React.useMemo(
+    () =>
+      resolveProviderOptions(user, 'delivery', MOCK_DELIVERY_PARTNERS, (id, label) => ({
+        id,
+        label,
+        color: '#6b7280',
+      })),
+    [user]
+  );
+  // A default or earlier pick that the role no longer allows must not stay selected.
+  React.useEffect(() => {
+    if (partnerOptions.length > 0 && !partnerOptions.some((p) => p.id === selectedPartner)) {
+      onSelectPartner(partnerOptions[0].id);
+    }
+  }, [partnerOptions, selectedPartner, onSelectPartner]);
   const validityDuration = validityData.validityDuration || 'ONE_HOUR';
   const deliveryAction = detailsData.deliveryAction || 'DOORSTEP';
 
@@ -72,7 +93,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
         </View>
 
         <View className="flex-row flex-wrap gap-2">
-          {MOCK_DELIVERY_PARTNERS.map((partner) => {
+          {partnerOptions.map((partner) => {
             const isSelected = selectedPartner === partner.id;
             return (
               <TouchableOpacity

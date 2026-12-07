@@ -4,6 +4,8 @@ import storage from '../../../utils/storage';
 import { deviceTokenService } from '../../notification/services/deviceTokenService';
 import { getPendingInviteToken, clearPendingInviteToken } from '../utils/inviteContext';
 import { cancelInFlightRequests } from '../../../services/apiClient';
+import { clearOfflineCache } from '../../../services/offlineCache';
+import { clearQueue } from '../../../services/offlineQueue';
 
 export interface User {
   id: string;
@@ -706,6 +708,8 @@ export const performLogout = createAsyncThunk(
   'auth/performLogout',
   async (_, { dispatch, getState }) => {
     cancelInFlightRequests('User logged out');
+    clearOfflineCache();
+    clearQueue();
     storage.clearMemoryCache();
     const state: any = getState();
     const userId = state?.auth?.user?.id || state?.auth?.user?._id;
@@ -755,6 +759,8 @@ export const deleteAccountThunk = createAsyncThunk(
   'auth/deleteAccount',
   async (_, { dispatch, rejectWithValue }) => {
     cancelInFlightRequests('User deleted account');
+    clearOfflineCache();
+    clearQueue();
     try {
       // Guideline 5.1.1(v): the server must confirm deletion while the session token is still
       // attached. Clearing the session first sends the request unauthenticated.

@@ -35,6 +35,12 @@ const blacklistSchema = new Schema(
       required: true,
       trim: true
     },
+    // Photo of the blocked person so guards can recognise them. It is an uploaded visitor photo
+    // (/uploads/visitors/vis-<hex>.<ext>), never an arbitrary URL.
+    photoUrl: {
+      type: String,
+      trim: true
+    },
     createdById: {
       type: Schema.Types.ObjectId,
       ref: 'User',

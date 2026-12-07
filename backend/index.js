@@ -16,6 +16,7 @@ import correlationIdMiddleware from './src/middlewares/correlationId.middleware.
 import httpLoggerMiddleware from './src/middlewares/httpLogger.middleware.js';
 import sanitizeRequest from './src/middlewares/sanitize.middleware.js';
 import { apiLimiter } from './src/middlewares/rateLimiter.middleware.js';
+import maintenanceGuard from './src/middlewares/maintenance.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -178,8 +179,11 @@ app.use(['/api', '/api/v1', '/api/v2'], (req, res, next) => {
   next();
 });
 
-// Global per-IP throttle (webhooks are signature-verified and excluded)
-app.use(['/api', '/api/v1'], (req, res, next) => (
+// Planned maintenance: API calls answer 503 with a readable reason (see maintenance.middleware.js)
+app.use(['/api', '/api/v1', '/api/v2'], maintenanceGuard);
+
+// Global per-IP throttle (webhooks are signature-verified and excluded). v2 (amenities) included.
+app.use(['/api', '/api/v1', '/api/v2'], (req, res, next) => (
   /^\/(v1\/)?(webhooks?|payments\/webhook)/.test(req.path) ? next() : apiLimiter(req, res, next)
 ));
 

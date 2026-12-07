@@ -21,6 +21,7 @@ export interface RoomResourceConfigData {
   checkInTime?: string;
   checkOutTime?: string;
   maxNights?: number | string;
+  maxBookingsPerDay?: number | string;
 }
 
 export interface RoomResourceConfigStepProps {
@@ -37,32 +38,42 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
   const { t } = useTranslation();
   const stayMode: RoomStayMode = data.stayMode || 'HOURLY';
   const [newRoomName, setNewRoomName] = useState('');
-  const [newRoomCap, setNewRoomCap] = useState('8');
+  const [newRoomCap, setNewRoomCap] = useState('');
 
-  const subRooms = data.subRooms || [
-    { id: 'room-1', name: 'Conference Suite A', capacity: 10 },
-  ];
+  const subRooms = data.subRooms || [];
   const roomAmenities = data.roomAmenities || ['wifi', 'projector'];
   const currentDuration = parseInt(String(data.slotDurationMinutes || 60), 10);
 
+  const parsedNewRoomCap = parseInt(newRoomCap, 10);
+  const canAddRoom = Boolean(newRoomName.trim()) && !isNaN(parsedNewRoomCap) && parsedNewRoomCap > 0;
+
   const handleAddRoom = () => {
-    if (!newRoomName.trim()) return;
+    if (!canAddRoom) return;
     const added = [
       ...subRooms,
       {
         id: 'room-' + Date.now(),
         name: newRoomName.trim(),
-        capacity: parseInt(newRoomCap, 10) || 6,
+        capacity: parsedNewRoomCap,
       },
     ];
     onChange({ ...data, subRooms: added });
     setNewRoomName('');
-    setNewRoomCap('8');
+    setNewRoomCap('');
   };
 
   const handleRemoveRoom = (id: string) => {
     const filtered = subRooms.filter((r) => r.id !== id);
     onChange({ ...data, subRooms: filtered });
+  };
+
+  const handleUpdateRoomCapacity = (id: string, text: string) => {
+    const digits = text.replace(/[^0-9]/g, '');
+    const parsed = digits ? parseInt(digits, 10) : 0;
+    const updated = subRooms.map((r) =>
+      r.id === id ? { ...r, capacity: parsed } : r
+    );
+    onChange({ ...data, subRooms: updated });
   };
 
   const toggleAmenity = (id: string) => {
@@ -107,36 +118,58 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
 
         {/* Existing Sub-Rooms List */}
         <View className="gap-2">
+          {subRooms.length === 0 ? (
+            <View className="p-3 rounded-2xl bg-muted/30 border border-dashed border-border">
+              <Text variant="muted" className="text-xs text-center">
+                No room units added yet. Add your first room unit below.
+              </Text>
+            </View>
+          ) : null}
           {subRooms.map((room) => (
             <View
               key={room.id}
-              className="flex-row items-center justify-between p-3 rounded-2xl bg-muted/40 border border-border"
+              className="flex-row items-center justify-between gap-2 p-3 rounded-2xl bg-muted/40 border border-border"
             >
-              <View className="gap-0.5">
-                <Text className="text-sm font-bold text-foreground">
+              <View className="flex-1 min-w-0 gap-0.5">
+                <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                   {room.name}
                 </Text>
                 <Text variant="muted" className="text-xs">
-                  Max Occupancy: {room.capacity} seats
+                  Max Occupancy: {room.capacity > 0 ? `${room.capacity} seats` : 'Enter seats'}
                 </Text>
               </View>
 
-              {subRooms.length > 1 && (
-                <TouchableOpacity
-                  onPress={() => handleRemoveRoom(room.id)}
-                  className="w-8 h-8 rounded-full bg-destructive/10 items-center justify-center"
-                >
-                  <Trash2 size={14} className="text-destructive" />
-                </TouchableOpacity>
-              )}
+              <View className="w-20">
+                <TextInput
+                  placeholder="Seats"
+                  keyboardType="numeric"
+                  value={room.capacity > 0 ? String(room.capacity) : ''}
+                  onChangeText={(text) => handleUpdateRoomCapacity(room.id, text)}
+                  accessibilityLabel={`Seats for ${room.name}`}
+                />
+              </View>
+
+              <TouchableOpacity
+                onPress={() => handleRemoveRoom(room.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`Delete ${room.name}`}
+                className="w-8 h-8 rounded-full bg-destructive/10 items-center justify-center shrink-0"
+              >
+                <Trash2 size={14} className="text-destructive" />
+              </TouchableOpacity>
             </View>
           ))}
+          {errors.subRooms ? (
+            <Text className="text-xs text-destructive font-medium px-1">
+              {errors.subRooms}
+            </Text>
+          ) : null}
         </View>
 
         {/* Add New Room Row */}
         <View className="bg-muted/20 p-3 rounded-2xl border border-border/80 gap-2.5 mt-1">
           <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            Add Another Sub-Room
+            {subRooms.length === 0 ? 'Add Sub-Room' : 'Add Another Sub-Room'}
           </Text>
           <View className="flex-row gap-2">
             <View className="flex-1">
@@ -150,10 +183,10 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
             <View className="w-24">
               <TextInput
                 label="Seats"
-                placeholder="6"
+                placeholder="e.g. 6"
                 keyboardType="numeric"
                 value={newRoomCap}
-                onChangeText={setNewRoomCap}
+                onChangeText={(text) => setNewRoomCap(text.replace(/[^0-9]/g, ''))}
               />
             </View>
           </View>
@@ -161,7 +194,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
           <Button
             variant="outline"
             onPress={handleAddRoom}
-            disabled={!newRoomName.trim()}
+            disabled={!canAddRoom}
             className="h-10 rounded-xl flex-row items-center justify-center gap-1.5 bg-primary/10 border-primary/30"
           >
             <Plus size={15} className="text-primary" />
@@ -268,6 +301,26 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
         </View>
       </View>
       ) : null}
+      {/* Daily Booking Limit */}
+      <View className="bg-card p-4 rounded-3xl border border-border gap-3">
+        <View className="gap-0.5">
+          <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Daily Booking Limit (Optional)
+          </Text>
+          <Text variant="muted" className="text-xs">
+            Maximum total bookings or slots allowed per day. Leave blank for unlimited.
+          </Text>
+        </View>
+        <TextInput
+          label="Max Bookings Per Day"
+          placeholder="Unlimited"
+          keyboardType="numeric"
+          value={String(data.maxBookingsPerDay ?? '')}
+          onChangeText={(val) =>
+            onChange({ ...data, maxBookingsPerDay: val.replace(/[^0-9]/g, '') })
+          }
+        />
+      </View>
     </ScrollView>
   );
 };

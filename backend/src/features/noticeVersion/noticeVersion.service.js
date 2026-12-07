@@ -20,7 +20,13 @@ export class NoticeVersionService {
       correlationId,
     });
 
-    const versionNumber = currentNotice.currentVersion || 1;
+    const NoticeVersionModel = (await import('./noticeVersion.model.js')).default;
+    const latestDoc = await NoticeVersionModel.findOne({ noticeId: currentNotice._id })
+      .sort({ version: -1 })
+      .select('version')
+      .session(session)
+      .lean();
+    const versionNumber = Math.max(currentNotice.currentVersion || 1, (latestDoc?.version || 0) + 1);
 
     const versionData = {
       noticeId: currentNotice._id,

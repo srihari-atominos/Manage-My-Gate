@@ -1,11 +1,14 @@
 import NetInfo, { type NetInfoSubscription } from '@react-native-community/netinfo';
 
-export type NetworkIssue = 'offline' | 'backend_unavailable' | 'timeout' | null;
+export type NetworkIssue = 'offline' | 'backend_unavailable' | 'timeout' | 'maintenance' | null;
 
 export interface NetworkStatus {
   isOnline: boolean;
   issue: NetworkIssue;
   recoveredAt: number | null;
+  /** Server's own wording and end time while planned maintenance is on. */
+  maintenanceMessage?: string | null;
+  maintenanceUntil?: string | null;
 }
 
 type Listener = () => void;
@@ -19,7 +22,13 @@ const notify = () => listeners.forEach((listener) => listener());
 const update = (next: Partial<NetworkStatus>) => {
   const previous = status;
   status = { ...status, ...next };
-  if (previous.isOnline !== status.isOnline || previous.issue !== status.issue || previous.recoveredAt !== status.recoveredAt) {
+  if (
+    previous.isOnline !== status.isOnline ||
+    previous.issue !== status.issue ||
+    previous.recoveredAt !== status.recoveredAt ||
+    previous.maintenanceMessage !== status.maintenanceMessage ||
+    previous.maintenanceUntil !== status.maintenanceUntil
+  ) {
     notify();
   }
 };
@@ -60,8 +69,17 @@ export const subscribeNetworkStatus = (listener: Listener) => {
   return () => listeners.delete(listener);
 };
 
-export const reportApiSuccess = () => {
-  if (status.isOnline && status.issue !== null) update({ issue: null });
+// These keep answering during maintenance, so their success says nothing about it being over.
+const MAINTENANCE_EXEMPT = ['/public/', '/app-update', '/health'];
+
+export const reportApiSuccess = (url?: string) => {
+  if (!status.isOnline || status.issue === null) return;
+  if (status.issue === 'maintenance' && url && MAINTENANCE_EXEMPT.some((part) => url.includes(part))) return;
+  update({ issue: null, maintenanceMessage: null, maintenanceUntil: null });
+};
+
+export const reportMaintenance = (message?: string | null, until?: string | null) => {
+  update({ issue: 'maintenance', maintenanceMessage: message || null, maintenanceUntil: until || null });
 };
 
 export const reportApiFailure = (issue: Exclude<NetworkIssue, 'offline' | null>) => {
@@ -97,6 +115,10 @@ export const getSafeApiErrorMessage = (error: any): string => {
   if (statusCode === 403) return "You don't have permission to perform this action.";
   if (statusCode === 404) return 'The requested information is no longer available.';
   if (statusCode === 422) return error?.response?.data?.message || 'Please review the entered information.';
+  if (statusCode === 503 && error?.response?.data?.code === 'MAINTENANCE') {
+    return error?.response?.data?.message || 'Nahom is undergoing scheduled maintenance. Please try again shortly.';
+  }
+  if (statusCode === 429) return 'Too many requests right now. Please wait a moment and try again.';
   if (statusCode >= 500) return 'We could not complete your request. Please try again.';
   return error?.response?.data?.message || error?.message || 'Something went wrong. Please try again.';
 };

@@ -30,6 +30,11 @@ export class BlacklistRepository {
     return await Blacklist.findOneAndDelete({ _id: id, orgId }, { ...(session ? { session } : {}) });
   }
 
+  /** Whether any block record still points at this uploaded photo. */
+  async isPhotoReferenced(photoUrl) {
+    return Boolean(await Blacklist.exists({ photoUrl }));
+  }
+
   /**
    * Find blacklist entry by any identifying value supplied for a visitor.
    * @param {string} orgId - Organization context.

@@ -37,6 +37,9 @@ export class VisitorLogController {
         orgId: req.tenant.orgId,
         gateName: req.body.gateName,
         faceVerificationToken: req.body.faceVerificationToken,
+        clientRequestId: req.body.clientRequestId,
+        offline: req.body.offline === true,
+        occurredAt: req.body.occurredAt,
       });
       res.success(data, 'Pre-approved visitor check-in logged successfully', 201);
     } catch (error) {

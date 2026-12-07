@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useEffect, useMemo } from 'react'
+import { useSelector } from 'react-redux'
 import VisitorTopNav from '../components/VisitorTopNav.jsx'
 import InvitationForm from '../components/InvitationForm.jsx'
 import ActiveInvitesTable from '../components/ActiveInvitesTable.jsx'
@@ -7,6 +8,11 @@ import VisitorLogsTable from '../components/VisitorLogsTable.jsx'
 import BlacklistSettings from '../components/BlacklistSettings.jsx'
 import InvitationSuccessModal from '../components/InvitationSuccessModal.jsx'
 import useAdminVisitorManagement from '../hooks/useAdminVisitorManagement.js'
+import useLiveVisitorConfig from '../hooks/useLiveVisitorConfig.js'
+import {
+  getAllowedVisitorPassFlags,
+  getAllowedWebInviteMethods,
+} from '../utils/visitorPassPermissions.js'
 import '../styles/_visitorManagement.scss'
 
 export const AdminVisitorManagementViews = () => {
@@ -47,6 +53,26 @@ export const AdminVisitorManagementViews = () => {
     generatedPass,
     setGeneratedPass,
   } = useAdminVisitorManagement()
+
+  const currentUser = useSelector((state) => state.auth?.user)
+  const liveUser = useLiveVisitorConfig(currentUser)
+  const passFlags = useMemo(
+    () => getAllowedVisitorPassFlags(liveUser, 'communityPass'),
+    [liveUser]
+  )
+  const availableInviteMethods = useMemo(
+    () => getAllowedWebInviteMethods(liveUser, 'communityPass'),
+    [liveUser]
+  )
+
+  useEffect(() => {
+    if (
+      availableInviteMethods.length > 0 &&
+      !availableInviteMethods.some((m) => m.id === inviteMethod)
+    ) {
+      setInviteMethod(availableInviteMethods[0].id)
+    }
+  }, [availableInviteMethods, inviteMethod, setInviteMethod])
 
   const todayDateString = new Date().toDateString()
 
@@ -239,16 +265,7 @@ export const AdminVisitorManagementViews = () => {
                   Invitation Method
                 </span>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  {[
-                    { id: 'guest', name: 'Guest Invite', icon: 'fa-user-plus' },
-                    { id: 'group', name: 'Group Invite', icon: 'fa-users' },
-                    {
-                      id: 'cab_delivery',
-                      name: 'Cab and Delivery Invite',
-                      icon: 'fa-truck-ramp-box',
-                    },
-                    { id: 'service', name: 'Service Invite', icon: 'fa-screwdriver-wrench' },
-                  ].map((method) => {
+                  {availableInviteMethods.map((method) => {
                     const isSelected = inviteMethod === method.id
                     return (
                       <button
@@ -305,6 +322,7 @@ export const AdminVisitorManagementViews = () => {
                   formData={formData}
                   handleInputChange={handleInputChange}
                   handleCreatePass={handleCreatePass}
+                  allowedCabTypes={{ cab: passFlags.cab, delivery: passFlags.delivery }}
                 />
 
                 {/* Component 2: Active Invites Table */}

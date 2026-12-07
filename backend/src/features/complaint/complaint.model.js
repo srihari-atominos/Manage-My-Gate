@@ -23,6 +23,9 @@ const complaintSchema = new mongoose.Schema({
     index: true
   },
   complaintNumber: { type: String, required: true },
+  // Set by the app for each submission; a resend of the same submission (offline queue, retry after a
+  // timeout) returns the complaint already created instead of a duplicate.
+  clientRequestId: { type: String, trim: true, maxlength: 100 },
   
   // Resident Details
   residentId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -140,6 +143,10 @@ const complaintSchema = new mongoose.Schema({
 // Ensure compound index for fast lookups
 complaintSchema.index({ orgId: 1, status: 1 });
 complaintSchema.index({ orgId: 1, residentId: 1 });
+complaintSchema.index(
+  { orgId: 1, residentId: 1, clientRequestId: 1 },
+  { unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } }, name: 'idx_complaint_client_request_unique' }
+);
 complaintSchema.index({ orgId: 1, assignedTechnicianId: 1 });
 complaintSchema.index({ orgId: 1, category: 1 });
 complaintSchema.index({ title: 'text', category: 'text' });

@@ -48,7 +48,7 @@ router.patch(
   correlationIdMiddleware,
   isAuthenticated,
   tenantContext,
-  authorizeAnyPermission(['sos:respond', 'sos:manage', 'visitor:guard', 'visitor:admin']),
+  authorizeAnyPermission(['sos:respond', 'sos:manage', 'visitor:guard']),
   validate(sosAlertIdParamRules),
   sosAlertController.acknowledge
 );
@@ -58,7 +58,7 @@ router.patch(
   correlationIdMiddleware,
   isAuthenticated,
   tenantContext,
-  authorizeAnyPermission(['sos:respond', 'sos:manage', 'visitor:guard', 'visitor:admin']),
+  authorizeAnyPermission(['sos:respond', 'sos:manage', 'visitor:guard']),
   validate(resolveSosRules),
   sosAlertController.resolve
 );

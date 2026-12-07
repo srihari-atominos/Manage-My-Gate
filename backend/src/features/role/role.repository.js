@@ -106,6 +106,7 @@ export class RoleRepository {
                 updatedAt: 1,
                 permissions: '$permissionsList.name',
                 integrationMappings: 1,
+                visitorConfig: 1,
               },
             },
           ],

@@ -5,6 +5,7 @@ import Notice from '../features/noticeBoard/noticeBoard.model.js';
 import Complaint from '../features/complaint/complaint.model.js';
 import User from '../features/user/user.model.js';
 import VisitorLog from '../features/visitorLog/visitorLog.model.js';
+import Blacklist from '../features/blacklist/blacklist.model.js';
 import OrgMembership from '../features/orgMembership/orgMembership.model.js';
 
 const notFound = () => new HttpError(404, 'Upload not found.');
@@ -82,6 +83,10 @@ export const authorizeUploadAccess = async (req, res, next) => {
           { 'snapshot.photo': { $in: urlCandidates } },
         ],
       });
+      // Photos of blocked visitors live in the same folder and belong to the community that blocked them.
+      if (!owner) {
+        owner = await Blacklist.exists({ ...tenantFilter, photoUrl: { $in: urlCandidates } });
+      }
     } else {
       throw notFound();
     }

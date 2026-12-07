@@ -8,12 +8,19 @@ import { useTranslation } from '@/src/utils/i18n';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { validatePhone } from '@/src/utils/validation';
+import { VisitorPhotoCapture, type VisitorPhotoFile } from '../guard/VisitorPhotoCapture';
 
 interface AdminBlacklistModalProps {
   visible: boolean;
   loading?: boolean;
   onClose: () => void;
-  onSubmit: (data: { visitorName: string; phone?: string; idProofNumber?: string; reason: string }) => Promise<void>;
+  onSubmit: (data: {
+    visitorName: string;
+    phone?: string;
+    idProofNumber?: string;
+    reason: string;
+    photo?: VisitorPhotoFile | null;
+  }) => Promise<void>;
 }
 
 export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
@@ -28,6 +35,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
   const [phone, setPhone] = useState('');
   const [idProofNumber, setIdProofNumber] = useState('');
   const [reason, setReason] = useState('');
+  const [photo, setPhoto] = useState<VisitorPhotoFile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const formScrollRef = useRef<any>(null);
 
@@ -56,11 +64,12 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
 
     setError(null);
     try {
-      await onSubmit({ visitorName, phone, idProofNumber, reason });
+      await onSubmit({ visitorName, phone, idProofNumber, reason, photo });
       setVisitorName('');
       setPhone('');
       setIdProofNumber('');
       setReason('');
+      setPhoto(null);
       onClose();
     } catch (err: any) {
       setError(err?.message || t('failed_to_blacklist_visitor', 'Failed to blacklist visitor'));
@@ -140,6 +149,8 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                   onFocus={revealFocusedField}
                   placeholder={t('eg_aadhaar_dl_number', 'e.g. AADHAAR / DL Number')}
                 />
+
+                <VisitorPhotoCapture photo={photo} onChange={setPhoto} disabled={loading} />
 
                 <TextInput
                   label={t('blacklist_reason', 'Blacklist Reason')}

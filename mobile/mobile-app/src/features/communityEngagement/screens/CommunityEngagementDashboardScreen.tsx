@@ -134,7 +134,13 @@ export function CommunityEngagementDashboardScreen() {
         }
       >
         {/* Notice Board & Polls High-Resolution Feature Banner */}
-        <NoticeBoardBannerCard showQuickPills={false} />
+        <NoticeBoardBannerCard
+          showQuickPills={false}
+          activeNoticesCount={kpis.activeNotices}
+          activePollsCount={kpis.activePolls}
+          latestNotice={recentEngagements[0] ?? null}
+          onExplorePress={() => router.navigate('/(resident)/notices/active-board' as any)}
+        />
 
         {/* 1. 4 KPI Metrics Grid (2x2) */}
         <View className="mb-2">

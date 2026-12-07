@@ -8,6 +8,7 @@ import HttpError from '../../utils/httpError.utils.js';
 import { escapeRegex } from '../../utils/regex.utils.js';
 import mongoose from 'mongoose';
 import ComplaintSettings from '../complaintSettings/complaintSettings.model.js';
+import Complaint from './complaint.model.js';
 import visitorPassService from '../visitorPass/visitorPass.service.js';
 import { messageBroker } from '../../utils/messageBroker.util.js';
 
@@ -79,6 +80,12 @@ class ComplaintService {
   async createComplaint(orgId, residentId, residentName, data, metaData = {}) {
     if (!orgId || !residentId) throw new HttpError(400, 'Missing required orgId or residentId');
 
+    const clientRequestId = typeof data?.clientRequestId === 'string' ? data.clientRequestId.trim().slice(0, 100) : '';
+    if (clientRequestId) {
+      const already = await Complaint.findOne({ orgId, residentId, clientRequestId });
+      if (already) return already;
+    }
+
     const complaintNumber = await this.generateComplaintNumber(orgId);
     
     // Emergency Handling
@@ -146,7 +153,18 @@ class ComplaintService {
       ]
     };
 
-    const complaint = await complaintRepository.create(newComplaint);
+    if (clientRequestId) newComplaint.clientRequestId = clientRequestId;
+    let complaint;
+    try {
+      complaint = await complaintRepository.create(newComplaint);
+    } catch (err) {
+      // Two copies of the same submission arrived at once: the other one won, return it.
+      if (err?.code === 11000 && clientRequestId) {
+        const winner = await Complaint.findOne({ orgId, residentId, clientRequestId });
+        if (winner) return winner;
+      }
+      throw err;
+    }
     
     if (auditLogService && auditLogService.logAction) {
       await auditLogService.logAction({

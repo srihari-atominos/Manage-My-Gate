@@ -282,7 +282,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
       formDataToSend.append('status', data.status)
       formDataToSend.append('expiryDate', data.expiryDate)
       formDataToSend.append('isPinned', data.isPinned)
-      if (data.image) formDataToSend.append('image', data.image)
+      formDataToSend.append('image', data.image || '')
       if (data.scheduleDate) formDataToSend.append('scheduleDate', data.scheduleDate)
 
       formDataToSend.append('existingImages', JSON.stringify(existingImages))

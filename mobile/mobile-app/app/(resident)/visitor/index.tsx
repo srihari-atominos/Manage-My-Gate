@@ -95,7 +95,7 @@ export default function VisitorDashboardScreen() {
   ];
 
   const canUseGateConsole = isFeatureAllowedForUser(
-    { id: 'visitor_gate_console', permission: 'visitor:guard' },
+    { id: 'visitor_gate_console', permission: 'visitor:gate_console' },
     user
   );
 

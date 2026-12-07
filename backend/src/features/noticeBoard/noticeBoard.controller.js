@@ -221,6 +221,7 @@ export class NoticeBoardController {
         ...req.body,
         targetAudience,
         images: finalImages,
+        ...(finalImages.length === 0 && !req.body.image ? { image: '' } : {}),
       }
 
       const notice = await noticeService.updateNotice(id, noticeData, userId, orgId)

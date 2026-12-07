@@ -1,6 +1,12 @@
 import blacklistRepository from './blacklist.repository.js';
 import blacklistEvents from './blacklist.events.js';
 import HttpError from '../../utils/httpError.utils.js';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../');
+const uploadedVisitorPhotoPath = (photoUrl) => path.join(projectRoot, 'uploads', 'visitors', path.basename(photoUrl));
 
 const normalizeName = (value) => String(value || '').trim().replace(/\s+/g, ' ');
 const normalizePhone = (value) => String(value || '').replace(/\D/g, '');
@@ -21,6 +27,16 @@ export class BlacklistService {
       idProofNumber: normalizeIdProof(data.idProofNumber) || undefined,
       plate: data.plate ? String(data.plate).trim().toUpperCase() : undefined,
     };
+
+    if (normalizedData.photoUrl) {
+      normalizedData.photoUrl = String(normalizedData.photoUrl).trim();
+      // The path is validated by the route, but the upload must also really exist on disk.
+      if (!fs.existsSync(uploadedVisitorPhotoPath(normalizedData.photoUrl))) {
+        throw new HttpError(400, 'The uploaded photo could not be found. Please upload it again.');
+      }
+    } else {
+      delete normalizedData.photoUrl;
+    }
 
     // Check if matching block record already exists
     const existing = await blacklistRepository.findMatch(normalizedData.orgId, {
@@ -49,6 +65,14 @@ export class BlacklistService {
     const deleted = await blacklistRepository.deleteById(id, orgId, session);
     if (!deleted) {
       throw new HttpError(404, `Blacklist rule with ID ${id} was not found.`);
+    }
+
+    // The photo is personal data kept only for identifying a blocked person, so it goes with the block.
+    if (deleted.photoUrl) {
+      const stillUsed = await blacklistRepository.isPhotoReferenced(deleted.photoUrl);
+      if (!stillUsed) {
+        fs.promises.unlink(uploadedVisitorPhotoPath(deleted.photoUrl)).catch(() => {});
+      }
     }
 
     blacklistEvents.emit('profile_unblocked', deleted);

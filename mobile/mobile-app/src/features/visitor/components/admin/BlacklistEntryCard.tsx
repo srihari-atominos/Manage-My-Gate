@@ -3,6 +3,7 @@ import { ListCard } from '@/components/ui/ListCard';
 import { IconButton } from '@/components/common/IconButton';
 import { Trash2 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { getImageUrl } from '@/src/utils/imageUrl';
 
 export interface BlacklistEntry {
   _id: string;
@@ -10,6 +11,7 @@ export interface BlacklistEntry {
   reason: string;
   phone?: string;
   idProofNumber?: string;
+  photoUrl?: string;
   createdAt?: string;
 }
 
@@ -39,6 +41,7 @@ export function BlacklistEntryCard({
       subtitle={subtitleParts.join(' • ')}
       timestamp={entry.createdAt}
       leftIcon="ShieldAlert"
+      leftAvatar={entry.photoUrl ? getImageUrl(entry.photoUrl) : undefined}
       leftIconBgColor="bg-destructive/15"
       status={{ label: t('restricted', 'RESTRICTED'), variant: 'danger' }}
       rightContent={

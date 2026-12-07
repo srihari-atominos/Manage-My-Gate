@@ -4,6 +4,7 @@ import roleEvents from './role.events.js';
 import HttpError from '../../utils/httpError.utils.js';
 import { isTenantScope } from './roleScope.constants.js';
 import logger from '../../utils/logger.utils.js';
+import { TENANT_FORBIDDEN_PERMISSIONS } from '../organization/defaultRolePermissions.js';
 
 // Role names that confer platform-level privileges. Only roles inside the platform organisation may use them.
 export const RESERVED_PLATFORM_ROLE_NAMES = ['super admin', 'superadmin', 'platform admin', 'platform super admin', 'super_admin', 'platform_admin'];
@@ -83,6 +84,23 @@ export class RoleService {
     }
     if (renameOrDelete && LOCKED_ROLE_NAMES.includes(name)) {
       throw new HttpError(403, `The '${role.name}' role is required by the community and cannot be renamed or deleted. You can still adjust its permissions.`);
+    }
+  }
+
+  /**
+   * Unit-bound (tenant) roles must never hold admin-only permissions such as the Amenity Master. The
+   * startup self-heal removed them again later, but until then a resident role saved from the Role
+   * Builder could open facility and maintenance admin APIs.
+   */
+  assertTenantPermissionsAllowed(isTenantRole, permissions) {
+    if (!isTenantRole || !Array.isArray(permissions) || permissions.length === 0) return;
+    const forbidden = new Set(TENANT_FORBIDDEN_PERMISSIONS.map(normalizePermission));
+    const offending = permissions.filter((p) => forbidden.has(normalizePermission(p.name)));
+    if (offending.length > 0) {
+      throw new HttpError(
+        400,
+        `Unit-scoped (resident) roles cannot hold admin-only permissions: ${offending.map((p) => p.name).join(', ')}.`
+      );
     }
   }
 
@@ -176,7 +194,7 @@ export class RoleService {
     let pendingEvent = null;
 
     try {
-      const { name, description, permissions, integrationMappings, orgId, isTenantRole, roleScope, communityOnly } = roleData;
+      const { name, description, permissions, integrationMappings, visitorConfig, orgId, isTenantRole, roleScope, communityOnly } = roleData;
       const trimmedName = name ? name.trim() : '';
       if (!trimmedName) {
         throw new HttpError(400, 'Role name is required.');
@@ -201,6 +219,7 @@ export class RoleService {
         name: trimmedName,
         description,
         integrationMappings,
+        visitorConfig,
         orgId,
         isTenantRole: effectiveIsTenantRole,
         roleScope: effectiveScope,
@@ -214,6 +233,7 @@ export class RoleService {
 
         const allPermissions = await permissionService.getAllPermissions();
         const matchedPermissions = matchPermissions(allPermissions, permissions);
+        this.assertTenantPermissionsAllowed(effectiveIsTenantRole, matchedPermissions);
         await this.assertCanGrant(matchedPermissions, actor);
         const permissionIds = matchedPermissions.map((p) => p._id);
 
@@ -257,9 +277,9 @@ export class RoleService {
       const currentRole = await this.getRoleById(id, session);
       this.assertRoleAccess(currentRole, actor, { write: true });
       this.assertRoleNotProtected(currentRole);
-      const { name, description, permissions, integrationMappings, orgId, isTenantRole, roleScope, communityOnly } = updateData;
+      const { name, description, permissions, integrationMappings, visitorConfig, orgId, isTenantRole, roleScope, communityOnly } = updateData;
 
-      const roleUpdates = { description, integrationMappings };
+      const roleUpdates = { description, integrationMappings, visitorConfig };
       if (communityOnly !== undefined) roleUpdates.communityOnly = communityOnly === true;
       if (roleScope !== undefined) {
         roleUpdates.roleScope = roleScope;
@@ -294,6 +314,12 @@ export class RoleService {
         const matchedPermissions = matchPermissions(allPermissions, permissions);
         // Only permissions the role does not already have count as newly granted.
         const currentIds = new Set(currentPerms.map((p) => String(p._id)));
+        const becameTenant = Boolean(updatedRole?.isTenantRole) && !currentRole.isTenantRole;
+        this.assertTenantPermissionsAllowed(
+          Boolean(updatedRole?.isTenantRole),
+          // A role that already holds one can drop it; only new grants, or a switch to a tenant scope, are refused.
+          becameTenant ? matchedPermissions : matchedPermissions.filter((p) => !currentIds.has(String(p._id)))
+        );
         await this.assertCanGrant(matchedPermissions.filter((p) => !currentIds.has(String(p._id))), actor);
         const permissionIds = matchedPermissions.map((p) => p._id);
 
@@ -450,6 +476,10 @@ export class RoleService {
     // Only permissions the role does not already have count as newly granted.
     const currentPerms = await rolePermissionService.getPermissionsByRoleId(roleId, role?.orgId);
     const currentIds = new Set(currentPerms.map((p) => String(p._id)));
+    this.assertTenantPermissionsAllowed(
+      Boolean(role.isTenantRole),
+      matchedPermissions.filter((p) => !currentIds.has(String(p._id)))
+    );
     await this.assertCanGrant(matchedPermissions.filter((p) => !currentIds.has(String(p._id))), actor);
 
     const permissionIds = matchedPermissions.map((p) => p._id);

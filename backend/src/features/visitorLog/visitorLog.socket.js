@@ -65,6 +65,8 @@ export const dispatchVisitorLogChanged = (log, action) => {
     io.to(`org:${log.orgId}`).emit('visitor:log_changed', {
       logId: log._id ? String(log._id) : '',
       orgId: String(log.orgId),
+      // The host resident, so other residents' phones can skip the refetch.
+      residentId: log.residentId ? String(log.residentId?._id || log.residentId) : null,
       action,
       logStatus: log.logStatus,
       entryType: log.entryType,

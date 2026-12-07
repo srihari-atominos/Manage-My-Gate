@@ -41,75 +41,6 @@ export function MobileLiveActivityWidget() {
     uniqueRawList.push(item);
   }
 
-  const fallbackList = [
-    {
-      id: '1',
-      key: 'fallback-1',
-      residentName: 'Rahul Sharma',
-      unitInfo: 'Villa 102',
-      amenityName: 'Swimming Pool',
-      timeStr: '10:00 AM - 11:00 AM',
-      statusLabel: 'CHECKED-IN',
-      variant: 'success' as const,
-      rawLog: {
-        _id: '1',
-        residentName: 'Rahul Sharma (Villa 102)',
-        amenityName: 'Swimming Pool',
-        guardName: 'Gate Security System',
-        bookingReference: 'BK-APP-8842',
-        scanType: 'Entry',
-        status: 'Success',
-        reason: 'QR Pass scanned and verified successfully at Pool Gate',
-        remarks: 'Slot: 10:00 AM - 11:00 AM',
-        scanTime: new Date().toISOString(),
-      },
-    },
-    {
-      id: '2',
-      key: 'fallback-2',
-      residentName: 'Ananya Roy',
-      unitInfo: 'Flat 404-B',
-      amenityName: 'Tennis Court #1',
-      timeStr: '02:00 PM - 03:00 PM',
-      statusLabel: 'CONFIRMED',
-      variant: 'info' as const,
-      rawLog: {
-        _id: '2',
-        residentName: 'Ananya Roy (Flat 404-B)',
-        amenityName: 'Tennis Court #1',
-        guardName: 'Automated Booking System',
-        bookingReference: 'BK-APP-9104',
-        scanType: 'Booking Confirmed',
-        status: 'Confirmed',
-        reason: 'Slot reserved via Resident App with Wallet Payment',
-        remarks: 'Slot: 02:00 PM - 03:00 PM',
-        scanTime: new Date(Date.now() - 30 * 60000).toISOString(),
-      },
-    },
-    {
-      id: '3',
-      key: 'fallback-3',
-      residentName: 'Vikram Seth',
-      unitInfo: 'Villa 45',
-      amenityName: 'Gym Fitness Center',
-      timeStr: '06:00 PM - 07:00 PM',
-      statusLabel: 'EXPIRED',
-      variant: 'neutral' as const,
-      rawLog: {
-        _id: '3',
-        residentName: 'Vikram Seth (Villa 45)',
-        amenityName: 'Gym Fitness Center',
-        guardName: 'Gate Security System',
-        bookingReference: 'BK-APP-7712',
-        scanType: 'QR Expired',
-        status: 'Expired',
-        reason: 'QR pass expired due to unutilized slot time window',
-        remarks: 'Slot: 06:00 PM - 07:00 PM',
-        scanTime: new Date(Date.now() - 120 * 60000).toISOString(),
-      },
-    },
-  ];
-
   const activeLogs = uniqueRawList.length > 0
     ? uniqueRawList.slice(0, 3).map((log: any, idx: number) => {
         const id = log.id || log._id || log.bookingId || `log-${idx}`;
@@ -173,9 +104,9 @@ export function MobileLiveActivityWidget() {
           rawLog,
         };
       })
-    : fallbackList;
+    : [];
 
-  const logsForModal = uniqueRawList.length > 0 ? uniqueRawList : fallbackList;
+  const logsForModal = uniqueRawList;
 
   return (
     <View className="mb-6">

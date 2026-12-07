@@ -6,6 +6,12 @@ export const visitorService = {
     return await apiClient.post('/visitor-pass', payload);
   },
 
+  getMyVisitorConfig: async () => {
+    const res: any = await apiClient.get('/visitor-pass/my-config');
+    const body = res?.data?.data ?? res?.data ?? res;
+    return (body?.visitorConfig ?? null) as any;
+  },
+
   getPassDetails: async (id: string) => {
     return await apiClient.get(`/visitor-pass/${id}`);
   },
@@ -20,6 +26,11 @@ export const visitorService = {
 
   getPasses: async (orgId: string, params?: any) => {
     return await apiClient.get(`/visitor-pass/org/${orgId}`, { params });
+  },
+
+  /** Passes usable in the next 24h, saved on the guard phone for offline verification. */
+  getGateRoster: async () => {
+    return await apiClient.get('/visitor-pass/gate-roster', { noOfflineCache: true } as any);
   },
 
   processPreApproved: async (payload: any) => {

@@ -2,7 +2,9 @@ import axios, { InternalAxiosRequestConfig } from 'axios';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import storage from '../utils/storage';
-import { getSafeApiErrorMessage, isNetworkFailure, isTimeoutFailure, reportApiFailure, reportApiSuccess } from './networkStatus';
+import { getNetworkStatus, getSafeApiErrorMessage, isNetworkFailure, isTimeoutFailure, reportApiFailure, reportApiSuccess, reportMaintenance } from './networkStatus';
+import { isMaintenanceResponse, isOfflineCacheable, isTransientFailure, retryDelayMs, shouldRetryRequest } from './requestResilience';
+import { offlineCacheKey, readOffline, saveOffline } from './offlineCache';
 
 // A pure JavaScript UUID v4 generator to prevent Expo native crypto errors
 const generateUUID = (): string => {
@@ -298,6 +300,19 @@ export const cancelInFlightRequests = (reason = 'Tenant switch or session termin
 export const injectStore = (_store: any) => {
   store = _store;
 };
+
+/** Saved answers are per user and community, so a shared phone never shows someone else's data. */
+const offlineKeyFor = (config: any) => {
+  const user = store?.getState?.()?.auth?.user;
+  return offlineCacheKey({
+    userId: user?.id || user?._id || null,
+    orgId: config?.headers?.['x-organization-id'] || null,
+    url: config?.url,
+    params: config?.params,
+  });
+};
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const processQueue = (error: any, token: string | null = null) => {
   failedQueue.forEach((prom) => {
@@ -598,7 +613,10 @@ apiClient.interceptors.response.use(
     if (response.status === 304 && !response.data) {
       return { success: true, message: 'Not Modified', data: null, notModified: true };
     }
-    reportApiSuccess();
+    reportApiSuccess(response.config?.url);
+    if (isOfflineCacheable(response.config) && response.data && typeof response.data === 'object') {
+      saveOffline(offlineKeyFor(response.config), response.data);
+    }
     const method = response.config?.method?.toLowerCase();
     const url = response.config?.url;
     if (method === 'get' && isCacheableGet(url) && response.data) {
@@ -627,8 +645,30 @@ apiClient.interceptors.response.use(
     }
     const originalRequest = error.config;
 
-    if (isTimeoutFailure(error)) reportApiFailure('timeout');
-    else if (isNetworkFailure(error)) reportApiFailure('backend_unavailable');
+    if (isMaintenanceResponse(error)) {
+      reportMaintenance(error.response?.data?.message, error.response?.data?.data?.until);
+    } else if (isTimeoutFailure(error)) reportApiFailure('timeout');
+    else if (isNetworkFailure(error) || isTransientFailure(error)) reportApiFailure('backend_unavailable');
+
+    // Reads that failed for a passing reason (no answer, timeout, gateway restart) are tried again
+    // twice, waiting a little longer each time. Writes are never repeated here.
+    if (shouldRetryRequest(originalRequest, error, getNetworkStatus().isOnline)) {
+      originalRequest._retryCount = (originalRequest._retryCount || 0) + 1;
+      await wait(retryDelayMs(originalRequest._retryCount - 1));
+      return apiClient(originalRequest);
+    }
+
+    // Offline, server down or under maintenance: show the last saved answer instead of an empty screen.
+    if (
+      isOfflineCacheable(originalRequest) &&
+      (isTransientFailure(error) || isMaintenanceResponse(error) || !getNetworkStatus().isOnline)
+    ) {
+      const saved = await readOffline(offlineKeyFor(originalRequest));
+      if (saved) {
+        const envelope = saved.data && typeof saved.data === 'object' ? saved.data : { success: true, data: saved.data };
+        return { ...envelope, fromCache: true, cachedAt: new Date(saved.savedAt).toISOString() };
+      }
+    }
 
     const isAuthEndpoint = isAuthenticationRequest(originalRequest?.url);
 

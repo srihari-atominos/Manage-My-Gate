@@ -231,7 +231,7 @@ function AdminGateLogsContent() {
 
   return (
     <ScreenShell
-      title={t('admin_gate_audit_logs', 'Admin Gate Audit Logs')}
+      title={t('admin_gate_audit_logs', 'Gate Security Logs')}
       subtitle={t('complete_community_entry_exit_logs_times', 'Complete community entry/exit logs & timestamp security audit')}
       iconName="ShieldCheck"
       headerRight={
@@ -297,7 +297,7 @@ function AdminGateLogsContent() {
 /** The audit log is an admin console; deep links must not bypass the role. */
 export default function AdminGateLogsScreen() {
   const authUser = useSelector(selectAuthUser);
-  const hasAdminAccess = isFeatureAllowedForUser({ id: 'visitor_admin_logs', permission: 'visitor:admin' }, authUser);
+  const hasAdminAccess = isFeatureAllowedForUser({ id: 'visitor_admin_logs', permission: 'visitor:security_logs' }, authUser);
   if (authUser && !hasAdminAccess) {
     return <Redirect href="/(resident)/dashboard" />;
   }

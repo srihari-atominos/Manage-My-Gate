@@ -3,6 +3,7 @@ import { AppState, Platform } from 'react-native';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { getSocketBaseUrl } from '../services/apiClient';
+import { createSocketLifecycle } from './socketLifecycle';
 
 // Module-level singleton socket instance
 let sharedSocket: Socket | null = null;
@@ -105,9 +106,12 @@ export const useAppSocket = () => {
         timeout: 10000,
         // Keep trying for as long as the user is signed in; a phone that loses signal for a minute
         // must still get live updates again afterwards instead of giving up after a few attempts.
+        // The app closes the socket after 30s in the background, so retries only run while it is in use;
+        // backing off to a minute keeps a dead server or weak signal from waking the radio constantly.
         reconnectionAttempts: Infinity,
         reconnectionDelay: 2000,
-        reconnectionDelayMax: 30000,
+        reconnectionDelayMax: 60000,
+        randomizationFactor: 0.5,
         auth: {
           token: token,
         },
@@ -137,14 +141,12 @@ export const useAppSocket = () => {
         }
       });
 
-      // Mobile OSes suspend sockets in the background: reconnect as soon as the app is used again.
+      // Close the socket once the app has been in the background a while, and reopen it on return
+      // (useGlobalAppSocket then reloads what changed while away).
       if (!appStateBound) {
         appStateBound = true;
-        AppState.addEventListener('change', (state) => {
-          if (state === 'active' && sharedSocket && !sharedSocket.connected) {
-            sharedSocket.connect();
-          }
-        });
+        const onAppState = createSocketLifecycle(() => sharedSocket);
+        AppState.addEventListener('change', onAppState);
       }
 
       sharedSocket.on('disconnect', (reason) => {

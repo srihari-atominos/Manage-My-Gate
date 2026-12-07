@@ -24,6 +24,27 @@ const roleSchema = new mongoose.Schema(
       of: mongoose.Schema.Types.ObjectId,
       default: {},
     },
+    visitorConfig: {
+      type: mongoose.Schema.Types.Mixed,
+      default: () => ({
+        residentPass: {
+          enabled: false,
+          guestPass: true,
+          groupVisit: true,
+          cabAuto: { enabled: true, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
+          delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'] },
+          serviceStaff: true,
+        },
+        communityPass: {
+          enabled: false,
+          guestPass: true,
+          groupVisit: true,
+          cabAuto: { enabled: true, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
+          delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'] },
+          serviceStaff: true,
+        },
+      }),
+    },
     isTenantRole: {
       type: Boolean,
       default: false,

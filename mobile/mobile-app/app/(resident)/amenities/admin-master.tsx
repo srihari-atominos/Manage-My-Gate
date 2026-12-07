@@ -54,6 +54,7 @@ export default function AdminAmenityMasterScreen() {
     editingAmenity,
     selectedAmenityDetail,
     setSelectedAmenityDetail,
+    handleOpenDetailModal,
     deleteTarget,
     setDeleteTarget,
     deactivateTarget,
@@ -151,7 +152,7 @@ export default function AdminAmenityMasterScreen() {
             <AmenityMasterCard
               key={item._id}
               item={item}
-              onPress={(f) => setSelectedAmenityDetail(f)}
+              onPress={(f) => handleOpenDetailModal(f)}
               onEdit={(f) => handleOpenEditModal(f)}
               onToggleStatus={(f) => handleToggleStatus(f)}
               onDelete={(f) => setDeleteTarget(f)}

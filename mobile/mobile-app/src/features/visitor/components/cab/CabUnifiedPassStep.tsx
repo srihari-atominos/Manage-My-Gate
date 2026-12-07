@@ -12,6 +12,9 @@ import { Car, Bike, Check, Calendar, Zap } from 'lucide-react-native';
 import { DatePicker } from '@/components/common/DatePicker';
 import { toLocalDateKey } from '../../utils/localDate';
 import { useTranslation } from '@/src/utils/i18n';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { resolveProviderOptions } from '../../utils/configuredProviders';
+import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
 
 export interface CabUnifiedPassStepProps {
   selectedProvider: string;
@@ -35,6 +38,20 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
   onScheduleChange,
 }) => {
   const { t, translateText } = useTranslation();
+  const { user: sessionUser } = useAuth();
+  const user = useLiveVisitorConfig(sessionUser);
+  // The role's configured Cab / Auto providers; the full built-in list only when none were configured.
+  const providerOptions = React.useMemo(
+    () =>
+      resolveProviderOptions(user, 'cabAuto', MOCK_CAB_PROVIDERS, (id, label) => ({ id, label, icon: 'Car' })),
+    [user]
+  );
+  // A default or earlier pick that the role no longer allows must not stay selected.
+  React.useEffect(() => {
+    if (providerOptions.length > 0 && !providerOptions.some((p) => p.id === selectedProvider)) {
+      onSelectProvider(providerOptions[0].id);
+    }
+  }, [providerOptions, selectedProvider, onSelectProvider]);
   const usageType = scheduleData.usageType || 'ONE_TIME';
   const selectedWeekdays = scheduleData.selectedWeekdays || ['MON', 'TUE', 'WED', 'THU', 'FRI'];
   const arrivalWindow = scheduleData.arrivalWindow || 'IMMEDIATE';
@@ -90,7 +107,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
 
         {/* Horizontal Wrap Provider Chips */}
         <View className="flex-row flex-wrap gap-2">
-          {MOCK_CAB_PROVIDERS.map((provider) => {
+          {providerOptions.map((provider) => {
             const isSelected = selectedProvider === provider.id;
             return (
               <TouchableOpacity

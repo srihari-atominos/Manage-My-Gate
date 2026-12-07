@@ -327,6 +327,26 @@ const FALLBACK_RESIDENT_PERMISSIONS = new Set([
 /**
  * Primary RBAC resolver: strictly respects Role Builder permissions and persona boundaries.
  */
+
+// Each visitor tile has its own Role Builder switch. Roles saved before those switches existed hold only
+// the parent grant (visitor:admin / visitor:guard); while a role carries none of the per-feature grants
+// it keeps showing everything its parent grant covered. Once any is set, only the ticked ones show.
+const VISITOR_FEATURE_PARENT: Record<string, string> = {
+  'visitor:admin_console': 'visitor:admin',
+  'visitor:community_passes': 'visitor:admin',
+  'visitor:blocklist': 'visitor:admin',
+  'visitor:security_logs': 'visitor:admin',
+  'visitor:gate_console': 'visitor:guard',
+};
+const VISITOR_FEATURE_PERMS = Object.keys(VISITOR_FEATURE_PARENT);
+
+export const resolveVisitorFeaturePermission = (itemPermission: string | undefined, permissions: string[]): string | undefined => {
+  if (!itemPermission || !VISITOR_FEATURE_PARENT[itemPermission]) return itemPermission;
+  const norm = permissions.map((p) => String(p).replace('.', ':'));
+  const hasAny = VISITOR_FEATURE_PERMS.some((p) => norm.includes(p));
+  return hasAny ? itemPermission : VISITOR_FEATURE_PARENT[itemPermission];
+};
+
 export const isFeatureAllowedForUser = (
   item: { id: string; permission?: string; categoryKey?: string },
   user: UserLike | null | undefined
@@ -370,6 +390,10 @@ export const isFeatureAllowedForUser = (
     if (!item.permission) {
       // If the dashboard feature does not require a specific permission (e.g. general directory), allow it
       return true;
+    }
+    const effectivePermission = resolveVisitorFeaturePermission(item.permission, permissions);
+    if (effectivePermission !== item.permission && VISITOR_FEATURE_PERMS.includes(item.permission)) {
+      return matchesUserPermissions(effectivePermission, item.id, permissions);
     }
     return matchesUserPermissions(item.permission, item.id, permissions);
   }

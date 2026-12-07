@@ -16,6 +16,23 @@ export const BlacklistAPI = {
   },
 
   /**
+   * Upload the photo of a person being blocked. Returns the stored photo path to send as `photoUrl`
+   * when the block is created.
+   * @param {File} file - JPEG, PNG or WebP image, up to 5 MB.
+   * @returns {Promise<string>} Stored photo path (/uploads/visitors/...).
+   */
+  uploadPhoto: async (file) => {
+    const formData = new FormData()
+    formData.append('photo', file, file.name)
+    const res = await axios.post('/visitor-log/photo', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    const photoUrl = res?.data?.data?.photoUrl || res?.data?.photoUrl || res?.photoUrl
+    if (!photoUrl) throw new Error('Photo upload did not return a file path.')
+    return photoUrl
+  },
+
+  /**
    * Fetch all banned records for an organization.
    * @param {string} orgId - Organization ID.
    * @param {Object} [params] - Pagination options.

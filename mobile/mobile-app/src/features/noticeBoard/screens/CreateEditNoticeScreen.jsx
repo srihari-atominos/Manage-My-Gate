@@ -196,16 +196,34 @@ export default function CreateEditNoticeScreen() {
         selectedUserId: initialUserId,
       });
 
-      if (selectedNotice.images && Array.isArray(selectedNotice.images)) {
+      if (selectedNotice.images && Array.isArray(selectedNotice.images) && selectedNotice.images.length > 0) {
         setImages(
-          selectedNotice.images.map((img) => ({
-            id: img._id || img.url,
-            uri: img.url,
-            name: img.url.split('/').pop() || 'Remote_Image.jpg',
+          selectedNotice.images
+            .map((img) => {
+              const rawUrl = typeof img === 'string' ? img : img?.url || img?.uri || '';
+              if (!rawUrl) return null;
+              return {
+                id: img?._id || rawUrl,
+                uri: rawUrl,
+                name: img?.filename || rawUrl.split('/').pop() || 'Remote_Image.jpg',
+                type: 'image/jpeg',
+                isRemote: true,
+              };
+            })
+            .filter(Boolean)
+        );
+      } else if (selectedNotice.image && typeof selectedNotice.image === 'string') {
+        setImages([
+          {
+            id: selectedNotice.image,
+            uri: selectedNotice.image,
+            name: selectedNotice.image.split('/').pop() || 'Remote_Image.jpg',
             type: 'image/jpeg',
             isRemote: true,
-          }))
-        );
+          },
+        ]);
+      } else {
+        setImages([]);
       }
     }
   }, [selectedNotice, isEditMode, id, reset]);
@@ -332,6 +350,9 @@ export default function CreateEditNoticeScreen() {
       };
     });
     formData.append('existingImages', JSON.stringify(remoteImages));
+    if (localImages.length === 0 && remoteImages.length === 0) {
+      formData.append('image', '');
+    }
 
     if (isEditMode) {
       await modifyNotice(id, formData);

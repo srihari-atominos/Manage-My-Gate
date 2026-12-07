@@ -20,6 +20,7 @@ export interface PricingAndPolicyData {
   paymentMode?: PaymentCollectionMode;
   advanceType?: 'FIXED' | 'PERCENT';
   advanceValue?: number | string;
+  maxBookingsPerDay?: number | string;
 }
 
 export interface PricingAndPolicyStepProps {
@@ -293,6 +294,27 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
             </View>
           </View>
         )}
+      </View>
+
+      {/* Daily Booking Limit */}
+      <View className="bg-card p-4 rounded-3xl border border-border gap-3">
+        <View className="gap-0.5">
+          <Text className="text-sm font-bold text-foreground">
+            Daily Booking Limit (Optional)
+          </Text>
+          <Text variant="muted" className="text-xs">
+            Maximum total bookings or slots allowed per day for this facility. Leave blank for unlimited.
+          </Text>
+        </View>
+        <TextInput
+          label="Max Bookings Per Day"
+          placeholder="Unlimited"
+          keyboardType="numeric"
+          value={String(data.maxBookingsPerDay ?? '')}
+          onChangeText={(val) =>
+            onChange({ ...data, maxBookingsPerDay: val.replace(/[^0-9]/g, '') })
+          }
+        />
       </View>
     </ScrollView>
   );

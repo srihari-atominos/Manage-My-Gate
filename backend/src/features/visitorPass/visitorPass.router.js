@@ -14,6 +14,8 @@ router.get('/public/code/:code', visitorPassController.getPublicPass);
 router.use(isAuthenticated, tenantContext);
 
 router.post('/', validate(createPassRules), visitorPassController.create);
+router.get('/my-config', visitorPassController.getMyConfig);
+router.get('/gate-roster', visitorPassController.getGateRoster);
 router.get('/code/:code', visitorPassController.getByCode);
 router.get('/:id', visitorPassController.getById);
 router.patch('/:id/status', validate(updatePassStatusRules), visitorPassController.updateStatus);

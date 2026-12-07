@@ -165,32 +165,7 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
             </View>
           </TouchableOpacity>
 
-          {/* 2. Edit Profile */}
-          {onViewDetails ? (
-            <TouchableOpacity
-              onPress={() => handleAction(() => onViewDetails(user))}
-              activeOpacity={0.7}
-              className="flex-row items-center justify-between p-3.5 rounded-xl bg-card border border-border/70 active:bg-secondary/60"
-              accessibilityRole="button"
-              accessibilityLabel={t('edit_profile', 'Edit Profile')}
-            >
-              <View className="flex-row items-center gap-3">
-                <View className="w-8 h-8 rounded-lg bg-slate-500/10 items-center justify-center">
-                  <Edit2 size={16} color="#64748b" />
-                </View>
-                <View>
-                  <Text className="text-xs font-bold text-foreground font-sans">
-                    {t('edit_profile', 'Edit Profile')}
-                  </Text>
-                  <Text className="text-[11px] text-muted-foreground font-sans">
-                    {t('update_user_profile', "Update this user's profile")}
-                  </Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          ) : null}
-
-          {/* 3. Resend Invite (Conditional) */}
+          {/* 2. Resend Invite (Conditional) */}
           {(isPending || isRejected) && onResendInvite ? (
             <TouchableOpacity
               onPress={() => handleAction(() => onResendInvite(user))}

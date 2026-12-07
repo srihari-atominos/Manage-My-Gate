@@ -185,7 +185,7 @@ function NoticeDetailContent() {
       <ScrollContainer
         className="bg-background"
         contentClassName="p-4 w-full max-w-2xl self-center"
-        contentContainerStyle={{ paddingBottom: 125 }}
+        contentContainerStyle={{ paddingBottom: 190 }}
       >
         <View>
           {/* 1. Header Badges: Priority, Pinned, Category, Status */}
@@ -359,7 +359,7 @@ function NoticeDetailContent() {
       </ScrollContainer>
 
       {/* Floating Actions Sticky Footer */}
-      <View className="absolute bottom-0 left-0 right-0">
+      <View className="absolute bottom-24 left-0 right-0">
         <ActionBar
           primaryAction={{
             label: isBookmarked ? t('bookmarked', 'Bookmarked') : t('add_to_bookmarks', 'Add to Bookmarks'),
@@ -385,6 +385,7 @@ export default function NoticeDetailScreen() {
     <ErrorBoundary>
       <ScreenShell 
         title={t('notice_details', 'Notice Details')}
+        scrollable={false}
         headerRight={
           (canUpdate || isAdmin) ? (
             <Button

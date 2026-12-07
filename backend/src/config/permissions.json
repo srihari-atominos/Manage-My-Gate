@@ -25,7 +25,7 @@
   },
   {
     "feature": "visitor",
-    "actions": ["resident", "guard", "admin"]
+    "actions": ["resident", "guard", "admin", "admin_console", "community_passes", "blocklist", "security_logs", "gate_console", "guest_pass", "group_visit", "cab_auto", "delivery", "service_staff"]
   },
   {
     "feature": "notices",
