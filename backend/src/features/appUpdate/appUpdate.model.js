@@ -47,7 +47,7 @@ const appUpdateSchema = new mongoose.Schema(
     releaseType: {
       type: String,
       enum: Object.values(RELEASE_TYPES),
-      default: RELEASE_TYPES.NORMAL,
+      default: RELEASE_TYPES.CRITICAL,
       required: true,
     },
     gracePeriodDays: {

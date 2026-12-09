@@ -53,6 +53,7 @@ class StaffAttendanceController {
         scannedPayload,
         gateId,
         guardId,
+        actor: req.user,
         orgId,
         idempotencyKey,
         action,

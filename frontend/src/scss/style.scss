@@ -256,3 +256,93 @@ body {
   color: var(--cui-text-muted, #768192);
   background: transparent;
 }
+
+/* Developer-Grade SaaS UI System */
+:root {
+  --nahom-surface-muted: #f8fafc;
+  --cui-body-bg: #f8fafc;
+}
+
+.card {
+  background: var(--nahom-surface, #ffffff);
+  border-radius: 8px;
+  border: 1px solid var(--nahom-border, #e5e7eb);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.table {
+  font-size: 0.84rem;
+}
+
+.table thead th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--nahom-text-muted, #64748b);
+  font-weight: 600;
+  border-bottom-width: 1px;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.table tbody td {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.btn-primary {
+  background-color: #ea580c;
+  border-color: #ea580c;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.85rem;
+
+  &:hover,
+  &:focus {
+    background-color: #c2410c;
+    border-color: #c2410c;
+  }
+}
+
+.form-control,
+.form-select {
+  border-radius: 6px;
+  border-color: var(--nahom-border, #e5e7eb);
+  font-size: 0.85rem;
+}
+
+.sidebar-nav .nav-link.active {
+  background-color: #ea580c !important;
+  color: #ffffff !important;
+  border-radius: 6px;
+}
+
+/* Keep top header and sidebar fixed; only page content (.body) scrolls */
+.wrapper {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.wrapper > .body {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: calc(var(--cui-header-height, 4.25rem) + 1rem);
+}
+
+.wrapper > .app-header {
+  position: absolute !important;
+  top: 0;
+  left: var(--cui-sidebar-occupy-start, 0);
+  right: 0;
+  z-index: 1030;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+
+.wrapper > .app-header.app-header--hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}

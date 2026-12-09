@@ -28,7 +28,7 @@ const AppSidebarNavComponent = ({ items }) => {
         {rest.to || rest.href ? (
           <CNavLink
             className="app-sidebar-item"
-            {...(rest.to && { as: NavLink })}
+            {...(rest.to && { as: NavLink, end: true })}
             {...(rest.href && { target: '_blank', rel: 'noopener noreferrer' })}
             {...rest}
           >

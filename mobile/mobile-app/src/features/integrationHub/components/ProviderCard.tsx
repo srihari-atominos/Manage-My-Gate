@@ -12,6 +12,7 @@ import {
   Landmark,
   Bot,
   Mic,
+  Check,
 } from 'lucide-react-native';
 import { ProviderCatalogItem } from '../services/integrationHubApi';
 import { Text } from '@/components/ui/text';

@@ -2,6 +2,7 @@ import axios from 'axios'
 import { v4 as uuidv4 } from 'uuid'
 import { toast } from 'react-hot-toast'
 import config from '../config/config.js'
+import { reportWebApiFailure, reportWebApiSuccess } from '../utils/networkStatus.js'
 
 /**
  * Global API Client
@@ -248,6 +249,7 @@ apiClient.interceptors.response.use(
       clearWebApiGetCache()
     }
 
+    reportWebApiSuccess()
     return response.data
   },
   async (error) => {
@@ -260,19 +262,20 @@ apiClient.interceptors.response.use(
       return Promise.reject(error)
     }
     const originalRequest = error.config
-    // Check if error is due to CORS (or network error where response is undefined)
-    if (
-      error.message === 'Network Error' ||
-      (error.response &&
-        error.response.data &&
-        error.response.data.message === 'Not allowed by CORS')
-    ) {
+    // Report network / maintenance / gateway issues globally for banner feedback
+    if (error.response?.status === 503) {
+      reportWebApiFailure('maintenance', {
+        message: error.response?.data?.message,
+        until: error.response?.data?.data?.maintenanceUntil || error.response?.data?.until,
+      })
+    } else if (error.response?.status === 502 || error.response?.status === 504) {
+      reportWebApiFailure('backend_unavailable')
+      toast.error(`Server unavailable (${error.response.status}). Please try again.`)
+    } else if (!error.response && error.message === 'Network Error') {
+      const isBrowserOffline = typeof navigator !== 'undefined' && !navigator.onLine
+      reportWebApiFailure(isBrowserOffline ? 'offline' : 'backend_unavailable')
+    } else if (error.response?.data?.message === 'Not allowed by CORS') {
       toast.error('Not allowed by CORS')
-    }
-
-    // Handle 502 Bad Gateway
-    if (error.response && error.response.status === 502) {
-      toast.error('Request failed with status code 502')
     }
 
     // Handle 401 Unauthorized globally with Silent Refresh

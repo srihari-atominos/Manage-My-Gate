@@ -18,8 +18,8 @@
   }
 
   &.selected {
-    border-color: #321fdb !important; // Primary color
-    background-color: rgba(50, 31, 219, 0.04) !important;
+    border-color: var(--nahom-primary) !important; // Primary color
+    background-color: rgba(var(--nahom-primary-rgb), 0.04) !important;
   }
 }
 
@@ -28,10 +28,10 @@
   height: 60px;
   background-color: #f8f9fa;
   transition: color 0.25s ease-in-out, background-color 0.25s ease-in-out, border-color 0.25s ease-in-out, box-shadow 0.25s ease-in-out, transform 0.25s ease-in-out, opacity 0.25s ease-in-out, width 0.25s ease-in-out, height 0.25s ease-in-out, max-height 0.25s ease-in-out;
-  color: #321fdb;
+  color: var(--nahom-primary);
 
   &.selected {
-    background-color: #321fdb;
+    background-color: var(--nahom-primary);
     color: #ffffff;
   }
 }
@@ -47,26 +47,50 @@
 }
 
 .workspace-details-view {
+  box-sizing: border-box;
+  width: min(100%, 90rem);
+  margin: 0 auto;
+  padding: var(--nahom-space-8, 2rem) !important;
+  color: var(--nahom-text);
+
+  > .container-fluid {
+    padding: 0;
+  }
+
   .visitor-top-nav-bar {
-    background: var(--cui-card-bg, #ffffff);
-    border: 1px solid var(--cui-border-color, #e2e8f0);
-    border-radius: 12px;
-    padding: 8px 16px;
-    margin-bottom: 20px;
+    padding: 0.375rem 1rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--nahom-border);
+    border-radius: var(--nahom-radius-md);
+    background: var(--nahom-surface);
+    box-shadow: var(--nahom-shadow-sm);
   }
 
   .visitor-top-nav-link {
-    color: var(--cui-body-color, #14213d);
-    opacity: 0.75;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--nahom-text-muted);
     font-weight: 600;
 
+    svg {
+      margin-bottom: 0 !important;
+    }
+
+    &:hover {
+      color: var(--nahom-text);
+    }
+
     &.active {
-      color: #FA6400 !important;
-      opacity: 1;
-      border-bottom-color: #FA6400 !important;
+      color: var(--nahom-primary) !important;
+      border-bottom-color: var(--nahom-primary) !important;
     }
   }
+
+  > .container-fluid > .card {
+    border-color: var(--nahom-border) !important;
+    border-radius: var(--nahom-radius-md) !important;
+    background: var(--nahom-surface) !important;
+    box-shadow: var(--nahom-shadow-sm) !important;
+  }
 }
-
-
-

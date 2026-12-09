@@ -693,7 +693,9 @@ emitInvitationAccepted(user._id, orgId);
       role: tokenPayload.role,
       roleId: tokenPayload.roleId,
       roles: tokenPayload.roles,
-      permissions: permissions,
+      permissions: (Array.isArray(permissions) && permissions.includes('visitor:community_passes') && !permissions.includes('visitor:admin_console'))
+        ? [...permissions, 'visitor:admin_console']
+        : permissions,
       visitorConfig: tokenPayload.visitorConfig || null,
       orgId: tokenPayload.orgId,
       activeOrgId: tokenPayload.orgId,
@@ -1456,7 +1458,9 @@ emitInvitationAccepted(user._id, orgId);
       roleId: tokenPayload.roleId,
       roleScope: tokenPayload.roleScope || 'GLOBAL',
       roles: tokenPayload.roles,
-      permissions: permissions,
+      permissions: (Array.isArray(permissions) && permissions.includes('visitor:community_passes') && !permissions.includes('visitor:admin_console'))
+        ? [...permissions, 'visitor:admin_console']
+        : permissions,
       visitorConfig: tokenPayload.visitorConfig || null,
       orgId: tokenPayload.orgId,
       activeOrgId: tokenPayload.orgId,

@@ -1,15 +1,9 @@
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import {
-  CCard,
-  CCardBody,
-  CCardHeader,
-  CButton,
-  CAlert,
-  CProgress,
-  CProgressBar,
-} from '@coreui/react'
+import { CCard, CCardBody, CButton, CAlert } from '@coreui/react'
+import CIcon from '@coreui/icons-react'
+import { cilArrowLeft, cilCheck, cilCheckCircle } from '@coreui/icons'
 import { useDispatch } from 'react-redux'
 import { createOrganization } from '../store/organizationSlice'
 import Step1OrgInfo from '../components/wizard/Step1OrgInfo'
@@ -17,6 +11,7 @@ import Step2AdminDetails from '../components/wizard/Step2AdminDetails'
 import Step4Features from '../components/wizard/Step4Features'
 import Step5Review from '../components/wizard/Step5Review'
 import '../styles/_organization.scss'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
 
 const CreateOrganizationWizard = () => {
   const { t } = useTranslation()
@@ -89,10 +84,12 @@ const CreateOrganizationWizard = () => {
     return (
       <div className="org-manager-theme pt-3">
         <div className="view-container">
-          <CCard className="mt-4 shadow-sm text-center p-5">
+          <CCard className="wizard-success-card mt-4 text-center">
             <CCardBody>
               <div className="mb-4">
-                <div style={{ fontSize: '4rem', color: 'green' }}></div>
+                <span className="wizard-success-card__icon">
+                  <CIcon icon={cilCheckCircle} />
+                </span>
                 <h2 className="mt-3">
                   {t('organization.wizard.successTitle', {
                     defaultValue: 'Organization Created Successfully!',
@@ -106,7 +103,7 @@ const CreateOrganizationWizard = () => {
                 </p>
               </div>
 
-              <div className="text-start d-inline-block text-muted mb-4 p-4 border rounded bg-light">
+              <div className="wizard-success-card__summary text-start d-inline-block mb-4">
                 <p className="mb-1">
                   <strong>Community Admin:</strong> {successData.communityAdmin?.fullName}
                 </p>
@@ -200,30 +197,43 @@ const CreateOrganizationWizard = () => {
   return (
     <div className="org-manager-theme pt-3">
       <div className="view-container">
-        <CCard className="mb-4 shadow-sm">
-          <CCardHeader className="bg-white pb-0">
-            <h4>{t('organization.wizard.title', { defaultValue: 'Create Community' })}</h4>
-            <p className="text-muted small mb-3">
-              {t('organization.wizard.subtitle', {
-                defaultValue: 'Provision a new community and community admin',
-              })}
-            </p>
-            <div className="mb-4 position-relative">
-              <CProgress height={4} className="mb-3">
-                <CProgressBar color="primary" value={(currentStep / 4) * 100} />
-              </CProgress>
-              <div className="d-flex justify-content-between text-muted small px-1">
-                {stepTitles.map((title, index) => (
-                  <span
-                    key={index}
-                    className={currentStep >= index + 1 ? 'text-primary fw-bold' : ''}
-                  >
-                    {title}
+        <button className="back-nav" onClick={() => navigate('/super-admin/organizations')}>
+          <CIcon icon={cilArrowLeft} size="sm" />
+          <span>Back to Communities</span>
+        </button>
+
+        <PlatformHeroBanner
+          eyebrow="Community Onboarding"
+          titlePrefix={t('organization.wizard.title', { defaultValue: 'Create Community' })}
+          subtitle={t('organization.wizard.subtitle', {
+            defaultValue: 'Provision a new community and community admin',
+          })}
+        />
+
+        <CCard className="wizard-card mb-4">
+          <div className="wizard-stepper" role="list" aria-label="Setup progress">
+            {stepTitles.map((title, index) => {
+              const stepNo = index + 1
+              const state =
+                currentStep > stepNo ? 'done' : currentStep === stepNo ? 'current' : 'upcoming'
+              return (
+                <div
+                  key={title}
+                  role="listitem"
+                  className={`wizard-step wizard-step--${state}`}
+                  aria-current={state === 'current' ? 'step' : undefined}
+                >
+                  <span className="wizard-step__badge">
+                    {state === 'done' ? <CIcon icon={cilCheck} /> : stepNo}
                   </span>
-                ))}
-              </div>
-            </div>
-          </CCardHeader>
+                  <span className="wizard-step__text">
+                    <span className="wizard-step__label">Step {stepNo}</span>
+                    <span className="wizard-step__title">{title}</span>
+                  </span>
+                </div>
+              )
+            })}
+          </div>
           <CCardBody className="p-4">
             {error && <CAlert color="danger">{error}</CAlert>}
             {renderStep()}

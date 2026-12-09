@@ -3,9 +3,10 @@ import { cn } from '../../lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
-import { View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { useTranslation } from '../../src/utils/i18n';
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -156,14 +157,36 @@ function PulsingDot({ color, size }: { color: string; size: 'sm' | 'md' }) {
   const opacity = useSharedValue(1);
 
   React.useEffect(() => {
-    opacity.value = withRepeat(
-      withSequence(
-        withTiming(0.3, { duration: 800 }),
-        withTiming(1, { duration: 800 })
-      ),
-      -1,
-      true
-    );
+    const startPulse = () => {
+      opacity.value = withRepeat(
+        withSequence(
+          withTiming(0.3, { duration: 800 }),
+          withTiming(1, { duration: 800 })
+        ),
+        -1,
+        true
+      );
+    };
+
+    startPulse();
+
+    if (Platform.OS === 'web') {
+      return () => cancelAnimation(opacity);
+    }
+
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        startPulse();
+      } else {
+        cancelAnimation(opacity);
+        opacity.value = 1;
+      }
+    });
+
+    return () => {
+      sub.remove();
+      cancelAnimation(opacity);
+    };
   }, [opacity]);
 
   const animatedStyle = useAnimatedStyle(() => ({

@@ -84,6 +84,8 @@ const AppHeader = () => {
   const sidebarShow = useSelector((state) => state.ui.sidebarShow)
   const [searchTerm, setSearchTerm] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
+  const [headerHidden, setHeaderHidden] = useState(false)
+  const lastScrollTopRef = useRef(0)
   const normalizedSearchTerm = searchTerm.trim().toLowerCase()
   const searchResults = useMemo(
     () =>
@@ -107,17 +109,41 @@ const AppHeader = () => {
   }
 
   useEffect(() => {
+    const scrollContainer =
+      headerRef.current?.closest('.wrapper')?.querySelector('.body') || document.documentElement
+
     const handleScroll = () => {
-      headerRef.current &&
-        headerRef.current.classList.toggle('shadow-sm', document.documentElement.scrollTop > 0)
+      const currentScrollTop = scrollContainer.scrollTop || 0
+      headerRef.current?.classList.toggle('shadow-sm', currentScrollTop > 0)
+
+      if (currentScrollTop <= 10) {
+        setHeaderHidden(false)
+        lastScrollTopRef.current = currentScrollTop
+        return
+      }
+
+      const delta = currentScrollTop - lastScrollTopRef.current
+      if (Math.abs(delta) < 10) return
+
+      if (delta > 0 && currentScrollTop > 40) {
+        setHeaderHidden(true)
+      } else if (delta < 0) {
+        setHeaderHidden(false)
+      }
+
+      lastScrollTopRef.current = currentScrollTop
     }
 
-    document.addEventListener('scroll', handleScroll, { passive: true })
-    return () => document.removeEventListener('scroll', handleScroll, { passive: true })
+    scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
+    return () => scrollContainer.removeEventListener('scroll', handleScroll)
   }, [])
 
   return (
-    <CHeader position="sticky" className="app-header mb-4 p-0" ref={headerRef}>
+    <CHeader
+      position="sticky"
+      className={`app-header p-0${headerHidden ? ' app-header--hidden' : ''}`}
+      ref={headerRef}
+    >
       <CContainer className="border-bottom px-3 px-md-4" fluid>
         <CHeaderToggler
           onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}

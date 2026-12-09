@@ -1,0 +1,169 @@
+.server-health-panel {
+  .server-dial-card {
+    border: 1px solid var(--nahom-border, #e4e8f0);
+    border-radius: var(--nahom-radius-md, 0.875rem);
+    background: var(--nahom-surface, #ffffff);
+    box-shadow: var(--nahom-shadow-sm, 0 1px 2px rgba(23, 32, 51, 0.06));
+  }
+
+  .server-dial-body {
+    padding: 1.125rem 1.25rem;
+  }
+
+  .server-dial-label {
+    color: var(--nahom-text-muted, #5b6680);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .server-dial-value {
+    color: var(--nahom-text, #1e2a4a);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .server-dial-sub {
+    margin-top: 0.15rem;
+    color: var(--nahom-text-muted, #5b6680);
+    font-size: 0.78rem;
+  }
+
+  .server-live-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(var(--nahom-success-rgb, 29, 107, 58), 0.1);
+    color: var(--nahom-success, #1d6b3a);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+
+    &--off {
+      background: rgba(var(--nahom-error-rgb, 180, 35, 24), 0.1);
+      color: var(--nahom-error, #b42318);
+
+      .live-pulse-dot {
+        background-color: currentColor;
+        animation: none;
+      }
+    }
+  }
+
+  .server-disk-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .server-disk-value {
+    margin: 0.35rem 0 0.25rem;
+    color: var(--nahom-text, #1e2a4a);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+
+    span {
+      margin-left: 0.1rem;
+      color: var(--nahom-text-muted, #5b6680);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+  }
+
+  .server-disk-figures {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+    color: var(--nahom-text, #1e2a4a);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+
+    span + span {
+      color: var(--nahom-text-muted, #5b6680);
+    }
+  }
+
+  .server-disk-progress {
+    border-radius: 999px;
+    background-color: var(--nahom-surface-muted, #f5f6fa);
+
+    .progress-bar {
+      border-radius: 999px;
+    }
+  }
+
+  .dial-svg-wrapper {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+
+    svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .dial-track {
+      fill: none;
+      stroke: var(--nahom-surface-muted, #f1f5f9);
+      stroke-width: 7;
+    }
+
+    .dial-progress {
+      fill: none;
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition:
+        stroke-dashoffset 0.5s ease,
+        stroke 0.3s ease;
+    }
+
+    .dial-value-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--nahom-text, #1e2a4a);
+      font-weight: 700;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .live-pulse-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    animation: serverHealthPulse 1.8s infinite;
+  }
+}
+
+@keyframes serverHealthPulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .server-health-panel .live-pulse-dot {
+    animation: none;
+  }
+}

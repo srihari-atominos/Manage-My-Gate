@@ -12,14 +12,14 @@ const SIGNATURE_HEX_LENGTH = 16;
  * Returns the active signing secret, enforcing production strength rules.
  */
 export function getActiveQrSecret() {
-  let secret = process.env.QR_HMAC_SECRET;
+  let secret = process.env.QR_HMAC_SECRET || process.env.JWT_SECRET;
   if (!secret && process.env.NODE_ENV === 'production') {
     throw new HttpError(
       500,
-      'Cryptographic configuration error: QR_HMAC_SECRET must be explicitly configured in production.'
+      'Cryptographic configuration error: QR_HMAC_SECRET or JWT_SECRET must be configured in production.'
     );
   }
-  secret = secret || process.env.JWT_SECRET || 'secret';
+  secret = secret || 'secret';
   if (process.env.NODE_ENV === 'production' && (secret === 'secret' || secret.length < 32)) {
     throw new HttpError(500, 'Cryptographic secret does not meet security requirements.');
   }

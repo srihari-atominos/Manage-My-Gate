@@ -3,6 +3,7 @@ import { AppState, Platform } from 'react-native';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from '../features/auth/hooks/useAuth';
 import { getSocketBaseUrl } from '../services/apiClient';
+import { getNetworkStatus, subscribeNetworkStatus } from '../services/networkStatus';
 import { createSocketLifecycle } from './socketLifecycle';
 
 // Module-level singleton socket instance
@@ -146,7 +147,22 @@ export const useAppSocket = () => {
       if (!appStateBound) {
         appStateBound = true;
         const onAppState = createSocketLifecycle(() => sharedSocket);
-        AppState.addEventListener('change', onAppState);
+        AppState.addEventListener('change', (state) => {
+          if (state === 'active' && !getNetworkStatus().isOnline) return;
+          onAppState(state);
+        });
+        subscribeNetworkStatus(() => {
+          if (!sharedSocket) return;
+          const { isOnline } = getNetworkStatus();
+          if (!isOnline) {
+            if (sharedSocket.connected) sharedSocket.disconnect();
+            return;
+          }
+          const isAppActive = Platform.OS === 'web' || AppState.currentState === 'active';
+          if (isAppActive && !sharedSocket.connected) {
+            sharedSocket.connect();
+          }
+        });
       }
 
       sharedSocket.on('disconnect', (reason) => {

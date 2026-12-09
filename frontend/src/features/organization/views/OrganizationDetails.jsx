@@ -16,6 +16,7 @@ import BulkInviteModal from '../../userManagement/components/BulkInviteModal.jsx
 import BulkUploadVillasModal from '../../villa/components/BulkUploadVillasModal.jsx'
 import { bulkUploadVillas } from '../../villa/services/villaService.js'
 import '../styles/_organization.scss'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
 import AppLoader from '../../../components/common/AppLoader'
 
 /**
@@ -75,19 +76,6 @@ export const OrganizationDetails = () => {
     navigate('/super-admin/organizations')
   }
 
-  const getStatusClass = (status) => {
-    switch (status) {
-      case 'Active':
-        return 'status-active'
-      case 'Pending':
-        return 'status-pending'
-      case 'Rejected':
-        return 'status-rejected'
-      default:
-        return 'status-inactive'
-    }
-  }
-
   const handleBulkUploadUnits = async (villas) => {
     const res = await bulkUploadVillas(villas, organizationId)
     fetchDetails(organizationId)
@@ -107,41 +95,37 @@ export const OrganizationDetails = () => {
         </button>
 
         {/* Page Header */}
-        <div className="page-header">
-          <div>
-            <h2
-              className="page-title"
-              style={{ display: 'flex', alignItems: 'center', gap: '12px' }}
-            >
-              <span>
-                {organization?.name ||
-                  t('superAdmin.orgDetails.title', { defaultValue: 'Organization Details' })}
-              </span>
-              {organization?.status && (
-                <span className={`status-pill ${getStatusClass(organization.status)}`}>
-                  {organization.status}
+        <PlatformHeroBanner
+          eyebrow="Community Profile"
+          titlePrefix={
+            organization?.name ||
+            t('superAdmin.orgDetails.title', { defaultValue: 'Organization Details' })
+          }
+          meta={
+            organization ? (
+              <>
+                {organization.status && (
+                  <span className="platform-hero-chip">
+                    <span
+                      className={`platform-hero-chip__dot${
+                        organization.status === 'Active'
+                          ? ''
+                          : organization.status === 'Pending'
+                            ? ' platform-hero-chip__dot--warn'
+                            : ' platform-hero-chip__dot--danger'
+                      }`}
+                    />
+                    {organization.status}
+                  </span>
+                )}
+                <span className="platform-hero-chip">
+                  {t('superAdmin.orgDetails.orgIdLabel', { defaultValue: 'ID:' })}{' '}
+                  <code className="platform-hero-chip__code">{organization._id}</code>
                 </span>
-              )}
-            </h2>
-            {organization && (
-              <p className="page-subtitle">
-                {t('superAdmin.orgDetails.orgIdLabel', { defaultValue: 'ID:' })}{' '}
-                <code
-                  style={{
-                    fontSize: '13px',
-                    color: '#321fdb',
-                    fontWeight: 700,
-                    background: '#ebedff',
-                    padding: '2px 8px',
-                    borderRadius: '4px',
-                  }}
-                >
-                  {organization._id}
-                </code>
-              </p>
-            )}
-          </div>
-        </div>
+              </>
+            ) : null
+          }
+        />
 
         {/* Error Banner */}
         {detailsError && (

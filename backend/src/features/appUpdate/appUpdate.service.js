@@ -172,7 +172,7 @@ export class AppUpdateService {
       applicationId = 'com.atominosconsulting.nahom',
       version,
       versionCode,
-      releaseType = RELEASE_TYPES.NORMAL,
+      releaseType = RELEASE_TYPES.CRITICAL,
       gracePeriodDays,
       minSupportedVersion = null,
       minSupportedVersionCode = null,

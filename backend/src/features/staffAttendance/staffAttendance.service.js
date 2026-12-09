@@ -167,12 +167,131 @@ class StaffAttendanceService {
    * staff member is currently inside, WITHOUT recording anything. The guard then explicitly chooses
    * Check In or Check Out, which is submitted as an ENTRY / EXIT scan.
    */
+  async resolveServiceVisitorPass(parsed, orgId) {
+    const visitorPassService = (await import('../visitorPass/visitorPass.service.js')).default;
+    const visitorPassTokenService = (await import('../visitorPassToken/visitorPassToken.service.js')).default;
+
+    let pass = null;
+    if (parsed.staffCode) {
+      try {
+        const passId = await visitorPassTokenService.getPassIdByCode(parsed.staffCode, null, orgId);
+        if (passId) {
+          pass = await visitorPassService.getPassById(passId, orgId);
+        }
+      } catch {
+        // Fallback to technicianId lookup below
+      }
+    }
+    if (!pass && parsed.technicianId) {
+      try {
+        pass = await visitorPassService.getPassById(parsed.technicianId, orgId);
+      } catch {
+        pass = null;
+      }
+    }
+    if (!pass || String(pass.orgId) !== String(orgId)) {
+      return null;
+    }
+    return pass;
+  }
+
+  async _lookupServicePassForScan(pass, parsed, orgId) {
+    const visitorLogService = (await import('../visitorLog/visitorLog.service.js')).default;
+    const openLog = await visitorLogService.findActiveLogForPass(orgId, pass._id);
+    const now = new Date();
+    if (!openLog) {
+      if (pass.status === 'REVOKED') {
+        throw new HttpError(403, 'Service pass has been revoked.');
+      }
+      if (pass.status === 'EXPIRED' || (pass.validUntil && now > new Date(pass.validUntil))) {
+        throw new HttpError(403, 'Service pass has expired.');
+      }
+      if (pass.validFrom && now < new Date(pass.validFrom)) {
+        throw new HttpError(403, 'Service pass is not yet active.');
+      }
+    }
+
+    return {
+      technician: {
+        _id: pass._id,
+        name: pass.visitorName || 'Service Staff',
+        phone: pass.visitorPhone || '',
+        department: pass.serviceCategory || 'SERVICE',
+        designation: pass.companyName || 'Temporary Service Pass',
+        type: 'SERVICE',
+        staffCode: pass.shortCode || parsed.staffCode || '',
+        status: 'Active',
+        photoUrl: null,
+      },
+      associatedUnits: pass.villaId
+        ? [{ _id: pass.villaId._id || pass.villaId, unitNumber: pass.villaId.unitNumber || 'Unit' }]
+        : [],
+      isInside: Boolean(openLog),
+      openSession: openLog
+        ? {
+            _id: openLog._id,
+            checkInTime: openLog.entryTime || openLog.createdAt,
+            checkInGate: openLog.gateName || 'Main Gate',
+          }
+        : null,
+      canCheckIn: !openLog,
+      canCheckOut: Boolean(openLog),
+    };
+  }
+
+  async _recordServicePassGateScan({ pass, parsed, orgId, gateId, guardId, actor, idempotencyKey, action, notes }) {
+    const visitorLogService = (await import('../visitorLog/visitorLog.service.js')).default;
+    const openLog = await visitorLogService.findActiveLogForPass(orgId, pass._id);
+    const requested = typeof action === 'string' && action.trim() ? action.toUpperCase().trim() : 'AUTO';
+    const resolvedAction = requested === 'ENTRY' || requested === 'EXIT' ? requested : (openLog ? 'EXIT' : 'ENTRY');
+    const effectiveActor = actor || { id: guardId, permissions: ['visitor:guard'] };
+
+    let log;
+    if (resolvedAction === 'ENTRY') {
+      log = await visitorLogService.logPreApprovedEntry(pass._id, effectiveActor, {
+        orgId,
+        gateName: gateId,
+        notes,
+        clientRequestId: idempotencyKey,
+      });
+    } else {
+      if (!openLog) {
+        throw new HttpError(400, 'No active gate entry found for this service pass.');
+      }
+      log = await visitorLogService.checkout(openLog._id, effectiveActor, {
+        orgId,
+        gateName: gateId,
+        reason: notes,
+      });
+    }
+
+    return {
+      action: resolvedAction,
+      session: log,
+      technician: {
+        _id: pass._id,
+        name: pass.visitorName || 'Service Staff',
+        staffCode: pass.shortCode || parsed.staffCode || '',
+      },
+      message: `Service pass ${resolvedAction === 'ENTRY' ? 'check-in' : 'check-out'} recorded successfully.`,
+    };
+  }
+
   async lookupStaffForScan({ scannedPayload, orgId }) {
     if (!orgId) {
       throw new HttpError(400, 'Organization ID is required.');
     }
     const parsed = this.parseScanPayload(scannedPayload);
-    const technician = await this.resolveTechnician(parsed, orgId, { allowInactive: true });
+    let technician;
+    try {
+      technician = await this.resolveTechnician(parsed, orgId, { allowInactive: true });
+    } catch (err) {
+      const servicePass = await this.resolveServiceVisitorPass(parsed, orgId);
+      if (servicePass) {
+        return await this._lookupServicePassForScan(servicePass, parsed, orgId);
+      }
+      throw err;
+    }
     // Authenticity first (no database work for forged passes); validity is checked once we know if they are inside.
     await this.assertScanAuthenticity(parsed, technician, orgId, false, { allowOutsideValidity: true });
 
@@ -245,6 +364,7 @@ class StaffAttendanceService {
     scannedPayload,
     gateId = 'Main Gate',
     guardId,
+    actor = null,
     orgId,
     idempotencyKey,
     action = 'AUTO',
@@ -273,9 +393,28 @@ class StaffAttendanceService {
       }
     }
 
-    // 2. Parse payload and resolve technician
+    // 2. Parse payload and resolve technician (or fallback to temporary SERVICE VisitorPass)
     const parsed = this.parseScanPayload(scannedPayload);
-    const technician = await this.resolveTechnician(parsed, orgId, { allowInactive: true });
+    let technician;
+    try {
+      technician = await this.resolveTechnician(parsed, orgId, { allowInactive: true });
+    } catch (err) {
+      const servicePass = await this.resolveServiceVisitorPass(parsed, orgId);
+      if (servicePass) {
+        return await this._recordServicePassGateScan({
+          pass: servicePass,
+          parsed,
+          orgId,
+          gateId,
+          guardId,
+          actor,
+          idempotencyKey,
+          action,
+          notes,
+        });
+      }
+      throw err;
+    }
 
     // Deactivated staff may only be checked OUT (so a session never gets stuck open); never in.
     // Checked before signature verification so an inactive pass is rejected without further work.

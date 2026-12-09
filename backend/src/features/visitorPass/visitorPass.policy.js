@@ -5,7 +5,11 @@ const normalized = (value) => String(value || '').trim().toLowerCase().replace(/
 export const getActorId = (actor) => actor?.id || actor?._id || actor?.userId || null;
 
 const hasPermission = (actor, permission) =>
-  Array.isArray(actor?.permissions) && actor.permissions.some((entry) => entry === '*' || entry === permission);
+  Array.isArray(actor?.permissions) &&
+  actor.permissions.some((entry) => {
+    const norm = String(entry).toLowerCase().replace(/\./g, ':');
+    return norm === '*' || norm === permission;
+  });
 
 const CANONICAL_VISITOR_MANAGER_ROLES = [
   'super admin',
@@ -22,6 +26,8 @@ export const isVisitorManager = (actor) => {
     Boolean(actor?.isPlatform) ||
     hasPermission(actor, 'visitor:admin') ||
     hasPermission(actor, 'visitor:manage') ||
+    hasPermission(actor, 'visitor:admin_console') ||
+    hasPermission(actor, 'visitor:community_passes') ||
     CANONICAL_VISITOR_MANAGER_ROLES.includes(role)
   );
 };

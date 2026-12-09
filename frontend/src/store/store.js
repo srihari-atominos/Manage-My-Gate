@@ -33,6 +33,7 @@ import pricingReducer from '../features/pricing/store/pricingSlice.js'
 import platformQuoteReducer from '../features/platformQuote/store/platformQuoteSlice.js'
 import platformSubscriptionReducer from '../features/platformSubscription/store/platformSubscriptionSlice.js'
 import sosReducer from '../features/sos/store/sosSlice.js'
+import serverHealthReducer from '../features/serverHealth/store/serverHealthSlice.js'
 import config from '../config/config.js'
 import { cancelInFlightRequests } from '../services/apiClient.js'
 
@@ -104,6 +105,7 @@ const appReducer = combineReducers({
   platformQuote: platformQuoteReducer,
   platformSubscription: platformSubscriptionReducer,
   sos: sosReducer,
+  serverHealth: serverHealthReducer,
 })
 
 // Root reducer to handle global resets for tenant isolation

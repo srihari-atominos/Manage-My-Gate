@@ -22,7 +22,7 @@ export const ScrollContainer = ({
   ...props
 }: ScrollContainerProps) => {
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
 
   useEffect(() => {

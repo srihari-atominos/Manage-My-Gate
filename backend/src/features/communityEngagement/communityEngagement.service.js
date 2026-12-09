@@ -247,11 +247,30 @@ export class CommunityEngagementService {
       if (targetAudience) {
         updateData.targetAudience = targetAudience;
       }
-      if (uploadedImages.length > 0) {
-        updateData.images = [
-          ...(contentData.images || []),
-          ...uploadedImages,
-        ];
+
+      const hasExistingImagesField = contentData.existingImages !== undefined;
+      let existingImages = [];
+      if (hasExistingImagesField) {
+        if (typeof contentData.existingImages === 'string') {
+          try {
+            const parsed = JSON.parse(contentData.existingImages);
+            existingImages = Array.isArray(parsed) ? parsed : [];
+          } catch {
+            existingImages = [];
+          }
+        } else if (Array.isArray(contentData.existingImages)) {
+          existingImages = contentData.existingImages;
+        }
+        delete updateData.existingImages;
+      } else if (Array.isArray(contentData.images)) {
+        existingImages = contentData.images;
+      }
+
+      if (hasExistingImagesField || uploadedImages.length > 0 || Array.isArray(contentData.images)) {
+        updateData.images = [...existingImages, ...uploadedImages];
+        if (updateData.images.length === 0 && !updateData.image) {
+          updateData.image = '';
+        }
       }
 
       const updatedNotice = await this.noticeService.updateNotice(id, updateData, userId, orgId, user);

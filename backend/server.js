@@ -16,6 +16,8 @@ import './src/features/noticeBoard/noticeBoard.listeners.js';
 import './src/features/issueReport/issueReport.listeners.js';
 import connectToDb from './src/config/db/mongodbConnectToDb.config.js';
 import { initSocket } from './src/config/socket.js';
+import { initServerHealthSocket } from './src/features/serverHealth/serverHealth.socket.js';
+import serverHealthService from './src/features/serverHealth/serverHealth.service.js';
 import initializePassport from './src/features/auth/passport/passport.init.js';
 import logger from './src/utils/logger.utils.js';
 import { syncPermissions } from './src/utils/permissionSync.util.js';
@@ -84,6 +86,8 @@ const startServer = async () => {
 
     // 4. Initialize Socket.io server
     await initSocket(server);
+    initServerHealthSocket();
+    serverHealthService.startLiveMetricsStream(3000);
 
     // 5. Start the app on the designated port
     const port = config.port;

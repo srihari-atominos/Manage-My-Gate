@@ -31,6 +31,8 @@ import {
 import useAuditLog from '../hooks/useAuditLog.js'
 import '../styles/_auditLog.scss'
 import AppLoader from '../../../components/common/AppLoader'
+import ServerHealthDials from '../../serverHealth/components/ServerHealthDials.jsx'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
 
 /**
  * Super Admin View container rendering system-wide event logs in a clean, modern layout.
@@ -400,6 +402,13 @@ export const AuditLogViewer = () => {
   return (
     <div className="audit-log-container">
       <CContainer fluid>
+        <PlatformHeroBanner
+          eyebrow="GOVERNANCE & TELEMETRY"
+          titlePrefix="Audit"
+          titleHighlight="Logs"
+          subtitle="Monitor system-wide governance events, container logs, and real-time server health."
+        />
+        <ServerHealthDials />
         <CRow>
           <CCol xs={12}>
             <CCard className="audit-log-card">

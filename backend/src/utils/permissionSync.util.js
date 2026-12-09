@@ -256,6 +256,17 @@ export const syncPermissions = async () => {
           permissionId: { $in: guardUnwantedPerms.map((p) => p._id) },
         });
       }
+      const visitorSecurityLogPerm = await PermissionModel.findOne({ name: 'visitor:security_logs' }, { _id: 1 });
+      if (visitorSecurityLogPerm) {
+        for (const guardRole of guardRoles) {
+          await RolePermissionModel.updateOne(
+            { roleId: guardRole._id, permissionId: visitorSecurityLogPerm._id },
+            { $setOnInsert: { roleId: guardRole._id, permissionId: visitorSecurityLogPerm._id } },
+            { upsert: true }
+          );
+          rolePermissionService.cache.delete(guardRole._id.toString());
+        }
+      }
     }
 
     const residentRoles = await RoleModel.find({ name: { $in: ['Resident Owner', 'Resident Tenant', 'Family Member'] } }, { _id: 1 });

@@ -69,6 +69,7 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze({
   'Security Guard': [
     'visitor:guard',
     'visitor:gate_console',
+    'visitor:security_logs',
     'amenities:scanner', 'amenities:security_logs',
     'directory:read', 'directory:notes',
   ],

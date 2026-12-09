@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
+  AppState,
   View,
   ScrollView,
   TouchableOpacity,
@@ -332,16 +333,28 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
     startAutoScroll();
   }, [startAutoScroll]);
 
-  // Start auto-scroll on mount or visibleBanners change
+  // Start auto-scroll on mount or visibleBanners change, and pause when app is backgrounded
   useEffect(() => {
     startAutoScroll();
+    const sub =
+      Platform.OS !== 'web'
+        ? AppState.addEventListener('change', (state) => {
+            if (state === 'active') {
+              resumeAutoScroll();
+            } else {
+              pauseAutoScroll();
+            }
+          })
+        : null;
+
     return () => {
+      sub?.remove();
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
     };
-  }, [startAutoScroll]);
+  }, [startAutoScroll, pauseAutoScroll, resumeAutoScroll]);
 
   // Clamp activeIndex if candidate banners change
   useEffect(() => {

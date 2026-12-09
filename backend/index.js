@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import compression from 'compression';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -207,13 +208,18 @@ app.use('/billing', (req, res, next) => {
   next();
 });
 
-// Health check routes
+// Health check routes (DB-aware so uptime monitors and load balancers catch DB outages)
 app.get(['/health', '/api/health'], (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Backend API is healthy',
+  const dbState = mongoose.connection.readyState; // 0=disconnected, 1=connected, 2=connecting, 3=disconnecting
+  const isDbConnected = dbState === 1;
+  const statusCode = isDbConnected ? 200 : 503;
+
+  res.status(statusCode).json({
+    success: isDbConnected,
+    message: isDbConnected ? 'Backend API is healthy' : 'Backend API degraded: database disconnected',
     data: {
-      status: 'UP',
+      status: isDbConnected ? 'UP' : 'DEGRADED',
+      database: isDbConnected ? 'CONNECTED' : 'DISCONNECTED',
       service: 'ManageMyGate API',
       timestamp: new Date().toISOString(),
       uptime: process.uptime()

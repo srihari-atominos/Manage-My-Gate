@@ -10,6 +10,8 @@ import organizationRouter from '../features/organization/organization.router.js'
 import auditLogRouter from '../features/auditLog/auditLog.router.js';
 import auditLogSettingRouter from '../features/auditLogSetting/auditLogSetting.router.js';
 import dockerLogRouter from '../features/dockerLog/dockerLog.router.js';
+import serverHealthRouter from '../features/serverHealth/serverHealth.router.js';
+import adminAnalyticsRouter from '../features/adminAnalytics/adminAnalytics.router.js';
 import workspaceRouter from '../features/workspace/workspace.router.js';
 
 import messageTemplateRouter from '../features/messageTemplate/messageTemplate.router.js';
@@ -85,6 +87,8 @@ router.use('/organizations', organizationRouter);
 router.use('/audit-logs', auditLogRouter);
 router.use('/audit-log-settings', auditLogSettingRouter);
 router.use('/docker-logs', dockerLogRouter);
+router.use('/server-health', serverHealthRouter);
+router.use('/admin-analytics', adminAnalyticsRouter);
 router.use('/workspaces', workspaceRouter);
 router.use('/notices', noticeBoardRouter);
 router.use('/polls', pollRouter);

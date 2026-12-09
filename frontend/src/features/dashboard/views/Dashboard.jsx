@@ -1,6 +1,7 @@
 import React from 'react'
 import KpiCard from '../../../components/common/KpiCard'
 import Button from '../../../components/common/Button'
+import ServerHealthDials from '../../serverHealth/components/ServerHealthDials.jsx'
 
 const Dashboard = () => {
   return (
@@ -30,6 +31,8 @@ const Dashboard = () => {
           <Button variant="primary">Open CRM Workspace</Button>
         </div>
       </div>
+
+      <ServerHealthDials />
 
       <div className="row g-4">
         <div className="col-12 col-sm-6 col-lg-3">

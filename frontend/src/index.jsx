@@ -7,8 +7,10 @@ import App from './App'
 import store from './store/store'
 import { injectStore } from './services/apiClient'
 import ErrorBoundary from './components/ErrorBoundary/ErrorBoundary'
+import { installWebCrashHandler } from './utils/crashReporter'
 
 injectStore(store)
+installWebCrashHandler()
 import { setActiveWorkspace } from './features/workspace/store/workspaceSlice.js'
 import './i18n.js'
 

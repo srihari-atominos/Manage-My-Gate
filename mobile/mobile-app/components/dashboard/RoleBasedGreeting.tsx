@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { Text } from '../ui/text';
 import Animated, {
+  cancelAnimation,
   useSharedValue,
   useAnimatedStyle,
   withRepeat,
@@ -40,9 +41,10 @@ const WavingHand: React.FC = () => {
         withTiming(0, { duration: 220, easing: Easing.inOut(Easing.quad) }),
         withTiming(0, { duration: 1200 }) // pause before next waving cycle
       ),
-      -1,
+      3,
       false
     );
+    return () => cancelAnimation(rotation);
   }, [rotation]);
 
   const animatedStyle = useAnimatedStyle(() => ({
