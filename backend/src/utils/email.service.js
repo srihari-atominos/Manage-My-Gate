@@ -165,13 +165,13 @@ class EmailService {
       : new Date().toLocaleString();
 
     const attachmentNotice = attachments && attachments.length > 0
-      ? `<p style="color: #2b6cb0; font-weight: bold; margin-top: 15px;">📎 ${attachments.length} image attachment(s) included with this report.</p>`
+      ? `<p style="color: #2b6cb0; font-weight: bold; margin-top: 15px;">${attachments.length} image attachment(s) included with this report.</p>`
       : '';
 
     const html = `
       <div style="font-family: Arial, sans-serif; max-width: 650px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; background-color: #ffffff;">
         <div style="background-color: #1a365d; color: #ffffff; padding: 20px; text-align: center;">
-          <h2 style="margin: 0; font-size: 22px;">📢 New Issue Report Submitted</h2>
+          <h2 style="margin: 0; font-size: 22px;">New Issue Report Submitted</h2>
           <p style="margin: 5px 0 0 0; opacity: 0.85; font-size: 14px;">Report Number: <strong>${reportNumber}</strong></p>
         </div>
         <div style="padding: 24px; color: #2d3748; line-height: 1.6;">

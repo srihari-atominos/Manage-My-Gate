@@ -17,6 +17,7 @@ import React, { useMemo } from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { Text } from '@/components/ui/text';
 import { Calendar } from '@/components/common/Calendar';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
@@ -29,6 +30,7 @@ import { AmenitySlot } from '@/src/features/amenities/store/amenitySlice';
 import { Clock, CalendarDays, ChevronRight } from 'lucide-react-native';
 
 export default function ResidentAmenityCalendarScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
 
   const {
@@ -79,7 +81,7 @@ export default function ResidentAmenityCalendarScreen() {
   const handleSlotBook = (slot: AmenitySlot) => {
     handleSlotSelect(slot);
     if (selectedAmenityId) {
-      router.navigate({
+      router.push({
         pathname: '/(resident)/amenities/booking/[id]',
         params: { id: selectedAmenityId },
       });
@@ -172,6 +174,7 @@ export default function ResidentAmenityCalendarScreen() {
       onRetry={handleRefresh}
     >
       <ScrollView
+        {...scrollHandlerProps}
         className="flex-1"
         contentContainerClassName="p-4 pt-3 pb-28 gap-4"
         showsVerticalScrollIndicator={false}

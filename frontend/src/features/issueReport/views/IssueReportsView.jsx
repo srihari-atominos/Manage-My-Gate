@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
 import { useTranslation } from 'react-i18next'
 import {
   CContainer,
@@ -70,6 +71,12 @@ export const IssueReportsView = () => {
   return (
     <div className="issue-report-container">
       <CContainer fluid>
+        <PlatformHeroBanner
+          eyebrow="SUPPORT & ESCALATIONS"
+          titlePrefix="Issue"
+          titleHighlight="Reports"
+          subtitle="Track, triage, and resolve platform-wide community issue reports and email alerts."
+        />
         {/* Email Notification Configuration Card */}
         <CRow>
           <CCol xs={12}>
@@ -83,7 +90,7 @@ export const IssueReportsView = () => {
               <CCardHeader className="card-header d-flex flex-wrap align-items-center justify-content-between py-3">
                 <div>
                   <h3 className="mb-1">
-                    {t('issueReport.pageTitle', { defaultValue: 'Issue Reports' })}
+                    {t('issueReport.listTitle', { defaultValue: 'All reports' })}
                   </h3>
                   <p className="mb-0 text-muted small">
                     {t('issueReport.pageSubtitle', {

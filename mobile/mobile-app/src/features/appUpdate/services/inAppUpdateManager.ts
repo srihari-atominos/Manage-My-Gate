@@ -115,6 +115,9 @@ class InAppUpdateManager {
             bundleId,
           });
           if (result?.shouldUpdate) {
+            if (result?.storeVersion && compareVersions(curVersion, String(result.storeVersion)) >= 0) {
+              return { isAvailable: false, storeVersion: result.storeVersion };
+            }
             return {
               isAvailable: true,
               storeVersion: result?.storeVersion,
@@ -131,8 +134,15 @@ class InAppUpdateManager {
     if (this.isAvailableOnPlatform && this.inAppUpdatesInstance) {
       try {
         const result = await this.inAppUpdatesInstance.checkNeedsUpdate({ curVersion });
+        const shouldUpdate = Boolean(result?.shouldUpdate);
+        if (shouldUpdate && result?.storeVersion && compareVersions(curVersion, String(result.storeVersion)) >= 0) {
+          return {
+            isAvailable: false,
+            storeVersion: result.storeVersion,
+          };
+        }
         return {
-          isAvailable: Boolean(result?.shouldUpdate),
+          isAvailable: shouldUpdate,
           storeVersion: result?.storeVersion,
         };
       } catch (err: any) {
@@ -153,74 +163,59 @@ class InAppUpdateManager {
 
   /**
    * Start store update flow:
-   * On Android: Google Play In-App Updates (Flexible or Immediate)
-   * On iOS: Directs user to the Apple App Store listing
+   * Uses Google Play In-App Updates on Android when available, falling back to
+   * Google Play Store (com.android.vending) or Apple App Store listing.
    */
   async startUpdate(
     kind: InAppUpdateKind = 'FLEXIBLE',
-    onStatusChange?: (status: InAppUpdateStatus) => void
+    onStatusChange?: (status: InAppUpdateStatus) => void,
+    customUrl?: string
   ): Promise<boolean> {
     this.statusListener = onStatusChange || null;
 
-    // On iOS, immediate redirect to App Store
-    if (Platform.OS === 'ios') {
-      return await this.openStoreListing();
-    }
+    if (Platform.OS === 'android' && this.isAvailableOnPlatform && this.inAppUpdatesInstance) {
+      try {
+        const curVersion =
+          Application.nativeApplicationVersion ||
+          Constants.expoConfig?.version ||
+          '1.0.9';
+        const check = await this.inAppUpdatesInstance.checkNeedsUpdate({ curVersion });
+        if (check?.shouldUpdate) {
+          const { IAUUpdateKind, IAUInstallStatus } = require('sp-react-native-in-app-updates');
+          const updateType =
+            kind === 'IMMEDIATE' ? IAUUpdateKind?.IMMEDIATE ?? 1 : IAUUpdateKind?.FLEXIBLE ?? 0;
 
-    if (!this.isAvailableOnPlatform || !this.inAppUpdatesInstance) {
-      return await this.openStoreListing();
-    }
-
-    try {
-      const { IAUUpdateKind, IAUInstallStatus } = require('sp-react-native-in-app-updates');
-      const updateType =
-        kind === 'IMMEDIATE' ? IAUUpdateKind.IMMEDIATE : IAUUpdateKind.FLEXIBLE;
-
-      if (kind === 'FLEXIBLE') {
-        this.inAppUpdatesInstance.addStatusUpdateListener((event: any) => {
-          const { status, bytesDownloaded, totalBytesToDownload } = event || {};
-          let progressPercent = 0;
-          if (totalBytesToDownload && totalBytesToDownload > 0) {
-            progressPercent = Math.min(100, Math.round((bytesDownloaded / totalBytesToDownload) * 100));
-          }
-
-          if (status === IAUInstallStatus.DOWNLOADING) {
-            this.statusListener?.({
-              status: 'DOWNLOADING',
-              bytesDownloaded,
-              totalBytesToDownload,
-              progressPercent,
-            });
-          } else if (status === IAUInstallStatus.DOWNLOADED) {
-            this.statusListener?.({
-              status: 'DOWNLOADED',
-              bytesDownloaded,
-              totalBytesToDownload,
-              progressPercent: 100,
-            });
-          } else if (status === IAUInstallStatus.FAILED) {
-            this.statusListener?.({
-              status: 'FAILED',
-              error: 'Download failed from Google Play.',
-            });
-          } else if (status === IAUInstallStatus.CANCELED) {
-            this.statusListener?.({
-              status: 'CANCELED',
+          if (typeof this.inAppUpdatesInstance.addStatusListener === 'function') {
+            this.inAppUpdatesInstance.addStatusListener((event: any) => {
+              const status = event?.status;
+              if (status === IAUInstallStatus?.DOWNLOADING) {
+                const total = Number(event?.totalBytesToDownload || 0);
+                const downloaded = Number(event?.bytesDownloaded || 0);
+                const progressPercent = total > 0 ? Math.min(100, Math.round((downloaded / total) * 100)) : 0;
+                this.statusListener?.({ status: 'DOWNLOADING', bytesDownloaded: downloaded, totalBytesToDownload: total, progressPercent });
+              } else if (status === IAUInstallStatus?.DOWNLOADED) {
+                this.statusListener?.({ status: 'DOWNLOADED', progressPercent: 100 });
+              } else if (status === IAUInstallStatus?.INSTALLING) {
+                this.statusListener?.({ status: 'INSTALLING' });
+              } else if (status === IAUInstallStatus?.INSTALLED) {
+                this.statusListener?.({ status: 'INSTALLED' });
+              } else if (status === IAUInstallStatus?.CANCELED) {
+                this.statusListener?.({ status: 'CANCELED' });
+              } else if (status === IAUInstallStatus?.FAILED) {
+                this.statusListener?.({ status: 'FAILED' });
+              }
             });
           }
-        });
+
+          await this.inAppUpdatesInstance.startUpdate({ updateType });
+          return true;
+        }
+      } catch (err: any) {
+        console.log('[InAppUpdateManager] Native Play In-App Update unavailable, falling back to Play Store:', err?.message || err);
       }
-
-      await this.inAppUpdatesInstance.startUpdate({ updateType });
-      return true;
-    } catch (err: any) {
-      console.warn('[InAppUpdateManager] Native startUpdate failed, falling back to Store URL:', err);
-      this.statusListener?.({
-        status: 'FAILED',
-        error: err?.message || 'Update could not start',
-      });
-      return await this.openStoreListing();
     }
+
+    return await this.openStoreListing(customUrl);
   }
 
   /**
@@ -241,20 +236,33 @@ class InAppUpdateManager {
   }
 
   /**
-   * Direct user to the official Apple App Store or Google Play Store listing
+   * Direct user to the official Apple App Store or Google Play Store listing.
+   * On Android, explicitly targets com.android.vending so OEM stores (e.g., Vivo V-Appstore)
+   * cannot hijack generic market:// intents.
    */
   async openStoreListing(customUrl?: string): Promise<boolean> {
     const isIOS = Platform.OS === 'ios';
+    const packageId = Application.applicationId || 'com.atominosconsulting.nahom';
     const defaultUrl = isIOS ? DEFAULT_APP_STORE_URL : DEFAULT_PLAY_STORE_URL;
-    const targetUrl = customUrl || defaultUrl;
-    const marketUrl = isIOS
+    const isPlatformUrlValid =
+      customUrl &&
+      (isIOS
+        ? customUrl.includes('apps.apple.com') || customUrl.startsWith('itms-apps://')
+        : customUrl.includes('play.google.com') || customUrl.startsWith('market://'));
+    const targetUrl = isPlatformUrlValid ? customUrl : defaultUrl;
+    const storeDeepLink = isIOS
       ? 'itms-apps://apps.apple.com/app/id6809765747'
-      : 'market://details?id=com.atominosconsulting.nahom';
+      : `intent://details?id=${encodeURIComponent(packageId)}#Intent;scheme=market;package=com.android.vending;end`;
 
     try {
-      const canOpenMarket = await Linking.canOpenURL(marketUrl);
-      if (canOpenMarket) {
-        await Linking.openURL(marketUrl);
+      let canOpenStore = false;
+      try {
+        canOpenStore = await Linking.canOpenURL(storeDeepLink);
+      } catch {
+        canOpenStore = false;
+      }
+      if (canOpenStore) {
+        await Linking.openURL(storeDeepLink);
         return true;
       }
       await Linking.openURL(targetUrl);

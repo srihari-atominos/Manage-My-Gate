@@ -82,43 +82,17 @@ export const mapDeliveryFormToApiPayload = (
       .sort((a, b) => a - b);
 
     allowedDays = mapped.length > 0 ? mapped : [0, 1, 2, 3, 4, 5, 6];
-
-    if (Array.isArray(validity.timeSlots) && validity.timeSlots.length > 0) {
-      timeWindows = validity.timeSlots.map((ts) => ({
-        start: convertTo24Hr(ts.startTime),
-        end: convertTo24Hr(ts.endTime),
-      }));
-    }
   } else {
-    if (validity.validityDuration === 'IMMEDIATE' || validity.validityDuration === 'THIRTY_MINS') {
-      endDate = new Date(now.getTime() + 30 * 60 * 1000); // 30 mins
-    } else if (validity.validityDuration === 'FULL_DAY' || validity.validityDuration === 'TODAY' || validity.validityDuration === 'END_OF_DAY') {
-      endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    } else if (validity.validityDuration === 'ONE_HOUR') {
-      endDate = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour
-    } else if (validity.validityDuration === 'TWO_HOURS') {
-      endDate = new Date(now.getTime() + 2 * 60 * 60 * 1000); // 2 hours
-    } else if (validity.validityDuration === 'CUSTOM') {
-      const visitDateStr = validity.customVisitDate && validity.customVisitDate.trim()
+    // Date-only full-day validity (no time-of-day restriction)
+    const visitDateStr =
+      validity.customVisitDate && validity.customVisitDate.trim()
         ? validity.customVisitDate.trim()
         : toLocalDateKey(now);
-      const start24 = convertTo24Hr(validity.customStartTime || '02:00 PM');
-      const end24 = convertTo24Hr(validity.customEndTime || '06:00 PM');
+    const baseDate = new Date(visitDateStr.includes('T') ? visitDateStr : `${visitDateStr}T00:00:00`);
+    const resolvedDate = isNaN(baseDate.getTime()) ? now : baseDate;
 
-      const [sHours, sMins] = start24.split(':').map(Number);
-      const [eHours, eMins] = end24.split(':').map(Number);
-
-      const baseDateStr = visitDateStr.includes('T') ? visitDateStr : `${visitDateStr}T00:00:00`;
-      startDate = new Date(baseDateStr);
-      if (isNaN(startDate.getTime())) startDate = new Date(now);
-      startDate.setHours(isNaN(sHours) ? 0 : sHours, isNaN(sMins) ? 0 : sMins, 0, 0);
-
-      endDate = new Date(baseDateStr);
-      if (isNaN(endDate.getTime())) endDate = new Date(now);
-      endDate.setHours(isNaN(eHours) ? 23 : eHours, isNaN(eMins) ? 59 : eMins, 0, 0);
-
-      timeWindows = [{ start: start24, end: end24 }];
-    }
+    startDate = new Date(resolvedDate.getFullYear(), resolvedDate.getMonth(), resolvedDate.getDate(), 0, 0, 0, 0);
+    endDate = new Date(resolvedDate.getFullYear(), resolvedDate.getMonth(), resolvedDate.getDate(), 23, 59, 59, 999);
   }
 
   const rawPartner =
@@ -126,7 +100,7 @@ export const mapDeliveryFormToApiPayload = (
       ? customPartnerName.trim()
       : partner;
 
-  const partnerName = (rawPartner || 'DELIVERY').toUpperCase();
+  const partnerName = (rawPartner || 'DELIVERY').replace(/_/g, ' ').toUpperCase();
   const visitorName = `${partnerName} Delivery Agent`;
   const parsedCount = parseInt(details.packageCount, 10);
   const packageCount = !isNaN(parsedCount) && parsedCount > 0 ? parsedCount : 1;

@@ -100,7 +100,7 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
         >
           <h2>Provisioning Pipeline</h2>
           <span className={`badge ${simulatedStepIndex >= 7 ? 'green' : 'blue'}`}>
-            {simulatedStepIndex >= 7 ? 'TENANT LIVE (PROVISIONED ✓)' : 'PROVISIONING IN PROGRESS'}
+            {simulatedStepIndex >= 7 ? 'TENANT LIVE (PROVISIONED)' : 'PROVISIONING IN PROGRESS'}
           </span>
         </div>
         <div className="panel-body">
@@ -149,7 +149,7 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
                       fontWeight: 'bold',
                     }}
                   >
-                    {isDone ? '✓' : step.icon}
+                    {isDone ? '' : step.icon}
                   </div>
                   <span>{step.label}</span>
                 </div>
@@ -196,7 +196,7 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
                   padding: '6px 14px',
                 }}
               >
-                {isRunning ? 'Executing...' : '⚡ Re-Run Pipeline'}
+                {isRunning ? 'Executing...' : 'Re-Run Pipeline'}
               </button>
             </div>
           </div>

@@ -31,6 +31,9 @@ import {
 } from 'lucide-react-native';
 import { useComplaints } from '../hooks/useComplaints';
 import complaintService from '../services/complaintService';
+import { isRetryableSendError, queueComplaint } from '../services/complaintOfflineQueue';
+import { getNetworkStatus } from '@/src/services/networkStatus';
+import * as Crypto from 'expo-crypto';
 import { useTranslation } from '@/src/utils/i18n';
 
 interface PhotoAttachment {
@@ -160,6 +163,8 @@ export function ResidentRaiseTicketScreen() {
   const [preferredVisitDate, setPreferredVisitDate] = useState<Date | null>(null);
   const [preferredVisitTime, setPreferredVisitTime] = useState('Morning (09:00 AM - 12:00 PM)');
   const [attachments, setAttachments] = useState<PhotoAttachment[]>([]);
+  // One id per submission: a resend (offline queue, retry after a timeout) never creates a second ticket.
+  const clientRequestIdRef = useRef<string>(Crypto.randomUUID());
 
   // Web Live Camera Viewfinder State & Refs
   const [showCameraModal, setShowCameraModal] = useState(false);
@@ -358,7 +363,7 @@ export function ResidentRaiseTicketScreen() {
     if (step < 3) {
       setStep((prev) => (prev + 1) as any);
     } else {
-      handleSubmit(false);
+      handleSubmit();
     }
   };
 
@@ -415,51 +420,83 @@ export function ResidentRaiseTicketScreen() {
       const newUrls = Array.isArray(uploadedUrls) ? uploadedUrls : [uploadedUrls];
       return [...existingUrls, ...newUrls];
     } catch (err) {
-      console.error('[Upload] Attachment upload fallback:', err);
-      return files.map(p => p.uri!).filter(Boolean);
+      // Device file paths are meaningless to the server; let the caller queue or report the failure.
+      throw err;
     }
   };
 
   const handleSubmit = async (ignoreWarning = false) => {
+    const finalCategory = category === 'Others' ? customCategory.trim() : category;
+    const isRemote = (p: PhotoAttachment) => Boolean(p.uri && (p.uri.startsWith('http') || p.uri.startsWith('/uploads')));
+    const buildPayload = (photoUrls: string[]) => ({
+      category: finalCategory,
+      department: finalCategory,
+      title: title.trim(),
+      description: description.trim() || undefined,
+      priority,
+      isEmergency: priority === 'Critical',
+      location: {
+        flat: defaultFlat || undefined,
+        building: defaultBuilding || undefined,
+      },
+      residentName: defaultName || undefined,
+      preferredVisitDate: preferredVisitDate ? preferredVisitDate.toISOString() : undefined,
+      preferredVisitTime,
+      attachments: photoUrls,
+      clientRequestId: clientRequestIdRef.current,
+      ignoreDuplicateWarning: ignoreWarning,
+    });
+    // Offline (or the server is down): keep the ticket on the phone and send it when back online.
+    const saveForLater = async () => {
+      const userId = String(authUser?.id || authUser?._id || '');
+      if (Platform.OS === 'web' || !userId) return false;
+      await queueComplaint({
+        clientRequestId: clientRequestIdRef.current,
+        complaint: buildPayload(attachments.filter(isRemote).map((p) => p.uri!)),
+        localAttachments: attachments
+          .filter((p) => !isRemote(p) && p.uri && !p.uri.startsWith('data:'))
+          .map((p) => ({ uri: p.uri!, name: p.name, type: p.type })),
+        userId,
+        orgId: authUser?.orgId || authUser?.activeOrgId || null,
+      });
+      setSubmittedTicket({ complaintNumber: '', status: 'Queued', priority, queued: true });
+      return true;
+    };
+
     try {
       setIsSubmitting(true);
-      const photoUrls = await uploadPhotos(attachments);
-      const finalCategory = category === 'Others' ? customCategory.trim() : category;
+      if (!getNetworkStatus().isOnline && (await saveForLater())) return;
+      let photoUrls: string[];
+      try {
+        photoUrls = await uploadPhotos(attachments);
+      } catch (uploadErr: any) {
+        if (isRetryableSendError(uploadErr) && (await saveForLater())) return;
+        Alert.alert('Photo upload failed', 'Your photos could not be uploaded. Please try again.');
+        return;
+      }
 
-      const payload = {
-        category: finalCategory,
-        department: finalCategory,
-        title: title.trim(),
-        description: description.trim() || undefined,
-        priority,
-        isEmergency: priority === 'Critical',
-        location: {
-          flat: defaultFlat || undefined,
-          building: defaultBuilding || undefined,
-        },
-        residentName: defaultName || undefined,
-        preferredVisitDate: preferredVisitDate ? preferredVisitDate.toISOString() : undefined,
-        preferredVisitTime,
-        attachments: photoUrls,
-        ignoreDuplicateWarning: ignoreWarning,
-      };
+      const payload = buildPayload(photoUrls);
 
       const res = await createComplaint(payload);
       setSubmittedTicket(
         res || {
-          complaintNumber: 'TKT-' + Math.floor(100000 + Math.random() * 900000),
+          complaintNumber: '',
           status: 'Submitted',
           priority: payload.priority,
         }
       );
       setShowDuplicateWarning(false);
     } catch (err: any) {
+      // A similar open ticket already exists: ask before raising another one.
       const msg = err?.message?.toLowerCase() || '';
       if (err?.status === 409 || msg.includes('duplicate') || msg.includes('similar')) {
         setShowDuplicateWarning(true);
-      } else {
-        console.error('Failed to raise ticket:', err);
+        return;
       }
+      // The thunk rejects with { status, message }; no status means the request never got an answer.
+      const noAnswer = !err?.status || [502, 503, 504, 408, 429].includes(Number(err?.status));
+      if (noAnswer && (await saveForLater())) return;
+      console.error('Failed to raise ticket:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -468,6 +505,7 @@ export function ResidentRaiseTicketScreen() {
   const resetForm = () => {
     setSubmittedTicket(null);
     setShowDuplicateWarning(false);
+    clientRequestIdRef.current = Crypto.randomUUID();
     setStep(1);
     setCategory('Plumbing');
     setCustomCategory('');

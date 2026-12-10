@@ -144,6 +144,11 @@ export function useAmenityBookingWizard(
 
   const [selectedDate, setSelectedDate] = useState<string>(options.initialDate || todayLocal());
   const [availableDailySlots, setAvailableDailySlots] = useState<ApiDailySlot[] | undefined>(undefined);
+  // Fully booked times of the chosen day, and the ones this resident has joined the waiting list for
+  const [fullDailySlots, setFullDailySlots] = useState<ApiDailySlot[]>([]);
+  const [waitlistByStart, setWaitlistByStart] = useState<Record<string, { id: string; position: number | null }>>({});
+  const [waitlistBusy, setWaitlistBusy] = useState<string | null>(null);
+  const [waitlistMessage, setWaitlistMessage] = useState<string | null>(null);
   const [loadingDailySlots, setLoadingDailySlots] = useState<boolean>(false);
   const [selectedSlot, setSelectedSlot] = useState<ApiDailySlot | null>(null);
   const [nights, setNights] = useState<number>(1);
@@ -233,6 +238,7 @@ export function useAmenityBookingWizard(
           resourceId,
           headcount: partyIsQuantity ? 1 : headcount,
           quantity: partyIsQuantity ? quantity : 1,
+          includeFull: true,
         });
         const slots: ApiDailySlot[] = (res?.data as any)?.slots || (res as any)?.slots || [];
         setAvailableDailySlots(slots);
@@ -250,6 +256,7 @@ export function useAmenityBookingWizard(
         setSelectedSlot((prev) => (matchingSlot || (prev && slots.some((s) => s.startUtc === prev.startUtc) ? prev : slots[0] || null)));
       } catch {
         setAvailableDailySlots([]);
+        setFullDailySlots([]);
         setSelectedSlot(null);
       } finally {
         setLoadingDailySlots(false);
@@ -257,6 +264,51 @@ export function useAmenityBookingWizard(
     },
     [facility._id, partyIsQuantity, headcount, quantity]
   );
+
+  // Queue for a fully booked time; the server tells us when it opens up
+  const joinWaitlistFor = useCallback(
+    async (slot: ApiDailySlot) => {
+      setWaitlistBusy(slot.startUtc);
+      setWaitlistMessage(null);
+      try {
+        const res: any = await amenityManagementService.joinWaitlist({
+          facilityId: facility._id,
+          resourceId: selectedResource?._id,
+          startDateTime: slot.startUtc,
+          endDateTime: slot.endUtc,
+          headcount: partyIsQuantity ? 1 : headcount,
+          quantity: partyIsQuantity ? quantity : 1,
+        });
+        const entry = res?.data || res;
+        setWaitlistByStart((prev) => ({ ...prev, [slot.startUtc]: { id: entry?.id || entry?._id, position: entry?.position ?? null } }));
+        setWaitlistMessage(t('amenity_waitlist_joined', "You're on the waiting list. We'll notify you if this time opens up."));
+      } catch (err: any) {
+        setWaitlistMessage(err?.message || t('amenity_waitlist_failed', 'Could not join the waiting list.'));
+      } finally {
+        setWaitlistBusy(null);
+      }
+    },
+    [facility._id, selectedResource?._id, partyIsQuantity, headcount, quantity, t]
+  );
+
+  const leaveWaitlistFor = useCallback(async (slot: ApiDailySlot) => {
+    const entry = waitlistByStart[slot.startUtc];
+    if (!entry?.id) return;
+    setWaitlistBusy(slot.startUtc);
+    try {
+      await amenityManagementService.leaveWaitlist(entry.id);
+      setWaitlistByStart((prev) => {
+        const next = { ...prev };
+        delete next[slot.startUtc];
+        return next;
+      });
+      setWaitlistMessage(null);
+    } catch (err: any) {
+      setWaitlistMessage(err?.message || t('amenity_waitlist_failed', 'Could not update the waiting list.'));
+    } finally {
+      setWaitlistBusy(null);
+    }
+  }, [waitlistByStart, t]);
 
   useEffect(() => {
     if (isResourceDriven && !selectedResource) return;
@@ -707,6 +759,12 @@ export function useAmenityBookingWizard(
     selectedDate,
     setSelectedDate,
     availableDailySlots,
+    fullDailySlots,
+    waitlistByStart,
+    waitlistBusy,
+    waitlistMessage,
+    joinWaitlistFor,
+    leaveWaitlistFor,
     loadingDailySlots,
     fetchDailySlots,
     selectedSlot,

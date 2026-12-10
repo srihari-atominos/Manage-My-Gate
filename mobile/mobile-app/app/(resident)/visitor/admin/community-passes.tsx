@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -20,11 +20,18 @@ import { Building2, Home, ShieldAlert, ChevronDown, Plus } from 'lucide-react-na
 import { EnterView, PressableScale, enter, useTheme } from '@/lib/theme';
 import { VisitorFilterChip } from '@/src/features/visitor/components/shared/VisitorPanels';
 import { useTranslation } from '@/src/utils/i18n';
+import { useSelector } from 'react-redux';
+import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
+import { getAllowedVisitorPassTypes } from '@/src/features/visitor/utils/visitorPassPermissions';
+import { useLiveVisitorConfig } from '@/src/features/visitor/hooks/useLiveVisitorConfig';
 
 export default function AdminCommunityPassesScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const authUser = useSelector(selectAuthUser);
+  const liveUser = useLiveVisitorConfig(authUser);
+  const allowedPassTypes = useMemo(() => getAllowedVisitorPassTypes(liveUser, 'communityPass'), [liveUser]);
   const {
     communityPasses,
     pagination,
@@ -175,13 +182,15 @@ export default function AdminCommunityPassesScreen() {
       title={t('all_community_passes', 'All Community Passes')}
       subtitle={t('master_pass_registry_villa_level_securit', 'Master pass registry & villa-level security filters')}
       headerRight={
-        <HeaderActionButton
-          onPress={() => setTypeSheetOpen(true)}
-          icon={Plus}
-          label={t('new_pass', 'New Pass')}
-          accessibilityRole="button"
-          accessibilityLabel={t('new_pass', 'New Pass')}
-        />
+        allowedPassTypes.length > 0 ? (
+          <HeaderActionButton
+            onPress={() => setTypeSheetOpen(true)}
+            icon={Plus}
+            label={t('new_pass', 'New Pass')}
+            accessibilityRole="button"
+            accessibilityLabel={t('new_pass', 'New Pass')}
+          />
+        ) : undefined
       }
     >
       <View className="flex-1 bg-background">
@@ -241,6 +250,8 @@ export default function AdminCommunityPassesScreen() {
         <VisitorInvitationTypeSheet
           visible={typeSheetOpen}
           onClose={() => setTypeSheetOpen(false)}
+          allowedTypes={allowedPassTypes}
+          passScope="communityPass"
           onSelectType={(type: PassTypeKey) => {
             setTypeSheetOpen(false);
             router.navigate({

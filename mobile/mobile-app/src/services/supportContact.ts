@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import storage from '../utils/storage';
 import apiClient from './apiClient';
 
@@ -73,10 +73,21 @@ export const useSupportEmail = () => {
   return email;
 };
 
-/** Opens the user's mail app addressed to the configured support email. Returns false if none is set. */
+/** Opens the user's mail app addressed to the configured support email. Returns false if none is set or mail cannot be opened. */
 export const openSupportMail = async (subject: string, body: string): Promise<boolean> => {
   const to = supportEmail || (await loadSupportEmail());
   if (!to) return false;
-  await Linking.openURL(`mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
-  return true;
+  try {
+    const url = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const canOpen = await Linking.canOpenURL(url);
+    if (!canOpen) {
+      Alert.alert('Support Email', `Please contact support at ${to}`);
+      return false;
+    }
+    await Linking.openURL(url);
+    return true;
+  } catch {
+    Alert.alert('Support Email', `Please contact support at ${to}`);
+    return false;
+  }
 };

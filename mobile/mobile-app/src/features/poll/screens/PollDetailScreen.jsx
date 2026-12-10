@@ -130,7 +130,8 @@ export default function PollDetailScreen() {
 
   if (!poll) {
     return (
-      <ScreenShell title="Poll Details" iconName="BarChart2">
+      <ScreenShell
+      scrollable={false} title="Poll Details" iconName="BarChart2">
         <View className="flex-1 items-center justify-center p-6">
           <Text className="mb-2 text-center text-lg font-bold tracking-tight text-foreground">Poll Not Found</Text>
           <Text className="mb-6 max-w-xs text-center text-xs font-medium leading-snug text-muted-foreground">
@@ -178,10 +179,12 @@ export default function PollDetailScreen() {
                 </Text>
               )}
             </View>
-            <StatusBadge
-              label={t(`status_${poll.status.toLowerCase()}`, poll.status)}
-              variant={poll.status === 'Active' ? 'success' : 'neutral'}
-            />
+            <View className="shrink-0">
+              <StatusBadge
+                label={t(`status_${poll.status.toLowerCase()}`, poll.status)}
+                variant={poll.status === 'Active' ? 'success' : 'neutral'}
+              />
+            </View>
           </View>
 
           {/* Target Audience / Metadata pill row */}
@@ -220,6 +223,7 @@ export default function PollDetailScreen() {
               <Button
                 variant="outline"
                 size="sm"
+                className="self-start"
                 onPress={() =>
                   router.navigate({
                     pathname: '/(resident)/community-engagement/edit',
@@ -233,7 +237,7 @@ export default function PollDetailScreen() {
           </View>
         )}
 
-        {/* Social Engagement & Reactions Bar: 👍 Helpful  ❤️ Important  🙏 Thanks */}
+        {/* Social Engagement & Reactions Bar: Helpful Important Thanks */}
         <PollEngagementBar
           reactions={poll.reactionCounts || poll.reactions}
           userReaction={poll.userReaction}
@@ -243,8 +247,8 @@ export default function PollDetailScreen() {
           onLikePress={() => reactToPoll(poll._id, 'HELPFUL')}
         />
 
-        {/* Voting Section (Shown only if Active and not yet voted) */}
-        {poll.status === 'Active' && (
+        {/* Voting Section (Shown when Active and either not yet voted or vote change is allowed) */}
+        {poll.status === 'Active' && (!hasVoted || Boolean(poll.allowVoteChange)) && (
           <PollVotingSection
             poll={poll}
             onVote={handleVote}

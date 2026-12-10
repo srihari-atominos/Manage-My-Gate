@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 export const InvitationForm = ({
   inviteMethod,
@@ -15,6 +15,7 @@ export const InvitationForm = ({
   formData,
   handleInputChange,
   handleCreatePass,
+  allowedCabTypes = { cab: true, delivery: true },
 }) => {
   const providers = [
     'Amazon Prime',
@@ -43,6 +44,21 @@ export const InvitationForm = ({
 
   const selectedDays = formData.selectedDays || [1, 2, 3, 4, 5]
   const serviceSelectedDays = formData.serviceSelectedDays || [1, 2, 3, 4, 5]
+
+  const canDelivery = allowedCabTypes?.delivery !== false
+  const canCab = allowedCabTypes?.cab !== false
+
+  useEffect(() => {
+    if (inviteMethod !== 'cab_delivery') return
+    const current = formData.cabCategory || 'delivery'
+    if (current === 'delivery' && !canDelivery && canCab) {
+      handleInputChange('cabCategory', 'cab')
+      handleInputChange('orderId', '')
+    } else if (current === 'cab' && !canCab && canDelivery) {
+      handleInputChange('cabCategory', 'delivery')
+      handleInputChange('vehicleNumber', '')
+    }
+  }, [inviteMethod, formData.cabCategory, canDelivery, canCab, handleInputChange])
 
   return (
     <div className="card card-hover">
@@ -330,64 +346,68 @@ export const InvitationForm = ({
                 borderRadius: '8px',
               }}
             >
-              <button
-                key="toggle-delivery"
-                type="button"
-                onClick={() => {
-                  handleInputChange('cabCategory', 'delivery')
-                  handleInputChange('vehicleNumber', '')
-                }}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor:
-                    (formData.cabCategory || 'delivery') === 'delivery' ? '#fff' : 'transparent',
-                  color:
-                    (formData.cabCategory || 'delivery') === 'delivery'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow:
-                    (formData.cabCategory || 'delivery') === 'delivery'
-                      ? '0 1px 3px rgba(0,0,0,0.1)'
-                      : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                Delivery / Order
-              </button>
-              <button
-                key="toggle-cab"
-                type="button"
-                onClick={() => {
-                  handleInputChange('cabCategory', 'cab')
-                  handleInputChange('orderId', '')
-                }}
-                style={{
-                  flex: 1,
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  border: 'none',
-                  backgroundColor: formData.cabCategory === 'cab' ? '#fff' : 'transparent',
-                  color:
-                    formData.cabCategory === 'cab'
-                      ? 'var(--primary, #0084FF)'
-                      : 'var(--text-muted, #64748B)',
-                  boxShadow: formData.cabCategory === 'cab' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                  cursor: 'pointer',
-                  transition:
-                    'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
-                }}
-              >
-                Cab / Taxi
-              </button>
+              {canDelivery && (
+                <button
+                  key="toggle-delivery"
+                  type="button"
+                  onClick={() => {
+                    handleInputChange('cabCategory', 'delivery')
+                    handleInputChange('vehicleNumber', '')
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    border: 'none',
+                    backgroundColor:
+                      (formData.cabCategory || 'delivery') === 'delivery' ? '#fff' : 'transparent',
+                    color:
+                      (formData.cabCategory || 'delivery') === 'delivery'
+                        ? 'var(--primary, #0084FF)'
+                        : 'var(--text-muted, #64748B)',
+                    boxShadow:
+                      (formData.cabCategory || 'delivery') === 'delivery'
+                        ? '0 1px 3px rgba(0,0,0,0.1)'
+                        : 'none',
+                    cursor: 'pointer',
+                    transition:
+                      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                  }}
+                >
+                  Delivery / Order
+                </button>
+              )}
+              {canCab && (
+                <button
+                  key="toggle-cab"
+                  type="button"
+                  onClick={() => {
+                    handleInputChange('cabCategory', 'cab')
+                    handleInputChange('orderId', '')
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    border: 'none',
+                    backgroundColor: formData.cabCategory === 'cab' ? '#fff' : 'transparent',
+                    color:
+                      formData.cabCategory === 'cab'
+                        ? 'var(--primary, #0084FF)'
+                        : 'var(--text-muted, #64748B)',
+                    boxShadow: formData.cabCategory === 'cab' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
+                    cursor: 'pointer',
+                    transition:
+                      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                  }}
+                >
+                  Cab / Taxi
+                </button>
+              )}
             </div>
 
             {/* Search & Select Provider */}

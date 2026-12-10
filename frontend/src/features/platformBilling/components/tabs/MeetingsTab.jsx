@@ -242,7 +242,7 @@ const MeetingsTab = ({ lead, savedMeetings, onMeetingsChange }) => {
                 {modalMode === 'SCHEDULE' ? 'Schedule Demo' : 'Reschedule Demo'}
               </h2>
               <button className="btn small" onClick={() => setIsModalOpen(false)}>
-                ✕
+
               </button>
             </div>
             <div className="modal-body">

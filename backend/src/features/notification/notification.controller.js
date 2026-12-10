@@ -38,6 +38,21 @@ export class NotificationController {
   }
 
   /**
+   * Mark a specific notification as unread.
+   */
+  async markAsUnread(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const { id } = req.params;
+
+      const data = await notificationService.markAsUnread(id, userId);
+      res.success(data, 'Notification marked as unread successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * Mark all unread notifications of the user as read for the active workspace.
    */
   async markAllAsRead(req, res, next) {

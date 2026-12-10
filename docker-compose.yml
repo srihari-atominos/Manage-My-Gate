@@ -119,11 +119,35 @@ services:
       - EXPENSE_OCR_PROVIDER=${EXPENSE_OCR_PROVIDER:-tesseract-local}
       - PERSONAL_EXPENSE_OCR_PROVIDER=${PERSONAL_EXPENSE_OCR_PROVIDER:-tesseract-local}
       - TESSDATA_PREFIX=${TESSDATA_PREFIX:-/usr/share/tessdata}
+      - FACE_SERVICE_URL=${FACE_SERVICE_URL:-http://face-service:8000}
+      - FACE_SERVICE_SECRET=${FACE_SERVICE_SECRET:-}
     depends_on:
       mongodb:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - mmg-network
+
+  face-service:
+    image: ${FACE_SERVICE_IMAGE:-nahom-face-service:${IMAGE_TAG:-prd1.0}}
+    build:
+      context: ./face-service
+      dockerfile: Dockerfile
+    container_name: ${FACE_SERVICE_CONTAINER_NAME:-nahom-face-service}
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - FACE_SERVICE_SECRET=${FACE_SERVICE_SECRET:-}
+      - LOG_LEVEL=${FACE_SERVICE_LOG_LEVEL:-info}
+      - TZ=${TZ:-Asia/Kolkata}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     networks:
       - mmg-network
 

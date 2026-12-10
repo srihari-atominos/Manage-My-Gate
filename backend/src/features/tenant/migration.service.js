@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import PlatformSubscription from '../platformSubscription/platformSubscription.model.js';
 // Stub imports for the target models
 import Unit from '../villa/villa.model.js';
-import User from '../userManagement/user.model.js';
+import User from '../user/user.model.js';
 
 class MigrationService {
   async processMigrationFile(fileBuffer, organizationId) {

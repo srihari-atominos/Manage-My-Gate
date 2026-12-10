@@ -36,6 +36,10 @@ export class VisitorLogController {
       const data = await visitorLogService.logPreApprovedEntry(passId, req.user, {
         orgId: req.tenant.orgId,
         gateName: req.body.gateName,
+        faceVerificationToken: req.body.faceVerificationToken,
+        clientRequestId: req.body.clientRequestId,
+        offline: req.body.offline === true,
+        occurredAt: req.body.occurredAt,
       });
       res.success(data, 'Pre-approved visitor check-in logged successfully', 201);
     } catch (error) {
@@ -92,6 +96,20 @@ export class VisitorLogController {
         reason,
       });
       res.success(data, 'Visitor checked out successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Step-by-step gate timeline for one pass (resident sees only their own).
+   */
+  async getPassTimeline(req, res, next) {
+    try {
+      const orgId = req.tenant?.orgId;
+      if (!orgId) throw new HttpError(403, 'Tenant context is required');
+      const data = await visitorLogService.getPassTimeline(orgId, req.params.passId, req.user);
+      res.success(data, 'Pass timeline retrieved successfully');
     } catch (error) {
       next(error);
     }

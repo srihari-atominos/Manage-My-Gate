@@ -259,6 +259,7 @@ export default function VillaManagementScreen() {
                 tintColor={colors.primary}
               />
             }
+            keyboardShouldPersistTaps="handled"
           />
         )}
       </View>

@@ -315,7 +315,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
             ) : (
               <>
                 <MessageCircle size={19} color="#FFFFFF" strokeWidth={2.5} />
-                <Text className="font-bold text-white text-sm">
+                <Text numberOfLines={2} className="shrink font-bold text-white text-sm">
                   {t('share_barcode_pass_to_whatsapp', 'Share Barcode & Pass to WhatsApp')}
                 </Text>
               </>
@@ -323,7 +323,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
           </Button>
 
           {/* Secondary Action Row: Copy Code, Share Pass, Toggle QR */}
-          <View className="flex-row gap-2">
+          <View className="flex-row flex-wrap gap-2">
             <Button
               variant="outline"
               onPress={handleCopyCode}

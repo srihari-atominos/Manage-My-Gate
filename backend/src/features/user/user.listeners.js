@@ -244,6 +244,17 @@ userEvents.on('USER_INVITED', async ({ email, phone, orgId, invitationToken, inv
                 </tr>
               </table>
               `}
+
+              <!-- How to Log In Instructions -->
+              <div style="background-color: #fff8ef; border: 1px solid #fed7aa; border-radius: 14px; padding: 20px; margin: 16px 0 8px 0; text-align: left;">
+                <div style="font-size: 12px; font-weight: 800; color: #c24100; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;">
+                  HOW TO LOG IN
+                </div>
+                <ol style="margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: #334155;">
+                  <li><strong>Enter Your Credentials:</strong> Sign in with your registered email (<strong>${escapeHtml(email || '')}</strong>)${registeredPhone ? ` or phone number (<strong>${escapeHtml(registeredPhone)}</strong>)` : ''}.</li>
+                  <li><strong>Authenticate:</strong> ${rawPassword ? 'Log in using the temporary password shown above (we recommend changing it after your first login) or request an OTP.' : 'Enter your existing password or sign in with a one-time verification code (OTP).'}</li>
+                </ol>
+              </div>
             </td>
           </tr>
 
@@ -253,7 +264,7 @@ userEvents.on('USER_INVITED', async ({ email, phone, orgId, invitationToken, inv
             <td style="padding: 0 32px 32px 32px;">
               <div style="background-color: #f8fafc; border-radius: 14px; padding: 24px; text-align: center; border: 1px solid #e2e8f0;">
                 <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">
-                  📱 Access via Mobile App
+Access via Mobile App
                 </div>
                 <div style="font-size: 13px; color: #64748b; margin-bottom: 16px;">
                   Download Nahom for iOS and Android to manage passes & gate access:
@@ -399,7 +410,7 @@ userEvents.on('USER_ADDED', async ({ email, orgId }) => {
     });
 
     const mailOptions = {
-      from: credentials.authUsername,
+      from: (credentials.fromEmail && credentials.fromEmail.trim()) || credentials.authUsername,
       to: email,
       subject,
       html: bodyTemplate,

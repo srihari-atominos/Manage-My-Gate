@@ -25,6 +25,8 @@ import { CheckCircle2, AlertCircle, Clock, QrCode, Share2 } from 'lucide-react-n
 import { useTranslation } from '@/src/utils/i18n';
 import { formatBookingWindow } from '../../../utils/amenityStateHelpers';
 import { buildAmenityPassShareMessage } from '@/src/utils/appBarcodeProtocol';
+import { useEffect } from 'react';
+import { successHaptic } from '@/lib/feedback';
 
 export interface BookingResultViewProps {
   facility: AmenityFacility;
@@ -44,6 +46,12 @@ export function BookingResultView({
   onViewBookings,
 }: BookingResultViewProps) {
   const { t } = useTranslation();
+
+  const confirmedStatus = String(reservation?.bookingStatus || (reservation as any)?.status || '').toUpperCase();
+  const justConfirmed = confirmedStatus === 'CONFIRMED' || confirmedStatus === 'APPROVED';
+  useEffect(() => {
+    if (justConfirmed) successHaptic();
+  }, [justConfirmed]);
 
   if (!reservation) {
     return (

@@ -29,7 +29,7 @@ const RefundPolicyPage = () => {
       <h2 className="h4 mt-4">Support</h2>
       <p>
         If a refund is missing or the amount appears incorrect, contact your community administrator
-        or <a href="mailto:support@managemygate.com">support@managemygate.com</a> with the booking
+        or <a href="mailto:support@nahom.com">support@nahom.com</a> with the booking
         or transaction reference.
       </p>
     </main>

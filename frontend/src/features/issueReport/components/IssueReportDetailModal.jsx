@@ -221,7 +221,7 @@ export const IssueReportDetailModal = ({ visible, onClose, report, loading, erro
 
                       <div className="pt-2 border-top">
                         <span className="text-muted small d-block">
-                          {t('issueReport.colOrg', { defaultValue: 'Organisation' })}
+                          {t('issueReport.colOrg', { defaultValue: 'Community' })}
                         </span>
                         <strong className="text-dark">{report.organisation?.name || '—'}</strong>
                         {(report.organisation?.organisationId || report.organisation?.id) && (

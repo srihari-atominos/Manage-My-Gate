@@ -308,7 +308,7 @@ const MasterPricingManagement = () => {
                         fontWeight: '700',
                       }}
                     >
-                      <span style={{ marginRight: '8px', fontSize: '16px' }}>🎁</span>{' '}
+                      <span style={{ marginRight: '8px', fontSize: '16px' }}></span>{' '}
                       {item.freeTrialDuration} Days Free Trial
                     </div>
                   ) : (
@@ -338,7 +338,7 @@ const MasterPricingManagement = () => {
                           <span
                             style={{ color: '#10B981', marginRight: '10px', fontWeight: 'bold' }}
                           >
-                            ✓
+
                           </span>{' '}
                           {feature}
                         </li>

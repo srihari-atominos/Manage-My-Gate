@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Modal, Pressable, Image, ActivityIndicator, Platform } from 'react-native';
+import { View, Modal, Pressable, Image, ActivityIndicator, Platform, Linking } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { CameraOff, RefreshCcw, SwitchCamera, X, Check, Camera } from 'lucide-react-native';
@@ -29,6 +30,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
   onCaptured,
 }) => {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const cameraRef = useRef<any>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<'front' | 'back'>('back');
@@ -184,7 +186,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
     >
       <View className="flex-1 bg-black">
         {/* Top Header Bar */}
-        <View className="flex-row items-center justify-between px-4 pt-12 pb-3 z-10 bg-black/40">
+        <View className="flex-row items-center justify-between px-4 pb-3 z-10 bg-black/40" style={{ paddingTop: Math.max(insets.top + 8, 24) }}>
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
@@ -201,7 +203,8 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
           {!preview && permission?.granted ? (
             <Pressable
               onPress={() => {
-                setCameraReady(false);
+                // iOS reports onCameraReady only once per mounted view, not again after a lens switch.
+                if (Platform.OS !== 'ios') setCameraReady(false);
                 setFacing((f) => (f === 'front' ? 'back' : 'front'));
               }}
               accessibilityRole="button"
@@ -226,7 +229,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
         ) : null}
 
         {/* Bottom Shutter / Action Controls */}
-        <View className="px-6 pt-4 pb-10 bg-black/60 flex-row items-center justify-between z-10">
+        <View className="px-6 pt-4 bg-black/60 flex-row items-center justify-between z-10" style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}>
           {preview ? (
             <>
               <Pressable

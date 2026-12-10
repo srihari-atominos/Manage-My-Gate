@@ -1,11 +1,15 @@
 import mongoose from 'mongoose';
 import visitorLogRepository from './visitorLog.repository.js';
+import VisitorLog from './visitorLog.model.js';
+import VisitorPass from '../visitorPass/visitorPass.model.js';
 import visitorPassService from '../visitorPass/visitorPass.service.js';
 import visitorLogEvents from './visitorLog.events.js';
 import HttpError from '../../utils/httpError.utils.js';
 import blacklistService from '../blacklist/blacklist.service.js';
 import visitorPassTokenService from '../visitorPassToken/visitorPassToken.service.js';
 import orgMembershipService from '../orgMembership/orgMembership.services.js';
+import { verifyVisitorFaceToken } from '../../utils/visitorFaceToken.utils.js';
+import { withSingleUseFaceNonce } from '../../utils/faceNonce.utils.js';
 import {
   assertVisitorPermission,
   assertWalkInResolutionAccess,
@@ -26,6 +30,78 @@ export class VisitorLogService {
   async logPreApprovedEntry(passId, actor, context = {}, session = null) {
     assertVisitorPermission(['gate', 'manager'], actor);
     const guardId = getActorId(actor);
+    const clientRequestId = typeof context.clientRequestId === 'string' ? context.clientRequestId.trim().slice(0, 100) : '';
+    if (clientRequestId) {
+      const already = await VisitorLog.findOne({ orgId: context.orgId, clientRequestId });
+      if (already) return already;
+    }
+    if (context.offline) return this._recordOfflineEntry(passId, guardId, { ...context, clientRequestId }, session);
+    const admit = () => this._admitPreApproved(passId, guardId, { ...context, clientRequestId }, session);
+    if (!context.faceVerificationToken) return admit();
+
+    const verified = verifyVisitorFaceToken(context.faceVerificationToken, {
+      orgId: context.orgId,
+      passId,
+      guardId,
+    });
+    return withSingleUseFaceNonce(
+      {
+        key: `vface:nonce:${verified.nonce}`,
+        expiresAtMs: verified.expiresAtMs,
+        usedMessage: 'Visitor face verification token has already been used. Please scan again.',
+      },
+      admit
+    );
+  }
+
+  /**
+   * A check-in the guard made while the gate was offline, sent later by the guard app. The visitor is
+   * already inside, so the entry is always recorded at the time it happened. If the server would have
+   * refused it (pass revoked, used up or blacklisted in the meantime) the log carries offlineConflict
+   * so admins can follow up, instead of the entry being lost.
+   */
+  async _recordOfflineEntry(passId, guardId, context, session) {
+    const now = Date.now();
+    const at = context.occurredAt ? new Date(context.occurredAt).getTime() : now;
+    // The phone's clock is trusted only within the last 24 hours and never in the future.
+    const checkInTime = new Date(Number.isNaN(at) ? now : Math.min(now, Math.max(now - 24 * 3600 * 1000, at)));
+    try {
+      return await this._admitPreApproved(passId, guardId, { ...context, checkInTime, recordedOffline: true }, session);
+    } catch (err) {
+      if (!(err instanceof HttpError) || ![400, 403].includes(err.statusCode)) throw err;
+      const pass = await VisitorPass.findOne({ _id: passId, orgId: context.orgId });
+      if (!pass) throw err;
+      const log = await visitorLogRepository.create(
+        {
+          orgId: pass.orgId,
+          passId: pass._id,
+          guardId,
+          residentId: pass.createdById,
+          ...(context.gateName ? { gateName: context.gateName } : {}),
+          entryType: 'PRE_APPROVED',
+          logStatus: 'INSIDE',
+          snapshot: {
+            visitorName: pass.visitorDetails?.name,
+            idProofNumber: pass.visitorDetails?.idProofNumber,
+            vehicleNumber: pass.vehicleDetails?.number,
+          },
+          checkInTime,
+          clientRequestId: context.clientRequestId || undefined,
+          recordedOffline: true,
+          offlineConflict: String(err.message || 'Entry would have been refused').slice(0, 300),
+          actionHistory: [{ action: 'CHECKED_IN', actorId: guardId, ...(context.gateName ? { gateName: context.gateName } : {}), occurredAt: checkInTime }],
+        },
+        session
+      );
+      visitorLogEvents.emit('log_created', log);
+      return log;
+    }
+  }
+
+  /**
+   * Consumes the pass and records the check-in for an already-authorized gate actor.
+   */
+  async _admitPreApproved(passId, guardId, context, session) {
     // 1. Verify pass status, dates, times, allowed days, usage limits
     const pass = await visitorPassService.verifyPassForEntry(passId, context.orgId, session);
     if (String(pass.orgId) !== String(context.orgId)) {
@@ -49,7 +125,9 @@ export class VisitorLogService {
         idProofNumber: pass.visitorDetails?.idProofNumber,
         vehicleNumber: pass.vehicleDetails?.number
       },
-      checkInTime: new Date()
+      checkInTime: context.checkInTime || new Date(),
+      ...(context.clientRequestId ? { clientRequestId: context.clientRequestId } : {}),
+      ...(context.recordedOffline ? { recordedOffline: true } : {}),
     };
     logData.actionHistory = [{
       action: 'CHECKED_IN',
@@ -88,13 +166,28 @@ export class VisitorLogService {
       throw new HttpError(400, 'The selected resident is not active in this community.');
     }
     // Check Blacklist before initiating walk-in
+    await blacklistService.assertPhoneProvidedIfNameListed(walkInData.orgId, {
+      name: walkInData.snapshot?.visitorName,
+      phone: walkInData.snapshot?.phone,
+    });
     const isBanned = await blacklistService.checkMatch(walkInData.orgId, {
       name: walkInData.snapshot?.visitorName,
       phone: walkInData.snapshot?.phone,
+      idProofNumber: walkInData.snapshot?.idProofNumber,
       plate: walkInData.snapshot?.vehicleNumber
     });
     if (isBanned) {
-      throw new HttpError(403, `Visitor is blacklisted: ${isBanned.reason}`);
+      blacklistService.notifyBlockedAttempt(walkInData.orgId, {
+        entry: isBanned,
+        visitorName: walkInData.snapshot?.visitorName,
+        hostId: walkInData.residentId,
+        source: 'walk-in',
+      });
+      // The stored photo lets the guard confirm who matched before refusing entry.
+      throw new HttpError(403, `Visitor is blacklisted: ${isBanned.reason}`, {
+        code: 'VISITOR_BLACKLISTED',
+        photoUrl: isBanned.photoUrl || null,
+      });
     }
 
     const logData = {
@@ -259,6 +352,17 @@ export class VisitorLogService {
   }
 
   /**
+   * Look up an open INSIDE log for a specific visitor pass within an organization.
+   */
+  async findActiveLogForPass(orgId, passId, session = null) {
+    const log = await visitorLogRepository.findActiveLogByPassId(passId, session);
+    if (!log || String(log.orgId) !== String(orgId) || log.logStatus !== 'INSIDE') {
+      return null;
+    }
+    return log;
+  }
+
+  /**
    * Fetch pending walk-in log approvals.
    * @param {string} orgId - The organization ID.
    * @param {string|null} residentId - Optional resident ID to filter by.
@@ -328,6 +432,54 @@ export class VisitorLogService {
       scopedFilters.residentId = getActorId(actor);
     }
     return visitorLogRepository.findHistoryLogsByOrg(orgId, skip, limit, scopedFilters, session);
+  }
+
+  /**
+   * Gate timeline of one pass: every entry log for it with its step-by-step history
+   * (requested -> approved -> checked in -> checked out). Residents only see their own passes.
+   */
+  async getPassTimeline(orgId, passId, actor) {
+    assertVisitorPermission(['resident', 'gate', 'manager'], actor);
+    if (!mongoose.Types.ObjectId.isValid(passId)) throw new HttpError(400, 'Invalid pass id.');
+    const filter = { orgId, passId };
+    if (!isGateOperator(actor) && !isVisitorManager(actor)) {
+      filter.residentId = getActorId(actor);
+    }
+    const logs = await VisitorLog.find(filter)
+      .sort({ createdAt: 1 })
+      .limit(50)
+      .select('entryType logStatus gateName checkInTime checkOutTime actionHistory createdAt snapshot.visitorName')
+      .lean();
+    return logs.map((log) => ({
+      id: String(log._id),
+      entryType: log.entryType,
+      logStatus: log.logStatus,
+      gateName: log.gateName || null,
+      visitorName: log.snapshot?.visitorName || null,
+      checkInTime: log.checkInTime || null,
+      checkOutTime: log.checkOutTime || null,
+      steps: (log.actionHistory || []).map((a) => ({
+        action: a.action,
+        gateName: a.gateName || null,
+        reason: a.reason || null,
+        occurredAt: a.occurredAt,
+      })),
+    }));
+  }
+
+  /**
+   * Purges visitor logs older than the specified cutoff date (defaults to 30 days ago).
+   * @param {Date} [cutoffDate]
+   */
+  async purgeExpiredLogs(cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
+    return await visitorLogRepository.purgeExpiredLogs(cutoffDate);
+  }
+
+  /**
+   * Ensures the 30-day MongoDB TTL index exists on VisitorLog.
+   */
+  async ensureRetentionPolicy() {
+    await visitorLogRepository.ensureTTLIndex();
   }
 }
 

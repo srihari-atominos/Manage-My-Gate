@@ -1,3 +1,4 @@
+import { VisitorGateTimeline } from '../shared/VisitorGateTimeline';
 import React, { useState } from 'react';
 import { View, ScrollView, ActivityIndicator, Share, Linking, Platform, Clipboard, Alert } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -241,6 +242,8 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
               {shortKey ? <VisitorPassCode code={shortKey} /> : null}
             </View>
 
+            <VisitorGateTimeline passId={(pass as any)._id || (pass as any).id} active={visible} />
+
             {/* Share Pass & QR Code Action Controls */}
             <View className="gap-3">
               {/* Primary Action: Share Visitor Pass */}
@@ -263,11 +266,11 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
               </Button>
 
               {/* Secondary Action Row: Copy Code & Toggle QR */}
-              <View className="flex-row gap-2">
+              <View className="flex-row flex-wrap gap-2">
                 <Button
                   variant="outline"
                   onPress={handleCopyCode}
-                  className="flex-1 h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
+                  className="flex-1 min-w-[120px] h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
                 >
                   {copied ? (
                     <>
@@ -276,8 +279,8 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                     </>
                   ) : (
                     <>
-                      <Copy size={15} className="text-foreground" />
-                      <Text className="font-bold text-foreground text-xs">Copy Code</Text>
+                      <Copy size={15} className="text-foreground shrink-0" />
+                      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">Copy Code</Text>
                     </>
                   )}
                 </Button>
@@ -287,8 +290,8 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                   onPress={() => setShowQR(!showQR)}
                   className="flex-1 h-10 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-2"
                 >
-                  <QrCode size={15} className="text-foreground" />
-                  <Text className="font-bold text-foreground text-xs">
+                  <QrCode size={15} className="text-foreground shrink-0" />
+                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} className="font-bold text-foreground text-xs">
                     {showQR ? 'Hide QR' : 'View QR'}
                   </Text>
                 </Button>

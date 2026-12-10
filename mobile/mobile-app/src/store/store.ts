@@ -32,6 +32,7 @@ import visitorReducer from '../modules/visitor-management/visitorSlice';
 import staffReducer from '../features/staff/store/staffSlice';
 import automationReducer from '../modules/automation-engine/automationSlice';
 import voiceAssistantReducer from '../features/voiceAssistant/store/voiceAssistantSlice';
+import sosReducer from '../features/sos/store/sosSlice';
 
 /**
  * A lost connection is already communicated by NetworkRecoveryProvider. Redux features used to
@@ -85,6 +86,7 @@ const appReducer = combineReducers({
   staff: staffReducer,
   automation: automationReducer,
   voiceAssistant: voiceAssistantReducer,
+  sos: sosReducer,
 });
 
 type AppState = ReturnType<typeof appReducer>;
@@ -92,6 +94,7 @@ type AppState = ReturnType<typeof appReducer>;
 // `state: any` here would make Redux infer the whole store state as `any`, silently disabling type
 // checking for every selector in the app, so the real state type is used.
 export const rootReducer = (state: AppState | undefined, action: AnyAction): AppState => {
+  const prevIsInitialized = Boolean((state?.auth as any)?.isInitialized);
   const authState: any = state?.auth;
   // A role update for the signed-in Community Admin re-syncs the current workspace
   // with an empty switch payload. That is not a tenant switch and must not clear
@@ -151,7 +154,17 @@ export const rootReducer = (state: AppState | undefined, action: AnyAction): App
       state = undefined;
     }
   }
-  return appReducer(state, action);
+  const nextState = appReducer(state, action);
+  if (prevIsInitialized && !nextState.auth.isInitialized) {
+    return {
+      ...nextState,
+      auth: {
+        ...nextState.auth,
+        isInitialized: true,
+      },
+    };
+  }
+  return nextState;
 };
 
 export const store = configureStore({

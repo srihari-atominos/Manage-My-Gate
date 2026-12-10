@@ -17,11 +17,11 @@ export const hasActiveCommunity = (user: any): boolean =>
   );
 
 export const resolveHomeRoute = (user: any): string => {
-  if (hasActiveCommunity(user)) return '/(resident)';
+  if (hasActiveCommunity(user)) return '/(resident)/dashboard';
   const landing = user?.landing;
   if (landing === 'pending_invitations') return '/(auth)/pending-invitations';
   if (landing === 'no_community' || !hasActiveCommunity(user)) return '/(auth)/no-community';
-  return '/(resident)';
+  return '/(resident)/dashboard';
 };
 
 /** Auth-group screens a signed-in user may stay on. */

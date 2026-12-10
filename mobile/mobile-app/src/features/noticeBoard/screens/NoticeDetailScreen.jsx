@@ -192,13 +192,13 @@ function NoticeDetailContent() {
           <EnterView index={0}>
           <View className="mb-3 flex-row flex-wrap items-center gap-2">
             {selectedNotice.priority === 'High' && (
-              <StatusBadge label="🟠 HIGH PRIORITY" variant="warning" size="md" />
+              <StatusBadge label="HIGH PRIORITY" variant="warning" size="md" />
             )}
             {selectedNotice.priority === 'Medium' && (
-              <StatusBadge label="🟡 MEDIUM PRIORITY" variant="info" size="sm" />
+              <StatusBadge label="MEDIUM PRIORITY" variant="info" size="sm" />
             )}
             {selectedNotice.priority === 'Low' && (
-              <StatusBadge label="🟢 LOW PRIORITY" variant="neutral" size="sm" />
+              <StatusBadge label="LOW PRIORITY" variant="neutral" size="sm" />
             )}
             {selectedNotice.isPinned && (
               <View className="flex-row items-center rounded-full bg-primary/10 px-2 py-1">
@@ -279,7 +279,7 @@ function NoticeDetailContent() {
           {/* 7. Horizontal Divider */}
           <Divider className="my-2" />
 
-          {/* 8. Social Engagement Bar: 💬 Comments & Community Reactions */}
+          {/* 8. Social Engagement Bar: Comments & Community Reactions */}
           <NoticeEngagementBar
             commentCount={comments.length}
             reactions={reactions?.counts || selectedNotice?.reactionCounts || selectedNotice?.reactions}
@@ -361,7 +361,7 @@ function NoticeDetailContent() {
       </ScrollContainer>
 
       {/* Floating Actions Sticky Footer */}
-      <View className="absolute bottom-0 left-0 right-0">
+      <View className="absolute bottom-24 left-0 right-0">
         <ActionBar
           primaryAction={{
             label: isBookmarked ? t('bookmarked', 'Bookmarked') : t('add_to_bookmarks', 'Add to Bookmarks'),
@@ -387,6 +387,7 @@ export default function NoticeDetailScreen() {
     <ErrorBoundary>
       <ScreenShell 
         title={t('notice_details', 'Notice Details')}
+        scrollable={false}
         headerRight={
           (canUpdate || isAdmin) ? (
             <Button
@@ -398,7 +399,7 @@ export default function NoticeDetailScreen() {
               })}
               accessibilityLabel="Edit Notice"
             >
-              {t('edit', 'Edit')}
+              <Text className="text-xs font-semibold text-foreground">{t('edit', 'Edit')}</Text>
             </Button>
           ) : null
         }

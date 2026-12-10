@@ -112,7 +112,7 @@ export const useStaffDashboard = () => {
       return;
     }
 
-    if (!myProfile && !isProfileLoading && !profileError) {
+    if (!myProfile && !isProfileFetched && !isProfileLoading && !profileError) {
       if (activeOrgId) dispatch(setCurrentOrgId(activeOrgId));
       dispatch(fetchMyProfileThunk());
       return;
@@ -129,6 +129,7 @@ export const useStaffDashboard = () => {
     activeOrgId,
     currentOrgId,
     myProfile,
+    isProfileFetched,
     isProfileLoading,
     profileError,
     dispatch,

@@ -31,7 +31,7 @@ import { useSecurityLogs } from '../hooks/useSecurityLogs';
 
 const AMENITY_TABS = [
   { key: 'CONSOLE', label: 'Console' },
-  { key: 'LOGS', label: 'Security Logs' },
+  { key: 'LOGS', label: 'Amenity Security Logs' },
 ];
 
 const SCAN_TYPE_TABS = [
@@ -222,6 +222,7 @@ export function AmenityGateConsole() {
             contentContainerClassName="px-4 gap-4 pb-28 pt-2"
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} />}
+            keyboardShouldPersistTaps="handled"
           >
             {/* Verification Input Card */}
             <View className="bg-card rounded-3xl p-4 gap-3 shadow-sm">

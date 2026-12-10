@@ -8,6 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import { prepareImageForUpload, type UploadableImage } from '@/src/utils/imageUpload';
 import { useTranslation } from '@/src/utils/i18n';
+import visitorFaceService from '../../services/visitorFaceService';
 import { VisitorCameraCaptureModal } from './VisitorCameraCaptureModal';
 
 export interface VisitorPhotoFile extends UploadableImage {
@@ -18,26 +19,53 @@ export interface VisitorPhotoCaptureProps {
   photo: VisitorPhotoFile | null;
   onChange: (photo: VisitorPhotoFile | null) => void;
   disabled?: boolean;
+  validateFaceOnPick?: boolean;
 }
 
 export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
   photo,
   onChange,
   disabled = false,
+  validateFaceOnPick = false,
 }) => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [cameraModalOpen, setCameraModalOpen] = useState(false);
+
+  const acceptPreparedPhoto = async (prepared: VisitorPhotoFile) => {
+    if (!validateFaceOnPick) {
+      setValidationError(null);
+      onChange(prepared);
+      return;
+    }
+    setLoading(true);
+    setValidationError(null);
+    try {
+      await visitorFaceService.validatePhoto(prepared);
+      onChange(prepared);
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        t('face_validation_failed', 'Could not detect a clear face in this photo. Please try again.');
+      setValidationError(msg);
+      onChange(null);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const processAsset = async (asset: ImagePicker.ImagePickerAsset) => {
     try {
       setLoading(true);
+      setValidationError(null);
       const prepared = await prepareImageForUpload(asset, {
         maxDimension: 960,
         quality: 0.75,
         prefix: 'visitor_live',
       });
-      onChange(prepared);
+      await acceptPreparedPhoto(prepared);
     } catch (err: any) {
       Alert.alert(t('error', 'Error'), t('photo_process_failed', 'Could not process photo. Please try again.'));
     } finally {
@@ -188,8 +216,16 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
       <VisitorCameraCaptureModal
         visible={cameraModalOpen}
         onClose={() => setCameraModalOpen(false)}
-        onCaptured={(captured) => onChange(captured)}
+        onCaptured={(captured) => {
+          void acceptPreparedPhoto(captured);
+        }}
       />
+
+      {validationError ? (
+        <View className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/25">
+          <Text className="text-xs font-medium text-destructive">{validationError}</Text>
+        </View>
+      ) : null}
     </View>
   );
 };

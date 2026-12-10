@@ -23,7 +23,7 @@ export const ALLOWED_VOICE_SCREENS: Record<string, { name: string; route: string
     description: 'Community visitor pass registry',
   },
   visitor_admin_logs: {
-    name: 'Gate Logs',
+    name: 'Gate Security Logs',
     route: '/(resident)/visitor/admin-logs',
     description: 'Security activity and gate logs',
   },

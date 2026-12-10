@@ -73,6 +73,19 @@ const ManageRolesModal = ({ visible, user, unit, onClose, onSave, availableRoles
             </CAlert>
           )}
 
+          {(unit?.residentType || user?.residentType || user?.staffType) && (
+            <div className="mb-3 p-2 rounded bg-light border d-flex align-items-center justify-content-between" style={{ fontSize: '0.85rem' }}>
+              <span className="text-muted fw-semibold">Type:</span>
+              <span className="fw-bold text-dark" id="manage-roles-user-type">
+                {unit?.residentType && unit.residentType !== 'None'
+                  ? unit.residentType
+                  : user?.residentType && user.residentType !== 'None'
+                    ? user.residentType
+                    : user?.staffType}
+              </span>
+            </div>
+          )}
+
           <div className="mb-2" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
             Select user roles:
           </div>

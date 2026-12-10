@@ -1,4 +1,5 @@
 import React from 'react'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
 import {
   CContainer,
   CRow,
@@ -184,6 +185,12 @@ export const WorkspaceDetailsView = () => {
   return (
     <div className="workspace-details-view py-3 visitor-os-theme">
       <CContainer fluid>
+        <PlatformHeroBanner
+          eyebrow="SYSTEM CONFIGURATION"
+          titlePrefix="Workspace"
+          titleHighlight="Settings"
+          subtitle="Configure active workspace modules, preferences, and platform-level defaults."
+        />
         {wsError && (
           <CAlert color="danger" dismissible>
             {wsError}

@@ -84,7 +84,7 @@ const PricingFormModal = ({ isOpen, onClose, initialData, onSubmit }) => {
         <div className="modal-head">
           <h2 id="planModalTitle">{initialData ? 'Edit Pricing Plan' : 'Create Pricing Plan'}</h2>
           <button type="button" className="btn small" onClick={onClose} disabled={submitting}>
-            ✕
+
           </button>
         </div>
 

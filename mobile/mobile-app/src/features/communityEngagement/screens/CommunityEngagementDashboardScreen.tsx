@@ -8,6 +8,7 @@ import {
   Plus,
 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -28,6 +29,7 @@ import { EngagementContentType } from '../types/communityEngagement.types';
 import { useTranslation } from '@/src/utils/i18n';
 
 export function CommunityEngagementDashboardScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t, tCategoryName } = useTranslation();
   const { colors } = useTheme();
@@ -125,6 +127,7 @@ export function CommunityEngagementDashboardScreen() {
       onRetry={refreshDashboard}
     >
       <ScrollView
+        {...scrollHandlerProps}
         className="flex-1"
         contentContainerStyle={{ paddingBottom: sizes.bottomNavClearance }}
         showsVerticalScrollIndicator={false}

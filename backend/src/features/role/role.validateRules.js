@@ -33,6 +33,20 @@ export const createRoleRules = [
     .optional()
     .isObject()
     .withMessage('integrationMappings must be an object'),
+  body('visitorConfig')
+    .optional()
+    .isObject()
+    .withMessage('visitorConfig must be an object')
+    .custom((cfg) => {
+      // Delivery needs at least one drop-off choice (doorstep / leave at security gate)
+      for (const scope of ['residentPass', 'communityPass']) {
+        const opts = cfg?.[scope]?.delivery?.dropOffOptions;
+        if (opts && opts.doorstep === false && opts.leaveAtGate === false) {
+          throw new Error('Delivery needs at least one drop-off option (Doorstep or Leave at Security Gate).');
+        }
+      }
+      return true;
+    }),
   body('integrationMappings.*')
     .optional()
     .isMongoId()
@@ -96,6 +110,20 @@ export const updateRoleRules = [
     .optional()
     .isObject()
     .withMessage('integrationMappings must be an object'),
+  body('visitorConfig')
+    .optional()
+    .isObject()
+    .withMessage('visitorConfig must be an object')
+    .custom((cfg) => {
+      // Delivery needs at least one drop-off choice (doorstep / leave at security gate)
+      for (const scope of ['residentPass', 'communityPass']) {
+        const opts = cfg?.[scope]?.delivery?.dropOffOptions;
+        if (opts && opts.doorstep === false && opts.leaveAtGate === false) {
+          throw new Error('Delivery needs at least one drop-off option (Doorstep or Leave at Security Gate).');
+        }
+      }
+      return true;
+    }),
   body('integrationMappings.*')
     .optional()
     .isMongoId()

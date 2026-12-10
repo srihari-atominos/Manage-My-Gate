@@ -33,6 +33,17 @@ export const NotificationView = () => {
   const limit = 10
 
   // On initial mount, fetch the first page
+  const unreadCountRef = React.useRef(unreadCount)
+  unreadCountRef.current = unreadCount
+
+  useEffect(() => {
+    return () => {
+      if (unreadCountRef.current > 0) {
+        handleMarkAllAsRead()
+      }
+    }
+  }, [handleMarkAllAsRead])
+
   useEffect(() => {
     fetchNotifications(1, limit)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps

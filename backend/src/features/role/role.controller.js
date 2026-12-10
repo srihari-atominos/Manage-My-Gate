@@ -20,6 +20,7 @@ const formatRole = (role) => {
     communityOnly: role.communityOnly === true,
     permissions: role.permissions || [],
     integrationMappings: role.integrationMappings || {},
+    visitorConfig: role.visitorConfig || {},
     // For the UI: how many active members hold it, whether it is shared by every community, and
     // whether it is a built-in role that cannot be renamed/deleted.
     memberCount: role.memberCount ?? 0,
@@ -46,10 +47,10 @@ export class RoleController {
 
   async createRole(req, res, next) {
     try {
-      const { name, description, permissions, integrationMappings, isTenantRole, roleScope, communityOnly } = req.body;
+      const { name, description, permissions, integrationMappings, visitorConfig, isTenantRole, roleScope, communityOnly } = req.body;
       const orgId = req.tenant.orgId;
       const role = await roleService.createRole(
-        { name, description, permissions, integrationMappings, orgId, isTenantRole, roleScope, communityOnly },
+        { name, description, permissions, integrationMappings, visitorConfig, orgId, isTenantRole, roleScope, communityOnly },
         null,
         actorOf(req)
       );
@@ -64,10 +65,10 @@ export class RoleController {
     try {
       const { id } = req.params;
       const orgId = req.tenant.orgId;
-      const { name, description, permissions, integrationMappings, isTenantRole, roleScope, communityOnly } = req.body;
+      const { name, description, permissions, integrationMappings, visitorConfig, isTenantRole, roleScope, communityOnly } = req.body;
       const role = await roleService.updateRole(
         id,
-        { name, description, permissions, integrationMappings, orgId, isTenantRole, roleScope, communityOnly },
+        { name, description, permissions, integrationMappings, visitorConfig, orgId, isTenantRole, roleScope, communityOnly },
         actorOf(req)
       );
 

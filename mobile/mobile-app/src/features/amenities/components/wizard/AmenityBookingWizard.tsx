@@ -26,6 +26,7 @@ import { GuestQuantityStep } from './steps/GuestQuantityStep';
 import { BookingReviewStep } from './steps/BookingReviewStep';
 import { BookingHoldPaymentStep } from './steps/BookingHoldPaymentStep';
 import { BookingResultView } from './steps/BookingResultView';
+import { WaitlistSection } from './WaitlistSection';
 
 // Modals
 import { WalletTopUpModal } from '../WalletTopUpModal';
@@ -157,6 +158,18 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
             error={wizard.stepError}
           />
         )}
+
+        {(wizard.currentStep.key === 'details' || wizard.currentStep.key === 'datetime') &&
+          wizard.fullDailySlots.length > 0 && (
+            <WaitlistSection
+              fullSlots={wizard.fullDailySlots}
+              joined={wizard.waitlistByStart}
+              busyStartUtc={wizard.waitlistBusy}
+              message={wizard.waitlistMessage}
+              onJoin={wizard.joinWaitlistFor}
+              onLeave={wizard.leaveWaitlistFor}
+            />
+          )}
 
         {wizard.currentStep.key === 'checkout' && (
           <AmenityBookingCheckoutStep

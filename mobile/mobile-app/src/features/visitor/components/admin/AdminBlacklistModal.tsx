@@ -9,12 +9,19 @@ import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { validatePhone } from '@/src/utils/validation';
 import { useTheme } from '@/lib/theme';
+import { type VisitorPhotoFile, VisitorPhotoCapture } from '../guard/VisitorPhotoCapture';
 
 interface AdminBlacklistModalProps {
   visible: boolean;
   loading?: boolean;
   onClose: () => void;
-  onSubmit: (data: { visitorName: string; phone?: string; idProofNumber?: string; reason: string }) => Promise<void>;
+  onSubmit: (data: {
+    visitorName: string;
+    phone?: string;
+    idProofNumber?: string;
+    reason: string;
+    photo?: VisitorPhotoFile | null;
+  }) => Promise<void>;
 }
 
 export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
@@ -30,6 +37,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
   const [phone, setPhone] = useState('');
   const [idProofNumber, setIdProofNumber] = useState('');
   const [reason, setReason] = useState('');
+  const [photo, setPhoto] = useState<VisitorPhotoFile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const formScrollRef = useRef<any>(null);
 
@@ -51,18 +59,23 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
       return;
     }
     
-    if (phone && phone.trim() && !validatePhone(phone).isValid) {
+    if (!phone || !phone.trim()) {
+      setError(t('phone_required_for_blacklist', 'Phone number is required to blacklist a visitor.'));
+      return;
+    }
+    if (!validatePhone(phone).isValid) {
       setError(t('enter_valid_phone_number', 'Enter a valid phone number for the selected country.'));
       return;
     }
 
     setError(null);
     try {
-      await onSubmit({ visitorName, phone, idProofNumber, reason });
+      await onSubmit({ visitorName, phone, idProofNumber, reason, photo });
       setVisitorName('');
       setPhone('');
       setIdProofNumber('');
       setReason('');
+      setPhoto(null);
       onClose();
     } catch (err: any) {
       setError(err?.message || t('failed_to_blacklist_visitor', 'Failed to blacklist visitor'));
@@ -130,7 +143,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                 />
 
                 <PhoneInput
-                  label={t('phone_number', 'Phone Number')}
+                  label={`${t('phone_number', 'Phone Number')} *`}
                   value={phone}
                   onChangeText={setPhone}
                   onFocus={revealFocusedField}
@@ -152,6 +165,8 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                   onFocus={revealFocusedField}
                   placeholder={t('eg_aadhaar_dl_number', 'e.g. AADHAAR / DL Number')}
                 />
+
+                <VisitorPhotoCapture photo={photo} onChange={setPhoto} disabled={loading} />
 
                 <TextInput
                   label={t('blacklist_reason', 'Blacklist Reason')}

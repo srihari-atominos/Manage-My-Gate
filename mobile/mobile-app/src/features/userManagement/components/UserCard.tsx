@@ -61,12 +61,21 @@ export const UserCard: React.FC<UserCardProps> = ({
     }
     return name.substring(0, 2).toUpperCase();
   };
-
   const globalRolesList = typeof user.role === 'string'
     ? user.role.split(',').map((r) => r.trim()).filter(Boolean)
     : Array.isArray(user.role)
     ? user.role
     : [];
+
+  const toRoleList = (value: unknown): string[] =>
+    typeof value === 'string'
+      ? value.split(',').map((r) => r.trim()).filter(Boolean)
+      : Array.isArray(value)
+      ? value.filter(Boolean)
+      : [];
+  const roles = Array.from(
+    new Set([...toRoleList(user.role), ...(user.assignedUnits || []).flatMap((unit) => toRoleList(unit.role))])
+  );
 
   const handleMenuPress = () => {
     if (onOpenMenu) {

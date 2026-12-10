@@ -10,6 +10,7 @@ import { getLocalizedPresetNotes } from '../types/communityNoteTypes';
 import { useCommunityNote, formatExpirationCountdown } from '../hooks/useCommunityNote';
 import { DirectoryQuickMessageSheet } from '../components/DirectoryQuickMessageSheet';
 import { ReportNoteModal } from '../components/ReportNoteModal';
+import { NoteIcon } from '../components/NoteIcon';
 import { getBlockedResidentIds, blockResident } from '../utils/blockStorage';
 import { submitContentReport } from '../services/contentReportService';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
@@ -408,7 +409,7 @@ export function AllNotesScreen() {
                         textClassName="text-xs font-bold text-primary-foreground"
                       >
                         {interestedNoteIds.has(noteId)
-                          ? t('btn_interested_selected', 'Interested ✓')
+                          ? t('btn_interested_selected', 'Interested')
                           : t('btn_interested', 'Interested')}
                       </Button>
 

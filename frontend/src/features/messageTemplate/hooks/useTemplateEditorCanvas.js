@@ -4,7 +4,7 @@ import { getConnections } from '../../integrationHub/store/integrationHubSlice.j
 import useMessageTemplates from './useMessageTemplates'
 import { TEMPLATE_PURPOSES, missingPlaceholders, token } from '../constants/templatePurposes.js'
 
-const CHANNEL_LABELS = { email: '📧 Email', sms: '💬 SMS Text' }
+const CHANNEL_LABELS = { email: 'Email', sms: 'SMS Text' }
 
 export const useTemplateEditorCanvas = (visible, onClose, initialPurpose = 'user_invitation') => {
   const dispatch = useDispatch()

@@ -40,7 +40,7 @@ export default function ComponentShowcaseScreen() {
 
   return (
     <ScreenShell title="UI Component Showcase" subtitle="Development & Design System Reference">
-      <ScrollView className="flex-1 p-4">
+      <ScrollView className="flex-1 p-4" keyboardShouldPersistTaps="handled">
         <View className="gap-6 pb-16 max-w-md mx-auto w-full">
           {/* Header Banner */}
           <View className="bg-primary/10 border border-primary/20 p-4 rounded-2xl gap-1">

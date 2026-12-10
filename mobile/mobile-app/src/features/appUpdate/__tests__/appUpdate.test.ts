@@ -187,12 +187,18 @@ describe('AppUpdate — InAppUpdateManager Fallbacks', () => {
   });
 
   it('opens Google Play Store URL when native update is not available on platform or in dev', async () => {
+    const origPlatform = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { get: () => 'android' });
     const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as any);
-    const canOpenSpy = jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false as any);
+    jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false as any);
 
-    const opened = await inAppUpdateManager.openPlayStoreListing('https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom');
-    expect(opened).toBe(true);
-    expect(openUrlSpy).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom');
+    try {
+      const opened = await inAppUpdateManager.openPlayStoreListing('https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom');
+      expect(opened).toBe(true);
+      expect(openUrlSpy).toHaveBeenCalledWith('https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom');
+    } finally {
+      Object.defineProperty(Platform, 'OS', { get: () => origPlatform });
+    }
   });
 
   it('triggers optional update modal when storeAvailable is true on iOS even if policy hasUpdate is false', () => {
@@ -258,6 +264,57 @@ describe('AppUpdate — InAppUpdateManager Fallbacks', () => {
       const opened = await inAppUpdateManager.openStoreListing();
       expect(opened).toBe(true);
       expect(openUrlSpy).toHaveBeenCalledWith('itms-apps://apps.apple.com/app/id6809765747');
+    } finally {
+      Object.defineProperty(Platform, 'OS', { get: () => origPlatform });
+    }
+  });
+
+  it('does not show popup when installed version is already newer than policy latestVersion', () => {
+    const mockUpToDatePayload = {
+      policy: {
+        platform: 'android',
+        applicationId: 'com.atominosconsulting.nahom',
+        hasUpdate: true,
+        action: 'OPTIONAL' as const,
+        isSupported: true,
+        latestVersion: '1.0.7',
+        latestVersionCode: 29,
+        releaseType: 'NORMAL' as const,
+        releaseNotes: [],
+        gracePeriodDays: 0,
+        gracePeriodDeadline: null,
+        daysRemaining: null,
+        minSupportedVersion: null,
+        minSupportedVersionCode: null,
+        storeUrl: 'https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom',
+      },
+      storeAvailable: true,
+    };
+
+    const nextState = appUpdateReducer(initialSliceState, {
+      type: checkAppUpdateThunk.fulfilled.type,
+      payload: mockUpToDatePayload,
+    });
+    expect(nextState.isOptionalModalVisible).toBe(false);
+    expect(nextState.isMandatoryModalVisible).toBe(false);
+  });
+
+  it('startUpdate redirects to Google Play Store on Android and App Store on iOS', async () => {
+    const origPlatform = Platform.OS;
+    const openUrlSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as any);
+    jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false as any);
+
+    try {
+      Object.defineProperty(Platform, 'OS', { get: () => 'android' });
+      await inAppUpdateManager.startUpdate('FLEXIBLE');
+      expect(openUrlSpy).toHaveBeenCalledWith(
+        'https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom'
+      );
+
+      openUrlSpy.mockClear();
+      Object.defineProperty(Platform, 'OS', { get: () => 'ios' });
+      await inAppUpdateManager.startUpdate('FLEXIBLE', undefined, 'https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom');
+      expect(openUrlSpy).toHaveBeenCalledWith('https://apps.apple.com/app/id6809765747');
     } finally {
       Object.defineProperty(Platform, 'OS', { get: () => origPlatform });
     }

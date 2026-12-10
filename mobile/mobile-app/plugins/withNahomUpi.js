@@ -1,8 +1,9 @@
 let withDangerousMod;
+let withAndroidManifest;
 try {
-  ({ withDangerousMod } = require('@expo/config-plugins'));
+  ({ withDangerousMod, withAndroidManifest } = require('@expo/config-plugins'));
 } catch {
-  ({ withDangerousMod } = require('expo/config-plugins'));
+  ({ withDangerousMod, withAndroidManifest } = require('expo/config-plugins'));
 }
 const fs = require('fs');
 const path = require('path');
@@ -11,6 +12,11 @@ const moduleSource = `package com.atominosconsulting.nahom
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 import android.net.Uri
 import android.os.Bundle
 import com.facebook.react.bridge.ActivityEventListener
@@ -38,6 +44,38 @@ class NahomUpiModule(private val context: ReactApplicationContext) : ReactContex
   }
 
   override fun getName(): String = "NahomUpi"
+
+  /** Every installed app that can open a UPI payment link, with its name and icon. */
+  @ReactMethod
+  fun getUpiApps(promise: Promise) {
+    try {
+      val packageManager = reactApplicationContext.packageManager
+      val intent = Intent(Intent.ACTION_VIEW, Uri.parse("upi://pay"))
+      val apps = Arguments.createArray()
+      packageManager.queryIntentActivities(intent, 0)
+        .distinctBy { it.activityInfo.packageName }
+        .forEach { info ->
+          val app = Arguments.createMap()
+          app.putString("packageName", info.activityInfo.packageName)
+          app.putString("label", info.loadLabel(packageManager).toString())
+          app.putString("icon", iconDataUri(info.loadIcon(packageManager)))
+          apps.pushMap(app)
+        }
+      promise.resolve(apps)
+    } catch (error: Exception) {
+      promise.reject("UPI_LIST_FAILED", "Unable to list UPI applications.", error)
+    }
+  }
+
+  private fun iconDataUri(icon: Drawable): String {
+    val bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    icon.setBounds(0, 0, canvas.width, canvas.height)
+    icon.draw(canvas)
+    val bytes = ByteArrayOutputStream()
+    bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)
+    return "data:image/png;base64," + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+  }
 
   @ReactMethod
   fun launchPayment(uri: String, attemptId: String, packageName: String?, promise: Promise) {
@@ -130,8 +168,25 @@ class NahomUpiPackage : com.facebook.react.ReactPackage {
 }
 `;
 
+// Android 11+ hides other apps unless the manifest says which ones we need to see.
+const withUpiQueries = (config) => withAndroidManifest(config, (currentConfig) => {
+  const { manifest } = currentConfig.modResults;
+  manifest.queries = manifest.queries || [{}];
+  const queries = manifest.queries[0];
+  queries.intent = queries.intent || [];
+  const declared = queries.intent.some((intent) =>
+    (intent.data || []).some((data) => data.$['android:scheme'] === 'upi'));
+  if (!declared) {
+    queries.intent.push({
+      action: [{ $: { 'android:name': 'android.intent.action.VIEW' } }],
+      data: [{ $: { 'android:scheme': 'upi' } }],
+    });
+  }
+  return currentConfig;
+});
+
 module.exports = function withNahomUpi(config) {
-  return withDangerousMod(config, ['android', async (currentConfig) => {
+  return withDangerousMod(withUpiQueries(config), ['android', async (currentConfig) => {
     const androidRoot = currentConfig.modRequest.platformProjectRoot;
     const packagePath = path.join(androidRoot, 'app', 'src', 'main', 'java', 'com', 'atominosconsulting', 'nahom');
     fs.mkdirSync(packagePath, { recursive: true });

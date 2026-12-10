@@ -7,7 +7,9 @@ import staffNotificationService from '../staffNotification/staffNotification.ser
 import HttpError from '../../utils/httpError.utils.js';
 import logger from '../../utils/logger.utils.js';
 import { verifyStaffQrSignature, assertStaffQrWithinValidity } from '../../utils/staffQr.utils.js';
+import { parseFaceVerificationToken, verifyFaceVerificationToken } from '../../utils/staffFaceToken.utils.js';
 import { buildStaffPhotoUrl } from '../../utils/staffPhoto.utils.js';
+import { withSingleUseFaceNonce } from '../../utils/faceNonce.utils.js';
 
 // An open session older than this is treated as a forgotten checkout rather than a live visit.
 const STALE_SESSION_MS = 18 * 60 * 60 * 1000;
@@ -24,6 +26,15 @@ class StaffAttendanceService {
     }
 
     const trimmed = rawPayload.trim();
+
+    // 0. Short-lived server-signed FACE verification token
+    if (/^FACE:/i.test(trimmed)) {
+      const parsedFace = parseFaceVerificationToken(trimmed);
+      return {
+        technicianId: parsedFace.technicianId,
+        faceToken: trimmed,
+      };
+    }
 
     // 1. Nahom standard barcode format: MMG:SERVICE:{CODE}:{TECH_ID}:{NAME}[:{SIGNATURE}]
     if (/^MMG[:\-_]/i.test(trimmed)) {
@@ -101,10 +112,22 @@ class StaffAttendanceService {
    * Scanned QR payloads MUST carry a valid cryptographic signature. Unsigned payloads (raw IDs, codes,
    * legacy barcodes) are rejected unless an authorized manual override or the dev-only legacy flag applies.
    */
-  assertScanAuthenticity(parsed, technician, orgId, isManualEntry = false, options = {}) {
+  async assertScanAuthenticity(parsed, technician, orgId, isManualEntry = false, options = {}) {
     const allowLegacyUnsigned =
       process.env.NODE_ENV !== 'production' &&
       process.env.ALLOW_LEGACY_UNSIGNED_STAFF_SCANS === 'true';
+
+    if (parsed.faceToken) {
+      const verified = verifyFaceVerificationToken(parsed.faceToken, {
+        orgId,
+        guardId: options.guardId,
+      });
+      if (String(verified.technicianId) !== String(technician._id)) {
+        throw new HttpError(401, 'Face verification token does not match staff member.');
+      }
+      // Verification only. The nonce is consumed where attendance is written (recordGateScan).
+      return verified;
+    }
 
     if (parsed.signature) {
       this.validateStaffSignature(technician, orgId, parsed.signature, options);
@@ -114,6 +137,16 @@ class StaffAttendanceService {
         'Unsigned staff QR payload is not authorized for gate attendance. Valid cryptographic signature is required.'
       );
     }
+  }
+
+  /**
+   * Read-only helper for cross-feature services (e.g. staffFaceProfile) to check active session state.
+   */
+  async getOpenSessionForTechnician(orgId, technicianId) {
+    const openSession = await staffAttendanceRepository.findActiveSession(orgId, technicianId);
+    return openSession
+      ? { _id: openSession._id, checkInTime: openSession.checkInTime, checkInGate: openSession.checkInGate }
+      : null;
   }
 
   async resolveAssociatedUnits(technicianId, orgId) {
@@ -134,20 +167,139 @@ class StaffAttendanceService {
    * staff member is currently inside, WITHOUT recording anything. The guard then explicitly chooses
    * Check In or Check Out, which is submitted as an ENTRY / EXIT scan.
    */
+  async resolveServiceVisitorPass(parsed, orgId) {
+    const visitorPassService = (await import('../visitorPass/visitorPass.service.js')).default;
+    const visitorPassTokenService = (await import('../visitorPassToken/visitorPassToken.service.js')).default;
+
+    let pass = null;
+    if (parsed.staffCode) {
+      try {
+        const passId = await visitorPassTokenService.getPassIdByCode(parsed.staffCode, null, orgId);
+        if (passId) {
+          pass = await visitorPassService.getPassById(passId, orgId);
+        }
+      } catch {
+        // Fallback to technicianId lookup below
+      }
+    }
+    if (!pass && parsed.technicianId) {
+      try {
+        pass = await visitorPassService.getPassById(parsed.technicianId, orgId);
+      } catch {
+        pass = null;
+      }
+    }
+    if (!pass || String(pass.orgId) !== String(orgId)) {
+      return null;
+    }
+    return pass;
+  }
+
+  async _lookupServicePassForScan(pass, parsed, orgId) {
+    const visitorLogService = (await import('../visitorLog/visitorLog.service.js')).default;
+    const openLog = await visitorLogService.findActiveLogForPass(orgId, pass._id);
+    const now = new Date();
+    if (!openLog) {
+      if (pass.status === 'REVOKED') {
+        throw new HttpError(403, 'Service pass has been revoked.');
+      }
+      if (pass.status === 'EXPIRED' || (pass.validUntil && now > new Date(pass.validUntil))) {
+        throw new HttpError(403, 'Service pass has expired.');
+      }
+      if (pass.validFrom && now < new Date(pass.validFrom)) {
+        throw new HttpError(403, 'Service pass is not yet active.');
+      }
+    }
+
+    return {
+      technician: {
+        _id: pass._id,
+        name: pass.visitorName || 'Service Staff',
+        phone: pass.visitorPhone || '',
+        department: pass.serviceCategory || 'SERVICE',
+        designation: pass.companyName || 'Temporary Service Pass',
+        type: 'SERVICE',
+        staffCode: pass.shortCode || parsed.staffCode || '',
+        status: 'Active',
+        photoUrl: null,
+      },
+      associatedUnits: pass.villaId
+        ? [{ _id: pass.villaId._id || pass.villaId, unitNumber: pass.villaId.unitNumber || 'Unit' }]
+        : [],
+      isInside: Boolean(openLog),
+      openSession: openLog
+        ? {
+            _id: openLog._id,
+            checkInTime: openLog.entryTime || openLog.createdAt,
+            checkInGate: openLog.gateName || 'Main Gate',
+          }
+        : null,
+      canCheckIn: !openLog,
+      canCheckOut: Boolean(openLog),
+    };
+  }
+
+  async _recordServicePassGateScan({ pass, parsed, orgId, gateId, guardId, actor, idempotencyKey, action, notes }) {
+    const visitorLogService = (await import('../visitorLog/visitorLog.service.js')).default;
+    const openLog = await visitorLogService.findActiveLogForPass(orgId, pass._id);
+    const requested = typeof action === 'string' && action.trim() ? action.toUpperCase().trim() : 'AUTO';
+    const resolvedAction = requested === 'ENTRY' || requested === 'EXIT' ? requested : (openLog ? 'EXIT' : 'ENTRY');
+    const effectiveActor = actor || { id: guardId, permissions: ['visitor:guard'] };
+
+    let log;
+    if (resolvedAction === 'ENTRY') {
+      log = await visitorLogService.logPreApprovedEntry(pass._id, effectiveActor, {
+        orgId,
+        gateName: gateId,
+        notes,
+        clientRequestId: idempotencyKey,
+      });
+    } else {
+      if (!openLog) {
+        throw new HttpError(400, 'No active gate entry found for this service pass.');
+      }
+      log = await visitorLogService.checkout(openLog._id, effectiveActor, {
+        orgId,
+        gateName: gateId,
+        reason: notes,
+      });
+    }
+
+    return {
+      action: resolvedAction,
+      session: log,
+      technician: {
+        _id: pass._id,
+        name: pass.visitorName || 'Service Staff',
+        staffCode: pass.shortCode || parsed.staffCode || '',
+      },
+      message: `Service pass ${resolvedAction === 'ENTRY' ? 'check-in' : 'check-out'} recorded successfully.`,
+    };
+  }
+
   async lookupStaffForScan({ scannedPayload, orgId }) {
     if (!orgId) {
       throw new HttpError(400, 'Organization ID is required.');
     }
     const parsed = this.parseScanPayload(scannedPayload);
-    const technician = await this.resolveTechnician(parsed, orgId, { allowInactive: true });
+    let technician;
+    try {
+      technician = await this.resolveTechnician(parsed, orgId, { allowInactive: true });
+    } catch (err) {
+      const servicePass = await this.resolveServiceVisitorPass(parsed, orgId);
+      if (servicePass) {
+        return await this._lookupServicePassForScan(servicePass, parsed, orgId);
+      }
+      throw err;
+    }
     // Authenticity first (no database work for forged passes); validity is checked once we know if they are inside.
-    this.assertScanAuthenticity(parsed, technician, orgId, false, { allowOutsideValidity: true });
+    await this.assertScanAuthenticity(parsed, technician, orgId, false, { allowOutsideValidity: true });
 
     const [associatedUnits, openSession] = await Promise.all([
       this.resolveAssociatedUnits(technician._id, orgId),
       staffAttendanceRepository.findActiveSession(orgId, technician._id),
     ]);
-    if (parsed.signature && !openSession) assertStaffQrWithinValidity(technician);
+    if ((parsed.signature || parsed.faceToken) && !openSession) assertStaffQrWithinValidity(technician);
 
     const isActive = technician.status === 'Active';
     return {
@@ -212,6 +364,7 @@ class StaffAttendanceService {
     scannedPayload,
     gateId = 'Main Gate',
     guardId,
+    actor = null,
     orgId,
     idempotencyKey,
     action = 'AUTO',
@@ -240,9 +393,28 @@ class StaffAttendanceService {
       }
     }
 
-    // 2. Parse payload and resolve technician
+    // 2. Parse payload and resolve technician (or fallback to temporary SERVICE VisitorPass)
     const parsed = this.parseScanPayload(scannedPayload);
-    const technician = await this.resolveTechnician(parsed, orgId, { allowInactive: true });
+    let technician;
+    try {
+      technician = await this.resolveTechnician(parsed, orgId, { allowInactive: true });
+    } catch (err) {
+      const servicePass = await this.resolveServiceVisitorPass(parsed, orgId);
+      if (servicePass) {
+        return await this._recordServicePassGateScan({
+          pass: servicePass,
+          parsed,
+          orgId,
+          gateId,
+          guardId,
+          actor,
+          idempotencyKey,
+          action,
+          notes,
+        });
+      }
+      throw err;
+    }
 
     // Deactivated staff may only be checked OUT (so a session never gets stuck open); never in.
     // Checked before signature verification so an inactive pass is rejected without further work.
@@ -261,12 +433,36 @@ class StaffAttendanceService {
     // Scanned QR payloads MUST contain a valid cryptographic signature.
     // Unsigned payloads (raw IDs, codes, legacy 4-part barcodes) are strictly rejected
     // unless submitted via an explicitly authorized manual override.
-    this.assertScanAuthenticity(parsed, technician, orgId, isManualEntry, { allowOutsideValidity: true });
+    const verifiedFace = await this.assertScanAuthenticity(parsed, technician, orgId, isManualEntry, {
+      allowOutsideValidity: true,
+      guardId,
+    });
 
+    const apply = () =>
+      this._applyGateScan({ parsed, technician, orgId, gateId, guardId, idempotencyKey, action, notes, isManualEntry });
+    if (!verifiedFace) return apply();
+
+    return withSingleUseFaceNonce(
+      {
+        key: `face:nonce:${verifiedFace.nonce}`,
+        expiresAtMs: verifiedFace.expiresAtMs,
+        usedMessage: 'Face verification token has already been used. Please scan again.',
+      },
+      apply
+    );
+  }
+
+  /**
+   * Applies an already-authenticated gate scan to the attendance state machine.
+   */
+  async _applyGateScan({ parsed, technician, orgId, gateId, guardId, idempotencyKey, action, notes, isManualEntry }) {
     const requestedAction = typeof action === 'string' && action.trim() ? action.toUpperCase().trim() : 'AUTO';
     let openSession = await staffAttendanceRepository.findActiveSession(orgId, technician._id);
     // Only getting in needs a pass inside its validity window; an expired pass can still check its holder out.
-    if (parsed.signature && (requestedAction === 'ENTRY' || !openSession)) assertStaffQrWithinValidity(technician);
+    // A face match is held to the same window, otherwise it would bypass an expired or not-yet-active pass.
+    if ((parsed.signature || parsed.faceToken) && (requestedAction === 'ENTRY' || !openSession)) {
+      assertStaffQrWithinValidity(technician);
+    }
 
     // 3. Resolve active unit associations (cross-feature call to staffUnitAssociationService)
     const associatedUnits = await this.resolveAssociatedUnits(technician._id, orgId);

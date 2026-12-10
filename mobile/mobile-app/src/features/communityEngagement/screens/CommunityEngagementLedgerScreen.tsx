@@ -293,9 +293,9 @@ export function CommunityEngagementLedgerScreen() {
   const statusSortOptions: SortOption[] = useMemo(
     () => [
       { label: `${t('all')} (${statusCounts.all})`, value: 'ALL' },
-      { label: `🟢 ${t('status_active')} (${statusCounts.active})`, value: 'ACTIVE' },
-      { label: `🟡 ${t('status_draft')} (${statusCounts.draft})`, value: 'DRAFT' },
-      { label: `⚪ ${t('status_expired')} (${statusCounts.expired})`, value: 'EXPIRED' },
+      { label: `${t('status_active')} (${statusCounts.active})`, value: 'ACTIVE' },
+      { label: `${t('status_draft')} (${statusCounts.draft})`, value: 'DRAFT' },
+      { label: `${t('status_expired')} (${statusCounts.expired})`, value: 'EXPIRED' },
     ],
     [statusCounts, t]
   );

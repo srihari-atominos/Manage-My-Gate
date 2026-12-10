@@ -20,7 +20,7 @@ export class AmenityReservationLifecycleWorker {
       return;
     }
     if (options.intervalMs) this.intervalMs = options.intervalMs;
-    logger.info(`⚙️ [AmenityLifecycleWorker] Initialized. Polling every ${this.intervalMs}ms`);
+    logger.info(`[AmenityLifecycleWorker] Initialized. Polling every ${this.intervalMs}ms`);
     this.intervalId = setInterval(async () => {
       try {
         await this.runOnce();

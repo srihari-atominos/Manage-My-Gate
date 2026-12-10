@@ -99,7 +99,15 @@ const SubscriptionManagerView = () => {
     try {
       setIsRenewing(true)
       const subId = renewSub._id || renewSub.id
-      const selectedFeatureKeys = Object.keys(featureCheckboxes).filter((k) => featureCheckboxes[k])
+      // This dialog only lists some features. Keep the community's other features (staff, wallet,
+      // workspace settings, polls...) instead of silently switching them off.
+      const existing = renewSub.organizationId?.allowedFeatures || []
+      const unlisted = existing.filter((k) => typeof k === 'string' && !(k in featureCheckboxes))
+      const ticked = Object.keys(featureCheckboxes).filter((k) => featureCheckboxes[k])
+      if (featureCheckboxes.notices && !unlisted.includes('polls')) unlisted.push('polls')
+      const selectedFeatureKeys = [...new Set([...ticked, ...unlisted])].filter(
+        (k) => k !== 'polls' || featureCheckboxes.notices,
+      )
 
       toast.loading('Processing subscription renewal & updating feature access...', {
         id: 'renew-sub',
@@ -239,7 +247,7 @@ const SubscriptionManagerView = () => {
                         style={{ backgroundColor: '#2563eb', color: '#ffffff', border: 'none' }}
                         onClick={() => handleOpenRenewModal(item)}
                       >
-                        ⚡ Renew Plan
+Renew Plan
                       </button>
                     </div>
                   </td>
@@ -307,7 +315,7 @@ const SubscriptionManagerView = () => {
                   color: '#64748b',
                 }}
               >
-                ✕
+
               </button>
             </div>
             <div style={{ fontSize: '14px', lineHeight: '1.8', color: '#334155' }}>
@@ -375,7 +383,7 @@ const SubscriptionManagerView = () => {
                       className="badge green"
                       style={{ padding: '4px 10px', fontSize: '12px' }}
                     >
-                      ✓ {label}
+{label}
                     </span>
                   )
                 })}
@@ -432,7 +440,7 @@ const SubscriptionManagerView = () => {
               }}
             >
               <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 800, color: '#1e3a8a' }}>
-                ⚡ Renew Subscription & Update Features
+Renew Subscription & Update Features
               </h2>
               <button
                 onClick={() => setRenewSub(null)}
@@ -444,7 +452,7 @@ const SubscriptionManagerView = () => {
                   color: '#64748b',
                 }}
               >
-                ✕
+
               </button>
             </div>
 
@@ -657,7 +665,7 @@ const SubscriptionManagerView = () => {
                       marginBottom: '4px',
                     }}
                   >
-                    📅 Manual Duration (Months):
+Manual Duration (Months):
                   </label>
                   <input
                     type="number"
@@ -688,7 +696,7 @@ const SubscriptionManagerView = () => {
                       marginBottom: '4px',
                     }}
                   >
-                    🗓️ Manual Duration (Years):
+Manual Duration (Years):
                   </label>
                   <input
                     type="number"
@@ -839,7 +847,7 @@ const SubscriptionManagerView = () => {
                 onClick={handleConfirmRenewal}
                 disabled={isRenewing}
               >
-                {isRenewing ? 'Processing Renewal...' : '⚡ Confirm Renewal & Update Access'}
+                {isRenewing ? 'Processing Renewal...' : 'Confirm Renewal & Update Access'}
               </button>
             </div>
           </div>

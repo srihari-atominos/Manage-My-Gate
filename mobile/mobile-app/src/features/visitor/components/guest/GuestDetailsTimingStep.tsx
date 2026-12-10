@@ -8,7 +8,6 @@ import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { DatePickerModal } from '@/components/common/DatePickerModal';
 import { DatePicker } from '@/components/common/DatePicker';
-import { TimePicker } from '@/components/common/TimePicker';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { toLocalDateKey } from '../../utils/localDate';
 import { GuestDetailsData } from './GuestDetailsStep';
@@ -17,14 +16,13 @@ import { GuestPassOptionsData } from './GuestPassOptionsStep';
 import {
   User,
   Calendar,
-  Clock,
   Car,
   ShieldCheck,
   Repeat,
-  MessageSquare,
-  Check,
+  MessageSquare, Clock
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { TimePicker } from '@/components/common/TimePicker';
 
 export interface GuestDetailsTimingStepProps {
   details: GuestDetailsData;
@@ -35,17 +33,14 @@ export interface GuestDetailsTimingStepProps {
   onOptionsChange?: (data: GuestPassOptionsData) => void;
   error?: string;
 }
-
 const GUEST_TIME_SLOTS = [
   { id: 'NOW', label: 'Arriving Now', desc: 'Valid 4 hrs' },
   { id: 'FULL_DAY', label: 'Full Day', desc: 'Until 12 AM' },
   { id: 'CUSTOM', label: 'Custom Timing', desc: 'Pick date & hours' },
 ];
-
 const formatTimeToAmPm = (d: Date): string => {
   return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 };
-
 const parseTimeToDate = (timeStr?: string, baseDateKey?: string): Date => {
   const d = baseDateKey ? new Date(baseDateKey + 'T00:00:00') : new Date();
   if (!timeStr) return d;
@@ -94,7 +89,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
           <Text className="text-sm font-bold text-foreground">
             {t('guest_invite_title', 'Guest Invitation Details')}
           </Text>
-          <Text variant="muted" className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+          <Text variant="muted" className="text-xs text-muted-foreground mt-0.5 leading-snug">
             {t('guest_invite_sub', 'Pre-approve individual friends or relatives for seamless entry.')}
           </Text>
         </View>

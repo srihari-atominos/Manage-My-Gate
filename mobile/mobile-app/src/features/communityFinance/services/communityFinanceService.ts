@@ -1,12 +1,65 @@
 import apiClient from '../../../services/apiClient';
 import {
+  type MonthlyReportSettings,
+  type MonthlyReportAdmin,
+  type TodaySummary,
+  type CollectionGrid,
+  type OverdueHome,
+  type BulkReminderResult,
   type DashboardData,
   type TransactionsResponse,
   type NormalizedTransaction,
   type ExportFormat,
 } from '../types';
 
+/** Accept either the raw axios response or the already-unwrapped body, and return the `data` payload. */
+const unwrap = (response: any) => {
+  let p = response;
+  for (let i = 0; i < 2; i += 1) {
+    if (p && typeof p === 'object' && !Array.isArray(p) && 'data' in p && ('success' in p || 'status' in p || 'headers' in p)) {
+      p = p.data;
+    }
+  }
+  return p;
+};
+
 class CommunityFinanceService {
+  /** Plain-language summary for the admin's "Today" card. */
+  async fetchToday(): Promise<TodaySummary> {
+    return unwrap(await apiClient.get('/community-finance/today')) as TodaySummary;
+  }
+
+  /** Homes by months, with a status per cell. */
+  async fetchCollectionGrid(months = 6): Promise<CollectionGrid> {
+    return unwrap(await apiClient.get('/community-finance/collection-grid', { params: { months } })) as CollectionGrid;
+  }
+
+  /** Overdue homes, each with a ready-made reminder message. */
+  async fetchOverdueHomes(): Promise<OverdueHome[]> {
+    const data = unwrap(await apiClient.get('/community-finance/overdue-homes'));
+    return Array.isArray(data) ? data : [];
+  }
+
+  /** Who gets the automatic monthly report and what it contains. */
+  async fetchMonthlyReportSettings(): Promise<{ settings: MonthlyReportSettings; admins: MonthlyReportAdmin[] }> {
+    return unwrap(await apiClient.get('/community-finance/monthly-report/settings')) as any;
+  }
+
+  async saveMonthlyReportSettings(settings: Partial<MonthlyReportSettings>): Promise<MonthlyReportSettings> {
+    const data: any = unwrap(await apiClient.put('/community-finance/monthly-report/settings', settings));
+    return data.settings as MonthlyReportSettings;
+  }
+
+  /** Emails last month's report to the signed-in admin only (does not email the committee). */
+  async sendMonthlyReportPreview(): Promise<{ status: string; recipients?: number; month?: string }> {
+    return unwrap(await apiClient.post('/community-finance/monthly-report/send')) as any;
+  }
+
+  /** Send the in-app reminder to every overdue home (homes reminded in the last 24h are skipped). */
+  async remindAllOverdue(): Promise<BulkReminderResult> {
+    return unwrap(await apiClient.post('/community-finance/reminders/overdue')) as BulkReminderResult;
+  }
+
   /**
    * Fetch comprehensive community finance dashboard metrics
    */
@@ -45,6 +98,8 @@ class CommunityFinanceService {
     page?: number;
     limit?: number;
     search?: string;
+    minAmount?: number;
+    maxAmount?: number;
     timezone?: string;
     includeLiabilities?: boolean;
   }): Promise<TransactionsResponse> {
@@ -59,6 +114,8 @@ class CommunityFinanceService {
     if (params.startDate) cleanParams.startDate = params.startDate;
     if (params.endDate) cleanParams.endDate = params.endDate;
     if (params.search && params.search.trim()) cleanParams.search = params.search.trim();
+    if (params.minAmount !== undefined) cleanParams.minAmount = params.minAmount;
+    if (params.maxAmount !== undefined) cleanParams.maxAmount = params.maxAmount;
     if (params.includeLiabilities) cleanParams.includeLiabilities = 'true';
 
     try {

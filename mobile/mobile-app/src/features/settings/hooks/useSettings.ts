@@ -25,6 +25,15 @@ export interface AppPreferences {
 
 let globalThemeMode: ThemeMode = 'light';
 const themeListeners = new Set<(mode: ThemeMode) => void>();
+let settingsRestorePromise: Promise<void> | null = null;
+let cachedPreferences: AppPreferences = {
+  gateAlerts: true,
+  maintenanceNotices: true,
+  communityPolls: true,
+  emergencyBroadcasts: true,
+  biometricUnlock: true,
+  requireGateApprovalPin: false,
+};
 
 
 let restorePromise: Promise<void> | null = null;
@@ -66,7 +75,7 @@ async function restoreSettingsOnce(): Promise<void> {
 }
 
 export const useSettings = () => {
-  const { user } = useAuth();
+  const user = useAuth().user;
   const userId = user?.id || (user as any)?._id;
   const systemRNTheme = useRNColorScheme();
   const { colorScheme, setColorScheme } = useColorScheme();
@@ -86,14 +95,7 @@ export const useSettings = () => {
     };
   }, []);
 
-  const [preferences, setPreferences] = useState<AppPreferences>({
-    gateAlerts: true,
-    maintenanceNotices: true,
-    communityPolls: true,
-    emergencyBroadcasts: true,
-    biometricUnlock: true,
-    requireGateApprovalPin: false,
-  });
+  const [preferences, setPreferences] = useState<AppPreferences>(cachedPreferences);
 
   // Restore saved theme mode, language & preferences. This is shared by every screen that calls
   // useSettings (the header, Settings, ...), so it runs once per app session. Re-running it on

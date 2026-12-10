@@ -25,7 +25,7 @@ export class AmenityResourceController {
       const orgId = req.tenant.orgId;
       const page = Number(req.query.page) || 1;
       const limit = Math.min(100, Number(req.query.limit) || 10);
-      const { facilityId, resourceType, isActive } = req.query;
+      const { facilityId, resourceType, isActive, isSerializedAsset } = req.query;
 
       const result = await amenityResourceService.listResources({
         orgId,
@@ -34,6 +34,7 @@ export class AmenityResourceController {
         facilityId,
         resourceType,
         isActive: isActive !== undefined ? isActive === 'true' : undefined,
+        isSerializedAsset: isSerializedAsset !== undefined ? isSerializedAsset === 'true' : undefined,
       });
 
       return res.success(result, 'Resources retrieved successfully');

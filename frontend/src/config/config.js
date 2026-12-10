@@ -41,7 +41,7 @@ export const config = {
   playStoreUrl:
     env.VITE_PLAY_STORE_URL ||
     'https://play.google.com/store/apps/details?id=com.atominosconsulting.nahom',
-  customScheme: env.VITE_MOBILE_CUSTOM_SCHEME || 'managemygate',
+  customScheme: env.VITE_MOBILE_CUSTOM_SCHEME || 'nahom',
 }
 
 export default config

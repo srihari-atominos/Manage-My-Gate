@@ -3,6 +3,7 @@ import { View, FlatList, RefreshControl, ScrollView, TouchableOpacity, Alert } f
 import { useRouter } from '@/src/utils/safeRouter';
 import { Users, Mail, UserPlus } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
@@ -31,6 +32,7 @@ import { enter, EnterView, sizes, useResponsive, useTheme } from '@/lib/theme';
 import Animated from 'react-native-reanimated';
 
 export default function UserManagementScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();

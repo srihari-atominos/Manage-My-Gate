@@ -1,3 +1,4 @@
+import { isGateOfflineNow, useOfflineGate } from '@/src/features/visitor/offline/useOfflineGate';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -18,6 +19,9 @@ import { ScanResultSheet, ScanResultData } from '@/components/hardware/ScanResul
 import { VisitorPassDetailsModal } from '@/src/features/visitor/components/VisitorPassDetailsModal';
 import { GuardInitiateWalkInModal } from '@/src/features/visitor/components/guard/GuardInitiateWalkInModal';
 import { GuardQRScannerModal } from '@/src/features/visitor/components/guard/GuardQRScannerModal';
+import { StaffFaceScanModal } from '@/src/features/staff/components/StaffFaceScanModal';
+import { VisitorFaceVerifyModal } from '@/src/features/visitor/components/guard/VisitorFaceVerifyModal';
+import { GateFaceScanModal } from '@/src/features/visitor/components/guard/GateFaceScanModal';
 import { InsideVisitorsView } from '@/src/features/visitor/components/guard/InsideVisitorsView';
 import { GuardWalkInStatusView } from '@/src/features/visitor/components/guard/GuardWalkInStatusView';
 import { GuardVillaDirectoryView } from '@/src/features/visitor/components/guard/GuardVillaDirectoryView';
@@ -40,6 +44,7 @@ import {
   Maximize2,
   Minimize2,
   Camera,
+  ScanFace,
 } from 'lucide-react-native';
 import { parseAndValidateAppBarcode } from '@/src/utils/appBarcodeProtocol';
 import { useTranslation } from '@/src/utils/i18n';
@@ -56,12 +61,13 @@ export default function GateConsoleScreen() {
   ];
   const activeOrgId = useSelector(selectActiveOrgId);
   const authUser = useSelector(selectAuthUser);
-  const hasGateAccess = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:guard' }, authUser);
+  const hasGateAccess = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:gate_console' }, authUser);
   if (authUser && !hasGateAccess) {
     return <Redirect href="/(resident)/dashboard" />;
   }
   const {
     passes,
+    fetchPasses,
     activePass,
     setActivePass,
     activeVisitors,
@@ -73,6 +79,8 @@ export default function GateConsoleScreen() {
     processPreApproved,
     checkoutVisitor,
   } = useVisitorPass();
+  // Offline gate mode: verify against the saved pass list and queue entries when the server is unreachable.
+  const offlineGate = useOfflineGate(activeOrgId);
 
   const [passCode, setPassCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -90,6 +98,15 @@ export default function GateConsoleScreen() {
   const [groupAdmitAllowed, setGroupAdmitAllowed] = useState(true);
   const [walkInModalOpen, setWalkInModalOpen] = useState(false);
   const [qrScannerOpen, setQrScannerOpen] = useState(false);
+  const [faceScannerOpen, setFaceScannerOpen] = useState(false);
+  const [visitorFaceVerifyOpen, setVisitorFaceVerifyOpen] = useState(false);
+  const [visitorFacePickerOpen, setVisitorFacePickerOpen] = useState(false);
+  const [visitorFaceFilter, setVisitorFaceFilter] = useState('');
+  const [selectedFacePass, setSelectedFacePass] = useState<{
+    passId: string;
+    code?: string;
+    visitorName?: string;
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<'CONSOLE' | 'WALK_INS' | 'INSIDE' | 'DIRECTORY'>('CONSOLE');
   const [walkInLoading, setWalkInLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -126,6 +143,12 @@ export default function GateConsoleScreen() {
     }
   }, [loadData, activeOrgId]);
 
+  // The face-check picker lists passes from the store, which this screen doesn't otherwise load.
+  useEffect(() => {
+    if (!visitorFacePickerOpen || !activeOrgId) return;
+    fetchPasses({ orgId: activeOrgId, limit: 100, statuses: 'PENDING,ACTIVE' });
+  }, [visitorFacePickerOpen, activeOrgId, fetchPasses]);
+
   const extractCodeFromRaw = (raw: string): string => {
     let text = (raw || '').trim();
     if (text.startsWith('{') && text.endsWith('}')) {
@@ -148,6 +171,45 @@ export default function GateConsoleScreen() {
   };
 
   const isStaffResult = scanResult?.passType === 'STAFF';
+
+  /** Shows the result of checking a code against the saved pass list (offline gate mode). */
+  const showOfflineResult = async (cleanCode: string, raw: string) => {
+    const found = await offlineGate.lookupOffline(cleanCode);
+    setLoading(false);
+    // Probe the server in the background: if it answers, the gate leaves offline mode by itself.
+    void offlineGate.refresh();
+    if (found.kind === 'no_list') {
+      setStatusMessage(
+        'No connection and no recent pass list on this phone. Call the resident or the office to confirm this visitor.'
+      );
+      return;
+    }
+    const savedTime = new Date(found.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (found.kind === 'not_found') {
+      setStatusMessage(`Offline: no pass "${raw}" in the list saved at ${savedTime}. Call the resident to confirm.`);
+      return;
+    }
+    const { pass, failure } = found;
+    setIsInsideAction(false);
+    setActiveLogId(null);
+    setGroupCheckoutLogId(null);
+    setGroupAdmitAllowed(true);
+    setScanResult({
+      success: false,
+      status: failure ? 'REJECTED' : 'PENDING',
+      statusLabel: failure ? 'OFFLINE · NOT VALID' : 'VERIFIED OFFLINE',
+      title: failure ? 'Pass not valid (offline check)' : 'Pass verified offline',
+      message: failure
+        ? failure
+        : `Checked against the pass list saved at ${savedTime}. Passes cancelled after that time cannot be detected offline. The entry will be sent to the server when the connection returns.`,
+      visitorName: pass.visitorName || 'Guest Visitor',
+      passType: pass.passType || 'GUEST',
+      bookingReference: pass.codes[0] || cleanCode,
+      validityWindow: `${new Date(pass.validity.startDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })} - ${new Date(pass.validity.endDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`,
+      metadata: { passId: pass.passId, code: pass.codes[0] || cleanCode, offline: '1' },
+    });
+    setScanResultSheetOpen(true);
+  };
 
   const handleVerifyPass = async (codeToVerify?: string) => {
     const raw = (codeToVerify || passCode).trim();
@@ -251,6 +313,12 @@ export default function GateConsoleScreen() {
     setLoading(true);
     setStatusMessage(null);
 
+    // No connection to the server: skip the online lookups (each would wait for a timeout).
+    if (isGateOfflineNow()) {
+      await showOfflineResult(cleanCode, raw);
+      return;
+    }
+
     let passData: any = null;
 
     try {
@@ -298,6 +366,12 @@ export default function GateConsoleScreen() {
       if (matched) {
         passData = matched;
       }
+    }
+
+    // The connection dropped during the lookups: fall back to the saved list.
+    if (!(passData && (passData._id || passData.visitorName || passData.visitorDetails)) && isGateOfflineNow()) {
+      await showOfflineResult(cleanCode, raw);
+      return;
     }
 
     setLoading(false);
@@ -508,13 +582,36 @@ export default function GateConsoleScreen() {
     }
 
     setAdmitLoading(true);
+    const gateName = t('default_gate_name', 'Main gate');
+    const admitOffline = async (passId: string) => {
+      await offlineGate.admitOffline({ passId, gateName });
+      setScanResultSheetOpen(false);
+      setPassCode('');
+      setStatusMessage(
+        `Visitor ${scanResult.visitorName || ''} admitted offline. The entry will be sent when the connection returns.`
+      );
+    };
     try {
-      await processPreApproved({
-        passId: scanResult.metadata?.passId,
-        code: scanResult.metadata?.code || scanResult.bookingReference,
-        orgId: activeOrgId,
-        gateName: t('default_gate_name', 'Main gate'),
-      });
+      if (scanResult.metadata?.offline === '1' && scanResult.metadata?.passId) {
+        await admitOffline(scanResult.metadata.passId);
+        return;
+      }
+      try {
+        await processPreApproved({
+          passId: scanResult.metadata?.passId,
+          code: scanResult.metadata?.code || scanResult.bookingReference,
+          orgId: activeOrgId,
+          gateName,
+        });
+      } catch (onlineErr) {
+        // The pass was already verified online; if only the connection failed, save the entry for later.
+        const passId = scanResult.metadata?.passId;
+        if (passId && isGateOfflineNow()) {
+          await admitOffline(passId);
+          return;
+        }
+        throw onlineErr;
+      }
 
       setScanResultSheetOpen(false);
       setPassCode('');
@@ -854,6 +951,8 @@ export default function GateConsoleScreen() {
             ? t('staff_check_out', 'Check Out')
             : groupCheckoutLogId
             ? t('gate_check_out', 'Gate Check-Out')
+            : !isInsideAction && scanResult?.metadata?.passId
+            ? t('verify_visitor_face', 'Verify Visitor Face')
             : undefined
         }
         onExtraAction={
@@ -861,6 +960,11 @@ export default function GateConsoleScreen() {
             ? () => handleStaffAttendanceAction('EXIT')
             : groupCheckoutLogId
             ? handleCheckOutFromConsole
+            : !isInsideAction && scanResult?.metadata?.passId
+            ? () => {
+                setScanResultSheetOpen(false);
+                setVisitorFaceVerifyOpen(true);
+              }
             : undefined
         }
         extraActionDisabled={isStaffResult && !staffScan?.lookup.canCheckOut}
@@ -890,6 +994,109 @@ export default function GateConsoleScreen() {
         onScanCode={(code) => {
           setPassCode(code);
           handleVerifyPass(code);
+        }}
+      />
+
+      {/* Unified Gate Face Scan Modal (Visitors + Staff) */}
+      <GateFaceScanModal
+        visible={faceScannerOpen}
+        onClose={() => setFaceScannerOpen(false)}
+        onAdmitVisitor={async ({ passId, code, faceVerificationToken }) => {
+          await processPreApproved({
+            passId,
+            code,
+            orgId: activeOrgId,
+            gateName: t('default_gate_name', 'Main gate'),
+            faceVerificationToken,
+          });
+          loadData();
+        }}
+        onCheckoutVisitor={async (logId) => {
+          await checkoutVisitor(logId);
+          loadData();
+        }}
+        onStaffAttendanceRecorded={() => loadData()}
+        onFallbackToQr={() => {
+          setFaceScannerOpen(false);
+          setQrScannerOpen(true);
+        }}
+      />
+
+      {/* 1-to-1 Visitor Pass Face Verification Picker */}
+      <BottomSheet
+        visible={visitorFacePickerOpen}
+        onClose={() => setVisitorFacePickerOpen(false)}
+        title={t('select_visitor_pass_face', 'Select Visitor Pass for Face Check')}
+      >
+        <View className="px-4 pb-6 gap-3">
+          <TextInput
+            value={visitorFaceFilter}
+            onChangeText={setVisitorFaceFilter}
+            placeholder={t('search_pass_or_visitor', 'Search visitor name or pass code...')}
+          />
+          <ScrollView className="max-h-72" showsVerticalScrollIndicator={false}>
+            <View className="gap-2">
+              {(Array.isArray(passes) ? passes : [])
+                .filter((p: any) => ['ACTIVE', 'PENDING'].includes(String(p?.status || '').toUpperCase()))
+                .filter((p: any) => {
+                  const q = visitorFaceFilter.trim().toLowerCase();
+                  if (!q) return true;
+                  const name = String(p?.visitorDetails?.name || p?.visitorName || '').toLowerCase();
+                  const code = String(p?.shortKey || p?.code || '').toLowerCase();
+                  return name.includes(q) || code.includes(q);
+                })
+                .slice(0, 15)
+                .map((p: any) => {
+                  const pid = p?._id || p?.id;
+                  const pName = p?.visitorDetails?.name || p?.visitorName || 'Guest Visitor';
+                  const pCode = p?.shortKey || p?.code || String(pid).slice(-6).toUpperCase();
+                  return (
+                    <TouchableOpacity
+                      key={pid}
+                      onPress={() => {
+                        setSelectedFacePass({ passId: pid, code: pCode, visitorName: pName });
+                        setVisitorFacePickerOpen(false);
+                        setVisitorFaceVerifyOpen(true);
+                      }}
+                      className="p-3 rounded-xl bg-card border border-border flex-row items-center justify-between active:bg-secondary/60"
+                    >
+                      <View className="flex-1 min-w-0">
+                        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+                          {pName}
+                        </Text>
+                        <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+                          {p?.passType || 'GUEST'} • {pCode}
+                        </Text>
+                      </View>
+                      <ScanFace size={18} className="text-primary shrink-0 ms-2" />
+                    </TouchableOpacity>
+                  );
+                })}
+            </View>
+          </ScrollView>
+        </View>
+      </BottomSheet>
+
+      {/* 1-to-1 Visitor Pass Face Verification Modal */}
+      <VisitorFaceVerifyModal
+        visible={visitorFaceVerifyOpen}
+        passId={selectedFacePass?.passId || scanResult?.metadata?.passId || null}
+        visitorName={selectedFacePass?.visitorName || scanResult?.visitorName}
+        onClose={() => {
+          setVisitorFaceVerifyOpen(false);
+          setSelectedFacePass(null);
+        }}
+        onVerifiedAdmit={async (faceVerificationToken) => {
+          const targetPassId = selectedFacePass?.passId || scanResult?.metadata?.passId;
+          const targetCode = selectedFacePass?.code || scanResult?.metadata?.code || scanResult?.bookingReference;
+          await processPreApproved({
+            passId: targetPassId,
+            code: targetCode,
+            orgId: activeOrgId,
+            gateName: t('default_gate_name', 'Main gate'),
+            faceVerificationToken,
+          });
+          loadData();
         }}
       />
 

@@ -107,100 +107,112 @@ function toDate(year, month, day) {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+// Labels naming the purchase itself, any date label, dates that are never the purchase date, and last-resort dates.
+const PURCHASE_DATE_LABEL = /\b(?:issue|invoice|inv|bill|receipt|txn|transaction|transfer|payment|order|purchase|sale|value)\s*\.?\s*(?:date|dt)\b|\bdate\s*(?:&|and)\s*time\b/i;
+const DATE_LABEL = /\b(?:date|dated|dt)\b|தேதி|दिनांक|\btariqh?\b/i;
+const NEVER_PURCHASE_DATE = /\b(?:mfg|mfd|manufactur\w*|exp|expiry|expires|best\s*before|use\s*by|valid|validity|fssai|reg|regd|registration|dob|birth|warranty|since|estd?|established)\b/i;
+const SECONDARY_DATE = /\b(?:due|delivery)\b/i;
+const INDIAN_RECEIPT = /₹|\brs\.?\s*\d|\brs\b\.?|\binr\b|\bgstin\b|\b[cs]gst\b|\bupi\b|\+91|\bfssai\b|[\u0B80-\u0BFF\u0900-\u097F]/i;
+
+/** Repairs what OCR commonly does to dates: O/0 and l/1 swaps, and spaces around the separators. */
+const normalizeDateText = (value) =>
+  String(value)
+    .replace(
+      /(?<![A-Za-z\d])[\dOoIl|]{1,2} ?[-/.] ?[\dOoIl|]{1,2} ?[-/.] ?(?:2[\dOoIl|]{3}|[\dOoIl|]{2})/g,
+      (token) => (/\d/.test(token) ? token.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/ /g, '') : token)
+    )
+    .replace(/\b0ct\b/gi, 'Oct')
+    .replace(/\bN0v\b/gi, 'Nov');
+
+const isFutureDate = (iso, now) => new Date(`${iso}T00:00:00Z`).getTime() > now.getTime() + 24 * 60 * 60 * 1000;
+
+/** Every readable date in one piece of text, in the order printed. */
+function findDates(text, { dayFirst = false, labelled = false, now = new Date() } = {}) {
+  const value = normalizeDateText(text);
+  const found = [];
+  const add = (match, iso) => {
+    const index = match.index;
+    const end = index + match[0].length;
+    if (iso && !found.some((f) => index < f.end && end > f.index)) found.push({ index, end, iso, value });
+  };
+
+  // ISO: YYYY-MM-DD, also when followed by a time (2026-11-21T10:22)
+  for (const m of value.matchAll(/(?<!\d)(20\d{2})([-/.])(\d{1,2})\2(\d{1,2})(?!\d)/g)) add(m, toDate(m[1], m[3], m[4]));
+
+  // Named month: 21 Nov 2026, 21st November, 21-Nov-26, 21 Nov'26
+  for (const m of value.matchAll(/(?<!\d)(\d{1,2})\s*(?:st|nd|rd|th)?[ ,./-]*([a-z]{3,9})[ ,./'’-]*(20\d{2}(?!\d)|\d{2}(?![\d:]))/gi)) {
+    const month = monthNumbers[m[2].toLowerCase()];
+    if (month) add(m, toDate(m[3], month, m[1]));
+  }
+  // Month first: Nov 21, 2026
+  for (const m of value.matchAll(/\b([a-z]{3,9})[ ,./-]+(\d{1,2})(?:st|nd|rd|th)?[ ,./'’-]+(20\d{2}(?!\d)|\d{2}(?![\d:]))/gi)) {
+    const month = monthNumbers[m[1].toLowerCase()];
+    if (month) add(m, toDate(m[3], month, m[2]));
+  }
+
+  // Numeric, with one consistent separator. Text may be glued on: 21/11/202610:22
+  for (const m of value.matchAll(/(?<!\d)(?<!\d[,])(\d{1,2})([-/.])(\d{1,2})\2(20\d{2}(?=\D|$|\d{1,2}:\d{2})|\d{2}(?![\d:]))/g)) {
+    const first = Number(m[1]);
+    const second = Number(m[3]);
+    if (first > 12 && second <= 12) add(m, toDate(m[4], second, first));
+    else if (second > 12 && first <= 12) add(m, toDate(m[4], first, second));
+    else if (first === second) add(m, toDate(m[4], second, first));
+    // Both could be the month. Read day-first only for an Indian receipt or a labelled date; otherwise ask the user.
+    else if (dayFirst || labelled || DATE_LABEL.test(value.slice(Math.max(0, m.index - 30), m.index))) add(m, toDate(m[4], second, first));
+  }
+
+  // Payment screenshots often omit the year: "2 Dec, 9:41 AM" or "9:41 AM on 2 Dec"
+  const noYear = [
+    ...[...value.matchAll(/(?<!\d)(\d{1,2})\s+([a-z]{3,9})\.?,?\s*(?:at\s+|[•·|-]\s*)?\d{1,2}:\d{2}/gi)],
+    ...[...value.matchAll(/\d{1,2}:\d{2}\s*(?:[ap]\.?m\.?)?\s*(?:on|,|•|·)\s*(\d{1,2})\s+([a-z]{3,9})\b(?!\s*,?\s*\d{2})/gi)],
+  ];
+  for (const m of noYear) {
+    const month = monthNumbers[m[2].toLowerCase()];
+    if (!month) continue;
+    let iso = toDate(now.getUTCFullYear(), month, m[1]);
+    if (iso && isFutureDate(iso, now)) iso = toDate(now.getUTCFullYear() - 1, month, m[1]);
+    add(m, iso);
+  }
+
+  return found.sort((a, b) => a.index - b.index);
+}
+
+/** First date in the text. Ambiguous numeric dates return null unless labelled or known to be day-first. */
+export const dateFrom = (text = '', options = {}) => findDates(text, options)[0]?.iso ?? null;
+
 /**
- * Context-aware date extraction:
- * Supports ISO, named month (day first and month first), and numeric DD/MM/YYYY.
- * Enforces rule: Unlabelled numeric dates with ambiguous day and month (both <= 12 and d1 !== d2)
- * MUST return null so the user is prompted to confirm the date.
+ * The purchase date of a receipt. Receipts carry several dates, so each is scored by the words printed with it:
+ * bill/invoice date, then any "Date" label, then a date with a time, then a bare date. Manufacturing, expiry and
+ * registration dates are never used; due and delivery dates only when nothing else exists.
  */
-export const dateFrom = (text = '') => {
-  const value = String(text);
+export function receiptDateFrom(lines, text, { now = new Date() } = {}) {
+  const dayFirst = INDIAN_RECEIPT.test(String(text));
+  let best = null;
 
-  // ISO: YYYY-MM-DD or YYYY/MM/DD
-  const iso = value.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/);
-  if (iso) return toDate(iso[1], iso[2], iso[3]);
+  lines.forEach((line, lineIndex) => {
+    const previous = lineIndex > 0 ? normalizeDateText(lines[lineIndex - 1]) : '';
+    // A label printed on its own line above the value ("Bill Date" / "15/11/2026")
+    const carried = previous && !/\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}/.test(previous) && (DATE_LABEL.test(previous) || NEVER_PURCHASE_DATE.test(previous)) ? previous : '';
+    let previousEnd = 0;
 
-  // Named Day First: e.g. 21-Oct-2026, 21 Oct 2026, 21st October, 2026, 21-Oct-26
-  const namedDayFirst = value.match(
-    /\b(\d{1,2})\s*(?:st|nd|rd|th)?[ ,./-]+([a-z]{3,9})[ ,./-]+(20\d{2}|\d{2})\b/i
-  );
-  if (namedDayFirst && monthNumbers[namedDayFirst[2].toLowerCase()]) {
-    return toDate(
-      namedDayFirst[3],
-      monthNumbers[namedDayFirst[2].toLowerCase()],
-      namedDayFirst[1]
-    );
-  }
+    for (const date of findDates(line, { dayFirst, labelled: DATE_LABEL.test(carried), now })) {
+      let context = date.value.slice(previousEnd, date.index);
+      previousEnd = date.end;
+      if (!/[a-z\u0B80-\u0BFF\u0900-\u097F]{2}/i.test(context)) context = `${carried} ${context}`;
 
-  // Named Month First: e.g. Jul 14, 2022 or October 21 2026
-  const namedMonthFirst = value.match(
-    /\b([a-z]{3,9})[ ,./-]+(\d{1,2})(?:st|nd|rd|th)?(?:[ ,]+|[ ,./-]+)(20\d{2}|\d{2})\b/i
-  );
-  if (namedMonthFirst && monthNumbers[namedMonthFirst[1].toLowerCase()]) {
-    return toDate(
-      namedMonthFirst[3],
-      monthNumbers[namedMonthFirst[1].toLowerCase()],
-      namedMonthFirst[2]
-    );
-  }
+      if (NEVER_PURCHASE_DATE.test(context)) continue;
+      let score = 1;
+      if (SECONDARY_DATE.test(context)) score = 0;
+      else if (PURCHASE_DATE_LABEL.test(context)) score = 4;
+      else if (DATE_LABEL.test(context)) score = 3;
+      else if (/\d{1,2}:\d{2}/.test(date.value)) score = 2;
+      if (isFutureDate(date.iso, now)) score -= 5;
 
-  // Numeric: DD/MM/YYYY or DD-MM-YYYY or DD.MM.YYYY
-  const numeric = value.match(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2}|\d{2})\b/);
-  if (!numeric) return null;
+      if (!best || score > best.score) best = { iso: date.iso, score };
+    }
+  });
 
-  const d1 = Number(numeric[1]);
-  const d2 = Number(numeric[2]);
-  const yr = Number(numeric[3]);
-
-  // Check if accompanied by a date label (e.g. Date: 10/11/2026)
-  const isLabelled = /\b(?:invoice\s*|bill\s*|receipt\s*|issue\s*|txn\s*)?date\b|\bdated\b|\bதேதி\b|\bदिनांक\b|\btariqh?\b/i.test(
-    value.slice(Math.max(0, numeric.index - 30), numeric.index + numeric[0].length)
-  );
-
-  // If d1 > 12, it cannot be a month, so it must be DD/MM/YYYY
-  if (d1 > 12 && d2 <= 12) {
-    return toDate(yr, d2, d1);
-  }
-
-  // If d2 > 12, it must be MM/DD/YYYY
-  if (d2 > 12 && d1 <= 12) {
-    return toDate(yr, d1, d2);
-  }
-
-  // If d1 and d2 are identical (e.g. 05/05/2026), format is unambiguous
-  if (d1 <= 12 && d2 <= 12 && d1 === d2) {
-    return toDate(yr, d2, d1);
-  }
-
-  // If labelled in Indian receipt context, treat as DD/MM/YYYY
-  if (isLabelled && d1 <= 31 && d2 <= 12) {
-    return toDate(yr, d2, d1);
-  }
-
-  // If unlabelled and both d1 <= 12 and d2 <= 12 with d1 !== d2, it is AMBIGUOUS.
-  // Rule: Do not assume an ambiguous date format without a defined rule. Request user confirmation.
-  return null;
-};
-
-// Invoices often print both an issue date and a due date; the transaction belongs to the issue date.
-export function receiptDateFrom(lines, text) {
-  const labelled = lines.find((line) =>
-    /\b(?:issue|invoice|bill|receipt|txn|transfer|payment|value)?\s*date\b|\bdate\s*(?:&|and)\s*time\b|\bdated\b|\bதேதி\b|\bदिनांक\b/i.test(line) &&
-    !/\bdue\b/i.test(line) &&
-    dateFrom(line)
-  );
-  if (labelled) return dateFrom(labelled);
-
-  // Check each individual line for an unlabelled date (e.g. "22 Oct 2026, 3:45 PM" in GPay)
-  const lineDate = lines
-    .filter((line) => !/\bdue\b/i.test(line))
-    .map((line) => dateFrom(line))
-    .find(Boolean);
-  if (lineDate) return lineDate;
-
-  const twoDates = /\d[-/.]\d{1,2}[-/.]\d{2,4}.*\d[-/.]\d{1,2}[-/.]\d{2,4}/;
-  const withoutDue = lines.filter((line) => !/\bdue\b/i.test(line) || twoDates.test(line));
-  return dateFrom(withoutDue.join('\n')) ?? dateFrom(text);
+  return best?.iso ?? null;
 }
 
 export const isSummaryLine = (line) =>

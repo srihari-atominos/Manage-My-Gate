@@ -39,7 +39,7 @@ export const useAdminVisitor = () => {
   }, [dispatch, activeOrgId]);
 
   const addToBlacklist = useCallback(
-    (payload: { visitorName: string; phone?: string; idProofNumber?: string; reason: string }) => {
+    (payload: { visitorName: string; phone?: string; idProofNumber?: string; reason: string; photo?: any }) => {
       if (!activeOrgId) return;
       return dispatch(addBlacklistEntry({ orgId: activeOrgId, ...payload }));
     },

@@ -43,10 +43,11 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
   const targetVersionLabel = `v${targetVersion}`;
 
   return (
-    <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
+    <Modal
+      supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={visible}
       animationType="fade"
-      transparent={false}
+      transparent
       onRequestClose={() => {}}
     >
       <ScrollView
@@ -109,7 +110,7 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
           )}
 
           {/* Action CTAs */}
-          <View className="w-full gap-3">
+          <View className="w-full gap-2.5">
             <Button
               variant="default"
               size="lg"

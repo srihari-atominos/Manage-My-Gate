@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import PlatformQuote from './platformQuote.model.js';
 import QuoteTimeline from './quoteTimeline.model.js';
 import QuoteApproval from './quoteApproval.model.js';

@@ -58,7 +58,7 @@ import { parseBackendError } from '@/src/utils/validation';
 import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { storage } from '@/src/utils/storage';
 import { setPendingInviteToken, getPendingInviteToken, clearPendingInviteToken } from '@/src/features/auth/utils/inviteContext';
-import { hasActiveCommunity } from '@/src/features/auth/utils/landing';
+import { hasActiveCommunity, resolveHomeRoute } from '@/src/features/auth/utils/landing';
 import { useDispatch, useSelector } from 'react-redux';
 import { clearPendingRoute } from '@/src/features/notification/store/notificationSlice';
 import { useTranslation } from '@/src/utils/i18n';
@@ -172,7 +172,7 @@ export default function LoginScreen() {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   
-  const { user, requestOtp, verifyOtp, error, isAuthenticated, otpSent, clearStatus, acceptInvitation } = useAuth();
+  const { user, requestOtp, verifyOtp, error, isAuthenticated, otpSent, clearStatus, acceptInvitation, invitationSelection } = useAuth();
   const network = useNetworkStatus();
   const deviceOffline = !network.isOnline;
   // Connectivity feedback is already presented once by the global, non-destructive status banner.
@@ -639,10 +639,15 @@ export default function LoginScreen() {
   }, [authMode]);
 
   React.useEffect(() => {
+    if (!isAuthenticated && invitationSelection?.pendingInvitations) {
+      router.replace('/(auth)/pending-invitations');
+    }
+  }, [isAuthenticated, invitationSelection]);
+
+  React.useEffect(() => {
     let isCancelled = false;
     const handleRedirect = async () => {
       if (isAuthenticated && !hasNavigatedRef.current) {
-        hasNavigatedRef.current = true;
         if (Platform.OS === 'web' && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
@@ -650,18 +655,23 @@ export default function LoginScreen() {
 
         const activeInviteToken = (params.inviteToken || params.token || (params as any).invite_token || getPendingInviteToken()) as string | undefined;
         clearPendingInviteToken();
+        let resolvedUser = user;
         if (activeInviteToken && !hasActiveCommunity(user)) {
           try {
-            await acceptInvitation(activeInviteToken);
+            const acceptResult: any = await acceptInvitation(activeInviteToken);
+            if (acceptResult?.payload?.user) {
+              resolvedUser = acceptResult.payload.user;
+            }
           } catch (e) {
             console.warn('Failed to accept invitation during login redirect:', e);
           }
         }
 
         if (!isCancelled) {
+          hasNavigatedRef.current = true;
           dispatch(clearPendingRoute());
           storage.removeItem('mobile_auth_intent');
-          router.replace('/(resident)');
+          router.replace(resolveHomeRoute(resolvedUser) as any);
         }
       } else if (!isAuthenticated) {
         hasNavigatedRef.current = false;
@@ -672,7 +682,7 @@ export default function LoginScreen() {
     return () => {
       isCancelled = true;
     };
-  }, [isAuthenticated, dispatch, params.inviteToken, params.token, (params as any).invite_token, acceptInvitation]);
+  }, [isAuthenticated, user, dispatch, params.inviteToken, params.token, (params as any).invite_token, acceptInvitation]);
 
   // Handle Changing Email or Phone (Reset OTP state to allow re-entering)
   const handleChangeEmailOrPhone = () => {

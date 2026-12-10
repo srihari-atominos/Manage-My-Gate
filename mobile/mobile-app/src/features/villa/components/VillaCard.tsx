@@ -11,7 +11,7 @@ import { useTranslation } from '@/src/utils/i18n';
 interface VillaCardProps {
   villa: Villa;
   onPress: (villa: Villa) => void;
-  onEdit: (villa: Villa) => void;
+  onEdit?: (villa: Villa) => void;
   className?: string;
 }
 
@@ -54,7 +54,12 @@ export const VillaCard: React.FC<VillaCardProps> = ({
   const areaVal = villa.floorAreaSqFt || villa.squareFeetArea;
   const areaText = areaVal ? `${areaVal} sq.ft` : undefined;
 
-  const subtitleText = [blockText, floorText, areaText].filter(Boolean).join(' ? ');
+  const subtitleText = [blockText, floorText, areaText].filter(Boolean).join(' • ');
+  // Avoid "Unit Unit 5" when the stored number already carries the prefix.
+  const rawUnit = String(villa.unitNumber || '').trim();
+  const unitTitle = rawUnit.toLowerCase().startsWith('unit')
+    ? rawUnit
+    : `${t('unit_label', 'Unit')} ${rawUnit}`;
   const primaryResName = villa.primaryResident?.name || villa.primaryResident?.email;
 
   return (
@@ -68,7 +73,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
 
           <View className="min-w-0 flex-1">
             <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
-              {t('unit_label', 'Unit')} {villa.unitNumber}
+              {unitTitle}
             </Text>
 
             <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
@@ -129,15 +134,17 @@ export const VillaCard: React.FC<VillaCardProps> = ({
           {t('view_details', 'View Details')}
         </Button>
 
-        <Button
-          variant="default"
-          size="sm"
-          leftIcon={Edit2}
-          onPress={() => onEdit(villa)}
-          className="flex-1"
-        >
-          {t('edit_unit', 'Edit Unit')}
-        </Button>
+        {onEdit ? (
+          <Button
+            variant="default"
+            size="sm"
+            leftIcon={Edit2}
+            onPress={() => onEdit(villa)}
+            className="flex-1"
+          >
+            {t('edit_unit', 'Edit Unit')}
+          </Button>
+        ) : null}
       </View>
     </View>
   );

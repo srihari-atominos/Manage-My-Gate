@@ -1,6 +1,9 @@
 import { body, param, query } from 'express-validator';
 import { isNormalizablePhone, toE164OrSelf } from '../../utils/phone.utils.js';
 
+// Only a file our own visitor-photo upload produced: vis-<32 hex>.<jpg|jpeg|png|webp>.
+export const BLACKLIST_PHOTO_URL_PATTERN = /^\/uploads\/visitors\/vis-[a-f0-9]{32}\.(jpe?g|png|webp)$/i;
+
 export const createBlacklistRules = [
   body('orgId')
     .notEmpty()
@@ -24,7 +27,9 @@ export const createBlacklistRules = [
     .isLength({ max: 500 })
     .withMessage('Reason cannot exceed 500 characters'),
   body('phone')
-    .optional({ checkFalsy: true })
+    .notEmpty()
+    .withMessage('Phone number is required')
+    .bail()
     .isString()
     .withMessage('Phone must be a string')
     .trim()
@@ -42,7 +47,14 @@ export const createBlacklistRules = [
     .optional()
     .isString()
     .withMessage('Vehicle plate must be a string')
+    .trim(),
+  body('photoUrl')
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage('Photo must be an uploaded image path')
     .trim()
+    .matches(BLACKLIST_PHOTO_URL_PATTERN)
+    .withMessage('Photo must be one uploaded through the visitor photo upload')
 ];
 
 export const deleteBlacklistRules = [

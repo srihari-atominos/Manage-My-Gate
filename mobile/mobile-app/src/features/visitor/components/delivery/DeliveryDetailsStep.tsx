@@ -5,6 +5,7 @@ import { PressableScale } from '@/lib/theme';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Package, Hash, ShieldCheck, DoorOpen } from 'lucide-react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface DeliveryDetailsData {
   orderId: string;
@@ -24,7 +25,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
 }) => {
   const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView
+    <KeyboardAwareScrollView extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -122,6 +123,6 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
           onChangeText={(val) => onChange({ ...data, instructions: val })}
         />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

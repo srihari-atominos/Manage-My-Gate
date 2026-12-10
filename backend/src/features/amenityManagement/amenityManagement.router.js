@@ -9,6 +9,7 @@ import passRouter from './passes/amenityAccessPass.router.js';
 import maintenanceRouter from './maintenance/amenityMaintenanceBlock.router.js';
 import paymentRouter from './payments/amenityPayment.router.js';
 import settingsRouter from './settings/amenitySettings.router.js';
+import waitlistRouter from './waitlist/amenityWaitlist.router.js';
 import './payments/amenityPayment.listeners.js';
 
 const router = Router();
@@ -23,5 +24,6 @@ router.use('/passes', passRouter);
 router.use('/maintenance', maintenanceRouter);
 router.use('/payments', paymentRouter);
 router.use('/settings', settingsRouter);
+router.use('/waitlist', waitlistRouter);
 
 export default router;

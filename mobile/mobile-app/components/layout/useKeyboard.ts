@@ -13,6 +13,25 @@ export function useKeyboard(): KeyboardState {
   });
 
   useEffect(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.visualViewport) {
+      const vv = window.visualViewport;
+      const updateFromViewport = () => {
+        const heightDiff = Math.max(0, window.innerHeight - vv.height);
+        // Treat viewport shrink > 120px as an open virtual keyboard on mobile web
+        if (heightDiff > 120) {
+          setKeyboardState({ keyboardShown: true, keyboardHeight: heightDiff });
+        } else {
+          setKeyboardState({ keyboardShown: false, keyboardHeight: 0 });
+        }
+      };
+      vv.addEventListener('resize', updateFromViewport);
+      vv.addEventListener('scroll', updateFromViewport);
+      return () => {
+        vv.removeEventListener('resize', updateFromViewport);
+        vv.removeEventListener('scroll', updateFromViewport);
+      };
+    }
+
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
     const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
 

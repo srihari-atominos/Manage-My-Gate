@@ -21,7 +21,7 @@ visitorPassEvents.on('pass_created', async (pass) => {
     const io = safeGetIO();
     const passId = pass._id ? String(pass._id) : '';
     const orgId = pass.orgId ? String(pass.orgId) : null;
-    const createdById = pass.createdById ? String(pass.createdById) : null;
+    const createdById = pass.createdById ? String(pass.createdById?._id || pass.createdById) : null;
     const passType = String(pass.passType || 'GUEST').toUpperCase();
     const visitorName = pass.visitorDetails?.name || (pass.groupGuests && pass.groupGuests[0]?.name) || 'Visitor';
 
@@ -29,6 +29,9 @@ visitorPassEvents.on('pass_created', async (pass) => {
     if (io && orgId) {
       io.to(`org:${orgId}`).emit('visitor:pass_created', {
         passId,
+        orgId,
+        // Lets each phone skip the refetch when the pass is not its own (see useGlobalAppSocket).
+        createdById,
         passType: pass.passType,
         visitorName,
         shortKey: pass.shortKey,
@@ -93,12 +96,14 @@ visitorPassEvents.on('pass_revoked', async (pass) => {
     const io = safeGetIO();
     const passId = pass._id ? String(pass._id) : '';
     const orgId = pass.orgId ? String(pass.orgId) : null;
-    const createdById = pass.createdById ? String(pass.createdById) : null;
+    const createdById = pass.createdById ? String(pass.createdById?._id || pass.createdById) : null;
     const visitorName = pass.visitorDetails?.name || 'Visitor';
 
     if (io && orgId) {
       io.to(`org:${orgId}`).emit('visitor:pass_revoked', {
         passId,
+        orgId,
+        createdById,
         visitorName,
       });
     }
@@ -136,8 +141,11 @@ visitorPassEvents.on('pass_updated', async (pass) => {
     const orgId = pass.orgId ? String(pass.orgId) : null;
 
     if (io && orgId) {
+      const owner = pass.createdById?._id || pass.createdById;
       io.to(`org:${orgId}`).emit('visitor:pass_updated', {
         passId,
+        orgId,
+        createdById: owner ? String(owner) : null,
         status: pass.status,
         usedCount: pass.usedCount,
       });

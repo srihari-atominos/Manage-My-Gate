@@ -12,6 +12,7 @@ export interface RoleData {
   communityOnly?: boolean;
   permissions?: string[];
   integrationMappings?: Record<string, string>;
+  visitorConfig?: Record<string, any>;
   /** Active members holding this role. */
   memberCount?: number;
   /** Shared by every community (read-only for community admins). */

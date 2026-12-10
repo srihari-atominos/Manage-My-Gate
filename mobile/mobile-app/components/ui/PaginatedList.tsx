@@ -2,6 +2,7 @@ import { Icon } from './icon';
 import { Skeleton } from './Skeleton';
 import { AppLoader } from './AppLoader';
 import { Text } from './text';
+import { Button } from './button';
 import { cn } from '../../lib/utils';
 import { CloudOff, Inbox, type LucideIcon } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
@@ -24,6 +25,9 @@ export interface PaginatedListProps<T> {
   emptyIcon?: string;
   emptyTitle?: string;
   emptySubtitle?: string;
+  /** Optional next step shown under the empty message, e.g. "Browse amenities". */
+  emptyActionLabel?: string;
+  onEmptyAction?: () => void;
   ListHeaderComponent?: React.ReactNode;
   ListEmptyComponent?: React.ReactNode;
   keyExtractor?: (item: T, index: number) => string;
@@ -53,6 +57,8 @@ export function PaginatedList<T>({
   emptyIcon,
   emptyTitle = 'Nothing here yet',
   emptySubtitle = '',
+  emptyActionLabel,
+  onEmptyAction,
   ListHeaderComponent,
   ListEmptyComponent,
   keyExtractor,
@@ -199,6 +205,11 @@ export function PaginatedList<T>({
               {emptySubtitle}
             </Text>
           ) : null}
+          {emptyActionLabel && onEmptyAction ? (
+            <Button onPress={onEmptyAction} className="mt-5 px-6 rounded-2xl">
+              <Text className="font-bold text-primary-foreground">{emptyActionLabel}</Text>
+            </Button>
+          ) : null}
         </View>
       );
     }
@@ -218,7 +229,7 @@ export function PaginatedList<T>({
       initialNumToRender={8}
       maxToRenderPerBatch={6}
       windowSize={5}
-      removeClippedSubviews={Platform.OS !== 'web'} // Crucial for Android, avoid on web for layout issues
+      removeClippedSubviews={Platform.OS === 'android'} // iOS can leave blank cells; web breaks layout
       updateCellsBatchingPeriod={50}
       // ---------------------------------------
 

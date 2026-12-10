@@ -161,6 +161,10 @@ userSchema.index(
   }
 );
 
+// A user has proven who they are when either channel was verified. Phone-OTP signups and phone invite
+// acceptance set phoneVerified (not emailVerified), so only blocking on emailVerified === false locked
+// those otherwise-active users out of every authenticated API with "Email verification required".
+export const isUserContactVerified = (user) => Boolean(user && (user.emailVerified !== false || user.phoneVerified === true));
 export const isUserEmailVerified = (user) => Boolean(user && (user.emailVerified === true || (user.emailVerified !== false && user.status === 'Active')));
 export const User = mongoose.models.User || mongoose.model('User', userSchema);
 export default User;

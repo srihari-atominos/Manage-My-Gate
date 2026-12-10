@@ -1,7 +1,7 @@
 import { rootReducer } from '../store/store';
 import storage from '../utils/storage';
 import * as SecureStore from 'expo-secure-store';
-import apiClient, { cancelInFlightRequests, injectStore } from '../services/apiClient';
+import apiClient, { cancelInFlightRequests, injectStore, isAuthenticationRequest } from '../services/apiClient';
 
 describe('Frontend State Tenant Isolation Suite (PHASE-05.1)', () => {
   beforeEach(async () => {
@@ -104,6 +104,7 @@ describe('Frontend State Tenant Isolation Suite (PHASE-05.1)', () => {
     it('3. Clears entire Redux state including auth on performLogout fulfilled', () => {
       const activeState = {
         auth: {
+          isInitialized: true,
           isAuthenticated: true,
           token: 'valid-token',
           user: { id: 'user-99', name: 'Leaking User' },
@@ -117,13 +118,32 @@ describe('Frontend State Tenant Isolation Suite (PHASE-05.1)', () => {
         type: 'auth/performLogout/fulfilled',
       };
 
-      const nextState = rootReducer(activeState, logoutAction);
+      const nextState = rootReducer(activeState as any, logoutAction);
 
-      // All state reinitialized to defaults
+      // All state reinitialized to defaults while preserving isInitialized
+      expect(nextState.auth.isInitialized).toBe(true);
       expect(nextState.auth.isAuthenticated).toBe(false);
       expect(nextState.auth.user).toBeNull();
       expect(nextState.auth.token).toBeNull();
       expect(nextState.noticeBoard.notices).toEqual([]);
+    });
+
+    it('3b. Preserves auth.isInitialized on auth/logout and treats OTP endpoints as auth requests', () => {
+      const activeState = {
+        auth: {
+          isInitialized: true,
+          isAuthenticated: true,
+          token: 'valid-token',
+          user: { id: 'user-99' },
+        },
+      };
+
+      const nextState = rootReducer(activeState as any, { type: 'auth/logout' });
+      expect(nextState.auth.isInitialized).toBe(true);
+      expect(nextState.auth.isAuthenticated).toBe(false);
+
+      expect(isAuthenticationRequest('/auth/login/email-otp/verify')).toBe(true);
+      expect(isAuthenticationRequest('/auth/login/phone/verify')).toBe(true);
     });
 
     it('4. Clears storage memory cache and persisted items on logout', async () => {
@@ -229,7 +249,7 @@ describe('Frontend State Tenant Isolation Suite (PHASE-05.1)', () => {
       const userId = 'usr-007';
 
       const generateKey = (orgId: string, uId: string, resource: string) =>
-        `manage_my_gate_${orgId}_${uId}_${resource}`;
+        `nahom_${orgId}_${uId}_${resource}`;
 
       const keyA = generateKey(tenantA, userId, 'recent_issues');
       const keyB = generateKey(tenantB, userId, 'recent_issues');

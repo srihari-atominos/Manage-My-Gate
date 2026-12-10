@@ -12,6 +12,7 @@ export interface SuccessToastProps {
   visible?: boolean;
   onDismiss?: () => void;
   duration?: number;
+  variant?: 'success' | 'neutral';
   className?: string;
 }
 
@@ -20,6 +21,7 @@ export const SuccessToast = ({
   visible = true,
   onDismiss,
   duration = 3000,
+  variant = 'success',
   className,
 }: SuccessToastProps) => {
   useEffect(() => {
@@ -32,6 +34,8 @@ export const SuccessToast = ({
   }, [visible, duration, onDismiss]);
 
   if (!visible) return null;
+
+  const isNeutral = variant === 'neutral';
 
   return (
     <Animated.View

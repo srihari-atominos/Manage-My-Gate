@@ -73,7 +73,7 @@ export function extractRawPassToken(rawInput: string): string | null {
     }
   }
 
-  // 4. Manage-My-Gate application barcode protocol inspection (must be AMENITY or valid token/ID)
+  // 4. Nahom application barcode protocol inspection (must be AMENITY or valid token/ID)
   const validation = parseAndValidateAppBarcode(trimmed);
   if (validation.isValid && validation.code) {
     if (

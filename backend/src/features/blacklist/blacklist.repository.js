@@ -30,6 +30,11 @@ export class BlacklistRepository {
     return await Blacklist.findOneAndDelete({ _id: id, orgId }, { ...(session ? { session } : {}) });
   }
 
+  /** Whether any block record still points at this uploaded photo. */
+  async isPhotoReferenced(photoUrl) {
+    return Boolean(await Blacklist.exists({ photoUrl }));
+  }
+
   /**
    * Find blacklist entry by any identifying value supplied for a visitor.
    * @param {string} orgId - Organization context.
@@ -40,10 +45,19 @@ export class BlacklistRepository {
     const query = { orgId: new mongoose.Types.ObjectId(orgId) };
     const matches = [];
 
-    const normalizedName = normalizeName(name);
     const normalizedIdProof = normalizeIdProof(idProofNumber);
+    const normalizedName = normalizeName(name);
 
-    if (normalizedName && normalizedName !== '""') matches.push({ name: new RegExp(`^${escapeRegex(normalizedName)}$`, 'i') });
+    // The name alone never matches: many people share a name. Only phone, ID or plate identify a person.
+    // Legacy entries saved without any identifier are the one exception (name is all we have).
+    if (normalizedName && normalizedName !== '""') {
+      matches.push({
+        name: new RegExp(`^${escapeRegex(normalizedName)}$`, 'i'),
+        phone: { $in: [null, ''] },
+        idProofNumber: { $in: [null, ''] },
+        plate: { $in: [null, ''] },
+      });
+    }
     if (phone && phone.trim() && phone.trim() !== '""') matches.push({ phone: { '$in': phoneVariants(phone) } });
     if (normalizedIdProof && normalizedIdProof !== '""') matches.push({ idProofNumber: normalizedIdProof });
     if (plate && plate.trim() && plate.trim() !== '—') matches.push({ plate: plate.trim().toUpperCase() });
@@ -52,6 +66,28 @@ export class BlacklistRepository {
     query.$or = matches;
 
     return await Blacklist.findOne(query);
+  }
+
+  /** Entries of a community that have a stored face embedding (for guard look-alike warnings). */
+  async findWithFaceEmbeddings(orgId) {
+    return await Blacklist.find({
+      orgId: new mongoose.Types.ObjectId(orgId),
+      faceEmbedding: { $exists: true, $ne: null },
+    })
+      .select('+faceEmbedding name reason photoUrl')
+      .lean();
+  }
+
+  /** True when a blacklisted entry carries this name (any phone) - the caller must then ask for a phone number. */
+  async hasNameMatch(orgId, name) {
+    const normalizedName = normalizeName(name);
+    if (!normalizedName) return false;
+    return Boolean(
+      await Blacklist.exists({
+        orgId: new mongoose.Types.ObjectId(orgId),
+        name: new RegExp(`^${escapeRegex(normalizedName)}$`, 'i'),
+      })
+    );
   }
 
   /**

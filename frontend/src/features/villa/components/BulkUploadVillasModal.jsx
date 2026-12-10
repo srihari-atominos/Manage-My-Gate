@@ -604,9 +604,9 @@ export const BulkUploadVillasModal = ({ visible, onClose, onBulkUpload, targetOr
                               {s.name ? `${s.name} (${s.email})` : s.email}
                             </span>
                             {s.userInvited ? (
-                              <span className="text-success ms-1">✓ Invited</span>
+                              <span className="text-success ms-1">Invited</span>
                             ) : (
-                              <span className="text-danger ms-1">✗ Failed: {s.inviteError}</span>
+                              <span className="text-danger ms-1">Failed: {s.inviteError}</span>
                             )}
                           </div>
                         )}

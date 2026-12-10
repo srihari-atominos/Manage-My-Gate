@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Image, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
@@ -7,9 +7,10 @@ import { Icon } from '@/components/ui/icon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
-import { ShieldAlert, Check, X } from 'lucide-react-native';
+import { ShieldAlert, Check, X, Camera } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { NotificationItemData } from '../services/notificationService';
+import { resolveVisitorPhotoUrl } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 
 export interface WalkInQuickDecisionModalProps {
   visible: boolean;
@@ -63,6 +64,15 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
   const [loading, setLoading] = useState(false);
   const [actionType, setActionType] = useState<'APPROVE' | 'REJECT' | null>(null);
   const [confirmRejectOpen, setConfirmRejectOpen] = useState(false);
+  const [imageError, setImageError] = useState(false);
+  const { width } = useWindowDimensions();
+  const isWide = width >= 600;
+
+  const photoUrl = resolveVisitorPhotoUrl(notification?.metadata?.photoUrl);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [notification?.id, notification?._id, photoUrl]);
 
   if (!notification) return null;
 
@@ -130,6 +140,31 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
             </View>
             <StatusBadge label={t('pending', 'Pending')} variant="warning" dot size="sm" />
           </View>
+
+          {/* Live Captured Gate Photo */}
+          {photoUrl && !imageError ? (
+            <View className="bg-card border border-primary/20 rounded-2xl p-3.5 gap-2.5">
+              <View className="flex-row items-center justify-between">
+                <View className="flex-row items-center gap-1.5">
+                  <Camera size={15} className="text-primary" />
+                  <Text className="text-xs font-bold text-foreground">
+                    {t('live_gate_photo', 'Live Gate Photo')}
+                  </Text>
+                </View>
+                <StatusBadge label={t('gate_capture', 'Gate Capture')} variant="success" size="sm" dot />
+              </View>
+
+              <View className={`w-full ${isWide ? 'h-56' : 'h-48'} rounded-xl overflow-hidden bg-muted border border-border items-center justify-center`}>
+                <Image
+                  source={{ uri: photoUrl }}
+                  className="w-full h-full"
+                  resizeMode="cover"
+                  accessibilityLabel={`${visitorName} gate photo`}
+                  onError={() => setImageError(true)}
+                />
+              </View>
+            </View>
+          ) : null}
 
           {/* Visitor Details */}
           <View className="gap-2 rounded-2xl border border-border/60 bg-card p-3 shadow-xs">

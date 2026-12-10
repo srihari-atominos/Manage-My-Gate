@@ -1,9 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -42,7 +43,12 @@ import expenseService from '../services/expenseService';
 import { createOperationId } from '@/src/utils/idempotency';
 import {
   buildGenericUpiUri,
+  buildIosAppUri,
+  getInstalledIosUpiApps,
+  getUpiAppChoices,
   launchUpi,
+  type IosUpiApp,
+  type UpiAppChoice,
 } from '../services/upiService';
 import {
   getReceiptOcrAmount,
@@ -116,6 +122,35 @@ export default function PayOnlineExpenseScreen() {
 
   const operationId = useRef(createOperationId());
 
+  const [payApps, setPayApps] = useState<UpiAppChoice[]>([]);
+  useEffect(() => {
+    let active = true;
+    void getUpiAppChoices().then((apps) => {
+      if (active) setPayApps(apps);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handlePayWith = async (app: UpiAppChoice) => {
+    if (!form.name.trim()) {
+      setErrors({ name: 'Please enter an expense name.' });
+      return;
+    }
+    setBusy(true);
+    try {
+      const uri = buildGenericUpiUri({ note: form.name.trim() });
+      if (app.iosApp) await Linking.openURL(buildIosAppUri(app.iosApp, uri));
+      else await launchUpi(uri, 'upi', operationId.current, app.packageName);
+    } catch (err) {
+      console.warn('Could not open payment app:', err);
+    } finally {
+      setBusy(false);
+    }
+    setPage('receipt');
+  };
+
   const setField = (key: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
     if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
@@ -137,14 +172,48 @@ export default function PayOnlineExpenseScreen() {
       const uri = buildGenericUpiUri({
         note: form.name.trim() || 'Expense Payment',
       });
+
+      if (Platform.OS === 'ios') {
+        // iPhone has no chooser: a plain upi:// link would open WhatsApp. Let the person pick.
+        const apps = await getInstalledIosUpiApps();
+        if (apps.length === 0) {
+          Alert.alert(
+            'No payment app found',
+            'Install Google Pay, PhonePe, Paytm or BHIM, or pay another way and continue to upload the receipt.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Continue', onPress: () => setPage('receipt') },
+            ]
+          );
+          return;
+        }
+        const open = async (app: IosUpiApp) => {
+          try {
+            await Linking.openURL(buildIosAppUri(app, uri));
+          } catch (err) {
+            console.warn('Could not open payment app:', err);
+          }
+          setPage('receipt');
+        };
+        if (apps.length === 1) {
+          await open(apps[0]);
+        } else {
+          Alert.alert('Pay with', 'Choose your payment app', [
+            ...apps.map((app) => ({ text: app.label, onPress: () => void open(app) })),
+            { text: 'Cancel', style: 'cancel' as const },
+          ]);
+        }
+        return;
+      }
+
       await launchUpi(uri, 'upi', operationId.current);
     } catch (err: any) {
       console.warn('Could not launch external payment app:', err);
     } finally {
       setBusy(false);
-      // Advance to Page 2 (Receipt & Confirm)
-      setPage('receipt');
     }
+    // Advance to Page 2 (Receipt & Confirm) after the payment app was launched (Android / web)
+    setPage('receipt');
   };
 
   // Upload file from device storage/gallery
@@ -462,6 +531,29 @@ export default function PayOnlineExpenseScreen() {
                   <Text className="text-xs font-medium text-muted-foreground mt-0.5">
                     Tapping &quot;Ready to Pay&quot; opens your external payment app directly. Then on the next page, upload your screenshot or take a live photo to auto-extract the payment details via OCR!
                   </Text>
+                  {payApps.length > 0 && (
+                    <View className="flex-row flex-wrap mt-3">
+                      {payApps.map((app) => (
+                        <Pressable
+                          key={app.key}
+                          disabled={busy}
+                          onPress={() => void handlePayWith(app)}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Pay with ${app.label}`}
+                          className="w-1/4 items-center gap-1.5 py-2 active:opacity-60"
+                        >
+                          <View className="h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card">
+                            {app.icon ? (
+                              <Image source={{ uri: app.icon }} style={{ width: 40, height: 40 }} />
+                            ) : (
+                              <Text className="text-lg font-bold text-primary">{app.label.charAt(0)}</Text>
+                            )}
+                          </View>
+                          <Text numberOfLines={1} className="text-[11px] text-foreground">{app.label}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
                 </View>
               </View>
 

@@ -69,37 +69,22 @@ export const CabPassReviewStep: React.FC<CabPassReviewStepProps> = ({
           iconName="ShieldCheck"
         />
         {isMultiUse ? (
-          <>
-            <DetailRow
-              label="Authorized Weekdays"
-              value={weekdayLabels || 'Mon - Fri'}
-              iconName="Calendar"
-            />
-            <DetailRow
-              label="Time Windows"
-              value={timeSlotLabels}
-              iconName="Clock"
-              isLast
-            />
-          </>
+          <DetailRow
+            label="Authorized Weekdays"
+            value={weekdayLabels || 'Mon - Fri (Full Day)'}
+            iconName="Calendar"
+            isLast
+          />
         ) : (
           <DetailRow
-            label="Expected Window"
+            label="Valid Date"
             value={
-              schedule.arrivalWindow === 'CUSTOM' ? (
-                <StatusBadge
-                  label={`Custom (${schedule.customVisitDate ? `${schedule.customVisitDate} ` : ''}${schedule.customStartTime || '02:00 PM'} - ${schedule.customEndTime || '06:00 PM'})`}
-                  variant="info"
-                />
-              ) : schedule.arrivalWindow === 'FULL_DAY' ? (
-                <StatusBadge label="Full Day Pass" variant="info" />
-              ) : schedule.arrivalWindow === 'IMMEDIATE' ? (
-                <StatusBadge label="Arriving Now" variant="info" />
-              ) : (
-                <StatusBadge label={schedule.arrivalWindow} variant="info" />
-              )
+              <StatusBadge
+                label={schedule.customVisitDate ? `${schedule.customVisitDate} (Full Day)` : 'Today (Full Day)'}
+                variant="info"
+              />
             }
-            iconName="Clock"
+            iconName="Calendar"
             isLast
           />
         )}

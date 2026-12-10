@@ -185,20 +185,21 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
             </Button>
           </View>
         </View>
-      </BottomSheet>
 
-      <AdminVillaFilterSheet
-        visible={villaSheetOpen}
-        selectedVillaId={villaId}
-        selectedResidentId={residentId}
-        onClose={() => setVillaSheetOpen(false)}
-        onSelectVilla={(vId, vName, rId, rName) => {
-          setVillaId(vId);
-          setVillaName(vName || 'Select Target Villa *');
-          setResidentId(rId);
-          setResidentName(rName);
-        }}
-      />
+        {/* Inside the sheet on purpose: iOS will not show a second pop-up opened beside the first. */}
+        <AdminVillaFilterSheet
+          visible={villaSheetOpen}
+          selectedVillaId={villaId}
+          selectedResidentId={residentId}
+          onClose={() => setVillaSheetOpen(false)}
+          onSelectVilla={(vId, vName, rId, rName) => {
+            setVillaId(vId);
+            setVillaName(vName || 'Select Target Villa *');
+            setResidentId(rId);
+            setResidentName(rName);
+          }}
+        />
+      </BottomSheet>
     </>
   );
 };

@@ -13,7 +13,11 @@ const CHUNK_SIZE = 100;
  * @returns {boolean}
  */
 export const isValidExpoPushToken = (token) => {
-  return typeof token === 'string' && /^(ExponentPushToken|ExpoPushToken)\[.+\]$/.test(token.trim());
+  if (typeof token !== 'string') return false;
+  const clean = token.trim();
+  // Dev placeholders registered by simulators / Expo Go are not real device tokens.
+  if (/_DEV_TOKEN_NAHOM\]$/.test(clean)) return false;
+  return /^(ExponentPushToken|ExpoPushToken)\[.+\]$/.test(clean);
 };
 
 /**
@@ -27,6 +31,9 @@ export const resolveAndroidChannel = (payload) => {
 
   const str = `${type} ${title} ${actionUrl} ${data.type || ''}`.toLowerCase();
 
+  if (str.includes('sos') || str.includes('emergency')) {
+    return 'sos';
+  }
   if (str.includes('visitor') || str.includes('gate approval') || str.includes('walk-in') || str.includes('walkin')) {
     return 'visitors';
   }
@@ -56,6 +63,9 @@ export const resolveNotificationType = (payload) => {
 
   const str = `${title} ${actionUrl} ${type}`.toLowerCase();
 
+  if (str.includes('sos') || str.includes('emergency')) {
+    return 'SOS_ALERT';
+  }
   if (str.includes('gate approval') || str.includes('walk-in') || str.includes('walkin')) {
     return 'VISITOR_REQUEST';
   }

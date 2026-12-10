@@ -31,6 +31,7 @@ import {
   ShieldAlert,
 } from 'lucide-react-native';
 import apiClient from '@/src/services/apiClient';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 interface PublicVisitorPassData {
   _id?: string;
@@ -268,7 +269,7 @@ export function PublicVisitorPassScreen() {
             <SkeletonLoader count={3} />
           </View>
         ) : passData ? (
-          <ScrollView
+          <KeyboardAwareScrollView extraScrollHeight={70}
             className="flex-1 px-4 pt-2"
             contentContainerClassName="gap-4 pb-28"
             refreshControl={
@@ -277,6 +278,7 @@ export function PublicVisitorPassScreen() {
                 onRefresh={() => fetchPass(activeCode)}
               />
             }
+            keyboardShouldPersistTaps="handled"
           >
             {/* Hero Verified Pass Card */}
             <View className="bg-card border border-border/60 rounded-3xl p-5 shadow-sm items-center">
@@ -388,7 +390,7 @@ export function PublicVisitorPassScreen() {
                 </Text>
               </View>
             </View>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         ) : (
           <View className="flex-1 items-center justify-center p-6">
             <EmptyState

@@ -24,6 +24,7 @@ export const useAppUpdate = () => {
     (AppState.currentState as AppStateStatus | null | undefined) ?? 'unknown'
   );
   const initialCheckPerformedRef = useRef(false);
+  const lastCheckedAtRef = useRef<number | null>(null);
 
   const {
     policy,
@@ -40,18 +41,20 @@ export const useAppUpdate = () => {
     playStoreUpdateAvailable,
   } = appUpdateState;
 
+  lastCheckedAtRef.current = lastCheckedAt;
+
   /**
    * Run update check with throttling
    */
   const checkNow = useCallback(
     (force = false) => {
       const now = Date.now();
-      if (!force && lastCheckedAt && now - lastCheckedAt < FOREGROUND_CHECK_INTERVAL_MS) {
+      if (!force && lastCheckedAtRef.current && now - lastCheckedAtRef.current < FOREGROUND_CHECK_INTERVAL_MS) {
         return;
       }
       dispatch(checkAppUpdateThunk());
     },
-    [dispatch, lastCheckedAt]
+    [dispatch]
   );
 
   /**
@@ -79,9 +82,9 @@ export const useAppUpdate = () => {
         }
       };
 
-      await inAppUpdateManager.startUpdate(kind, handleStatusChange);
+      await inAppUpdateManager.startUpdate(kind, handleStatusChange, policy?.storeUrl);
     },
-    [dispatch]
+    [dispatch, policy?.storeUrl]
   );
 
   /**

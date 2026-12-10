@@ -441,6 +441,9 @@ export class NoticeBoardService {
         updatedBy: userId,
         currentVersion: (notice.currentVersion || 1) + 1,
       };
+      if (Array.isArray(updateData.images) && updateData.images.length === 0 && !updateData.image) {
+        data.image = '';
+      }
 
       if (updateData.targetAudience) {
         data.targetAudience = await audienceService.validateTarget(updateData.targetAudience, orgId, session);
@@ -503,7 +506,7 @@ export class NoticeBoardService {
         await noticeRepository.unpinAllExcept(orgId, notice._id, session);
       }
 
-      const updatedNotice = await noticeRepository.updateNotice(id, data, session);
+      const updatedNotice = await noticeRepository.updateNotice(id, orgId, data, session);
       await session.commitTransaction();
 
       // Emit event
@@ -583,6 +586,7 @@ export class NoticeBoardService {
 
       const updatedNotice = await noticeRepository.updateNotice(
         id,
+        orgId,
         { isPinned, updatedBy: userId },
         session
       );

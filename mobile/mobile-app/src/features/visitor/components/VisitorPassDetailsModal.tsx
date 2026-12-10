@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
@@ -7,12 +7,14 @@ import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
 import { VisitorPass } from '../store/visitorPassSlice';
 import { VisitorQRCode } from './shared/VisitorQRCode';
-import { QrCode, ShieldAlert, Copy, Check, Share2 } from 'lucide-react-native';
+import { QrCode, ShieldAlert, Copy, Check, Share2, ScanFace, Trash2 } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
 
 import { PASS_TYPE_META, encodeAppBarcode, buildVisitorPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { shareQrImage } from '@/src/utils/qrPngGenerator';
 import { useVisitorPass } from '../hooks/useVisitorPass';
+import { type VisitorPhotoFile, VisitorPhotoCapture } from './guard/VisitorPhotoCapture';
+import { useVisitorFace } from '../hooks/useVisitorFace';
 
 export interface VisitorPassDetailsModalProps {
   visible: boolean;
@@ -51,9 +53,33 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
   const [revoking, setRevoking] = useState(false);
   const [revokeError, setRevokeError] = useState<string | null>(null);
   const [sharingImage, setSharingImage] = useState(false);
+  const [facePhoto, setFacePhoto] = useState<VisitorPhotoFile | null>(null);
+  const [faceMsg, setFaceMsg] = useState<string | null>(null);
 
   const { revokePass } = useVisitorPass();
   const { colors } = useTheme();
+  const {
+    status: faceStatus,
+    loadingStatus: loadingFaceStatus,
+    enrolling: enrollingFace,
+    revoking: revokingFace,
+    error: faceError,
+    fetchStatus: fetchFaceStatus,
+    enroll: enrollFace,
+    revoke: revokeFace,
+    setError: setFaceError,
+  } = useVisitorFace();
+
+  const currentPassId = pass ? pass._id || (pass as any).id || '' : '';
+
+  useEffect(() => {
+    if (visible && currentPassId && (pass?.status === 'ACTIVE' || pass?.status === 'PENDING')) {
+      setFacePhoto(null);
+      setFaceMsg(null);
+      setFaceError(null);
+      fetchFaceStatus(currentPassId);
+    }
+  }, [visible, currentPassId, pass?.status, fetchFaceStatus, setFaceError]);
 
   if (!pass) return null;
 
@@ -66,7 +92,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
   const visitorName = pass.visitorName || visitorDetails.name || 'Guest';
   const phone = pass.phone || visitorDetails.phone || '';
 
-  // Generate official Manage-My-Gate Barcode image URL
+  // Generate official Nahom Barcode image URL
   const passIdVal = pass._id || (pass as any).id || '';
   const barcodePayload = encodeAppBarcode(rawType, passCode, passIdVal, visitorName);
   const barcodeImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=12&data=${encodeURIComponent(barcodePayload)}`;
@@ -356,6 +382,79 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
             />
           ) : null}
         </View>
+
+        {/* Visitor Face Enrollment (Optional, auto-expires after visit) */}
+        {(pass.status === 'ACTIVE' || pass.status === 'PENDING') && passIdVal ? (
+          <View className="mt-2 p-3.5 rounded-2xl bg-card border border-border gap-2.5">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center">
+                <ScanFace size={16} className="text-primary me-2" />
+                <Text className="text-xs font-bold text-foreground uppercase tracking-wide">
+                  Visitor Face Verification
+                </Text>
+              </View>
+              {loadingFaceStatus ? (
+                <ActivityIndicator size="small" />
+              ) : (
+                <StatusBadge
+                  label={
+                    faceStatus?.enrolled
+                      ? `Enrolled (${faceStatus.sampleCount}/${faceStatus.maxSamples})`
+                      : 'Optional'
+                  }
+                  variant={faceStatus?.enrolled ? 'success' : 'neutral'}
+                  size="sm"
+                />
+              )}
+            </View>
+            <Text className="text-[11px] text-muted-foreground">
+              Only matches this specific pass at the gate and automatically deletes after the pass expires.
+            </Text>
+
+            {!(faceStatus?.enrolled && (faceStatus.sampleCount || 0) >= (faceStatus.maxSamples || 2)) ? (
+              <VisitorPhotoCapture
+                photo={facePhoto}
+                disabled={enrollingFace || revokingFace}
+                onChange={async (picked) => {
+                  setFacePhoto(picked);
+                  if (!picked) return;
+                  setFaceMsg(null);
+                  try {
+                    const res = await enrollFace(passIdVal, picked);
+                    setFacePhoto(null);
+                    setFaceMsg(`Visitor face enrolled (${res.sampleCount}/${res.maxSamples}).`);
+                  } catch {
+                    // Error surfaced via faceError
+                  }
+                }}
+              />
+            ) : null}
+
+            {faceStatus?.enrolled ? (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={enrollingFace || revokingFace}
+                onPress={async () => {
+                  setFaceMsg(null);
+                  try {
+                    await revokeFace(passIdVal);
+                    setFaceMsg('Visitor face data removed.');
+                  } catch {
+                    // Error surfaced via faceError
+                  }
+                }}
+                className="flex-row items-center justify-center gap-1.5"
+              >
+                <Trash2 size={14} className="text-destructive" />
+                <Text className="text-xs font-semibold text-destructive">Remove Visitor Face Data</Text>
+              </Button>
+            ) : null}
+
+            {faceMsg ? <Text className="text-xs text-emerald-600 dark:text-emerald-400">{faceMsg}</Text> : null}
+            {faceError ? <Text className="text-xs text-destructive">{faceError}</Text> : null}
+          </View>
+        ) : null}
 
         {/* Action Button: Revoke Pass & Inline Confirmation */}
         {pass.status === 'ACTIVE' || pass.status === 'PENDING' ? (

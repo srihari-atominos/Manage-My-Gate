@@ -102,7 +102,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
               <Text
                 className={`text-center text-xs ${collectionMethod === 'LUMP_SUM' ? 'font-bold' : 'font-semibold'} text-foreground`}
               >
-                💰 Lump Sum
+Lump Sum
               </Text>
               <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground">One-time collection</Text>
             </TouchableOpacity>
@@ -119,7 +119,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
               <Text
                 className={`text-center text-xs ${collectionMethod === 'INSTALLMENT' ? 'font-bold' : 'font-semibold'} text-foreground`}
               >
-                📆 Installment Plan
+Installment Plan
               </Text>
               <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground">Split over months</Text>
             </TouchableOpacity>
@@ -290,7 +290,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
               <Text
                 className={`text-center text-xs ${triggerMode === 'IMMEDIATE' ? 'font-bold' : 'font-semibold'} text-foreground`}
               >
-                ⚡ Immediate Run
+Immediate Run
               </Text>
               <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground">Generate right away</Text>
             </TouchableOpacity>
@@ -307,7 +307,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
               <Text
                 className={`text-center text-xs ${triggerMode === 'SCHEDULED' ? 'font-bold' : 'font-semibold'} text-foreground`}
               >
-                📅 Specific Schedule
+Specific Schedule
               </Text>
               <Text className="mt-0.5 text-center text-2xs font-medium text-muted-foreground">Pick future date/time</Text>
             </TouchableOpacity>

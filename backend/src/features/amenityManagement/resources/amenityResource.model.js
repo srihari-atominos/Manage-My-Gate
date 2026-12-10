@@ -24,6 +24,14 @@ const amenityResourceSchema = new mongoose.Schema(
       required: [true, 'Resource identifier is required'],
       trim: true,
     },
+    resourceType: {
+      type: String,
+      enum: {
+        values: ['COURT', 'ROOM', 'EQUIPMENT', 'SEAT', 'LANE', 'ZONE', 'OTHER'],
+        message: '{VALUE} is not a valid resource type',
+      },
+      default: 'OTHER',
+    },
     concurrencyVersion: {
       type: Number,
       required: true,

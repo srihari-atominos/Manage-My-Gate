@@ -1,7 +1,26 @@
-import { Stack } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 import { premiumScreenTransition, fadeScreenTransition, instantTransition } from '@/src/utils/screenTransitions';
+import { useSosSocket } from '@/src/features/sos/hooks/useSosSocket';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { hasActiveCommunity, resolveHomeRoute } from '@/src/features/auth/utils/landing';
+import { AppLoader } from '@/components/ui/AppLoader';
 
 export default function ResidentLayout() {
+  const { isAuthenticated, isInitialized, user } = useAuth();
+  useSosSocket();
+
+  if (!isInitialized) {
+    return <AppLoader variant="fullscreen" />;
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
+  if (!hasActiveCommunity(user)) {
+    return <Redirect href={resolveHomeRoute(user) as any} />;
+  }
+
   return (
     <Stack screenOptions={{ headerShown: false, freezeOnBlur: true, ...premiumScreenTransition }}>
       <Stack.Screen name="index" options={{ ...instantTransition }} />
@@ -20,6 +39,7 @@ export default function ResidentLayout() {
       <Stack.Screen name="polls/[id]" />
       <Stack.Screen name="community-engagement" />
       <Stack.Screen name="visitor" />
+      <Stack.Screen name="sos" />
       <Stack.Screen name="profile/index" options={{ ...instantTransition }} />
       <Stack.Screen name="account/index" options={{ ...instantTransition }} />
       <Stack.Screen name="directory/index" options={{ ...instantTransition }} />

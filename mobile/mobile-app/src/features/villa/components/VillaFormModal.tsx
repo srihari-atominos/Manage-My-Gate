@@ -209,17 +209,6 @@ export const VillaFormModal: React.FC<VillaFormModalProps> = ({
           onValueChange={(val: any) => setStatus(val)}
         />
 
-        <View className="pt-3">
-          <Button
-            variant="default"
-            onPress={handleSubmit}
-            loading={loading}
-            disabled={loading}
-            className="w-full"
-          >
-            {isEditing ? 'Save Changes' : 'Create Unit'}
-          </Button>
-        </View>
       </View>
     </BottomSheet>
   );

@@ -90,11 +90,14 @@ export const YOUTUBE_PHYSICS = {
   SCROLL_DOWN_THRESHOLD: 180, // hide only after a long scroll down
   SCROLL_UP_REVEAL_THRESHOLD: -2, // any real scroll up brings it straight back
   TOP_ANCHOR_THRESHOLD: 120,
+  MIN_SCROLLABLE_RANGE: 80,
+  TRANSITION_LOCK_MS: 280,
 };
 
 export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isCompact, setIsCompactState] = useState<boolean>(globalIsCompact);
   const isCompactRef = useRef<boolean>(globalIsCompact);
+  const transitionLockUntilRef = useRef<number>(0);
   const lastScrollY = useRef<number>(0);
   // Movement accumulated in one direction; slow scrolls send many small events
   const downAccum = useRef<number>(0);
@@ -107,6 +110,7 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
   const setIsCompact = useCallback((compact: boolean) => {
     if (isCompactRef.current === compact) return;
     isCompactRef.current = compact;
+    transitionLockUntilRef.current = Date.now() + YOUTUBE_PHYSICS.TRANSITION_LOCK_MS;
     setIsCompactState(compact);
     setGlobalBottomNavCompact(compact);
 
@@ -144,6 +148,26 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
     (event: any) => {
       const currentY = extractScrollY(event);
       scrollY.value = currentY;
+
+      const layoutHeight = Number(event?.nativeEvent?.layoutMeasurement?.height ?? 0);
+      const contentHeight = Number(event?.nativeEvent?.contentSize?.height ?? 0);
+      const hasMetrics = layoutHeight > 0 && contentHeight > 0;
+      const maxScroll = hasMetrics ? contentHeight - layoutHeight : Infinity;
+
+      // Short-list guard: never collapse when total scrollable overflow is smaller than header+threshold
+      if (hasMetrics && maxScroll < YOUTUBE_PHYSICS.MIN_SCROLLABLE_RANGE) {
+        if (isCompactRef.current) {
+          setIsCompact(false);
+        }
+        lastScrollY.current = Math.max(0, currentY);
+        return;
+      }
+
+      // Transition cooldown: ignore synthetic onScroll clamps while header/nav resize animates
+      if (Date.now() < transitionLockUntilRef.current) {
+        lastScrollY.current = Math.max(0, currentY);
+        return;
+      }
 
       // Top of screen anchor: Always pin header & bottom bar at top with zero bounce distortion
       if (currentY <= 0) {

@@ -84,8 +84,8 @@ export const chatRequestValidator = [
   body('history.*.text')
     .optional({ nullable: true })
     .isString()
-    .isLength({ max: 2000 })
-    .withMessage('History message text must not exceed 2000 characters'),
+    .isLength({ max: 20000 })
+    .withMessage('History message text must not exceed 20000 characters'),
   body('context')
     .optional({ nullable: true })
     .custom((value) => {

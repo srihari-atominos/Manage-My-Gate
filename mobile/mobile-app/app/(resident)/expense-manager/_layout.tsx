@@ -25,3 +25,6 @@ export default function ExpenseManagerLayout() {
     </Stack>
   );
 }
+
+// A crash inside this section stays inside it (see SectionErrorBoundary).
+export { SectionErrorBoundary as ErrorBoundary } from '@/components/SectionErrorBoundary';

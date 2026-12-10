@@ -46,8 +46,11 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.purpose).toContain('Instructions: Direct to visitor parking slot 4');
       expect(payload.vehicleDetails?.number).toBe('KA-01-AB-1234');
       expect(payload.usageLimit.maxUses).toBe(1);
-      expect(payload.validity.timeWindowStart).toBe('17:00');
-      expect(payload.validity.timeWindowEnd).toBe('23:00');
+      expect(payload.validity.timeWindowStart).toBeUndefined();
+      expect(payload.validity.timeWindowEnd).toBeUndefined();
+      expect(new Date(payload.validity.startDate).getHours()).toBe(0);
+      expect(new Date(payload.validity.endDate).getHours()).toBe(23);
+      expect(new Date(payload.validity.endDate).getMinutes()).toBe(59);
     });
 
     it('correctly formats and validates ID Proof Pass', () => {
@@ -79,8 +82,8 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.visitorDetails.idProofType).toBe('Aadhaar Card');
       expect(payload.visitorDetails.idProofNumber).toBe('123456789012');
       expect(payload.usageLimit.maxUses).toBe(99);
-      expect(payload.validity.timeWindowStart).toBe('10:00');
-      expect(payload.validity.timeWindowEnd).toBe('16:00');
+      expect(payload.validity.timeWindowStart).toBeUndefined();
+      expect(payload.validity.timeWindowEnd).toBeUndefined();
     });
 
     describe('ID Proof Validation Utility', () => {
@@ -95,7 +98,7 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       });
     });
 
-    it('correctly maps Guest Pass with CUSTOM arrival window and calendar date/time picker values', () => {
+    it('correctly maps Guest Pass with date-only full-day validity', () => {
       const guestDetails = {
         visitorName: 'Jane Smith',
         phone: '9876543210',
@@ -103,8 +106,6 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       const guestSchedule = {
         visitDate: '2026-11-25',
         timeSlot: 'CUSTOM' as const,
-        customStartTime: '03:00 PM',
-        customEndTime: '07:30 PM',
       };
       const guestOptions = {
         entryMode: 'SINGLE' as const,
@@ -116,9 +117,16 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
 
       expect(payload.passType).toBe('GUEST');
       expect(payload.visitorDetails.name).toBe('Jane Smith');
-      expect(payload.validity.timeWindowStart).toBe('15:00');
-      expect(payload.validity.timeWindowEnd).toBe('19:30');
-      expect(payload.validity.startDate).toContain('2026-11-25');
+      expect(payload.validity.timeWindowStart).toBeUndefined();
+      expect(payload.validity.timeWindowEnd).toBeUndefined();
+      const start = new Date(payload.validity.startDate);
+      const end = new Date(payload.validity.endDate);
+      expect(start.getFullYear()).toBe(2026);
+      expect(start.getMonth()).toBe(10);
+      expect(start.getDate()).toBe(25);
+      expect(start.getHours()).toBe(0);
+      expect(end.getHours()).toBe(23);
+      expect(end.getMinutes()).toBe(59);
     });
   });
 
@@ -160,7 +168,7 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.passType).toBe('CAB');
       expect(payload.usageLimit.maxUses).toBe(100);
       expect(payload.validity.allowedDays).toEqual([1, 3, 5]);
-      expect(payload.validity.timeWindows).toEqual([{ start: '08:00', end: '09:30' }]);
+      expect(payload.validity.timeWindows).toBeUndefined();
     });
 
     it('correctly maps Red Taxi pass with vendor formatting', () => {
@@ -189,7 +197,7 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(redTaxi?.icon).toBe('Car');
     });
 
-    it('correctly maps Custom Timing with calendar date and time pickers', () => {
+    it('correctly maps Cab Pass with date-only full-day validity', () => {
       const vehicle = {
         vehicleNo: 'KA-01-AB-1234',
         vehicleType: 'CAB' as const,
@@ -198,8 +206,6 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
         usageType: 'ONE_TIME' as const,
         arrivalWindow: 'CUSTOM' as const,
         customVisitDate: '2026-11-25',
-        customStartTime: '10:00 AM',
-        customEndTime: '02:00 PM',
       };
 
       const payload = mapCabFormToApiPayload('red_taxi', vehicle, schedule, baseContext);
@@ -208,11 +214,11 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.vehicleDetails.vendor).toBe('RED TAXI');
       const start = new Date(payload.validity.startDate);
       const end = new Date(payload.validity.endDate);
-      expect(start.getHours()).toBe(10);
+      expect(start.getHours()).toBe(0);
       expect(start.getMinutes()).toBe(0);
-      expect(end.getHours()).toBe(14);
-      expect(end.getMinutes()).toBe(0);
-      expect(end.getTime()).toBeGreaterThan(start.getTime());
+      expect(end.getHours()).toBe(23);
+      expect(end.getMinutes()).toBe(59);
+      expect(payload.validity.timeWindows).toBeUndefined();
     });
 
     it('correctly maps Full Day pass timing', () => {
@@ -255,14 +261,14 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.usageLimit.maxUses).toBe(1);
     });
 
-    it('correctly maps 30-minute quick delivery pass', () => {
+    it('correctly maps delivery pass with date-only full-day validity', () => {
       const details = {
         packageCount: '1',
         deliveryAction: 'DOORSTEP' as const,
       };
       const validity = {
         usageType: 'ONE_TIME' as const,
-        validityDuration: 'THIRTY_MINS' as const,
+        validityDuration: 'FULL_DAY' as const,
       };
 
       const payload = mapDeliveryFormToApiPayload('blinkit', details, validity, baseContext);
@@ -271,13 +277,15 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.deliveryDetails.partner).toBe('BLINKIT');
       expect(payload.usageLimit.maxUses).toBe(1);
 
-      const startMs = new Date(payload.validity.startDate).getTime();
-      const endMs = new Date(payload.validity.endDate).getTime();
-      const diffMins = Math.round((endMs - startMs) / (60 * 1000));
-      expect(diffMins).toBe(30);
+      const start = new Date(payload.validity.startDate);
+      const end = new Date(payload.validity.endDate);
+      expect(start.getHours()).toBe(0);
+      expect(end.getHours()).toBe(23);
+      expect(end.getMinutes()).toBe(59);
+      expect(payload.validity.timeWindows).toBeUndefined();
     });
 
-    it('correctly maps Delivery Pass with CUSTOM arrival window and calendar date/time picker values', () => {
+    it('correctly maps Delivery Pass with custom selected date and full-day validity', () => {
       const details = {
         orderId: 'ZOMATO-54321',
         packageCount: '1',
@@ -287,24 +295,26 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
         usageType: 'ONE_TIME' as const,
         validityDuration: 'CUSTOM' as const,
         customVisitDate: '2026-11-26',
-        customStartTime: '01:00 PM',
-        customEndTime: '04:00 PM',
       };
 
       const payload = mapDeliveryFormToApiPayload('zomato', details, validity, baseContext);
 
       expect(payload.passType).toBe('DELIVERY');
       expect(payload.deliveryDetails.partner).toBe('ZOMATO');
-      expect(payload.validity.startDate).toContain('2026-11-26');
-      const startMs = new Date(payload.validity.startDate).getTime();
-      const endMs = new Date(payload.validity.endDate).getTime();
-      const diffHours = (endMs - startMs) / (60 * 60 * 1000);
-      expect(diffHours).toBe(3);
+      const start = new Date(payload.validity.startDate);
+      const end = new Date(payload.validity.endDate);
+      expect(start.getFullYear()).toBe(2026);
+      expect(start.getMonth()).toBe(10);
+      expect(start.getDate()).toBe(26);
+      expect(start.getHours()).toBe(0);
+      expect(end.getHours()).toBe(23);
+      expect(end.getMinutes()).toBe(59);
+      expect(payload.validity.timeWindows).toBeUndefined();
     });
   });
 
   describe('Service / Contractor Pass Mapping', () => {
-    it('correctly maps service pass with weekdays and daily time slot', () => {
+    it('correctly maps service pass with weekdays and full-day validity', () => {
       const staff = {
         staffName: 'Suresh Kumar',
         phone: '9811122233',
@@ -316,7 +326,7 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       };
       const weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
       const timeWindow = {
-        preset: 'MORNING' as const,
+        preset: 'FULL_DAY' as const,
         startTime: '08:00 AM',
         endTime: '01:00 PM',
       };
@@ -326,13 +336,13 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.passType).toBe('SERVICE');
       expect(payload.visitorDetails.name).toBe('Suresh Kumar');
       expect(payload.serviceDetails.category).toBe('MAID');
-      expect(payload.validity.timeWindowStart).toBe('08:00');
-      expect(payload.validity.timeWindowEnd).toBe('13:00');
+      expect(payload.validity.timeWindowStart).toBeUndefined();
+      expect(payload.validity.timeWindowEnd).toBeUndefined();
       expect(payload.validity.allowedDays).toEqual([1, 2, 3, 4, 5]);
       expect(payload.usageLimit.maxUses).toBe(999);
     });
 
-    it('correctly maps Service Staff pass with CUSTOM working hours', () => {
+    it('correctly maps Service Staff pass with custom date range and no time window restriction', () => {
       const staff = {
         staffName: 'Ramesh Singh',
         phone: '9844455566',
@@ -344,7 +354,7 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       };
       const weekdays = ['MON', 'WED', 'FRI'];
       const timeWindow = {
-        preset: 'CUSTOM' as const,
+        preset: 'FULL_DAY' as const,
         startTime: '10:30 AM',
         endTime: '04:30 PM',
       };
@@ -352,14 +362,14 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       const payload = mapServiceFormToApiPayload(staff, 'electrician', dateRange, weekdays, timeWindow, baseContext);
 
       expect(payload.passType).toBe('SERVICE');
-      expect(payload.validity.timeWindowStart).toBe('10:30');
-      expect(payload.validity.timeWindowEnd).toBe('16:30');
+      expect(payload.validity.timeWindowStart).toBeUndefined();
+      expect(payload.validity.timeWindowEnd).toBeUndefined();
       expect(payload.validity.allowedDays).toEqual([1, 3, 5]);
     });
   });
 
   describe('Group Pass Mapping', () => {
-    it('correctly maps multi-guest event pass', () => {
+    it('correctly maps multi-guest event pass with date-only full-day validity', () => {
       const groupDetails = {
         eventTitle: 'Birthday Party',
         purpose: 'Evening celebration',
@@ -381,8 +391,10 @@ describe('Visitor Management Mobile Pass Logic & Payload Mappings', () => {
       expect(payload.groupGuests).toHaveLength(2);
       expect(payload.groupGuests[0].name).toBe('Kavita Roy');
       expect(payload.usageLimit.maxUses).toBe(15);
-      expect(payload.validity.timeWindowStart).toBe('18:00');
-      expect(payload.validity.timeWindowEnd).toBe('23:00');
+      expect(payload.validity.timeWindowStart).toBeUndefined();
+      expect(payload.validity.timeWindowEnd).toBeUndefined();
+      expect(new Date(payload.validity.startDate).getHours()).toBe(0);
+      expect(new Date(payload.validity.endDate).getHours()).toBe(23);
     });
   });
 

@@ -1,14 +1,51 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import BlacklistAPI from '../services/blacklistApi.js'
+import { getImageUrl } from '../../../utils/imageUrl.js'
+
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024
+const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [plate, setPlate] = useState('')
   const [reason, setReason] = useState('')
+  const [photoFile, setPhotoFile] = useState(null)
+  const [photoPreview, setPhotoPreview] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  const handleAddBlacklist = (e) => {
+  // Release the preview's object URL when it is replaced or the form goes away.
+  useEffect(() => {
+    return () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview)
+    }
+  }, [photoPreview])
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      toast.error('Photo must be a JPEG, PNG or WebP image.')
+      return
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      toast.error('Photo must be 5 MB or smaller.')
+      return
+    }
+    setPhotoFile(file)
+    setPhotoPreview(URL.createObjectURL(file))
+  }
+
+  const clearPhoto = () => {
+    setPhotoFile(null)
+    setPhotoPreview('')
+  }
+
+  const handleAddBlacklist = async (e) => {
     e.preventDefault()
+    if (saving) return
 
     if (!name.trim()) {
       toast.error('Target name is required to create a blacklist entry.')
@@ -19,12 +56,23 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
       return
     }
 
+    setSaving(true)
+    let photoUrl
+    try {
+      if (photoFile) photoUrl = await BlacklistAPI.uploadPhoto(photoFile)
+    } catch (err) {
+      setSaving(false)
+      toast.error(err?.message || 'Photo upload failed. The profile was not blocked.')
+      return
+    }
+
     const newRecord = {
       id: `B-${Math.floor(100 + Math.random() * 900)}`,
       name,
       phone: phone.trim() || '—',
       plate: plate.trim() || '—',
       reason,
+      photoUrl,
       dateAdded: new Date().toLocaleDateString(),
     }
 
@@ -36,6 +84,8 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
     setPhone('')
     setPlate('')
     setReason('')
+    clearPhoto()
+    setSaving(false)
   }
 
   const handleRemoveBlacklist = (id) => {
@@ -97,8 +147,64 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
               />
             </div>
 
-            <button type="submit" className="btn btn-danger w-100 mt-3 fw-bold">
-              Confirm & Block Profile
+            <div className="form-group">
+              <label className="form-label">Photo (Optional)</label>
+              <div className="d-flex align-items-center gap-3">
+                {photoPreview ? (
+                  <img
+                    src={photoPreview}
+                    alt="Selected person"
+                    style={{
+                      width: '72px',
+                      height: '72px',
+                      borderRadius: '12px',
+                      objectFit: 'cover',
+                      border: '2px solid var(--danger, #dc3545)',
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: '72px',
+                      height: '72px',
+                      borderRadius: '12px',
+                      background: 'rgba(0,0,0,0.05)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <i className="fa-solid fa-user text-muted"></i>
+                  </div>
+                )}
+                <div className="d-flex flex-column gap-2">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="form-control form-control-sm"
+                    onChange={handlePhotoChange}
+                    disabled={saving}
+                  />
+                  {photoFile && (
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-secondary"
+                      onClick={clearPhoto}
+                      disabled={saving}
+                    >
+                      Remove photo
+                    </button>
+                  )}
+                </div>
+              </div>
+              <small className="text-muted">
+                A clear face photo helps guards recognise the person at the gate (JPEG, PNG or WebP,
+                up to 5 MB).
+              </small>
+            </div>
+
+            <button type="submit" className="btn btn-danger w-100 mt-3 fw-bold" disabled={saving}>
+              {saving ? 'Saving…' : 'Confirm & Block Profile'}
             </button>
           </form>
         </div>
@@ -130,7 +236,28 @@ export const BlacklistSettings = ({ blacklist, setBlacklist }) => {
 
                 return (
                   <div key={recordId} className="blacklist-item-card">
-                    <div>
+                    {record.photoUrl && (
+                      <a
+                        href={getImageUrl(record.photoUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="View photo"
+                      >
+                        <img
+                          src={getImageUrl(record.photoUrl)}
+                          alt={record.name}
+                          style={{
+                            width: '56px',
+                            height: '56px',
+                            borderRadius: '10px',
+                            objectFit: 'cover',
+                            marginRight: '12px',
+                            border: '2px solid var(--danger, #dc3545)',
+                          }}
+                        />
+                      </a>
+                    )}
+                    <div style={{ flex: 1 }}>
                       <div className="item-header-row">
                         <h4 className="blacklist-item-name">{record.name}</h4>
                         <span className="blacklist-item-badge">{recordId}</span>

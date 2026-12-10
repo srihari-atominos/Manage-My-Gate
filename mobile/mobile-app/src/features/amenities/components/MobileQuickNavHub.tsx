@@ -158,7 +158,7 @@ export function MobileQuickNavHub({ searchQuery = '' }: MobileQuickNavHubProps) 
     },
     {
       id: 'amenities_security_logs',
-      name: 'Security Logs',
+      name: 'Amenity Security Logs',
       route: '/(resident)/amenities/security-logs',
       iconName: 'ClipboardList',
       colorBg: 'bg-muted',

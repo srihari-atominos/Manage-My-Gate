@@ -180,6 +180,7 @@ const VoiceAssistantModalContent: React.FC = () => {
     status === 'muted';
 
   return (
+    <>
     <BottomSheet
       visible={isModalOpen}
       onClose={handleClose}
@@ -187,8 +188,139 @@ const VoiceAssistantModalContent: React.FC = () => {
       snapPoints={['100%']}
       testID="voice-assistant-modal"
       scrollable={false}
+      footer={
+        <View className="w-full">
+          {/* Unified Input Dock: Stable layout with permanent Mic button, Text input, and Action button */}
+          <View className={`w-full px-0.5 ${keyboardShown ? 'pb-0.5' : 'pb-1'}`}>
+            <View className="flex-row items-center gap-2 bg-secondary/50 p-1.5 rounded-2xl border border-border/80 shadow-2xs">
+              {/* Mic / Mode Button — ALWAYS rendered at fixed size so the input bar layout never jumps */}
+              <Pressable
+                onPress={handleMicButtonPress}
+                className={`w-10 h-10 rounded-xl items-center justify-center border shadow-2xs shrink-0 ${
+                  isVoiceMode
+                    ? isMuted
+                      ? 'bg-rose-500/10 border-rose-500/30'
+                      : status === 'listening' || status === 'transcribing'
+                      ? 'bg-emerald-500/10 border-emerald-500/30'
+                      : 'bg-primary/10 border-primary/30'
+                    : 'bg-secondary/80 border-border/60 active:bg-secondary'
+                }`}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isVoiceMode
+                    ? isMuted
+                      ? 'Unmute microphone'
+                      : 'Mute microphone'
+                    : 'Start voice input'
+                }
+              >
+                {isVoiceMode ? (
+                  isMuted ? (
+                    <MicOff size={18} className="text-rose-500" />
+                  ) : (
+                    <Mic
+                      size={18}
+                      className={
+                        status === 'listening' || status === 'transcribing'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-primary'
+                      }
+                    />
+                  )
+                ) : (
+                  <Mic size={18} className="text-muted-foreground" />
+                )}
+              </Pressable>
+
+              {/* Text Input for Typing to AI */}
+              <TextInput
+                value={inputText}
+                onChangeText={setInputText}
+                onSubmitEditing={handleSendText}
+                onFocus={() => {
+                  if (status === 'listening' || status === 'transcribing') {
+                    cancelListening();
+                  }
+                  setTimeout(() => {
+                    scrollViewRef.current?.scrollToEnd({ animated: true });
+                  }, 120);
+                }}
+                placeholder="Type a message or command..."
+                placeholderTextColor="#94a3b8"
+                style={{ minHeight: 40, maxHeight: 100 }}
+                className="flex-1 min-w-0 px-3 py-2 text-sm text-foreground"
+                returnKeyType="send"
+                blurOnSubmit={false}
+                autoCapitalize="sentences"
+                autoCorrect={true}
+                keyboardType="default"
+                editable={!isGeneratingText}
+              />
+
+              {/* Stop Generation or Send CTA Button */}
+              {isGeneratingText || status === 'speaking' || status === 'processing' ? (
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onPress={interruptAssistant}
+                  className="rounded-xl h-11 w-11 items-center justify-center shadow-2xs shrink-0"
+                  accessibilityLabel="Stop response"
+                >
+                  <Square size={14} color="white" />
+                </Button>
+              ) : (
+                <Button
+                  variant="default"
+                  size="icon"
+                  onPress={handleSendText}
+                  disabled={!inputText.trim() || isGeneratingText}
+                  className="rounded-xl h-11 w-11 items-center justify-center shadow-2xs shrink-0"
+                  accessibilityLabel="Send message"
+                >
+                  <Send size={16} color="white" />
+                </Button>
+              )}
+            </View>
+          </View>
+
+          {/* Voice Mode Active Controls Row: End Voice Session / Switch to Text */}
+          {isVoiceMode && !keyboardShown && (
+            <View className="w-full mt-2 flex-row items-center justify-between px-1">
+              <Pressable
+                onPress={switchToChatMode}
+                className="flex-row items-center gap-1.5 py-1 px-2 rounded-lg"
+                accessibilityRole="button"
+                accessibilityLabel="Switch to text mode"
+              >
+                <MessageSquare size={13} className="text-muted-foreground" />
+                <Text className="text-xs text-muted-foreground font-medium">Switch to Text</Text>
+              </Pressable>
+
+              <Button
+                variant="destructive"
+                size="sm"
+                onPress={handleClose}
+                className="rounded-xl px-4 h-9 flex-row items-center"
+                accessibilityLabel="End voice assistant session"
+              >
+                <PhoneOff size={14} className="text-white me-1.5" />
+                <Text className="text-white text-xs font-semibold">End Call</Text>
+              </Button>
+            </View>
+          )}
+
+          {/* Apple Guideline 1.2 & Generative AI Compliance Disclaimer */}
+          {!keyboardShown && (
+            <View className="w-full items-center pt-1.5 pb-0.5">
+              <Text className="text-[10px] text-muted-foreground/80 text-center">
+                Nahom AI can make mistakes. Verify critical actions and maintenance details.
+              </Text>
+            </View>
+          )}
+        </View>
+      }
     >
-      <View className="flex-1 flex-col w-full justify-between overflow-hidden">
+      <View style={{ flex: 1, minHeight: 0 }} className="flex-col w-full justify-between overflow-hidden">
         {/* Top Header Row: Mode Switcher & Status Badge */}
         <View className="flex-shrink-0 w-full">
         <View className="mb-3 w-full flex-row flex-wrap items-center justify-between gap-2">
@@ -331,9 +463,10 @@ const VoiceAssistantModalContent: React.FC = () => {
         {/* Conversational Stream: User & Assistant Chat Bubbles */}
         <ScrollView
           ref={scrollViewRef}
+          style={{ flex: 1, minHeight: 0 }}
           showsVerticalScrollIndicator={true}
           keyboardShouldPersistTaps="handled"
-          className="flex-1 w-full my-0.5"
+          className="w-full my-0.5"
           contentContainerClassName="pt-1 pb-6 px-0.5 flex-grow justify-start"
         >
           {messages.length <= 1 && !isVoiceMode && (
@@ -602,20 +735,21 @@ const VoiceAssistantModalContent: React.FC = () => {
         </View>
         </View>
       </View>
-
-      <VoicePersonalitySelectorSheet
-        visible={isVoiceSelectorOpen}
-        onClose={() => setIsVoiceSelectorOpen(false)}
-        selectedVoiceId={selectedVoiceId}
-        onSelectVoice={(id) => {
-          changeVoice(id);
-        }}
-        onPreviewVoice={(id) => {
-          previewVoice(id);
-        }}
-        presets={voicePresets}
-      />
     </BottomSheet>
+
+    <VoicePersonalitySelectorSheet
+      visible={isVoiceSelectorOpen}
+      onClose={() => setIsVoiceSelectorOpen(false)}
+      selectedVoiceId={selectedVoiceId}
+      onSelectVoice={(id) => {
+        changeVoice(id);
+      }}
+      onPreviewVoice={(id) => {
+        previewVoice(id);
+      }}
+      presets={voicePresets}
+    />
+    </>
   );
 };
 

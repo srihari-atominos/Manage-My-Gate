@@ -3,18 +3,22 @@ import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { ShieldAlert, Receipt, FileDown } from 'lucide-react-native';
+import { ShieldAlert, Receipt, FileDown, Mail } from 'lucide-react-native';
 import { useTheme, useResponsive, sizes } from '@/lib/theme';
 import { EnterView } from '@/lib/theme/motion';
 
 import { useCommunityFinance } from '../hooks/useCommunityFinance';
 import { PeriodFilterChips } from '../components/PeriodFilterChips';
 import { FinancialSummaryCards } from '../components/FinancialSummaryCards';
+import { TodayCard } from '../components/TodayCard';
+import { SectionLabel } from '../components/FinanceCard';
+import { useFinanceToday } from '../hooks/useFinanceInsights';
 import { IncomeExpenseChart } from '../components/IncomeExpenseChart';
 import { CategoryBreakdownCard } from '../components/CategoryBreakdownCard';
 import { RecentTransactionsCard } from '../components/RecentTransactionsCard';
@@ -27,6 +31,7 @@ import { communityFinanceService } from '../services/communityFinanceService';
 import { downloadExportFile } from '../utils/exportTransactionsHelper';
 
 export const CommunityFinanceDashboardScreen: React.FC = () => {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -48,6 +53,8 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
     refreshDashboard,
     clearFinanceError,
   } = useCommunityFinance();
+
+  const { data: today, loading: todayLoading, error: todayError, reload: reloadToday } = useFinanceToday(hasPermission);
 
   const handleGenerateExport = async (format: ExportFormat) => {
     try {
@@ -122,6 +129,12 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
               icon={Receipt}
               accessibilityRole="button"
               accessibilityLabel="View All Transactions"
+            />
+            <HeaderActionButton
+              onPress={() => router.push('/(resident)/admin/billing/monthly-report-settings' as any)}
+              icon={Mail}
+              accessibilityRole="button"
+              accessibilityLabel="Monthly report settings"
             />
             <HeaderActionButton
               onPress={() => setIsExportSheetOpen(true)}

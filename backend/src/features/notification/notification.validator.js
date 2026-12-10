@@ -17,9 +17,15 @@ export const getNotificationsRules = [
 ];
 
 /**
- * Validation rules for marking a single notification as read.
+ * Validation rules for marking a single notification as read or unread.
  */
 export const markAsReadRules = [
+  param('id')
+    .isMongoId()
+    .withMessage('Invalid notification ID format'),
+];
+
+export const markAsUnreadRules = [
   param('id')
     .isMongoId()
     .withMessage('Invalid notification ID format'),
@@ -42,6 +48,7 @@ export const deleteNotificationRules = [
 export default {
   getNotificationsRules,
   markAsReadRules,
+  markAsUnreadRules,
   markAllAsReadRules,
   deleteNotificationRules,
 };

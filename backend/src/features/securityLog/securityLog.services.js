@@ -82,6 +82,15 @@ class SecurityLogService {
     
     return deletedLog;
   }
+
+  async purgeExpiredLogs(cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
+    const result = await securityLogRepository.purgeExpiredLogs(cutoffDate);
+    return result;
+  }
+
+  async ensureRetentionPolicy() {
+    await securityLogRepository.ensureTTLIndex();
+  }
 }
 
 export default new SecurityLogService();

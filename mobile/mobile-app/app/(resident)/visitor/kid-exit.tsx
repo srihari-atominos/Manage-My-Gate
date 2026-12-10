@@ -2,6 +2,7 @@ import React from 'react';
 import FeatureDetailScreen from '@/components/dashboard/FeatureDetailScreen';
 import { useTheme } from '@/lib/theme';
 
+// Kid exit approval has no server feature yet, so old links go to the visitor home instead of a placeholder.
 export default function KidExitScreen() {
   const { colors } = useTheme();
   return (

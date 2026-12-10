@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, Alert } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -32,6 +33,7 @@ export function ResidentMyTicketsScreen() {
     clearErrors
   } = useComplaints();
 
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -208,6 +210,8 @@ export function ResidentMyTicketsScreen() {
                   icon={CheckCircle2}
                   title={t('no_tickets_found', 'No Tickets Found')}
                   description={t('no_tickets_desc', 'You have no maintenance requests matching your selected search filter.')}
+                  actionLabel={t('raise_a_ticket', 'Raise a ticket')}
+                  onAction={() => router.navigate('/(resident)/complaints/raise-ticket' as any)}
                 />
               </View>
             ) : null

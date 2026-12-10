@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { Filter, RotateCcw, ChevronDown } from 'lucide-react-native';
+import { CalendarDays, ChevronDown, X, RotateCcw, Filter } from 'lucide-react-native';
 import { type ReportingPeriod } from '../types';
 import { getPeriodDateRange } from '../utils/financeFormatters';
 import { FinancePeriodFilterSheet } from './FinancePeriodFilterSheet';
@@ -14,24 +14,24 @@ export interface PeriodFilterChipsProps {
   onOpenFilter?: () => void;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 const formatDateDisplay = (dateStr: string): string => {
-  try {
-    const [y, m, d] = dateStr.split('-');
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const month = months[parseInt(m, 10) - 1] || m;
-    return `${parseInt(d, 10)} ${month} ${y}`;
-  } catch {
-    return dateStr;
-  }
+  const [y, m, d] = dateStr.split('-');
+  const month = MONTHS[parseInt(m, 10) - 1];
+  return month ? `${parseInt(d, 10)} ${month} ${y}` : dateStr;
 };
 
 const formatRangeLabel = (period: ReportingPeriod): string => {
   const { startDate, endDate } = getPeriodDateRange(period);
-  if (!startDate || !endDate) return 'All Records';
+  if (!startDate || !endDate) return 'All records';
   if (startDate === endDate) return formatDateDisplay(startDate);
   return `${formatDateDisplay(startDate)} – ${formatDateDisplay(endDate)}`;
 };
 
+/**
+ * A slim bar that says which dates the numbers below cover. Tap to change; "×" returns to this month.
+ */
 export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
   selectedPeriod,
   onSelectPeriod,
@@ -41,7 +41,6 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
   const [internalSheetOpen, setInternalSheetOpen] = useState(false);
   const isFiltered = selectedPeriod !== 'This Month';
   const rangeText = formatRangeLabel(selectedPeriod);
-
   const handleOpenFilter = () => {
     if (disabled) return;
     if (onOpenFilter) {
@@ -50,10 +49,15 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
       setInternalSheetOpen(true);
     }
   };
-
   const handleReset = () => {
     if (disabled) return;
     onSelectPeriod('This Month');
+  };
+
+  const open = () => {
+    if (disabled) return;
+    if (onOpenFilter) onOpenFilter();
+    else setInternalSheetOpen(true);
   };
 
   return (

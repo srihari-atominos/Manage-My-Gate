@@ -11,12 +11,15 @@ import { AdminPassSetupData } from '@/src/features/visitor/components/admin/Admi
 import { useAdminVisitor } from '@/src/features/visitor/hooks/useAdminVisitor';
 import { selectActiveOrgId, selectAuthUser } from '@/src/features/auth/store/authSelectors';
 import { PassTypeKey } from '@/src/features/visitor/mocks/visitorMocks';
+import { getAllowedVisitorPassTypes } from '@/src/features/visitor/utils/visitorPassPermissions';
+import { useLiveVisitorConfig } from '@/src/features/visitor/hooks/useLiveVisitorConfig';
 import { Building2, Filter } from 'lucide-react-native';
 
 export default function AdminCreatePassScreen() {
   const router = useRouter();
   const routeParams = useLocalSearchParams<{ type?: string }>();
   const authUser = useSelector(selectAuthUser);
+  const liveUser = useLiveVisitorConfig(authUser);
   const activeOrgId = useSelector(selectActiveOrgId);
   const { createAdminPass } = useAdminVisitor();
 
@@ -26,10 +29,15 @@ export default function AdminCreatePassScreen() {
   const targetVillaName = adminScope.scope === 'VILLA' && adminScope.villaName ? adminScope.villaName : 'Community Common Area';
   const [villaSheetOpen, setVillaSheetOpen] = useState(false);
 
-  const initialType: PassTypeKey =
+  const allowedPassTypes = getAllowedVisitorPassTypes(liveUser, 'communityPass');
+  const requestedType =
     routeParams.type && ['GUEST', 'GROUP', 'CAB', 'DELIVERY', 'SERVICE'].includes(routeParams.type.toUpperCase())
       ? (routeParams.type.toUpperCase() as PassTypeKey)
-      : 'GUEST';
+      : null;
+  const initialType: PassTypeKey =
+    requestedType && allowedPassTypes.includes(requestedType)
+      ? requestedType
+      : allowedPassTypes[0] || 'GUEST';
 
   const roleContext = {
     role: 'ADMIN' as const,

@@ -1104,8 +1104,8 @@ const TermsPage = () => {
                     <h2 className="h4 fw-bold text-body mb-3">24. Disclaimer of Warranties</h2>
                     <div className="p-4 bg-body-secondary rounded-3 border">
                       <p className="mb-0 small text-body">
-                        TO THE FULLEST EXTENT PERMISSIBLE UNDER APPLICABLE LAW, NAHOM AND THE
-                        MANAGEMYGATE PLATFORM ARE PROVIDED &quot;AS IS&quot; AND &quot;AS
+                        TO THE FULLEST EXTENT PERMISSIBLE UNDER APPLICABLE LAW, THE NAHOM
+                        PLATFORM IS PROVIDED &quot;AS IS&quot; AND &quot;AS
                         AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED.
                         ATOMINOS CONSULTING PRIVATE LIMITED DISCLAIMS ALL WARRANTIES, INCLUDING
                         IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,

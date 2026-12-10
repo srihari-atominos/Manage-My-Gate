@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, TouchableOpacity, ScrollView, Switch, Platform } from 'react-native';
+import { View, TouchableOpacity, Switch, Platform, ScrollView } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Text } from '@/components/ui/text';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { brand, useTheme } from '@/lib/theme';

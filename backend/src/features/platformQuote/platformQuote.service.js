@@ -803,11 +803,13 @@ export class PlatformQuoteService {
       const envPort = parseInt(process.env.SYSTEM_SMTP_PORT || process.env.SMTP_PORT || '587', 10);
       const envUser = process.env.SYSTEM_SMTP_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
       const envPass = process.env.SYSTEM_SMTP_PASS || process.env.SMTP_PASS || process.env.GMAIL_PASS;
+      const envFrom = process.env.SYSTEM_SMTP_FROM || process.env.SMTP_FROM || '';
 
       let host = envHost;
       let port = envPort;
       let authUsername = envUser;
       let authPassword = envPass;
+      let fromEmail = envFrom;
 
       if (smtpIntegration && smtpIntegration.credentials && smtpIntegration.credentials.length > 0) {
         const getCred = (key) => {
@@ -818,7 +820,10 @@ export class PlatformQuoteService {
         port = parseInt(getCred('port') || envPort, 10);
         authUsername = getCred('authUsername') || envUser;
         authPassword = getCred('authPassword') || envPass;
+        fromEmail = getCred('fromEmail') || envFrom;
       }
+
+      const senderEmail = (fromEmail && fromEmail.trim()) || authUsername;
 
       if (host && port && authUsername && authPassword) {
         try {
@@ -832,7 +837,7 @@ export class PlatformQuoteService {
             socketTimeout: 2000
           });
           await transporter.sendMail({
-            from: `"${smtpIntegration?.accountLabel || 'Nahom'}" <${authUsername}>`,
+            from: `"${smtpIntegration?.accountLabel || 'Nahom'}" <${senderEmail}>`,
             to: recipientEmail,
             subject: `Order & Payment Link Generated — ${orgName}`,
             html: `
@@ -920,7 +925,7 @@ export class PlatformQuoteService {
 
       if (!sent) {
         console.log(`\n======================================================`);
-        console.log(`📧 SIMULATED PAYMENT LINK EMAIL to [${recipientEmail}]:`);
+        console.log(`SIMULATED PAYMENT LINK EMAIL to [${recipientEmail}]:`);
         console.log(`Subject: Order & Payment Link Generated — ${orgName}`);
         console.log(`Dear Customer,`);
         console.log(`Your order for ${orgName} has been generated successfully.`);

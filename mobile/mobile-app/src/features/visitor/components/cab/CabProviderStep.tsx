@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { MOCK_CAB_PROVIDERS } from '../../mocks/visitorMocks';
 import { Car, Check } from 'lucide-react-native';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
 
 export interface CabProviderStepProps {
   selectedProvider: string;
@@ -21,6 +22,19 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
   onCustomProviderChange,
 }) => {
   const formContentStyle = useFormContentStyle();
+  const { user } = useAuth();
+  const configuredProviders: string[] = (user as any)?.visitorConfig?.residentPass?.cabAuto?.providers || [];
+  const providersList = React.useMemo(() => {
+    if (!Array.isArray(configuredProviders) || configuredProviders.length === 0) {
+      return MOCK_CAB_PROVIDERS;
+    }
+    return configuredProviders.map((name) => {
+      const match = MOCK_CAB_PROVIDERS.find(
+        (m) => m.label.toLowerCase() === name.toLowerCase() || m.id.toLowerCase() === name.toLowerCase()
+      );
+      return match || { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '_'), label: name, icon: 'Car' };
+    });
+  }, [configuredProviders]);
   return (
     <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
@@ -33,7 +47,7 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
       </View>
 
       <View className="flex-row flex-wrap gap-3">
-        {MOCK_CAB_PROVIDERS.map((provider) => {
+        {providersList.map((provider) => {
           const isSelected = selectedProvider === provider.id;
           return (
             <PressableScale

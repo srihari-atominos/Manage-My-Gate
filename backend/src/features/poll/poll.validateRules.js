@@ -102,6 +102,9 @@ export const createPollRules = () => {
     body('isAnonymous')
       .optional()
       .isBoolean().withMessage('isAnonymous must be a boolean'),
+    body('isPinned')
+      .optional()
+      .isBoolean().withMessage('isPinned must be a boolean'),
     body('quorumPercentage')
       .optional()
       .isInt({ min: 0, max: 100 }).withMessage('quorumPercentage must be between 0 and 100'),
@@ -147,6 +150,9 @@ export const updatePollRules = () => {
     body('isAnonymous')
       .optional()
       .isBoolean().withMessage('isAnonymous must be a boolean'),
+    body('isPinned')
+      .optional()
+      .isBoolean().withMessage('isPinned must be a boolean'),
     body('quorumPercentage')
       .optional()
       .isInt({ min: 0, max: 100 }).withMessage('quorumPercentage must be between 0 and 100'),

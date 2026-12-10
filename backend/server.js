@@ -7,6 +7,8 @@ import './src/features/user/user.listeners.js';
 import './src/features/securityLog/securityLog.listeners.js';
 import './src/features/complaint/complaint.listeners.js';
 import './src/features/technician/technician.listeners.js';
+import './src/features/staffFaceProfile/staffFaceProfile.listeners.js';
+import './src/features/visitorFaceProfile/visitorFaceProfile.listeners.js';
 import './src/features/auth/auth.listeners.js';
 import './src/features/workspace/workspace.listeners.js';
 import './src/features/poll/poll.listeners.js';
@@ -14,6 +16,8 @@ import './src/features/noticeBoard/noticeBoard.listeners.js';
 import './src/features/issueReport/issueReport.listeners.js';
 import connectToDb from './src/config/db/mongodbConnectToDb.config.js';
 import { initSocket } from './src/config/socket.js';
+import { initServerHealthSocket } from './src/features/serverHealth/serverHealth.socket.js';
+import serverHealthService from './src/features/serverHealth/serverHealth.service.js';
 import initializePassport from './src/features/auth/passport/passport.init.js';
 import logger from './src/utils/logger.utils.js';
 import { syncPermissions } from './src/utils/permissionSync.util.js';
@@ -22,14 +26,19 @@ import amenityBookingCron from './src/features/amenityBooking/amenityBooking.cro
 import assessmentCron from './src/features/assessment/utils/assessmentCron.js';
 import expenseAttemptCron from './src/features/expense/expenseAttempt.cron.js';
 import invoiceReminderCron from './src/features/invoice/invoiceReminder.cron.js';
+import monthlyFinanceReportCron from './src/features/communityFinance/communityFinance.monthlyReport.js';
 import userCron from './src/features/user/user.cron.js';
 import communityEngagementCron from './src/features/communityEngagement/communityEngagement.cron.js';
 import auditLogCron from './src/features/auditLog/auditLog.cron.js';
+import securityLogCron from './src/features/securityLog/securityLog.cron.js';
+import visitorPassCron from './src/features/visitorPass/visitorPass.cron.js';
+import visitorLogCron from './src/features/visitorLog/visitorLog.cron.js';
 import outboxWorker from './src/workers/outbox.worker.js';
 import {
   amenityHoldExpirationWorker,
   amenityOutboxWorker,
   amenityReservationLifecycleWorker,
+  amenityWaitlistWorker,
 } from './src/features/amenityManagement/index.js';
 
 const initCronJobs = () => {
@@ -38,10 +47,14 @@ const initCronJobs = () => {
     amenityBookingCron.init();
     assessmentCron.init();
     invoiceReminderCron.init();
+    visitorPassCron.init();
+    monthlyFinanceReportCron.init();
     expenseAttemptCron.init();
     userCron.init();
     communityEngagementCron.init();
     auditLogCron.init();
+    securityLogCron.init();
+    visitorLogCron.init();
     logger.info('Background Cron Jobs Initialized');
   }
 };
@@ -57,6 +70,7 @@ const startServer = async () => {
       amenityHoldExpirationWorker.initWorker();
       amenityOutboxWorker.initWorker();
       amenityReservationLifecycleWorker.initWorker();
+      amenityWaitlistWorker.initWorker();
       logger.info('Amenity Management Background Workers Initialized');
     }
 
@@ -78,6 +92,8 @@ const startServer = async () => {
 
     // 4. Initialize Socket.io server
     await initSocket(server);
+    initServerHealthSocket();
+    serverHealthService.startLiveMetricsStream(3000);
 
     // 5. Start the app on the designated port
     const port = config.port;
@@ -101,6 +117,7 @@ const startServer = async () => {
         amenityHoldExpirationWorker.stopWorker();
         amenityOutboxWorker.stopWorker();
         amenityReservationLifecycleWorker.stopWorker();
+        amenityWaitlistWorker.stopWorker();
       } catch (err) {
         logger.error('Error stopping amenity workers during shutdown:', err);
       }

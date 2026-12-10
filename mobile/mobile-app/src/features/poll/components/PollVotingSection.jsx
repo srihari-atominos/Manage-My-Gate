@@ -35,6 +35,7 @@ export function PollVotingSection({
   const [validationError, setValidationError] = useState('');
 
   const handleToggleOption = (index) => {
+    if (submitting) return;
     setValidationError('');
     if (isMultiple) {
       if (selectedIndices.includes(index)) {
@@ -111,6 +112,7 @@ export function PollVotingSection({
             <TouchableOpacity
               key={opt._id || index}
               onPress={() => handleToggleOption(index)}
+              disabled={submitting}
               activeOpacity={0.7}
               accessibilityRole={isMultiple ? 'checkbox' : 'radio'}
               accessibilityState={{ checked: isSelected }}

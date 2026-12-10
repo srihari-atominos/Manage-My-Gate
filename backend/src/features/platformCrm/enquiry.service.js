@@ -92,7 +92,7 @@ class EnquiryService {
     if (xRequestId) console.log(`[${xRequestId}] EnquiryService.createEnquiry: Successfully created ${createdEnquiry.enquiryId}`);
     
     console.log(`\n======================================================`);
-    console.log(`📧 SIMULATED EMAIL to [${data.email}]:`);
+    console.log(`SIMULATED EMAIL to [${data.email}]:`);
     console.log(`Subject: Your form has been submitted`);
     console.log(`Hello ${data.username},`);
     console.log(`Thank you for registering your organization "${data.organizationName}".`);

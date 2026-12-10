@@ -29,6 +29,7 @@ import {
   fetchMyAttendanceThunk,
 } from '../features/staff/store/staffSlice';
 import { getUserRoleName } from '../utils/rbac';
+import { visitorRefetchPlan } from './socketLifecycle';
 
 // Event names as emitted by the backend dispatchers (see backend/src/features/*/*.socket.js, visitorPass.events.js)
 const VISITOR_PASS_EVENTS = [
@@ -114,6 +115,16 @@ export const useGlobalAppSocket = () => {
         (updatedRoleName && userRole.toLowerCase() === String(updatedRoleName).toLowerCase()) ||
         (updatedRoleId && (u.roleId === updatedRoleId || u.role === updatedRoleId));
 
+      // Admin assigned/changed this user's role: reload the whole session (role, permissions,
+      // token, home screen) right away instead of waiting for the next app launch.
+      const action = String(payload.action || payload.data?.action || '');
+      if (isUserMatch && (action === 'roles_updated' || action === 'role_changed')) {
+        debounceDispatch('self_role_refresh', () => {
+          dispatch(switchWorkspaceContextThunk({})).catch(() => {});
+        }, 200);
+        return;
+      }
+
       if (isUserMatch || isRoleMatch) {
         if (Array.isArray(updatedPermissions)) {
           dispatch(
@@ -140,13 +151,23 @@ export const useGlobalAppSocket = () => {
     };
 
     // 3. Visitor Management Pass & Log Updates
+    // Every pass and gate entry in the community reaches every phone. Reloading on each of them made a
+    // busy gate drain residents' batteries, so a resident reloads only for their own passes/visitors.
+    const pendingVisitorPlan = { passes: false, activeVisitors: false };
     const handleVisitorUpdate = (payload?: any) => {
       if (!isMatchingTenant(payload)) return;
+      // No payload = resync after a reconnect or return to the app: reload this user's own lists.
+      const plan = visitorRefetchPlan(payload ?? {}, currentUserRef.current);
+      if (!plan.passes && !plan.activeVisitors) return;
+      pendingVisitorPlan.passes = pendingVisitorPlan.passes || plan.passes;
+      pendingVisitorPlan.activeVisitors = pendingVisitorPlan.activeVisitors || plan.activeVisitors;
       debounceDispatch('visitor', () => {
         const u = currentUserRef.current;
         const orgId = u?.orgId || u?.activeOrgId || '';
-        dispatch(getPasses({ orgId, params: { page: 1, limit: 20 } })).catch(() => {});
-        dispatch(fetchActiveVisitorsThunk(orgId)).catch(() => {});
+        if (pendingVisitorPlan.passes) dispatch(getPasses({ orgId, params: { page: 1, limit: 20 } })).catch(() => {});
+        if (pendingVisitorPlan.activeVisitors) dispatch(fetchActiveVisitorsThunk(orgId)).catch(() => {});
+        pendingVisitorPlan.passes = false;
+        pendingVisitorPlan.activeVisitors = false;
       });
     };
 
@@ -201,7 +222,21 @@ export const useGlobalAppSocket = () => {
     const handleComplaintUpdate = (payload?: any) => {
       if (!isMatchingTenant(payload)) return;
       debounceDispatch('complaint', () => {
-        dispatch(fetchComplaints({})).catch(() => {});
+        const u = currentUserRef.current;
+        const permissions: string[] = Array.isArray(u?.permissions) ? u.permissions : [];
+        const allowedFeatures: string[] | null = Array.isArray(u?.allowedFeatures)
+          ? u.allowedFeatures
+          : Array.isArray(u?.org?.allowedFeatures)
+            ? u.org.allowedFeatures
+            : null;
+        if (allowedFeatures && !allowedFeatures.includes('complaints')) return;
+
+        const canReadComplaints =
+          permissions.includes('*') ||
+          permissions.some((p) => p.startsWith('complaints:'));
+        if (canReadComplaints) {
+          dispatch(fetchComplaints({})).catch(() => {});
+        }
       });
     };
 
@@ -209,7 +244,21 @@ export const useGlobalAppSocket = () => {
     const handleNoticeUpdate = (payload?: any) => {
       if (!isMatchingTenant(payload)) return;
       debounceDispatch('notice', () => {
-        dispatch(fetchNotices()).catch(() => {});
+        const u = currentUserRef.current;
+        const permissions: string[] = Array.isArray(u?.permissions) ? u.permissions : [];
+        const allowedFeatures: string[] | null = Array.isArray(u?.allowedFeatures)
+          ? u.allowedFeatures
+          : Array.isArray(u?.org?.allowedFeatures)
+            ? u.org.allowedFeatures
+            : null;
+        if (allowedFeatures && !allowedFeatures.includes('notices')) return;
+
+        const canReadNotices =
+          permissions.includes('*') ||
+          permissions.some((p) => p.startsWith('notices:'));
+        if (canReadNotices) {
+          dispatch(fetchNotices()).catch(() => {});
+        }
       });
     };
 
@@ -393,6 +442,8 @@ export const useGlobalAppSocket = () => {
           handleComplaintUpdate();
           handleNoticeUpdate();
           handleCommunityNoteUpdate();
+          // Pick up any role change the admin made while the app was offline/backgrounded.
+          dispatch(switchWorkspaceContextThunk({})).catch(() => {});
         },
         500
       );

@@ -2,18 +2,18 @@ import React from 'react';
 import { View, Pressable } from 'react-native';
 import {
   Key,
-  Eye,
+  Edit2,
   Send,
   Power,
   Trash2,
-  type LucideIcon,
+  type LucideIcon, Home, Eye
 } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
-import { useTranslation } from '@/src/utils/i18n';
+import { useTranslation, i18n } from '@/src/utils/i18n';
 import { UserData } from '../services/userService';
 
 export interface UserOverflowMenuProps {
@@ -151,6 +151,36 @@ export const UserOverflowMenu: React.FC<UserOverflowMenuProps> = ({
             ) : null}
           </View>
         </View>
+
+        {/* Assigned units */}
+        {user.assignedUnits && user.assignedUnits.length > 0 ? (
+          <View className="gap-1.5">
+            {user.assignedUnits.map((unit, idx) => {
+              const number = String(unit.villaNumber || '').trim();
+              const unitName = number.toLowerCase().startsWith('unit')
+                ? number
+                : `${t('unit_label', 'Unit')} ${number}`;
+              const unitRole = unit.role || (unit.residentType !== 'None' ? unit.residentType : '');
+              return (
+                <View
+                  key={idx}
+                  className="flex-row items-center gap-2.5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20"
+                >
+                  <Home size={14} color="#10b981" />
+                  <View className="flex-1 min-w-0">
+                    <Text className="text-xs font-bold text-foreground font-sans">
+                      {unitName}
+                      {unit.villaBlock ? ` (${unit.villaBlock})` : ''}
+                    </Text>
+                    {unitRole ? (
+                      <Text className="text-[11px] text-muted-foreground font-sans">{i18n.tRole(unitRole)}</Text>
+                    ) : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
 
         {/* Menu Options List */}
         <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">

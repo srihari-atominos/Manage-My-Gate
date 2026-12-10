@@ -20,9 +20,16 @@ import {
 export interface PollPostCardProps {
   poll: any;
   onPress: (poll: any) => void;
+  onVoteOption?: (poll: any, optionIndex: number) => void;
+  isVoting?: boolean;
 }
 
-export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => {
+export const PollPostCard: React.FC<PollPostCardProps> = ({
+  poll,
+  onPress,
+  onVoteOption,
+  isVoting = false,
+}) => {
   const { t, translateText } = useTranslation();
   const { colors } = useTheme();
   if (!poll) return null;
@@ -35,11 +42,22 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
   const totalVotes =
     typeof poll.totalVotes === 'number'
       ? poll.totalVotes
-      : options.reduce((sum: number, opt: any) => sum + (Number(opt?.votes) || 0), 0);
+      : options.reduce((sum: number, opt: any) => sum + (Number(opt?.votesCount ?? opt?.votes) || 0), 0);
   const hasVoted = Boolean(poll.hasVoted || poll.userVoted);
   const isClosed = poll.status === 'Closed';
   const isDraft = poll.status === 'Draft';
   const choiceType = poll.choiceType || 'SINGLE_CHOICE';
+  const isPerUnit = poll.votingMode === 'ONE_PER_UNIT';
+  const canQuickVote =
+    Boolean(onVoteOption) &&
+    !isClosed &&
+    !isDraft &&
+    (!hasVoted || poll.allowVoteChange !== false);
+  const votedIndices: number[] = Array.isArray(poll.votedOptions)
+    ? poll.votedOptions
+    : poll.votedOptionIndex != null
+      ? [poll.votedOptionIndex]
+      : [];
   const quorumMet = Boolean(poll.quorumMet);
   const quorumPercentage = Number(poll.quorumPercentage) || 0;
 
@@ -120,12 +138,14 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
           </View>
         </View>
 
-        <StatusBadge
-          label={(isClosed ? t('status_closed', 'Closed') : poll.status === 'Draft' ? t('status_draft', 'Draft') : t('status_active', 'Active')).toUpperCase()}
-          variant={isClosed ? 'neutral' : poll.status === 'Draft' ? 'warning' : 'success'}
-          size="sm"
-          dot={!isClosed}
-        />
+        <View className="shrink-0">
+          <StatusBadge
+            label={(isClosed ? t('status_closed', 'Closed') : poll.status === 'Draft' ? t('status_draft', 'Draft') : t('status_active', 'Active')).toUpperCase()}
+            variant={isClosed ? 'neutral' : poll.status === 'Draft' ? 'warning' : 'success'}
+            size="sm"
+            dot={!isClosed}
+          />
+        </View>
       </TouchableOpacity>
 
       {/* 2. Poll Question & Description */}
@@ -149,11 +169,17 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
       <View className="gap-2 px-4 pb-3">
         {options.slice(0, 3).map((option: any, index: number) => {
           const optText = typeof option === 'string' ? option : option?.text || `Option ${index + 1}`;
-          const optVotes = typeof option === 'object' ? Number(option?.votes) || 0 : 0;
+          const optVotes = typeof option === 'object' ? Number(option?.votesCount ?? option?.votes) || 0 : 0;
           const percentage = totalVotes > 0 ? Math.round((optVotes / totalVotes) * 100) : 0;
+          const isSelectedOption = votedIndices.includes(index);
+
+          const handleOptionPress = () => {
+            if (isVoting || !canQuickVote || !onVoteOption) return;
+            onVoteOption(poll, index);
+          };
 
           return (
-            <View
+            <TouchableOpacity
               key={index}
               className="relative overflow-hidden rounded-xl bg-muted p-3"
             >
@@ -183,7 +209,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
                   </Text>
                 )}
               </View>
-            </View>
+            </TouchableOpacity>
           );
         })}
 

@@ -41,9 +41,9 @@ export const resolveSocketIdentity = async (socket) => {
         // Verify active user in database if DB connected
         if (mongoose.connection?.readyState === 1) {
           const User = (await import('../features/user/user.model.js')).default;
-          const { isUserEmailVerified } = await import('../features/user/user.model.js');
-          const userDoc = await User.findById(userId).select('status email emailVerified isEmailVerified roles').lean();
-          if (userDoc && userDoc.status === 'Active' && isUserEmailVerified(userDoc)) {
+          const { isUserContactVerified } = await import('../features/user/user.model.js');
+          const userDoc = await User.findById(userId).select('status email emailVerified phoneVerified isEmailVerified roles').lean();
+          if (userDoc && userDoc.status === 'Active' && isUserContactVerified(userDoc)) {
             identity = {
               id: userId,
               isPlatform: decoded.isPlatform === true,

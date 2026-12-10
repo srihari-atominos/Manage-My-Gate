@@ -17,6 +17,7 @@ import {
   type TransactionDomainFilter,
   type TransactionStatusFilter,
 } from '../types';
+import { parseSmartSearch } from '../utils/smartSearch';
 
 const REPORTING_PERIODS: ReportingPeriod[] = [
   'Today',
@@ -84,6 +85,8 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
     onSearchChange('');
   };
 
+  const smartChips = parseSmartSearch(localSearch).chips.filter((c) => !c.startsWith('"'));
+
   const hasActiveFilters =
     filters.type !== 'all' ||
     filters.domain !== 'ALL' ||
@@ -126,6 +129,16 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
             </Pressable>
           )}
         </View>
+        {smartChips.length > 0 && (
+          <View className="mt-2 flex-row flex-wrap items-center gap-1.5" accessibilityLabel="How your search was understood">
+            <Text className="text-[10px] text-muted-foreground">Showing:</Text>
+            {smartChips.map((chip) => (
+              <View key={chip} className="rounded-full bg-primary/10 px-2.5 py-1">
+                <Text className="text-[10px] font-semibold text-primary">{chip}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
 
       {/* 2. Type Filter Pill Segmented Control */}
@@ -172,7 +185,9 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerClassName="px-4 gap-2"
-        className="mb-2">
+        className="mb-2"
+        keyboardShouldPersistTaps="handled"
+      >
         {REPORTING_PERIODS.map((period) => {
           const isSelected = filters.period === period;
           return (
@@ -194,7 +209,9 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="px-4 gap-2">
+        contentContainerClassName="px-4 gap-2"
+        keyboardShouldPersistTaps="handled"
+      >
         {/* Domain filters */}
         {TRANSACTION_DOMAINS.map((d) => {
           const isSelected = filters.domain === d.value;

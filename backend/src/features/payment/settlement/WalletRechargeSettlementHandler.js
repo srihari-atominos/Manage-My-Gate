@@ -27,6 +27,11 @@ export class WalletRechargeSettlementHandler extends DomainSettlementInterface {
       amount: refundRecord.amount,
     });
 
+    // A resident-requested refund to card already debited the wallet before calling the gateway.
+    if (refundRecord.metadata?.walletAlreadyDebited) {
+      return { alreadyDebited: true };
+    }
+
     // Cross-feature access goes through the wallet service (never the wallet repository).
     // debitWallet is atomic and rejects the reversal if the recharged money has already been spent.
     const walletService = (await import('../../wallet/wallet.service.js')).default;

@@ -38,17 +38,15 @@ export const mapGroupFormToApiPayload = (
 
   let startDateObj = now;
   if (details.visitDate && details.visitDate.trim() !== '') {
-    const parsedDate = new Date(details.visitDate);
+    const raw = details.visitDate.trim();
+    const parsedDate = new Date(raw.includes('T') ? raw : `${raw}T00:00:00`);
     if (!isNaN(parsedDate.getTime())) {
       startDateObj = parsedDate;
     }
   }
 
-  const startDate = new Date(startDateObj);
-  startDate.setHours(0, 0, 0, 0);
-
-  const endDate = new Date(startDateObj);
-  endDate.setHours(23, 59, 59, 999);
+  const startDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 0, 0, 0, 0);
+  const endDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 23, 59, 59, 999);
 
   const formattedGuests = guests.map((g) => ({
     name: g.name.trim(),
@@ -67,13 +65,6 @@ export const mapGroupFormToApiPayload = (
     startDate: startDate.toISOString(),
     endDate: endDate.toISOString(),
   };
-
-  if (details.startTime && details.startTime.trim() !== '') {
-    validityObj.timeWindowStart = convert12To24Time(details.startTime);
-  }
-  if (details.endTime && details.endTime.trim() !== '') {
-    validityObj.timeWindowEnd = convert12To24Time(details.endTime);
-  }
 
   const payload: ApiGroupVisitorPassPayload = {
     passType: 'GUEST',

@@ -1,6 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { CFormCheck, CRow, CCol } from '@coreui/react'
+import VisitorManagementConfig from './VisitorManagementConfig'
 
 const formatPermissionLabel = (permissionString) => {
   if (!permissionString) return ''
@@ -21,6 +22,16 @@ const formatPermissionLabel = (permissionString) => {
     'visitor:resident': 'Resident Guest Invites',
     'visitor:guard': 'Security Guard Scanning',
     'visitor:admin': 'Visitor Administration',
+    'visitor:admin_console': 'Admin Console',
+    'visitor:community_passes': 'Community Pass',
+    'visitor:blocklist': 'Visitor Blocklist',
+    'visitor:security_logs': 'Gate Security Logs',
+    'visitor:gate_console': 'Gate Console',
+    'visitor:guest_pass': 'Guest Pass',
+    'visitor:group_visit': 'Group Visit',
+    'visitor:cab_auto': 'Cab / Auto',
+    'visitor:delivery': 'Delivery',
+    'visitor:service_staff': 'Service / Staff',
     'billing:my_invoices': 'My Invoice',
     'billing:assessments': 'Assessments',
     'billing:ledger': 'Billing Ledger',
@@ -115,6 +126,8 @@ const PermissionMatrix = ({
   selectedIds,
   onSelectAllGroup,
   onTogglePermission,
+  visitorConfig,
+  onChangeVisitorConfig,
 }) => {
   const normalizedGroupedPermissions = React.useMemo(() => {
     if (!groupedPermissions) return {}
@@ -312,6 +325,19 @@ const PermissionMatrix = ({
           ]
         }
 
+        if (category === 'visitor') {
+          return (
+            <VisitorManagementConfig
+              key={category}
+              selectedIds={selectedIds}
+              visitorConfig={visitorConfig}
+              onTogglePermission={onTogglePermission}
+              onSelectAllGroup={onSelectAllGroup}
+              onChangeVisitorConfig={onChangeVisitorConfig}
+            />
+          )
+        }
+
         const groupCodes = perms.map((p) => p.name || p.code || p._id)
         const isAllGroupSelected =
           groupCodes.length > 0 && perms.every((p) => isPermissionSelected(p, selectedIds))
@@ -367,6 +393,8 @@ PermissionMatrix.propTypes = {
   selectedIds: PropTypes.arrayOf(PropTypes.string).isRequired,
   onSelectAllGroup: PropTypes.func.isRequired,
   onTogglePermission: PropTypes.func.isRequired,
+  visitorConfig: PropTypes.object,
+  onChangeVisitorConfig: PropTypes.func,
 }
 
 export default PermissionMatrix

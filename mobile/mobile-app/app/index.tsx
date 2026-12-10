@@ -2,6 +2,7 @@ import React from 'react';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { Redirect } from 'expo-router';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { resolveHomeRoute } from '@/src/features/auth/utils/landing';
 
 export default function IndexScreen() {
   const { isAuthenticated, isInitialized, user } = useAuth();
@@ -12,7 +13,7 @@ export default function IndexScreen() {
   }
 
   if (isAuthenticated) {
-    return <Redirect href="/(resident)" />;
+    return <Redirect href={resolveHomeRoute(user) as any} />;
   }
 
   // Unauthenticated users land directly on the Nahom Login screen

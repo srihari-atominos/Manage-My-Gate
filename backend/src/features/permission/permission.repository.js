@@ -2,7 +2,7 @@ import Permission from './permission.model.js';
 
 export class PermissionRepository {
   async findAll() {
-    return await Permission.find({}).sort({ name: 1 });
+    return await Permission.find({}).sort({ name: 1 }).lean();
   }
 
   async findById(id) {

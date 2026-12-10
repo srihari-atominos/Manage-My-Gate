@@ -309,7 +309,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                           ) : (
                             techniciansList.map((t) => {
                               const status = getAvailability(t._id)
-                              const statusText = status === 'Available' ? '✅ Available' : '🔴 Busy'
+                              const statusText = status === 'Available' ? 'Available' : 'Busy'
                               const isChecked = form.technicianIds.includes(t._id)
                               return (
                                 <label
@@ -407,7 +407,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                         <option value="">-- Choose Assignee --</option>
                         {techniciansList.map((t) => {
                           const status = getAvailability(t._id)
-                          const statusText = status === 'Available' ? '✅ Available' : '🔴 Busy'
+                          const statusText = status === 'Available' ? 'Available' : 'Busy'
                           return (
                             <option key={t._id} value={t._id}>
                               {t.name} - {t.department} ({statusText})

@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react-native';
 import { AmenityMaintenanceCard } from '../components/AmenityMaintenanceCard';
 import { FacilityMaintenanceDetailSheet } from '../components/FacilityMaintenanceDetailSheet';
 import { MaintenanceWizard } from '../components/maintenance-wizard/MaintenanceWizard';
+import { MaintenanceScheduleStep } from '../components/maintenance-wizard/steps/MaintenanceScheduleStep';
 import { Amenity, MaintenanceTask } from '../store/amenitySlice';
 
 // Mock react-native-worklets
@@ -11,8 +12,15 @@ jest.mock('react-native-worklets', () => ({
   createWorkletRuntime: jest.fn(),
   runOnJS: jest.fn((fn) => fn),
   runOnUI: jest.fn((fn) => fn),
+  runOnUISync: jest.fn((fn) => fn),
   scheduleOnUI: jest.fn((fn) => fn),
   createSerializable: jest.fn((val) => val),
+  createSynchronizable: jest.fn((val) => val),
+  createShareable: jest.fn((val) => val),
+  isSynchronizable: jest.fn(() => false),
+  isShareable: jest.fn(() => false),
+  makeShareableCloneRecursive: jest.fn((val) => val),
+  toggleSlowAnimationsOnUIRuntime: jest.fn(),
   serializableMappingCache: new Map(),
   makeShareable: jest.fn((val) => val),
   makeMutable: jest.fn((val) => ({ value: val })),
@@ -484,6 +492,143 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
       const submittedData = handleSubmit.mock.calls[0][1];
       expect(submittedData.isRecurring).toBe(true);
       expect(submittedData.isOngoing).toBe(true);
+    });
+  });
+
+  describe('4. Today Slot Validation & Past-Time Filtering', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('hides past quick-time presets when scheduling for today', async () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 11, 3, 15, 30, 0));
+
+      await render(
+        <MaintenanceScheduleStep
+          isRecurring={false}
+          onToggleRecurring={jest.fn()}
+          startDate="2026-12-03"
+          onChangeStartDate={jest.fn()}
+          endDate="2026-12-03"
+          onChangeEndDate={jest.fn()}
+          startTime="16:00"
+          onChangeStartTime={jest.fn()}
+          endTime="17:00"
+          onChangeEndTime={jest.fn()}
+          frequency="WEEKLY"
+          onChangeFrequency={jest.fn()}
+          interval={1}
+          onChangeInterval={jest.fn()}
+          occurrenceCount={8}
+          onChangeOccurrences={jest.fn()}
+          selectedDays={[1]}
+          onToggleDay={jest.fn()}
+          isOngoing={true}
+          onToggleOngoing={jest.fn()}
+        />
+      );
+
+      // Past presets at 15:30 should be hidden; Evening (17:00–22:00) remains
+      expect(screen.queryByText('Morning (08:00–12:00)')).toBeNull();
+      expect(screen.queryByText('Full Day (00:00–17:00)')).toBeNull();
+      expect(screen.getByText('Evening (17:00–22:00)')).toBeTruthy();
+    });
+
+    it('rejects a past start time on today when advancing in MaintenanceWizard', async () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 11, 3, 15, 30, 0));
+
+      const pastTodayTask: MaintenanceTask = {
+        ...mockTask1,
+        startDate: '2026-12-03',
+        endDate: '2026-12-03',
+        startTime: '10:00',
+        endTime: '11:00',
+      };
+
+      await render(
+        <MaintenanceWizard
+          visible={true}
+          onClose={jest.fn()}
+          onSubmit={jest.fn()}
+          amenities={[mockAmenity]}
+          initialData={pastTodayTask}
+        />
+      );
+
+      await act(async () => {
+        fireEvent.press(screen.getByText('Continue to Schedule'));
+      });
+
+      await act(async () => {
+        fireEvent.press(screen.getByText('Continue to Review'));
+      });
+
+      expect(screen.getByText('Maintenance start time cannot be in the past')).toBeTruthy();
+    });
+
+    it('rejects endTime <= startTime when advancing in MaintenanceWizard', async () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 11, 3, 15, 30, 0));
+
+      const invalidRangeTask: MaintenanceTask = {
+        ...mockTask1,
+        startDate: '2026-12-03',
+        endDate: '2026-12-03',
+        startTime: '17:00',
+        endTime: '16:00',
+      };
+
+      await render(
+        <MaintenanceWizard
+          visible={true}
+          onClose={jest.fn()}
+          onSubmit={jest.fn()}
+          amenities={[mockAmenity]}
+          initialData={invalidRangeTask}
+        />
+      );
+
+      await act(async () => {
+        fireEvent.press(screen.getByText('Continue to Schedule'));
+      });
+
+      await act(async () => {
+        fireEvent.press(screen.getByText('Continue to Review'));
+      });
+
+      expect(screen.getByText('End time must be later than start time')).toBeTruthy();
+    });
+
+    it('submits a valid upcoming slot today (16:00 to 17:00) cleanly', async () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 11, 3, 15, 30, 0));
+      const handleSubmit = jest.fn();
+
+      await render(
+        <MaintenanceWizard
+          visible={true}
+          onClose={jest.fn()}
+          onSubmit={handleSubmit}
+          amenities={[mockAmenity]}
+          initialAmenityId="amenity-gym-1"
+        />
+      );
+
+      await act(async () => {
+        fireEvent.press(screen.getByText('Continue to Schedule'));
+      });
+
+      await act(async () => {
+        fireEvent.press(screen.getByText('Continue to Review'));
+      });
+
+      await act(async () => {
+        fireEvent.press(screen.getByText('Confirm & Schedule Upkeep'));
+      });
+
+      expect(handleSubmit).toHaveBeenCalledTimes(1);
+      const submittedData = handleSubmit.mock.calls[0][1];
+      expect(submittedData.startDate).toBe('2026-12-03');
+      expect(submittedData.startTime).toBe('16:00');
+      expect(submittedData.endTime).toBe('17:00');
     });
   });
 });

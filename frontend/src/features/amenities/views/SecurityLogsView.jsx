@@ -162,7 +162,7 @@ const SecurityLogsView = () => {
           <div>
             <h1 className="fs-2 fw-bold mb-1" style={{ color: 'var(--text-main)' }}>
               <i className="fa-solid fa-shield-halved me-3" style={{ color: 'var(--primary)' }}></i>
-              Security Logs & Audit Trail
+              Amenity Security Logs & Audit Trail
             </h1>
             <p className="text-muted mb-0">
               Real-time monitoring of all amenity access events, entries, and denied attempts.

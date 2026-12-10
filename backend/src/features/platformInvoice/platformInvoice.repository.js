@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import PlatformInvoice from './platformInvoice.model.js';
 import InvoiceSequence from './invoiceSequence.model.js';
 

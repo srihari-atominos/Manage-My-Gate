@@ -72,6 +72,11 @@ export const resolveNotificationRoute = (payload?: StructuredNotificationPayload
   const normalizedRoute = String(route || '').trim();
   const cleanUrl = String(actionUrl || '').replace(/^#\/?/, '/').trim();
 
+  // A waiting-list offer carries the booking link that holds the freed time for this resident
+  if (normalizedType === 'AMENITY_WAITLIST_OFFER' && cleanUrl.startsWith('/(resident)/amenities/booking/')) {
+    return cleanUrl;
+  }
+
   // 1. Direct structured route override
   if (normalizedRoute) {
     switch (normalizedRoute) {
@@ -248,6 +253,11 @@ export const resolveNotificationRoute = (payload?: StructuredNotificationPayload
 
   // 3. Semantic Type + Entity ID matching
   switch (normalizedType) {
+    case 'SOS_ALERT': {
+      const sosId = String((payload as any)?.sosAlertId || entityId || '').trim();
+      return sosId ? `/(resident)/sos/${encodeURIComponent(sosId)}` : '/(resident)/sos';
+    }
+
     case 'VISITOR_REQUEST':
     case 'GATE_APPROVAL':
       return '/(resident)/visitor/walk-ins';
@@ -295,6 +305,11 @@ export const resolveNotificationRoute = (payload?: StructuredNotificationPayload
       return entityId
         ? `/(resident)/amenities/reservations/${encodeURIComponent(entityId)}`
         : '/(resident)/amenities/my-bookings';
+
+    case 'COMMUNITY_EVENT':
+      return entityId
+        ? `/(resident)/events/${encodeURIComponent(entityId)}`
+        : '/(resident)/events';
 
     case 'NOTICE':
     case 'ANNOUNCEMENT':

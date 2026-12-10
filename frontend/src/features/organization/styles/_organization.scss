@@ -91,36 +91,36 @@
 }
 
 .org-manager-theme {
-  --primary: #321fdb;
-  --primary-hover: #2215ab;
-  --primary-light: #ebedff;
+  --primary: var(--nahom-primary);
+  --primary-hover: var(--nahom-primary-hover);
+  --primary-light: rgba(var(--nahom-primary-rgb), 0.1);
 
-  --success: #2eb85c;
+  --success: var(--nahom-success);
   --success-bg: #e8faec;
   --warning: #f9b115;
   --warning-bg: #fffbeb;
-  --danger: #e55353;
+  --danger: var(--nahom-error);
   --danger-bg: #fdebeb;
   --info: #39f;
   --info-bg: #ebf6ff;
 
-  --text-main: #2b303a;
-  --text-muted: #768192;
+  --text-main: var(--nahom-text);
+  --text-muted: var(--nahom-text-muted);
   --text-light: #a4b0be;
 
-  --border-light: #e4e7ea;
+  --border-light: var(--nahom-border);
   --border-focus: #cbd5e1;
-  --surface-bg: #f5f7fb;
-  --surface-card: #ffffff;
+  --surface-bg: var(--nahom-surface-muted);
+  --surface-card: var(--nahom-surface);
 
   --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-md: var(--nahom-radius-md);
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-pill: 50px;
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-sm: var(--nahom-shadow-sm);
+  --shadow-md: var(--nahom-shadow-md);
   --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.08);
 
   color: var(--text-main);
@@ -508,11 +508,11 @@
   .btn-pill-primary {
     background-color: var(--primary);
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(50, 31, 219, 0.2);
+    box-shadow: 0 4px 12px rgba(var(--nahom-primary-rgb), 0.2);
 
     &:hover {
       background-color: var(--primary-hover);
-      box-shadow: 0 6px 16px rgba(50, 31, 219, 0.35);
+      box-shadow: 0 6px 16px rgba(var(--nahom-primary-rgb), 0.35);
       transform: translateY(-1px);
       color: #ffffff;
     }
@@ -916,8 +916,8 @@
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      background: #ebedff;
-      color: #321fdb;
+      background: rgba(var(--nahom-primary-rgb), 0.1);
+      color: var(--nahom-primary);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -998,10 +998,10 @@
 
     --border-light: rgba(255, 255, 255, 0.1);
     --border-focus: rgba(255, 255, 255, 0.2);
-    --surface-bg: #212631;
-    --surface-card: #2a303d;
+    --surface-bg: var(--nahom-surface-muted);
+    --surface-card: var(--nahom-surface);
 
-    --primary-light: rgba(50, 31, 219, 0.2);
+    --primary-light: rgba(var(--nahom-primary-rgb), 0.2);
     --success-bg: rgba(46, 184, 92, 0.2);
     --warning-bg: rgba(249, 177, 21, 0.2);
     --danger-bg: rgba(229, 83, 83, 0.2);
@@ -1060,7 +1060,7 @@
       border-bottom-color: rgba(255, 255, 255, 0.1);
 
       .drawer-avatar {
-        background: rgba(50, 31, 219, 0.2);
+        background: rgba(var(--nahom-primary-rgb), 0.2);
       }
 
       .drawer-name {
@@ -1360,6 +1360,16 @@
   border: 1px solid var(--nahom-border);
   border-radius: var(--nahom-radius-sm);
   object-fit: cover;
+}
+
+.org-manager-table__thumbnail--initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--nahom-primary-rgb), 0.1);
+  color: var(--nahom-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
 }
 
 .org-manager-table__community-name {
@@ -1679,4 +1689,158 @@
   font-size: 12px;
   display: flex;
   align-items: center;
+}
+
+/* ==========================================================================
+   Create Community wizard — stepper & success card
+   ========================================================================== */
+.org-manager-theme {
+  .wizard-card,
+  .wizard-success-card {
+    overflow: hidden;
+    border: 1px solid var(--nahom-border);
+    border-radius: var(--nahom-radius-md);
+    background: var(--nahom-surface);
+    box-shadow: var(--nahom-shadow-sm);
+  }
+
+  .wizard-card > .card-body {
+    padding: 1.75rem;
+  }
+
+  .wizard-stepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--nahom-border);
+    background: var(--nahom-surface-muted);
+
+    @media (max-width: 767.98px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .wizard-step {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    color: var(--nahom-text-muted);
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      background: transparent;
+    }
+
+    &__badge {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      height: 2rem;
+      border: 1.5px solid var(--nahom-border);
+      border-radius: 50%;
+      background: var(--nahom-surface);
+      font-size: 0.82rem;
+      font-weight: 700;
+
+      svg {
+        width: 0.9rem;
+        height: 0.9rem;
+      }
+    }
+
+    &__text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    &__label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    &__title {
+      overflow: hidden;
+      color: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &--current {
+      color: var(--nahom-text);
+
+      &::after {
+        background: var(--nahom-primary);
+      }
+
+      .wizard-step__badge {
+        border-color: var(--nahom-primary);
+        background: var(--nahom-primary);
+        color: var(--nahom-on-primary);
+        box-shadow: 0 0 0 4px rgba(var(--nahom-primary-rgb), 0.15);
+      }
+    }
+
+    &--done {
+      color: var(--nahom-text);
+
+      .wizard-step__badge {
+        border-color: var(--nahom-success);
+        background: rgba(var(--nahom-success-rgb), 0.12);
+        color: var(--nahom-success);
+      }
+    }
+  }
+
+  .wizard-success-card {
+    padding: 2.5rem 1.5rem;
+
+    &__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 50%;
+      background: rgba(var(--nahom-success-rgb), 0.12);
+      color: var(--nahom-success);
+
+      svg {
+        width: 2.25rem;
+        height: 2.25rem;
+      }
+    }
+
+    h2 {
+      color: var(--nahom-text);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    &__summary {
+      padding: 1.25rem 1.5rem;
+      border: 1px solid var(--nahom-border);
+      border-radius: var(--nahom-radius-sm);
+      background: var(--nahom-surface-muted);
+      color: var(--nahom-text-muted);
+
+      strong {
+        color: var(--nahom-text);
+      }
+    }
+  }
 }

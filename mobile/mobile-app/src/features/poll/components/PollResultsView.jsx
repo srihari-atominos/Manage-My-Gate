@@ -86,7 +86,7 @@ export function PollResultsView({ poll, results }) {
           </View>
           <Text className="mt-2 text-2xs font-medium text-muted-foreground">
             {quorumMet
-              ? '✓ Quorum requirement satisfied'
+              ? 'Quorum requirement satisfied'
               : `Quorum not yet reached (${quorumPercentage - participationRate}% needed)`}
           </Text>
         </View>

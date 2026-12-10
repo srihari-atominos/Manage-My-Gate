@@ -12,7 +12,7 @@ const OverviewTab = ({ lead }) => {
           <div className={`card shadow-none ${lead?.status === 'NEW' ? 'border-primary' : ''}`}>
             <div className="kpi-label">New</div>
             <div className={`kpi-value text-md ${lead?.status === 'NEW' ? 'text-primary' : ''}`}>
-              {lead?.status === 'NEW' ? '● Current' : '✓'}
+              {lead?.status === 'NEW' ? '● Current' : ''}
             </div>
           </div>
           <div
@@ -25,7 +25,7 @@ const OverviewTab = ({ lead }) => {
               {lead?.status === 'QUALIFIED'
                 ? '● Current'
                 : lead?.status === 'DEMO_SCHEDULED'
-                  ? '✓'
+                  ? ''
                   : 'Next'}
             </div>
           </div>

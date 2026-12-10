@@ -1,25 +1,29 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
+import { ThumbsUp, Heart, Award } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 
 export const POLL_REACTIONS = [
   {
     type: 'HELPFUL',
-    emoji: '👍',
+    Icon: ThumbsUp,
+    color: '#2563eb',
     label: 'Helpful',
     activeBg: 'bg-info-soft border-info/40',
     activeText: 'text-info',
   },
   {
     type: 'IMPORTANT',
-    emoji: '❤️',
+    Icon: Heart,
+    color: '#e11d48',
     label: 'Important',
     activeBg: 'bg-danger-soft border-danger/40',
     activeText: 'text-danger',
   },
   {
     type: 'THANKS',
-    emoji: '🙏',
+    Icon: Award,
+    color: '#d97706',
     label: 'Thanks',
     activeBg: 'bg-warning-soft border-warning/40',
     activeText: 'text-warning',
@@ -29,7 +33,7 @@ export const POLL_REACTIONS = [
 /**
  * PollEngagementBar Component (Pure JSX)
  * Clean, lightweight, purposeful reactions bar:
- * 👍 Helpful  ❤️ Important  🙏 Thanks
+ *Helpful Important Thanks
  */
 export function PollEngagementBar({
   reactions = {},
@@ -77,11 +81,12 @@ export function PollEngagementBar({
         </Text>
       </View>
 
-      {/* 3-Reaction Bar: 👍 Helpful  ❤️ Important  🙏 Thanks */}
+      {/* 3-Reaction Bar: Helpful Important Thanks */}
       <View className="flex-row flex-wrap items-center gap-2">
         {POLL_REACTIONS.map((item) => {
           const isActive = currentReaction === item.type;
           const count = counts[item.type] || 0;
+          const ReactionIcon = item.Icon;
 
           return (
             <TouchableOpacity

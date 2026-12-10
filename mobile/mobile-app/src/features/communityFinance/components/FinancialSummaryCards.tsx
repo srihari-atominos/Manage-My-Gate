@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Animated, Easing } from 'react-native';
+import { View, Animated, Easing, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
@@ -12,9 +12,9 @@ import {
   ArrowUpRight,
   TrendingDown,
   AlertCircle,
-  ChevronRight,
-  ShieldCheck,
+  ChevronRight, ShieldCheck
 } from 'lucide-react-native';
+import { CARD_CLASS, TONE_ICON } from './FinanceCard';
 import { type DashboardOverview, type RunwayAnalytics } from '../types';
 import { formatINR } from '../utils/financeFormatters';
 
@@ -61,13 +61,7 @@ const RunwayBar: React.FC<{ months: number }> = ({ months }) => {
 
   useEffect(() => {
     grow.setValue(0);
-    Animated.timing(grow, {
-      toValue: pct,
-      duration: 900,
-      delay: 400,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
+    Animated.timing(grow, { toValue: pct, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [grow, pct]);
 
   return (
@@ -90,6 +84,36 @@ const RunwayBar: React.FC<{ months: number }> = ({ months }) => {
     </View>
   );
 };
+
+/** A tappable half-width tile (Collections / Expenses). */
+const Tile: React.FC<{
+  label: string;
+  value: string;
+  hint?: string;
+  hintClass?: string;
+  icon: any;
+  tone: 'good' | 'bad';
+  onPress?: () => void;
+}> = ({ label, value, hint, hintClass, icon, tone, onPress }) => (
+  <Pressable
+    onPress={onPress}
+    disabled={!onPress}
+    className="flex-1 rounded-2xl border border-border/60 bg-card p-4 active:opacity-80"
+    accessibilityRole={onPress ? 'button' : undefined}
+    accessibilityLabel={`${label} ${value}`}>
+    <View className="mb-3 flex-row items-center justify-between">
+      <View className={`h-9 w-9 items-center justify-center rounded-xl ${TONE_ICON[tone].bg}`}>
+        <Icon as={icon} size={18} className={TONE_ICON[tone].fg} />
+      </View>
+      {onPress ? <Icon as={ChevronRight} size={16} className="text-muted-foreground" /> : null}
+    </View>
+    <Text className="text-xs text-muted-foreground">{label}</Text>
+    <Text numberOfLines={1} adjustsFontSizeToFit className="mt-0.5 text-xl font-bold text-foreground">
+      {value}
+    </Text>
+    {hint ? <Text className={`mt-0.5 text-[11px] ${hintClass || 'text-muted-foreground'}`}>{hint}</Text> : null}
+  </Pressable>
+);
 
 export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
   overview,
@@ -119,7 +143,6 @@ export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
   const isSelfSustaining = activeRunway?.isSelfSustaining ?? (activeRunway && activeRunway.netMonthlyBurn <= 0);
   const runwayMonths = activeRunway?.runwayMonths;
   const grossRunwayMonths = activeRunway?.grossRunwayMonths;
-  const runwayHealth = activeRunway?.runwayHealth;
 
   // Exact numeric months calculation (e.g. 0.02, 0.4, 2, 3)
   const rawMonths =
@@ -143,16 +166,31 @@ export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
       : rawMonths > 0
       ? String(Math.round(rawMonths * 100) / 100)
       : '0';
-
   const exactRunwayText = `${formattedMonths} ${Number(formattedMonths) === 1 ? 'Month' : 'Months'}`;
-
   const statusVariant: StatusVariant = isDeficit
     ? 'danger'
     : isZero
     ? 'neutral'
     : 'success';
-
   const statusLabel = isDeficit ? 'Deficit' : isZero ? 'Balanced' : 'Surplus';
+
+  const status = isDeficit
+    ? { label: 'Deficit', bg: 'bg-rose-500/10', fg: 'text-rose-700 dark:text-rose-300' }
+    : isZero
+    ? { label: 'No activity', bg: 'bg-muted', fg: 'text-muted-foreground' }
+    : { label: 'Surplus', bg: 'bg-emerald-500/10', fg: 'text-emerald-700 dark:text-emerald-300' };
+
+  const balanceSentence = isZero
+    ? 'Nothing was collected or spent in this period.'
+    : isDeficit
+    ? `${formatINR(Math.abs(netSurplus))} more went out than came in.`
+    : 'More money came in than went out.';
+
+  const runwaySentence = isSelfSustaining
+    ? 'Collections cover your spending, so the balance is not running down.'
+    : `The balance covers about ${formattedMonths} ${Number(formattedMonths) === 1 ? 'month' : 'months'} of expenses.`;
+
+  const pendingPayout = overview.outstandingVendorLiabilities > 0 && (overview.reconciledExpensePayments ?? 0) === 0;
 
   return (
     <View className="mb-6 gap-3">
@@ -176,6 +214,7 @@ export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
           className="text-3xl font-extrabold tracking-tight text-navy-foreground">
           {formatINR(netSurplus)}
         </Text>
+        <Text className="mt-1 text-xs text-muted-foreground">{balanceSentence}</Text>
 
         {/* Runway strip */}
         <View className="mt-5 rounded-2xl bg-navy-foreground/10 p-4">

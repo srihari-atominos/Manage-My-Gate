@@ -125,14 +125,41 @@ export class VillaService {
     return deactivated;
   }
 
-  async getUnitsPaginated({ orgId, page = 1, limit = 10, search, ...filters }, session = null) {
+  async getResidentUnitIds(userId, orgId, session = null) {
+    if (!userId || !orgId) return [];
+    const memberships = await OrgMembership.find({
+      userId,
+      orgId,
+      status: { $in: ['Active', 'active'] },
+    })
+      .select('villaId units.villaId')
+      .session(session || null)
+      .lean();
+
+    const unitIdSet = new Set();
+    for (const m of memberships || []) {
+      if (m?.villaId) unitIdSet.add(String(m.villaId));
+      if (Array.isArray(m?.units)) {
+        for (const u of m.units) {
+          if (u?.villaId) unitIdSet.add(String(u.villaId));
+        }
+      }
+    }
+    return Array.from(unitIdSet);
+  }
+
+  async getUnitsPaginated({ orgId, page = 1, limit = 10, search, residentUserId = null, ...filters }, session = null) {
     const correlationId = loggerStorage.getStore() || 'N/A';
-    logger.info(`getUnitsPaginated request received`, { orgId, page, limit, search, correlationId });
+    logger.info(`getUnitsPaginated request received`, { orgId, page, limit, search, residentUserId, correlationId });
 
     if (!orgId) throw new HttpError(400, 'Organization ID (orgId) is required.');
-    
+
+    const membershipUnitIds = residentUserId
+      ? await this.getResidentUnitIds(residentUserId, orgId, session)
+      : [];
+
     const { data, total } = await villaRepository.findPaginated(
-      { orgId, page, limit, search, ...filters },
+      { orgId, page, limit, search, residentUserId, membershipUnitIds, ...filters },
       session
     );
     
@@ -161,11 +188,14 @@ export class VillaService {
    * @param {string} orgId
    * @returns {Promise<string[]>} Sorted array of block names
    */
-  async getDistinctBlocks(orgId) {
+  async getDistinctBlocks(orgId, residentUserId = null) {
     const correlationId = loggerStorage.getStore() || 'N/A';
-    logger.info(`getDistinctBlocks request received`, { orgId, correlationId });
+    logger.info(`getDistinctBlocks request received`, { orgId, residentUserId, correlationId });
     if (!orgId) throw new HttpError(400, 'Organization ID (orgId) is required.');
-    return await villaRepository.getDistinctBlocks(orgId);
+    const membershipUnitIds = residentUserId
+      ? await this.getResidentUnitIds(residentUserId, orgId)
+      : [];
+    return await villaRepository.getDistinctBlocks(orgId, null, residentUserId, membershipUnitIds);
   }
 
   /**
@@ -271,12 +301,15 @@ export class VillaService {
     }
   }
 
-  async getVillaStats(orgId, session = null) {
+  async getVillaStats(orgId, session = null, residentUserId = null) {
     const correlationId = loggerStorage.getStore() || 'N/A';
-    logger.info(`getVillaStats request received`, { orgId, correlationId });
+    logger.info(`getVillaStats request received`, { orgId, residentUserId, correlationId });
 
     if (!orgId) throw new HttpError(400, 'Organization ID (orgId) is required.');
-    return await villaRepository.getOccupancyStats(orgId, session);
+    const membershipUnitIds = residentUserId
+      ? await this.getResidentUnitIds(residentUserId, orgId, session)
+      : [];
+    return await villaRepository.getOccupancyStats(orgId, session, residentUserId, membershipUnitIds);
   }
 
   /**

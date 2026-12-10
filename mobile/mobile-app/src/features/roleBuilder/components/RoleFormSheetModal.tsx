@@ -45,19 +45,21 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
     communityOnly,
     handleSelectScope,
     integrationMappings,
+    visitorConfig,
     isIntegrationDrawerOpen,
     toggleIntegrationDrawer,
     setValue,
     handleSelectAllGroup,
     handleTogglePermission,
     handleApplyIntegrationMappings,
+    handleChangeVisitorConfig,
   } = useRoleForm({ role, visible, onSave, allowedPermissions });
 
   useEffect(() => {
-    if (visible) {
+    if (visible && (!permissionsList || Object.keys(permissionsList).length === 0) && !isPermissionsLoading) {
       onLoadPermissions();
     }
-  }, [visible, onLoadPermissions]);
+  }, [visible, permissionsList, isPermissionsLoading, onLoadPermissions]);
 
   const mappedCount = Object.keys(integrationMappings || {}).length;
 
@@ -272,6 +274,8 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
                 selectedIds={selectedPermissions}
                 onSelectAllGroup={handleSelectAllGroup}
                 onTogglePermission={handleTogglePermission}
+                visitorConfig={visitorConfig}
+                onChangeVisitorConfig={handleChangeVisitorConfig}
               />
             )}
             {errors.permissions?.message ? (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, TouchableOpacity, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
@@ -104,6 +104,21 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
     return `${y}-${m}-${d}`;
   };
 
+  // Maintenance cannot be scheduled in the past: dates start from today, the end date
+  // never precedes the start date, and today's presets that have already passed are hidden.
+  const today = new Date();
+  const todayStr = formatDateString(today);
+  const minEndDate = startDate ? new Date(`${startDate}T00:00:00`) : today;
+  const availableTimePresets = useMemo(() => {
+    if (startDate !== todayStr) return TIME_PRESETS;
+    const nowMinutes = today.getHours() * 60 + today.getMinutes();
+    return TIME_PRESETS.filter((preset) => {
+      const [h, m] = preset.start.split(':').map(Number);
+      return h * 60 + m > nowMinutes;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startDate, todayStr]);
+
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Recurring Series Switch */}
@@ -130,10 +145,11 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
               <DatePicker
                 label="Start Date *"
                 value={startDate ? new Date(`${startDate}T00:00:00`) : new Date()}
+                minDate={today}
                 onChange={(d: Date) => {
                   const s = formatDateString(d);
                   onChangeStartDate(s);
-                  if (!endDate) onChangeEndDate(s);
+                  if (!endDate || endDate < s) onChangeEndDate(s);
                 }}
               />
             </View>
@@ -141,6 +157,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
               <DatePicker
                 label="End Date *"
                 value={endDate ? new Date(`${endDate}T00:00:00`) : new Date()}
+                minDate={minEndDate}
                 onChange={(d: Date) => onChangeEndDate(formatDateString(d))}
               />
             </View>
@@ -168,12 +185,13 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
           </View>
 
           {/* Time Presets */}
+          {availableTimePresets.length > 0 ? (
           <View className="gap-2 pt-1">
             <Text className="text-2xs font-semibold text-muted-foreground">
               Quick Time Presets:
             </Text>
             <View className="flex-row flex-wrap gap-2">
-              {TIME_PRESETS.map((preset) => {
+              {availableTimePresets.map((preset) => {
                 const isActive = startTime === preset.start && endTime === preset.end;
                 return (
                   <TouchableOpacity
@@ -201,6 +219,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
               })}
             </View>
           </View>
+          ) : null}
         </View>
       ) : (
         /* ── Recurring Series Configuration ─────────────────────── */
@@ -278,6 +297,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
           <DatePicker
             label="First Occurrence Date *"
             value={startDate ? new Date(`${startDate}T00:00:00`) : new Date()}
+            minDate={today}
             onChange={(d: Date) => onChangeStartDate(formatDateString(d))}
           />
 

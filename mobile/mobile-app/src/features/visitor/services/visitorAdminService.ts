@@ -46,6 +46,7 @@ export const visitorAdminService = {
     plate?: string;
     vehicleNumber?: string;
     reason: string;
+    photoUrl?: string;
   }) => {
     const formatted = {
       orgId: payload.orgId,
@@ -54,6 +55,7 @@ export const visitorAdminService = {
       idProofNumber: payload.idProofNumber || undefined,
       plate: payload.plate || payload.vehicleNumber || undefined,
       reason: payload.reason,
+      photoUrl: payload.photoUrl || undefined,
     };
     return await apiClient.post('/blacklist', formatted);
   },

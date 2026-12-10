@@ -9,7 +9,7 @@ export class BlacklistController {
   async create(req, res, next) {
     try {
       assertVisitorPermission(['manager'], req.user);
-      const { name, phone, idProofNumber, plate, reason } = req.body;
+      const { name, phone, idProofNumber, plate, reason, photoUrl } = req.body;
       const targetOrgId = req.tenant?.isPlatform && req.body.orgId ? req.body.orgId : req.tenant?.orgId;
       const createdById = req.user?.id || req.body.createdById; // fallback if session inject is missing in test
       
@@ -20,6 +20,7 @@ export class BlacklistController {
         idProofNumber,
         plate,
         reason,
+        photoUrl,
         createdById
       });
 

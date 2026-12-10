@@ -2,10 +2,9 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import visitorService from './visitorService';
 
-export const isExpoGo =
-  (Constants as any)?.executionEnvironment === 'storeClient' ||
-  (Constants as any)?.appOwnership === 'expo' ||
-  Boolean((Constants as any)?.expoGoConfig);
+// See pushNotificationService: `expoGoConfig` is non-empty on every real build, so only
+// `executionEnvironment` can be trusted to detect Expo Go.
+export const isExpoGo = (Constants as any)?.executionEnvironment === 'storeClient';
 
 // Importing expo-notifications safely across environments
 let Notifications: any = null;
@@ -50,21 +49,21 @@ export function getTripwireCategoryDefinition() {
     actions: [
       {
         identifier: GATE_TRIPWIRE_ACTIONS.APPROVE,
-        buttonTitle: '✅ Allow Entry',
+        buttonTitle: 'Allow Entry',
         options: {
           opensAppToForeground: false, // ZERO UNLOCK: Clears gate directly from lock screen
         },
       },
       {
         identifier: GATE_TRIPWIRE_ACTIONS.LEAVE_AT_GATE,
-        buttonTitle: '📦 Leave at Gate',
+        buttonTitle: 'Leave at Gate',
         options: {
           opensAppToForeground: false,
         },
       },
       {
         identifier: GATE_TRIPWIRE_ACTIONS.DENY,
-        buttonTitle: '❌ Deny',
+        buttonTitle: 'Deny',
         options: {
           isDestructive: true,
           opensAppToForeground: false,

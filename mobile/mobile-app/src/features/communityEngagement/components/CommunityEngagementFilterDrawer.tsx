@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, TouchableOpacity, TextInput as RNTextInput } from 'react-native';
+import { View, TouchableOpacity, ScrollView, TextInput as RNTextInput } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Chip } from '@/components/common/Chip';
@@ -281,7 +281,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
               />
             </View>
           </View>
-          <View className="flex-row flex-wrap gap-2 max-h-40">
+          <ScrollView className="max-h-40" nestedScrollEnabled keyboardShouldPersistTaps="handled" contentContainerClassName="flex-row flex-wrap gap-2">
             {availableRoles
               .filter((r) => !roleSearch || r.name.toLowerCase().includes(roleSearch.toLowerCase()))
               .map((r) => {
@@ -296,7 +296,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
                   />
                 );
               })}
-          </View>
+          </ScrollView>
         </View>
       )}
     </View>

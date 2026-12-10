@@ -452,7 +452,7 @@ const UserList = () => {
               className="fw-semibold d-flex align-items-center gap-1"
               onClick={() => navigate('/users/invitations')}
             >
-              📋 {t('invitations.pageTitle', 'Invitations')}
+{t('invitations.pageTitle', 'Invitations')}
             </CButton>
             <CButton
               id="configure-invitation-tmpl-btn"
@@ -462,7 +462,7 @@ const UserList = () => {
               className="fw-semibold d-flex align-items-center gap-1"
               onClick={() => setShowTemplateModal(true)}
             >
-              ✉️ {t('userManagement.configureMail', 'Configure Invitation Mail')}
+{t('userManagement.configureMail', 'Configure Invitation Mail')}
             </CButton>
             <CButton
               id="invite-user-btn"
@@ -481,7 +481,7 @@ const UserList = () => {
               className="fw-semibold d-flex align-items-center gap-1"
               onClick={() => setShowBulkInviteModal(true)}
             >
-              👥 {t('userManagement.bulkInvite', 'Bulk Invite')}
+{t('userManagement.bulkInvite', 'Bulk Invite')}
             </CButton>
             
           </div>

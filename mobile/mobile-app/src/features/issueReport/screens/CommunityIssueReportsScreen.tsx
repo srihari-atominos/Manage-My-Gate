@@ -121,6 +121,7 @@ export function CommunityIssueReportsScreen() {
           refreshControl={
             <RefreshControl refreshing={loading} onRefresh={loadData} tintColor={colors.primary} />
           }
+          keyboardShouldPersistTaps="handled"
         >
           {/* SEARCH & FILTER BAR */}
           <EnterView index={0} className="px-4 tablet:px-6 pt-3 pb-1">

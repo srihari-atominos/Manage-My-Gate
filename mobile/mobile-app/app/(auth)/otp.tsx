@@ -13,6 +13,7 @@ import { AuthHeroShell } from '@/components/auth/AuthHeroShell';
 import { useTheme } from '@/lib/theme/useTheme';
 import { fontFamily, fontSize, radius } from '@/lib/theme/tokens';
 import { getPendingInviteToken, clearPendingInviteToken } from '@/src/features/auth/utils/inviteContext';
+import { resolveHomeRoute } from '@/src/features/auth/utils/landing';
 
 /** Matches the server's per-identifier resend cooldown. */
 export const RESEND_COOLDOWN_SECONDS = 25;
@@ -80,7 +81,7 @@ export default function OtpScreen() {
     }
 
     clearPendingInviteToken();
-    router.replace('/');
+    router.replace(resolveHomeRoute(payload?.user) as any);
   };
 
   const handleResend = async () => {

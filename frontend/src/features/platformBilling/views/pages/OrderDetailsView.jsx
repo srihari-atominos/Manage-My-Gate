@@ -86,7 +86,7 @@ const OrderDetailsView = () => {
             <div className="modal-head">
               <h2>Order Details — {selectedOrder.orderNumber || selectedOrder._id}</h2>
               <button className="close-btn" onClick={() => setSelectedOrder(null)}>
-                ✕
+
               </button>
             </div>
             <div className="modal-body">

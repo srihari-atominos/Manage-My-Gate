@@ -162,7 +162,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
         <View className="p-4 pb-3">
           {/* Title & Location */}
           <View className="mb-2">
-            <Text className="text-lg font-extrabold text-foreground tracking-tight shrink truncate" numberOfLines={1}>
+            <Text className="text-lg font-extrabold text-foreground tracking-tight shrink" numberOfLines={2}>
               {translateText(item.name)}
             </Text>
             <View className="flex-row items-center gap-1 mt-1">
@@ -221,7 +221,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
       </Pressable>
 
       {/* 2. Admin Action Controls Row */}
-      <View className="flex-row items-center justify-between gap-2 px-4 pb-4 pt-3 border-t border-border/40">
+      <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-3 border-t border-border/40">
         <Button
           variant="edit"
           size="sm"

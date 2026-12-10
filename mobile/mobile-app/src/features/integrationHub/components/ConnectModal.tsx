@@ -88,7 +88,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
   if (!visible) return null;
 
   const providerOptions = catalog.map((item) => ({
-    label: `${item.icon || '🔌'} ${item.name}`,
+    label: `${item.icon || ''} ${item.name}`,
     value: item.id,
   }));
 

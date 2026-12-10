@@ -2,8 +2,19 @@ import { Platform } from 'react-native';
 import apiClient from '../../../services/apiClient';
 
 export const visitorService = {
+  /** Step-by-step gate timeline of one pass (arrived / approved / entered / left). */
+  getPassTimeline: async (passId: string) => {
+    return await apiClient.get(`/visitor-logs/pass/${passId}/timeline`);
+  },
+
   createPass: async (payload: any) => {
     return await apiClient.post('/visitor-pass', payload);
+  },
+
+  getMyVisitorConfig: async () => {
+    const res: any = await apiClient.get('/visitor-pass/my-config');
+    const body = res?.data?.data ?? res?.data ?? res;
+    return (body?.visitorConfig ?? null) as any;
   },
 
   getPassDetails: async (id: string) => {
@@ -22,6 +33,11 @@ export const visitorService = {
     return await apiClient.get(`/visitor-pass/org/${orgId}`, { params });
   },
 
+  /** Passes usable in the next 24h, saved on the guard phone for offline verification. */
+  getGateRoster: async () => {
+    return await apiClient.get('/visitor-pass/gate-roster', { noOfflineCache: true } as any);
+  },
+
   processPreApproved: async (payload: any) => {
     return await apiClient.post('/visitor-log/pre-approved', payload);
   },
@@ -32,15 +48,25 @@ export const visitorService = {
 
   uploadVisitorPhoto: async (photoFile: any) => {
     const formData = new FormData();
-    if (Platform.OS === 'web' && photoFile.file) {
-      formData.append('photo', photoFile.file);
+    const rawName = photoFile?.name || `visitor_${Date.now()}.jpg`;
+    const name = /\.(jpe?g|png|webp)$/i.test(rawName) ? rawName : `${rawName}.jpg`;
+    const type = photoFile?.type || 'image/jpeg';
+
+    if (Platform.OS === 'web') {
+      if (photoFile?.file) {
+        formData.append('photo', photoFile.file, name);
+      } else {
+        const blob = await (await fetch(photoFile.uri)).blob();
+        formData.append('photo', blob, name);
+      }
     } else {
       formData.append('photo', {
         uri: photoFile.uri,
-        name: photoFile.name || 'visitor.jpg',
-        type: photoFile.type || 'image/jpeg',
+        name,
+        type,
       } as any);
     }
+
     const res: any = await apiClient.post('/visitor-log/photo', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

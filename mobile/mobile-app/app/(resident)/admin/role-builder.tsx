@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { View, FlatList, RefreshControl, TouchableOpacity, Alert, Modal, KeyboardAvoidingView, Platform } from 'react-native';
 import { ChevronLeft, ChevronRight, Plus, Hash, X, ShieldCheck } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { FAB } from '@/components/ui/FAB';
@@ -22,6 +23,7 @@ import { enter, EnterView, sizes, useResponsive, useTheme } from '@/lib/theme';
 import Animated from 'react-native-reanimated';
 
 export default function RoleBuilderScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   useRoleSocket();
   const { t } = useTranslation();
   const { colors } = useTheme();

@@ -7,7 +7,7 @@ import {
   LayoutChangeEvent,
   Keyboard,
   AppState,
-  Dimensions,
+  useWindowDimensions,
   StyleSheet,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
@@ -251,7 +251,7 @@ let tabsPrefetched = false;
 
 export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   const router = useRouter();
-  const { width: SCREEN_WIDTH } = Dimensions.get('window');
+  const { width: SCREEN_WIDTH } = useWindowDimensions();
   const pathname = usePathname() || '';
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();

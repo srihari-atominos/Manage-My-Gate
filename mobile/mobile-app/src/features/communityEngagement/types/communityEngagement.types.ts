@@ -257,7 +257,7 @@ export const mapEngagementEntityToFormData = (
       category: 'General',
       priority: 'Medium',
       status: 'Published',
-      isPinned: false,
+      isPinned: Boolean(entity.isPinned),
       allowComments: true,
       allowReactions: true,
       isCritical: false,

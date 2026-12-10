@@ -132,8 +132,17 @@ export const useRoles = () => {
         await dispatch(updateRoleAsync({ roleId, roleData: data })).unwrap();
 
         // Socket delivery is best-effort on mobile and web. Refresh the active
-        // session so a changed role takes effect immediately in the dashboard.
-        await dispatch(switchWorkspaceContextThunk({})).unwrap();
+        // session in the background when the user updated their own active role
+        // so the Save button and modal close immediately.
+        const isCurrentUserRole =
+          (currentUser?.roleId && String(currentUser.roleId) === String(roleId)) ||
+          (currentUser?.role &&
+            selectedRole?.name &&
+            String(currentUser.role).trim().toLowerCase() ===
+              String(selectedRole.name).trim().toLowerCase());
+        if (isCurrentUserRole) {
+          dispatch(switchWorkspaceContextThunk({})).catch(() => {});
+        }
       } else {
         await dispatch(createRoleAsync(data)).unwrap();
       }

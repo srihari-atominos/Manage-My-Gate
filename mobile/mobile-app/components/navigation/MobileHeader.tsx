@@ -34,7 +34,7 @@ interface MobileHeaderProps {
 
 const EMPTY_ARRAY: any[] = [];
 
-export const MobileHeader: React.FC<MobileHeaderProps> = ({
+export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
   unitName,
   communityName,
   unreadNotificationCount,
@@ -438,6 +438,6 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
       <VoiceAssistantModal />
     </>
   );
-};
+});
 
 export default MobileHeader;

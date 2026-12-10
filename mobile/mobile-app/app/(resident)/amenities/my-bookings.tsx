@@ -85,7 +85,7 @@ export default function MyBookingsScreen() {
   );
 
   const handleCardPress = (reservation: AmenityReservation) => {
-    router.navigate(`/(resident)/amenities/reservations/${reservation._id}` as any);
+    router.push(`/(resident)/amenities/reservations/${reservation._id}` as any);
   };
 
   const handleConfirmCancel = async (reason?: string) => {
@@ -184,6 +184,8 @@ export default function MyBookingsScreen() {
           emptyIcon="CalendarX"
           emptyTitle={t('no_bookings_found', 'No Bookings Found')}
           emptySubtitle={t('no_bookings_matching_filter', 'You have no reservations matching this filter.')}
+          emptyActionLabel={t('browse_amenities', 'Browse amenities')}
+          onEmptyAction={() => router.navigate('/(resident)/amenities/discover' as any)}
           contentContainerClassName="px-4 pt-3 pb-28"
         />
       </View>

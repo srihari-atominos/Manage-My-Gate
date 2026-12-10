@@ -93,7 +93,7 @@ export const GuardDashboard = () => {
 
   const handleDialIntercom = (villa) => {
     if (villa.intercom) {
-      toast.success(`📞 Dialing Intercom ${villa.intercom} for ${villa.villaNumber}...`)
+      toast.success(`Dialing Intercom ${villa.intercom} for ${villa.villaNumber}...`)
     } else {
       toast.error(`No intercom configured for ${villa.villaNumber}`)
     }
@@ -179,7 +179,7 @@ export const GuardDashboard = () => {
                       <div className="d-flex align-items-center gap-2">
                         {villa.intercom && (
                           <CBadge color="info" className="px-2 py-1 fs-6">
-                            📟 {villa.intercom}
+{villa.intercom}
                           </CBadge>
                         )}
                         <CButton

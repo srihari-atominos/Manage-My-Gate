@@ -1,3 +1,4 @@
+import { ComplaintProgressBar } from './ComplaintProgressBar';
 import React, { useState } from 'react';
 import { View, ScrollView, Image, TouchableOpacity, Modal, Alert, Linking } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';

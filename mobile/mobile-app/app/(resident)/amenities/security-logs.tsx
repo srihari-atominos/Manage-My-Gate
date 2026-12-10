@@ -134,7 +134,7 @@ export default function AmenitySecurityLogsScreen() {
 
   return (
     <ScreenShell
-      title="Security Audit Logs"
+      title="Amenity Security Logs"
       subtitle="Gate scanner verification audit logs & real-time entry history"
       iconName="ClipboardList"
       loading={loading && logs.length === 0}

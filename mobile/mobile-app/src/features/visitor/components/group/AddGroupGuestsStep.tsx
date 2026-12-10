@@ -9,6 +9,7 @@ import { User, Phone, UserPlus, Trash2 } from 'lucide-react-native';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { validatePhone } from '@/src/utils/validation';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface GroupGuestItem {
   id: string;
@@ -54,7 +55,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-44 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -146,6 +147,6 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
           ))}
         </View>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

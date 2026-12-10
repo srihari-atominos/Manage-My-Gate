@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/hooks/useAuth';
 import {
   fetchNotificationsThunk,
   markAsReadThunk,
+  markAsUnreadThunk,
   markAllAsReadThunk,
   deleteNotificationThunk,
   addRealTimeNotification,
@@ -14,6 +15,9 @@ import {
 
 let activeNotificationListenersCount = 0;
 let activeIncomingNotificationHandler: ((notification: any) => void) | null = null;
+let lastInitialFetchKey: string | null = null;
+let lastInitialFetchAt = 0;
+const INITIAL_FETCH_COOLDOWN_MS = 30000;
 
 export const useNotifications = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -23,8 +27,9 @@ export const useNotifications = () => {
   const pagination = useSelector((state: RootState) => state.notification?.pagination);
   const loading = useSelector((state: RootState) => state.notification?.loading);
   const error = useSelector((state: RootState) => state.notification?.error);
-  const { isAuthenticated } = useAuth();
-  const initialFetchedRef = useRef(false);
+  const isAuthenticated = useSelector((state: RootState) => Boolean((state as any).auth?.isAuthenticated));
+  const userId = useSelector((state: RootState) => (state as any).auth?.user?.id || (state as any).auth?.user?._id || '');
+  const orgId = useSelector((state: RootState) => (state as any).auth?.user?.activeOrgId || (state as any).auth?.user?.orgId || '');
   const { socket } = useAppSocket();
 
   const fetchNotifications = useCallback(
@@ -37,7 +42,14 @@ export const useNotifications = () => {
 
   const markAsRead = useCallback(
     (id: string) => {
-      dispatch(markAsReadThunk(id));
+      return dispatch(markAsReadThunk(id));
+    },
+    [dispatch]
+  );
+
+  const markAsUnread = useCallback(
+    (id: string) => {
+      return dispatch(markAsUnreadThunk(id));
     },
     [dispatch]
   );
@@ -58,11 +70,20 @@ export const useNotifications = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    if (isAuthenticated && !initialFetchedRef.current) {
-      initialFetchedRef.current = true;
-      fetchNotifications(1, 10);
+    if (!isAuthenticated) {
+      lastInitialFetchKey = null;
+      lastInitialFetchAt = 0;
+      return;
     }
-  }, [isAuthenticated, fetchNotifications]);
+    const fetchKey = `${userId}:${orgId}`;
+    const now = Date.now();
+    if (lastInitialFetchKey === fetchKey && now - lastInitialFetchAt < INITIAL_FETCH_COOLDOWN_MS) {
+      return;
+    }
+    lastInitialFetchKey = fetchKey;
+    lastInitialFetchAt = now;
+    fetchNotifications(1, 10);
+  }, [isAuthenticated, userId, orgId, fetchNotifications]);
 
   useEffect(() => {
     if (!socket) return;
@@ -96,6 +117,7 @@ export const useNotifications = () => {
     error,
     fetchNotifications,
     markAsRead,
+    markAsUnread,
     markAllAsRead,
     deleteNotification,
     dismissLatestNotification,

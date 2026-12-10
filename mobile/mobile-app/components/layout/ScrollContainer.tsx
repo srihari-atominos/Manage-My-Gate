@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ScrollView, ScrollViewProps } from 'react-native';
 import { cn } from '../../lib/utils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomNavScroll } from '../navigation/BottomNavScrollContext';
 
 export interface ScrollContainerProps extends ScrollViewProps {
   children: React.ReactNode;
@@ -16,9 +17,12 @@ export const ScrollContainer = ({
   className,
   contentClassName,
   contentContainerStyle,
+  onScroll,
+  scrollEventThrottle,
   ...props
 }: ScrollContainerProps) => {
   const insets = useSafeAreaInsets();
+  const { scrollHandlerProps } = useBottomNavScroll();
 
   return (
     <ScrollView
@@ -31,6 +35,11 @@ export const ScrollContainer = ({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
+      scrollEventThrottle={scrollEventThrottle ?? scrollHandlerProps.scrollEventThrottle}
+      onScroll={(e) => {
+        scrollHandlerProps.onScroll(e);
+        onScroll?.(e);
+      }}
       {...props}
     >
       {children}

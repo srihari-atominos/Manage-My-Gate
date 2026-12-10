@@ -20,6 +20,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { logout, switchWorkspaceContext } from './features/auth/store/authSlice'
 import { Toaster } from 'react-hot-toast'
 import AuthGuard from './features/auth/components/AuthGuard'
+import GlobalNetworkBanner from './components/GlobalNetworkBanner'
 
 import { useColorModes } from '@coreui/react'
 import './scss/style.scss'
@@ -127,6 +128,7 @@ const App = () => {
 
   return (
     <>
+      <GlobalNetworkBanner />
       <Toaster
         position="top-right"
         reverseOrder={false}

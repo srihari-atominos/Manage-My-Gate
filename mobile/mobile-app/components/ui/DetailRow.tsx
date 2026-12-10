@@ -15,6 +15,8 @@ export interface DetailRowProps {
   copyable?: boolean;               // show copy button
   isLast?: boolean;                 // optional flag to hide bottom border
   className?: string;
+  /** Max lines for a text value; 0 shows the full value. */
+  valueLines?: number;
 }
 
 const detailRowVariants = cva(
@@ -41,6 +43,7 @@ const DetailRow = React.forwardRef<React.ComponentRef<typeof View>, DetailRowPro
       copyable = false,
       isLast = false,
       className,
+      valueLines = 2,
     },
     ref
   ) => {

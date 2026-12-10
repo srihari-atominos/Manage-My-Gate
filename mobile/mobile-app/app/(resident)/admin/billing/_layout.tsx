@@ -10,6 +10,9 @@ export default function AdminBillingLayout() {
       <Stack.Screen name="expenses" />
       <Stack.Screen name="community-finance" />
       <Stack.Screen name="community-finance-transactions" />
+      <Stack.Screen name="overdue-homes" />
+      <Stack.Screen name="collection-tracker" />
+      <Stack.Screen name="monthly-report-settings" />
     </Stack>
   );
 }

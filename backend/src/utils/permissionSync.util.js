@@ -171,6 +171,8 @@ export const syncPermissions = async () => {
       'complaints:staff', 'complaints:raise_ticket', 'complaints:track_requests',
       'complaints:complaint_management', 'complaints:assignee',
       'visitor:admin', 'visitor:resident', 'visitor:guard',
+      'visitor:admin_console', 'visitor:community_passes', 'visitor:blocklist', 'visitor:security_logs', 'visitor:gate_console',
+      'visitor:guest_pass', 'visitor:group_visit', 'visitor:cab_auto', 'visitor:delivery', 'visitor:service_staff',
       'notices:active_board', 'notices:polls', 'notices:manage_notices',
       'polls:read', 'polls:create', 'polls:update', 'polls:delete', 'polls:publish',
       'polls:vote', 'polls:view_voters', 'polls:close', 'polls:export',
@@ -260,6 +262,17 @@ export const syncPermissions = async () => {
           roleId: { $in: guardRoles.map((r) => r._id) },
           permissionId: { $in: guardUnwantedPerms.map((p) => p._id) },
         });
+      }
+      const visitorSecurityLogPerm = await PermissionModel.findOne({ name: 'visitor:security_logs' }, { _id: 1 });
+      if (visitorSecurityLogPerm) {
+        for (const guardRole of guardRoles) {
+          await RolePermissionModel.updateOne(
+            { roleId: guardRole._id, permissionId: visitorSecurityLogPerm._id },
+            { $setOnInsert: { roleId: guardRole._id, permissionId: visitorSecurityLogPerm._id } },
+            { upsert: true }
+          );
+          rolePermissionService.cache.delete(guardRole._id.toString());
+        }
       }
     }
 

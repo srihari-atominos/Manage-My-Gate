@@ -124,7 +124,9 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
     const DynamicIcon = getLucideIcon(leftIcon);
     // Callers may pass a domain colour; otherwise the icon uses the brand tint.
     const iconColor = leftIconColor ?? colors.primary;
-    const showDefaultChevron = showChevron && rightContent === undefined;
+    const hasBadges = Boolean(status || secondaryBadge);
+    const hasSplitFooter = hasBadges && rightContent !== undefined;
+    const showDefaultChevron = showChevron && (rightContent === undefined || hasSplitFooter);
 
     const renderHeaderMainContent = () => (
       <View className="min-w-0 flex-1 shrink flex-row items-center">
@@ -206,6 +208,51 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
     );
 
     const renderCardHeaderRow = () => {
+      if (hasSplitFooter) {
+        return (
+          <View className="w-full">
+            {onPress ? (
+              <Pressable
+                onPress={onPress}
+                onLongPress={onLongPress}
+                className="flex-row items-center w-full active:opacity-75"
+                accessibilityRole="button"
+                accessibilityLabel={props.accessibilityLabel || title}
+              >
+                {renderHeaderMainContent()}
+                {showDefaultChevron ? (
+                  <View className="items-end justify-center ms-2 shrink-0">
+                    <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+                  </View>
+                ) : null}
+              </Pressable>
+            ) : (
+              <View className="flex-row items-center w-full">
+                {renderHeaderMainContent()}
+                {showDefaultChevron ? (
+                  <View className="items-end justify-center ms-2 shrink-0">
+                    <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+                  </View>
+                ) : null}
+              </View>
+            )}
+            <View className="mt-2.5 pt-2.5 border-t border-border/40 flex-row items-center justify-between gap-2">
+              <View className="flex-row items-center flex-wrap gap-1.5 flex-1 min-w-0">
+                {status ? (
+                  <StatusBadge label={status.label} variant={status.variant} size="sm" />
+                ) : null}
+                {secondaryBadge ? (
+                  <StatusBadge label={secondaryBadge.label} variant={secondaryBadge.variant} size="sm" />
+                ) : null}
+              </View>
+              <View className="items-end justify-center shrink-0">
+                {rightContent}
+              </View>
+            </View>
+          </View>
+        );
+      }
+
       if (rightContent !== undefined) {
         return (
           <View className="flex-row items-center w-full">

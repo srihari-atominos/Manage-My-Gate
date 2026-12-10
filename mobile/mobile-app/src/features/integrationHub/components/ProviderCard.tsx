@@ -1,10 +1,33 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Plug, Check } from 'lucide-react-native';
+import { Plug, Check, Mail, Zap, Smartphone, MessageSquare, Send, Flame, CreditCard, Landmark, Bot, Mic } from 'lucide-react-native';
 import { ProviderCatalogItem } from '../services/integrationHubApi';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { PressableScale } from '@/lib/theme';
+
+const PROVIDER_ICON_MAP: Record<string, React.ComponentType<any>> = {
+  smtp: Mail,
+  mail: Mail,
+  resend: Zap,
+  zap: Zap,
+  twilio: Smartphone,
+  smartphone: Smartphone,
+  messagecentral: MessageSquare,
+  'message-square': MessageSquare,
+  msg91: Send,
+  send: Send,
+  firebase: Flame,
+  flame: Flame,
+  razorpay: CreditCard,
+  'credit-card': CreditCard,
+  banking: Landmark,
+  landmark: Landmark,
+  openai: Bot,
+  bot: Bot,
+  gemini: Mic,
+  mic: Mic,
+};
 
 interface ProviderCardProps {
   provider: ProviderCatalogItem;

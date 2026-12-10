@@ -59,6 +59,19 @@ export const markAsReadThunk = createAsyncThunk<
   }
 });
 
+export const markAsUnreadThunk = createAsyncThunk<
+  NotificationItemData,
+  string,
+  { rejectValue: string }
+>('notifications/markAsUnread', async (id, { rejectWithValue }) => {
+  try {
+    const data = await notificationService.markAsUnread(id);
+    return data;
+  } catch (error: any) {
+    return rejectWithValue(error.response?.data?.message || error.message || 'Failed to mark notification as unread');
+  }
+});
+
 export const markAllAsReadThunk = createAsyncThunk<
   { matchedCount: number; modifiedCount: number },
   void,
@@ -158,6 +171,18 @@ export const notificationSlice = createSlice({
           item.isRead = true;
           item.readAt = updated.readAt || new Date().toISOString();
           state.unreadCount = Math.max(0, state.unreadCount - 1);
+        }
+      })
+
+      // markAsUnreadThunk
+      .addCase(markAsUnreadThunk.fulfilled, (state, action) => {
+        const updated = action.payload;
+        const targetId = updated.id || updated._id;
+        const item = state.items.find((i) => (i.id || i._id) === targetId);
+        if (item && item.isRead) {
+          item.isRead = false;
+          item.readAt = undefined;
+          state.unreadCount += 1;
         }
       })
 

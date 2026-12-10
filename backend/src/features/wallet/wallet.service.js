@@ -127,7 +127,7 @@ class WalletService {
 
     try {
       // 1. Fetch invoice inside session via invoiceService (no direct model query)
-      const invoice = await invoiceService.getInvoiceById(invoiceId, activeSession);
+      const invoice = await invoiceService.getInvoiceById(invoiceId, activeSession, orgId || null);
       if (!orgId) {
         orgId = invoice.orgId || invoice.communityId;
       }
@@ -150,7 +150,7 @@ class WalletService {
           } else {
             // Check villa residents array
             const Villa = (await import('../villa/villa.model.js')).default;
-            const targetVillaId = invoice.villaId || targetUserDoc?.villaId || userDoc?.villaId;
+            const targetVillaId = invoice.villaId || targetUserDoc?.villaId;
             if (targetVillaId) {
               const villaDoc = await Villa.findById(targetVillaId).session(activeSession);
               if (villaDoc) {
@@ -177,15 +177,21 @@ class WalletService {
       if (invoice.status === 'PAID') {
         throw new HttpError(400, 'Invoice is already paid');
       }
+      if (invoice.status === 'CANCELLED') {
+        throw new HttpError(400, 'Invoice is cancelled and cannot accept payments.');
+      }
 
-      const amountDue = amount || invoice.outstandingAmount || invoice.totalDue;
+      // `??`, not `||`: an outstanding balance of 0 must not fall back to the full total.
+      const outstanding = Number(invoice.outstandingAmount ?? invoice.totalDue);
+      const hasRequestedAmount = amount !== undefined && amount !== null && amount !== '';
+      const amountDue = hasRequestedAmount ? Number(amount) : outstanding;
       const targetOrgId = orgId || invoice.communityId;
 
-      if (amountDue <= 0) {
+      if (!Number.isFinite(amountDue) || amountDue <= 0) {
         throw new HttpError(400, 'Invalid payment amount');
       }
 
-      if (amountDue > (invoice.outstandingAmount || invoice.totalDue)) {
+      if (amountDue > outstanding) {
         throw new HttpError(400, 'Payment amount cannot exceed the outstanding balance');
       }
 
@@ -548,7 +554,7 @@ class WalletService {
         sourcePayment._id,
         refundAmount,
         { reason: 'Resident wallet balance refund' },
-        { orgId, actorId: userId }
+        { orgId, actorId: userId, walletAlreadyDebited: true }
       );
       const gatewayRefundId = refundResult?.refund?.gatewayTransactionId;
       const completedTransaction = await walletRepository.updateTransaction(refundTransaction._id, {
@@ -727,149 +733,65 @@ class WalletService {
     const razorpay_signature = paymentData?.razorpay_signature || paymentData?.razorpaySignature;
     const paymentId = (paymentData?.paymentId && typeof paymentData.paymentId === 'string' && !paymentData.paymentId.startsWith('pay_')) ? paymentData.paymentId : (paymentData?.payment_id && typeof paymentData.payment_id === 'string' && !paymentData.payment_id.startsWith('pay_') ? paymentData.payment_id : null);
 
-    // 1. Locate authoritative Payment record
+    // 1. Only a top-up order that this server created, for this wallet owner and community, can be verified.
     const Payment = (await import('../payment/payment.model.js')).default;
     let paymentRecord = null;
     if (paymentId && mongoose.isValidObjectId(paymentId)) {
       paymentRecord = await Payment.findById(paymentId);
     }
     if (!paymentRecord && razorpay_order_id) {
-      paymentRecord = await Payment.findOne({ gatewayTransactionId: razorpay_order_id });
+      paymentRecord = await Payment.findOne({
+        $or: [{ gatewayOrderId: razorpay_order_id }, { gatewayTransactionId: razorpay_order_id }],
+      });
     }
+    this._assertOwnRechargePayment(paymentRecord, userId, orgId);
 
-    // 2. Authoritative Amount Enforcement (Prevent amount tampering)
-    let authorizedAmount = paymentRecord ? paymentRecord.amount : (Number(paymentData?.amount) || 0);
-
-    if (paymentData?.amount && paymentRecord && Number(paymentData.amount) !== paymentRecord.amount) {
+    // 2. The amount is the server's; a different client amount means the request was altered.
+    if (paymentData?.amount && Number(paymentData.amount) !== paymentRecord.amount) {
       logger.warn('Amount tampering detected in wallet recharge verification', {
         clientAmount: paymentData.amount,
         authorizedAmount: paymentRecord.amount,
         userId,
-        paymentId
+        paymentId,
       });
       throw new HttpError(400, `Amount tampering detected: Client submitted ₹${paymentData.amount}, but authorized order amount is ₹${paymentRecord.amount}.`);
     }
 
-    if (authorizedAmount <= 0) {
-      throw new HttpError(400, 'Invalid recharge amount');
+    // 3. Verify the gateway signature and settle. Settlement is the ONLY place the wallet is credited
+    // (shared with the webhook), so this method must never add to the balance itself.
+    await paymentService.verifyPaymentSignature({
+      orgId: orgId || paymentRecord.orgId,
+      paymentId: paymentRecord._id,
+      orderId: razorpay_order_id || paymentRecord.gatewayOrderId || paymentRecord.gatewayTransactionId,
+      razorpayPaymentId: razorpay_payment_id,
+      razorpaySignature: razorpay_signature,
+    });
+
+    const settled = await Payment.findById(paymentRecord._id);
+    const transaction = settled?.status === 'success'
+      ? await walletRepository.findTransactionByRazorpayPaymentId(settled.gatewayTransactionId)
+      : null;
+    if (!transaction) {
+      throw new HttpError(409, 'The payment is still being processed. Refresh your wallet shortly.');
     }
 
-    // 3. Idempotency Guard (Prevent replay attacks and duplicate crediting)
-    if (razorpay_payment_id) {
-      const existingTxn = await walletRepository.findTransactionByRazorpayPaymentId(razorpay_payment_id);
-      if (existingTxn) {
-        logger.info('Wallet recharge already settled. Returning existing transaction (idempotent)', {
-          razorpay_payment_id,
-          userId
-        });
-        const currentWallet = await walletRepository.getWallet(userId, orgId);
-        return {
-          ...(existingTxn.toObject ? existingTxn.toObject() : existingTxn),
-          balance: currentWallet.balance,
-          walletBalance: currentWallet.balance
-        };
-      }
-    }
+    const currentWallet = await walletRepository.getWallet(userId, orgId);
+    return {
+      ...(transaction.toObject ? transaction.toObject() : transaction),
+      balance: currentWallet.balance,
+      walletBalance: currentWallet.balance,
+    };
+  }
 
-    // 4. Verify Signature
-    if (paymentRecord) {
-      await paymentService.verifyPaymentSignature({
-        orgId: orgId || paymentRecord.orgId,
-        paymentId: paymentRecord._id,
-        orderId: razorpay_order_id || paymentRecord.gatewayTransactionId,
-        razorpayPaymentId: razorpay_payment_id,
-        razorpaySignature: razorpay_signature
-      });
-    } else {
-      // Fallback verification for test mock payloads
-      const gateway = await this.getGatewayCredentials(orgId);
-      const isMock = gateway.isMock || razorpay_order_id?.startsWith('order_mock_') || razorpay_signature?.startsWith('sig_mock_');
-      if (!isMock) {
-        if (!gateway.keySecret) {
-          throw new HttpError(400, 'Payment gateway secret key is missing for signature verification.');
-        }
-        const body = razorpay_order_id + "|" + razorpay_payment_id;
-        const expectedSignature = crypto
-          .createHmac('sha256', gateway.keySecret.trim())
-          .update(body.toString())
-          .digest('hex');
-        if (expectedSignature !== razorpay_signature) {
-          logger.error('Wallet payment signature verification failed', {
-            razorpay_order_id,
-            razorpay_payment_id,
-            received: razorpay_signature,
-            expected: expectedSignature,
-          });
-          throw new HttpError(400, 'Invalid payment signature');
-        }
-      } else if (razorpay_signature === 'invalid_mock_signature') {
-        throw new HttpError(400, 'Invalid payment signature');
-      }
-    }
-
-    // 5. Atomic Mongoose Transaction Session
-    const session = await mongoose.startSession();
-    let isTransactionActive = false;
-    try {
-      session.startTransaction();
-      isTransactionActive = true;
-    } catch (err) {
-      logger.warn('Mongoose transaction not supported in current environment; running without transaction session');
-    }
-
-    const activeSession = isTransactionActive ? session : null;
-
-    try {
-      // Double check inside session for concurrent requests
-      if (razorpay_payment_id) {
-        const existingInSession = await walletRepository.findTransactionByRazorpayPaymentId(razorpay_payment_id, activeSession);
-        if (existingInSession) {
-          if (isTransactionActive) await session.abortTransaction();
-          session.endSession();
-          const currentWallet = await walletRepository.getWallet(userId, orgId);
-          return {
-            ...(existingInSession.toObject ? existingInSession.toObject() : existingInSession),
-            balance: currentWallet.balance,
-            walletBalance: currentWallet.balance
-          };
-        }
-      }
-
-      // Update wallet balance
-      const updatedWallet = await walletRepository.updateBalance(userId, orgId, authorizedAmount, activeSession);
-
-      // Create transaction record
-      const transaction = await walletRepository.createRazorpayTransaction({
-        orgId: orgId || (paymentRecord ? paymentRecord.orgId : undefined),
-        userId,
-        transactionId: `TXN-${razorpay_payment_id || 'mock_' + Date.now()}`,
-        amount: authorizedAmount,
-        paymentStatus: 'success',
-        razorpay_order_id: razorpay_order_id || (paymentRecord ? paymentRecord.gatewayTransactionId : null),
-        razorpay_payment_id: razorpay_payment_id || `pay_mock_${Date.now()}`,
-        description: 'Wallet Recharge via Razorpay'
-      }, activeSession);
-
-      if (isTransactionActive) {
-        await session.commitTransaction();
-      }
-      session.endSession();
-
-      walletEventEmitter.emit(WALLET_UPDATED, { userId, orgId: updatedWallet.orgId, balance: updatedWallet.balance });
-      walletEventEmitter.emit(WALLET_TRANSACTION_CREATED, transaction);
-
-      return {
-        ...(transaction.toObject ? transaction.toObject() : transaction),
-        balance: updatedWallet.balance,
-        walletBalance: updatedWallet.balance
-      };
-    } catch (error) {
-      if (isTransactionActive) {
-        await session.abortTransaction();
-      }
-      session.endSession();
-      logger.error('Error during wallet balance update in verifyPaymentSignature', error);
-      throw error;
+  _assertOwnRechargePayment(payment, userId, orgId) {
+    const isOwnTopUp =
+      payment &&
+      payment.referenceType === 'WalletRecharge' &&
+      payment.type !== 'Refund' &&
+      String(payment.userId) === String(userId) &&
+      (!orgId || String(payment.orgId) === String(orgId));
+    if (!isOwnTopUp) {
+      throw new HttpError(404, 'Wallet top-up payment not found.');
     }
   }
 

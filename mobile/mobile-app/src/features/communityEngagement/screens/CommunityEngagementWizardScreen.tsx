@@ -36,7 +36,7 @@ export default function CommunityEngagementWizardScreen() {
   };
 
   return (
-    <SafeAreaWrapper edges={['top', 'bottom']} className="flex-1 bg-background">
+    <SafeAreaWrapper edges={[]} className="flex-1 bg-background">
       <CommunityEngagementWizard
         initialType={initialType}
         mode={isEdit ? 'edit' : 'create'}

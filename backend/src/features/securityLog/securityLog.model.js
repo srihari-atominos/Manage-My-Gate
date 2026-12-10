@@ -75,4 +75,10 @@ const securityLogSchema = new mongoose.Schema({
   timestamps: true
 });
 
+// TTL Index: Automatically purge security logs older than 30 days (2,592,000 seconds)
+securityLogSchema.index(
+  { createdAt: 1 },
+  { expireAfterSeconds: 30 * 24 * 60 * 60, name: 'security_log_30_day_ttl' }
+);
+
 export default mongoose.model('SecurityLog', securityLogSchema);

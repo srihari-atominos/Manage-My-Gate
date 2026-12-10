@@ -420,7 +420,7 @@ export class UserService {
           email: emailToUse,
           username: username,
           name: cleanedName || name || username,
-          status: 'Active',
+          status: rawPassword ? 'Active' : 'Pending Verification',
           credentialStatus: 'NOT_INITIALIZED',
           appAccessStatus: 'NOT_YET_ACCESSED',
           ...(phoneToAssign ? { phone: phoneToAssign } : {}),
@@ -437,9 +437,6 @@ export class UserService {
         const updates = {};
         if (phoneToAssign && !user.phone) updates.phone = phoneToAssign;
         if (name && (!user.name || user.name === user.username)) updates.name = name.trim();
-        if (user.status === 'Pending Verification' || user.status === 'Pending') {
-          updates.status = 'Active';
-        }
         if (rawPassword) {
           const { hashPassword } = await import('../../utils/crypto.utils.js');
           updates.password = await hashPassword(rawPassword);
@@ -511,9 +508,8 @@ export class UserService {
         rootResidentType = calculatedResidentType;
       }
 
-      // Step 4: Membership status based on onboardingMode
-      // Step 4: Membership status is immediately Active upon invitation
-      const targetMembershipStatus = 'Active';
+      // Step 4: Membership stays Pending until the user verifies via OTP or accepts the invite
+      const targetMembershipStatus = rawPassword ? 'Active' : 'Pending';
 
       let membership = null;
       if (existingMembership) {
@@ -527,7 +523,7 @@ export class UserService {
         existingMembership.residentType = rootResidentType;
         existingMembership.units = membershipUnits;
         
-        if (!existing || existing.status !== 'Active' || existingMembership.status !== 'Active') {
+        if (existingMembership.status !== 'Active') {
           existingMembership.status = targetMembershipStatus;
         }
         membership = await existingMembership.save({ session });
@@ -574,7 +570,7 @@ export class UserService {
           name: user.name || name,
           email: user.email,
           phone: user.phone,
-          status: 'Active',
+          status: targetMembershipStatus,
           villaId: rootVillaId || villaId || null,
           inviterId,
           allowReactivateDeleted: true,
@@ -583,15 +579,16 @@ export class UserService {
 
       await session.commitTransaction();
 
-        // Step 5: Immediate Unit Assignment for ADMIN_ANNOUNCEMENT or Existing Active Member (Moved after commit to avoid deadlock)
-        if (villaId || rootVillaId) {
-          const targetAssignVillaId = villaId || rootVillaId;
-          const targetAssignResidentType = villaId ? calculatedResidentType : rootResidentType;
-          const villaService = (await import('../villa/villa.services.js')).default;
-          await villaService.assignExistingUser(targetAssignVillaId, user._id, targetAssignResidentType, orgId, false).catch((err) => {
-            logger.warn(`Immediate villa assignment during announcement warning: ${err.message}`);
-          });
-        }
+      // Step 5: Immediate Unit Assignment only when membership is already Active;
+      // Pending invitees are assigned to the villa upon OTP/invite activation.
+      if ((villaId || rootVillaId) && (targetMembershipStatus === 'Active' || isAlreadyActiveMemberAssigningUnit)) {
+        const targetAssignVillaId = villaId || rootVillaId;
+        const targetAssignResidentType = villaId ? calculatedResidentType : rootResidentType;
+        const villaService = (await import('../villa/villa.services.js')).default;
+        await villaService.assignExistingUser(targetAssignVillaId, user._id, targetAssignResidentType, orgId, false).catch((err) => {
+          logger.warn(`Immediate villa assignment warning: ${err.message}`);
+        });
+      }
 
       const domainEventName = mode === 'ADMIN_ANNOUNCEMENT' ? 'USER_ANNOUNCED' : (isAlreadyActiveMemberAssigningUnit ? 'UNIT_ASSIGNED' : 'USER_INVITED');
       userEvents.emit(domainEventName, {
@@ -848,9 +845,28 @@ export class UserService {
         newResidentType = foundRoleNames[0];
       }
 
-      const updatedMembership = await orgMembershipService.updateMembershipRole(userId, orgId, roleIds, villaId, newResidentType, currentSession);
+      const hasUnitScopedRole = foundRoles.some(
+        (role) => role.roleScope === 'UNIT' || (!role.roleScope && role.isTenantRole)
+      );
+
+      const updatedMembership = await orgMembershipService.updateMembershipRole(
+        userId,
+        orgId,
+        roleIds,
+        villaId,
+        newResidentType,
+        currentSession,
+        { clearVillaAssociations: !hasUnitScopedRole }
+      );
       if (!updatedMembership) {
         throw new HttpError(404, 'User organization membership not found.');
+      }
+
+      // If the user no longer holds any UNIT-scoped (resident/family) role,
+      // remove their association from Villa documents in this community.
+      if (!hasUnitScopedRole) {
+        const villaService = (await import('../villa/villa.services.js')).default;
+        await villaService.removeUserFromAllVillasInOrg(userId, orgId, currentSession);
       }
       
       // Staff Directory is driven by Role Builder scope. Adding a staff role creates
@@ -894,6 +910,21 @@ export class UserService {
         roleIds: roleIds.map((r) => r.toString()),
         permissions: updatedPermissions,
       });
+      try {
+        const notificationService = (await import('../notification/notification.service.js')).default;
+        await notificationService.createNotification({
+          recipientId: userId,
+          orgId,
+          senderId: null,
+          title: 'Your Role Was Updated',
+          body: `Your role is now ${foundRoleNames.join(', ')}. Your access has been updated.`,
+          actionUrl: '/',
+          type: 'INFO',
+          metadata: { type: 'INFO', entityId: String(userId), roles: foundRoleNames },
+        });
+      } catch (notifyErr) {
+        console.warn('Role change notification failed:', notifyErr?.message);
+      }
       return { id: userId, roles: foundRoleNames, permissions: updatedPermissions };
     } catch (error) {
       if (localSession) {

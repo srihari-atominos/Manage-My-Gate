@@ -276,7 +276,8 @@ export function LocationPickerModal({
           </View>
 
           {/* Breadcrumb Steps Navigation */}
-          <View className="flex-row items-center gap-2 border-b border-border px-5 py-2">
+          <View className="border-b border-border">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerClassName="flex-row items-center gap-2 px-5 py-2">
             <Pressable
               accessibilityState={{ selected: step === 'country' }}
               accessibilityRole="button"
@@ -309,6 +310,7 @@ export function LocationPickerModal({
                 3. {selectedCity ? selectedCity : t('city', 'City')}
               </Text>
             </View>
+          </ScrollView>
           </View>
 
           {/* 1-Tap "Use Current Location" Action Button */}

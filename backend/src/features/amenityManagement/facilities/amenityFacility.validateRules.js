@@ -78,6 +78,10 @@ export const createFacilityRules = [
     .optional()
     .isInt({ min: 0 })
     .withMessage('maxAdvanceBookingDays must be a non-negative integer'),
+  body('maxBookingsPerDay')
+    .optional({ nullable: true })
+    .isInt({ min: 1 })
+    .withMessage('maxBookingsPerDay must be at least 1'),
   body('maxCapacity').optional().isInt({ min: 1 }).withMessage('maxCapacity must be at least 1'),
   body('maxHeadcountPerReservation')
     .optional()
@@ -256,6 +260,10 @@ export const updateFacilityRules = [
     .optional()
     .isInt({ min: 0 })
     .withMessage('maxAdvanceBookingDays must be a non-negative integer'),
+  body('maxBookingsPerDay')
+    .optional({ nullable: true })
+    .isInt({ min: 1 })
+    .withMessage('maxBookingsPerDay must be at least 1'),
   body('maxCapacity').optional().isInt({ min: 1 }).withMessage('maxCapacity must be at least 1'),
   body('maxHeadcountPerReservation')
     .optional()

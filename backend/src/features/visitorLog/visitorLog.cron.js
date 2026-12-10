@@ -1,0 +1,30 @@
+import cron from 'node-cron';
+import visitorLogService from './visitorLog.service.js';
+import logger from '../../utils/logger.utils.js';
+
+const RETENTION_DAYS = 30;
+
+class VisitorLogCron {
+  init() {
+    logger.info('Initializing VisitorLog Cron & 30-day Retention Scheduler...');
+
+    // Ensure MongoDB TTL retention policy index exists on startup
+    visitorLogService.ensureRetentionPolicy().catch((err) => {
+      logger.error('Failed to ensure VisitorLog retention policy on startup:', err);
+    });
+
+    // Run daily at 01:00 UTC to proactively purge visitor logs older than 30 days
+    cron.schedule('0 1 * * *', async () => {
+      try {
+        logger.info(`[VisitorLogCron] Executing daily purge for visitor logs older than ${RETENTION_DAYS} days...`);
+        const cutoffDate = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000);
+        const result = await visitorLogService.purgeExpiredLogs(cutoffDate);
+        logger.info(`[VisitorLogCron] Purged ${result?.deletedCount || 0} expired visitor logs.`);
+      } catch (error) {
+        logger.error('[VisitorLogCron] Error purging expired visitor logs:', error);
+      }
+    });
+  }
+}
+
+export default new VisitorLogCron();

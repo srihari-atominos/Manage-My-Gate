@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -31,6 +32,7 @@ import { StaffMember, CreateStaffPayload, UpdateStaffPayload } from '../services
 import { ShieldAlert, RotateCw, Plus } from 'lucide-react-native';
 
 export const StaffDirectoryScreen: React.FC = () => {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -132,21 +134,15 @@ export const StaffDirectoryScreen: React.FC = () => {
   };
 
   const handleFormSubmit = async (data: CreateStaffPayload | UpdateStaffPayload) => {
-    try {
-      if (editingStaff) {
-        const updated = await updateStaff(editingStaff._id, data as UpdateStaffPayload);
-        showToast(t('staff_dir_toast_saved', 'Staff details saved'));
-        return updated;
-      } else {
-        const created = await createStaff(data as CreateStaffPayload);
-        showToast(t('staff_dir_toast_added', 'Staff member added'));
-        return created;
-      }
-      setShowFormModal(false);
+    if (editingStaff) {
+      const updated = await updateStaff(editingStaff._id, data as UpdateStaffPayload);
+      showToast(t('staff_dir_toast_saved', 'Staff details saved'));
       setEditingStaff(null);
-    } catch {
-      // Error handled by redux
+      return updated;
     }
+    const created = await createStaff(data as CreateStaffPayload);
+    showToast(t('staff_dir_toast_added', 'Staff member added'));
+    return created;
   };
 
   const handleRefresh = () => {
@@ -286,14 +282,19 @@ export const StaffDirectoryScreen: React.FC = () => {
 
       {/* Main Staff Registry List */}
       <FlatList
+        {...scrollHandlerProps}
         className="flex-1"
         key={`staff-directory-${listColumns}`}
         numColumns={listColumns}
         columnWrapperStyle={listColumns > 1 ? { gap: 12 } : undefined}
         data={staffList}
         keyExtractor={(item) => item._id}
-        contentContainerClassName="p-4 pt-1 pb-24"
-        initialNumToRender={8}
+        contentContainerClassName="px-4 pt-2 pb-32"
+        contentContainerStyle={{ paddingBottom: 128 }}
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
         windowSize={7}
         removeClippedSubviews
         refreshControl={
@@ -362,7 +363,10 @@ export const StaffDirectoryScreen: React.FC = () => {
         visible={showFormModal}
         member={editingStaff}
         isSubmitting={isSubmitting}
-        onClose={() => setShowFormModal(false)}
+        onClose={() => {
+          setShowFormModal(false);
+          setEditingStaff(null);
+        }}
         onSubmit={handleFormSubmit}
         onSaved={loadStaff}
       />

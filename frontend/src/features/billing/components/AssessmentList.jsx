@@ -39,10 +39,10 @@ export const AssessmentList = memo(
 
     const getTypeBadge = (type) => {
       if (type === 'RECURRING')
-        return <span className="badge bg-primary-subtle text-primary">🔁 Recurring</span>
+        return <span className="badge bg-primary-subtle text-primary">Recurring</span>
       if (type === 'ONE_TIME')
-        return <span className="badge bg-warning-subtle text-warning-emphasis">⚡ One-Time</span>
-      return <span className="badge bg-danger-subtle text-danger">🏗️ Capital Repair</span>
+        return <span className="badge bg-warning-subtle text-warning-emphasis">One-Time</span>
+      return <span className="badge bg-danger-subtle text-danger">Capital Repair</span>
     }
 
     return (

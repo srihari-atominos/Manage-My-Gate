@@ -35,6 +35,7 @@ export const ComplaintFilterStrip: React.FC<ComplaintFilterStripProps> = ({
         showsHorizontalScrollIndicator={false}
         contentContainerClassName="flex-row gap-2 pe-4"
         className="pt-0.5"
+        keyboardShouldPersistTaps="handled"
       >
         {categories.map((cat) => (
           <Chip

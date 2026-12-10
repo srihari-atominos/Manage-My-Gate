@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import sessionService from './session.services.js';
+import { isUserContactVerified } from '../user/user.model.js';
 import { asyncHandler } from '../../utils/asyncHandler.utils.js';
 import HttpError from '../../utils/httpError.utils.js';
 import authService from '../auth/auth.services.js';
@@ -57,7 +58,7 @@ export const refreshToken = asyncHandler(async (req, res) => {
     throw new HttpError(401, 'User account not found');
   }
 
-  if (user.status === 'Pending Verification' || user.emailVerified === false) {
+  if (user.status === 'Pending Verification' || !isUserContactVerified(user)) {
     throw new HttpError(403, 'Email verification required. Please verify your email before refreshing session.');
   }
 

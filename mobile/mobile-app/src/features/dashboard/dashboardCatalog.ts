@@ -87,6 +87,7 @@ export const ALL_AVAILABLE_FEATURES: AppFeatureItem[] = [
 export const REAL_APP_FEATURES = ALL_AVAILABLE_FEATURES;
 
 export const DEFAULT_8_QUICK_ACTIONS = [
+  'sos_emergency',
   'billing_my_invoices',
   'community_directory',
   'visitor_resident_passes',

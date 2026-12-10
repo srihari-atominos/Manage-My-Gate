@@ -462,7 +462,9 @@ export function AssessmentManagementScreen() {
                   colors={[colors.primary]}
                   tintColor={colors.primary}
                 />
-              }>
+              }
+              keyboardShouldPersistTaps="handled"
+            >
               {/* Error Banner */}
               {error ? (
                 <View className="mb-4">
@@ -676,10 +678,10 @@ export function AssessmentManagementScreen() {
 
               <Text className="ms-1 text-2xs font-medium text-muted-foreground">
                 {selectedAssessment?.billingCycle === 'WEEKLY'
-                  ? '💡 Tip: ISO Week code format YYYY-Wxx (e.g. 2026-W36)'
+                  ? 'Tip: ISO Week code format YYYY-Wxx (e.g. 2026-W36)'
                   : selectedAssessment?.billingCycle === 'QUARTERLY'
-                    ? '💡 Tip: Quarter code format YYYY-Qx (e.g. 2026-Q3)'
-                    : '💡 Tip: Use Prev/Next or type YYYY-MM directly (e.g. 2026-07 for July)'}
+                    ? 'Tip: Quarter code format YYYY-Qx (e.g. 2026-Q3)'
+                    : 'Tip: Use Prev/Next or type YYYY-MM directly (e.g. 2026-07 for July)'}
               </Text>
             </View>
 

@@ -73,11 +73,8 @@ const CreateComplaint = () => {
     description: '',
     priority: 'Medium',
     isEmergency: false,
-    ignoreDuplicateWarning: false,
   })
   const [selectedFiles, setSelectedFiles] = useState([])
-  const [showDuplicateWarning, setShowDuplicateWarning] = useState(false)
-  const [duplicateTicketData, setDuplicateTicketData] = useState(null)
   const [customCategory, setCustomCategory] = useState('')
   const [showSuccess, setShowSuccess] = useState(false)
   const [newTicket, setNewTicket] = useState(null)
@@ -294,7 +291,6 @@ const CreateComplaint = () => {
           flat: formData.flat || user?.villaNumber || user?.flat || '',
         },
         residentName: formData.name || user?.username || user?.firstName || '',
-        ignoreDuplicateWarning: ignoreWarning,
       }
 
       const res = await createNewComplaint(submitData)
@@ -309,21 +305,8 @@ const CreateComplaint = () => {
 
       setNewTicket(res)
       setShowSuccess(true)
-      setShowDuplicateWarning(false)
     } catch (err) {
-      const errorMsg = err?.message?.toLowerCase() || ''
-      if (
-        err?.status === 409 ||
-        err === 409 ||
-        errorMsg.includes('duplicate') ||
-        errorMsg.includes('similar') ||
-        errorMsg.includes('spam')
-      ) {
-        setDuplicateTicketData(err?.details?.duplicateTicket || null)
-        setShowDuplicateWarning(true)
-      } else {
-        toast.error('Failed to submit ticket')
-      }
+      toast.error('Failed to submit ticket')
     } finally {
       setIsSubmitting(false)
     }
@@ -344,7 +327,7 @@ const CreateComplaint = () => {
     if (step < 4) {
       setStep(step + 1)
     } else {
-      submitComplaint(formData.ignoreDuplicateWarning)
+      submitComplaint()
     }
   }
 
@@ -362,7 +345,6 @@ const CreateComplaint = () => {
       description: '',
       priority: 'Medium',
       isEmergency: false,
-      ignoreDuplicateWarning: false,
     })
     setSelectedFiles([])
     setStep(1)
@@ -726,7 +708,7 @@ const CreateComplaint = () => {
                           }}
                           title={issue.isRecent ? 'Recently Used' : ''}
                         >
-                          {issue.isTrending && <span style={{ marginRight: '4px' }}>🔥</span>}
+                          {issue.isTrending && <span style={{ marginRight: '4px' }}></span>}
                           {issue.name}
                         </div>
                       ))}
@@ -919,7 +901,7 @@ const CreateComplaint = () => {
                     style={{ margin: 0, color: '#DC2626' }}
                     className="fw-semibold"
                   >
-                    🚨 This is an Emergency
+This is an Emergency
                   </label>
                 </div>
 
@@ -958,53 +940,6 @@ const CreateComplaint = () => {
                   </div>
                 </div>
 
-                {showDuplicateWarning && (
-                  <div
-                    style={{
-                      marginTop: '20px',
-                      padding: '16px',
-                      background: 'var(--warning-soft)',
-                      border: '1px solid var(--warning)',
-                      borderRadius: '8px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', gap: '12px' }}>
-                      <i
-                        className="fa-solid fa-triangle-exclamation"
-                        style={{ color: 'var(--warning)', marginTop: '4px' }}
-                      ></i>
-                      <div>
-                        <h4 style={{ margin: '0 0 4px 0', color: 'var(--ink)' }} className="small">
-                          This issue looks similar to one already reported.
-                        </h4>
-                        <p
-                          style={{ color: 'var(--ink-soft)', margin: 0, marginBottom: '12px' }}
-                          className="small"
-                        >
-                          You have an active ticket for a similar subject.
-                        </p>
-                        <div style={{ display: 'flex', gap: '12px' }}>
-                          {duplicateTicketData && (
-                            <button
-                              className="btn btn-outline-primary btn-sm"
-                              onClick={() =>
-                                window.open(`/complaints/${duplicateTicketData._id}`, '_blank')
-                              }
-                            >
-                              View Existing Ticket
-                            </button>
-                          )}
-                          <button
-                            className="btn btn-primary btn-sm"
-                            onClick={() => submitComplaint(true)}
-                          >
-                            Continue Anyway
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
 
@@ -1013,7 +948,7 @@ const CreateComplaint = () => {
                 className="btn btn-ghost"
                 onClick={prevStep}
                 style={{ visibility: step === 1 ? 'hidden' : 'visible' }}
-                disabled={isSubmitting || showDuplicateWarning}
+                disabled={isSubmitting}
               >
                 <i className="fa-solid fa-arrow-left"></i> Back
               </button>
@@ -1024,8 +959,7 @@ const CreateComplaint = () => {
                 disabled={
                   (step === 1 && !formData.category) ||
                   (step === 2 && !formData.title) ||
-                  isSubmitting ||
-                  showDuplicateWarning
+                  isSubmitting
                 }
               >
                 {step === 4 ? (

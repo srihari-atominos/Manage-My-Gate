@@ -3,6 +3,7 @@ import config from '../config/config.js';
 import HttpError from '../utils/httpError.utils.js';
 import userService from '../features/user/user.services.js';
 import OrgMembership from '../features/orgMembership/orgMembership.model.js';
+import { isUserContactVerified } from '../features/user/user.model.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -174,7 +175,7 @@ export const isAuthenticated = async (req, res, next) => {
       throw new HttpError(401, 'User account is inactive.');
     }
 
-    if (user.emailVerified === false) {
+    if (!isUserContactVerified(user)) {
       throw new HttpError(403, 'Email verification required. Please verify your email.');
     }
 

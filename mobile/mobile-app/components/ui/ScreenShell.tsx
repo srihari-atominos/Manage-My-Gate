@@ -27,12 +27,13 @@ import { KeyboardAwareScrollView } from '../layout/KeyboardAwareScrollView';
 import { cn } from '../../lib/utils';
 import { lazyComponent } from '../../src/utils/lazyComponent';
 import { BottomNavigationBar } from '../navigation/BottomNavigationBar';
-import { useBottomNavScroll } from '../navigation/BottomNavScrollContext';
+import { useBottomNavScroll, YOUTUBE_PHYSICS } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
 import { AppBackground } from './AppBackground';
 import { useTabletLayout } from '../../src/hooks/useTabletLayout';
 import { enter } from '../../lib/theme/motion';
 import { useTheme } from '../../lib/theme/useTheme';
+import { useSharedValue } from 'react-native-reanimated';
 
 /** Focus state that also works when the shell is rendered outside a navigator (tests, previews). */
 function useSafeIsFocused(): boolean {
@@ -120,8 +121,11 @@ export function ScreenShell({
   const insets = useSafeAreaInsets();
   const supportEmail = useSupportEmail();
   const { t, translateText, language } = useTranslation();
-  const { setIsCompact, scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
+  const { isCompact, setIsCompact, scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
   const scrollableRef = React.useRef<any>(null);
+  const headerHeightSV = useSharedValue(0);
+  const topInsetExpanded = Math.max(insets.top, 12);
+  const topInsetCollapsed = insets.top;
 
   React.useEffect(() => {
     if (scrollable && scrollableRef.current && typeof registerScrollRef === 'function') {
@@ -430,7 +434,10 @@ Time: ${new Date().toISOString()}`
           {...scrollHandlerProps}
           contentContainerStyle={{
             flexGrow: 1,
-            paddingBottom: shouldShowBottomNav ? Math.max(insets.bottom + 70, 84) : Math.max(insets.bottom, 24),
+            paddingBottom:
+              shouldShowBottomNav && !isCompact
+                ? Math.max(insets.bottom + 70, 84)
+                : Math.max(insets.bottom + 16, 20),
           }}
         >
           <View className="flex-1 max-w-4xl mx-auto w-full" style={fullWidthStyle}>

@@ -5,7 +5,6 @@ import { RootState, AppDispatch } from '../../../store/store';
 import {
   fetchAmenitiesThunk,
   fetchMaintenanceListThunk,
-  scheduleMaintenanceThunk,
   deleteMaintenanceTaskThunk,
   createAmenityThunk,
   upsertAmenity,
@@ -16,8 +15,48 @@ import {
 } from '../store/amenitySlice';
 import { MaintenanceFormData } from '../components/MaintenanceModal';
 import amenityManagementService from '../services/amenityManagementService';
-import { normalizeFacilityFromApi } from '../utils/amenityPayloadMappers';
-import { convertLocalToUtcIso } from '../utils/amenityStateHelpers';
+
+const formatLocalYmd = (isoOrDate?: string | Date | null): string => {
+  if (!isoOrDate) return '';
+  const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
+  if (isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const parseTimeToHm = (timeStr?: string): string | null => {
+  const raw = String(timeStr || '').trim();
+  if (!raw) return null;
+  const amPmMatch = raw.match(/^(\d{1,2})[:.](\d{2})\s*(AM|PM)$/i);
+  if (amPmMatch) {
+    let h = Number(amPmMatch[1]);
+    const m = Number(amPmMatch[2]);
+    const period = amPmMatch[3].toUpperCase();
+    if (h < 1 || h > 12 || m < 0 || m > 59) return null;
+    if (period === 'PM' && h < 12) h += 12;
+    if (period === 'AM' && h === 12) h = 0;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+  const hmMatch = raw.match(/^(\d{1,2})[:.](\d{2})$/);
+  if (hmMatch) {
+    const h = Number(hmMatch[1]);
+    const m = Number(hmMatch[2]);
+    if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+  return null;
+};
+
+const parseLocalDateTimeIso = (dateStr: string, timeStr: string, label: string): string => {
+  const hm = parseTimeToHm(timeStr);
+  if (!dateStr || !hm) {
+    throw new Error(`Invalid ${label} date or time`);
+  }
+  const dt = new Date(`${dateStr}T${hm}:00`);
+  if (isNaN(dt.getTime())) {
+    throw new Error(`Invalid ${label} date or time`);
+  }
+  return dt.toISOString();
+};
 
 export function useAdminMaintenance() {
   const dispatch = useDispatch<AppDispatch>();
@@ -85,8 +124,8 @@ export function useAdminMaintenance() {
           amenities.find((a) => String(a._id) === targetFacId) ||
           rawFacilities.find((f) => String(f._id) === targetFacId);
         const facilityName = matchingAmenity?.name || b.facilityId?.name || b.facilityName || 'Facility';
-        const startStr = b.startDateTime ? b.startDateTime.slice(0, 10) : '';
-        const endStr = b.endDateTime ? b.endDateTime.slice(0, 10) : '';
+        const startStr = formatLocalYmd(b.startDateTime);
+        const endStr = formatLocalYmd(b.endDateTime);
         const startTime = b.startDateTime
           ? new Date(b.startDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
           : '';
@@ -216,8 +255,16 @@ export function useAdminMaintenance() {
         if (formData.isRecurring) {
           // Recurring maintenance series
           try {
-            const startDt = new Date(`${formData.startDate}T${formData.startTime || '08:00'}:00`);
-            const endDt = new Date(`${formData.startDate}T${formData.endTime || '18:00'}:00`);
+            const startDateTimeIso = parseLocalDateTimeIso(
+              formData.startDate,
+              formData.startTime || '08:00',
+              'start'
+            );
+            const endDateTimeIso = parseLocalDateTimeIso(
+              formData.startDate,
+              formData.endTime || '18:00',
+              'end'
+            );
 
             const recurringPayload: any = {
               facilityId: finalAmenityId,
@@ -225,8 +272,8 @@ export function useAdminMaintenance() {
               reason: (formData.description || formData.title).trim(),
               maintenanceType: formData.maintenanceType || 'CLEANING',
               internalNotes: formData.description?.trim() || undefined,
-              startDateTime: isNaN(startDt.getTime()) ? new Date().toISOString() : startDt.toISOString(),
-              endDateTime: isNaN(endDt.getTime()) ? new Date(Date.now() + 86400000).toISOString() : endDt.toISOString(),
+              startDateTime: startDateTimeIso,
+              endDateTime: endDateTimeIso,
               bufferBeforeMinutes: 0,
               bufferAfterMinutes: 0,
               isCompleteClosure: true,
@@ -282,16 +329,12 @@ export function useAdminMaintenance() {
                   },
                 ];
 
-          const v2Windows = windowsList.map((w) => {
-            const sDt = new Date(`${w.startDate}T${w.startTime || '00:00'}:00`);
-            const eDt = new Date(`${w.endDate || w.startDate}T${w.endTime || '17:00'}:00`);
-            return {
-              startDateTime: isNaN(sDt.getTime()) ? new Date().toISOString() : sDt.toISOString(),
-              endDateTime: isNaN(eDt.getTime()) ? new Date(Date.now() + 86400000).toISOString() : eDt.toISOString(),
-            };
-          });
+          const v2Windows = windowsList.map((w) => ({
+            startDateTime: parseLocalDateTimeIso(w.startDate, w.startTime || '00:00', 'start'),
+            endDateTime: parseLocalDateTimeIso(w.endDate || w.startDate, w.endTime || '17:00', 'end'),
+          }));
 
-          // 1. Schedule via V2 API
+          // Schedule via V2 API (single authoritative call; loadData() refreshes state below)
           try {
             await amenityManagementService.scheduleMaintenance({
               facilityId: finalAmenityId,
@@ -310,28 +353,6 @@ export function useAdminMaintenance() {
           } catch (v2Err: any) {
             lastErrorMsg = v2Err?.response?.data?.message || v2Err?.message || '';
             console.warn('[useAdminMaintenance] V2 maintenance schedule note:', v2Err);
-          }
-
-          // 2. Also dispatch scheduleMaintenanceThunk
-          try {
-            await dispatch(
-              scheduleMaintenanceThunk({
-                facilityId: finalAmenityId,
-                startDateTime: v2Windows[0].startDateTime,
-                endDateTime: v2Windows[0].endDateTime,
-                windows: v2Windows,
-                title: formData.title,
-                reason: formData.description || formData.title,
-                isCompleteClosure: formData.isCompleteClosure !== false,
-                degradedCapacity: formData.degradedCapacity || 0,
-                conflictAction: formData.autoCancelBookings ? 'CANCEL_AND_PROCEED' : undefined,
-              })
-            ).unwrap();
-            scheduledSuccess = true;
-          } catch (thunkErr: any) {
-            if (!lastErrorMsg) {
-              lastErrorMsg = thunkErr?.response?.data?.message || thunkErr?.message || '';
-            }
           }
         }
 

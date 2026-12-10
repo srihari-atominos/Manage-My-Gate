@@ -14,6 +14,7 @@ export interface BlacklistEntry {
   reason: string;
   phone?: string;
   idProofNumber?: string;
+  photoUrl?: string;
   createdAt?: string;
 }
 

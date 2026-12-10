@@ -23,6 +23,8 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze({
     'complaints:staff', 'complaints:raise_ticket', 'complaints:track_requests',
     'complaints:complaint_management', 'complaints:assignee',
     'visitor:admin', 'visitor:resident', 'visitor:guard',
+    'visitor:admin_console', 'visitor:community_passes', 'visitor:blocklist', 'visitor:security_logs', 'visitor:gate_console',
+    'visitor:guest_pass', 'visitor:group_visit', 'visitor:cab_auto', 'visitor:delivery', 'visitor:service_staff',
     'notices:active_board', 'notices:polls', 'notices:manage_notices',
     'polls:read', 'polls:create', 'polls:update', 'polls:delete', 'polls:publish',
     'polls:vote', 'polls:view_voters', 'polls:close', 'polls:export',
@@ -34,6 +36,7 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze({
   'Resident Owner': [
     'villas:read',
     'visitor:resident',
+    'visitor:guest_pass', 'visitor:group_visit', 'visitor:cab_auto', 'visitor:delivery', 'visitor:service_staff',
     'amenities:discover', 'amenities:my_booking', 'amenities:wallet',
     'complaints:raise_ticket', 'complaints:track_requests',
     'notices:active_board', 'notices:manage_notices', 'notices:read',
@@ -44,6 +47,7 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze({
   'Resident Tenant': [
     'villas:read',
     'visitor:resident',
+    'visitor:guest_pass', 'visitor:group_visit', 'visitor:cab_auto', 'visitor:delivery', 'visitor:service_staff',
     'amenities:discover', 'amenities:my_booking', 'amenities:wallet',
     'complaints:raise_ticket', 'complaints:track_requests',
     'notices:active_board', 'notices:manage_notices', 'notices:read',
@@ -54,6 +58,7 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze({
   'Family Member': [
     'villas:read',
     'visitor:resident',
+    'visitor:guest_pass', 'visitor:group_visit', 'visitor:cab_auto', 'visitor:delivery', 'visitor:service_staff',
     'amenities:discover', 'amenities:my_booking', 'amenities:wallet',
     'complaints:raise_ticket', 'complaints:track_requests',
     'notices:active_board', 'notices:manage_notices', 'notices:read',
@@ -63,6 +68,8 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze({
   ],
   'Security Guard': [
     'visitor:guard',
+    'visitor:gate_console',
+    'visitor:security_logs',
     'amenities:scanner', 'amenities:security_logs',
     'directory:read', 'directory:notes',
   ],

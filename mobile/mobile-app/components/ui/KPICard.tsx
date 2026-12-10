@@ -146,6 +146,9 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
                 <TrendingDown size={12} color={colors.danger} />
               )}
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.72}
                 className={cn(
                   'text-2xs font-semibold',
                   trend.direction === 'up' ? 'text-success' : 'text-danger'

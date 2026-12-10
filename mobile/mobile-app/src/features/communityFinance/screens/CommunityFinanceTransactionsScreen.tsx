@@ -6,6 +6,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
@@ -51,6 +52,7 @@ const TYPE_TABS: { id: TransactionTypeFilter; label: string }[] = [
 
 export const CommunityFinanceTransactionsScreen: React.FC = () => {
   const { colors } = useTheme();
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const searchParams = useLocalSearchParams<{ period?: string; type?: string }>();
@@ -320,6 +322,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
 
           {/* Paginated Transactions FlatList */}
           <FlatList<NormalizedTransaction>
+            {...scrollHandlerProps}
             data={transactions}
             keyExtractor={(item) => item.id}
             renderItem={({ item, index }) =>

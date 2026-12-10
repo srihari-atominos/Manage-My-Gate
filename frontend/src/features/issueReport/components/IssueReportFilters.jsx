@@ -93,7 +93,7 @@ export const IssueReportFilters = ({
                 onClick={handleClearSearch}
                 disabled={loading}
               >
-                ✕
+
               </CButton>
             )}
             <CButton

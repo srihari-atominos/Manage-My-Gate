@@ -676,6 +676,7 @@ export default function ExpensesScreen() {
             </Animated.View>
           );
         }}
+        keyboardShouldPersistTaps="handled"
       />
 
       {/* Two-Pane Filter Drawer (Identical to Billing & Invoice LedgerFilterDrawer) */}

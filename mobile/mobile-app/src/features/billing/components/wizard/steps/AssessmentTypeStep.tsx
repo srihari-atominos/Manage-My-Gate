@@ -7,9 +7,9 @@ import { Icon } from '@/components/ui/icon';
 import { Info } from 'lucide-react-native';
 
 const TYPE_OPTIONS: DropdownOption[] = [
-  { label: '🔁 Recurring Assessment (Monthly / Regular)', value: 'RECURRING' },
-  { label: '⚡ One-Time Levy (Special Assessment)', value: 'ONE_TIME' },
-  { label: '🏗️ Capital Repair Fund', value: 'CAPITAL_REPAIR' },
+  { label: 'Recurring Assessment (Monthly / Regular)', value: 'RECURRING' },
+  { label: 'One-Time Levy (Special Assessment)', value: 'ONE_TIME' },
+  { label: 'Capital Repair Fund', value: 'CAPITAL_REPAIR' },
 ];
 
 interface AssessmentTypeStepProps {

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
+import { NoteIcon } from './NoteIcon';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
@@ -129,7 +130,7 @@ export const DirectoryNoteComposer = ({
                   {myActiveNote ? t('change_note', 'Change Note') : t('quick_ideas', 'Quick Ideas')}
                 </Text>
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pe-4 gap-2" className="flex-row">
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pe-4 gap-2" className="flex-row" keyboardShouldPersistTaps="handled">
                 {localizedPresetOptions.map((preset) => (
                   <TouchableOpacity
                     key={preset.id}
@@ -137,7 +138,7 @@ export const DirectoryNoteComposer = ({
                     accessibilityRole="button"
                     className="min-h-touch flex-row items-center gap-2 rounded-full bg-muted px-4 active:bg-primary/10"
                   >
-                    <Text className="text-sm">{preset.emoji}</Text>
+                    <NoteIcon name={preset.emoji} size={14} />
                     <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
                   </TouchableOpacity>
                 ))}
@@ -196,7 +197,7 @@ export const DirectoryNoteComposer = ({
           </View>
         ) : (
           /* All Community Notes Feed Tab */
-          <ScrollView className="max-h-[450px]" showsVerticalScrollIndicator={false}>
+          <ScrollView className="max-h-[450px]" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             {activeNotes.length > 0 ? (
               <View className="gap-4">
                 {activeNotes.map((note) => {

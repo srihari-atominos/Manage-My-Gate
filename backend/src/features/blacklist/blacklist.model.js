@@ -35,6 +35,17 @@ const blacklistSchema = new Schema(
       required: true,
       trim: true
     },
+    // Photo of the blocked person so guards can recognise them. It is an uploaded visitor photo
+    // (/uploads/visitors/vis-<hex>.<ext>), never an arbitrary URL.
+    photoUrl: {
+      type: String,
+      trim: true
+    },
+    // Encrypted face embedding of photoUrl, used only to WARN guards about a look-alike. Never auto-blocks.
+    faceEmbedding: {
+      type: Schema.Types.Mixed,
+      select: false
+    },
     createdById: {
       type: Schema.Types.ObjectId,
       ref: 'User',

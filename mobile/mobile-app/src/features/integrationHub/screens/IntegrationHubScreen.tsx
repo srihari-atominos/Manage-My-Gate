@@ -301,6 +301,7 @@ export const IntegrationHubScreen: React.FC = () => {
                 tintColor={colors.primary}
               />
             }
+            keyboardShouldPersistTaps="handled"
           />
         )}
       </View>

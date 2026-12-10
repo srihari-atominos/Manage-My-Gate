@@ -60,7 +60,7 @@ export const useWalkInListener = () => {
             React.createElement(
               'div',
               { style: { fontWeight: '700', color: 'var(--primary, #0084FF)' } },
-              '🔔 Gate Entry Request',
+              'Gate Entry Request',
             ),
             React.createElement(
               'div',

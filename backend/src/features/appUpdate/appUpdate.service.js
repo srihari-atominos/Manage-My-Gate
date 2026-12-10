@@ -46,6 +46,10 @@ export class AppUpdateService {
       latestRelease = await appUpdateRepository.getLatestAvailableRelease('android', applicationId);
     }
 
+    const defaultStoreUrl = platform === 'ios'
+      ? 'https://apps.apple.com/app/id6809765747'
+      : 'https://play.google.com/store/apps/details?id=' + applicationId;
+
     if (!latestRelease) {
       return {
         platform,
@@ -62,9 +66,7 @@ export class AppUpdateService {
         daysRemaining: null,
         minSupportedVersion: null,
         minSupportedVersionCode: null,
-        storeUrl: platform === 'ios'
-          ? 'https://apps.apple.com/app/id6809765747'
-          : 'https://play.google.com/store/apps/details?id=' + applicationId,
+        storeUrl: defaultStoreUrl,
       };
     }
 
@@ -155,7 +157,9 @@ export class AppUpdateService {
       daysRemaining,
       minSupportedVersion: latestRelease.minSupportedVersion,
       minSupportedVersionCode: latestRelease.minSupportedVersionCode,
-      storeUrl: latestRelease.storeUrl,
+      storeUrl: latestRelease.platform === platform
+        ? (latestRelease.storeUrl || defaultStoreUrl)
+        : defaultStoreUrl,
     };
   }
 
@@ -168,7 +172,7 @@ export class AppUpdateService {
       applicationId = 'com.atominosconsulting.nahom',
       version,
       versionCode,
-      releaseType = RELEASE_TYPES.NORMAL,
+      releaseType = RELEASE_TYPES.CRITICAL,
       gracePeriodDays,
       minSupportedVersion = null,
       minSupportedVersionCode = null,

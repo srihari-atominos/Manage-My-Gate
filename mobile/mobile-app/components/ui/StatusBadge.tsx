@@ -2,11 +2,12 @@ import { Text } from './text';
 import { cn } from '../../lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
-import { View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { useTranslation } from '../../src/utils/i18n';
 import { palette, type ThemePalette } from '../../lib/theme/tokens';
 import { useTheme } from '../../lib/theme/useTheme';
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -248,7 +249,7 @@ const StatusBadge = React.forwardRef<React.ComponentRef<typeof View>, StatusBadg
       >
         {dot && <PulsingDot color={colorConfig.dot} size={size} />}
         <Text
-          className={cn(statusBadgeTextVariants({ size }))}
+          className={cn(statusBadgeTextVariants({ size }), 'shrink text-center')}
           style={{ color: colorConfig.text }}
           numberOfLines={1}
         >

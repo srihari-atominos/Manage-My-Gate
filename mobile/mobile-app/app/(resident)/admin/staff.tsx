@@ -722,6 +722,7 @@ export default function StaffManagementScreen() {
               horizontal
               showsHorizontalScrollIndicator={false}
               contentContainerClassName="px-4 gap-2 items-center"
+              keyboardShouldPersistTaps="handled"
             >
               {(['ALL', 'Open', 'Closed', 'Missing Checkout'] as const).map((status, index) => {
                 const isSelected = attendanceStatusFilter === status;
@@ -762,6 +763,7 @@ export default function StaffManagementScreen() {
                 colors={[colors.primary]}
               />
             }
+            keyboardShouldPersistTaps="handled"
           >
             {/* Error Banner */}
             {attendanceError ? (

@@ -68,3 +68,50 @@ describe('launchUpi external payment apps navigation', () => {
     expect(result === null || typeof result === 'object').toBe(true);
   });
 });
+
+describe('iOS payment app links', () => {
+  const { buildIosAppUri, IOS_UPI_APPS } = require('./upiService');
+
+  it('keeps every payment detail when pointing the link at one app', () => {
+    const generic = 'upi://pay?cu=INR&tn=Cycle+repair&am=250.00';
+    expect(buildIosAppUri(IOS_UPI_APPS[0], generic)).toBe('gpay://upi/pay?cu=INR&tn=Cycle+repair&am=250.00');
+    expect(buildIosAppUri(IOS_UPI_APPS[1], generic)).toBe('phonepe://pay?cu=INR&tn=Cycle+repair&am=250.00');
+  });
+
+  it('never lists WhatsApp, and every app is declared in app.json so iOS can detect it', () => {
+    const declared: string[] = require('../../../../app.json').expo.ios.infoPlist.LSApplicationQueriesSchemes;
+    IOS_UPI_APPS.forEach((a: any) => {
+      expect(a.probe).not.toMatch(/whatsapp/i);
+      expect(declared).toContain(a.probe);
+    });
+  });
+});
+
+describe('payment app list', () => {
+  const { NativeModules, Platform } = require('react-native');
+  const { getUpiAppChoices } = require('./upiService');
+  const originalOS = Platform.OS;
+  afterEach(() => {
+    Platform.OS = originalOS;
+    delete NativeModules.NahomUpi;
+  });
+
+  it('lists every installed UPI app, payment apps first and WhatsApp last', async () => {
+    Platform.OS = 'android';
+    NativeModules.NahomUpi = {
+      getUpiApps: async () => [
+        { packageName: 'com.whatsapp', label: 'WhatsApp' },
+        { packageName: 'com.example.kvb', label: 'KVB - DLite' },
+        { packageName: 'com.phonepe.app', label: 'PhonePe' },
+        { packageName: 'com.google.android.apps.nbu.paisa.user', label: 'GPay' },
+      ],
+    };
+    const apps = await getUpiAppChoices();
+    expect(apps.map((app: any) => app.label)).toEqual(['GPay', 'PhonePe', 'KVB - DLite', 'WhatsApp']);
+  });
+
+  it('is empty on a build without the native list, so the Ready to Pay button stays', async () => {
+    Platform.OS = 'android';
+    expect(await getUpiAppChoices()).toEqual([]);
+  });
+});

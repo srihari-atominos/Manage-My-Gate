@@ -177,7 +177,9 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
                 <View className="flex-1 min-w-0">
                   <Text className="text-sm font-bold text-foreground">Pin to Top of Feed</Text>
                   <Text variant="muted" className="text-xs">
-                    Keep this announcement pinned at the head of the resident board.
+                    {isNotice
+                      ? 'Keep this announcement pinned at the head of the resident board and dashboard banner.'
+                      : 'Keep this poll pinned at the head of the poll list and dashboard banner.'}
                   </Text>
                 </View>
               </View>

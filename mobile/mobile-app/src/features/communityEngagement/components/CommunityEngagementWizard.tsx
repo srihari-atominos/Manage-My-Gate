@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native';
+import { useKeyboard } from '@/components/layout/useKeyboard';
 import { Text } from '@/components/ui/text';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { CommunityEngagementFlowHeader } from './CommunityEngagementFlowHeader';
@@ -64,6 +65,17 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
   const [cancelModalVisible, setCancelModalVisible] = useState(false);
   const [stepError, setStepError] = useState<string | null>(null);
   const [savingDraft, setSavingDraft] = useState(false);
+  const { height: windowHeight } = useWindowDimensions();
+  const { keyboardShown, keyboardHeight } = useKeyboard();
+  const [wizardHeight, setWizardHeight] = useState<number | null>(null);
+  const androidKeyboardPadding =
+    Platform.OS === 'android' &&
+    keyboardShown &&
+    keyboardHeight > 0 &&
+    wizardHeight !== null &&
+    wizardHeight >= windowHeight - 80
+      ? keyboardHeight
+      : 0;
 
   // Initialize with initialType or existing item for edit on mount
   useEffect(() => {
@@ -168,8 +180,13 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={0}
+      onLayout={(e) => {
+        const h = e?.nativeEvent?.layout?.height;
+        if (h && h > 0) setWizardHeight(h);
+      }}
+      style={androidKeyboardPadding > 0 ? { paddingBottom: androidKeyboardPadding } : undefined}
       className="flex-1 bg-background"
     >
       <View className="flex-1">

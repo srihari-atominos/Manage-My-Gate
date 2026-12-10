@@ -216,6 +216,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
               props.multiline ? 'min-h-[88px] py-0' : 'min-h-[44px] py-2',
               inputClassName
             )}
+            {...props}
             style={[
               {
                 outline: 'none',
@@ -231,13 +232,13 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
               } as any,
               props.style,
             ]}
-            placeholderTextColor={placeholderColor}
+            placeholderTextColor={props.placeholderTextColor ?? placeholderColor}
             maxFontSizeMultiplier={maxFontSizeMultiplier}
-            accessibilityLabel={translatedLabel || translatedPlaceholder}
+            accessibilityLabel={props.accessibilityLabel || translatedLabel || translatedPlaceholder}
             accessibilityState={{
+              ...props.accessibilityState,
               disabled: props.editable === false,
             }}
-            {...props}
             placeholder={translatedPlaceholder}
           />
 

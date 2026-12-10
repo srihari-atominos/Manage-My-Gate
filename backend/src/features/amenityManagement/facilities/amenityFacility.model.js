@@ -228,6 +228,11 @@ const amenityFacilitySchema = new mongoose.Schema(
       default: 0,
       min: [0, 'Minimum notice hours cannot be negative'],
     },
+    maxBookingsPerDay: {
+      type: Number,
+      default: null,
+      min: [1, 'Maximum bookings per day must be at least 1'],
+    },
     isMultiResourceFacility: {
       type: Boolean,
       default: false,

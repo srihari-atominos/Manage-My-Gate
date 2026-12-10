@@ -30,6 +30,8 @@ export interface GeneratedPassData {
   allowedWeekdays?: string[];
   timeWindow?: { startTime: string; endTime: string };
   deliveryInstructions?: string;
+  faceEnrolled?: boolean;
+  faceEnrollError?: string | null;
 }
 
 export interface GeneratedPassViewProps {
@@ -158,7 +160,9 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
               {passData.visitorName}
             </Text>
           </View>
-          <StatusBadge label="ACTIVE" variant="success" dot />
+          <View className="shrink-0">
+            <StatusBadge label="ACTIVE" variant="success" dot />
+          </View>
         </View>
 
         <View className="h-px bg-border" />
@@ -169,7 +173,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
           passId={passData.id}
           visitorName={passData.visitorName}
           type={passData.passType}
-          validityText={`Valid until ${new Date(passData.validUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+          validityText={`Valid on ${new Date(passData.validFrom).toLocaleDateString()} (Full Day)`}
         />
 
         {/* 6-Digit Pass Code */}

@@ -54,7 +54,7 @@ export function FullActivityLogsModal({
         </View>
 
         {/* Scrollable Log Feed */}
-        <ScrollView className="flex-1" contentContainerClassName="pb-6 gap-2">
+        <ScrollView className="flex-1" contentContainerClassName="pb-6 gap-2" keyboardShouldPersistTaps="handled">
           {filteredLogs.length > 0 ? (
             filteredLogs.map((log: any, idx: number) => {
               const id = log.id || log._id || `full-log-${idx}`;

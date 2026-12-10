@@ -11,8 +11,23 @@ export interface DeviceTokenPayload {
 }
 
 const CACHE_KEY_PREFIX = 'registered_push_token_';
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export const deviceTokenService = {
+  /**
+   * Returns the push token this phone last registered for the user (without the cache timestamp).
+   */
+  async getRegisteredToken(userId?: string): Promise<string | null> {
+    if (!userId) return null;
+    try {
+      const cached = await storage.getItem(`${CACHE_KEY_PREFIX}${userId}`);
+      const token = (cached || '').split('|')[0];
+      return token || null;
+    } catch {
+      return null;
+    }
+  },
+
   /**
    * Register or refresh a push notification device token on the backend.
    * Caches successful registration in local storage to prevent duplicate API requests.
@@ -32,8 +47,12 @@ export const deviceTokenService = {
 
       const cacheKey = userId ? `${CACHE_KEY_PREFIX}${userId}` : null;
       if (cacheKey) {
+        // The cache stores "token|timestamp". It expires after a day so the server record is
+        // re-activated if the server ever marked this token inactive (e.g. a transient push error).
         const cached = await storage.getItem(cacheKey);
-        if (cached === cleanToken) {
+        const [cachedToken, cachedAt] = (cached || '').split('|');
+        const isFresh = Date.now() - Number(cachedAt || 0) < CACHE_TTL_MS;
+        if (cachedToken === cleanToken && isFresh) {
           console.log('[DeviceTokenService] Push token already registered and cached for current user; skipping redundant API call.');
           return { cached: true, pushToken: cleanToken };
         }
@@ -49,7 +68,7 @@ export const deviceTokenService = {
       const isConfirmed = response?.status === 200 || response?.status === 201 || responseData?.success === true || !!responseData?._id || !!responseData?.data?._id;
 
       if (isConfirmed && cacheKey) {
-        await storage.setItem(cacheKey, cleanToken);
+        await storage.setItem(cacheKey, `${cleanToken}|${Date.now()}`);
         console.log('[DeviceTokenService] Push token successfully cached locally for user:', userId);
       }
 

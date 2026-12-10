@@ -339,6 +339,7 @@ export const StaffAttendanceScreen: React.FC = () => {
             colors={[colors.primary]}
           />
         }
+        keyboardShouldPersistTaps="handled"
       >
         {/* Error Banner */}
         {attendanceError ? (

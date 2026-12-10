@@ -267,7 +267,7 @@ export const RegisterForm = () => {
                 >
                   {t('auth.register.userExistsSignInPrompt', {
                     defaultValue:
-                      'Already have an account? Sign in to create another organisation under your account',
+                      'Already have an account? Sign in to create another community under your account',
                   })}
                 </CButton>
               </div>
@@ -406,7 +406,7 @@ export const RegisterForm = () => {
                       : styles.input
                   }
                   type="email"
-                  placeholder={t('auth.register.emailPlaceholder', { defaultValue: 'Email' })}
+                  placeholder={t('auth.register.emailPlaceholder', { defaultValue: 'nahom@gmail.com' })}
                   autoComplete="email"
                   disabled={loading}
                   readOnly={isGoogleSso}
@@ -498,7 +498,7 @@ export const RegisterForm = () => {
                 <CFormInput
                   style={styles.input}
                   type="password"
-                  placeholder={t('auth.register.passwordPlaceholder', { defaultValue: 'Password' })}
+                  placeholder={t('auth.register.passwordPlaceholder', { defaultValue: '123456' })}
                   autoComplete="new-password"
                   disabled={loading}
                   {...register('password', {
@@ -670,7 +670,7 @@ export const RegisterForm = () => {
                   disabled={loading}
                   className="w-100"
                 >
-                  <span style={styles.msIcon}>❖</span>
+                  <span style={styles.msIcon}></span>
                   Continue with Microsoft
                 </CButton>
               </CCol>

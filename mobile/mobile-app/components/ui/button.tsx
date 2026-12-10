@@ -297,7 +297,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                       adjustsFontSizeToFit={shouldAdjustFont}
                       minimumFontScale={effectiveFontScale}
                       numberOfLines={effectiveNumberOfLines}
-                      className="text-center"
+                      className="text-center shrink"
                     >
                       {children}
                     </Text>
@@ -312,7 +312,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                           adjustsFontSizeToFit={shouldAdjustFont}
                           minimumFontScale={effectiveFontScale}
                           numberOfLines={effectiveNumberOfLines}
-                          className="text-center"
+                          className="text-center shrink"
                         >
                           {child}
                         </Text>
@@ -323,7 +323,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                         adjustsFontSizeToFit: (child.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
                         minimumFontScale: (child.props as any).minimumFontScale ?? effectiveFontScale,
                         numberOfLines: (child.props as any).numberOfLines ?? effectiveNumberOfLines,
-                        className: cn('text-center', (child.props as any).className),
+                        className: cn('text-center shrink', (child.props as any).className),
                       });
                     }
                     return child;
@@ -335,7 +335,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
                     adjustsFontSizeToFit: (children.props as any).adjustsFontSizeToFit ?? shouldAdjustFont,
                     minimumFontScale: (children.props as any).minimumFontScale ?? effectiveFontScale,
                     numberOfLines: (children.props as any).numberOfLines ?? effectiveNumberOfLines,
-                    className: cn('text-center', (children.props as any).className),
+                    className: cn('text-center shrink', (children.props as any).className),
                   });
                 }
 

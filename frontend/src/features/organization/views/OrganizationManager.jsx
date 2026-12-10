@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { CContainer, CRow, CCol, CSpinner, CAlert } from '@coreui/react'
 import useOrganizationManager from '../hooks/useOrganizationManager.js'
+import apiClient from '../../../services/apiClient'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
 import '../styles/_organization.scss'
 
 const Icon = ({ icon, width = 16, className = '' }) => {
@@ -298,8 +300,6 @@ const Icon = ({ icon, width = 16, className = '' }) => {
   }
 }
 
-
-
 /**
  * Super Admin View container listing system organizations with Block/Unblock toggle triggers.
  * Redesigned with NAHOM Dark Navy & Primary Orange SaaS visual style matching Reference Image 2.
@@ -321,30 +321,57 @@ export const OrganizationManager = () => {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
+  const [pageSize, setPageSize] = useState(10)
+  const [platformTotals, setPlatformTotals] = useState(null)
 
   useEffect(() => {
-    fetchOrgs(1, 10)
-  }, [fetchOrgs])
+    fetchOrgs(1, pageSize)
+  }, [fetchOrgs, pageSize])
+
+  // Platform-wide totals (not just the communities on the current page).
+  useEffect(() => {
+    let mounted = true
+    apiClient
+      .get('/admin-analytics/dashboard')
+      .then((res) => {
+        if (mounted) setPlatformTotals(res.data?.data || res.data || null)
+      })
+      .catch(() => {})
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   const handlePageChange = (newPage) => {
     if (newPage >= 1 && newPage <= totalPages) {
-      fetchOrgs(newPage, 10)
+      fetchOrgs(newPage, pageSize)
     }
   }
 
   const metrics = useMemo(() => {
-    const totalCount = total || organizations.length
-    const totalVillas = organizations.reduce((sum, org) => sum + (org.villaCount || 0), 0)
-    const totalUsers = organizations.reduce((sum, org) => sum + (org.userCount || 0), 0)
-    const activeCount = organizations.filter((o) => o.status === 'Active').length
+    const fmt = (n) => new Intl.NumberFormat().format(Number(n) || 0)
+    const totalCount = platformTotals?.totalOrganizations ?? (total || organizations.length)
+    const hasTotals = platformTotals != null
+    const totalVillas = hasTotals
+      ? platformTotals.totalVillas
+      : organizations.reduce((sum, org) => sum + (org.villaCount || 0), 0)
+    const totalUsers = hasTotals
+      ? platformTotals.totalMembers
+      : organizations.reduce((sum, org) => sum + (org.userCount || 0), 0)
+    const activeCount = hasTotals
+      ? platformTotals.activeOrganizations
+      : organizations.filter((o) => o.status === 'Active').length
+    const activeShare = totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 0
 
     return {
-      totalCommunities: totalCount,
-      totalVillas: totalVillas || 2,
-      totalUsers: totalUsers || 7,
-      activeCommunities: activeCount || totalCount,
+      totalCommunities: fmt(totalCount),
+      totalVillas: fmt(totalVillas),
+      totalUsers: fmt(totalUsers),
+      activeCommunities: fmt(activeCount),
+      activeShare,
+      scopeLabel: hasTotals ? 'Across all communities' : 'On this page',
     }
-  }, [organizations, total])
+  }, [organizations, total, platformTotals])
 
   const filteredOrganizations = useMemo(() => {
     return organizations.filter((org) => {
@@ -361,33 +388,17 @@ export const OrganizationManager = () => {
   return (
     <div className="org-manager-page">
       <CContainer fluid className="px-0">
-        {/* PAGE HEADER BANNER WITH LUXURY BUILDING GRAPHIC (Reference Image 2) */}
-        <div className="org-manager-hero">
-          <div className="org-manager-hero__content">
-            <h1>
-              Community <span>Manager</span>
-            </h1>
-            <p>
-              {t('superAdmin.orgManager.subtitle', {
-                defaultValue:
-                  'Manage all system communities, view status, and block/unblock access.',
-              })}
-            </p>
-          </div>
-
-          <div
-            className="org-manager-hero__graphic"
-            style={{
-              backgroundImage: `linear-gradient(90deg, rgba(13, 27, 53, 0.95) 0%, rgba(23, 43, 112, 0.75) 100%), url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=500&auto=format&fit=crop')`,
-            }}
-          >
-            <div>
-              <p>Safer Homes</p>
-              <h4>Happier Communities</h4>
-              <div></div>
-            </div>
-          </div>
-        </div>
+        <PlatformHeroBanner
+          eyebrow="Community Operations"
+          titlePrefix="Community"
+          titleHighlight="Manager"
+          subtitle={t('superAdmin.orgManager.subtitle', {
+            defaultValue: 'Manage all system communities, view status, and block/unblock access.',
+          })}
+          actionLabel="Add Community"
+          actionIcon={<Icon icon="solar:add-circle-linear" width="16" />}
+          onAction={() => navigate('/super-admin/organizations/create')}
+        />
 
         {/* 4 SUMMARY METRIC CARDS STRIP (Reference Image 2) */}
         <CRow className="org-manager-metrics g-4 mb-6">
@@ -399,10 +410,7 @@ export const OrganizationManager = () => {
               <div className="org-manager-stat-card__content">
                 <p>Total Communities</p>
                 <h3>{metrics.totalCommunities}</h3>
-                <span className="org-manager-stat-card__trend">
-                  <Icon icon="solar:arrow-right-up-linear" width="12" />
-                  +2 this month
-                </span>
+                <span>Registered on the platform</span>
               </div>
             </div>
           </CCol>
@@ -415,7 +423,7 @@ export const OrganizationManager = () => {
               <div className="org-manager-stat-card__content">
                 <p>Total Villas</p>
                 <h3>{metrics.totalVillas}</h3>
-                <span>Across all communities</span>
+                <span>{metrics.scopeLabel}</span>
               </div>
             </div>
           </CCol>
@@ -428,10 +436,7 @@ export const OrganizationManager = () => {
               <div className="org-manager-stat-card__content">
                 <p>Total Users</p>
                 <h3>{metrics.totalUsers}</h3>
-                <span className="org-manager-stat-card__trend">
-                  <Icon icon="solar:arrow-right-up-linear" width="12" />
-                  +3 this month
-                </span>
+                <span>{metrics.scopeLabel}</span>
               </div>
             </div>
           </CCol>
@@ -444,7 +449,9 @@ export const OrganizationManager = () => {
               <div className="org-manager-stat-card__content">
                 <p>Active Communities</p>
                 <h3>{metrics.activeCommunities}</h3>
-                <span className="org-manager-stat-card__trend">100% active</span>
+                <span className="org-manager-stat-card__trend">
+                  {metrics.activeShare}% of communities
+                </span>
               </div>
             </div>
           </CCol>
@@ -551,14 +558,16 @@ export const OrganizationManager = () => {
                               minute: '2-digit',
                             })
                           : ''
-                          const locationParts = [];
-                          if (org.city) locationParts.push(org.city);
-                          if (org.state) locationParts.push(org.state);
-                          const locationString = locationParts.join(', ') || 'Location not specified';
+                        const locationParts = []
+                        if (org.city) locationParts.push(org.city)
+                        if (org.state) locationParts.push(org.state)
+                        const locationString = locationParts.join(', ') || 'Location not specified'
 
                         return (
                           <tr key={org._id}>
-                            <td className="org-manager-table__number">{idx + 1}</td>
+                            <td className="org-manager-table__number">
+                              {(page - 1) * pageSize + idx + 1}
+                            </td>
 
                             <td>
                               <div className="org-manager-table__community">
@@ -569,19 +578,7 @@ export const OrganizationManager = () => {
                                     className="org-manager-table__thumbnail"
                                   />
                                 ) : (
-                                  <div
-                                    className="org-manager-table__thumbnail"
-                                    style={{
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      justifyContent: 'center',
-                                      backgroundColor: '#FFF8EF',
-                                      color: '#F45A0A',
-                                      fontSize: '1.2rem',
-                                      fontWeight: '700',
-                                      border: '1px solid #EFE6DC'
-                                    }}
-                                  >
+                                  <div className="org-manager-table__thumbnail org-manager-table__thumbnail--initial">
                                     {org.name ? org.name.charAt(0).toUpperCase() : 'C'}
                                   </div>
                                 )}
@@ -659,10 +656,21 @@ export const OrganizationManager = () => {
                                 <button
                                   type="button"
                                   onClick={() => toggleStatus(org._id, org.status)}
-                                  title={org.status === 'Active' ? 'Block Community' : 'Unblock Community'}
+                                  title={
+                                    org.status === 'Active'
+                                      ? 'Block Community'
+                                      : 'Unblock Community'
+                                  }
                                   className="org-manager-table__action"
                                 >
-                                  <Icon icon="solar:ban-linear" width="16" />
+                                  <Icon
+                                    icon={
+                                      org.status === 'Active'
+                                        ? 'solar:ban-linear'
+                                        : 'solar:unlock-linear'
+                                    }
+                                    width="16"
+                                  />
                                 </button>
                               </div>
                             </td>
@@ -676,14 +684,17 @@ export const OrganizationManager = () => {
 
               <div className="org-manager-table__footer">
                 <div>
-                  Showing 1 to {filteredOrganizations.length} of{' '}
-                  {total || filteredOrganizations.length} communities
+                  {filteredOrganizations.length === 0
+                    ? 'No communities to show'
+                    : `Showing ${(page - 1) * pageSize + 1} to ${
+                        (page - 1) * pageSize + filteredOrganizations.length
+                      } of ${total || filteredOrganizations.length} communities`}
                 </div>
 
                 <div className="org-manager-table__pagination-area">
                   <label className="org-manager-table__rows-per-page">
                     <span>Rows per page</span>
-                    <select>
+                    <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
                       <option value="10">10</option>
                       <option value="20">20</option>
                       <option value="50">50</option>
@@ -704,7 +715,7 @@ export const OrganizationManager = () => {
                     </button>
 
                     <button
-                      disabled={page === totalPages}
+                      disabled={page >= totalPages}
                       onClick={() => handlePageChange(page + 1)}
                       className="org-manager-table__pagination-button"
                     >

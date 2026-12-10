@@ -4,6 +4,9 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { User, Users, Car, Package, Wrench, ChevronRight } from 'lucide-react-native';
 import { PassTypeKey } from '../../mocks/visitorMocks';
+import { getAllowedVisitorPassTypes, VisitorPassScope } from '../../utils/visitorPassPermissions';
+import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTranslation } from '@/src/utils/i18n';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { PressableScale } from '@/lib/theme';
@@ -55,14 +58,38 @@ interface VisitorInvitationTypeSheetProps {
   visible: boolean;
   onClose: () => void;
   onSelectType: (type: PassTypeKey) => void;
+  allowedTypes?: PassTypeKey[];
+  passScope?: VisitorPassScope;
 }
 
 export const VisitorInvitationTypeSheet: React.FC<VisitorInvitationTypeSheetProps> = ({
   visible,
   onClose,
   onSelectType,
+  allowedTypes,
+  passScope = 'residentPass',
 }) => {
   const { t, translateText } = useTranslation();
+  const { user: sessionUser } = useAuth();
+  const user = useLiveVisitorConfig(sessionUser);
+  const permittedTypes = React.useMemo(() => {
+    const baseTypes = allowedTypes ?? getAllowedVisitorPassTypes(user, passScope);
+    const scopeConfig = (user as any)?.visitorConfig?.[passScope];
+    if (!scopeConfig) return baseTypes;
+
+    const configMap: Record<PassTypeKey, boolean> = {
+      GUEST: scopeConfig.guestPass !== false,
+      GROUP: scopeConfig.groupVisit !== false,
+      CAB: scopeConfig.cabAuto?.enabled !== false,
+      DELIVERY: scopeConfig.delivery?.enabled !== false,
+      SERVICE: scopeConfig.serviceStaff !== false,
+    };
+    return baseTypes.filter((tKey) => configMap[tKey] !== false);
+  }, [allowedTypes, user, passScope]);
+  const visibleOptions = React.useMemo(
+    () => INVITATION_OPTIONS.filter((opt) => permittedTypes.includes(opt.type)),
+    [permittedTypes]
+  );
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('select_invitation_type', 'Select Invitation Type')}>

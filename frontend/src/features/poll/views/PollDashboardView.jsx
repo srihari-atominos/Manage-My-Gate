@@ -175,7 +175,7 @@ const PollDashboardView = () => {
             className="text-center py-5 text-muted notice-empty-state"
             style={{ borderRadius: '12px', background: '#fff', padding: '48px' }}
           >
-            <div style={{ fontSize: '48px', marginBottom: '12px', opacity: 0.5 }}>📊</div>
+            <div style={{ fontSize: '48px', marginBottom: '12px', opacity: 0.5 }}></div>
             <h5 className="fw-bold">No polls found</h5>
             <p className="small text-muted mb-0">
               Try adjusting your search filters or create a new poll.

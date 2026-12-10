@@ -49,7 +49,7 @@ const AppContent = () => {
   const { checkPermission } = useAuth()
 
   return (
-    <CContainer className="px-4" lg>
+    <CContainer fluid className="px-2 px-md-3 py-2">
       <Suspense fallback={<AppLoader variant="page" />}>
         <Routes>
           {routes.map((route, idx) => {

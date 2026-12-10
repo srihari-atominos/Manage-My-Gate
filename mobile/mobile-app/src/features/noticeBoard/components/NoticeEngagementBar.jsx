@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { MessageSquare } from 'lucide-react-native';
+import { MessageSquare, ThumbsUp, Heart, Award } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/lib/theme';
 
@@ -16,7 +16,7 @@ export const NOTICE_REACTIONS = [
 
 /**
  * NoticeEngagementBar
- * Renders lightweight, purposeful reactions (👍 Helpful, ❤️ Important, 🙏 Thanks)
+ * Renders lightweight, purposeful reactions (Helpful, Important, Thanks)
  * alongside comments trigger using theme tokens and logical spacing.
  */
 export function NoticeEngagementBar({
@@ -98,12 +98,13 @@ export function NoticeEngagementBar({
         </Text>
       </View>
 
-      {/* 3-Reaction Bar: 👍 Helpful  ❤️ Important  🙏 Thanks */}
+      {/* 3-Reaction Bar: Helpful, Important, Thanks */}
       {allowReactions ? (
         <View className="flex-row flex-wrap items-center gap-2">
           {NOTICE_REACTIONS.map((item) => {
             const isActive = currentReaction === item.type;
             const count = counts[item.type] || 0;
+            const ReactionIcon = item.Icon;
 
             return (
               <TouchableOpacity

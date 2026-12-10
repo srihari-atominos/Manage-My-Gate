@@ -203,7 +203,7 @@ export const InsideVisitorsView: React.FC = () => {
               ? new Date(log.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
               : 'Recently';
 
-            const subtitle = `📍 ${villaText} • Host: ${hostName}\n⏰ In: ${inTime}${vehiclePlate ? ` • 🚗 ${vehiclePlate}` : ''} • ${passType}`;
+            const subtitle = `${villaText} • Host: ${hostName}\n⏰ In: ${inTime}${vehiclePlate ? ` •${vehiclePlate}` : ''} • ${passType}`;
 
             return (
               <ListCard
@@ -260,7 +260,7 @@ export const InsideVisitorsView: React.FC = () => {
               : 'Recently';
             const gate = session.checkInGate || 'Main Gate';
 
-            const subtitle = `📍 ${staffDept}${staffCode ? ` • Code: ${staffCode}` : ''}\n⏰ In: ${inTime} • Gate: ${gate}`;
+            const subtitle = `${staffDept}${staffCode ? ` • Code: ${staffCode}` : ''}\n⏰ In: ${inTime} • Gate: ${gate}`;
 
             return (
               <ListCard

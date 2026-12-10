@@ -44,7 +44,9 @@ import {
   UserCheck,
   AlertCircle,
   Sparkles,
+  Siren,
 } from 'lucide-react-native';
+import { getShakeSosEnabled, setShakeSosEnabled } from '@/src/features/sos/shakeSettings';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { brand, EnterView, useTheme } from '@/lib/theme';
 import { StatusBar } from 'expo-status-bar';
@@ -127,6 +129,13 @@ export default function SettingsScreen() {
   const legalBaseUrl = 'https://nahom.e3esg.com';
 
   // Guideline 5.1.1(ii): an easily accessible way to grant or withdraw consent (AI assistant data sharing).
+  // Shake-to-SOS (opt-in): shaking the phone hard opens the SOS countdown, which can be cancelled
+  const [shakeSosEnabled, setShakeSosEnabledState] = useState(false);
+  React.useEffect(() => {
+    getShakeSosEnabled().then(setShakeSosEnabledState);
+  }, []);
+  const canUseSos = Array.isArray((user as any)?.permissions) &&
+    ((user as any).permissions.includes('*') || (user as any).permissions.includes('visitor:resident'));
   const [aiConsentGranted, setAiConsentGranted] = useState(false);
   const [aiConsentModalVisible, setAiConsentModalVisible] = useState(false);
 

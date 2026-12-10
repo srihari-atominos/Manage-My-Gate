@@ -100,7 +100,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           {(error || validationError) && (
             <View className="bg-destructive/10 p-3 rounded-xl border border-destructive/20 mb-1">
               <Text className="text-xs text-destructive font-medium text-start">
-                ⚠️ {error || validationError}
+{error || validationError}
               </Text>
             </View>
           )}

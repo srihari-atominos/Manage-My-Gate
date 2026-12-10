@@ -20,7 +20,19 @@ router.get(
   correlationIdMiddleware,
   isAuthenticated,
   tenantContext,
-  authorizePermission('villas', 'read'),
+  authorizeAnyPermission([
+    'villas:read',
+    'visitor:guard',
+    'visitor:admin',
+    'staff:manage',
+    'staff:assign_unit',
+    'billing:assessments',
+    'billing:billing_hub',
+    'amenities:master',
+    'amenities:booking_queue',
+    'complaints:complaint_management',
+    'directory:read',
+  ]),
   villaController.getAll
 );
 
@@ -101,6 +113,20 @@ router.get(
   tenantContext,
   authorizePermission('villas', 'read'),
   villaController.exportUnits
+);
+
+/**
+ * @swagger
+ * /villas/my-units:
+ *   get:
+ *     summary: Retrieve units associated with the authenticated user (self-service, no villas:read required)
+ */
+router.get(
+  '/my-units',
+  correlationIdMiddleware,
+  isAuthenticated,
+  tenantContext,
+  villaController.getMyUnits
 );
 
 /**

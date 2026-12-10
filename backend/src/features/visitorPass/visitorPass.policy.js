@@ -5,7 +5,11 @@ const normalized = (value) => String(value || '').trim().toLowerCase().replace(/
 export const getActorId = (actor) => actor?.id || actor?._id || actor?.userId || null;
 
 const hasPermission = (actor, permission) =>
-  Array.isArray(actor?.permissions) && actor.permissions.some((entry) => entry === '*' || entry === permission);
+  Array.isArray(actor?.permissions) &&
+  actor.permissions.some((entry) => {
+    const norm = String(entry).toLowerCase().replace(/\./g, ':');
+    return norm === '*' || norm === permission;
+  });
 
 const CANONICAL_VISITOR_MANAGER_ROLES = [
   'super admin',
@@ -22,20 +26,61 @@ export const isVisitorManager = (actor) => {
     Boolean(actor?.isPlatform) ||
     hasPermission(actor, 'visitor:admin') ||
     hasPermission(actor, 'visitor:manage') ||
+    hasPermission(actor, 'visitor:admin_console') ||
+    hasPermission(actor, 'visitor:community_passes') ||
     CANONICAL_VISITOR_MANAGER_ROLES.includes(role)
   );
 };
 
+/**
+ * Role names are a fallback for old sessions that carry no permission list at all. Once a role has
+ * permissions, the Role Builder is the only authority: matching on the name let a custom role such as
+ * "Security Auditor" or "Owner Relations" act as a gate guard or resident without ever being granted
+ * `visitor:guard` / `visitor:resident`, and meant clearing those boxes never took the access away.
+ */
+const hasNoPermissionData = (actor) => !Array.isArray(actor?.permissions) || actor.permissions.length === 0;
+
 export const isGateOperator = (actor) => {
   const role = normalized(actor?.role);
   return isVisitorManager(actor) || hasPermission(actor, 'visitor:guard') ||
-    role.includes('guard') || role.includes('security');
+    (hasNoPermissionData(actor) && (role.includes('guard') || role.includes('security')));
 };
+
+export const PASS_TYPE_PERMISSION_MAP = Object.freeze({
+  GUEST: 'visitor:guest_pass',
+  GROUP: 'visitor:group_visit',
+  CAB: 'visitor:cab_auto',
+  DELIVERY: 'visitor:delivery',
+  SERVICE: 'visitor:service_staff',
+});
+
+const GRANULAR_PASS_PERMISSIONS = Object.values(PASS_TYPE_PERMISSION_MAP);
+
+const hasAnyGranularPassPermission = (actor) =>
+  Array.isArray(actor?.permissions) &&
+  actor.permissions.some((entry) => GRANULAR_PASS_PERMISSIONS.includes(String(entry).toLowerCase().replace(/\./g, ':')));
 
 export const canCreateResidentPass = (actor) => {
   const role = normalized(actor?.role);
   return isVisitorManager(actor) || hasPermission(actor, 'visitor:resident') ||
-    role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family');
+    hasAnyGranularPassPermission(actor) ||
+    (hasNoPermissionData(actor) &&
+      (role.includes('resident') || role.includes('tenant') || role.includes('owner') || role.includes('family')));
+};
+
+export const assertPassTypePermission = (actor, passType = 'GUEST') => {
+  if (Boolean(actor?.isPlatform) || hasPermission(actor, '*')) return;
+  const perms = Array.isArray(actor?.permissions)
+    ? actor.permissions.map((p) => String(p).toLowerCase().replace(/\./g, ':'))
+    : [];
+  const hasGranular = perms.some((p) => GRANULAR_PASS_PERMISSIONS.includes(p));
+  // Backwards-compatible fallback: legacy roles without granular pass-type permissions retain access
+  if (!hasGranular) return;
+  const normalizedType = String(passType || 'GUEST').trim().toUpperCase();
+  const requiredPerm = PASS_TYPE_PERMISSION_MAP[normalizedType];
+  if (requiredPerm && !perms.includes(requiredPerm)) {
+    throw new HttpError(403, `Forbidden. Your role does not have permission to create ${normalizedType} passes.`);
+  }
 };
 
 export const assertResidentOwnsVilla = (membership, villaId) => {

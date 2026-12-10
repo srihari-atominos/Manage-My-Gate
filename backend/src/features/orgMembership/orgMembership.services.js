@@ -31,8 +31,8 @@ export class OrgMembershipService {
     };
   }
 
-  async updateMembershipRole(userId, orgId, roleIds, villaId = null, residentType = null, session = null) {
-    return await orgMembershipRepository.updateRoles(userId, orgId, roleIds, villaId, residentType, session);
+  async updateMembershipRole(userId, orgId, roleIds, villaId = null, residentType = null, session = null, options = {}) {
+    return await orgMembershipRepository.updateRoles(userId, orgId, roleIds, villaId, residentType, session, options);
   }
 
   async updateStatus(userId, orgId, status, session = null) {

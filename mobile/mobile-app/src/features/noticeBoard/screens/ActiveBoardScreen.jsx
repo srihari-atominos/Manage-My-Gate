@@ -212,6 +212,58 @@ export default function ActiveBoardScreen() {
     [router, selectCurrentPoll]
   );
 
+  const handlePollQuickVote = useCallback(
+    async (poll, optionIndex) => {
+      const pollId = poll?._id || poll?.id;
+      if (!pollId || votingPollId) return;
+      try {
+        setVotingPollId(String(pollId));
+        let selectedOptions = [optionIndex];
+        if (poll?.choiceType === 'MULTIPLE_CHOICE') {
+          const current = Array.isArray(poll.votedOptions)
+            ? poll.votedOptions
+            : poll.votedOptionIndex != null
+              ? [poll.votedOptionIndex]
+              : [];
+          if (current.includes(optionIndex)) {
+            const next = current.filter((i) => i !== optionIndex);
+            selectedOptions = next.length > 0 ? next : current;
+          } else {
+            const maxChoices = poll.maxChoices || poll.options?.length || 1;
+            if (current.length >= maxChoices) {
+              const msg = `You can select at most ${maxChoices} options.`;
+              if (Platform.OS === 'web') {
+                window.alert(msg);
+              } else {
+                Alert.alert('Voting Limit', msg);
+              }
+              return;
+            }
+            selectedOptions = [...current, optionIndex];
+          }
+        }
+        await castVote(pollId, {
+          optionIndex: selectedOptions[0],
+          selectedOptions,
+          selectedOptionIndices: selectedOptions,
+          optionIndices: selectedOptions,
+          selectedOptionIndex: selectedOptions[0],
+        });
+        await fetchActivePolls(1);
+      } catch (err) {
+        const msg = err?.message || 'Failed to submit vote.';
+        if (Platform.OS === 'web') {
+          window.alert(msg);
+        } else {
+          Alert.alert('Voting Error', msg);
+        }
+      } finally {
+        setVotingPollId(null);
+      }
+    },
+    [castVote, fetchActivePolls, votingPollId]
+  );
+
   const handleBookmarkPress = useCallback(
     (id, isBookmarked) => {
       toggleBookmark(id, isBookmarked);
@@ -277,13 +329,13 @@ export default function ActiveBoardScreen() {
   const quickPillOptions = useMemo(
     () => [
       { label: `${t('all', 'All')} (${liveCounts.all})`, value: 'ALL' },
-      { label: `🚨 ${t('priority_urgent', 'Urgent')} (${liveCounts.urgent})`, value: 'URGENT' },
-      { label: `📌 ${t('pinned', 'Pinned')} (${liveCounts.pinned})`, value: 'PINNED' },
-      { label: `✍️ ${t('needs_signoff', 'Needs Sign-off')} (${liveCounts.signoff})`, value: 'SIGNOFF' },
-      { label: `🛠️ ${t('maintenance', 'Maintenance')} (${liveCounts.maintenance})`, value: 'Maintenance' },
-      { label: `🎉 ${t('events', 'Events')} (${liveCounts.events})`, value: 'Events' },
-      { label: `📢 ${t('general', 'General')} (${liveCounts.general})`, value: 'General' },
-      { label: `🏛️ ${t('meetings', 'Meetings')} (${liveCounts.meetings})`, value: 'Meetings' },
+      { label: `${t('priority_urgent', 'Urgent')} (${liveCounts.urgent})`, value: 'URGENT' },
+      { label: `${t('pinned', 'Pinned')} (${liveCounts.pinned})`, value: 'PINNED' },
+      { label: `${t('needs_signoff', 'Needs Sign-off')} (${liveCounts.signoff})`, value: 'SIGNOFF' },
+      { label: `${t('maintenance', 'Maintenance')} (${liveCounts.maintenance})`, value: 'Maintenance' },
+      { label: `${t('events', 'Events')} (${liveCounts.events})`, value: 'Events' },
+      { label: `${t('general', 'General')} (${liveCounts.general})`, value: 'General' },
+      { label: `${t('meetings', 'Meetings')} (${liveCounts.meetings})`, value: 'Meetings' },
     ],
     [liveCounts, t]
   );
@@ -498,6 +550,8 @@ export default function ActiveBoardScreen() {
             key={`poll-${item._id || item.id}`}
             poll={item}
             onPress={handlePollPress}
+            onVoteOption={handlePollQuickVote}
+            isVoting={votingPollId === String(item._id || item.id)}
           />
         );
       }
@@ -513,7 +567,7 @@ export default function ActiveBoardScreen() {
         />
       );
     },
-    [handleCardPress, handlePollPress, handleBookmarkPress, handleAcknowledgePress, isAdmin]
+    [handleCardPress, handlePollPress, handlePollQuickVote, votingPollId, handleBookmarkPress, handleAcknowledgePress, isAdmin]
   );
 
   const isLoadingInitial = loading && notices.length === 0;

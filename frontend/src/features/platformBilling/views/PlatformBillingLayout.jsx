@@ -1,5 +1,18 @@
 import React from 'react'
+import CIcon from '@coreui/icons-react'
+import {
+  cilSpeedometer,
+  cilMoney,
+  cilInbox,
+  cilDescription,
+  cilCart,
+  cilNotes,
+  cilLoopCircular,
+  cilCalendar,
+  cilChatBubble,
+} from '@coreui/icons'
 import { usePlatformBilling } from '../hooks/usePlatformBilling'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
 import '../styles/_platformBilling.scss'
 
 // Page Components
@@ -18,20 +31,20 @@ const navGroups = [
   {
     group: 'Platform',
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: '▦' },
-      { id: 'pricing', label: 'Master Pricing', icon: '₹' },
-      { id: 'enquiries', label: 'Enquiries', icon: '◉' },
-      { id: 'quotes', label: 'Quotes', icon: '▤' },
-      { id: 'orders', label: 'Orders', icon: '□' },
-      { id: 'invoices', label: 'Invoices', icon: '▧' },
-      { id: 'subscriptions', label: 'Subscriptions', icon: '↻' },
+      { id: 'dashboard', label: 'Dashboard', icon: cilSpeedometer },
+      { id: 'pricing', label: 'Master Pricing', icon: cilMoney },
+      { id: 'enquiries', label: 'Enquiries', icon: cilInbox },
+      { id: 'quotes', label: 'Quotes', icon: cilDescription },
+      { id: 'orders', label: 'Orders', icon: cilCart },
+      { id: 'invoices', label: 'Invoices', icon: cilNotes },
+      { id: 'subscriptions', label: 'Subscriptions', icon: cilLoopCircular },
     ],
   },
   {
     group: 'CRM',
     items: [
-      { id: 'meetings', label: 'Meetings', icon: '◷' },
-      { id: 'conversations', label: 'Conversations', icon: '✉' },
+      { id: 'meetings', label: 'Meetings', icon: cilCalendar },
+      { id: 'conversations', label: 'Conversations', icon: cilChatBubble },
     ],
   },
 ]
@@ -71,32 +84,40 @@ const PlatformBillingLayout = () => {
   }
 
   return (
-    <div className="platform-billing-module">
-      <div className="app">
-        {/* ── Top navigation bar (Notice Board style) ── */}
-        <nav className="top-nav" aria-label="Platform Billing Navigation">
-          {navGroups.map((group, gIdx) => (
-            <div className="top-nav-group" key={group.group}>
-              {group.items.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => changePage(item.id)}
-                  className={`nav-item${activePage === item.id ? ' active' : ''}`}
-                  aria-current={activePage === item.id ? 'page' : undefined}
-                >
-                  <span aria-hidden="true">{item.icon}</span>
-                  <span>{item.label}</span>
-                </button>
-              ))}
-              {gIdx < navGroups.length - 1 && <div className="nav-divider" />}
-            </div>
-          ))}
-        </nav>
+    <div className="platform-billing-shell">
+      <PlatformHeroBanner
+        eyebrow="Revenue & Growth"
+        titlePrefix="Sales &"
+        titleHighlight="Billing"
+        subtitle="Enquiries, quotes, orders, invoices and subscriptions for every community on the platform."
+      />
+      <div className="platform-billing-module">
+        <div className="app">
+          {/* ── Top navigation bar (Notice Board style) ── */}
+          <nav className="top-nav" aria-label="Platform Billing Navigation">
+            {navGroups.map((group, gIdx) => (
+              <div className="top-nav-group" key={group.group}>
+                {group.items.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => changePage(item.id)}
+                    className={`nav-item${activePage === item.id ? ' active' : ''}`}
+                    aria-current={activePage === item.id ? 'page' : undefined}
+                  >
+                    <CIcon icon={item.icon} className="nav-item__icon" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+                {gIdx < navGroups.length - 1 && <div className="nav-divider" />}
+              </div>
+            ))}
+          </nav>
 
-        {/* ── Main content area ── */}
-        <main className="main">
-          <div className="content">{renderContent()}</div>
-        </main>
+          {/* ── Main content area ── */}
+          <main className="main">
+            <div className="content">{renderContent()}</div>
+          </main>
+        </div>
       </div>
     </div>
   )

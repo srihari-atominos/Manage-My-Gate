@@ -77,11 +77,11 @@ export const AssessmentDetail = memo(({ assessment = null, onEdit, onRunBilling 
   }
 
   const getScopeLabel = (type) => {
-    if (type === 'ALL_COMMUNITY') return '🌍 All Community'
-    if (type === 'VILLA_BLOCK') return '🏢 Villa / Block'
-    if (type === 'UNIT_TYPE') return '📐 Unit Type'
-    if (type === 'SPECIFIC_UNITS') return '🏡 Specific Units'
-    return '👥 Specific Users'
+    if (type === 'ALL_COMMUNITY') return 'All Community'
+    if (type === 'VILLA_BLOCK') return 'Villa / Block'
+    if (type === 'UNIT_TYPE') return 'Unit Type'
+    if (type === 'SPECIFIC_UNITS') return 'Specific Units'
+    return 'Specific Users'
   }
 
   const calc = assessment.calculationMethod || {}

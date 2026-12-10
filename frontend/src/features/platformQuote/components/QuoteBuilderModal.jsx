@@ -10,7 +10,7 @@ const QuoteBuilderModal = ({ isOpen, onClose, quoteId = null }) => {
         <div className="modal-head">
           <h2 className="text-xl font-bold">Build Custom Quote</h2>
           <button className="btn small" onClick={onClose}>
-            ✕
+
           </button>
         </div>
         <div className="modal-body">

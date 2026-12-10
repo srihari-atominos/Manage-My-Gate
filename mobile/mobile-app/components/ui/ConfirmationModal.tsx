@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Modal, Platform, View } from 'react-native';
+import { Modal, Platform, ScrollView, View } from 'react-native';
 import { AlertTriangle, Info, CheckCircle2 } from 'lucide-react-native';
 import { cva } from 'class-variance-authority';
 import { Button } from './button';
@@ -167,7 +167,7 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
                 onPress={onConfirm}
                 className="h-auto min-h-12 flex-1 px-3 py-2"
               >
-                <Text numberOfLines={1}>{translateText(confirmLabel)}</Text>
+                <Text numberOfLines={2}>{translateText(confirmLabel)}</Text>
               </Button>
             </View>
           </Animated.View>

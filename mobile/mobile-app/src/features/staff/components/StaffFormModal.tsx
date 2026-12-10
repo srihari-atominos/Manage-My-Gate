@@ -88,7 +88,9 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
     fetchRoles({ page: 1, limit: 100 })
       .then((response: any) => {
         const roles = (response?.data?.data || response?.data || response || []) as RoleData[];
-        const staffRoles = roles.filter((role) => role.roleScope === 'COMMUNITY_STAFF' || role.roleScope === 'STAFF');
+        const staffRoles = roles.filter((role) =>
+          ['COMMUNITY_STAFF', 'UNIT_STAFF', 'STAFF'].includes(role.roleScope || '')
+        );
         if (mounted) setRoleOptions(staffRoles.map((role) => ({ label: role.name, value: role._id || role.id || '' })).filter((role) => role.value));
       })
       .catch(() => { if (mounted) setRoleOptions([]); });
@@ -113,12 +115,12 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
     if (department === 'Others' && !customDepartment.trim()) {
       newErrors.customDepartment = 'Please specify the department name';
     }
-    if (!authorId.trim()) {
+    if (!isEditing && !authorId.trim()) {
       newErrors.authorId = 'Author ID is required';
-    } else if (authorId.replace(/\D/g, '').length !== 12) {
+    } else if (authorId.trim() && authorId.replace(/\D/g, '').length !== 12) {
       newErrors.authorId = 'Author ID must contain exactly 12 digits';
     }
-    if (!roleId) newErrors.roleId = 'Please select a staff role';
+    if (!roleId && !isEditing) newErrors.roleId = 'Please select a staff role';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -136,11 +138,11 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
         email: email.trim(),
         department,
         departmentOther: department === 'Others' ? customDepartment.trim() : '',
-        roleId,
+        roleId: roleId || undefined,
         status,
         designation: designation.trim() || undefined,
         staffCode: staffCode.trim() || undefined,
-        authorId: authorId.replace(/\D/g, ''),
+        authorId: authorId.trim() ? authorId.replace(/\D/g, '') : undefined,
       };
 
       const saved = await onSubmit(payload);

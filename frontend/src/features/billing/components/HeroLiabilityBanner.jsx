@@ -126,7 +126,7 @@ const HeroLiabilityBanner = memo(
         <div className="hero-liability-card__breakdown">
           {unitBreakdown.length === 0 ? (
             <div className="text-white-50 small text-center py-2">
-              🎉 No outstanding dues. Good job!
+No outstanding dues. Good job!
             </div>
           ) : (
             unitBreakdown.map((item) => (

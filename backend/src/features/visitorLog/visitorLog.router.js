@@ -15,6 +15,7 @@ router.post('/pre-approved', validate(preApprovedEntryRules), visitorLogControll
 router.post('/walk-in', validate(walkInRequestRules), visitorLogController.initiateWalkIn);
 router.patch('/walk-in/:id/resolve', validate(resolveWalkInRules), visitorLogController.resolveWalkIn);
 router.patch('/:id/checkout', validate(checkoutRules), visitorLogController.checkout);
+router.get('/pass/:passId/timeline', visitorLogController.getPassTimeline);
 router.get('/org/:orgId/inside', visitorLogController.getInside);
 router.get('/org/:orgId/pending', visitorLogController.getPending);
 router.get('/org/:orgId/walk-ins', visitorLogController.getWalkInBoard);

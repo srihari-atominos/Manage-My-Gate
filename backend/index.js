@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import compression from 'compression';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -16,6 +17,7 @@ import correlationIdMiddleware from './src/middlewares/correlationId.middleware.
 import httpLoggerMiddleware from './src/middlewares/httpLogger.middleware.js';
 import sanitizeRequest from './src/middlewares/sanitize.middleware.js';
 import { apiLimiter } from './src/middlewares/rateLimiter.middleware.js';
+import maintenanceGuard from './src/middlewares/maintenance.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -148,8 +150,22 @@ const staticOptions = {
 app.use('/.well-known', express.static(path.join(__dirname, 'public', '.well-known')));
 // Issue report screenshots are private: never served statically. Community/platform admins fetch
 // them through the authenticated GET /api/v1/support/reports/attachments/:filename endpoint.
-app.use(['/uploads/issueReports', '/public/uploads/issueReports'], (req, res) => {
-  res.status(404).json({ success: false, message: 'Not found' });
+// Staff photos are served by signed URL (/technicians/:id/photo), expense files and issue report
+// screenshots by authenticated routes. Static access would bypass those checks.
+const PRIVATE_UPLOAD_FOLDERS = new Set(['issuereports', 'staff-photos', 'expenses']);
+app.use(['/uploads', '/public'], (req, res, next) => {
+  // Compare what express.static will actually open: it decodes the URL after route matching.
+  let requested = null;
+  try {
+    requested = decodeURIComponent(req.path);
+  } catch {
+    requested = null;
+  }
+  const isPrivate =
+    requested === null ||
+    requested.split(/[\\/]+/).some((segment) => PRIVATE_UPLOAD_FOLDERS.has(segment.toLowerCase().replace(/[. ]+$/, '')));
+  if (!isPrivate) return next();
+  return res.status(404).json({ success: false, message: 'Not found' });
 });
 app.use('/public/uploads', express.static(path.join(__dirname, 'uploads'), staticOptions));
 app.use('/public', express.static(path.join(__dirname, 'public'), staticOptions));
@@ -164,8 +180,11 @@ app.use(['/api', '/api/v1', '/api/v2'], (req, res, next) => {
   next();
 });
 
-// Global per-IP throttle (webhooks are signature-verified and excluded)
-app.use(['/api', '/api/v1'], (req, res, next) => (
+// Planned maintenance: API calls answer 503 with a readable reason (see maintenance.middleware.js)
+app.use(['/api', '/api/v1', '/api/v2'], maintenanceGuard);
+
+// Global per-IP throttle (webhooks are signature-verified and excluded). v2 (amenities) included.
+app.use(['/api', '/api/v1', '/api/v2'], (req, res, next) => (
   /^\/(v1\/)?(webhooks?|payments\/webhook)/.test(req.path) ? next() : apiLimiter(req, res, next)
 ));
 
@@ -189,13 +208,18 @@ app.use('/billing', (req, res, next) => {
   next();
 });
 
-// Health check routes
+// Health check routes (DB-aware so uptime monitors and load balancers catch DB outages)
 app.get(['/health', '/api/health'], (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Backend API is healthy',
+  const dbState = mongoose.connection.readyState; // 0=disconnected, 1=connected, 2=connecting, 3=disconnecting
+  const isDbConnected = dbState === 1;
+  const statusCode = isDbConnected ? 200 : 503;
+
+  res.status(statusCode).json({
+    success: isDbConnected,
+    message: isDbConnected ? 'Backend API is healthy' : 'Backend API degraded: database disconnected',
     data: {
-      status: 'UP',
+      status: isDbConnected ? 'UP' : 'DEGRADED',
+      database: isDbConnected ? 'CONNECTED' : 'DISCONNECTED',
       service: 'ManageMyGate API',
       timestamp: new Date().toISOString(),
       uptime: process.uptime()

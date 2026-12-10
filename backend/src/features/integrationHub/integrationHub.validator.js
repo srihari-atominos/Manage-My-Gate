@@ -91,6 +91,13 @@ export const connectRules = [
     .isString()
     .withMessage('SMTP Password must be a valid string'),
 
+  body('credentials.fromEmail')
+    .if((value, { req }) => req.body.provider?.toLowerCase() === 'smtp')
+    .optional({ values: 'falsy' })
+    .trim()
+    .isEmail()
+    .withMessage('Sender / Alias Email (fromEmail) must be a valid email address'),
+
   // Firebase validation rules
   body('credentials.projectId')
     .if((value, { req }) => req.body.provider?.toLowerCase() === 'firebase')

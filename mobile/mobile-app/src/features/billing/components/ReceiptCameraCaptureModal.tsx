@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, View, Linking } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { CameraOff, Check, RefreshCcw, SwitchCamera, X } from 'lucide-react-native';
 import { Button } from '@/components/common/Button';
@@ -29,6 +30,7 @@ export function ReceiptCameraCaptureModal({
   onCaptured,
 }: ReceiptCameraCaptureModalProps) {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const cameraRef = useRef<any>(null);
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<'front' | 'back'>('back');
@@ -124,7 +126,7 @@ export function ReceiptCameraCaptureModal({
 
         <View className="flex-1 bg-black">{body()}</View>
 
-        <View className="items-center gap-3 bg-black px-6 pb-10 pt-4">
+        <View className="items-center gap-3 bg-black px-6 pt-4" style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}>
           {error ? <Text className="text-center text-xs text-red-400">{error}</Text> : null}
           {preview ? (
             <View className="w-full flex-row gap-3">

@@ -16,6 +16,7 @@ import amenityOutboxEventRepository from '../src/features/amenityManagement/outb
 import amenityMaintenanceImpactRepository from '../src/features/amenityManagement/maintenance/amenityMaintenanceImpact.repository.js';
 import amenityAccessPassService from '../src/features/amenityManagement/passes/amenityAccessPass.service.js';
 import amenityAccessPassRepository from '../src/features/amenityManagement/passes/amenityAccessPass.repository.js';
+import amenityReservationRepository from '../src/features/amenityManagement/reservations/amenityReservation.repository.js';
 import amenityIdempotencyService from '../src/features/amenityManagement/idempotency/amenityIdempotencyRecord.service.js';
 import HttpError from '../src/utils/httpError.utils.js';
 
@@ -555,6 +556,9 @@ describe('Amenity Maintenance Phase 5 — Emergency Maintenance Engine', () => {
         checkOutTimestamp: new Date(),
       });
       amenityAccessPassRepository.findByTokenHash = async () => mockRevokedCheckedInPass;
+      const origFindReservation = amenityReservationRepository.findById;
+      // The emergency closure already cancelled the booking, so only the exit is recorded.
+      amenityReservationRepository.findById = async () => ({ _id: new mongoose.Types.ObjectId(), bookingStatus: 'CANCELLED', completionStatus: 'PENDING' });
 
       try {
         const checkOutResult = await amenityAccessPassService.recordCheckOut(
@@ -567,11 +571,12 @@ describe('Amenity Maintenance Phase 5 — Emergency Maintenance Engine', () => {
         );
 
         assert.ok(checkOutResult, 'recordCheckOut must succeed for checked-in revoked pass');
-        assert.ok(checkOutResult.checkOutTimestamp, 'Exit timestamp must be recorded');
-        assert.equal(checkOutResult.isRevoked, true, 'Pass remains revoked');
+        assert.ok(checkOutResult.pass.checkOutTimestamp, 'Exit timestamp must be recorded');
+        assert.equal(checkOutResult.pass.isRevoked, true, 'Pass remains revoked');
       } finally {
         amenityAccessPassRepository.findByTokenHash = origFindByTokenHash;
         amenityAccessPassRepository.recordCheckOut = origRecordCheckOut;
+        amenityReservationRepository.findById = origFindReservation;
       }
     });
 

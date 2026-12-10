@@ -48,18 +48,10 @@ export const GuestPassReviewStep: React.FC<GuestPassReviewStepProps> = ({
       </DetailSection>
 
       <DetailSection title="Visit Schedule" iconName="Calendar">
-        <DetailRow label="Expected Date" value={schedule.visitDate} iconName="Calendar" />
+        <DetailRow label="Visit Date" value={schedule.visitDate} iconName="Calendar" />
         <DetailRow
-          label="Time Slot"
-          value={
-            schedule.timeSlot === 'CUSTOM'
-              ? `Custom (${schedule.customStartTime || '02:00 PM'} - ${schedule.customEndTime || '06:00 PM'})`
-              : schedule.timeSlot === 'NOW'
-              ? 'Arriving Now (Valid 4 Hours)'
-              : schedule.timeSlot === 'FULL_DAY'
-              ? 'Full Day Pass'
-              : schedule.timeSlot
-          }
+          label="Validity"
+          value="Full Day (All-Day Access)"
           iconName="Clock"
           isLast
         />

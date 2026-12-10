@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Modal, TouchableOpacity, Pressable, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Modal, TouchableOpacity, Pressable, ScrollView, StyleSheet, useWindowDimensions, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/text';
 import { Icon } from '../ui/icon';
@@ -149,7 +149,11 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          className="flex-1 items-center justify-end"
+          style={{ backgroundColor: colors.overlay }}
+        >
           {/* Backdrop dismiss touchable */}
           <TouchableOpacity
             accessibilityRole="button"
@@ -237,7 +241,7 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
               </Button>
             </View>
           </Animated.View>
-        </View>
+        </KeyboardAvoidingView>
       </GestureHandlerRootView>
     </Modal>
   );

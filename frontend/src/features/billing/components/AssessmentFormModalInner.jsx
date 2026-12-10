@@ -154,8 +154,8 @@ const TriggerModeSection = memo(
         value={triggerMode}
         onChange={onTriggerMode}
         options={[
-          { value: 'IMMEDIATE', label: '⚡ Immediate' },
-          { value: 'SCHEDULED', label: '📅 Scheduled Date' },
+          { value: 'IMMEDIATE', label: 'Immediate' },
+          { value: 'SCHEDULED', label: 'Scheduled Date' },
         ]}
       />
       {triggerMode === 'SCHEDULED' && (
@@ -346,9 +346,9 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
               value={type}
               onChange={handleTypeChange}
               options={[
-                { value: 'RECURRING', label: '🔁 Recurring' },
-                { value: 'ONE_TIME', label: '⚡ One-Time' },
-                { value: 'CAPITAL_REPAIR', label: '🏗️ Capital Repair' },
+                { value: 'RECURRING', label: 'Recurring' },
+                { value: 'ONE_TIME', label: 'One-Time' },
+                { value: 'CAPITAL_REPAIR', label: 'Capital Repair' },
               ]}
             />
           </div>
@@ -395,8 +395,8 @@ export const AssessmentFormModalInner = memo(({ onClose, onSuccess, assessment =
                     value={collectionMethod}
                     onChange={setCollectionMethod}
                     options={[
-                      { value: 'LUMP_SUM', label: '💰 Lump Sum (One-Time)' },
-                      { value: 'INSTALLMENT', label: '📆 Installment Plan (Recurring)' },
+                      { value: 'LUMP_SUM', label: 'Lump Sum (One-Time)' },
+                      { value: 'INSTALLMENT', label: 'Installment Plan (Recurring)' },
                     ]}
                   />
                 </div>

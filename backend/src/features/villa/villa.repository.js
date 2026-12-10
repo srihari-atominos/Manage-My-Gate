@@ -82,6 +82,31 @@ export class VillaRepository {
   }
 
   /**
+   * Builds a MongoDB match clause restricting villa queries to units associated with a specific resident user.
+   */
+  _buildResidentScopeMatch(residentUserId, membershipUnitIds = []) {
+    if (!residentUserId) return null;
+    const userObjId =
+      typeof residentUserId === 'string' && mongoose.Types.ObjectId.isValid(residentUserId)
+        ? new mongoose.Types.ObjectId(residentUserId)
+        : residentUserId;
+    const orClauses = [
+      { 'residents.userId': userObjId },
+      { primaryResidentId: userObjId },
+      { ownerId: userObjId },
+    ];
+    if (Array.isArray(membershipUnitIds) && membershipUnitIds.length > 0) {
+      const validIds = membershipUnitIds
+        .filter((id) => mongoose.Types.ObjectId.isValid(String(id)))
+        .map((id) => (typeof id === 'string' ? new mongoose.Types.ObjectId(id) : id));
+      if (validIds.length > 0) {
+        orClauses.push({ _id: { $in: validIds } });
+      }
+    }
+    return { $or: orClauses };
+  }
+
+  /**
    * Retrieves paginated list of villas along with total count in a single database round-trip using $facet.
    * @param {object} params
    * @param {string|ObjectId} params.orgId
@@ -90,12 +115,17 @@ export class VillaRepository {
    * @param {string} [params.search]
    * @param {ClientSession} [session]
    */
-  async findPaginated({ orgId, page = 1, limit = 10, search, sortBy = 'unitNumber', sortOrder = 'asc', ...filters }, session) {
+  async findPaginated({ orgId, page = 1, limit = 10, search, sortBy = 'unitNumber', sortOrder = 'asc', residentUserId = null, membershipUnitIds = [], ...filters }, session) {
     if (!orgId) throw new Error('orgId is required');
 
     const matchQuery = { 
       orgId: typeof orgId === 'string' ? new mongoose.Types.ObjectId(orgId) : orgId,
     };
+
+    const residentMatch = this._buildResidentScopeMatch(residentUserId, membershipUnitIds);
+    if (residentMatch) {
+      Object.assign(matchQuery, residentMatch);
+    }
 
     if (filters.blockOrBuilding) matchQuery.blockOrBuilding = filters.blockOrBuilding;
     if (filters.status) matchQuery.status = filters.status;
@@ -199,15 +229,17 @@ export class VillaRepository {
    * @param {string|ObjectId} orgId
    * @param {ClientSession} [session]
    */
-  async getDistinctBlocks(orgId, session) {
+  async getDistinctBlocks(orgId, session, residentUserId = null, membershipUnitIds = []) {
     if (!orgId) throw new Error('orgId is required');
+    const matchStage = {
+      orgId: typeof orgId === 'string' ? new mongoose.Types.ObjectId(orgId) : orgId,
+      blockOrBuilding: { $exists: true, $ne: '' },
+    };
+    const residentMatch = this._buildResidentScopeMatch(residentUserId, membershipUnitIds);
+    if (residentMatch) Object.assign(matchStage, residentMatch);
+
     const pipeline = [
-      {
-        $match: {
-          orgId: typeof orgId === 'string' ? new mongoose.Types.ObjectId(orgId) : orgId,
-          blockOrBuilding: { $exists: true, $ne: '' },
-        },
-      },
+      { $match: matchStage },
       {
         $group: { _id: '$blockOrBuilding' },
       },
@@ -220,14 +252,16 @@ export class VillaRepository {
     return results.map((r) => r._id);
   }
 
-  async getOccupancyStats(orgId, session) {
+  async getOccupancyStats(orgId, session, residentUserId = null, membershipUnitIds = []) {
     if (!orgId) throw new Error('orgId is required');
+    const matchStage = {
+      orgId: typeof orgId === 'string' ? new mongoose.Types.ObjectId(orgId) : orgId,
+    };
+    const residentMatch = this._buildResidentScopeMatch(residentUserId, membershipUnitIds);
+    if (residentMatch) Object.assign(matchStage, residentMatch);
+
     const pipeline = [
-      { 
-        $match: { 
-          orgId: typeof orgId === 'string' ? new mongoose.Types.ObjectId(orgId) : orgId 
-        } 
-      },
+      { $match: matchStage },
       {
         $group: {
           _id: null,

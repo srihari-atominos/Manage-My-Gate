@@ -13,6 +13,8 @@ export { AmenityMaintenanceBlock } from './maintenance/amenityMaintenanceBlock.m
 export { AmenityOutboxEvent } from './outbox/amenityOutboxEvent.model.js';
 export { AmenityIdempotencyRecord } from './idempotency/amenityIdempotencyRecord.model.js';
 export { AmenityCounter } from './counters/amenityCounter.model.js';
+export { AmenityWaitlist } from './waitlist/amenityWaitlist.model.js';
+export { amenityWaitlistWorker } from './waitlist/amenityWaitlist.worker.js';
 
 // ==========================================
 // 12 Repositories

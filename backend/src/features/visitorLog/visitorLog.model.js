@@ -65,6 +65,24 @@ const visitorLogSchema = new mongoose.Schema(
     checkInTime: {
       type: Date,
     },
+    // Set by the guard app per check-in; a resend (offline queue) returns the existing log.
+    clientRequestId: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
+    // The guard verified this entry against the phone's saved pass list while the gate was offline.
+    recordedOffline: {
+      type: Boolean,
+      default: false,
+    },
+    // Why the server would have refused this entry had it been online (e.g. pass revoked meanwhile).
+    // The visitor was already let in, so the entry is kept and flagged for the admins instead.
+    offlineConflict: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+    },
     checkOutTime: {
       type: Date,
     },
@@ -81,6 +99,17 @@ const visitorLogSchema = new mongoose.Schema(
   {
     timestamps: true,
   }
+);
+
+visitorLogSchema.index(
+  { orgId: 1, clientRequestId: 1 },
+  { unique: true, partialFilterExpression: { clientRequestId: { $type: 'string' } }, name: 'idx_visitor_log_client_request_unique' }
+);
+
+// TTL Index: Automatically purge visitor logs older than 30 days (2,592,000 seconds)
+visitorLogSchema.index(
+  { createdAt: 1 },
+  { expireAfterSeconds: 30 * 24 * 60 * 60, name: 'visitor_log_30_day_ttl' }
 );
 
 export const VisitorLog = mongoose.model('VisitorLog', visitorLogSchema);

@@ -2,7 +2,7 @@ import RolePermission from './rolePermission.model.js';
 
 export class RolePermissionRepository {
   async findByRoleId(roleId) {
-    return await RolePermission.find({ roleId }).populate('permissionId');
+    return await RolePermission.find({ roleId }).populate('permissionId').lean();
   }
 
   async create(roleId, permissionId) {

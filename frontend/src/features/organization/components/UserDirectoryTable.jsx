@@ -80,7 +80,7 @@ export const UserDirectoryTable = ({
               <tr>
                 <td colSpan={7}>
                   <div className="empty-state" style={{ padding: '40px 24px' }}>
-                    <div className="empty-icon">👥</div>
+                    <div className="empty-icon"></div>
                     <div className="empty-title">
                       {t('superAdmin.orgDetails.noUsersFound', { defaultValue: 'No users found' })}
                     </div>

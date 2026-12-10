@@ -3,6 +3,7 @@ import React, { useEffect, useCallback, useState } from 'react';
 import { View, ScrollView, RefreshControl, Pressable } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/common/Button';
@@ -26,6 +27,7 @@ import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { EnterView, useTheme } from '@/lib/theme';
 
 export function ResidentMyDuesScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -144,6 +146,7 @@ export function ResidentMyDuesScreen() {
         ) : null}
 
         <ScrollView
+        {...scrollHandlerProps}
           className="flex-1"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: totalPortfolioDue > 0 ? 150 : 120 }}

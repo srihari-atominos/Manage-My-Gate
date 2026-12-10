@@ -23,7 +23,7 @@ export function AiDataConsentModal({ visible, onAgree, onDecline }: AiDataConsen
   const { colors } = useTheme();
 
   const openPrivacyPolicy = () => {
-    const legalBase = Platform.OS === 'ios' ? 'https://nahom.e3esg.com' : 'https://managemygate.e3esg.com';
+    const legalBase = 'https://nahom.e3esg.com';
     void WebBrowser.openBrowserAsync(`${legalBase}/privacy-policy`);
   };
 

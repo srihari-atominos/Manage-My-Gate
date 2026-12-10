@@ -35,7 +35,7 @@ export class AuthController {
     try {
       const { email, code, inviteToken } = req.body;
       const deviceInfo = req.headers['user-agent'] || 'Unknown Device';
-      const data = await authService.verifyRegistrationOtp(email, code, deviceInfo);
+      const data = await authService.verifyRegistrationOtp(email, code, deviceInfo, inviteToken);
       setAuthCookie(res, data.token);
       res.success(data, 'Account verified and activated successfully');
     } catch (error) {

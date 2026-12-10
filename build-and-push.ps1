@@ -97,6 +97,20 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host "Frontend image built successfully as ${ImageName}-frontend:${Tag}." -ForegroundColor Green
 
+# 3b. Build Face Recognition AI Image
+Write-Host "`n[3b/4] Building Face Recognition Service Image (${ImageName}-face-service:${Tag})..." -ForegroundColor Yellow
+docker build `
+  -t "${ImageName}-face-service:${Tag}" `
+  -t "${ImageName}-face-service:latest" `
+  -t "${Registry}/manage-my-gate-face-service:${Tag}" `
+  -t "${Registry}/manage-my-gate-face-service:latest" `
+  ./face-service
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Face recognition service Docker build failed!"
+    exit 1
+}
+Write-Host "Face recognition image built successfully as ${ImageName}-face-service:${Tag}." -ForegroundColor Green
+
 # 4. Push Images
 if ($SkipPush) {
     Write-Host "`n[4/4] Skipping push step (-SkipPush specified)." -ForegroundColor Yellow
@@ -108,6 +122,8 @@ if ($SkipPush) {
         docker push "${Registry}/manage-my-gate-server:${Tag}"
         Write-Host "Pushing ${Registry}/manage-my-gate-client:${Tag}..." -ForegroundColor Cyan
         docker push "${Registry}/manage-my-gate-client:${Tag}"
+        Write-Host "Pushing ${Registry}/manage-my-gate-face-service:${Tag}..." -ForegroundColor Cyan
+        docker push "${Registry}/manage-my-gate-face-service:${Tag}"
     }
 
     try {
@@ -115,6 +131,8 @@ if ($SkipPush) {
         docker push "${ImageName}:${Tag}"
         Write-Host "Pushing ${ImageName}-frontend:${Tag}..." -ForegroundColor Cyan
         docker push "${ImageName}-frontend:${Tag}"
+        Write-Host "Pushing ${ImageName}-face-service:${Tag}..." -ForegroundColor Cyan
+        docker push "${ImageName}-face-service:${Tag}"
     } catch {
         Write-Host "Local tag push skipped or requires repository credentials." -ForegroundColor Yellow
     }
@@ -122,6 +140,7 @@ if ($SkipPush) {
 
 Write-Host "`n==========================================================" -ForegroundColor Green
 Write-Host "  SUCCESS: Docker production images ready!               " -ForegroundColor Green
-Write-Host "  - Backend:  ${ImageName}:${Tag}                        " -ForegroundColor Green
-Write-Host "  - Frontend: ${ImageName}-frontend:${Tag}               " -ForegroundColor Green
+Write-Host "  - Backend:      ${ImageName}:${Tag}                  " -ForegroundColor Green
+Write-Host "  - Frontend:     ${ImageName}-frontend:${Tag}         " -ForegroundColor Green
+Write-Host "  - Face Service: ${ImageName}-face-service:${Tag}     " -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green

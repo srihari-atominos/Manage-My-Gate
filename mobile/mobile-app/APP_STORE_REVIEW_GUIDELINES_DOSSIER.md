@@ -14,7 +14,7 @@
 | **Option A (Phone OTP)** | **Phone:** `9999999999` (Country: India `+91 9999999999`) <br> **OTP Code:** `1234` *(4-digit OTP)* |
 | **Option B (Community Admin Email)** | **Email:** `naveenpv5886@gmail.com` <br> **Password:** `123456` *(or `1234`)* <br> **Community:** Nexus Community (Role: Community Admin) |
 | **Option C (Resident Email)** | **Email:** `naveen@atominosconsulting.com` <br> **Password:** `123456` *(or `1234`)* |
-| **iOS Build Number** | `27` |
+| **iOS Build Number** | The build you attach to this version (`app.json` is at `28`; the next upload with new fixes needs a higher number) |
 | **Backend Environment** | `https://nahom.e3esg.com` |
 | **Notes / Instructions** | *See the "Review Notes for Apple Review Team" section below.* |
 
@@ -91,7 +91,7 @@ STEP-BY-STEP REVIEW WALKTHROUGH:
    - Confirming permanently purges the user's profile, device tokens, and session data from our backend servers via DELETE /api/v1/users/me.
 
 If you have any questions or require additional test configurations during your review, please do not hesitate to contact us at:
-Support Email: support@managemygate.com
+Support Email: support@nahom.com
 Website: https://nahom.e3esg.com
 
 Thank you for your assistance.
@@ -105,7 +105,7 @@ Thank you for your assistance.
 - **Content Filtering & EULA**: Published community guidelines state zero tolerance for harassment, hate speech, vulgarity, or defamation.
 - **Reporting Mechanism**: `<ReportNoteModal>` (community notes and notice comments) submits categorized reports through `submitContentReport` to the `/support/reports` queue monitored by the Nahom team. Delivery failures are surfaced to the user and the sheet stays open for retry.
 - **Blocking Mechanism**: The `blockResident` storage utility lets users block abusive authors; their notes and notice comments are hidden immediately from the user's feeds.
-- **Published contact**: support@managemygate.com.
+- **Published contact**: support@nahom.com.
 
 ### Guideline 2.1 — App Completeness
 - **Zero Placeholder Data**: All placeholder texts ("Lorem Ipsum", "Coming Soon") have been audited and eliminated.

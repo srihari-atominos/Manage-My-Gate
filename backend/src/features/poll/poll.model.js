@@ -120,6 +120,11 @@ const pollSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
+    // Pinned polls are shown first and appear in the dashboard banner
+    isPinned: {
+      type: Boolean,
+      default: false
+    },
     quorumPercentage: {
       type: Number,
       default: 0,

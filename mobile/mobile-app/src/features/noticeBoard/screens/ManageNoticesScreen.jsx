@@ -373,7 +373,7 @@ function ManageNoticesContent() {
           visible={typeSheetOpen}
           onClose={() => setTypeSheetOpen(false)}
           onSelectType={(type) => {
-            router.navigate(`/(resident)/community-engagement/create?type=${type}`);
+            router.push(`/(resident)/community-engagement/create?type=${type}`);
           }}
         />
 

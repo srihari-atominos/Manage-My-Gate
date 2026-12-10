@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { BannerArt } from './BannerArt';
 import {
+  AppState,
   View,
   ScrollView,
   TouchableOpacity,
@@ -20,8 +21,9 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
+import { useSelector } from 'react-redux';
+import { useFocusEffect } from 'expo-router';
 import { useTranslation } from '../../src/utils/i18n';
-import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
 import { Icon } from '../ui/icon';
 import { useResponsive } from '../../lib/theme/responsive';
@@ -35,6 +37,8 @@ import {
   Users,
   ContactRound,
 } from 'lucide-react-native';
+import { useAuth } from '../../src/features/auth/hooks/useAuth';
+import apiClient from '../../src/services/apiClient';
 
 export interface BannerRoleRoute {
   id: string;
@@ -396,8 +400,103 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
   const dragStartXRef = useRef<number | null>(null);
   const { t } = useTranslation();
 
+  const [pinnedBanners, setPinnedBanners] = useState<(BannerItem & { resolvedRoute: string })[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let mounted = true;
+      const loadPinned = async () => {
+        try {
+          const [noticesRes, pollsRes]: any[] = await Promise.all([
+            apiClient.get('/notices', { params: { limit: 20, isPinned: true } }).catch(() => null),
+            apiClient.get('/polls', { params: { limit: 20 } }).catch(() => null),
+          ]);
+          if (!mounted) return;
+
+          const noticesList =
+            noticesRes?.data?.data ||
+            noticesRes?.data?.notices ||
+            noticesRes?.data?.items ||
+            noticesRes?.data?.docs ||
+            noticesRes?.notices ||
+            noticesRes?.items ||
+            noticesRes?.data ||
+            [];
+          const pollsList =
+            pollsRes?.data?.data ||
+            pollsRes?.data?.polls ||
+            pollsRes?.data?.items ||
+            pollsRes?.data?.docs ||
+            pollsRes?.polls ||
+            pollsRes?.items ||
+            pollsRes?.data ||
+            [];
+
+        const noticeBanners = (Array.isArray(noticesList) ? noticesList : [])
+          .filter((n: any) => n?.isPinned && (!n?.status || n.status === 'Published'))
+          .map((n: any) => {
+            const firstImage = Array.isArray(n?.images) ? n.images[0] : null;
+            const arrayImgUrl =
+              typeof firstImage === 'string' ? firstImage : firstImage?.url || firstImage?.uri || null;
+            const firstAtt = Array.isArray(n?.attachments) ? n.attachments[0]?.url : null;
+            const attImgUrl =
+              typeof firstAtt === 'string' && /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(firstAtt)
+                ? firstAtt
+                : null;
+            const rawImg =
+              (typeof arrayImgUrl === 'string' && arrayImgUrl.trim()) ||
+              (typeof n?.image === 'string' && n.image.trim()) ||
+              attImgUrl ||
+              (typeof n?.media?.[0]?.url === 'string' && n.media[0].url.trim()) ||
+              null;
+            const baseOrigin = (apiClient.defaults.baseURL || '').replace(/\/api(\/v\d+)?\/?$/, '');
+            const imgUrl = rawImg && rawImg.startsWith('/') && baseOrigin ? `${baseOrigin}${rawImg}` : rawImg;
+            return {
+              id: `pinned-notice-${n._id}`,
+              image: imgUrl ? { uri: imgUrl } : require('../../assets/images/banners/banner_community.png'),
+              titleKey: `pinned_notice_${n._id}`,
+              defaultTitle: n.title || 'Pinned Notice',
+              subTitleKey: 'pinned_notice_label',
+              defaultSubTitle: 'Pinned Notice',
+              icon: Megaphone,
+              bgGradientClass: 'bg-amber-600',
+              isPinnedCard: !imgUrl,
+              isUploadedImage: Boolean(imgUrl),
+              roleRoutes: [],
+              resolvedRoute: `/(resident)/notices/${n._id}`,
+            };
+          });
+
+        const pollBanners = (Array.isArray(pollsList) ? pollsList : [])
+          .filter((p: any) => p?.isPinned && (!p?.status || p.status === 'Active'))
+          .map((p: any) => ({
+            id: `pinned-poll-${p._id}`,
+            image: require('../../assets/images/banners/banner_community.png'),
+            titleKey: `pinned_poll_${p._id}`,
+            defaultTitle: p.question || 'Pinned Poll',
+            subTitleKey: 'pinned_poll_label',
+            defaultSubTitle: 'Pinned Poll',
+            icon: Sparkles,
+            bgGradientClass: 'bg-indigo-600',
+            isPinnedCard: true,
+            roleRoutes: [],
+            resolvedRoute: `/(resident)/polls/${p._id}`,
+          }));
+
+        setPinnedBanners([...noticeBanners, ...pollBanners]);
+      } catch {
+        // Non-blocking
+      }
+      };
+      loadPinned();
+      return () => {
+        mounted = false;
+      };
+    }, [user?.id, user?.activeOrgId]),
+  );
+
   const visibleBanners = useMemo(() => {
-    return CANDIDATE_BANNERS.map((banner) => {
+    const base = CANDIDATE_BANNERS.map((banner) => {
       const matched = banner.roleRoutes.find((r) => isFeatureAllowedForUser(r, user));
       if (!matched) return null;
       return {
@@ -405,7 +504,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
         resolvedRoute: matched.route,
       };
     }).filter(Boolean) as (BannerItem & { resolvedRoute: string })[];
-  }, [user]);
+    return [...pinnedBanners, ...base];
+  }, [user, pinnedBanners]);
 
   // Clean auto-scroll scheduler that pauses during interaction and resets cooldown
   const startAutoScroll = useCallback(() => {
@@ -435,23 +535,35 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-  }, []);
+  }, [user?.id, user?.activeOrgId]);
 
   const resumeAutoScroll = useCallback(() => {
     isInteractingRef.current = false;
     startAutoScroll();
   }, [startAutoScroll]);
 
-  // Start auto-scroll on mount or visibleBanners change
+  // Start auto-scroll on mount or visibleBanners change, and pause when app is backgrounded
   useEffect(() => {
     startAutoScroll();
+    const sub =
+      Platform.OS !== 'web'
+        ? AppState.addEventListener('change', (state) => {
+            if (state === 'active') {
+              resumeAutoScroll();
+            } else {
+              pauseAutoScroll();
+            }
+          })
+        : null;
+
     return () => {
+      sub?.remove();
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
     };
-  }, [startAutoScroll]);
+  }, [startAutoScroll, pauseAutoScroll, resumeAutoScroll]);
 
   // Clamp activeIndex if candidate banners change
   useEffect(() => {
@@ -581,7 +693,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
           directionalLockEnabled={true}
           canCancelContentTouches={true}
           keyboardShouldPersistTaps="handled"
-          removeClippedSubviews={false}
+          removeClippedSubviews={Platform.OS !== 'web'}
           scrollEventThrottle={16}
           style={{ width: BANNER_WIDTH, marginRight: -SLIDE_GAP }}>
           {visibleBanners.map((banner, slideIndex) => {

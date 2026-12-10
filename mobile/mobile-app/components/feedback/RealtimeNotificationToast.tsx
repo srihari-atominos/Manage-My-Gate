@@ -13,6 +13,7 @@ import {
   UserPlus,
 } from 'lucide-react-native';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
+import { resolveVisitorPhotoUrl } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/lib/theme/useTheme';
 import { enter } from '@/lib/theme/motion';

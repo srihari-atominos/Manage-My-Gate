@@ -57,50 +57,9 @@ export const mapGuestFormToApiPayload = (
     }
   }
 
-  // Set start date to beginning of day
-  const startDate = new Date(startDateObj);
-  startDate.setHours(0, 0, 0, 0);
-
-  // Set end date to end of day
-  let endDate = new Date(startDateObj);
-  endDate.setHours(23, 59, 59, 999);
-
-  // "Arriving Now" is promised as valid for 4 hours from issue, not until midnight.
-  if (schedule.timeSlot === 'NOW') {
-    endDate = new Date(now.getTime() + NOW_PASS_VALIDITY_MS);
-  }
-
-  let timeWindowStart: string | undefined = undefined;
-  let timeWindowEnd: string | undefined = undefined;
-
-  const convertTo24 = (t?: string, defaultVal: string = '08:00'): string => {
-    if (!t || !t.trim()) return defaultVal;
-    const clean = t.trim();
-    if (/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/.test(clean)) return clean;
-    const match = clean.match(/^(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)?$/i);
-    if (!match) return defaultVal;
-    let hours = parseInt(match[1], 10);
-    const minutes = match[2];
-    const modifier = match[3] ? match[3].toUpperCase() : null;
-    if (modifier === 'PM' && hours < 12) hours += 12;
-    else if (modifier === 'AM' && hours === 12) hours = 0;
-    return `${String(hours).padStart(2, '0')}:${minutes}`;
-  };
-
-  if (schedule.timeSlot === 'TODAY_EVENING') {
-    timeWindowStart = '17:00';
-    timeWindowEnd = '23:00';
-  } else if (schedule.timeSlot === 'TOMORROW') {
-    timeWindowStart = '08:00';
-    timeWindowEnd = '22:00';
-  } else if (schedule.timeSlot === 'CUSTOM') {
-    timeWindowStart = convertTo24(schedule.customStartTime, '14:00');
-    timeWindowEnd = convertTo24(schedule.customEndTime, '18:00');
-    const [sH, sM] = timeWindowStart.split(':').map(Number);
-    const [eH, eM] = timeWindowEnd.split(':').map(Number);
-    startDate.setHours(isNaN(sH) ? 0 : sH, isNaN(sM) ? 0 : sM, 0, 0);
-    endDate.setHours(isNaN(eH) ? 23 : eH, isNaN(eM) ? 59 : eM, 0, 0);
-  }
+  // Date-only full-day validity (00:00:00.000 to 23:59:59.999 local time, no time-of-day restriction)
+  const startDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 0, 0, 0, 0);
+  const endDate = new Date(startDateObj.getFullYear(), startDateObj.getMonth(), startDateObj.getDate(), 23, 59, 59, 999);
 
   // Combine purpose and gate instructions into single string if present
   const purposeParts = [];
@@ -126,8 +85,6 @@ export const mapGuestFormToApiPayload = (
     validity: {
       startDate: startDate.toISOString(),
       endDate: endDate.toISOString(),
-      ...(timeWindowStart ? { timeWindowStart } : {}),
-      ...(timeWindowEnd ? { timeWindowEnd } : {}),
     },
     usageLimit: {
       maxUses: options.entryMode === 'SINGLE' ? 1 : 99,

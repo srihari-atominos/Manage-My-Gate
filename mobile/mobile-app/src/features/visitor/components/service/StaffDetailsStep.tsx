@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { User, Phone, Tag, ShieldCheck, Check, CreditCard } from 'lucide-react-native';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface StaffDetailsData {
   staffName: string;
@@ -70,7 +71,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
     : undefined;
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -190,6 +191,6 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
           />
         </View>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

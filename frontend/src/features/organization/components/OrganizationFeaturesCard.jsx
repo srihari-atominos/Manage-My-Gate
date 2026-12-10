@@ -77,6 +77,24 @@ const AVAILABLE_FEATURES = [
   },
 ]
 
+// Keys the server accepts. Anything else stored on an older community made every switch fail.
+const SERVER_FEATURE_KEYS = new Set([
+  ...AVAILABLE_FEATURES.map((f) => f.id),
+  'polls',
+  'administration_security',
+])
+const LEGACY_FEATURE_KEYS = { staff_management: 'staff' }
+// One switch covers both: "Notice Board & Polls".
+const LINKED_FEATURES = { notices: ['polls'] }
+
+const normalizeFeatures = (features) => [
+  ...new Set(
+    features
+      .map((f) => LEGACY_FEATURE_KEYS[f] || f)
+      .filter((f) => SERVER_FEATURE_KEYS.has(f)),
+  ),
+]
+
 const OrganizationFeaturesCard = ({ organization }) => {
   const { t } = useTranslation()
   const dispatch = useDispatch()
@@ -103,9 +121,12 @@ const OrganizationFeaturesCard = ({ organization }) => {
   const executeToggle = async (featureId, isEnabling) => {
     setLoading(true)
 
-    const newFeatures = isEnabling
-      ? [...activeFeatures, featureId]
-      : activeFeatures.filter((f) => f !== featureId)
+    const linked = [featureId, ...(LINKED_FEATURES[featureId] || [])]
+    const newFeatures = normalizeFeatures(
+      isEnabling
+        ? [...activeFeatures, ...linked]
+        : activeFeatures.filter((f) => !linked.includes(f)),
+    )
 
     try {
       const resultAction = await dispatch(

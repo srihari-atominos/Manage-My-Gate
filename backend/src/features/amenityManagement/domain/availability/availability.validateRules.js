@@ -17,4 +17,5 @@ export const getDailySlotsRules = [
   query('requestedQuantity').optional().isInt({ min: 1 }).withMessage('requestedQuantity must be at least 1'),
   query('headcount').optional().isInt({ min: 1 }).withMessage('headcount must be at least 1'),
   query('quantity').optional().isInt({ min: 1 }).withMessage('quantity must be at least 1'),
+  query('includeFull').optional().isIn(['true', 'false', '1', '0']).withMessage('includeFull must be true or false'),
 ];

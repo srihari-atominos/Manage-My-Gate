@@ -1,11 +1,11 @@
 import React, { useRef, useCallback, useMemo, useEffect, useState } from 'react';
 import { View, Modal, Platform, NativeModules } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Button } from '@/components/ui/button';
 import { X, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react-native';
 import { WebView } from 'react-native-webview';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type NativeRazorpayCheckout = {
   open: (options: Record<string, unknown>) => Promise<any>;
@@ -89,6 +89,7 @@ export function RazorpayCheckoutModal({
   onDismiss,
   onError,
 }: RazorpayCheckoutModalProps) {
+  const insets = useSafeAreaInsets();
   const isHandledRef = useRef<boolean>(false);
   const [fallbackToMock, setFallbackToMock] = useState<boolean>(false);
   const [useWebView, setUseWebView] = useState<boolean>(false);
@@ -139,7 +140,7 @@ export function RazorpayCheckoutModal({
           currency: options.currency || 'INR',
           key: options.razorpayKeyId,
           amount: Math.round(options.amount * 100), // SDK expects paise
-          name: options.name || 'Manage My Gate',
+          name: options.name || 'Nahom',
           order_id: options.orderId,
           theme: { color: options.theme?.color || '#2563eb' },
           prefill: {
@@ -248,12 +249,6 @@ export function RazorpayCheckoutModal({
         <body>
           <div class="spinner"></div>
           <div class="text" id="statusText">Connecting to Secure Razorpay Gateway...</div>
-          <div id="fallbackContainer" style="display: none; margin-top: 20px; text-align: center;">
-            <p style="font-size: 12px; color: #94a3b8; margin-bottom: 12px;">Gateway credentials inactive or taking too long?</p>
-            <button type="button" onclick="sendToParent('PAYMENT_ERROR', { code: 'AUTH_401', description: 'Razorpay gateway test credentials inactive (401)' })" style="background-color: #2563eb; color: #ffffff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;">
-              Select Offline Payment
-            </button>
-          </div>
 
           <script>
             function sendToParent(type, data) {
@@ -284,11 +279,6 @@ export function RazorpayCheckoutModal({
                 });
               }
             });
-
-            setTimeout(function() {
-              var container = document.getElementById('fallbackContainer');
-              if (container) container.style.display = 'block';
-            }, 3000);
 
             function initRazorpay() {
               document.getElementById('statusText').innerText = "Opening Secure Checkout...";
@@ -410,8 +400,6 @@ export function RazorpayCheckoutModal({
       return () => window.removeEventListener('message', handleWebMessage);
     }
   }, [visible, handleMessage]);
-
-  const insets = useSafeAreaInsets();
 
   if (!visible || !options) return null;
 

@@ -65,6 +65,7 @@ export const COMMUNITY_DEFAULT_ROLE_TEMPLATES = [
       'complaints:staff', 'complaints:raise_ticket', 'complaints:track_requests',
       'complaints:complaint_management', 'complaints:assignee',
       'visitor:admin', 'visitor:resident', 'visitor:guard',
+      'visitor:admin_console', 'visitor:community_passes', 'visitor:blocklist', 'visitor:security_logs', 'visitor:gate_console',
       'notices:active_board', 'notices:polls', 'notices:manage_notices',
       'polls:read', 'polls:create', 'polls:update', 'polls:delete', 'polls:publish',
       'polls:vote', 'polls:view_voters', 'polls:close', 'polls:export',
@@ -150,6 +151,7 @@ export const COMMUNITY_DEFAULT_ROLE_TEMPLATES = [
     isTenantRole: false,
     permissions: [
       'visitor:guard',
+      'visitor:gate_console',
       'amenities:scanner',
       'amenities:security_logs',
       'directory:read',

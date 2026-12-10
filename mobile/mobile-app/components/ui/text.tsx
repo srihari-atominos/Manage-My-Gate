@@ -23,7 +23,7 @@ const textVariants = cva(
         // Internal: default styling without a size, used when the caller sets one.
         unsized: '',
         h1: cn(
-          'text-center text-2xl phone-md:text-3xl font-extrabold tracking-tight text-left',
+          'text-center text-2xl phone-md:text-3xl font-extrabold tracking-tight',
           Platform.select({ web: 'scroll-m-20 text-balance' })
         ),
         h2: cn(
@@ -31,22 +31,22 @@ const textVariants = cva(
           Platform.select({ web: 'scroll-m-20 first:mt-0' })
         ),
         h3: cn(
-          'text-lg phone-md:text-xl font-bold tracking-tight text-left',
+          'text-lg phone-md:text-xl font-bold tracking-tight text-start',
           Platform.select({ web: 'scroll-m-20' })
         ),
         h4: cn(
-          'text-base phone-md:text-lg font-bold tracking-tight text-left',
+          'text-base phone-md:text-lg font-bold tracking-tight text-start',
           Platform.select({ web: 'scroll-m-20' })
         ),
-        p: 'mt-2 text-xs phone-md:text-sm leading-relaxed text-left',
-        blockquote: 'mt-3 border-l-2 pl-3 italic sm:pl-6 text-left',
+        p: 'mt-2 text-xs phone-md:text-sm leading-relaxed text-start',
+        blockquote: 'mt-3 border-s-2 ps-3 italic sm:ps-6 text-start',
         code: cn(
           'bg-muted relative rounded px-[0.35rem] py-[0.2rem] font-mono text-micro phone-md:text-xs font-semibold'
         ),
-        lead: 'text-muted-foreground text-sm phone-md:text-base leading-relaxed text-left',
-        large: 'text-sm phone-md:text-base font-semibold tracking-tight text-left',
-        small: 'text-caption phone-md:text-xs font-medium leading-tight text-left',
-        muted: 'text-muted-foreground text-caption phone-md:text-xs leading-normal text-left',
+        lead: 'text-muted-foreground text-sm phone-md:text-base leading-relaxed text-start',
+        large: 'text-sm phone-md:text-base font-semibold tracking-tight text-start',
+        small: 'text-caption phone-md:text-xs font-medium leading-tight text-start',
+        muted: 'text-muted-foreground text-caption phone-md:text-xs leading-normal text-start',
       },
     },
     defaultVariants: {
@@ -54,6 +54,23 @@ const textVariants = cva(
     },
   }
 );
+
+// An unprefixed font-size class (not a colour or alignment class).
+const BASE_SIZE_CLASS = /(^|\s)text-(micro|caption|2xs|xs|sm|base|lg|xl|[2-9]xl|\[\d[\d.]*(px|rem)?\])(?=\s|$)/;
+const PHONE_SIZE_CLASS = /(^|\s)phone-md:text-(micro|caption|2xs|xs|sm|base|lg|xl|[2-9]xl)(?=\s|$)/g;
+
+/**
+ * Merges variant classes with the caller's. tailwind-merge only replaces classes with the same
+ * breakpoint prefix, so the variant's `phone-md:text-*` would otherwise survive a caller's `text-xs`
+ * and resize it on every device 390pt and wider.
+ */
+export function resolveTextClassName(variantClassName: string, ...overrides: (string | false | undefined)[]): string {
+  const custom = cn(...overrides);
+  const base = BASE_SIZE_CLASS.test(custom)
+    ? variantClassName.replace(PHONE_SIZE_CLASS, '$1')
+    : variantClassName;
+  return cn(base, custom);
+}
 
 type TextVariantProps = VariantProps<typeof textVariants>;
 
@@ -148,11 +165,6 @@ function Text({
   const shouldSkipTranslate =
     skipTranslate || (props as any).noTranslate || (props as any).translate === false;
 
-  // Compact controls reserve a fixed number of lines. Scale their text to the
-  // available width first, so translated labels and resident-provided values
-  // remain visible on small devices instead of being truncated.
-  const shouldAdaptToAvailableLines = !asChild && typeof numberOfLines === 'number';
-
   const translatedChildren = React.useMemo(() => {
     if (shouldSkipTranslate) {
       return children;
@@ -192,7 +204,8 @@ function Text({
       aria-level={variant ? ARIA_LEVEL[variant] : undefined}
       style={resolvedStyle}
       numberOfLines={numberOfLines}
-      adjustsFontSizeToFit={adjustsFontSizeToFit ?? false}
+      // A caller that sets a minimum scale expects the text to shrink before it truncates.
+      adjustsFontSizeToFit={adjustsFontSizeToFit ?? (minimumFontScale !== undefined && typeof numberOfLines === 'number')}
       minimumFontScale={minimumFontScale ?? 0.85}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
       {...(props as any)}

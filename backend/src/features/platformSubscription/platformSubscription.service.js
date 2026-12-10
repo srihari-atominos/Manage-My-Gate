@@ -292,7 +292,14 @@ export class PlatformSubscriptionService {
       const orgIdToUpdate = typeof targetOrgId === 'object' ? targetOrgId._id : targetOrgId;
       const org = await Organization.findById(orgIdToUpdate).catch(() => null);
       if (org) {
-        org.allowedFeatures = finalAllowedFeatures;
+        const organizationService = (await import('../organization/organization.services.js')).default;
+        try {
+          await organizationService.updateFeatures(String(orgIdToUpdate), null, finalAllowedFeatures, null, true);
+        } catch (err) {
+          // The subscription is already renewed; still apply the features even if role syncing failed.
+          console.error('[renewSubscription] Feature permission sync failed:', err.message);
+          org.allowedFeatures = finalAllowedFeatures;
+        }
         if (payload.planName) org.subscriptionPlan = payload.planName;
         org.status = 'Active';
         await org.save().catch(() => null);

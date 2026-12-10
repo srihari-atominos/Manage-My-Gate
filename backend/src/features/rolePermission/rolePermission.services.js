@@ -177,7 +177,7 @@ export class RolePermissionService {
     // 1. Evict local
     this._evictLocal(sRoleId, sOrgId);
 
-    // 2. Evict Redis
+    // 2. Evict Redis and 3. Broadcast to cluster pods in parallel
     let redisPattern = null;
     if (sOrgId && sRoleId) {
       redisPattern = `rbac:perms:${sOrgId}:${sRoleId}`;
@@ -188,26 +188,25 @@ export class RolePermissionService {
     } else {
       redisPattern = `rbac:perms:*`;
     }
-    await this._delRedis(redisPattern);
 
+    const tasks = [this._delRedis(redisPattern)];
     if (sRoleId) {
-      await this._delRedis(`rbac:perms:system:${sRoleId}`);
+      tasks.push(this._delRedis(`rbac:perms:system:${sRoleId}`));
     }
-
-    // 3. Broadcast to cluster pods via messageBroker
-    if (broadcast) {
-      try {
-        if (messageBroker && typeof messageBroker.publishEvent === 'function') {
-          await messageBroker.publishEvent('rbac:cache:invalidate', {
+    if (broadcast && messageBroker && typeof messageBroker.publishEvent === 'function') {
+      tasks.push(
+        messageBroker
+          .publishEvent('rbac:cache:invalidate', {
             roleId: sRoleId,
             orgId: sOrgId,
             timestamp: Date.now(),
-          });
-        }
-      } catch (err) {
-        logger.warn(`[RolePermissionService] Failed to publish cache invalidation: ${err.message}`);
-      }
+          })
+          .catch((err) => {
+            logger.warn(`[RolePermissionService] Failed to publish cache invalidation: ${err.message}`);
+          })
+      );
     }
+    await Promise.all(tasks);
   }
 
   /**
@@ -368,18 +367,22 @@ export class RolePermissionService {
 
   async updateRolePermissions(roleId, permissionIds, session = null) {
     await rolePermissionRepository.deleteByRoleId(roleId, session);
-    await this.clearCache(roleId);
 
+    let result = [];
     if (permissionIds && permissionIds.length > 0) {
       const records = permissionIds.map((permissionId) => ({
         roleId,
         permissionId,
       }));
-      const result = await rolePermissionRepository.bulkCreate(records, session);
-      await this.clearCache(roleId);
-      return result;
+      result = await rolePermissionRepository.bulkCreate(records, session);
     }
-    return [];
+
+    // When running inside a caller-managed transaction, the caller invalidates cache
+    // after commitTransaction() so concurrent reads cannot re-cache uncommitted state.
+    if (!session) {
+      await this.clearCache(roleId);
+    }
+    return result;
   }
 }
 

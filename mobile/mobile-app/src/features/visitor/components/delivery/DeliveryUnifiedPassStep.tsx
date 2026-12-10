@@ -13,6 +13,9 @@ import { DatePicker } from '@/components/common/DatePicker';
 import { TimePicker } from '@/components/common/TimePicker';
 import { toLocalDateKey } from '../../utils/localDate';
 import { useTranslation } from '@/src/utils/i18n';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
+import { resolveProviderOptions, getAllowedDeliveryDropOffs } from '../../utils/configuredProviders';
+import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
 
 export interface DeliveryUnifiedPassStepProps {
   selectedPartner: string;
@@ -62,8 +65,34 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
 }) => {
   const formContentStyle = useFormContentStyle();
   const { t } = useTranslation();
+  const { user: sessionUser } = useAuth();
+  const user = useLiveVisitorConfig(sessionUser);
+  // The role's configured Delivery partners; the full built-in list only when none were configured.
+  const partnerOptions = React.useMemo(
+    () =>
+      resolveProviderOptions(user, 'delivery', MOCK_DELIVERY_PARTNERS, (id, label) => ({
+        id,
+        label,
+        color: '#6b7280',
+      })),
+    [user]
+  );
+  // A default or earlier pick that the role no longer allows must not stay selected.
+  React.useEffect(() => {
+    if (partnerOptions.length > 0 && !partnerOptions.some((p) => p.id === selectedPartner)) {
+      onSelectPartner(partnerOptions[0].id);
+    }
+  }, [partnerOptions, selectedPartner, onSelectPartner]);
   const validityDuration = validityData.validityDuration || 'ONE_HOUR';
+  const allowedDropOffs = React.useMemo(() => getAllowedDeliveryDropOffs(user), [user]);
   const deliveryAction = detailsData.deliveryAction || 'DOORSTEP';
+  // A choice the role no longer offers must not stay selected.
+  React.useEffect(() => {
+    if (!allowedDropOffs.includes(deliveryAction as any)) {
+      onDetailsChange({ ...detailsData, deliveryAction: allowedDropOffs[0] });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allowedDropOffs, deliveryAction]);
 
   return (
     <KeyboardAwareScrollView
@@ -101,7 +130,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
         </View>
 
         <View className="flex-row flex-wrap gap-2">
-          {MOCK_DELIVERY_PARTNERS.map((partner) => {
+          {partnerOptions.map((partner) => {
             const isSelected = selectedPartner === partner.id;
             return (
               <PressableScale
@@ -170,7 +199,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
               desc: 'Keep at security desk',
               icon: Shield,
             },
-          ].map((action) => {
+          ].filter((action) => allowedDropOffs.includes(action.id as any)).map((action) => {
             const isSelected = deliveryAction === action.id;
             const IconComp = action.icon;
             return (

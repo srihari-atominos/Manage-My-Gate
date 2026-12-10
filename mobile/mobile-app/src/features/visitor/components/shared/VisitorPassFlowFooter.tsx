@@ -45,6 +45,8 @@ export const VisitorPassFlowFooter: React.FC<VisitorPassFlowFooterProps> = ({
           <ArrowLeft size={16} className="text-foreground shrink-0" />
           <Text
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
             className="font-semibold text-foreground text-sm"
           >
             {t('back', 'Back')}

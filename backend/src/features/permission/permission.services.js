@@ -1,9 +1,28 @@
 import permissionRepository from './permission.repository.js';
 import HttpError from '../../utils/httpError.utils.js';
 
+const CATALOG_TTL_MS = 5 * 60 * 1000;
+
 export class PermissionService {
+  constructor() {
+    this._allCache = null;
+    this._allCacheExpiresAt = 0;
+  }
+
+  _invalidateAllCache() {
+    this._allCache = null;
+    this._allCacheExpiresAt = 0;
+  }
+
   async getAllPermissions() {
-    return await permissionRepository.findAll();
+    const now = Date.now();
+    if (this._allCache && now < this._allCacheExpiresAt) {
+      return this._allCache;
+    }
+    const list = await permissionRepository.findAll();
+    this._allCache = list;
+    this._allCacheExpiresAt = now + CATALOG_TTL_MS;
+    return list;
   }
 
   async getPermissionById(id) {
@@ -25,11 +44,15 @@ export class PermissionService {
       throw new HttpError(400, `Permission '${name}' already exists.`);
     }
     permissionData.name = name;
-    return await permissionRepository.create(permissionData);
+    const created = await permissionRepository.create(permissionData);
+    this._invalidateAllCache();
+    return created;
   }
 
   async upsertPermission(feature, action) {
-    return await permissionRepository.upsert(feature, action);
+    const upserted = await permissionRepository.upsert(feature, action);
+    this._invalidateAllCache();
+    return upserted;
   }
 }
 

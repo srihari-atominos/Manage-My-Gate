@@ -35,6 +35,48 @@ const publicDocumentLimiter = rateLimit({
   message: { success: false, message: 'Too many requests, please try again later.' }
 });
 
+const clientErrorLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  store: createRateLimitStore('client-error'),
+  passOnStoreError: true,
+  keyGenerator: (req) => `client-error:${req.ip}`,
+  validate: { xForwardedForHeader: false, default: true, keyGeneratorIpFallback: false },
+  message: { success: false, message: 'Too many reports.' },
+});
+
+const clip = (value, max) => (typeof value === 'string' ? value.slice(0, max) : undefined);
+
+/**
+ * Crash reports from the mobile and web apps, so a crash is seen in the server logs the moment it
+ * happens instead of when a client phones in. No personal data is accepted: message, stack, screen
+ * and app/device version only.
+ */
+router.post('/client-errors', clientErrorLimiter, async (req, res) => {
+  const body = req.body || {};
+  const report = {
+    message: clip(body.message, 500) || 'Unknown client error',
+    stack: clip(body.stack, 4000),
+    screen: clip(body.screen, 200),
+    platform: clip(body.platform, 20),
+    appVersion: clip(body.appVersion, 40),
+    buildNumber: clip(String(body.buildNumber ?? ''), 20),
+    osVersion: clip(String(body.osVersion ?? ''), 40),
+    fatal: body.fatal === true,
+    source: clip(body.source, 40),
+    correlationId: req.correlationId || req.headers['x-correlation-id'],
+  };
+  const logger = (await import('../utils/logger.utils.js')).default;
+  logger[report.fatal ? 'error' : 'warn']('[ClientError] app crash/error reported', report);
+  res.status(202).json({ success: true, message: 'Report received' });
+});
+
+/** Lets the apps show a planned-maintenance notice before any call fails. */
+router.get('/status', async (req, res) => {
+  const { getMaintenanceState } = await import('../middlewares/maintenance.middleware.js');
+  res.status(200).json({ success: true, data: { maintenance: getMaintenanceState() } });
+});
+
 router.get('/health', async (req, res) => {
   try {
     const mongoose = (await import('mongoose')).default;
@@ -204,7 +246,7 @@ export const buildInvoiceHtml = (checkoutInfo) => {
   <div class="invoice-card">
     <div class="inv-header">
       <div>
-        <div class="brand">🏢 Nahom Platform</div>
+        <div class="brand">Nahom Platform</div>
         <div style="font-size: 13px; color: #64748b; margin-top: 4px;">Gated Community & Property Management SaaS</div>
       </div>
       <div style="text-align: right;">
@@ -229,7 +271,7 @@ export const buildInvoiceHtml = (checkoutInfo) => {
       </div>
       <div>
         <div class="inv-meta-label">Payment Status & Txn Ref</div>
-        <div><span class="badge">${isPaid ? '✓ PAID / VERIFIED' : 'PENDING'}</span></div>
+        <div><span class="badge">${isPaid ? 'PAID / VERIFIED' : 'PENDING'}</span></div>
         <div style="font-size: 11px; font-family: monospace; color: #475569; margin-top: 6px;">Ref: ${txnId}</div>
       </div>
     </div>

@@ -55,6 +55,16 @@ docker build \
   ./frontend
 echo "Frontend image built successfully as ${IMAGE_NAME}-frontend:${TAG}."
 
+# 3b. Build Face Recognition AI Image (nahom-face-service:prd1.0)
+echo -e "\n[3b/4] Building Face Recognition Service Image (${IMAGE_NAME}-face-service:${TAG})..."
+docker build \
+  -t "${IMAGE_NAME}-face-service:${TAG}" \
+  -t "${IMAGE_NAME}-face-service:latest" \
+  -t "${REGISTRY}/manage-my-gate-face-service:${TAG}" \
+  -t "${REGISTRY}/manage-my-gate-face-service:latest" \
+  ./face-service
+echo "Face recognition image built successfully as ${IMAGE_NAME}-face-service:${TAG}."
+
 # 4. Push Images
 if [ "${SKIP_PUSH}" = "true" ] || [ "${SKIP_PUSH}" = "1" ]; then
     echo -e "\n[4/4] Skipping push step (SKIP_PUSH=${SKIP_PUSH})."
@@ -63,13 +73,16 @@ else
     if [ -n "${REGISTRY}" ]; then
         docker push "${REGISTRY}/manage-my-gate-server:${TAG}"
         docker push "${REGISTRY}/manage-my-gate-client:${TAG}"
+        docker push "${REGISTRY}/manage-my-gate-face-service:${TAG}"
     fi
     docker push "${IMAGE_NAME}:${TAG}" || true
     docker push "${IMAGE_NAME}-frontend:${TAG}" || true
+    docker push "${IMAGE_NAME}-face-service:${TAG}" || true
 fi
 
 echo -e "\n=========================================================="
 echo "  SUCCESS: Docker production images ready!"
-echo "  - Backend:  ${IMAGE_NAME}:${TAG}"
-echo "  - Frontend: ${IMAGE_NAME}-frontend:${TAG}"
+echo "  - Backend:      ${IMAGE_NAME}:${TAG}"
+echo "  - Frontend:     ${IMAGE_NAME}-frontend:${TAG}"
+echo "  - Face Service: ${IMAGE_NAME}-face-service:${TAG}"
 echo "=========================================================="

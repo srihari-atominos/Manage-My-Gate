@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, TouchableOpacity, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -40,6 +40,8 @@ import { switchWorkspaceContextThunk } from '@/src/features/auth/store/authSlice
 import { useFocusEffect } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useTranslation } from '@/src/utils/i18n';
+import { stopGuardSosAlarm } from '@/src/features/sos/services/sosAlarmService';
+import { setAlarmMuted } from '@/src/features/sos/store/sosSlice';
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -54,6 +56,18 @@ export default function NotificationsScreen() {
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [successToastMessage, setSuccessToastMessage] = useState<string | null>(null);
+  const [toastState, setToastState] = useState<{ message: string; variant: 'success' | 'neutral' } | null>(null);
+  const toastTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = useCallback((message: string, variant: 'success' | 'neutral' = 'success') => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    setToastState({ message, variant });
+    toastTimerRef.current = setTimeout(() => {
+      setToastState(null);
+    }, 3000);
+  }, []);
 
   // Invitation Modal State
   const [selectedInviteNotification, setSelectedInviteNotification] = useState<NotificationItemData | null>(null);
@@ -66,18 +80,10 @@ export default function NotificationsScreen() {
     loading,
     fetchNotifications,
     markAsRead,
+    markAsUnread,
     markAllAsRead,
     deleteNotification,
   } = useNotifications();
-
-  useFocusEffect(
-    useCallback(() => {
-      // Auto-clear notification badge when the screen is focused
-      if (unreadCount > 0) {
-        markAllAsRead();
-      }
-    }, [unreadCount, markAllAsRead])
-  );
 
   const blurActiveElement = useCallback(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
@@ -175,11 +181,42 @@ export default function NotificationsScreen() {
     [router]
   );
 
+  const unreadCountRef = React.useRef(unreadCount);
+  unreadCountRef.current = unreadCount;
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (unreadCountRef.current > 0) {
+          markAllAsRead();
+        }
+      };
+    }, [markAllAsRead])
+  );
+
+  useEffect(() => {
+    stopGuardSosAlarm();
+    dispatch(setAlarmMuted(true));
+  }, [dispatch]);
+
   const handleNotificationPress = (notification: NotificationItemData) => {
     blurActiveElement();
     const id = notification.id || notification._id;
     if (id && !notification.isRead) {
       markAsRead(id);
+    }
+
+    const meta: any = notification.metadata || {};
+    if (
+      meta.type === 'SOS_ALERT' ||
+      meta.sosAlertId ||
+      String(notification.actionUrl || '').includes('/sos')
+    ) {
+      stopGuardSosAlarm();
+      dispatch(setAlarmMuted(true));
+      const sosId = String(meta.sosAlertId || meta.entityId || '').trim();
+      router.push((sosId ? `/(resident)/sos/${encodeURIComponent(sosId)}` : '/(resident)/sos') as any);
+      return;
     }
 
     // Intercept invitation notifications to show community details and accept/reject modal
@@ -463,13 +500,14 @@ export default function NotificationsScreen() {
 
   return (
     <>
-      {/* Success Toast - positioned absolutely above bottom navigation */}
-      {successToastMessage && (
+      {/* Feedback Toast - positioned absolutely above bottom navigation */}
+      {toastState && (
         <View className="absolute bottom-24 left-4 right-4 z-[999] elevation-5">
           <SuccessToast
-            message={successToastMessage}
-            visible={!!successToastMessage}
-            onDismiss={() => setSuccessToastMessage(null)}
+            message={toastState.message}
+            variant={toastState.variant}
+            visible={!!toastState}
+            onDismiss={() => setToastState(null)}
             duration={3000}
           />
         </View>
@@ -486,7 +524,6 @@ export default function NotificationsScreen() {
         }
         iconName="Bell"
         showBackButton={true}
-        collapsibleHeader={false}
         headerRight={
           <Button
             size="sm"
@@ -544,10 +581,10 @@ export default function NotificationsScreen() {
                     if (selectedIds.size === 0) return;
                     const ids = Array.from(selectedIds);
                     ids.forEach(id => markAsRead(id));
-                    setSuccessToastMessage(
-                      t('notifications_marked_read', '{count} marked as read.', { count: ids.length })
+                    showToast(
+                      t('notifications_marked_read', '{count} marked as read.', { count: ids.length }),
+                      'success'
                     );
-                    setTimeout(() => setSuccessToastMessage(null), 3000);
                     setIsSelectionMode(false);
                     setSelectedIds(new Set());
                   }}
@@ -573,10 +610,10 @@ export default function NotificationsScreen() {
                       }
                     }
                     if (successCount > 0) {
-                      setSuccessToastMessage(
-                        t('notifications_deleted', '{count} notifications deleted.', { count: successCount })
+                      showToast(
+                        t('notifications_deleted', '{count} notifications deleted.', { count: successCount }),
+                        'neutral'
                       );
-                      setTimeout(() => setSuccessToastMessage(null), 3000);
                     }
                     setIsSelectionMode(false);
                     setSelectedIds(new Set());

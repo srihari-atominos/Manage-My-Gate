@@ -103,7 +103,16 @@ export class AmenityResourceRepository {
    * Paginated list query with total count via $facet aggregation pipeline.
    * @param {Object} params
    */
-  async findWithPagination({ orgId, facilityId, isActive, isSerializedAsset, page = 1, limit = 10 }) {
+  /**
+   * True when the facility has ever had a resource, deleted ones included. Used so a default item is
+   * provisioned once only and never brought back after an admin deliberately deleted it.
+   */
+  async existsAnyForFacility(facilityId, orgId, session) {
+    const found = await AmenityResource.exists({ facilityId, orgId }).session(getValidSession(session));
+    return Boolean(found);
+  }
+
+  async findWithPagination({ orgId, facilityId, isActive, isSerializedAsset, resourceType, page = 1, limit = 10 }) {
     const match = {
       orgId: new mongoose.Types.ObjectId(orgId),
       isDeleted: { $ne: true },
@@ -112,6 +121,7 @@ export class AmenityResourceRepository {
     if (facilityId) match.facilityId = new mongoose.Types.ObjectId(facilityId);
     if (typeof isActive === 'boolean') match.isActive = isActive;
     if (typeof isSerializedAsset === 'boolean') match.isSerializedAsset = isSerializedAsset;
+    if (resourceType) match.resourceType = resourceType;
 
     const skip = (page - 1) * limit;
 

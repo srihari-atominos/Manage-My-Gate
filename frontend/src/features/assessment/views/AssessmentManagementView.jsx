@@ -21,7 +21,7 @@ export const AssessmentManagementView = () => {
           size="sm"
           onClick={() => setEmailTemplatesOpen(true)}
         >
-          ✉️ Resident Email Templates
+Resident Email Templates
         </CButton>
       </div>
       <p className="text-body-secondary small mt-n3 mb-4">

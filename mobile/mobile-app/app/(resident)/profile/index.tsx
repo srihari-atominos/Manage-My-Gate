@@ -5,6 +5,7 @@ import { View, ScrollView, Modal, Pressable, Alert, Platform } from 'react-nativ
 import { useRouter } from '@/src/utils/safeRouter';
 import { useDispatch } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
+import { ListCard } from '@/components/ui/ListCard';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
@@ -17,6 +18,7 @@ import { SuccessToast } from '@/components/feedback/SuccessToast';
 import { SheetGrabHandle } from '@/components/ui/SheetGrabHandle';
 import { ProfileHeaderCard, ContactChangeWizardModal, LocationPickerModal } from '@/src/features/profile/components';
 import { RoleSwitchModal, OrgSwitchModal, AssignmentSwitchModal, VillaSwitchModal } from '@/components/navigation';
+import { MyUnitDetailsModal } from '@/src/features/villa/components/MyUnitDetailsModal';
 import { useProfile } from '@/src/features/profile/hooks/useProfile';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import authService from '@/src/features/auth/services/authService';
@@ -93,6 +95,7 @@ export default function ProfileScreen() {
     setAssignmentModalOpen,
   } = useProfile();
   const { scrollHandlerProps } = useBottomNavScroll();
+  const [myUnitDetailsOpen, setMyUnitDetailsOpen] = useState(false);
 
   // Profile editable fields
   const [name, setName] = useState('');
@@ -1271,6 +1274,13 @@ export default function ProfileScreen() {
         onClose={() => setVillaModalOpen(false)}
         activeVilla={dynamicUnit}
         onSelectVilla={() => {}}
+      />
+
+      {/* Self-Service Read-Only Unit Details & Members Modal */}
+      <MyUnitDetailsModal
+        visible={myUnitDetailsOpen}
+        onClose={() => setMyUnitDetailsOpen(false)}
+        activeUnitNumber={dynamicUnit}
       />
 
       {/* Assignment Switch Modal */}

@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { successHaptic, warningHaptic, errorHaptic } from '@/lib/feedback';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -187,6 +189,13 @@ export function PaymentResultHeroCard({
     remainingDue,
     defaultVariant: isChecking ? 'info' : statusVariant,
   });
+
+  // Vibrate once per outcome: success for a paid invoice, a nudge for a failed / rejected payment
+  useEffect(() => {
+    if (isPaid) successHaptic();
+    else if (isFailed || isRejected) errorHaptic();
+    else if (isPartial) warningHaptic();
+  }, [isPaid, isFailed, isRejected, isPartial]);
 
   return (
     <View

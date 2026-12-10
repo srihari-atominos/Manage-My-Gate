@@ -255,20 +255,20 @@ export class PlatformPaymentService {
                   <p style="color: #64748b; margin: 5px 0 0 0; font-size: 14px;">Gated Community & Property Management Platform</p>
                 </div>
                 
-                <h3 style="color: #0f172a; margin-top: 20px;">🎉 Your Organization Account is Ready!</h3>
+                <h3 style="color: #0f172a; margin-top: 20px;">Your Organization Account is Ready!</h3>
                 <p style="color: #334155; font-size: 15px; line-height: 1.5;">Dear Admin,</p>
                 <p style="color: #334155; font-size: 15px; line-height: 1.5;">Your organization <strong>${name}</strong> has been successfully registered and provisioned on Nahom platform.</p>
                 
                 <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px; margin: 20px 0;">
-                  <h4 style="margin: 0 0 10px 0; color: #1e293b;">🔑 Organization Account Login Credentials:</h4>
+                  <h4 style="margin: 0 0 10px 0; color: #1e293b;">Organization Account Login Credentials:</h4>
                   <p style="margin: 6px 0; font-size: 14px; color: #334155;"><strong>Organization Name:</strong> ${name}</p>
                   <p style="margin: 6px 0; font-size: 14px; color: #334155;"><strong>User Name (Email):</strong> ${email}</p>
                   <p style="margin: 6px 0; font-size: 14px; color: #334155;"><strong>Default Password:</strong> <code style="background-color: #e2e8f0; padding: 2px 6px; border-radius: 4px;">Nahom@2026</code></p>
                 </div>
 
                 <div style="text-align: center; margin: 25px 0;">
-                  <a href="${appUrl}/#/set-password?email=${encodeURIComponent(email)}&org=${encodeURIComponent(name)}" style="background-color: #10b981; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block; margin-right: 10px;">🔐 Set Password & Access Organization</a>
-                  <a href="${paymentLink}" style="background-color: #2563eb; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">💳 Complete Payment (₹${(amount || 186300).toLocaleString()})</a>
+                  <a href="${appUrl}/#/set-password?email=${encodeURIComponent(email)}&org=${encodeURIComponent(name)}" style="background-color: #10b981; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block; margin-right: 10px;">Set Password & Access Organization</a>
+                  <a href="${paymentLink}" style="background-color: #2563eb; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">Complete Payment (₹${(amount || 186300).toLocaleString()})</a>
                 </div>
 
                 <p style="color: #64748b; font-size: 13px; line-height: 1.4; border-top: 1px solid #e2e8f0; padding-top: 15px;">
@@ -321,11 +321,13 @@ export class PlatformPaymentService {
     const envPort = parseInt(process.env.SYSTEM_SMTP_PORT || process.env.SMTP_PORT || '587', 10);
     const envUser = process.env.SYSTEM_SMTP_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
     const envPass = process.env.SYSTEM_SMTP_PASS || process.env.SMTP_PASS || process.env.GMAIL_PASS;
+    const envFrom = process.env.SYSTEM_SMTP_FROM || process.env.SMTP_FROM || '';
 
     let host = envHost;
     let port = envPort;
     let authUsername = envUser;
     let authPassword = envPass;
+    let fromEmail = envFrom;
 
     if (smtpIntegration && smtpIntegration.credentials && smtpIntegration.credentials.length > 0) {
       const getCred = (key) => {
@@ -336,7 +338,10 @@ export class PlatformPaymentService {
       port = parseInt(getCred('port') || envPort, 10);
       authUsername = getCred('authUsername') || envUser;
       authPassword = getCred('authPassword') || envPass;
+      fromEmail = getCred('fromEmail') || envFrom;
     }
+
+    const senderEmail = (fromEmail && fromEmail.trim()) || authUsername;
 
     if (host && port && authUsername && authPassword) {
       try {
@@ -347,7 +352,7 @@ export class PlatformPaymentService {
           auth: { user: authUsername, pass: authPassword },
         });
         await transporter.sendMail({
-          from: `"${smtpIntegration?.accountLabel || 'Nahom'}" <${authUsername}>`,
+          from: `"${smtpIntegration?.accountLabel || 'Nahom'}" <${senderEmail}>`,
           to: recipientEmail,
           subject: `Payment Reminder: Pending Invoice for ${orgName}`,
           html: `
@@ -357,18 +362,18 @@ export class PlatformPaymentService {
                 <p style="color: #64748b; margin: 5px 0 0 0; font-size: 14px;">Gated Community & Property Management Platform</p>
               </div>
               
-              <h3 style="color: #0f172a; margin-top: 20px;">💳 Gentle Payment Reminder</h3>
+              <h3 style="color: #0f172a; margin-top: 20px;">Gentle Payment Reminder</h3>
               <p style="color: #334155; font-size: 15px; line-height: 1.5;">Dear ${clientName},</p>
               <p style="color: #334155; font-size: 15px; line-height: 1.5;">This is a friendly reminder regarding your pending payment for <strong>${orgName}</strong>.</p>
               
               <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px; margin: 20px 0;">
-                <h4 style="margin: 0 0 10px 0; color: #1e293b;">📋 Payment Details:</h4>
+                <h4 style="margin: 0 0 10px 0; color: #1e293b;">Payment Details:</h4>
                 <p style="margin: 6px 0; font-size: 14px; color: #334155;"><strong>Organization:</strong> ${orgName}</p>
                 <p style="margin: 6px 0; font-size: 14px; color: #334155;"><strong>Outstanding Amount:</strong> ₹${parseFloat(amountVal).toLocaleString('en-IN')} INR</p>
               </div>
 
               <div style="text-align: center; margin: 25px 0;">
-                <a href="${linkToUse}" style="background-color: #2563eb; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">💳 Complete Payment Now</a>
+                <a href="${linkToUse}" style="background-color: #2563eb; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">Complete Payment Now</a>
               </div>
 
               <p style="color: #64748b; font-size: 13px; line-height: 1.4; border-top: 1px solid #e2e8f0; padding-top: 15px;">
@@ -411,18 +416,18 @@ export class PlatformPaymentService {
                     <p style="color: #64748b; margin: 5px 0 0 0; font-size: 14px;">Gated Community & Property Management Platform</p>
                   </div>
                   
-                  <h3 style="color: #0f172a; margin-top: 20px;">💳 Gentle Payment Reminder</h3>
+                  <h3 style="color: #0f172a; margin-top: 20px;">Gentle Payment Reminder</h3>
                   <p style="color: #334155; font-size: 15px; line-height: 1.5;">Dear ${clientName},</p>
                   <p style="color: #334155; font-size: 15px; line-height: 1.5;">This is a friendly reminder regarding your pending payment for <strong>${orgName}</strong>.</p>
                   
                   <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px; margin: 20px 0;">
-                    <h4 style="margin: 0 0 10px 0; color: #1e293b;">📋 Payment Details:</h4>
+                    <h4 style="margin: 0 0 10px 0; color: #1e293b;">Payment Details:</h4>
                     <p style="margin: 6px 0; font-size: 14px; color: #334155;"><strong>Organization:</strong> ${orgName}</p>
                     <p style="margin: 6px 0; font-size: 14px; color: #334155;"><strong>Outstanding Amount:</strong> ₹${parseFloat(amountVal).toLocaleString('en-IN')} INR</p>
                   </div>
 
                   <div style="text-align: center; margin: 25px 0;">
-                    <a href="${linkToUse}" style="background-color: #2563eb; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">💳 Complete Payment Now</a>
+                    <a href="${linkToUse}" style="background-color: #2563eb; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">Complete Payment Now</a>
                   </div>
 
                   <p style="color: #64748b; font-size: 13px; line-height: 1.4; border-top: 1px solid #e2e8f0; padding-top: 15px;">
@@ -445,7 +450,7 @@ export class PlatformPaymentService {
 
     if (!sent) {
       console.log(`\n======================================================`);
-      console.log(`📧 SIMULATED PAYMENT REMINDER EMAIL to [${recipientEmail}]:`);
+      console.log(`SIMULATED PAYMENT REMINDER EMAIL to [${recipientEmail}]:`);
       console.log(`Subject: Payment Reminder: Pending Invoice for ${orgName}`);
       console.log(`Dear ${clientName},`);
       console.log(`Outstanding Amount: ₹${parseFloat(amountVal).toLocaleString('en-IN')} INR`);
@@ -878,11 +883,13 @@ export class PlatformPaymentService {
     const envPort = parseInt(process.env.SYSTEM_SMTP_PORT || process.env.SMTP_PORT || '587', 10);
     const envUser = process.env.SYSTEM_SMTP_USER || process.env.SMTP_USER || process.env.GMAIL_USER;
     const envPass = process.env.SYSTEM_SMTP_PASS || process.env.SMTP_PASS || process.env.GMAIL_PASS;
+    const envFrom = process.env.SYSTEM_SMTP_FROM || process.env.SMTP_FROM || '';
 
     let host = envHost;
     let port = envPort;
     let authUsername = envUser;
     let authPassword = envPass;
+    let fromEmail = envFrom;
 
     if (smtpIntegration && smtpIntegration.credentials && smtpIntegration.credentials.length > 0) {
       const getCred = (key) => {
@@ -893,7 +900,10 @@ export class PlatformPaymentService {
       port = parseInt(getCred('port') || envPort, 10);
       authUsername = getCred('authUsername') || envUser;
       authPassword = getCred('authPassword') || envPass;
+      fromEmail = getCred('fromEmail') || envFrom;
     }
+
+    const senderEmail = (fromEmail && fromEmail.trim()) || authUsername;
 
     const appOrigin = process.env.CLIENT_URL || 'http://localhost:3004';
     const { issueAccountSetupToken } = await import('../auth/accountSetupToken.js');
@@ -914,7 +924,7 @@ export class PlatformPaymentService {
         });
 
         await transporter.sendMail({
-          from: `"${smtpIntegration?.accountLabel || 'Nahom'}" <${authUsername}>`,
+          from: `"${smtpIntegration?.accountLabel || 'Nahom'}" <${senderEmail}>`,
           to: recipientEmail,
           subject: `Welcome to Nahom - Workspace Activated (${orgName})`,
           html: `
@@ -925,21 +935,21 @@ export class PlatformPaymentService {
               </div>
               
               <div style="text-align: center; margin: 20px 0;">
-                <span style="font-size: 48px; color: #10b981;">🎉</span>
+                <span style="font-size: 48px; color: #10b981;"></span>
                 <h3 style="color: #0f172a; margin: 10px 0;">Workspace Activated & Provisioned!</h3>
                 <p style="color: #334155; font-size: 15px; line-height: 1.5;">Dear ${clientName},</p>
                 <p style="color: #334155; font-size: 15px; line-height: 1.5;">Thank you! Your payment of <strong>₹${parseFloat(totalPaidAmount).toLocaleString('en-IN')} INR</strong> for <strong>${orgName}</strong> has been received and verified.</p>
               </div>
 
               <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 20px; margin: 25px 0;">
-                <h4 style="margin: 0 0 12px 0; color: #1e293b; font-size: 16px;">🔐 Your Login Credentials & Workspace Details:</h4>
+                <h4 style="margin: 0 0 12px 0; color: #1e293b; font-size: 16px;">Your Login Credentials & Workspace Details:</h4>
                 <p style="margin: 8px 0; font-size: 14px; color: #334155;"><strong>Login Email:</strong> <span style="font-family: monospace; color: #2563eb;">${recipientEmail}</span></p>
                 <p style="margin: 8px 0; font-size: 14px; color: #334155;"><strong>Organization:</strong> ${orgName}</p>
                 <p style="margin: 8px 0; font-size: 14px; color: #334155;"><strong>Active Modules:</strong> Quotes, Orders, Invoices, Subscriptions, Provisioning</p>
               </div>
 
               <div style="text-align: center; margin: 30px 0;">
-                <a href="${setPasswordUrl}" style="background-color: #2563eb; color: #ffffff; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">🔑 Click Here to Set Password & Access Workspace</a>
+                <a href="${setPasswordUrl}" style="background-color: #2563eb; color: #ffffff; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Click Here to Set Password & Access Workspace</a>
               </div>
 
               <p style="color: #64748b; font-size: 13px; text-align: center;">

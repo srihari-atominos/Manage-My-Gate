@@ -14,6 +14,10 @@ interface StaffCameraCaptureModalProps {
   visible: boolean;
   onClose: () => void;
   onCaptured: (photo: StaffPhotoFile) => void;
+  /** Header text; defaults to "Staff Photo". */
+  title?: string;
+  /** Guidance shown under the face frame. */
+  hintText?: string;
 }
 
 // Square, modest resolution: plenty for recognising a face, and always far below the 2 MB server limit.
@@ -28,7 +32,7 @@ const ON_CAMERA = '#ffffff';
  * is taken with one tap, previewed, and only then accepted. The result is centre-cropped to a square and
  * compressed on the device before upload.
  */
-export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = ({ visible, onClose, onCaptured }) => {
+export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = ({ visible, onClose, onCaptured, title, hintText }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -149,7 +153,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
             }}
           />
           <Text className="mt-4 px-6 text-center text-xs font-semibold text-white/90">
-            {t('staff_photo_frame_hint', 'Centre the face in the oval, with good light')}
+            {hintText || t('staff_photo_frame_hint', 'Centre the face in the oval, with good light')}
           </Text>
         </View>
       </View>
@@ -172,7 +176,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
           >
             <X size={20} color={ON_CAMERA} />
           </Pressable>
-          <Text accessibilityRole="header" className="text-base font-bold text-white">{t('staff_photo', 'Staff Photo')}</Text>
+          <Text accessibilityRole="header" className="text-base font-bold text-white">{title || t('staff_photo', 'Staff Photo')}</Text>
           {!preview && permission?.granted ? (
             <Pressable
               onPress={() => {

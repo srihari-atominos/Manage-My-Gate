@@ -52,10 +52,10 @@ export const deletePoll = async (pollId, orgId, session = null) => {
 
 const buildSortStage = (sortParam) => {
   switch (sortParam) {
-    case 'oldest': return { createdAt: 1 };
-    case 'endingSoon': return { endDate: 1 };
+    case 'oldest': return { isPinned: -1, createdAt: 1 };
+    case 'endingSoon': return { isPinned: -1, endDate: 1 };
     case 'latest':
-    default: return { createdAt: -1 };
+    default: return { isPinned: -1, createdAt: -1 };
   }
 };
 

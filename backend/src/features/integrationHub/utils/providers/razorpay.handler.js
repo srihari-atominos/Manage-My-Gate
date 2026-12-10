@@ -29,7 +29,7 @@ export async function verify(credentials) {
       if (process.env.NODE_ENV === 'production') {
         throw new Error('Invalid Razorpay Key ID or Key Secret credentials.');
       } else {
-        console.warn('⚠️ [DEV MODE] Invalid Razorpay credentials detected, but bypassing validation for local testing.');
+        console.warn('[DEV MODE] Invalid Razorpay credentials detected, but bypassing validation for local testing.');
       }
     }
   } catch (error) {

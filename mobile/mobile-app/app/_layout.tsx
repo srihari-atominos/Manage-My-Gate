@@ -1,3 +1,4 @@
+import { useShakeToSos } from '@/src/features/sos/hooks/useShakeToSos';
 import '@/src/utils/passiveEventHelper';
 import '@/src/utils/consoleFilter';
 import '@/src/utils/cryptoPolyfill';
@@ -77,16 +78,24 @@ import { AppLoader } from '@/components/ui/AppLoader';
 import { NetworkRecoveryProvider } from '@/src/features/network/NetworkRecoveryProvider';
 import { BottomNavScrollProvider } from '@/components/navigation/BottomNavScrollContext';
 import { installLocalizedAlertTranslation } from '@/src/utils/alertUtils';
+import { configureCrashReporter, installGlobalCrashHandler, reportCrash } from '@/src/services/crashReporter';
+import { getApiBaseUrl } from '@/src/services/apiClient';
+import { useOfflineQueueSync } from '@/src/hooks/useOfflineQueueSync';
 import { hasActiveCommunity, resolveHomeRoute, SIGNED_IN_AUTH_ROUTES } from '@/src/features/auth/utils/landing';
 import { brand, palette } from '@/lib/theme/tokens';
 
 installLocalizedAlertTranslation();
+configureCrashReporter(getApiBaseUrl);
+installGlobalCrashHandler();
 
 // Prevent splash screen from auto-hiding before asset loading is complete
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
   const supportEmail = useSupportEmail();
+  useEffect(() => {
+    reportCrash(error, { source: 'root', fatal: true });
+  }, [error]);
   const handleContactDev = () => {
     void openSupportMail(
       'Nahom App Crash Report',
@@ -149,12 +158,16 @@ function AuthRouteGuard() {
 
   // Initialize global real-time Socket.io engine
   useGlobalAppSocket();
+  // Send actions saved while offline (e.g. complaints) once the connection is back
+  useOfflineQueueSync();
 
   // Check and apply EAS Over-The-Air (OTA) updates automatically
   useAutoUpdate();
 
   // Initialize and listen to device push notifications
   usePushNotifications();
+  // Shake the phone to open the SOS countdown (opt-in, Settings)
+  useShakeToSos();
 
   // Phone numbers typed without a country code default to the community country
   useEffect(() => {
@@ -258,6 +271,7 @@ function AuthRouteGuard() {
     }
 
     if (!isAuthenticated && !inAuthGroup) {
+      let cancelled = false;
       // Billing email links (/billing/invoice/<id>): return there after login.
       if (pathname?.startsWith('/billing/invoice/')) {
         dispatch(setPendingRoute(pathname));
@@ -265,6 +279,7 @@ function AuthRouteGuard() {
       // Check for deferred handoff or invitation token from Google Play Install Referrer on first launch
       getDeferredHandoffContext()
         .then((context) => {
+          if (cancelled) return;
           if (context) {
             if (context.type === 'handoff') {
               replaceOnce(`/invite/handoff/${context.value}` as any);
@@ -279,8 +294,12 @@ function AuthRouteGuard() {
           }
         })
         .catch(() => {
+          if (cancelled) return;
           replaceOnce('/(auth)/login');
         });
+      return () => {
+        cancelled = true;
+      };
     } else if (isAuthenticated) {
       if (!hasOrg) {
         if (!isSignedInAuthRoute) {
@@ -288,7 +307,7 @@ function AuthRouteGuard() {
         }
       } else if (inAuthGroup && !isSignedInAuthRoute) {
           if (pendingRoute) dispatch(clearPendingRoute());
-          replaceOnce('/(resident)');
+          replaceOnce('/(resident)/dashboard');
         } else if (pendingRoute) {
           console.log('[AuthRouteGuard] Navigating to pending notification destination:', pendingRoute);
           dispatch(clearPendingRoute());

@@ -81,3 +81,45 @@ if (fs.existsSync(expoNotifWarnFile)) {
     }
   }
 }
+
+// 3. Patch react-native-css-interop web useColorScheme to subscribe in useEffect instead of during render
+// Prevents "Can't perform a React state update on a component that hasn't mounted yet" in React 19
+const webUseColorSchemeFile = path.resolve(__dirname, '../node_modules/react-native-css-interop/dist/runtime/web/useColorScheme.js');
+if (fs.existsSync(webUseColorSchemeFile)) {
+  const content = fs.readFileSync(webUseColorSchemeFile, 'utf8');
+
+  if (content.includes('/* PATCHED_WEB_USE_COLOR_SCHEME */')) {
+    console.log(`[patch] Already patched: ${webUseColorSchemeFile}`);
+  } else {
+    const safeWebUseColorScheme = `/* PATCHED_WEB_USE_COLOR_SCHEME */
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.useColorScheme = useColorScheme;
+const react_1 = require("react");
+const color_scheme_1 = require("./color-scheme");
+const observable_1 = require("../observable");
+function useColorScheme() {
+    const [colorSchemeValue, setColorSchemeValue] = (0, react_1.useState)(() => color_scheme_1.colorScheme.get());
+    (0, react_1.useEffect)(() => {
+        const effect = {
+            run: () => setColorSchemeValue(color_scheme_1.colorScheme.get(effect)),
+            dependencies: new Set(),
+        };
+        const current = color_scheme_1.colorScheme.get(effect);
+        setColorSchemeValue((prev) => (Object.is(prev, current) ? prev : current));
+        return () => {
+            (0, observable_1.cleanupEffect)(effect);
+        };
+    }, []);
+    return {
+        colorScheme: colorSchemeValue,
+        setColorScheme: color_scheme_1.colorScheme.set,
+        toggleColorScheme: color_scheme_1.colorScheme.toggle,
+    };
+}
+//# sourceMappingURL=useColorScheme.js.map
+`;
+    fs.writeFileSync(webUseColorSchemeFile, safeWebUseColorScheme, 'utf8');
+    console.log(`[patch] Successfully patched ${webUseColorSchemeFile}`);
+  }
+}

@@ -60,7 +60,7 @@ export const GlobalGateApprovalModal = () => {
       backdrop="static"
     >
       <CModalHeader closeButton>
-        <CModalTitle className="fw-bold text-primary">🔔 Incoming Gate Request</CModalTitle>
+        <CModalTitle className="fw-bold text-primary">Incoming Gate Request</CModalTitle>
       </CModalHeader>
       <CModalBody className="py-4">
         <div className="d-flex align-items-center gap-3 mb-4">
@@ -108,7 +108,7 @@ export const GlobalGateApprovalModal = () => {
           onClick={() => handleAction('REJECT')}
           style={{ minWidth: '120px' }}
         >
-          ✖ Deny Entry
+Deny Entry
         </CButton>
         <CButton
           color="success"
@@ -116,7 +116,7 @@ export const GlobalGateApprovalModal = () => {
           onClick={() => handleAction('APPROVE')}
           style={{ minWidth: '120px' }}
         >
-          ✔ Approve Entry
+Approve Entry
         </CButton>
       </CModalFooter>
     </CModal>

@@ -1,12 +1,52 @@
 import villaService from './villa.services.js';
 import ExcelJS from 'exceljs';
 
+const UNIT_ADMIN_PERMISSIONS = new Set([
+  '*',
+  'villas:create',
+  'villas:update',
+  'villas:delete',
+  'visitor:guard',
+  'visitor:admin',
+  'staff:manage',
+  'staff:assign_unit',
+  'billing:assessments',
+  'billing:billing_hub',
+  'amenities:master',
+  'amenities:booking_queue',
+  'complaints:complaint_management',
+]);
+
+export const getResidentScopeUserId = (req) => {
+  if (req.tenant?.isPlatform === true || req.user?.isPlatform === true) {
+    return null;
+  }
+  const permissions = req.tenant?.permissions || req.user?.permissions || [];
+  const hasAdminUnitAccess = Array.isArray(permissions) && permissions.some((p) => UNIT_ADMIN_PERMISSIONS.has(p));
+  if (hasAdminUnitAccess) {
+    return null;
+  }
+  const userRole = String(req.tenant?.role || req.user?.roleName || req.user?.role || '').toLowerCase();
+  const roleScope = String(req.user?.roleScope || '').toUpperCase();
+  const isResidentScoped =
+    roleScope === 'UNIT' ||
+    userRole.includes('resident') ||
+    userRole.includes('tenant') ||
+    userRole.includes('owner') ||
+    userRole.includes('family');
+  if (!isResidentScoped) {
+    return null;
+  }
+  return req.user?._id || req.user?.id || null;
+};
+
 export class VillaController {
   async getAll(req, res, next) {
     try {
       const orgId = req.tenant.orgId;
       const page = parseInt(req.query.page, 10) || 1;
       const limit = parseInt(req.query.limit, 10) || 12;
+      const residentUserId = getResidentScopeUserId(req);
 
       // Extract filters & sorting
       const filters = {};
@@ -32,8 +72,34 @@ export class VillaController {
         filters.sortOrder = req.query.sortOrder.trim();
       }
 
-      const { data, pagination } = await villaService.getUnitsPaginated({ orgId, page, limit, ...filters });
+      const { data, pagination } = await villaService.getUnitsPaginated({ orgId, page, limit, residentUserId, ...filters });
       res.success({ data, pagination }, 'Units retrieved successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Self-service endpoint: returns only units associated with the authenticated user,
+   * without requiring admin villas:read permission.
+   */
+  async getMyUnits(req, res, next) {
+    try {
+      const orgId = req.tenant.orgId;
+      const residentUserId = req.user?._id || req.user?.id;
+      if (!residentUserId) {
+        return res.success(
+          { data: [], pagination: { currentPage: 1, totalPages: 1, totalRecords: 0 } },
+          'My units retrieved successfully'
+        );
+      }
+      const { data, pagination } = await villaService.getUnitsPaginated({
+        orgId,
+        page: 1,
+        limit: 50,
+        residentUserId,
+      });
+      res.success({ data, pagination }, 'My units retrieved successfully');
     } catch (error) {
       next(error);
     }
@@ -46,7 +112,8 @@ export class VillaController {
   async getBlocks(req, res, next) {
     try {
       const orgId = req.tenant.orgId;
-      const blocks = await villaService.getDistinctBlocks(orgId);
+      const residentUserId = getResidentScopeUserId(req);
+      const blocks = await villaService.getDistinctBlocks(orgId, residentUserId);
       res.success(blocks, 'Distinct blocks retrieved successfully');
     } catch (error) {
       next(error);
@@ -59,15 +126,17 @@ export class VillaController {
       const orgId = req.tenant.orgId;
       const villaDetails = await villaService.getVillaDetailsWithResidents(id, orgId);
 
-      // Cross-unit security check for residents (bug-006, bug-007)
-      const userRole = req.user?.roleName || req.user?.role || '';
-      if (userRole.toLowerCase().includes('resident') || userRole.toLowerCase().includes('tenant') || userRole.toLowerCase().includes('family')) {
-        const userIdStr = String(req.user._id || req.user.id);
+      // Cross-unit security check for residents
+      const residentUserId = getResidentScopeUserId(req);
+      if (residentUserId) {
+        const userIdStr = String(residentUserId);
         const isOwner = String(villaDetails.villa?.ownerId) === userIdStr;
         const isPrimary = String(villaDetails.villa?.primaryResidentId) === userIdStr;
         const isResident = (villaDetails.residents || []).some(r => String(r.id) === userIdStr);
+        const membershipUnitIds = await villaService.getResidentUnitIds(residentUserId, orgId);
+        const isMembershipUnit = membershipUnitIds.includes(String(villaDetails.villa?._id || id));
 
-        if (!isOwner && !isPrimary && !isResident) {
+        if (!isOwner && !isPrimary && !isResident && !isMembershipUnit) {
           return res.status(403).json({
             success: false,
             message: 'Access denied. You can only view details of your own assigned unit.'
@@ -156,7 +225,8 @@ export class VillaController {
   async getStats(req, res, next) {
     try {
       const orgId = req.tenant.orgId;
-      const stats = await villaService.getVillaStats(orgId);
+      const residentUserId = getResidentScopeUserId(req);
+      const stats = await villaService.getVillaStats(orgId, null, residentUserId);
       res.success(stats, 'Unit stats retrieved successfully');
     } catch (error) {
       next(error);
@@ -309,7 +379,8 @@ export class VillaController {
 
     try {
       const orgId = req.tenant.orgId;
-      const { data } = await villaService.getUnitsPaginated({ orgId, page: 1, limit: 10000 });
+      const residentUserId = getResidentScopeUserId(req);
+      const { data } = await villaService.getUnitsPaginated({ orgId, page: 1, limit: 10000, residentUserId });
 
       const headers = ['Unit Number', 'Block / Tower', 'Floor', 'Unit Type', 'Status', 'Floor Area (Sq Ft)', 'Created At'];
       const escapeCSV = (arr) => arr.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(',');

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Modal, KeyboardAvoidingView, Platform } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { Amenity, MaintenanceTask } from '../../store/amenitySlice';
 import { MaintenanceFlowHeader } from './MaintenanceFlowHeader';
 import { MaintenanceStepIndicator, MaintenanceStepItem } from './MaintenanceStepIndicator';
@@ -18,6 +19,33 @@ export interface MaintenanceWizardProps {
   initialAmenityId?: string | null;
   loading?: boolean;
 }
+
+const formatLocalYmd = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const getDefaultUpcomingWindow = (now = new Date()): { dateStr: string; startTime: string; endTime: string } => {
+  const nextHour = now.getHours() + 1;
+  if (nextHour >= 23) {
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return { dateStr: formatLocalYmd(tomorrow), startTime: '09:00', endTime: '10:00' };
+  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return {
+    dateStr: formatLocalYmd(now),
+    startTime: `${pad(nextHour)}:00`,
+    endTime: `${pad(nextHour + 1)}:00`,
+  };
+};
+
+const normalizeHm = (hm: string): string | null => {
+  const match = String(hm || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return null;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+};
 
 const WIZARD_STEPS: MaintenanceStepItem[] = [
   { key: 'scope', title: 'Scope & Type', subtitle: 'Define maintenance purpose & assigned staff' },
@@ -71,7 +99,7 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
         (amenities.length > 0 ? amenities[0]._id : '');
       setAmenityId(targetId);
 
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const defaults = getDefaultUpcomingWindow();
 
       if (initialData) {
         setTitle(initialData.title || initialData.reason || '');
@@ -79,10 +107,10 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
         setAssignedStaff(initialData.assignedStaff || 'Facilities Team');
         setDescription(initialData.description || '');
         setIsRecurring(Boolean(initialData.isRecurring || initialData.recurringSeriesId));
-        setStartDate(initialData.startDate || todayStr);
-        setEndDate(initialData.endDate || initialData.startDate || todayStr);
-        setStartTime(initialData.startTime || '00:00');
-        setEndTime(initialData.endTime || '17:00');
+        setStartDate(initialData.startDate || defaults.dateStr);
+        setEndDate(initialData.endDate || initialData.startDate || defaults.dateStr);
+        setStartTime(initialData.startTime || defaults.startTime);
+        setEndTime(initialData.endTime || defaults.endTime);
         setAutoCancelBookings(initialData.autoCancelBookings !== false);
         const initOccurrences = (initialData as any)?.occurrenceCount;
         if (initOccurrences && initOccurrences < 50) {
@@ -98,10 +126,10 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
         setAssignedStaff('Facilities Team');
         setDescription('');
         setIsRecurring(false);
-        setStartDate(todayStr);
-        setEndDate(todayStr);
-        setStartTime('00:00');
-        setEndTime('17:00');
+        setStartDate(defaults.dateStr);
+        setEndDate(defaults.dateStr);
+        setStartTime(defaults.startTime);
+        setEndTime(defaults.endTime);
         setFrequency('WEEKLY');
         setInterval(1);
         setOccurrenceCount(8);
@@ -137,6 +165,31 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
     if (index === 1) {
       if (!startDate) {
         setStepError('Please select a start date');
+        return false;
+      }
+      const normStart = normalizeHm(startTime);
+      const normEnd = normalizeHm(endTime);
+      if (!normStart || !normEnd) {
+        setStepError('Please select valid start and end times');
+        return false;
+      }
+      const effectiveEndDate = isRecurring ? startDate : endDate || startDate;
+      if (!isRecurring && effectiveEndDate < startDate) {
+        setStepError('End date cannot be earlier than start date');
+        return false;
+      }
+      const startDt = new Date(`${startDate}T${normStart}:00`);
+      const endDt = new Date(`${effectiveEndDate}T${normEnd}:00`);
+      if (isNaN(startDt.getTime()) || isNaN(endDt.getTime())) {
+        setStepError('Please select a valid maintenance date and time');
+        return false;
+      }
+      if (endDt <= startDt) {
+        setStepError('End time must be later than start time');
+        return false;
+      }
+      if (startDt.getTime() < Date.now() - 2 * 60 * 1000) {
+        setStepError('Maintenance start time cannot be in the past');
         return false;
       }
     }
@@ -233,6 +286,12 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
 
         {/* Wizard Step Body */}
         <View className="flex-1 px-4 pt-2">
+          {stepError ? (
+            <View className="mb-2.5 rounded-xl bg-destructive/10 border border-destructive/30 px-3.5 py-2.5">
+              <Text className="text-xs font-semibold text-destructive">{stepError}</Text>
+            </View>
+          ) : null}
+
           {currentStep.key === 'scope' && (
             <MaintenanceScopeStep
               amenities={amenities}

@@ -57,6 +57,13 @@ export const notificationService = {
     return innerData as NotificationItemData;
   },
 
+  async markAsUnread(id: string): Promise<NotificationItemData> {
+    const response = await apiClient.patch(`/notifications/${id}/unread`);
+    const body = response && (response as any).success !== undefined ? response : (response as any)?.data;
+    const innerData = body?.data || body;
+    return innerData as NotificationItemData;
+  },
+
   async markAllAsRead(): Promise<{ matchedCount: number; modifiedCount: number }> {
     const response = await apiClient.patch('/notifications/read-all');
     const body = response && (response as any).success !== undefined ? response : (response as any)?.data;

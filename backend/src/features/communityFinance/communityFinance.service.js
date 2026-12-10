@@ -154,6 +154,11 @@ export const validateTransactionFilters = (query = {}) => {
       throw new HttpError(400, 'status is not supported.');
     }
   }
+  ['minAmount', 'maxAmount'].forEach((key) => {
+    if (query[key] !== undefined && (!Number.isFinite(Number(query[key])) || Number(query[key]) < 0)) {
+      throw new HttpError(400, `${key} must be a non-negative number.`);
+    }
+  });
   if (query.includeLiabilities !== undefined && query.includeLiabilities !== 'true' && query.includeLiabilities !== 'false') {
     throw new HttpError(400, 'includeLiabilities must be a boolean string.');
   }
@@ -1349,6 +1354,12 @@ class CommunityFinanceService {
       },
     };
 
+    // Amount range ("above 5000", "under 2000"). Compared on the absolute value shown to the admin.
+    const amountRange = {};
+    if (cleanQuery.minAmount !== undefined) amountRange.$gte = Number(cleanQuery.minAmount);
+    if (cleanQuery.maxAmount !== undefined) amountRange.$lte = Number(cleanQuery.maxAmount);
+    const amountStages = Object.keys(amountRange).length ? [{ $match: { amount: amountRange } }] : [];
+
     const facetStage = isExport
       ? {
           $facet: {
@@ -1383,6 +1394,7 @@ class CommunityFinanceService {
         { $unwind: { path: '$invoiceDoc', preserveNullAndEmptyArrays: true } },
         ...(paymentSearchMatch ? [{ $match: paymentSearchMatch }] : []),
         paymentProjection,
+        ...amountStages,
         { $sort: { date: -1, _id: -1 } },
         facetStage,
       ]);
@@ -1415,6 +1427,7 @@ class CommunityFinanceService {
               },
             ]
           : []),
+        ...amountStages,
         { $sort: { date: -1, _id: -1 } },
         facetStage,
       ]);
@@ -1453,7 +1466,8 @@ class CommunityFinanceService {
                 },
               ]
             : []),
-          { $sort: { date: -1, _id: -1 } },
+          ...amountStages,
+        { $sort: { date: -1, _id: -1 } },
           facetStage,
         ]);
       } else {
@@ -1504,7 +1518,8 @@ class CommunityFinanceService {
                 },
               ]
             : []),
-          { $sort: { date: -1, _id: -1 } },
+          ...amountStages,
+        { $sort: { date: -1, _id: -1 } },
           facetStage,
         ]);
       }
@@ -1572,6 +1587,7 @@ class CommunityFinanceService {
     const format = assertExportFormat(query.format);
     const dataset = await this._loadExportDataset(orgId, query, meta);
     const report = buildExportReport(dataset.transactions, query, dataset.meta);
+    if (meta?.duesSection) report.duesSection = meta.duesSection; // optional extra section (monthly report)
     const fileName = exportFileName(format, query, dataset.meta);
 
     let buffer;

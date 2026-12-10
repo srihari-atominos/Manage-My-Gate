@@ -18,6 +18,7 @@ import {
 } from 'lucide-react-native';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
 import { NotificationItemData } from '@/src/features/notification/services/notificationService';
+import { NotificationCard } from '@/src/features/notification/components/NotificationCard';
 import { mapActionUrlToMobileRoute } from '@/src/features/notification/utils/notificationNavigation';
 import { cn } from '../../lib/utils';
 import { useTranslation } from '@/src/utils/i18n';

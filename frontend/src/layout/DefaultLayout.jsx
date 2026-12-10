@@ -164,7 +164,7 @@ const DefaultLayout = () => {
                     marginBottom: '20px',
                   }}
                 >
-                  ⚠️
+
                 </div>
                 <h2
                   style={{
@@ -251,7 +251,7 @@ const DefaultLayout = () => {
                 >
                   {isRenewing
                     ? 'Processing Renewal...'
-                    : '💳 Renew Subscription Now & Restore Access'}
+                    : 'Renew Subscription Now & Restore Access'}
                 </button>
               </div>
             </div>

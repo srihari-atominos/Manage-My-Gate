@@ -79,6 +79,12 @@ export const useDirectoryMessaging = () => {
     return localized.default;
   }, [selectedMember, t]);
 
+  // Stable identities: screens list these in effect dependencies.
+  const loadConversations = useCallback(() => dispatch(fetchConversations()), [dispatch]);
+  const loadMessages = useCallback((convId: string) => dispatch(fetchMessages(convId)), [dispatch]);
+  const markRead = useCallback((convId: string) => dispatch(markConversationRead(convId)), [dispatch]);
+  const clearActiveConversation = useCallback(() => dispatch(setActiveConversation(null)), [dispatch]);
+
   return {
     conversations,
     activeConversation,
@@ -93,10 +99,10 @@ export const useDirectoryMessaging = () => {
     onSendQuickMessage: handleSendQuickMessage,
     onOpenConversation: handleOpenConversation,
     quickOptions: getQuickOptions(),
-    loadConversations: () => dispatch(fetchConversations()),
-    loadMessages: (convId: string) => dispatch(fetchMessages(convId)),
-    markRead: (convId: string) => dispatch(markConversationRead(convId)),
-    clearActiveConversation: () => dispatch(setActiveConversation(null)),
+    loadConversations,
+    loadMessages,
+    markRead,
+    clearActiveConversation,
   };
 };
 

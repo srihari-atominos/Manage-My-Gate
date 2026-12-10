@@ -158,6 +158,9 @@ export function useResidentAmenities(initialArchetype?: AmenityArchetype) {
     [loadResources]
   );
 
+  // Stable identity: screens list this in effect dependencies.
+  const clearError = useCallback(() => setError(null), []);
+
   // Pagination triggers
   const handleLoadMore = useCallback(() => {
     if (!loading && pagination.currentPage < pagination.totalPages) {
@@ -206,7 +209,7 @@ export function useResidentAmenities(initialArchetype?: AmenityArchetype) {
     checkAvailability,
     handleLoadMore,
     handleRefresh,
-    clearError: () => setError(null),
+    clearError,
   };
 }
 

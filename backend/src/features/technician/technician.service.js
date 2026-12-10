@@ -300,7 +300,7 @@ class TechnicianService {
     if (technician.roleId) {
       const roleService = (await import('../role/role.services.js')).default;
       const role = await roleService.getRoleById(technician.roleId);
-      if (!isStaffRoleScope(role.roleScope)) {
+      if (role && !isStaffRoleScope(role.roleScope)) {
         throw new HttpError(403, 'Staff Portal is available only to Community Staff and Unit Staff roles.');
       }
     }
