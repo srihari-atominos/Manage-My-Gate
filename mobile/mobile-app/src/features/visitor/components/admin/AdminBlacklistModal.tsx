@@ -57,7 +57,11 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
       return;
     }
     
-    if (phone && phone.trim() && !validatePhone(phone).isValid) {
+    if (!phone || !phone.trim()) {
+      setError(t('phone_required_for_blacklist', 'Phone number is required to blacklist a visitor.'));
+      return;
+    }
+    if (!validatePhone(phone).isValid) {
       setError(t('enter_valid_phone_number', 'Enter a valid phone number for the selected country.'));
       return;
     }
@@ -127,7 +131,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                 />
 
                 <PhoneInput
-                  label={t('phone_number', 'Phone Number')}
+                  label={`${t('phone_number', 'Phone Number')} *`}
                   value={phone}
                   onChangeText={setPhone}
                   onFocus={revealFocusedField}

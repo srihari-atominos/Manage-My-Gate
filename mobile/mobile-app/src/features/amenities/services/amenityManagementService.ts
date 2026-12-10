@@ -75,6 +75,20 @@ export interface ApiDailySlot {
   maxCapacity?: number;
 }
 
+export interface ApiWaitlistEntry {
+  id: string;
+  _id: string;
+  facilityId: string;
+  facilityName?: string;
+  windowLabel?: string;
+  startDateTime: string;
+  endDateTime: string;
+  status: 'WAITING' | 'OFFERED' | 'CLAIMED' | 'EXPIRED' | 'CANCELLED';
+  /** Place in line (1 = next), only while WAITING. */
+  position: number | null;
+  offerExpiresAt?: string | null;
+}
+
 export const getAmenityV2Url = (endpointPath: string): string => {
   const rawBase = (typeof getApiBaseUrl === 'function' ? getApiBaseUrl() : '') || apiClient.defaults.baseURL || '';
   const cleanHost = rawBase.replace(/\/api(\/v1)?\/?$/, '').replace(/\/+$/, '');
@@ -257,7 +271,9 @@ export const amenityManagementService = {
     requestedQuantity?: number;
     headcount?: number;
     quantity?: number;
-  }): Promise<ApiResponse<{ slots: ApiDailySlot[] }>> {
+    /** Also return fully booked times (`fullSlots`) that a resident can join the waiting list for. */
+    includeFull?: boolean;
+  }): Promise<ApiResponse<{ slots: ApiDailySlot[]; fullSlots?: ApiDailySlot[] }>> {
     const query = new URLSearchParams();
     query.append('facilityId', params.facilityId);
     query.append('date', params.date);
@@ -265,9 +281,38 @@ export const amenityManagementService = {
     if (params.requestedQuantity) query.append('requestedQuantity', String(params.requestedQuantity));
     if (params.headcount) query.append('headcount', String(params.headcount));
     if (params.quantity) query.append('quantity', String(params.quantity));
+    if (params.includeFull) query.append('includeFull', 'true');
 
     const url = getAmenityV2Url(`/availability/daily-slots?${query.toString()}`);
-    const response = await apiClient.get<ApiResponse<{ slots: ApiDailySlot[] }>>(url);
+    const response = await apiClient.get<ApiResponse<{ slots: ApiDailySlot[]; fullSlots?: ApiDailySlot[] }>>(url);
+    return extractEnvelope(response);
+  },
+
+  // ==========================================
+  // Waiting list (/waitlist)
+  // ==========================================
+  async joinWaitlist(payload: {
+    facilityId: string;
+    resourceId?: string;
+    startDateTime: string;
+    endDateTime: string;
+    headcount?: number;
+    quantity?: number;
+  }): Promise<ApiResponse<ApiWaitlistEntry>> {
+    const url = getAmenityV2Url('/waitlist');
+    const response = await apiClient.post<ApiResponse<ApiWaitlistEntry>>(url, payload);
+    return extractEnvelope(response);
+  },
+
+  async getMyWaitlist(): Promise<ApiResponse<ApiWaitlistEntry[]>> {
+    const url = getAmenityV2Url('/waitlist/mine');
+    const response = await apiClient.get<ApiResponse<ApiWaitlistEntry[]>>(url);
+    return extractEnvelope(response);
+  },
+
+  async leaveWaitlist(id: string): Promise<ApiResponse<{ left: boolean }>> {
+    const url = getAmenityV2Url(`/waitlist/${id}`);
+    const response = await apiClient.delete<ApiResponse<{ left: boolean }>>(url);
     return extractEnvelope(response);
   },
 

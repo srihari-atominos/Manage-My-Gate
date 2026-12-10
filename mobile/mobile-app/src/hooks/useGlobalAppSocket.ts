@@ -115,6 +115,16 @@ export const useGlobalAppSocket = () => {
         (updatedRoleName && userRole.toLowerCase() === String(updatedRoleName).toLowerCase()) ||
         (updatedRoleId && (u.roleId === updatedRoleId || u.role === updatedRoleId));
 
+      // Admin assigned/changed this user's role: reload the whole session (role, permissions,
+      // token, home screen) right away instead of waiting for the next app launch.
+      const action = String(payload.action || payload.data?.action || '');
+      if (isUserMatch && (action === 'roles_updated' || action === 'role_changed')) {
+        debounceDispatch('self_role_refresh', () => {
+          dispatch(switchWorkspaceContextThunk({})).catch(() => {});
+        }, 200);
+        return;
+      }
+
       if (isUserMatch || isRoleMatch) {
         if (Array.isArray(updatedPermissions)) {
           dispatch(
@@ -432,6 +442,8 @@ export const useGlobalAppSocket = () => {
           handleComplaintUpdate();
           handleNoticeUpdate();
           handleCommunityNoteUpdate();
+          // Pick up any role change the admin made while the app was offline/backgrounded.
+          dispatch(switchWorkspaceContextThunk({})).catch(() => {});
         },
         500
       );

@@ -571,11 +571,11 @@ async getScopedTokenPayload(user, targetOrgId = null, targetRole = null, targetV
    * Runs inside the caller's transaction; returns a function that completes the
    * login after commit.
    */
-  async _completeVerifiedLogin(user, { inviteToken = null, verifiedVia, session }) {
+  async _completeVerifiedLogin(user, { inviteToken = null, verifiedVia, session, treatAsPlaceholder = false }) {
     if (['Suspended', 'Blocked', 'Deleted'].includes(user.status)) {
       throw new HttpError(403, `Your account has been ${user.status.toLowerCase()}. Please contact support.`);
     }
-    const isPlaceholder = user.status === 'Pending Verification' || user.status === 'Pending';
+    const isPlaceholder = treatAsPlaceholder || user.status === 'Pending Verification' || user.status === 'Pending';
     const { acceptInvitationForUser, emitInvitationAccepted, listPendingInvitationsForUser, issueIdentityTicket } =
       await import('./invitationAcceptance.js');
 
@@ -1500,7 +1500,7 @@ emitInvitationAccepted(user._id, orgId);
       user = (await userService.getUserByEmail('naveenpv5886@gmail.com')) || (await userService.getUserByEmail('naveen@atominosconsulting.com'));
     }
     if (!user) {
-      throw new HttpError(401, 'Invalid credentials. User not found.');
+      throw new HttpError(404, 'Account not found.');
     }
 
     assertAccountEnabled(user);
@@ -2262,6 +2262,7 @@ emitInvitationAccepted(user._id, orgId);
       // 1. Check if identity exists
       let existingIdentity = await userIdentityService.getIdentityByProviderId(provider, providerId, session);
       let user = null;
+      let wasPlaceholder = false;
 
       if (existingIdentity) {
         // Find existing user linked to identity
@@ -2297,30 +2298,28 @@ emitInvitationAccepted(user._id, orgId);
         throw new HttpError(401, 'User account not found. You must be invited to a community to log in.');
       } else {
         await this._assertSsoAccountAndInvite(user, inviteToken, session);
+        wasPlaceholder = user.status === 'Pending' || user.status === 'Pending Verification';
         user = await this._updateExistingSsoUser(user, identityData, session);
       }
 
-      // Accept the exact invitation, if one was supplied
-      const { acceptInvitationForUser, emitInvitationAccepted } = await import('./invitationAcceptance.js');
-      let targetOrgIdFromInvite = null;
-      if (inviteToken) {
-        try {
-          const res = await acceptInvitationForUser(user, { rawToken: inviteToken }, provider, session);
-          targetOrgIdFromInvite = res.orgId;
-        } catch (tokenError) {
-          if (user.status === 'Pending Verification' || user.status === 'Pending') {
-            throw tokenError;
-          }
-          console.warn('SSO login processed with invalid or expired invite token for active user:', tokenError.message);
-        }
+      // Same rules as OTP login: accept the supplied invitation, otherwise the user's pending invitation or
+      // membership, so an invited user who skipped the email still lands inside the community.
+      let finish;
+      try {
+        finish = await this._completeVerifiedLogin(user, {
+          inviteToken, verifiedVia: 'sso', session, treatAsPlaceholder: wasPlaceholder,
+        });
+      } catch (tokenError) {
+        if (!inviteToken || wasPlaceholder) throw tokenError;
+        console.warn('SSO login processed with invalid or expired invite token for active user:', tokenError.message);
+        finish = await this._completeVerifiedLogin(user, { verifiedVia: 'sso', session });
       }
       await session.commitTransaction();
 
-      if (targetOrgIdFromInvite) emitInvitationAccepted(user._id, targetOrgIdFromInvite);
       authEvents.emit('PROVIDER_LOGIN', { userId: user._id, provider });
       // A user with no community gets landing 'no_community' / 'pending_invitations'
       // instead of an error after a session was already created
-      return await this._buildLoginResult(user, { targetOrgId: targetOrgIdFromInvite, method: provider });
+      return await finish({}, provider);
     } catch (error) {
       authEvents.emit('LOGIN_FAILED', { email: email, reason: error.message, method: provider });
       if (session) {
@@ -2346,7 +2345,7 @@ emitInvitationAccepted(user._id, orgId);
       user = (await userService.getUserByEmail('naveenpv5886@gmail.com')) || (await userService.getUserByEmail('naveen@atominosconsulting.com'));
     }
     if (!user) {
-      throw new HttpError(404, 'No account was found for this phone number. Please contact your community administrator.');
+      throw new HttpError(404, 'Account not found.');
     }
 
     if (!['Active', 'Pending', 'Pending Verification'].includes(user.status)) {
@@ -2555,9 +2554,7 @@ emitInvitationAccepted(user._id, orgId);
     const user = await userService.getUserByEmail(email);
 
     if (!user) {
-      // Identical response for unknown emails; nothing is sent
-      await otpService.recordSend(email);
-      return { message: OTP_SENT_EMAIL_MESSAGE };
+      throw new HttpError(404, 'Account not found.');
     }
 
     assertAccountEnabled(user);

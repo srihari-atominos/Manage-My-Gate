@@ -33,7 +33,7 @@ export class AvailabilityController {
   async getDailySlots(req, res, next) {
     try {
       const orgId = req.tenant.orgId;
-      const { facilityId, resourceId, date, requestedQuantity, headcount, quantity } = req.query;
+      const { facilityId, resourceId, date, requestedQuantity, headcount, quantity, includeFull } = req.query;
 
       const result = await availabilityService.getDailySlots({
         orgId,
@@ -43,6 +43,7 @@ export class AvailabilityController {
         requestedQuantity: Number(requestedQuantity) || 1,
         headcount: headcount !== undefined ? Number(headcount) : undefined,
         quantity: quantity !== undefined ? Number(quantity) : undefined,
+        includeFull: includeFull === 'true' || includeFull === '1',
       });
 
       return res.success(result, 'Daily slots retrieved successfully');

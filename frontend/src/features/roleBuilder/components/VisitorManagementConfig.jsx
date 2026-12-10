@@ -27,7 +27,7 @@ export const DEFAULT_VISITOR_CONFIG = {
     guestPass: true,
     groupVisit: true,
     cabAuto: { enabled: true, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
-    delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'] },
+    delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'], dropOffOptions: { doorstep: true, leaveAtGate: true } },
     serviceStaff: true,
   },
   communityPass: {
@@ -35,7 +35,7 @@ export const DEFAULT_VISITOR_CONFIG = {
     guestPass: true,
     groupVisit: true,
     cabAuto: { enabled: true, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
-    delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'] },
+    delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'], dropOffOptions: { doorstep: true, leaveAtGate: true } },
     serviceStaff: true,
   },
 }
@@ -197,6 +197,24 @@ const VisitorManagementConfig = ({
     setLastTypeWarning(null)
   }
 
+  // Doorstep delivery / Leave at security gate: at least one must stay on for a Delivery pass.
+  const handleToggleDropOff = (scopeKey, key, checked) => {
+    const currentScope = config[scopeKey]
+    const current = { doorstep: true, leaveAtGate: true, ...(currentScope.delivery?.dropOffOptions || {}) }
+    const other = key === 'doorstep' ? current.leaveAtGate : current.doorstep
+    if (!checked && !other) return
+    onChangeVisitorConfig({
+      ...config,
+      [scopeKey]: {
+        ...currentScope,
+        delivery: {
+          ...(currentScope.delivery || { enabled: true, providers: [] }),
+          dropOffOptions: { ...current, [key]: checked },
+        },
+      },
+    })
+  }
+
   const handleSaveProviders = (providers) => {
     const { passScope, providerType } = modalState
     const currentScope = config[passScope]
@@ -269,6 +287,27 @@ const VisitorManagementConfig = ({
               </CCol>
             )
           })}
+          {isEnabled && scopeData.delivery?.enabled && (
+            <CCol xs={12}>
+              <div className="border rounded px-2 py-1 bg-white">
+                <div className="small fw-semibold mb-1">Delivery drop-off options</div>
+                <div className="d-flex flex-wrap gap-3">
+                  {[
+                    { key: 'doorstep', label: 'Doorstep Delivery' },
+                    { key: 'leaveAtGate', label: 'Leave at Security Gate' },
+                  ].map((opt) => (
+                    <CFormCheck
+                      key={`${scopeKey}-drop-${opt.key}`}
+                      id={`visitor-${scopeKey}-drop-${opt.key}`}
+                      label={opt.label}
+                      checked={scopeData.delivery?.dropOffOptions?.[opt.key] !== false}
+                      onChange={(e) => handleToggleDropOff(scopeKey, opt.key, e.target.checked)}
+                    />
+                  ))}
+                </div>
+              </div>
+            </CCol>
+          )}
         </CRow>
         {lastTypeWarning === scopeKey && (
           <div className="text-warning small ps-3 pt-2">

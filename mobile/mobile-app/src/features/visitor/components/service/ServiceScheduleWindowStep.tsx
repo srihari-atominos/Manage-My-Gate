@@ -98,34 +98,59 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
         </View>
 
         <View className="flex-row flex-wrap gap-2">
-          {DURATION_PRESETS.map((p) => {
-            return (
-              <TouchableOpacity
-                key={p.id}
-                onPress={() => (p.days ? setDurationDays(p.days) : setEndDatePickerOpen(true))}
-                activeOpacity={0.7}
-                className="w-[31%] flex-grow min-h-[68px] py-2.5 px-1.5 rounded-xl border border-border bg-muted/20 items-center justify-center gap-1 active:bg-primary/10 active:border-primary"
-              >
-                <Text
-                  numberOfLines={2}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.85}
-                  className="text-xs font-semibold text-center text-foreground leading-tight"
-                >
-                  {p.label}
-                </Text>
-                <Text
-                  numberOfLines={2}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
-                  variant="muted"
-                  className="text-[10px] text-center leading-tight"
-                >
-                  {p.desc}
-                </Text>
-              </TouchableOpacity>
+          {(() => {
+            const start = dateRange.startDate ? new Date(dateRange.startDate).getTime() : NaN;
+            const end = dateRange.endDate ? new Date(dateRange.endDate).getTime() : NaN;
+            const diffDays =
+              !Number.isNaN(start) && !Number.isNaN(end)
+                ? Math.round((end - start) / (1000 * 60 * 60 * 24))
+                : null;
+            const hasPresetMatch = DURATION_PRESETS.some(
+              (preset) => preset.days !== null && preset.days === diffDays
             );
-          })}
+
+            return DURATION_PRESETS.map((p) => {
+              const isSelected =
+                p.days !== null ? p.days === diffDays : diffDays !== null && !hasPresetMatch;
+
+              return (
+                <TouchableOpacity
+                  key={p.id}
+                  onPress={() => (p.days ? setDurationDays(p.days) : setEndDatePickerOpen(true))}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  className={`w-[31%] flex-grow min-h-[68px] py-2.5 px-1.5 rounded-xl border items-center justify-center gap-1 ${
+                    isSelected
+                      ? 'bg-primary/10 border-primary'
+                      : 'border-border bg-muted/20 active:bg-primary/10 active:border-primary'
+                  }`}
+                >
+                  <Text
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                    className={`text-xs font-semibold text-center leading-tight ${
+                      isSelected ? 'text-primary' : 'text-foreground'
+                    }`}
+                  >
+                    {p.label}
+                  </Text>
+                  <Text
+                    numberOfLines={2}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
+                    variant={isSelected ? undefined : 'muted'}
+                    className={`text-[10px] text-center leading-tight ${
+                      isSelected ? 'text-primary/80 font-medium' : ''
+                    }`}
+                  >
+                    {p.desc}
+                  </Text>
+                </TouchableOpacity>
+              );
+            });
+          })()}
         </View>
       </View>
 

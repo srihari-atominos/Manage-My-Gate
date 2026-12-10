@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Modal, Pressable, ActivityIndicator, ScrollView, Platform, Linking } from 'react-native';
+import { View, Image, Modal, Pressable, ActivityIndicator, ScrollView, Platform, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import {
+  AlertTriangle,
   CameraOff,
   CheckCircle2,
   Image as ImageIcon,
@@ -28,6 +29,7 @@ import { useAutoFaceScan } from '@/src/features/staff/hooks/useAutoFaceScan';
 import type { FaceProbeOutcome } from '@/src/features/staff/hooks/useStaffFace';
 import visitorFaceService, { type GateFaceIdentifyResponse } from '../../services/visitorFaceService';
 import { prepareImageForUpload } from '@/src/utils/imageUpload';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import { useTranslation } from '@/src/utils/i18n';
 
@@ -563,6 +565,26 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
           )}
         </View>
 
+        {result?.blacklistWarning ? (
+          <View className="mx-4 mt-3 p-3 rounded-2xl border border-destructive bg-destructive/10 flex-row items-center">
+            {result.blacklistWarning.photoUrl ? (
+              <Image
+                source={{ uri: getImageUrl(result.blacklistWarning.photoUrl) }}
+                style={{ width: 56, height: 56, borderRadius: 12, marginRight: 12 }}
+              />
+            ) : (
+              <AlertTriangle size={28} color="#dc2626" style={{ marginRight: 12 }} />
+            )}
+            <View className="flex-1">
+              <Text className="text-sm font-bold text-destructive">
+                {t('blacklist_lookalike_warning', 'Resembles a restricted visitor - verify ID')}
+              </Text>
+              <Text className="text-xs text-foreground" numberOfLines={2}>
+                {result.blacklistWarning.name}: {result.blacklistWarning.reason}
+              </Text>
+            </View>
+          </View>
+        ) : null}
         <View className="flex-1">{renderBody()}</View>
 
         {!result && !staffDoneMsg ? (

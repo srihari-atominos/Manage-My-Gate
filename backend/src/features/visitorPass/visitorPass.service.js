@@ -13,6 +13,10 @@ export class VisitorPassService {
    * @returns {Promise<Object>} The created pass document.
    */
   async createPass(passData, session) {
+    await blacklistService.assertPhoneProvidedIfNameListed(passData.orgId, {
+      name: passData.visitorDetails?.name,
+      phone: passData.visitorDetails?.phone,
+    });
     const blacklistedVisitor = await blacklistService.checkMatch(passData.orgId, {
       name: passData.visitorDetails?.name,
       phone: passData.visitorDetails?.phone,
@@ -20,6 +24,12 @@ export class VisitorPassService {
       plate: passData.vehicleDetails?.number,
     });
     if (blacklistedVisitor) {
+      blacklistService.notifyBlockedAttempt(passData.orgId, {
+        entry: blacklistedVisitor,
+        visitorName: passData.visitorDetails?.name,
+        hostId: passData.createdById,
+        source: 'pass creation',
+      });
       throw new HttpError(403, 'This visitor cannot receive a pass because they are on the visitor blacklist.');
     }
 
@@ -154,6 +164,12 @@ export class VisitorPassService {
       plate: pass.vehicleDetails?.number
     });
     if (isBanned) {
+      blacklistService.notifyBlockedAttempt(pass.orgId, {
+        entry: isBanned,
+        visitorName: pass.visitorDetails?.name,
+        hostId: pass.createdById,
+        source: 'gate entry',
+      });
       throw new HttpError(403, `Visitor is blacklisted: ${isBanned.reason}`);
     }
 

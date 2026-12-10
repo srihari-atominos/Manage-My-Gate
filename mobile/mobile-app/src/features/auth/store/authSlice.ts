@@ -722,6 +722,23 @@ export const performLogout = createAsyncThunk(
       refreshToken = null;
     }
 
+    // Stop pushes for this phone while the session token still exists. Doing this after the
+    // token is cleared sends an unauthenticated request that the server rejects, leaving the
+    // phone registered to the logged-out user. Capped so a bad network cannot delay logout.
+    if (userId) {
+      try {
+        const pushToken = await deviceTokenService.getRegisteredToken(userId);
+        if (pushToken) {
+          await Promise.race([
+            deviceTokenService.unregisterToken(pushToken, userId),
+            new Promise((resolve) => setTimeout(resolve, 2500)),
+          ]);
+        }
+      } catch (_) {
+        // best effort cleanup
+      }
+    }
+
     // Immediately clear local storage and state for instant logout
     const clearStoragePromise = Promise.all([
       storage.removeItem('token'),
@@ -731,18 +748,8 @@ export const performLogout = createAsyncThunk(
     ]);
     dispatch(logout());
 
-    // Run remote push token unregister and backend logout API asynchronously in background
+    // Run the backend logout API asynchronously in background
     (async () => {
-      if (userId) {
-        try {
-          const pushToken = await storage.getItem(`registered_push_token_${userId}`);
-          if (pushToken) {
-            await deviceTokenService.unregisterToken(pushToken, userId);
-          }
-        } catch (_) {
-          // best effort background cleanup
-        }
-      }
       try {
         await authService.logoutApi(refreshToken);
       } catch (error) {

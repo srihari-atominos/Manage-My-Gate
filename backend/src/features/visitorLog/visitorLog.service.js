@@ -166,12 +166,23 @@ export class VisitorLogService {
       throw new HttpError(400, 'The selected resident is not active in this community.');
     }
     // Check Blacklist before initiating walk-in
+    await blacklistService.assertPhoneProvidedIfNameListed(walkInData.orgId, {
+      name: walkInData.snapshot?.visitorName,
+      phone: walkInData.snapshot?.phone,
+    });
     const isBanned = await blacklistService.checkMatch(walkInData.orgId, {
       name: walkInData.snapshot?.visitorName,
       phone: walkInData.snapshot?.phone,
+      idProofNumber: walkInData.snapshot?.idProofNumber,
       plate: walkInData.snapshot?.vehicleNumber
     });
     if (isBanned) {
+      blacklistService.notifyBlockedAttempt(walkInData.orgId, {
+        entry: isBanned,
+        visitorName: walkInData.snapshot?.visitorName,
+        hostId: walkInData.residentId,
+        source: 'walk-in',
+      });
       // The stored photo lets the guard confirm who matched before refusing entry.
       throw new HttpError(403, `Visitor is blacklisted: ${isBanned.reason}`, {
         code: 'VISITOR_BLACKLISTED',
@@ -421,6 +432,39 @@ export class VisitorLogService {
       scopedFilters.residentId = getActorId(actor);
     }
     return visitorLogRepository.findHistoryLogsByOrg(orgId, skip, limit, scopedFilters, session);
+  }
+
+  /**
+   * Gate timeline of one pass: every entry log for it with its step-by-step history
+   * (requested -> approved -> checked in -> checked out). Residents only see their own passes.
+   */
+  async getPassTimeline(orgId, passId, actor) {
+    assertVisitorPermission(['resident', 'gate', 'manager'], actor);
+    if (!mongoose.Types.ObjectId.isValid(passId)) throw new HttpError(400, 'Invalid pass id.');
+    const filter = { orgId, passId };
+    if (!isGateOperator(actor) && !isVisitorManager(actor)) {
+      filter.residentId = getActorId(actor);
+    }
+    const logs = await VisitorLog.find(filter)
+      .sort({ createdAt: 1 })
+      .limit(50)
+      .select('entryType logStatus gateName checkInTime checkOutTime actionHistory createdAt snapshot.visitorName')
+      .lean();
+    return logs.map((log) => ({
+      id: String(log._id),
+      entryType: log.entryType,
+      logStatus: log.logStatus,
+      gateName: log.gateName || null,
+      visitorName: log.snapshot?.visitorName || null,
+      checkInTime: log.checkInTime || null,
+      checkOutTime: log.checkOutTime || null,
+      steps: (log.actionHistory || []).map((a) => ({
+        action: a.action,
+        gateName: a.gateName || null,
+        reason: a.reason || null,
+        occurredAt: a.occurredAt,
+      })),
+    }));
   }
 
   /**

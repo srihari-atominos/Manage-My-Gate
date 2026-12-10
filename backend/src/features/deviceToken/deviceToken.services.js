@@ -27,6 +27,13 @@ export class DeviceTokenService {
       throw new HttpError(400, 'Valid pushToken string is required');
     }
 
+    // Expo Go / emulator builds register made-up placeholder tokens that can never receive a push.
+    // Ignore them instead of storing a dead record that later gets reported as an error.
+    if (/_DEV_TOKEN_NAHOM\]$/.test(pushToken.trim())) {
+      logger.info(`Ignored placeholder push token registration for user ${userId} (Platform: ${platform})`);
+      return { skipped: true, reason: 'placeholder_token' };
+    }
+
     const session = await mongoose.startSession();
     session.startTransaction();
     try {

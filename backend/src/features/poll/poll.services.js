@@ -213,6 +213,7 @@ export const createPoll = async (pollData) => {
       votingMode: pollData.votingMode || 'ONE_PER_USER',
       resultsVisibility: pollData.resultsVisibility || 'ALWAYS',
       isAnonymous: !!pollData.isAnonymous,
+      isPinned: pollData.isPinned === true || pollData.isPinned === 'true',
       quorumPercentage: typeof pollData.quorumPercentage === 'number' ? pollData.quorumPercentage : 0,
       outcome: 'PENDING'
     };

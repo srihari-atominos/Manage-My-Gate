@@ -4,10 +4,17 @@ import authService from '../services/authService';
 import storage from '../../../utils/storage';
 
 const mockUnregister = jest.fn();
+const mockGetRegistered = jest.fn();
 jest.mock('../../notification/services/deviceTokenService', () => ({
   __esModule: true,
-  deviceTokenService: { unregisterToken: (...args: any[]) => mockUnregister(...args) },
-  default: { unregisterToken: (...args: any[]) => mockUnregister(...args) },
+  deviceTokenService: {
+    unregisterToken: (...args: any[]) => mockUnregister(...args),
+    getRegisteredToken: (...args: any[]) => mockGetRegistered(...args),
+  },
+  default: {
+    unregisterToken: (...args: any[]) => mockUnregister(...args),
+    getRegisteredToken: (...args: any[]) => mockGetRegistered(...args),
+  },
 }));
 
 jest.mock('../services/authService', () => ({
@@ -28,7 +35,7 @@ describe('logout clean-up', () => {
     callOrder.length = 0;
     mockUnregister.mockImplementation(async () => { callOrder.push('unregister'); });
     (authService.logoutApi as jest.Mock).mockImplementation(async () => { callOrder.push('logout'); });
-    await storage.setItem('registered_push_token_u1', 'ExponentPushToken[abc]');
+    mockGetRegistered.mockResolvedValue('ExponentPushToken[abc]');
     await storage.setItem('refreshToken', 'rt-1');
   });
 
@@ -52,5 +59,15 @@ describe('logout clean-up', () => {
     await store.dispatch(performLogout());
     expect(authService.logoutApi).toHaveBeenCalled();
     expect(store.getState().auth.isAuthenticated).toBe(false);
+  });
+});
+
+describe('registered push token cache', () => {
+  it('reads the token back without the cache timestamp', async () => {
+    const actual = jest.requireActual('../../notification/services/deviceTokenService').default;
+    jest.spyOn(storage, 'getItem').mockResolvedValue('ExponentPushToken[abc]|1765000000000');
+    expect(await actual.getRegisteredToken('u1')).toBe('ExponentPushToken[abc]');
+    jest.spyOn(storage, 'getItem').mockResolvedValue(null);
+    expect(await actual.getRegisteredToken('u1')).toBeNull();
   });
 });

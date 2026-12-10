@@ -134,7 +134,8 @@ export class AvailabilityService {
         capacity <= 1
           ? 'Requested time is already booked or held'
           : `Only ${availableUnits} of ${capacity} place(s) left for the requested time`;
-      return unavailable(reason, { ...win, fields: { availableUnits, maxCapacity: capacity } });
+      // `waitlistable`: the time is taken by other bookings, so queueing for it can make sense
+      return unavailable(reason, { ...win, fields: { availableUnits, maxCapacity: capacity, waitlistable: true } });
     }
 
     const maxPerDay = Number(facility.maxBookingsPerDay) || 0;
@@ -179,12 +180,13 @@ export class AvailabilityService {
    *
    * @returns {Promise<{ slots: Array<{ start: string, end: string, label: string, startUtc: string, endUtc: string, availableUnits?: number, maxCapacity?: number }> }>}
    */
-  async getDailySlots({ orgId, facilityId, resourceId, dateStr, requestedQuantity = 1, headcount, quantity }, session) {
+  async getDailySlots({ orgId, facilityId, resourceId, dateStr, requestedQuantity = 1, headcount, quantity, includeFull = false }, session) {
     const facility = await amenityFacilityRepository.findById(facilityId, orgId, session);
     if (!isBookableFacility(facility)) return { slots: [] };
 
     const tz = facility.timezone || DEFAULT_TIMEZONE;
     const slots = [];
+    const fullSlots = [];
     for (const candidate of candidateWindows(facility, dateStr)) {
       const avail = await this.checkAvailability(
         {
@@ -198,7 +200,23 @@ export class AvailabilityService {
         },
         session
       );
-      if (!avail.isAvailable) continue;
+      if (!avail.isAvailable) {
+        // Fully booked future times can be queued for (waiting list); closures, rules and past times cannot
+        if (includeFull && avail.waitlistable && candidate.start > new Date()) {
+          const fs = moment(candidate.start).tz(tz);
+          const fe = moment(candidate.end).tz(tz);
+          fullSlots.push({
+            start: fs.format('HH:mm'),
+            end: fe.format('HH:mm'),
+            label: candidate.label || `${formatTo12Hour(fs)} - ${formatTo12Hour(fe)}`,
+            startUtc: candidate.start.toISOString(),
+            endUtc: candidate.end.toISOString(),
+            availableUnits: 0,
+            maxCapacity: avail.maxCapacity,
+          });
+        }
+        continue;
+      }
       const ms = moment(candidate.start).tz(tz);
       const me = moment(candidate.end).tz(tz);
       slots.push({
@@ -211,7 +229,7 @@ export class AvailabilityService {
         maxCapacity: avail.maxCapacity,
       });
     }
-    return { slots };
+    return includeFull ? { slots, fullSlots } : { slots };
   }
 }
 

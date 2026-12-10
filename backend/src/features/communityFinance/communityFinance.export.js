@@ -497,6 +497,20 @@ export async function reportToXlsxBuffer(report) {
   );
   addPng(trendSheet, trendPng, 5, 1, 560, 262);
 
+  // ---------------- OPTIONAL SHEET: Outstanding Dues ----------------
+  if (report.duesSection) {
+    const duesSheet = workbook.addWorksheet('Outstanding Dues', { views: [{ state: 'frozen', ySplit: 1 }] });
+    duesSheet.columns = [{ header: 'Home', key: 'unit', width: 14 }, { header: 'Period', key: 'period', width: 14 }, { header: 'Days late', key: 'daysLate', width: 12 }, { header: 'Amount due (INR)', key: 'amount', width: 20 }];
+    styleHeaderRow(duesSheet.getRow(1));
+    report.duesSection.rows.forEach((r, idx) => {
+      const row = duesSheet.addRow({ unit: neutralizeFormula(String(r.unit)), period: r.period, daysLate: r.daysLate, amount: r.amount });
+      if (idx % 2 === 1) row.eachCell((cell) => (cell.fill = ZEBRA));
+    });
+    duesSheet.getColumn('amount').numFmt = MONEY_FMT;
+    const totalRow = duesSheet.addRow({ unit: 'Total', amount: Number(report.duesSection.total || 0) });
+    totalRow.font = { bold: true };
+  }
+
   return Buffer.from(await workbook.xlsx.writeBuffer());
 }
 
@@ -913,6 +927,29 @@ export async function reportToPdfBuffer(report) {
       summaryRow: ledgerSummaryRow,
       emptyText: 'No transactions match the selected filters.',
     });
+
+    // ==========================================
+    // OPTIONAL SECTION: Outstanding dues (who still owes the community)
+    // ==========================================
+    if (report.duesSection) {
+      if (bottomLimit() - doc.y < 120) {
+        doc.addPage();
+        drawRunningHeader();
+      }
+      drawTable(
+        [
+          { header: 'HOME', width: 80, render: (r) => ({ text: `Unit ${r.unit}`, bold: true }) },
+          { header: 'PERIOD', width: 90, render: (r) => ({ text: r.period }) },
+          { header: 'DAYS LATE', width: 90, align: 'right', render: (r) => ({ text: String(r.daysLate), color: r.daysLate > 30 ? '#DC2626' : '#B45309' }) },
+          { header: 'AMOUNT DUE (INR)', width: contentW - 260, align: 'right', render: (r) => ({ text: formatCleanCurrency(r.amount), bold: true, color: '#DC2626' }) },
+        ],
+        report.duesSection.rows,
+        {
+          title: `OUTSTANDING DUES (${report.duesSection.rows.length} Homes · ₹${Number(report.duesSection.total || 0).toLocaleString('en-IN')})`,
+          emptyText: 'No overdue homes. Everyone is up to date.',
+        }
+      );
+    }
 
     // ==========================================
     // Running Footers on All Pages

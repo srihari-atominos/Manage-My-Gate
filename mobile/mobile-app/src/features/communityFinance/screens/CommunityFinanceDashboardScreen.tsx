@@ -9,11 +9,14 @@ import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { ShieldAlert, Receipt, FileDown } from 'lucide-react-native';
+import { ShieldAlert, Receipt, FileDown, Mail } from 'lucide-react-native';
 
 import { useCommunityFinance } from '../hooks/useCommunityFinance';
 import { PeriodFilterChips } from '../components/PeriodFilterChips';
 import { FinancialSummaryCards } from '../components/FinancialSummaryCards';
+import { TodayCard } from '../components/TodayCard';
+import { SectionLabel } from '../components/FinanceCard';
+import { useFinanceToday } from '../hooks/useFinanceInsights';
 import { IncomeExpenseChart } from '../components/IncomeExpenseChart';
 import { CategoryBreakdownCard } from '../components/CategoryBreakdownCard';
 import { RecentTransactionsCard } from '../components/RecentTransactionsCard';
@@ -46,6 +49,8 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
     refreshDashboard,
     clearFinanceError,
   } = useCommunityFinance();
+
+  const { data: today, loading: todayLoading, error: todayError, reload: reloadToday } = useFinanceToday(hasPermission);
 
   const handleGenerateExport = async (format: ExportFormat) => {
     try {
@@ -122,6 +127,12 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
               accessibilityLabel="View All Transactions"
             />
             <HeaderActionButton
+              onPress={() => router.push('/(resident)/admin/billing/monthly-report-settings' as any)}
+              icon={Mail}
+              accessibilityRole="button"
+              accessibilityLabel="Monthly report settings"
+            />
+            <HeaderActionButton
               onPress={() => setIsExportSheetOpen(true)}
               icon={FileDown}
               accessibilityRole="button"
@@ -153,15 +164,17 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
       ) : (
         <>
           <ScrollView
-          {...scrollHandlerProps}
             className="flex-1 bg-background"
-            contentContainerClassName="px-5 pt-2"
+            contentContainerClassName="px-4 pt-3"
             contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}
             showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
-                onRefresh={refreshDashboard}
+                onRefresh={() => {
+                  void refreshDashboard();
+                  void reloadToday();
+                }}
                 tintColor="#EA580C"
               />
             }>
@@ -176,7 +189,20 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
               </View>
             )}
 
-            {/* 1. Date Range Filter Toolbar (Pill Tabs) */}
+            {/* 0. Plain-language summary of what needs attention */}
+            <TodayCard
+              today={today}
+              loading={todayLoading}
+              error={todayError}
+              onRetry={reloadToday}
+              onOpenOverdue={() => router.push('/(resident)/admin/billing/overdue-homes' as any)}
+              onOpenTracker={() => router.push('/(resident)/admin/billing/collection-tracker' as any)}
+              onOpenBills={() => router.push('/(resident)/admin/billing/expenses' as any)}
+              onOpenVerify={() => router.push('/(resident)/admin/billing' as any)}
+            />
+
+            {/* Everything below follows the chosen dates */}
+            <SectionLabel title="Overview" />
             <PeriodFilterChips
               selectedPeriod={selectedPeriod}
               onSelectPeriod={changePeriod}
@@ -184,7 +210,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
               onOpenFilter={() => setIsPeriodFilterOpen(true)}
             />
 
-            {/* 2. Primary Financial Overview (Net Balance, Collections, Expenses, Dues) */}
+            {/* Balance, money in / out, still to collect */}
             <FinancialSummaryCards
               overview={dashboard?.overview}
               runway={dashboard?.runway || dashboard?.overview?.runway}
@@ -193,7 +219,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
               onOpenSimulator={() => setIsRunwaySheetOpen(true)}
             />
 
-            {/* 3. Cash Flow Movement (Collections vs Expenses Trend with Daily, Monthly, Yearly, All) */}
+            <SectionLabel title="Trends" />
             <IncomeExpenseChart
               data={dashboard?.timeSeries || []}
               dailyData={dashboard?.dailyTimeSeries || dashboard?.timeSeries || []}
@@ -202,7 +228,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
               allData={dashboard?.allTimeSeries || dashboard?.monthlyTimeSeries || []}
             />
 
-            {/* 5. Categorized Breakdown (Expenses & Collections) */}
+            {/* Where the money went / came from */}
             <CategoryBreakdownCard
               incomeBreakdown={dashboard?.breakdowns?.income || []}
               expenseBreakdown={dashboard?.breakdowns?.expense || []}
@@ -220,7 +246,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
               }
             />
 
-            {/* 6. Recent Financial Activity (Strict 3-Item Statement Preview) */}
+            <SectionLabel title="Activity" />
             <RecentTransactionsCard
               transactions={recentTransactions}
               onViewAllPress={handleViewAllTransactions}

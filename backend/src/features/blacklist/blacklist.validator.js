@@ -27,7 +27,9 @@ export const createBlacklistRules = [
     .isLength({ max: 500 })
     .withMessage('Reason cannot exceed 500 characters'),
   body('phone')
-    .optional({ checkFalsy: true })
+    .notEmpty()
+    .withMessage('Phone number is required')
+    .bail()
     .isString()
     .withMessage('Phone must be a string')
     .trim()

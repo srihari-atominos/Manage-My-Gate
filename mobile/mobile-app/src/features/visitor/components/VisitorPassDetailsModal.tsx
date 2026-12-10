@@ -1,3 +1,4 @@
+import { VisitorGateTimeline } from './shared/VisitorGateTimeline';
 import React, { useEffect, useState } from 'react';
 import { View, TouchableOpacity, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -353,6 +354,8 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           </Text>
           <StatusBadge label={pass.status} variant={mapPassStatusVariant(pass.status)} dot />
         </View>
+
+        <VisitorGateTimeline passId={passIdVal} active={visible} />
 
         {/* Detailed Attribute Rows */}
         <View className="bg-card border border-border rounded-xl p-3 gap-2">

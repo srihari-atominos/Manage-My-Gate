@@ -64,7 +64,7 @@ export const TransactionItemCard: React.FC<TransactionItemCardProps> = ({
       activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={`Transaction ${transaction.description || 'Details'}, ${displayAmount}`}
-      className="mb-3 p-4 bg-card border border-border/40 rounded-3xl shadow-sm active:bg-secondary/40">
+      className="mb-3 p-4 bg-card border border-border/60 rounded-2xl active:bg-secondary/40">
       <View className="flex-row items-center justify-between">
         {/* Left: Avatar / Identity (UserCard style) */}
         <View className="flex-row items-center flex-1 min-w-0 me-2">

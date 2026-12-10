@@ -332,7 +332,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
             ListHeaderComponent={
               transactions.length > 0 ? (
-                <View className="mb-4 p-3.5 rounded-2xl bg-card border border-border/40 shadow-xs flex-row items-center justify-between">
+                <View className="mb-4 p-4 rounded-2xl bg-card border border-border/60 flex-row items-center justify-between">
                   {/* Inflow */}
                   <View className="items-center flex-1">
                     <Text className="text-xs font-medium text-muted-foreground mb-0.5">

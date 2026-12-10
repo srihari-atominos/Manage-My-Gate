@@ -1,3 +1,4 @@
+import { useShakeToSos } from '@/src/features/sos/hooks/useShakeToSos';
 import '@/src/utils/passiveEventHelper';
 ﻿import '@/src/utils/consoleFilter';
 import '@/src/utils/cryptoPolyfill';
@@ -165,6 +166,8 @@ function AuthRouteGuard() {
 
   // Initialize and listen to device push notifications
   usePushNotifications();
+  // Shake the phone to open the SOS countdown (opt-in, Settings)
+  useShakeToSos();
 
   // Phone numbers typed without a country code default to the community country
   useEffect(() => {
@@ -268,6 +271,7 @@ function AuthRouteGuard() {
     }
 
     if (!isAuthenticated && !inAuthGroup) {
+      let cancelled = false;
       // Billing email links (/billing/invoice/<id>): return there after login.
       if (pathname?.startsWith('/billing/invoice/')) {
         dispatch(setPendingRoute(pathname));
@@ -275,6 +279,7 @@ function AuthRouteGuard() {
       // Check for deferred handoff or invitation token from Google Play Install Referrer on first launch
       getDeferredHandoffContext()
         .then((context) => {
+          if (cancelled) return;
           if (context) {
             if (context.type === 'handoff') {
               replaceOnce(`/invite/handoff/${context.value}` as any);
@@ -289,8 +294,12 @@ function AuthRouteGuard() {
           }
         })
         .catch(() => {
+          if (cancelled) return;
           replaceOnce('/(auth)/login');
         });
+      return () => {
+        cancelled = true;
+      };
     } else if (isAuthenticated) {
       if (!hasOrg) {
         if (!isSignedInAuthRoute) {

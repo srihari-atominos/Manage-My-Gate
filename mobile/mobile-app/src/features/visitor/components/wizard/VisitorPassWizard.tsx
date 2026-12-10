@@ -474,7 +474,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           </>
         )}
 
-        {isLastStep ? (
+        {(isLastStep || selectedPassType === 'SERVICE') ? (
           <View className="px-4 pt-2 pb-1">
             <Pressable
               onPress={() => setFaceSheetOpen(true)}

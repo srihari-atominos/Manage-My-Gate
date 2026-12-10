@@ -455,6 +455,7 @@ export class CommunityEngagementService {
         votingMode: contentData.votingMode || 'ONE_PER_USER',
         resultsVisibility: contentData.resultsVisibility || 'ALWAYS',
         isAnonymous: Boolean(contentData.isAnonymous),
+        isPinned: contentData.isPinned === true || contentData.isPinned === 'true',
         quorumPercentage: contentData.quorumPercentage || 0,
         status: projectedStatus,
         projectedStatus,

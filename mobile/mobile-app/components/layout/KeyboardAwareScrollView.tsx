@@ -31,6 +31,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
       onLayout,
       onScroll,
       onTouchEndCapture,
+      onTouchStartCapture,
       ...props
     },
     ref
@@ -41,6 +42,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
     const activeKeyboardHeightRef = useRef<number>(0);
     const lastFocusedRef = useRef<any>(null);
     const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const touchStartRef = useRef<{ x: number; y: number } | null>(null);
     const { height: windowHeight } = useWindowDimensions();
     const { keyboardHeight } = useKeyboard();
     const [needsKeyboardPadding, setNeedsKeyboardPadding] = React.useState(false);
@@ -129,6 +131,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
       }
     };
 
+    const { onScrollBeginDrag: _ownDrag, ...scrollProps } = props;
     const activeKbHeight = activeKeyboardHeightRef.current || keyboardHeight;
     const flattenedContentStyle = StyleSheet.flatten(contentContainerStyle) as any;
     const basePaddingBottom = typeof flattenedContentStyle?.paddingBottom === 'number' ? flattenedContentStyle.paddingBottom : 0;
@@ -143,8 +146,23 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
           scrollYRef.current = e.nativeEvent.contentOffset.y;
           onScroll?.(e);
         }}
+        onTouchStartCapture={(e) => {
+          const n = e?.nativeEvent;
+          touchStartRef.current = n ? { x: n.pageX, y: n.pageY } : null;
+          onTouchStartCapture?.(e);
+        }}
+        onScrollBeginDrag={(e) => {
+          // The person is scrolling on purpose: drop any pending jump back to the focused field.
+          if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+          props.onScrollBeginDrag?.(e);
+        }}
         onTouchEndCapture={(e) => {
-          if (keyboardShownRef.current) {
+          // Only a tap re-reveals the focused field. Doing it after a swipe snapped the form back
+          // and made it impossible to scroll while the keyboard was open.
+          const start = touchStartRef.current;
+          const n = e?.nativeEvent;
+          const swiped = Boolean(start && n && (Math.abs(n.pageY - start.y) > 8 || Math.abs(n.pageX - start.x) > 8));
+          if (keyboardShownRef.current && !swiped) {
             if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
             scrollTimerRef.current = setTimeout(() => scrollToFocusedInput(), 120);
           }
@@ -175,7 +193,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
             ? { paddingBottom: Math.max(basePaddingBottom, activeKbHeight + 40) }
             : undefined,
         ]}
-        {...props}
+        {...scrollProps}
       >
         {children}
       </ScrollView>

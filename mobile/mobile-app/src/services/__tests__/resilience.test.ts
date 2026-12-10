@@ -99,3 +99,20 @@ describe('offline action queue', () => {
     expect((await getQueuedActions()).map((i) => i.id)).toEqual(['g']);
   });
 });
+
+describe('offline banner', () => {
+  it('clears as soon as the server answers, even if the phone still claims to be offline', async () => {
+    jest.resetModules();
+    jest.doMock('@react-native-community/netinfo', () => ({
+      addEventListener: jest.fn(),
+      fetch: jest.fn(),
+      refresh: jest.fn(async () => ({ isConnected: true, isInternetReachable: false })),
+    }));
+    const net = require('../networkStatus');
+    await net.refreshNetworkStatus();
+    expect(net.getNetworkStatus()).toMatchObject({ isOnline: false, issue: 'offline' });
+    net.reportApiSuccess('/visitor-logs');
+    expect(net.getNetworkStatus()).toMatchObject({ isOnline: true, issue: null });
+    jest.dontMock('@react-native-community/netinfo');
+  });
+});

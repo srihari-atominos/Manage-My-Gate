@@ -43,7 +43,9 @@ import {
   UserCheck,
   AlertCircle,
   Sparkles,
+  Siren,
 } from 'lucide-react-native';
+import { getShakeSosEnabled, setShakeSosEnabled } from '@/src/features/sos/shakeSettings';
 import { getImageUrl } from '@/src/utils/imageUrl';
 
 export default function SettingsScreen() {
@@ -122,6 +124,13 @@ export default function SettingsScreen() {
   const legalBaseUrl = 'https://nahom.e3esg.com';
 
   // Guideline 5.1.1(ii): an easily accessible way to grant or withdraw consent (AI assistant data sharing).
+  // Shake-to-SOS (opt-in): shaking the phone hard opens the SOS countdown, which can be cancelled
+  const [shakeSosEnabled, setShakeSosEnabledState] = useState(false);
+  React.useEffect(() => {
+    getShakeSosEnabled().then(setShakeSosEnabledState);
+  }, []);
+  const canUseSos = Array.isArray((user as any)?.permissions) &&
+    ((user as any).permissions.includes('*') || (user as any).permissions.includes('visitor:resident'));
   const [aiConsentGranted, setAiConsentGranted] = useState(false);
   const [aiConsentModalVisible, setAiConsentModalVisible] = useState(false);
 
@@ -393,8 +402,21 @@ export default function SettingsScreen() {
               icon={Bell}
               value={preferences.gateAlerts}
               onValueChange={(val) => updatePreference('gateAlerts', val)}
-              isLastItem={true}
+              isLastItem={!canUseSos || Platform.OS === 'web'}
             />
+            {canUseSos && Platform.OS !== 'web' ? (
+              <SettingToggleRow
+                label={t('shake_to_sos', 'Shake to SOS')}
+                description={t('shake_to_sos_desc', 'Shake your phone hard to open the SOS countdown. You can cancel before it sends.')}
+                icon={Siren}
+                value={shakeSosEnabled}
+                onValueChange={(val) => {
+                  setShakeSosEnabledState(val);
+                  setShakeSosEnabled(val);
+                }}
+                isLastItem={true}
+              />
+            ) : null}
           </View>
         </SettingsCard>
 

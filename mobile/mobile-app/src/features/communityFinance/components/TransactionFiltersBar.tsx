@@ -9,6 +9,7 @@ import {
 } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { parseSmartSearch } from '../utils/smartSearch';
 import {
   type TransactionFilters,
   type ReportingPeriod,
@@ -82,6 +83,8 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
     onSearchChange('');
   };
 
+  const smartChips = parseSmartSearch(localSearch).chips.filter((c) => !c.startsWith('"'));
+
   const hasActiveFilters =
     filters.type !== 'all' ||
     filters.domain !== 'ALL' ||
@@ -97,7 +100,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
           <TextInput
             value={localSearch}
             onChangeText={handleSearchChange}
-            placeholder="Search description, voucher, reference..."
+            placeholder="Try: plumber, April, above 5000"
             placeholderTextColor="#94a3b8"
             className="flex-1 text-xs text-foreground py-0 font-sans"
             autoCorrect={false}
@@ -113,6 +116,16 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
             </TouchableOpacity>
           )}
         </View>
+        {smartChips.length > 0 && (
+          <View className="mt-2 flex-row flex-wrap items-center gap-1.5" accessibilityLabel="How your search was understood">
+            <Text className="text-[10px] text-muted-foreground">Showing:</Text>
+            {smartChips.map((chip) => (
+              <View key={chip} className="rounded-full bg-primary/10 px-2.5 py-1">
+                <Text className="text-[10px] font-semibold text-primary">{chip}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
 
       {/* 2. Type Filter Pill Segmented Control */}

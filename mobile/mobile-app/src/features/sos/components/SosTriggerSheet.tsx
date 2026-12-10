@@ -13,6 +13,8 @@ interface SosTriggerSheetProps {
   submitting: boolean;
   onClose: () => void;
   onConfirmTrigger: (payload: { emergencyType: SosEmergencyType; description?: string }) => void;
+  /** Start the cancellable countdown as soon as the sheet opens (shake-to-SOS). */
+  autoStart?: boolean;
 }
 
 const EMERGENCY_TYPES: Array<{ value: SosEmergencyType; labelKey: string; fallback: string }> = [
@@ -27,11 +29,20 @@ export const SosTriggerSheet: React.FC<SosTriggerSheetProps> = ({
   submitting,
   onClose,
   onConfirmTrigger,
+  autoStart = false,
 }) => {
   const { t } = useTranslation();
   const [emergencyType, setEmergencyType] = useState<SosEmergencyType>('GENERAL');
   const [description, setDescription] = useState('');
   const [countdown, setCountdown] = useState<number | null>(null);
+  const confirmRef = React.useRef(onConfirmTrigger);
+  confirmRef.current = onConfirmTrigger;
+
+  // Opened by the shake gesture: begin the cancellable countdown straight away (5s, a little longer than a
+  // button press, so an accidental shake can be dismissed)
+  useEffect(() => {
+    if (visible && autoStart) setCountdown(5);
+  }, [visible, autoStart]);
 
   useEffect(() => {
     if (!visible) {
@@ -45,12 +56,12 @@ export const SosTriggerSheet: React.FC<SosTriggerSheetProps> = ({
     if (countdown === null) return;
     if (countdown <= 0) {
       setCountdown(null);
-      onConfirmTrigger({ emergencyType, description: description.trim() });
+      confirmRef.current({ emergencyType, description: description.trim() });
       return;
     }
     const timer = setTimeout(() => setCountdown((c) => (c !== null ? c - 1 : null)), 1000);
     return () => clearTimeout(timer);
-  }, [countdown, emergencyType, description, onConfirmTrigger]);
+  }, [countdown, emergencyType, description]);
 
   const handleSendNow = () => {
     setCountdown(null);

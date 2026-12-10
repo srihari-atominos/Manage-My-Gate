@@ -4,10 +4,9 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import storage from '../../../utils/storage';
 import { setupGateTripwireNotificationHandlers } from '../../visitor/services/gateTripwireService';
 
-export const isExpoGo =
-  (Constants as any)?.executionEnvironment === 'storeClient' ||
-  (Constants as any)?.appOwnership === 'expo' ||
-  Boolean((Constants as any)?.expoGoConfig);
+// Only `executionEnvironment` is reliable. `expoGoConfig` returns the app's own embedded config on every
+// build without OTA updates, so treating it as truthy made every real build think it was Expo Go.
+export const isExpoGo = (Constants as any)?.executionEnvironment === 'storeClient';
 
 
 // Importing expo-notifications throws in Expo Go on Android as of SDK 53.
@@ -241,14 +240,30 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
     await setupAndroidNotificationChannels();
     setupGateTripwireNotificationHandlers().catch(() => {});
 
-    if (!Device.isDevice) {
+    // console.warn is used on purpose: release builds hide console.log but keep warnings,
+    // so this line shows up in `adb logcat` when diagnosing push problems on a live build.
+    console.warn(
+      '[PushNotificationService] env',
+      JSON.stringify({
+        isDevice: Device.isDevice,
+        isExpoGo,
+        executionEnvironment: (Constants as any)?.executionEnvironment,
+        appOwnership: (Constants as any)?.appOwnership,
+        dev: __DEV__,
+      })
+    );
+
+    // Placeholder tokens exist only so developers can run the app on a simulator or in Expo Go.
+    // They can never receive a push, so a release build must never register one: a real build
+    // that wrongly detected "Expo Go" would otherwise silently lose all notifications.
+    if (__DEV__ && !Device.isDevice) {
       console.log('[PushNotificationService] Running on simulator/emulator; returning dev placeholder token.');
       const devToken = 'ExponentPushToken[SIMULATOR_DEV_TOKEN_NAHOM]';
       storage.setItem('device_push_token', devToken).catch(() => {});
       return devToken;
     }
 
-    if (Platform.OS === 'android' && isExpoGo) {
+    if (__DEV__ && Platform.OS === 'android' && isExpoGo) {
       console.log('[PushNotificationService] Running in Expo Go on Android (SDK 53+ lacks native remote push in client); returning dev placeholder token.');
       const devToken = 'ExponentPushToken[EXPO_GO_DEV_TOKEN_NAHOM]';
       storage.setItem('device_push_token', devToken).catch(() => {});

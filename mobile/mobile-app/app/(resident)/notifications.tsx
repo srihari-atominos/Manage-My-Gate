@@ -174,6 +174,19 @@ export default function NotificationsScreen() {
     [router]
   );
 
+  const unreadCountRef = React.useRef(unreadCount);
+  unreadCountRef.current = unreadCount;
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (unreadCountRef.current > 0) {
+          markAllAsRead();
+        }
+      };
+    }, [markAllAsRead])
+  );
+
   useEffect(() => {
     stopGuardSosAlarm();
     dispatch(setAlarmMuted(true));

@@ -128,6 +128,78 @@ export const UPI_APPS = [
 
 export type UpiAppOption = (typeof UPI_APPS)[number];
 
+/**
+ * iPhone has no system "choose a payment app" sheet, and a plain `upi://` link goes to whichever
+ * installed app claimed it first (often WhatsApp). So on iOS we offer the apps people actually pay
+ * with, and open the chosen one through its own link. `probe` must also be listed in app.json
+ * under LSApplicationQueriesSchemes, or iOS will always answer "not installed".
+ */
+export const IOS_UPI_APPS = [
+  { label: 'Google Pay', probe: 'gpay', prefix: 'gpay://upi/pay?' },
+  { label: 'PhonePe', probe: 'phonepe', prefix: 'phonepe://pay?' },
+  { label: 'Paytm', probe: 'paytmmp', prefix: 'paytmmp://pay?' },
+  { label: 'BHIM', probe: 'bhim', prefix: 'bhim://upi/pay?' },
+] as const;
+
+export type IosUpiApp = (typeof IOS_UPI_APPS)[number];
+
+/** Re-points a generic `upi://pay?...` link at one specific app, keeping every payment detail. */
+export function buildIosAppUri(app: Pick<IosUpiApp, 'prefix'>, genericUri: string): string {
+  const query = genericUri.includes('?') ? genericUri.slice(genericUri.indexOf('?') + 1) : '';
+  return app.prefix + query;
+}
+
+/** Which of the known UPI apps are installed on this iPhone. */
+export async function getInstalledIosUpiApps(): Promise<IosUpiApp[]> {
+  if (Platform.OS !== 'ios') return [];
+  const found: IosUpiApp[] = [];
+  for (const app of IOS_UPI_APPS) {
+    try {
+      if (await Linking.canOpenURL(`${app.probe}://`)) found.push(app);
+    } catch {
+      /* treat as not installed */
+    }
+  }
+  return found;
+}
+
+export type UpiAppChoice = {
+  key: string;
+  label: string;
+  /** Android package to open directly. */
+  packageName?: string;
+  /** App icon as a data URI (Android only; iOS does not share other apps' icons). */
+  icon?: string;
+  iosApp?: IosUpiApp;
+};
+
+/**
+ * The payment apps on this phone. Android lists everything that accepts UPI; iOS can only check
+ * the known ones. Empty when it cannot be known (web, Expo Go, or an older build).
+ */
+export async function getUpiAppChoices(): Promise<UpiAppChoice[]> {
+  if (Platform.OS === 'ios') {
+    const apps = await getInstalledIosUpiApps();
+    return apps.map((app) => ({ key: app.probe, label: app.label, iosApp: app }));
+  }
+  if (Platform.OS !== 'android' || !NativeModules.NahomUpi?.getUpiApps) return [];
+  try {
+    const apps: { packageName: string; label: string; icon?: string }[] =
+      await NativeModules.NahomUpi.getUpiApps();
+    // Dedicated payment apps first; chat apps that merely also accept UPI go last.
+    const rank = (name: string) => {
+      const index = UPI_APPS.findIndex((app) => app.packageName === name);
+      if (index > 0) return index;
+      return name.startsWith('com.whatsapp') ? 200 : 100;
+    };
+    return apps
+      .map((app) => ({ key: app.packageName, ...app }))
+      .sort((a, b) => rank(a.packageName) - rank(b.packageName) || a.label.localeCompare(b.label));
+  } catch {
+    return [];
+  }
+}
+
 export function validateUpiId(value: string) {
   return /^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/.test(
     String(value || '').trim()

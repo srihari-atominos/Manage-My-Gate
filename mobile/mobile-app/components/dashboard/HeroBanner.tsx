@@ -200,7 +200,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
       const loadPinned = async () => {
         try {
           const [noticesRes, pollsRes]: any[] = await Promise.all([
-            apiClient.get('/notices', { params: { limit: 20 } }).catch(() => null),
+            apiClient.get('/notices', { params: { limit: 20, isPinned: true } }).catch(() => null),
             apiClient.get('/polls', { params: { limit: 20 } }).catch(() => null),
           ]);
           if (!mounted) return;
@@ -225,7 +225,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
             [];
 
         const noticeBanners = (Array.isArray(noticesList) ? noticesList : [])
-          .filter((n: any) => n?.isPinned)
+          .filter((n: any) => n?.isPinned && (!n?.status || n.status === 'Published'))
           .map((n: any) => {
             const firstImage = Array.isArray(n?.images) ? n.images[0] : null;
             const arrayImgUrl =
@@ -253,13 +253,14 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
               icon: Megaphone,
               bgGradientClass: 'bg-amber-600',
               isPinnedCard: !imgUrl,
+              isUploadedImage: Boolean(imgUrl),
               roleRoutes: [],
               resolvedRoute: `/(resident)/notices/${n._id}`,
             };
           });
 
         const pollBanners = (Array.isArray(pollsList) ? pollsList : [])
-          .filter((p: any) => p?.isPinned)
+          .filter((p: any) => p?.isPinned && (!p?.status || p.status === 'Active'))
           .map((p: any) => ({
             id: `pinned-poll-${p._id}`,
             image: require('../../assets/images/banners/banner_community.png'),
@@ -496,6 +497,36 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
                   className="w-full rounded-3xl overflow-hidden border border-border/70 shadow-xs bg-card relative"
                 >
                   {!isFailed ? (
+                    (banner as any).isUploadedImage ? (
+                      <>
+                        {/* Uploaded photos come in any shape: show the whole picture (not a crop) over a
+                            blurred copy of itself so the banner never has empty bars. */}
+                        <Image
+                          source={banner.image}
+                          style={{ position: 'absolute', width: '100%', height: '100%' }}
+                          resizeMode="cover"
+                          blurRadius={Platform.OS === 'web' ? 0 : 24}
+                          fadeDuration={0}
+                        />
+                        <Image
+                          source={banner.image}
+                          style={{ width: '100%', height: '100%' }}
+                          resizeMode="contain"
+                          fadeDuration={0}
+                          onError={() => handleImageError(banner.id)}
+                          accessibilityLabel={t(banner.titleKey, banner.defaultTitle)}
+                          {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
+                        />
+                        <View className="absolute left-0 right-0 bottom-0 px-3 py-2 bg-black/55">
+                          <Text className="text-[10px] font-extrabold text-white/80 uppercase tracking-wider" numberOfLines={1}>
+                            {t(banner.subTitleKey || '', banner.defaultSubTitle || '')}
+                          </Text>
+                          <Text className="text-sm font-bold text-white" numberOfLines={1}>
+                            {banner.defaultTitle}
+                          </Text>
+                        </View>
+                      </>
+                    ) : (
                     <Image
                       source={banner.image}
                       style={{ width: '100%', height: '100%' }}
@@ -505,6 +536,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress }) => {
                       accessibilityLabel={t(banner.titleKey, banner.defaultTitle)}
                       {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
                     />
+                    )
                   ) : (
                     <View className={`w-full h-full p-4 flex-col justify-between ${banner.bgGradientClass || 'bg-primary'}`}>
                       <View className="flex-row items-center justify-between">

@@ -28,7 +28,7 @@ export const DEFAULT_VISITOR_CONFIG = {
     guestPass: false,
     groupVisit: false,
     cabAuto: { enabled: false, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
-    delivery: { enabled: false, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'] },
+    delivery: { enabled: false, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'], dropOffOptions: { doorstep: true, leaveAtGate: true } },
     serviceStaff: false,
   },
   communityPass: {
@@ -36,7 +36,7 @@ export const DEFAULT_VISITOR_CONFIG = {
     guestPass: false,
     groupVisit: false,
     cabAuto: { enabled: false, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
-    delivery: { enabled: false, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'] },
+    delivery: { enabled: false, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'], dropOffOptions: { doorstep: true, leaveAtGate: true } },
     serviceStaff: false,
   },
 };
@@ -176,6 +176,54 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
     }
   };
 
+  // Select / Deselect All must update the saved pass configuration as well as the permissions, otherwise the
+  // pass scopes and pass types below stay unticked even though every permission was granted.
+  const handleSelectAllVisitor = (checked: boolean) => {
+    onSelectAllGroup(allVisitorPerms, checked);
+    const setScope = (scope: any) => ({
+      ...scope,
+      enabled: checked,
+      ...(checked
+        ? {
+            guestPass: true,
+            groupVisit: true,
+            cabAuto: { ...(scope.cabAuto || { providers: [] }), enabled: true },
+            delivery: { ...(scope.delivery || { providers: [] }), enabled: true },
+            serviceStaff: true,
+          }
+        : {}),
+    });
+    onChangeVisitorConfig({
+      ...config,
+      residentPass: setScope(config.residentPass),
+      communityPass: setScope(config.communityPass),
+    });
+    setLastTypeWarning(null);
+  };
+
+  // Doorstep delivery / Leave at security gate: which drop-off choices residents get on a Delivery pass.
+  // At least one must stay on, otherwise the pass could not be created.
+  const handleToggleDropOff = (
+    scopeKey: 'residentPass' | 'communityPass',
+    key: 'doorstep' | 'leaveAtGate',
+    checked: boolean
+  ) => {
+    const currentScope = config[scopeKey];
+    const current = { doorstep: true, leaveAtGate: true, ...((currentScope.delivery as any)?.dropOffOptions || {}) };
+    const other = key === 'doorstep' ? current.leaveAtGate : current.doorstep;
+    if (!checked && !other) return;
+    onChangeVisitorConfig({
+      ...config,
+      [scopeKey]: {
+        ...currentScope,
+        delivery: {
+          ...(currentScope.delivery || { enabled: true, providers: [] }),
+          dropOffOptions: { ...current, [key]: checked },
+        },
+      },
+    });
+  };
+
   const handleSaveProviders = (providers: string[]) => {
     const { passScope, providerType } = sheetState;
     const currentScope = config[passScope];
@@ -275,6 +323,28 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
               </View>
             );
           })}
+          {isEnabled && Boolean((scopeData.delivery as any)?.enabled) && isOptionGranted(PASS_OPTIONS[3]) && (
+            <View className="bg-card rounded-xl px-3 py-2 border border-border gap-1.5">
+              <Text className="text-xs font-semibold text-foreground">Delivery drop-off options</Text>
+              {([
+                { key: 'doorstep', label: 'Doorstep Delivery' },
+                { key: 'leaveAtGate', label: 'Leave at Security Gate' },
+              ] as const).map((opt) => {
+                const on = ((scopeData.delivery as any)?.dropOffOptions?.[opt.key]) !== false;
+                return (
+                  <TouchableOpacity
+                    key={`${scopeKey}-drop-${opt.key}`}
+                    onPress={() => handleToggleDropOff(scopeKey, opt.key, !on)}
+                    accessibilityRole="button"
+                    className="flex-row items-center gap-2"
+                  >
+                    {on ? <CheckCircle2 size={16} color="#EA580C" /> : <Circle size={16} color="#9CA3AF" />}
+                    <Text className="text-xs text-foreground">{opt.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
           {lastTypeWarning === scopeKey && (
             <Text className="text-xs text-warning px-1">
               Keep at least one pass type on, or turn this pass scope off.
@@ -300,7 +370,7 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
         </View>
 
         <TouchableOpacity
-          onPress={() => onSelectAllGroup(allVisitorPerms, !isAllSelected)}
+          onPress={() => handleSelectAllVisitor(!isAllSelected)}
           accessibilityRole="button"
           className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20"
         >

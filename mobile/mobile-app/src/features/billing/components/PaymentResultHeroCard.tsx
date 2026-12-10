@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { successHaptic, warningHaptic, errorHaptic } from '@/lib/feedback';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -188,6 +190,13 @@ export function PaymentResultHeroCard({
     defaultVariant: isChecking ? 'info' : statusVariant,
   });
 
+  // Vibrate once per outcome: success for a paid invoice, a nudge for a failed / rejected payment
+  useEffect(() => {
+    if (isPaid) successHaptic();
+    else if (isFailed || isRejected) errorHaptic();
+    else if (isPartial) warningHaptic();
+  }, [isPaid, isFailed, isRejected, isPartial]);
+
   return (
     <View
       accessible={true}
@@ -196,9 +205,12 @@ export function PaymentResultHeroCard({
       className={`bg-card border border-border rounded-2xl p-6 items-center shadow-xs ${className}`}
     >
       {/* Header Outcome Icon */}
-      <View className={`w-16 h-16 rounded-full items-center justify-center mb-3 ${outcome.iconBgClass}`}>
+      <Animated.View
+        entering={ZoomIn.springify().damping(9)}
+        className={`w-16 h-16 rounded-full items-center justify-center mb-3 ${outcome.iconBgClass}`}
+      >
         <Icon as={outcome.icon} size={36} className={outcome.iconTextClass} />
-      </View>
+      </Animated.View>
 
       {/* Sub-headline category tag if present */}
       {outcome.subTitle ? (

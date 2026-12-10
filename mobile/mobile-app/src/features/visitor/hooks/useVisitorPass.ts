@@ -1,3 +1,4 @@
+import { successHaptic } from '@/lib/feedback';
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../../store/store';
@@ -116,7 +117,14 @@ export const useVisitorPass = () => {
     (payload: any) => {
       const orgId = payload?.orgId || activeOrgId;
       const enrichedPayload = { ...payload, orgId };
-      return dispatch(createPass(enrichedPayload));
+      const result: any = dispatch(createPass(enrichedPayload));
+      // Vibrate once the pass really exists (not when the request fails)
+      Promise.resolve(result)
+        .then((r: any) => {
+          if (r?.meta?.requestStatus === 'fulfilled') successHaptic();
+        })
+        .catch(() => undefined);
+      return result;
     },
     [dispatch, activeOrgId]
   );

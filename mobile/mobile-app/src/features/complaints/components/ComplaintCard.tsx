@@ -8,6 +8,7 @@ import { MapPin, ChevronRight, UserCheck, AlertTriangle, Sparkles, UserPlus } fr
 import { Complaint, ComplaintStatus, ComplaintPriority } from '../types';
 import { useTranslation } from '@/src/utils/i18n';
 import { getStatusDisplay } from '../utils/complaintStatus';
+import { ComplaintProgressBar } from './ComplaintProgressBar';
 
 interface ComplaintCardProps {
   complaint: Complaint;
@@ -193,6 +194,8 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
 
         <Icon as={ChevronRight} size={16} className="text-muted-foreground/60 mt-0.5" />
       </View>
+
+      <ComplaintProgressBar complaint={complaint} compact />
 
       {/* 3. Action Needed Highlight Row */}
       {isPendingConfirmation ? (

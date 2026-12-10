@@ -59,3 +59,23 @@ export const resolveProviderOptions = <T extends { id: string; label: string }>(
   }
   return options.length > 0 ? options : defaults;
 };
+
+export type DeliveryDropOff = 'DOORSTEP' | 'LEAVE_AT_GATE';
+
+/**
+ * Drop-off choices the role's Role Builder configuration offers for Delivery passes. Roles that never set
+ * them (or set neither) keep both choices, so existing roles behave as before.
+ */
+export const getAllowedDeliveryDropOffs = (user: any): DeliveryDropOff[] => {
+  const all: DeliveryDropOff[] = ['DOORSTEP', 'LEAVE_AT_GATE'];
+  const config = user?.visitorConfig;
+  if (!config || typeof config !== 'object') return all;
+  const scopes = isManagerUser(user) ? ['communityPass', 'residentPass'] : ['residentPass'];
+  for (const scopeKey of scopes) {
+    const opts = config[scopeKey]?.delivery?.dropOffOptions;
+    if (!opts || typeof opts !== 'object') continue;
+    const allowed = all.filter((a) => (a === 'DOORSTEP' ? opts.doorstep !== false : opts.leaveAtGate !== false));
+    return allowed.length > 0 ? allowed : all;
+  }
+  return all;
+};

@@ -102,6 +102,20 @@ export class VisitorLogController {
   }
 
   /**
+   * Step-by-step gate timeline for one pass (resident sees only their own).
+   */
+  async getPassTimeline(req, res, next) {
+    try {
+      const orgId = req.tenant?.orgId;
+      if (!orgId) throw new HttpError(403, 'Tenant context is required');
+      const data = await visitorLogService.getPassTimeline(orgId, req.params.passId, req.user);
+      res.success(data, 'Pass timeline retrieved successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
    * Get active entry logs (visitors currently inside).
    */
   async getInside(req, res, next) {

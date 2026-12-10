@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
+import { parseSmartSearch } from '../utils/smartSearch';
 import {
   type ReportingPeriod,
   type DashboardData,
@@ -184,13 +185,17 @@ export const fetchTransactionsList = createAsyncThunk(
 
       const { startDate, endDate } = getPeriodDateRange(currentFilters.period);
 
+      // Typed words like "plumber april above 5000" are understood here; the box keeps what the admin typed.
+      const smart = parseSmartSearch(currentFilters.search || '');
       const response = await communityFinanceService.fetchTransactions({
-        type: currentFilters.type,
+        type: currentFilters.type !== 'all' ? currentFilters.type : (smart.type ?? 'all'),
         domain: currentFilters.domain,
         status: currentFilters.status,
-        search: currentFilters.search,
-        startDate: currentFilters.startDate ?? startDate,
-        endDate: currentFilters.endDate ?? endDate,
+        search: smart.text,
+        minAmount: smart.minAmount,
+        maxAmount: smart.maxAmount,
+        startDate: smart.startDate ?? currentFilters.startDate ?? startDate,
+        endDate: smart.endDate ?? currentFilters.endDate ?? endDate,
         page,
         limit: 15,
         timezone: 'Asia/Kolkata',

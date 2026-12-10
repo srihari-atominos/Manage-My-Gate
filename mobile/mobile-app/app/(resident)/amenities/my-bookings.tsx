@@ -4,6 +4,7 @@
  * Consumes Phase 6C.1 useResidentReservations foundation and preserves the five orthogonal backend status dimensions.
  */
 
+import { MyWaitlistCard } from '@/src/features/amenities/components/MyWaitlistCard';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { useRouter, Redirect } from 'expo-router';
@@ -124,6 +125,7 @@ export default function MyBookingsScreen() {
 
   const renderHeader = () => (
     <View className="gap-3 mb-3">
+      <MyWaitlistCard />
       {/* Real-Time Keyword Search Bar & Moveable Slide Status Filter */}
       <SearchFilterBar
         searchValue={searchQuery}
@@ -173,6 +175,8 @@ export default function MyBookingsScreen() {
           emptyIcon="CalendarX"
           emptyTitle={t('no_bookings_found', 'No Bookings Found')}
           emptySubtitle={t('no_bookings_matching_filter', 'You have no reservations matching this filter.')}
+          emptyActionLabel={t('browse_amenities', 'Browse amenities')}
+          onEmptyAction={() => router.navigate('/(resident)/amenities/discover' as any)}
           contentContainerClassName="px-4 pt-3 pb-28"
         />
       </View>

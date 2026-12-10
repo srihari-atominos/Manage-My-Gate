@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { successHaptic } from '@/lib/feedback';
 import { View, ScrollView, Share } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,12 @@ export function BookingResultView({
   onViewBookings,
 }: BookingResultViewProps) {
   const { t } = useTranslation();
+
+  const confirmedStatus = String(reservation?.bookingStatus || (reservation as any)?.status || '').toUpperCase();
+  const justConfirmed = confirmedStatus === 'CONFIRMED' || confirmedStatus === 'APPROVED';
+  useEffect(() => {
+    if (justConfirmed) successHaptic();
+  }, [justConfirmed]);
 
   if (!reservation) {
     return (

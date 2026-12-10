@@ -152,8 +152,9 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
           </Text>
         </View>
 
-        {/* Notice Pinning Card */}
-        {isNotice && (
+        {/* Pinning Card: pinned notices and polls open the resident dashboard banner */}
+        {(
+
           <View className="p-4 bg-card border border-border rounded-2xl gap-2 mt-2">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
@@ -163,7 +164,9 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
                 <View className="flex-1 min-w-0">
                   <Text className="text-sm font-bold text-foreground">Pin to Top of Feed</Text>
                   <Text variant="muted" className="text-xs">
-                    Keep this announcement pinned at the head of the resident board.
+                    {isNotice
+                      ? 'Keep this announcement pinned at the head of the resident board and dashboard banner.'
+                      : 'Keep this poll pinned at the head of the poll list and dashboard banner.'}
                   </Text>
                 </View>
               </View>

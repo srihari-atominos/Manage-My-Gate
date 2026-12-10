@@ -65,6 +65,13 @@ export const createPassRules = [
     .withMessage('Visitor name must be a string')
     .trim(),
 
+  // Guest passes must carry a phone number: it is what tells two visitors with the same name apart
+  // (and what the blacklist check keys on). Delivery / cab / service passes may not have one.
+  body('visitorDetails.phone')
+    .if((value, { req }) => ['GUEST', 'ADMIN_GUEST'].includes(req.body?.passType))
+    .notEmpty()
+    .withMessage('Visitor phone number is required for guest passes'),
+
   body('visitorDetails.phone')
     .optional({ checkFalsy: true })
     .isString()

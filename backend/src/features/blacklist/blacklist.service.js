@@ -2,6 +2,10 @@ import blacklistRepository from './blacklist.repository.js';
 import blacklistEvents from './blacklist.events.js';
 import HttpError from '../../utils/httpError.utils.js';
 import fs from 'fs';
+import faceServiceClient from '../staffFaceProfile/faceService.client.js';
+import { encryptEmbedding, decryptEmbedding } from '../staffFaceProfile/staffFaceProfile.crypto.js';
+import { readSimilaritySetting } from '../../utils/faceThreshold.utils.js';
+import logger from '../../utils/logger.utils.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -50,6 +54,17 @@ export class BlacklistService {
       throw new HttpError(400, 'A matching blacklisted name, phone number, government ID, or vehicle plate already exists.');
     }
 
+    // Best effort: a photo with a detectable face lets guards be warned about look-alikes later.
+    if (normalizedData.photoUrl) {
+      try {
+        const buffer = fs.readFileSync(uploadedVisitorPhotoPath(normalizedData.photoUrl));
+        const embed = await faceServiceClient.extractEmbedding(buffer, path.basename(normalizedData.photoUrl));
+        normalizedData.faceEmbedding = encryptEmbedding(embed.embedding);
+      } catch (err) {
+        logger.warn(`[Blacklist] Face embedding skipped for new entry: ${err?.message}`);
+      }
+    }
+
     const record = await blacklistRepository.create(normalizedData, session);
     blacklistEvents.emit('profile_blocked', record);
     return record;
@@ -87,6 +102,51 @@ export class BlacklistService {
    */
   async checkMatch(orgId, query) {
     return await blacklistRepository.findMatch(orgId, query);
+  }
+
+  /**
+   * Throws 422 PHONE_REQUIRED when the visitor's name equals a blacklisted name but no phone was given,
+   * so the client asks for the phone number. With a phone, checkMatch decides: same phone = blocked,
+   * different phone = a different person, allowed.
+   */
+  async assertPhoneProvidedIfNameListed(orgId, { name, phone }) {
+    if (normalizePhone(phone)) return;
+    if (await blacklistRepository.hasNameMatch(orgId, name)) {
+      throw new HttpError(422, 'This name matches a restricted visitor. Please enter the visitor phone number to continue.', {
+        code: 'PHONE_REQUIRED_FOR_NAME_MATCH',
+      });
+    }
+  }
+
+  /**
+   * Guard WARNING (never a block): the best blacklisted look-alike for a scanned face, or null.
+   * Uses a strict threshold because a wrong match must only ever cost the guard a second look.
+   */
+  async findFaceWarning(orgId, probeEmbedding) {
+    try {
+      if (!orgId || !Array.isArray(probeEmbedding)) return null;
+      const entries = await blacklistRepository.findWithFaceEmbeddings(orgId);
+      const threshold = readSimilaritySetting(['BLACKLIST_FACE_WARN_THRESHOLD'], 0.45);
+      let best = null;
+      for (const entry of entries) {
+        const vec = decryptEmbedding(entry.faceEmbedding);
+        if (!vec || vec.length !== probeEmbedding.length) continue;
+        let score = 0;
+        for (let i = 0; i < vec.length; i += 1) score += vec[i] * probeEmbedding[i];
+        if (score >= threshold && (!best || score > best.score)) best = { entry, score };
+      }
+      if (!best) return null;
+      return {
+        blacklistId: String(best.entry._id),
+        name: best.entry.name,
+        reason: best.entry.reason,
+        photoUrl: best.entry.photoUrl || null,
+        confidence: Number(best.score.toFixed(4)),
+      };
+    } catch (err) {
+      logger.warn(`[Blacklist] Face warning lookup failed: ${err?.message}`);
+      return null;
+    }
   }
 
   /**

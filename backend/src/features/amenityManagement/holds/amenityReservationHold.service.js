@@ -1,3 +1,4 @@
+import { assertNotReservedForWaitlist, markWaitlistClaimed } from '../waitlist/amenityWaitlist.priority.js';
 import mongoose from 'mongoose';
 import HttpError from '../../../utils/httpError.utils.js';
 import amenityReservationHoldRepository from './amenityReservationHold.repository.js';
@@ -124,6 +125,12 @@ export class AmenityReservationHoldService {
       throw new HttpError(409, avail.reason || 'Requested time slot or resource is not available');
     }
 
+    // A time just freed for someone on the waiting list stays theirs for the offer window
+    await assertNotReservedForWaitlist(
+      { orgId, facilityId, resourceId: targetResourceId, residentId, start, end },
+      session
+    );
+
     // 4. Reserve household quota (minutes of the requested window, community allowance)
     const requestedUnits = Math.ceil((end.getTime() - start.getTime()) / 60000);
     const settings = await amenitySettingsService.getSettings(orgId, session);
@@ -172,6 +179,8 @@ export class AmenityReservationHoldService {
       },
       session
     );
+
+    await markWaitlistClaimed({ orgId, facilityId, residentId, start, end }, session);
 
     amenityManagementEvents.emit(AMENITY_EVENTS.HOLD_CREATED, {
       holdId: hold._id,

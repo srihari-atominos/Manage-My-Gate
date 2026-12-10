@@ -1,3 +1,4 @@
+import { VisitorGateTimeline } from '../shared/VisitorGateTimeline';
 import React, { useState } from 'react';
 import { View, ScrollView, ActivityIndicator, Share, Linking, Platform, Clipboard, Alert } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -240,6 +241,8 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
               </View>
               {shortKey ? <VisitorPassCode code={shortKey} /> : null}
             </View>
+
+            <VisitorGateTimeline passId={(pass as any)._id || (pass as any).id} active={visible} />
 
             {/* Share Pass & QR Code Action Controls */}
             <View className="gap-2.5">

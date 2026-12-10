@@ -4,6 +4,7 @@ import visitorFaceProfileEvents from './visitorFaceProfile.events.js';
 import faceServiceClient from '../staffFaceProfile/faceService.client.js';
 import staffFaceProfileService from '../staffFaceProfile/staffFaceProfile.service.js';
 import { encryptEmbedding, decryptEmbedding } from '../staffFaceProfile/staffFaceProfile.crypto.js';
+import blacklistService from '../blacklist/blacklist.service.js';
 import visitorPassService from '../visitorPass/visitorPass.service.js';
 import visitorLogService from '../visitorLog/visitorLog.service.js';
 import { assertValidPhoto } from '../../utils/staffPhoto.utils.js';
@@ -206,6 +207,7 @@ class VisitorFaceProfileService {
 
     const probe = await faceServiceClient.extractEmbedding(file.buffer, file.originalname, requestId);
     const vectors = profile.encryptedEmbeddings.map((enc) => decryptEmbedding(enc));
+    const blacklistWarning = await blacklistService.findFaceWarning(orgId, probe.embedding);
 
     const score = scoreSamples(probe.embedding, vectors);
     const threshold = readSimilaritySetting(['VISITOR_FACE_MATCH_THRESHOLD', 'FACE_MATCH_THRESHOLD'], 0.33);
@@ -221,6 +223,7 @@ class VisitorFaceProfileService {
         matched: false,
         confidence: Number(score.toFixed(4)),
         reason: 'FACE_MISMATCH',
+        blacklistWarning,
       };
     }
 
@@ -366,6 +369,8 @@ class VisitorFaceProfileService {
     assertValidPhoto(file);
 
     const probe = await faceServiceClient.extractEmbedding(file.buffer, file.originalname, requestId);
+    const blacklistWarning = await blacklistService.findFaceWarning(orgId, probe.embedding);
+    const withWarning = (res) => ({ ...res, blacklistWarning });
     const [visitorRes, staffRes] = await Promise.all([
       this.identifyActiveVisitorByEmbedding({
         orgId,
@@ -390,12 +395,12 @@ class VisitorFaceProfileService {
 
     // A near-tie between a visitor and a staff member is not an identification.
     if (visitorScore !== null && staffScore !== null && Math.abs(visitorScore - staffScore) < ambiguityMargin()) {
-      return { matched: false, ambiguous: true, reason: 'AMBIGUOUS_MATCH', candidates: staffRes.candidates || [] };
+      return withWarning({ matched: false, ambiguous: true, reason: 'AMBIGUOUS_MATCH', candidates: staffRes.candidates || [] });
     }
-    if (visitorScore !== null && (staffScore === null || visitorScore > staffScore)) return visitorRes;
-    if (staffScore !== null) return { ...staffRes, kind: 'STAFF' };
+    if (visitorScore !== null && (staffScore === null || visitorScore > staffScore)) return withWarning(visitorRes);
+    if (staffScore !== null) return withWarning({ ...staffRes, kind: 'STAFF' });
 
-    return { matched: false, ambiguous: false, reason: 'NO_MATCH', candidates: [] };
+    return withWarning({ matched: false, ambiguous: false, reason: 'NO_MATCH', candidates: [] });
   }
 
   async getPassFaceStatus(orgId, passId, actorId, actorPermissions = [], isAdmin = false) {

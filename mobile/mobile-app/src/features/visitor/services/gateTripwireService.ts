@@ -2,10 +2,9 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import visitorService from './visitorService';
 
-export const isExpoGo =
-  (Constants as any)?.executionEnvironment === 'storeClient' ||
-  (Constants as any)?.appOwnership === 'expo' ||
-  Boolean((Constants as any)?.expoGoConfig);
+// See pushNotificationService: `expoGoConfig` is non-empty on every real build, so only
+// `executionEnvironment` can be trusted to detect Expo Go.
+export const isExpoGo = (Constants as any)?.executionEnvironment === 'storeClient';
 
 // Importing expo-notifications safely across environments
 let Notifications: any = null;

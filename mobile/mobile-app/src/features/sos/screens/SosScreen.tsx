@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Linking } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Siren, Users } from 'lucide-react-native';
 import { ScreenShell, Text, ListCard, PaginatedList, Icon } from '@/components/ui';
 import { Button } from '@/components/common/Button';
@@ -37,7 +37,9 @@ export const SosScreen: React.FC = () => {
     clearError,
   } = useSos();
 
-  const [triggerVisible, setTriggerVisible] = useState(false);
+  const { autoStart } = useLocalSearchParams<{ autoStart?: string }>();
+  const openedByShake = autoStart === 'shake';
+  const [triggerVisible, setTriggerVisible] = useState(openedByShake);
 
   useEffect(() => {
     loadActiveAlerts();
@@ -166,6 +168,7 @@ export const SosScreen: React.FC = () => {
 
       <SosTriggerSheet
         visible={triggerVisible}
+        autoStart={openedByShake}
         submitting={submitting}
         onClose={() => setTriggerVisible(false)}
         onConfirmTrigger={handleConfirmTrigger}

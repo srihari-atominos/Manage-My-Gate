@@ -35,8 +35,18 @@ export interface VerifyVisitorFaceResponse {
   faceVerificationToken?: string;
 }
 
+export interface BlacklistFaceWarning {
+  blacklistId: string;
+  name: string;
+  reason: string;
+  photoUrl?: string | null;
+  confidence: number;
+}
+
 export interface GateFaceIdentifyResponse {
   matched: boolean;
+  /** Face resembles a blacklisted visitor. A warning for the guard only, never a block. */
+  blacklistWarning?: BlacklistFaceWarning | null;
   kind?: 'VISITOR' | 'STAFF';
   action?: 'ENTRY' | 'EXIT';
   activeLogId?: string | null;

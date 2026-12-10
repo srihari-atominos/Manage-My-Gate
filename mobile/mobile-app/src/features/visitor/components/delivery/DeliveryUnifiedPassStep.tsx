@@ -11,7 +11,7 @@ import { DatePicker } from '@/components/common/DatePicker';
 import { toLocalDateKey } from '../../utils/localDate';
 import { useTranslation } from '@/src/utils/i18n';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { resolveProviderOptions } from '../../utils/configuredProviders';
+import { resolveProviderOptions, getAllowedDeliveryDropOffs } from '../../utils/configuredProviders';
 import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
 
 export interface DeliveryUnifiedPassStepProps {
@@ -55,7 +55,15 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
     }
   }, [partnerOptions, selectedPartner, onSelectPartner]);
   const validityDuration = validityData.validityDuration || 'ONE_HOUR';
+  const allowedDropOffs = React.useMemo(() => getAllowedDeliveryDropOffs(user), [user]);
   const deliveryAction = detailsData.deliveryAction || 'DOORSTEP';
+  // A choice the role no longer offers must not stay selected.
+  React.useEffect(() => {
+    if (!allowedDropOffs.includes(deliveryAction as any)) {
+      onDetailsChange({ ...detailsData, deliveryAction: allowedDropOffs[0] });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allowedDropOffs, deliveryAction]);
 
   return (
     <KeyboardAwareScrollView
@@ -161,7 +169,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
               desc: 'Keep at security desk',
               icon: Shield,
             },
-          ].map((action) => {
+          ].filter((action) => allowedDropOffs.includes(action.id as any)).map((action) => {
             const isSelected = deliveryAction === action.id;
             const IconComp = action.icon;
             return (

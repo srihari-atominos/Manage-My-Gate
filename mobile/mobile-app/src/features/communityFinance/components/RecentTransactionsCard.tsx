@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Icon } from '@/components/ui/icon';
@@ -7,12 +7,34 @@ import {
   Receipt,
   ArrowDownLeft,
   ArrowUpRight,
-  ChevronRight,
   RotateCcw,
-  Clock,
 } from 'lucide-react-native';
 import { type NormalizedTransaction } from '../types';
 import { formatINR } from '../utils/financeFormatters';
+import { FinanceCard, EmptyNote } from './FinanceCard';
+
+/** Short, plain status words instead of system codes. */
+export const friendlyStatus = (status?: string | null): string => {
+  switch (status) {
+    case 'SUCCESS':
+    case 'PAID':
+      return 'Paid';
+    case 'RECONCILED':
+      return 'Verified';
+    case 'RECORDED':
+    case 'PENDING':
+    case undefined:
+    case null:
+    case '':
+      return 'Being checked';
+    case 'FAILED':
+      return 'Failed';
+    case 'REFUNDED':
+      return 'Refunded';
+    default:
+      return status.charAt(0) + status.slice(1).toLowerCase().replace(/_/g, ' ');
+  }
+};
 
 interface RecentTransactionsCardProps {
   transactions: NormalizedTransaction[];
@@ -27,38 +49,10 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
   const displayTransactions = Array.isArray(transactions) ? transactions.slice(0, 3) : [];
 
   return (
-    <View className="p-5 mb-5 bg-card border border-border/50 rounded-2xl">
-      {/* Header Row */}
-      <View className="flex-row items-center justify-between mb-2.5 pb-2.5 border-b border-border/30">
-        <View className="flex-row items-center gap-2.5">
-          <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center">
-            <Icon as={Receipt} size={16} className="text-primary" />
-          </View>
-          <Text className="text-sm font-bold text-foreground font-sans tracking-tight">
-            Recent Activity
-          </Text>
-        </View>
-
-        {/* View All Header Link */}
-        <TouchableOpacity
-          onPress={onViewAllPress}
-          activeOpacity={0.7}
-          className="bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full flex-row items-center gap-1"
-          accessibilityRole="button"
-          accessibilityLabel="View All Financial Transactions">
-          <Text className="text-[11px] font-bold text-primary font-sans">View All</Text>
-          <Icon as={ChevronRight} size={12} className="text-primary" />
-        </TouchableOpacity>
-      </View>
-
+    <FinanceCard title="Recent activity" subtitle="Latest payments in and out" icon={Receipt} actionLabel="See all" onAction={onViewAllPress}>
       {/* Transaction List */}
       {displayTransactions.length === 0 ? (
-        <View className="py-5 items-center justify-center bg-muted/15 rounded-xl border border-dashed border-border/60">
-          <Icon as={Clock} size={16} className="text-muted-foreground/60 mb-1" />
-          <Text className="text-xs text-muted-foreground font-medium">
-            No transactions recorded for this selected period.
-          </Text>
-        </View>
+        <EmptyNote text="No payments in this period yet." />
       ) : (
         <View>
           {displayTransactions.map((tx, index) => {
@@ -88,13 +82,13 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
             return (
               <View
                 key={tx.id}
-                className={`py-2.5 flex-row items-center justify-between ${
-                  !isLast ? 'border-b border-border/30' : ''
+                className={`py-3 flex-row items-center justify-between ${
+                  !isLast ? 'border-b border-border/40' : ''
                 }`}>
                 {/* Left: Circular Avatar Icon & Details */}
                 <View className="flex-row items-center flex-1 min-w-0 pe-2">
                   <View
-                    className={`w-8 h-8 rounded-full items-center justify-center shrink-0 me-2.5 ${
+                    className={`w-9 h-9 rounded-xl items-center justify-center shrink-0 me-3 ${
                       isRefund
                         ? 'bg-amber-500/10'
                         : isIncome
@@ -116,13 +110,13 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
 
                   <View className="flex-1 min-w-0">
                     <Text
-                      className="text-xs font-semibold text-foreground font-sans leading-snug"
+                      className="text-sm text-foreground"
                       numberOfLines={1}>
                       {tx.description || (isIncome ? 'Payment Receipt' : 'Expense Payment')}
                     </Text>
 
                     <View className="flex-row items-center flex-wrap gap-1.5 mt-0.5">
-                      <Text className="text-[10px] text-muted-foreground font-sans">{dateStr}</Text>
+                      <Text className="text-xs text-muted-foreground">{dateStr}</Text>
                       
                     </View>
                   </View>
@@ -132,7 +126,7 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
                 <View className="items-end shrink-0 ps-1 max-w-[42%] gap-0.5">
                   <Text
                     numberOfLines={1}
-                    className={`text-xs font-bold ${
+                    className={`text-sm font-semibold ${
                       isRefund
                         ? 'text-amber-700 dark:text-amber-400'
                         : isIncome && !isNegative
@@ -150,9 +144,9 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
                         ? 'danger'
                         : 'neutral'
                     }
-                    label={tx.status === 'RECONCILED' ? 'VERIFIED' : (tx.status === 'RECORDED' || !tx.status ? 'VERIFICATION PENDING' : tx.status)}
+                    label={friendlyStatus(tx.status)}
                     size="sm"
-                    className="py-0.2 px-2 rounded-full"
+                    className="px-2 rounded-full"
                   />
                 </View>
               </View>
@@ -160,7 +154,7 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
           })}
         </View>
       )}
-    </View>
+    </FinanceCard>
   );
 };
 

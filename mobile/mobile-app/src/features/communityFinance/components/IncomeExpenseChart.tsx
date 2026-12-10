@@ -4,6 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { BarChart3, TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { type TimeSeriesPoint } from '../types';
+import { FinanceCard, EmptyNote } from './FinanceCard';
 import { formatINR } from '../utils/financeFormatters';
 
 export type ChartTimeframe = 'daily' | 'monthly' | 'yearly' | 'all';
@@ -214,34 +215,23 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   const isCompactLayout = displayData.length <= 4;
   const columnWidth = isCompactLayout ? 18 : displayData.length <= 8 ? 15 : 12;
   const itemMinWidth = isCompactLayout ? 76 : displayData.length <= 8 ? 64 : 56;
-  const groundShadowWidth = isCompactLayout ? 42 : displayData.length <= 8 ? 34 : 26;
 
   return (
-    <View className="p-5 mb-5 bg-card border border-border/50 rounded-2xl">
-      {/* ── 1. Header ── */}
-      <View className="flex-row items-center gap-2.5 mb-1">
-        <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center">
-          <Icon as={BarChart3} size={18} className="text-primary" />
-        </View>
-        <Text className="text-base font-bold text-foreground font-sans tracking-tight">
-          Cash Flow Trend
-        </Text>
-      </View>
-
+    <FinanceCard title="Money in vs money out" subtitle="Tap a bar to see its numbers" icon={BarChart3}>
       {/* Legend */}
-      <View className="flex-row items-center gap-4 mb-4 ms-0.5">
+      <View className="mb-3 flex-row items-center gap-4">
         <View className="flex-row items-center gap-1.5">
           <View className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
           <Text className="text-xs text-muted-foreground font-medium">Collections</Text>
         </View>
         <View className="flex-row items-center gap-1.5">
-          <View className="w-2.5 h-2.5 rounded-sm bg-slate-500" />
+          <View className="w-2.5 h-2.5 rounded-sm bg-rose-400" />
           <Text className="text-xs text-muted-foreground font-medium">Expenses</Text>
         </View>
       </View>
 
       {/* ── 2. Timeframe Selector Tabs (Daily, Monthly, Yearly, All) ── */}
-      <View className="flex-row items-center justify-between p-1 bg-muted/30 rounded-xl border border-border/40 mb-4">
+      <View className="mb-4 flex-row items-center justify-between rounded-xl bg-muted/50 p-1">
         {(['daily', 'monthly', 'yearly', 'all'] as const).map((mode) => {
           const isActive = activeGrouping === mode;
           const label =
@@ -262,14 +252,14 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
               accessibilityLabel={`View ${label} Cash Flow Trend`}
               className={`flex-1 py-2 rounded-lg items-center justify-center ${
                 isActive
-                  ? 'bg-primary shadow-xs'
-                  : 'active:bg-muted/50'
+                  ? 'bg-card'
+                  : 'active:bg-muted'
               }`}>
               <Text
                 className={`text-xs ${
                   isActive
-                    ? 'font-bold text-primary-foreground'
-                    : 'font-medium text-muted-foreground'
+                    ? 'font-semibold text-foreground'
+                    : 'text-muted-foreground'
                 }`}>
                 {label}
               </Text>
@@ -280,7 +270,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
 
       {/* ── 3. Interactive 3D Inspection Banner ── */}
       {activePoint ? (
-        <View className="mb-3 px-3 py-2.5 rounded-xl bg-muted/30 border border-border/40 flex-row flex-wrap items-center justify-between gap-2">
+        <View className="mb-3 px-3 py-2.5 rounded-xl bg-muted/40 flex-row flex-wrap items-center justify-between gap-2">
           <View className="flex-row flex-wrap items-center gap-2 shrink">
             <Text className="text-xs font-bold text-foreground">
               {activePoint.label}
@@ -293,8 +283,8 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
               </Text>
             </View>
             <View className="flex-row items-center gap-1">
-              <View className="w-1.5 h-1.5 rounded-full bg-slate-500" />
-              <Text className="text-xs font-bold text-slate-700 dark:text-slate-300">
+              <View className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+              <Text className="text-xs font-bold text-rose-600 dark:text-rose-400">
                 {formatINR(activePoint.expense)}
               </Text>
             </View>
@@ -343,11 +333,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
 
       {/* ── 4. Chart Visual Area with 3D Extrusion & Horizontal Side-Scroll ── */}
       {displayData.length === 0 ? (
-        <View className="py-8 px-4 items-center justify-center bg-muted/15 rounded-xl border border-dashed border-border/60">
-          <Text className="text-sm text-center text-muted-foreground font-medium">
-            No cash flow records available for this timeframe.
-          </Text>
-        </View>
+        <EmptyNote text="No money moved in this timeframe." />
       ) : (
         <View className="relative pt-1">
           {/* Subtle Background Perspective Guide Gridlines */}
@@ -424,19 +410,8 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
                           height: incomeAnimatedHeight,
                           width: columnWidth,
                           backgroundColor: '#10B981',
-                          borderTopWidth: 3,
-                          borderTopColor: '#6EE7B7', // 3D Top Highlight
-                          borderRightWidth: 2,
-                          borderRightColor: '#047857', // 3D Side Shadow
-                          borderLeftWidth: 1,
-                          borderLeftColor: '#34D399',
                           borderTopLeftRadius: 4,
                           borderTopRightRadius: 4,
-                          shadowColor: '#047857',
-                          shadowOffset: { width: 0, height: 1.5 },
-                          shadowOpacity: 0.3,
-                          shadowRadius: 2.5,
-                          elevation: 3,
                         }}
                       />
                     </View>
@@ -447,37 +422,18 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
                         style={{
                           height: expenseAnimatedHeight,
                           width: columnWidth,
-                          backgroundColor: '#64748B',
-                          borderTopWidth: 3,
-                          borderTopColor: '#E2E8F0', // 3D Top Highlight
-                          borderRightWidth: 2,
-                          borderRightColor: '#334155', // 3D Side Shadow
-                          borderLeftWidth: 1,
-                          borderLeftColor: '#94A3B8',
+                          backgroundColor: '#FB7185',
                           borderTopLeftRadius: 4,
                           borderTopRightRadius: 4,
-                          shadowColor: '#1E293B',
-                          shadowOffset: { width: 0, height: 1.5 },
-                          shadowOpacity: 0.3,
-                          shadowRadius: 2.5,
-                          elevation: 3,
                         }}
                       />
                     </View>
                   </View>
 
-                  {/* 3D Ground Shadow / Baseline Ellipse */}
-                  <View
-                    style={{ width: groundShadowWidth }}
-                    className={`h-1.5 rounded-full mt-1 ${
-                      isSelected ? 'bg-primary/50' : 'bg-border/60'
-                    }`}
-                  />
-
                   {/* Period Date Label with Selection Pill */}
                   <View
-                    className={`mt-1.5 px-2 py-0.5 rounded-md ${
-                      isSelected ? 'bg-primary/15 border border-primary/30' : ''
+                    className={`mt-2 px-2 py-0.5 rounded-md ${
+                      isSelected ? 'bg-primary/10' : ''
                     }`}>
                     <Text
                       className={`text-[10px] text-center font-medium ${
@@ -493,7 +449,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
           </ScrollView>
         </View>
       )}
-    </View>
+    </FinanceCard>
   );
 };
 

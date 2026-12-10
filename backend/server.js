@@ -26,16 +26,19 @@ import amenityBookingCron from './src/features/amenityBooking/amenityBooking.cro
 import assessmentCron from './src/features/assessment/utils/assessmentCron.js';
 import expenseAttemptCron from './src/features/expense/expenseAttempt.cron.js';
 import invoiceReminderCron from './src/features/invoice/invoiceReminder.cron.js';
+import monthlyFinanceReportCron from './src/features/communityFinance/communityFinance.monthlyReport.js';
 import userCron from './src/features/user/user.cron.js';
 import communityEngagementCron from './src/features/communityEngagement/communityEngagement.cron.js';
 import auditLogCron from './src/features/auditLog/auditLog.cron.js';
 import securityLogCron from './src/features/securityLog/securityLog.cron.js';
+import visitorPassCron from './src/features/visitorPass/visitorPass.cron.js';
 import visitorLogCron from './src/features/visitorLog/visitorLog.cron.js';
 import outboxWorker from './src/workers/outbox.worker.js';
 import {
   amenityHoldExpirationWorker,
   amenityOutboxWorker,
   amenityReservationLifecycleWorker,
+  amenityWaitlistWorker,
 } from './src/features/amenityManagement/index.js';
 
 const initCronJobs = () => {
@@ -44,6 +47,8 @@ const initCronJobs = () => {
     amenityBookingCron.init();
     assessmentCron.init();
     invoiceReminderCron.init();
+    visitorPassCron.init();
+    monthlyFinanceReportCron.init();
     expenseAttemptCron.init();
     userCron.init();
     communityEngagementCron.init();
@@ -65,6 +70,7 @@ const startServer = async () => {
       amenityHoldExpirationWorker.initWorker();
       amenityOutboxWorker.initWorker();
       amenityReservationLifecycleWorker.initWorker();
+      amenityWaitlistWorker.initWorker();
       logger.info('Amenity Management Background Workers Initialized');
     }
 
@@ -111,6 +117,7 @@ const startServer = async () => {
         amenityHoldExpirationWorker.stopWorker();
         amenityOutboxWorker.stopWorker();
         amenityReservationLifecycleWorker.stopWorker();
+        amenityWaitlistWorker.stopWorker();
       } catch (err) {
         logger.error('Error stopping amenity workers during shutdown:', err);
       }

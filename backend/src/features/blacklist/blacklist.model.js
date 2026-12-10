@@ -41,6 +41,11 @@ const blacklistSchema = new Schema(
       type: String,
       trim: true
     },
+    // Encrypted face embedding of photoUrl, used only to WARN guards about a look-alike. Never auto-blocks.
+    faceEmbedding: {
+      type: Schema.Types.Mixed,
+      select: false
+    },
     createdById: {
       type: Schema.Types.ObjectId,
       ref: 'User',

@@ -138,6 +138,7 @@ export const buildEngagementPayload = (
       votingMode: data.votingMode,
       resultsVisibility: data.resultsVisibility,
       isAnonymous: Boolean(data.isAnonymous),
+      isPinned: Boolean(data.isPinned),
       quorumPercentage: Number(data.quorumPercentage) || 0,
       status: finalStatus === 'Draft' ? 'Draft' : 'Active',
       endDate: data.expiryDate,

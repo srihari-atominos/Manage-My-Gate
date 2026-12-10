@@ -910,6 +910,21 @@ export class UserService {
         roleIds: roleIds.map((r) => r.toString()),
         permissions: updatedPermissions,
       });
+      try {
+        const notificationService = (await import('../notification/notification.service.js')).default;
+        await notificationService.createNotification({
+          recipientId: userId,
+          orgId,
+          senderId: null,
+          title: 'Your Role Was Updated',
+          body: `Your role is now ${foundRoleNames.join(', ')}. Your access has been updated.`,
+          actionUrl: '/',
+          type: 'INFO',
+          metadata: { type: 'INFO', entityId: String(userId), roles: foundRoleNames },
+        });
+      } catch (notifyErr) {
+        console.warn('Role change notification failed:', notifyErr?.message);
+      }
       return { id: userId, roles: foundRoleNames, permissions: updatedPermissions };
     } catch (error) {
       if (localSession) {

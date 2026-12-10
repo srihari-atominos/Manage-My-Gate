@@ -87,6 +87,11 @@
           "tel",
           "whatsapp",
           "upi",
+          "gpay",
+          "tez",
+          "phonepe",
+          "paytmmp",
+          "bhim",
           "itms-apps"
         ]
       }
@@ -170,6 +175,12 @@
       "./plugins/withNahomUpi",
       "./plugins/withNahomAudioStream",
       "expo-router",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Nahom adds community events you choose to your calendar, with a reminder, so you do not miss them."
+        }
+      ],
       [
         "expo-splash-screen",
         {

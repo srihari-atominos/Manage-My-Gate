@@ -5,6 +5,17 @@ import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { useTranslation } from '@/src/utils/i18n';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+
+/** Result bar that glides to its new width when a live vote arrives. */
+function AnimatedBar({ percentage, className }) {
+  const width = useSharedValue(0);
+  React.useEffect(() => {
+    width.value = withTiming(Math.max(0, Math.min(percentage, 100)), { duration: 450 });
+  }, [percentage, width]);
+  const style = useAnimatedStyle(() => ({ width: `${width.value}%` }));
+  return <Animated.View className={`h-full rounded-full ${className}`} style={style} />;
+}
 
 /**
  * PollResultsView Component (Pure JSX)
@@ -133,15 +144,15 @@ export function PollResultsView({ poll, results }) {
                 </View>
 
                 <View className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                  <View
-                    className={`h-full rounded-full transition-all ${
+                  <AnimatedBar
+                    percentage={percentage}
+                    className={
                       isVoted
                         ? 'bg-emerald-500'
                         : isWinner
                         ? 'bg-primary'
                         : 'bg-primary/60'
-                    }`}
-                    style={{ width: `${percentage}%` }}
+                    }
                   />
                 </View>
               </View>

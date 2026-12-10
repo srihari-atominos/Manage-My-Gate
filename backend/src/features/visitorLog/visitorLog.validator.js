@@ -61,7 +61,9 @@ export const walkInRequestRules = [
     .trim(),
 
   body('snapshot.phone')
-    .optional({ checkFalsy: true })
+    .notEmpty()
+    .withMessage('Visitor phone number is required')
+    .bail()
     .isString()
     .trim()
     .custom(isNormalizablePhone)

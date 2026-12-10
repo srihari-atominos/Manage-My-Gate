@@ -148,3 +148,71 @@ export interface TransactionsPagination {
   limit: number;
   hasNextPage: boolean;
 }
+
+// ---- Admin insights (Today card, collection tracker, reminders) ----
+export interface TodaySummary {
+  month: string;
+  collectedThisMonth: number;
+  overdueHomes: number;
+  overdueAmount: number;
+  dueSoonHomes: number;
+  dueSoonAmount: number;
+  paymentsToVerify: number;
+  unpaidBillsCount: number;
+  unpaidBillsAmount: number;
+  unresolvedExceptions: number;
+}
+
+export type GridCellStatus = 'PAID' | 'PARTIAL' | 'PARTIAL_OVERDUE' | 'OVERDUE' | 'UNPAID' | 'VERIFYING' | null;
+
+export interface GridCell {
+  month: string;
+  status: GridCellStatus;
+  invoiceId: string | null;
+  total: number;
+  paid: number;
+  outstanding: number;
+}
+
+export interface CollectionGrid {
+  months: string[];
+  rows: { unitId: string; unit: string; cells: GridCell[]; totalOutstanding: number }[];
+  totals: { paid: number; partial: number; overdue: number; unpaid: number; verifying: number };
+}
+
+export interface OverdueHome {
+  invoiceId: string;
+  invoiceNumber: string;
+  unit: string;
+  period: string;
+  amount: number;
+  dueDate: string | null;
+  daysLate: number;
+  lastReminderSentAt: string | null;
+  reminderCount: number;
+  paymentLink: string | null;
+  message: string;
+}
+
+export interface BulkReminderResult {
+  total: number;
+  sent: number;
+  skippedRecent: number;
+  failed: number;
+  failures: { unit: string; reason: string }[];
+}
+
+export interface MonthlyReportSettings {
+  enabled: boolean;
+  recipientMode: 'ALL_ADMINS' | 'SELECTED';
+  recipientUserIds: string[];
+  extraEmails: string[];
+  formats: ('pdf' | 'xlsx')[];
+  include: { summary: boolean; topDefaulters: boolean; outstandingDues: boolean };
+}
+
+export interface MonthlyReportAdmin {
+  userId: string;
+  name: string;
+  email: string;
+}

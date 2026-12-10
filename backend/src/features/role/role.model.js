@@ -32,7 +32,7 @@ const roleSchema = new mongoose.Schema(
           guestPass: true,
           groupVisit: true,
           cabAuto: { enabled: true, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
-          delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'] },
+          delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'], dropOffOptions: { doorstep: true, leaveAtGate: true } },
           serviceStaff: true,
         },
         communityPass: {
@@ -40,7 +40,7 @@ const roleSchema = new mongoose.Schema(
           guestPass: true,
           groupVisit: true,
           cabAuto: { enabled: true, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
-          delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'] },
+          delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'], dropOffOptions: { doorstep: true, leaveAtGate: true } },
           serviceStaff: true,
         },
       }),

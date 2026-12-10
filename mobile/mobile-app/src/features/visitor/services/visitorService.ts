@@ -2,6 +2,11 @@ import { Platform } from 'react-native';
 import apiClient from '../../../services/apiClient';
 
 export const visitorService = {
+  /** Step-by-step gate timeline of one pass (arrived / approved / entered / left). */
+  getPassTimeline: async (passId: string) => {
+    return await apiClient.get(`/visitor-logs/pass/${passId}/timeline`);
+  },
+
   createPass: async (payload: any) => {
     return await apiClient.post('/visitor-pass', payload);
   },

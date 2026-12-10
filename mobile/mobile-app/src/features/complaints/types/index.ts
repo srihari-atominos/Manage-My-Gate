@@ -77,6 +77,7 @@ export interface Complaint {
   assignedTechnicianId?: any;
   assignedTechnicianName?: string;
   assignedTechnicianPhone?: string;
+  expectedCompletionDate?: string;
   isBroadcast?: boolean;
   broadcastTechnicianIds?: any[];
   vendor?: string;
