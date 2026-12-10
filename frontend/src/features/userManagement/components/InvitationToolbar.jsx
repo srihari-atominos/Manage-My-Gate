@@ -22,13 +22,10 @@ const InvitationToolbar = ({
   const { t } = useTranslation()
 
   return (
-    <div className="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+    <div className="d-flex flex-wrap gap-2 align-items-center justify-content-between w-100">
       <div className="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
         {/* Search Input */}
-        <div
-          className="flex-grow-1 flex-md-grow-0"
-          style={{ minWidth: 'min(300px, 100%)', maxWidth: '450px' }}
-        >
+        <div style={{ width: 'min(260px, 100%)' }}>
           <div className="input-group input-group-sm">
             <span className="input-group-text bg-transparent border-end-0">
               <CIcon icon={cilSearch} size="sm" className="text-muted" />

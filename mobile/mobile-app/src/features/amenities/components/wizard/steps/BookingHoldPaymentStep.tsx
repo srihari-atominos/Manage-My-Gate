@@ -120,7 +120,7 @@ export function BookingHoldPaymentStep({
             </Text>
           </View>
           {isHoldExpired ? (
-            <Button variant="outline" size="sm" onPress={onRestartBooking} className="self-start mt-3 flex-row gap-1.5">
+            <Button variant="outline" size="sm" onPress={onRestartBooking} className="self-start mt-3 flex-row gap-2">
               <RotateCcw size={14} className="text-foreground" />
               <Text className="text-xs font-semibold text-foreground">{t('amenity_booking_pick_again', 'Choose a new time')}</Text>
             </Button>

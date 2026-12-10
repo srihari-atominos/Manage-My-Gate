@@ -118,7 +118,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
           </Text>
           <PressableScale
             onPress={() => setEndDatePickerOpen(true)}
-            className="flex-row items-center gap-1.5 bg-primary/10 border border-primary/25 px-2.5 py-1.5 rounded-xl active:bg-primary/20"
+            className="flex-row items-center gap-2 bg-primary/10 border border-primary/25 px-3 py-2 rounded-xl active:bg-primary/20 min-h-[44px]"
             accessibilityRole="button"
             accessibilityLabel={t('select_end_date', 'Select validity end date')}
           >
@@ -136,7 +136,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                 accessibilityRole="button"
                 key={p.id}
                 onPress={() => (p.days ? setDurationDays(p.days) : setEndDatePickerOpen(true))}
-                className="w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border border-border bg-muted/20 items-center justify-center gap-1 active:bg-primary/10 active:border-primary"
+                className="w-[31.5%] min-h-[70px] py-3 px-1 rounded-xl border border-border bg-muted/20 items-center justify-center gap-1 active:bg-primary/10 active:border-primary"
               >
                 <Text
                   numberOfLines={2}
@@ -165,7 +165,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
           <PressableScale
             accessibilityRole="button"
             onPress={toggleAllDays}
-            className="flex-row items-center gap-1 px-2.5 py-1 bg-primary/10 rounded-lg"
+            className="flex-row items-center gap-1 px-3 py-1 bg-primary/10 rounded-lg min-h-[44px]"
           >
             <CheckCheck size={12} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
@@ -205,14 +205,14 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
           <PressableScale
             accessibilityRole="button"
             onPress={() => onWeekdaysChange(['MON', 'TUE', 'WED', 'THU', 'FRI'])}
-            className="flex-1 py-1.5 px-2 bg-muted/40 rounded-lg items-center border border-border"
+            className="flex-1 py-2 px-2 bg-muted/40 rounded-lg items-center border border-border min-h-[44px] justify-center"
           >
             <Text className="text-2xs font-medium text-muted-foreground">Mon – Fri (Weekdays)</Text>
           </PressableScale>
           <PressableScale
             accessibilityRole="button"
             onPress={() => onWeekdaysChange(['SAT', 'SUN'])}
-            className="flex-1 py-1.5 px-2 bg-muted/40 rounded-lg items-center border border-border"
+            className="flex-1 py-2 px-2 bg-muted/40 rounded-lg items-center border border-border min-h-[44px] justify-center"
           >
             <Text className="text-2xs font-medium text-muted-foreground">Sat – Sun (Weekends)</Text>
           </PressableScale>
@@ -220,7 +220,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
       </View>
 
       {/* Card 3: Daily Time Slot */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3.5 shadow-xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('daily_time_slot', '3. Daily Working Hours')}
         </Text>
@@ -242,7 +242,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                       endTime: slot.end,
                     })
                   }
-                  className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
+                  className={`w-[31.5%] min-h-[70px] py-3 px-1 rounded-xl border items-center justify-center gap-1 ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
                       : 'bg-muted/20 border-border active:bg-muted/40'
@@ -275,7 +275,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
           </View>
 
           {selectedPreset === 'CUSTOM' ? (
-            <View className="mt-2.5 p-3.5 bg-muted/40 border border-border rounded-xl gap-3">
+            <View className="mt-3 p-4 bg-muted/40 border border-border rounded-xl gap-3">
               <Text className="text-xs font-semibold text-foreground">
                 Custom Working Hours
               </Text>

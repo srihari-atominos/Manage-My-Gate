@@ -35,6 +35,7 @@ import {
 import CIcon from '@coreui/icons-react'
 
 import { AppSidebarNav } from './AppSidebarNav'
+import SidebarProfile from './sidebar/SidebarProfile'
 
 import { logo } from '../assets/brand/logo'
 import { sygnet } from '../assets/brand/sygnet'
@@ -80,7 +81,7 @@ const AppSidebar = () => {
     currentUser?.role === 'Platform Super Admin' ||
     currentUser?.isPlatform === true ||
     currentUser?.isPlatformSuperAdmin === true ||
-    (Array.isArray(currentUser?.permissions) && currentUser.permissions.includes('*'))
+    (Array.isArray(currentUser?.permissions) && currentUser.permissions.includes('*')),
   )
   const isPlatform = isPlatformWorkspace || isPlatformUser
 
@@ -136,15 +137,10 @@ const AppSidebar = () => {
     }
 
     if (Array.isArray(item.requiredPermission)) {
-      return item.requiredPermission.some(
-        (perm) => isFeatureEnabled(perm) && checkPermission(perm),
-      )
+      return item.requiredPermission.some((perm) => isFeatureEnabled(perm) && checkPermission(perm))
     }
 
-    return (
-      isFeatureEnabled(item.requiredPermission) &&
-      checkPermission(item.requiredPermission)
-    )
+    return isFeatureEnabled(item.requiredPermission) && checkPermission(item.requiredPermission)
   }
 
   const filterItems = (items) => {
@@ -245,6 +241,7 @@ const AppSidebar = () => {
         />
       </CSidebarHeader>
       <AppSidebarNav items={filteredNavigationItems} />
+      <SidebarProfile />
       <CSidebarFooter className="border-top d-none d-lg-flex">
         <CSidebarToggler
           onClick={() => dispatch({ type: 'set', sidebarUnfoldable: !unfoldable })}

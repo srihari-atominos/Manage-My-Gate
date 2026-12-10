@@ -286,7 +286,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
         {/* Template Download Trigger Button */}
         <TouchableOpacity
           onPress={handleDownloadTemplateClick}
-          className="min-h-touch flex-row items-center justify-center gap-2 rounded-xl bg-secondary px-4 py-2.5 active:opacity-80"
+          className="min-h-touch flex-row items-center justify-center gap-2 rounded-xl bg-secondary px-4 py-3 active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel="Download Excel Template"
         >
@@ -296,7 +296,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
 
         {/* CSV Format Guide when no file selected */}
         {!selectedFile && (
-          <View className="gap-2.5 rounded-2xl border border-border/60 bg-card p-4">
+          <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4">
             <View className="flex-row items-center gap-2">
               <Icon as={FileText} size={16} className="text-primary" />
               <Text className="text-xs font-bold text-foreground text-start">Template Format & Structure</Text>
@@ -361,7 +361,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
           <View className="gap-3">
             {/* Selected File Card */}
             <View className="flex-row items-center justify-between rounded-xl border border-border/60 bg-card p-3">
-              <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
+              <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                 <View className="size-10 items-center justify-center rounded-lg bg-primary/10">
                   <Icon as={FileText} size={18} className="text-primary" />
                 </View>
@@ -390,7 +390,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
             {parsedData.length > 0 && (
               <View className="gap-2 rounded-xl border border-border/60 bg-card p-3">
                 <View className="flex-row items-center justify-between gap-2 border-b border-border pb-2">
-                  <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-2">
                     <Icon as={CheckCircle} size={15} className="text-success" />
                     <Text className="text-xs font-bold text-foreground text-start">
                       Parsed Preview (Top {Math.min(3, parsedData.length)} of {parsedData.length})
@@ -402,7 +402,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
                 </View>
 
                 {parsedData.slice(0, 3).map((item, index) => (
-                  <View key={index} className="gap-1 rounded-lg bg-muted p-2.5">
+                  <View key={index} className="gap-1 rounded-lg bg-muted p-3">
                     <View className="flex-row items-center justify-between">
                       <Text className="text-xs font-bold text-foreground text-start">
                         Unit #{item.unitNumber}

@@ -135,7 +135,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       </View>
 
       {/* 1. TOP: General Facility Information */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           General Specifications
         </Text>
@@ -188,7 +188,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
       </View>
 
       {/* 2. BOTTOM: Facility Cover Photo Dropzone */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-2.5">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Facility Cover Photo (Optional)
         </Text>
@@ -196,6 +196,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
         {data.imageUrl ? (
           <View className="h-40 w-full rounded-xl bg-muted relative overflow-hidden">
             <Image
+              accessible accessibilityLabel="Facility photo preview"
               source={{ uri: data.imageUrl }}
               className="w-full h-full"
               resizeMode="cover"
@@ -204,7 +205,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
               <TouchableOpacity
                 onPress={handlePickImage}
                 activeOpacity={0.8}
-                className="bg-navy/70 px-4 min-h-touch rounded-full flex-row items-center gap-1.5"
+                className="bg-navy/70 px-4 min-h-touch rounded-full flex-row items-center gap-2"
                 accessibilityRole="button"
                 accessibilityLabel="Change photo"
               >
@@ -234,7 +235,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
             accessibilityLabel="Upload facility cover photo"
           >
             <View className="items-center justify-center">
-              <View className="w-11 h-11 rounded-full bg-primary/10 items-center justify-center mb-1.5">
+              <View className="w-11 h-11 rounded-full bg-primary/10 items-center justify-center mb-2">
                 <Icon as={UploadCloud} size={22} className="text-primary" />
               </View>
               <Text className="text-sm font-semibold text-foreground text-center">

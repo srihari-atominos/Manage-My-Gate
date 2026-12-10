@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl, Share, TouchableOpacity } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -235,6 +236,7 @@ export function PublicVisitorPassScreen() {
             <View className="flex-row items-center gap-2">
               <View className="flex-1">
                 <TextInput
+                  accessibilityLabel={"Enter 6-Digit Pass Code"}
                   value={searchCode}
                   onChangeText={setSearchCode}
                   placeholder="e.g. 849201"
@@ -277,11 +279,11 @@ export function PublicVisitorPassScreen() {
             }
           >
             {/* Hero Verified Pass Card */}
-            <View className="bg-card border border-border rounded-3xl p-5 shadow-sm items-center">
+            <View className="bg-card border border-border/60 rounded-3xl p-5 shadow-sm items-center">
               {/* Community Branding Header */}
               <View className="w-full flex-row items-center justify-between pb-4 mb-4 border-b border-border">
                 <View className="flex-row items-center">
-                  <View className="w-9 h-9 rounded-xl bg-primary/10 items-center justify-center me-2.5">
+                  <View className="w-9 h-9 rounded-xl bg-primary/10 items-center justify-center me-3">
                     <Icon as={ShieldCheck} size={20} className="text-primary" />
                   </View>
                   <View>
@@ -310,18 +312,19 @@ export function PublicVisitorPassScreen() {
               </View>
 
               {/* 6-Digit Passcode Box with Copy */}
-              <View className="w-full bg-primary/5 border border-primary/20 rounded-2xl p-4 items-center justify-center gap-1.5 mt-3">
+              <View className="w-full bg-primary/5 border border-primary/20 rounded-2xl p-4 items-center justify-center gap-2 mt-3">
                 <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                   Entry Passcode
                 </Text>
-                <Text className="text-3xl font-extrabold text-primary font-mono tracking-widest">
+                <Text className="text-3xl font-extrabold text-primary-ink font-mono tracking-widest">
                   {passCode}
                 </Text>
 
                 <TouchableOpacity
+                  accessibilityRole="button"
                   onPress={handleCopyCode}
                   activeOpacity={0.7}
-                  className="flex-row items-center gap-1.5 bg-card px-3 py-1.5 rounded-full border border-border mt-1"
+                  className="flex-row items-center gap-2 bg-card px-3 py-2 rounded-full border border-border mt-1 min-h-[44px]"
                 >
                   <Icon
                     as={copied ? Check : Copy}

@@ -85,7 +85,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
     <View className="gap-4">
       {/* ── CAPITAL REPAIR Collection Method Selection ─────────────────── */}
       {isCapitalRepair && (
-        <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Capital Repair Collection Method
           </Text>
@@ -155,7 +155,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
 
           {/* ── WEEKLY DAY-OF-THE-WEEK SELECTOR ───────────────────────── */}
           {isWeekly ? (
-            <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+            <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               <View className="flex-row items-center justify-between">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   Weekly Generation Day *
@@ -197,7 +197,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
               </View>
 
               {selectedDays.length > 0 ? (
-                <View className="mt-1 flex-row items-center gap-2.5 rounded-2xl bg-success-soft p-3">
+                <View className="mt-1 flex-row items-center gap-3 rounded-2xl bg-success-soft p-3">
                   <Icon as={CheckCircle2} size={16} className="shrink-0 text-success" />
                   <Text className="flex-1 text-xs font-medium text-foreground">
                     Invoices will automatically generate every {selectedDayLabels} at 00:00 UTC.
@@ -211,7 +211,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
             </View>
           ) : (
             /* ── MONTHLY / QUARTERLY / ANNUAL GENERATION DAY PICKER ─────── */
-            <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+            <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 {billingCycle === 'QUARTERLY' ? 'Quarterly' : billingCycle === 'ANNUALLY' ? 'Annual' : 'Monthly'} Generation Day
               </Text>
@@ -221,7 +221,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                 activeOpacity={0.7}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: genDayOption === 'FIRST' }}
-                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-full border px-3.5 py-3 ${
+                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-full border px-4 py-3 ${
                   genDayOption === 'FIRST' ? 'border-foreground bg-muted' : 'border-border bg-card'
                 }`}
               >
@@ -234,7 +234,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                 activeOpacity={0.7}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: genDayOption === 'LAST' }}
-                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-full border px-3.5 py-3 ${
+                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-full border px-4 py-3 ${
                   genDayOption === 'LAST' ? 'border-foreground bg-muted' : 'border-border bg-card'
                 }`}
               >
@@ -247,7 +247,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
                 activeOpacity={0.7}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: genDayOption === 'CUSTOM' }}
-                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-full border px-3.5 py-3 ${
+                className={`min-h-touch flex-row items-center justify-between gap-3 rounded-full border px-4 py-3 ${
                   genDayOption === 'CUSTOM' ? 'border-foreground bg-muted' : 'border-border bg-card'
                 }`}
               >
@@ -272,7 +272,7 @@ export const AssessmentScheduleStep: React.FC<AssessmentScheduleStepProps> = ({
 
       {/* ── ONE-TIME / LUMP SUM TRIGGER MODE ──────────────────────────── */}
       {isOneTime && (
-        <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Generation Schedule Trigger Mode
           </Text>

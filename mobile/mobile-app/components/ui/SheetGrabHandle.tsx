@@ -40,12 +40,12 @@ export const SheetGrabHandle: React.FC<SheetGrabHandleProps> = ({
   return (
     <View
       {...panResponder.panHandlers}
-      className={cn('w-full items-center pb-1 pt-2.5', className)}
+      className={cn('w-full items-center pb-1 pt-3', className)}
     >
       <TouchableOpacity
         onPress={onClose}
         activeOpacity={0.6}
-        hitSlop={{ top: 12, bottom: 12, left: 36, right: 36 }}
+        hitSlop={{ top: 16, bottom: 16, left: 36, right: 36 }}
         className="cursor-pointer items-center justify-center px-4 py-1"
         accessibilityRole="button"
         accessibilityLabel="Close sheet"

@@ -86,7 +86,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
       {/* Prominent Publish Error Banner */}
       {publishError ? (
-        <View accessibilityRole="alert" className="bg-danger-soft border border-danger/20 rounded-xl p-3.5 flex-row items-start gap-3">
+        <View accessibilityRole="alert" className="bg-danger-soft border border-danger/20 rounded-xl p-4 flex-row items-start gap-3">
           <AlertCircle size={20} className="text-danger shrink-0 mt-0.5" />
           <View className="flex-1 gap-1">
             <Text className="text-sm font-bold text-danger">
@@ -101,7 +101,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
 
       {/* Warning Banner if Location is missing */}
       {!form.location?.trim() && (
-        <View className="bg-danger-soft border border-danger/20 rounded-xl p-3.5 flex-row items-center gap-2.5">
+        <View className="bg-danger-soft border border-danger/20 rounded-xl p-4 flex-row items-center gap-3">
           <AlertCircle size={18} className="text-danger shrink-0" />
           <Text className="text-xs text-foreground font-semibold flex-1">
             Location / Zone is required to publish this facility. Return to Basic Information to enter location.
@@ -115,6 +115,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
         {form.imageUrl ? (
           <View className="h-44 w-full relative">
             <Image
+              accessible accessibilityLabel="Facility photo preview"
               source={{ uri: form.imageUrl }}
               className="w-full h-full"
               resizeMode="cover"
@@ -130,7 +131,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
                 </Text>
               </View>
 
-              <View className="shrink-0 flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-primary">
+              <View className="shrink-0 flex-row items-center gap-2 px-3 py-1 rounded-full bg-primary">
                 <IconComp size={12} className="text-primary-foreground" />
                 <Text className="text-xs font-bold text-primary-foreground">
                   {archetypeMeta.label}
@@ -155,7 +156,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
               </View>
             </View>
 
-            <View className="shrink-0 flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10">
+            <View className="shrink-0 flex-row items-center gap-2 px-3 py-1 rounded-full bg-primary/10">
               <IconComp size={13} className="text-primary" />
               <Text className="text-xs font-bold text-primary-ink">
                 {archetypeMeta.label}
@@ -182,7 +183,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
               </Text>
             </View>
 
-            <View className="px-2.5 py-0.5 rounded-full bg-muted">
+            <View className="px-3 py-0.5 rounded-full bg-muted">
               <Text className="text-2xs font-bold text-foreground capitalize">
                 {form.status}
               </Text>
@@ -344,7 +345,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
       </View>
 
       {/* Confirmation Readiness Note */}
-      <View className="bg-success-soft p-3.5 rounded-xl border border-success/20 flex-row gap-3 items-center">
+      <View className="bg-success-soft p-4 rounded-xl border border-success/20 flex-row gap-3 items-center">
         <Check size={20} className="text-success shrink-0" />
         <Text className="text-xs font-semibold text-foreground flex-1">
           All specifications validated. Tap 'Publish Facility' to make this amenity live in the resident catalog.

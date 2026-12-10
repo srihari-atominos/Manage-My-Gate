@@ -106,7 +106,7 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
       <View className="py-1">
         <View className="gap-4 pb-2">
           {/* ── 1. Financial Health Status ── */}
-          <View className="rounded-2xl bg-card p-4 shadow-xs">
+          <View className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
             <View className="mb-3 flex-row items-center justify-between gap-2">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
                 <View
@@ -157,7 +157,7 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
             <View className="flex-row gap-3">
               {/* Reserve Balance */}
               <View className="min-w-0 flex-1 rounded-xl bg-muted p-3">
-                <View className="mb-1 flex-row items-center gap-1.5">
+                <View className="mb-1 flex-row items-center gap-2">
                   <Icon as={Wallet} size={14} className="text-primary" />
                   <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">Reserve Fund</Text>
                 </View>
@@ -169,7 +169,7 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
 
               {/* Net Monthly Flow */}
               <View className="min-w-0 flex-1 rounded-xl bg-muted p-3">
-                <View className="mb-1 flex-row items-center gap-1.5">
+                <View className="mb-1 flex-row items-center gap-2">
                   <Icon as={netMonthlyFlow >= 0 ? TrendingUp : TrendingDown} size={14} className={netMonthlyFlow >= 0 ? 'text-success' : 'text-danger'} />
                   <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">Net Monthly</Text>
                 </View>
@@ -183,7 +183,7 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
             <View className="flex-row gap-3">
               {/* Monthly Collections */}
               <View className="min-w-0 flex-1 rounded-xl bg-muted p-3">
-                <View className="mb-1 flex-row items-center gap-1.5">
+                <View className="mb-1 flex-row items-center gap-2">
                   <Icon as={ArrowDownLeft} size={14} className="text-success" />
                   <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">Monthly In</Text>
                 </View>
@@ -195,7 +195,7 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
 
               {/* Monthly Expenses */}
               <View className="min-w-0 flex-1 rounded-xl bg-muted p-3">
-                <View className="mb-1 flex-row items-center gap-1.5">
+                <View className="mb-1 flex-row items-center gap-2">
                   <Icon as={ArrowUpRight} size={14} className="text-danger" />
                   <Text numberOfLines={1} className="flex-1 text-2xs font-medium text-muted-foreground">Monthly Out</Text>
                 </View>
@@ -208,9 +208,9 @@ export const FinanceRunwaySheet: React.FC<FinanceRunwaySheetProps> = ({
           </View>
 
           {/* ── 3. Coverage Ratio Bar ── */}
-          <View className="rounded-2xl bg-card p-4 shadow-xs">
+          <View className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
             <View className="mb-2 flex-row items-center justify-between gap-2">
-              <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+              <View className="min-w-0 flex-1 flex-row items-center gap-2">
                 <Icon as={Sparkles} size={16} className="text-success" />
                 <Text numberOfLines={1} className="flex-1 text-xs font-semibold text-foreground">
                   Collections vs Expenses

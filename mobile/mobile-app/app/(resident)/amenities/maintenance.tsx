@@ -257,7 +257,7 @@ export default function AmenityMaintenanceScheduleScreen() {
               onPress={resetFilters}
               accessibilityRole="button"
               hitSlop={8}
-              className="min-h-9 flex-row items-center gap-1.5 rounded-full bg-card px-4 shadow-xs"
+              className="min-h-9 flex-row items-center gap-2 rounded-full bg-card px-4 shadow-xs"
             >
               <RotateCcw size={14} className="text-muted-foreground" />
               <Text className="text-xs font-semibold text-muted-foreground">Reset</Text>

@@ -27,7 +27,7 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
   const displayTransactions = Array.isArray(transactions) ? transactions.slice(0, 3) : [];
 
   return (
-    <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
+    <View className="mb-6 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {/* Header Row */}
       <View className="mb-1 flex-row items-center justify-between">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
@@ -56,7 +56,7 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
       {/* Transaction List */}
       {displayTransactions.length === 0 ? (
         <View className="mt-2 items-center justify-center rounded-xl bg-muted px-4 py-6">
-          <Icon as={Clock} size={20} className="mb-1.5 text-muted-foreground" />
+          <Icon as={Clock} size={20} className="mb-2 text-muted-foreground" />
           <Text className="text-center text-xs font-medium text-muted-foreground">
             No transactions recorded for this selected period.
           </Text>

@@ -61,7 +61,7 @@ export function FinancialSupportModal({
     >
       <ScrollView className="py-2 pb-4 gap-4">
         {/* Security badge notice */}
-        <View className="bg-primary/10 border border-primary/20 rounded-2xl p-3 flex-row items-center gap-2.5">
+        <View className="bg-primary/10 border border-primary/20 rounded-2xl p-3 flex-row items-center gap-3">
           <ShieldCheck size={20} className="text-primary shrink-0" />
           <Text className="text-xs text-muted-foreground flex-1 leading-relaxed">
             {t(
@@ -72,7 +72,7 @@ export function FinancialSupportModal({
         </View>
 
         {/* Diagnostic Metadata Grid */}
-        <View className="bg-card shadow-xs rounded-2xl p-4 gap-3">
+        <View className="bg-card border border-border/60 shadow-xs rounded-2xl p-4 gap-3">
           {/* Operation ID */}
           <View className="flex-row justify-between items-center pb-2 border-b border-border">
             <Text className="text-xs text-muted-foreground">

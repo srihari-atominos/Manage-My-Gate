@@ -22,14 +22,14 @@ export const CommunityFinanceHeader: React.FC<CommunityFinanceHeaderProps> = ({ 
       <View className="absolute inset-0 bg-navy/70" />
       <View className="absolute inset-0 justify-between p-4">
         <View className="flex-row items-center justify-between gap-2">
-          <View className="flex-row items-center gap-2 self-start rounded-full bg-navy-foreground/10 px-2.5 py-1">
+          <View className="flex-row items-center gap-2 self-start rounded-full bg-navy-foreground/10 px-3 py-1">
             <View className="size-1.5 rounded-full bg-primary" />
             <Text className="text-micro font-bold uppercase tracking-widest text-navy-foreground">
               Community treasury
             </Text>
           </View>
           {runwayMonths > 0 && (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Icon as={ShieldCheck} size={14} className="text-navy-foreground/80" />
               <Text className="text-2xs font-semibold text-navy-foreground/80">{runwayMonths} months cover</Text>
             </View>
@@ -49,7 +49,7 @@ export const CommunityFinanceHeader: React.FC<CommunityFinanceHeaderProps> = ({ 
               onPress={onPressTransactions}
               accessibilityRole="button"
               accessibilityLabel="Open financial ledger"
-              className="min-h-touch flex-row items-center gap-1.5 rounded-full border border-navy-foreground/25 bg-navy-foreground/10 px-3.5 active:opacity-80">
+              className="min-h-touch flex-row items-center gap-2 rounded-full border border-navy-foreground/25 bg-navy-foreground/10 px-4 active:opacity-80">
               <Text className="text-xs font-bold text-navy-foreground">Ledger</Text>
               <Icon as={ArrowUpRight} size={14} className="text-navy-foreground" />
             </Pressable>

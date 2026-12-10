@@ -69,7 +69,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       </View>
 
       {/* Quick Schedule Presets */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
         <View className="flex-row items-center justify-between">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Schedule Presets (Quick Apply)
@@ -116,7 +116,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
       </View>
 
       {/* Active Days of Week */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
         <View className="flex-row flex-wrap items-center justify-between gap-2">
           <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Active Days of Week
@@ -128,7 +128,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
               accessibilityRole="button"
               accessibilityState={{ selected: isAllDays }}
               className={cn(
-                'px-3 py-1.5 rounded-full border',
+                'px-3 py-2 rounded-full border',
                 isAllDays ? 'border-primary bg-primary' : 'bg-card border-border'
               )}
             >
@@ -148,7 +148,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
               accessibilityRole="button"
               accessibilityState={{ selected: isWeekdaysOnly }}
               className={cn(
-                'px-3 py-1.5 rounded-full border',
+                'px-3 py-2 rounded-full border',
                 isWeekdaysOnly ? 'border-primary bg-primary' : 'bg-card border-border'
               )}
             >
@@ -178,7 +178,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
           })}
         </View>
 
-        <View className="bg-muted px-3 py-2.5 rounded-xl flex-row items-center gap-2">
+        <View className="bg-muted px-3 py-3 rounded-xl flex-row items-center gap-2">
           <CalendarCheck size={14} className="text-primary" />
           <Text className="flex-1 text-xs text-muted-foreground font-medium">
             Facility is available on{' '}

@@ -5,7 +5,7 @@ import { Plus, ArrowDown, Star } from 'lucide-react-native';
 import { Icon } from '../ui/icon';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
-import FeatureIcon from '../ui/FeatureIcon';
+import { PremiumIconTile } from '../ui/PremiumIconTile';
 import { ALL_AVAILABLE_FEATURES } from '../../src/features/dashboard/dashboardCatalog';
 import { useTranslation } from '../../src/utils/i18n';
 
@@ -41,12 +41,12 @@ export const CustomiseDeckZone: React.FC<CustomiseDeckZoneProps> = ({
   return (
     <View
       className={cn(
-        'px-3.5 pb-3.5 pt-3',
+        'px-4 pb-4 pt-3',
         isDropTargetActive ? 'bg-primary/10' : embedded ? '' : 'border-b border-border/60 bg-muted'
       )}
     >
-      <View className="mb-2.5 flex-row items-center justify-between gap-2">
-        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+      <View className="mb-3 flex-row items-center justify-between gap-2">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2">
           <Text numberOfLines={1} className="shrink text-micro font-bold uppercase tracking-widest text-foreground">
             {t('active_quick_actions_deck', 'Quick Actions')}
           </Text>
@@ -66,7 +66,7 @@ export const CustomiseDeckZone: React.FC<CustomiseDeckZoneProps> = ({
       </View>
 
       {/* Fixed-height cards keep the two-row, four-column action deck aligned. */}
-      <View className="-mx-1 flex-row flex-wrap gap-y-2.5">
+      <View className="-mx-1 flex-row flex-wrap gap-y-3">
         {activeItems.map((item) => {
           const meta = ALL_AVAILABLE_FEATURES.find((f) => f.id === item.id);
           const iconName = meta?.iconName || item.iconName;
@@ -75,9 +75,7 @@ export const CustomiseDeckZone: React.FC<CustomiseDeckZoneProps> = ({
             <View key={item.id} className="w-1/4 px-1">
               <View className="relative items-center">
                 <View className="h-20 w-full items-center justify-center rounded-2xl border border-border/60 bg-card shadow-xs">
-                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
-                    <FeatureIcon iconName={iconName} color={colors.primary} size={22} strokeWidth={2} />
-                  </View>
+                  <PremiumIconTile iconName={iconName} />
                 </View>
 
                 <TouchableOpacity

@@ -51,7 +51,7 @@ export default function PendingInvitationsScreen() {
           {error ? (
             <View
               accessibilityRole="alert"
-              className="flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3 py-2.5"
+              className="flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3 py-3"
             >
               <Shield size={16} color={colors.danger} />
               <Text className="flex-1 text-xs font-semibold text-danger">{error}</Text>

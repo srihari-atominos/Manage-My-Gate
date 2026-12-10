@@ -24,7 +24,8 @@ import { ResidentDirectoryModal } from '@/components/settings/ResidentDirectoryM
 import { SettingToggleRow } from '@/src/features/settings/components/SettingToggleRow';
 import { useSettings } from '@/src/features/settings/hooks/useSettings';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { useRouter, useFocusEffect, useIsFocused } from 'expo-router';
+import { useFocusEffect, useIsFocused } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useTranslation, LANGUAGE_OPTIONS } from '@/src/utils/i18n';
 import { VillaSwitchModal } from '@/components/navigation/VillaSwitchModal';
 import { OrgSwitchModal } from '@/components/navigation/OrgSwitchModal';
@@ -52,7 +53,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { scrollHandlerProps } = useBottomNavScroll();
 
   useFocusEffect(
@@ -304,13 +305,13 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-navy">
+    <View className="flex-1 bg-background">
       {/* Light status-bar content only while this screen is focused; it stays mounted underneath others. */}
-      {isFocused ? <StatusBar style="light" /> : null}
+      {isFocused ? <StatusBar style={isDark ? 'light' : 'dark'} /> : null}
       {/* 1. Header: Back (left), Title (center), Help (right) */}
       <View
         style={{ paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 20) }}
-        className="bg-navy"
+        className="bg-background"
       >
         <View className="min-h-[48px] flex-row items-center justify-between px-4 pb-4">
           <Pressable
@@ -318,34 +319,34 @@ export default function SettingsScreen() {
               if (router.canGoBack()) router.back();
               else router.replace('/(resident)/dashboard' as any);
             }}
-            className="h-11 w-11 items-center justify-center rounded-full bg-navy-foreground/10 active:bg-navy-foreground/20"
+            className="h-11 w-11 items-center justify-center rounded-full bg-muted active:bg-muted"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('back', 'Back')}
           >
-            <Icon as={ChevronLeft} size={20} className="text-navy-foreground" />
+            <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </Pressable>
 
           <View className="flex-1 min-w-0 items-center">
-            <Text accessibilityRole="header" numberOfLines={1} className="text-xl font-bold tracking-tight text-navy-foreground">
+            <Text accessibilityRole="header" numberOfLines={1} className="text-xl font-bold tracking-tight text-foreground">
               {t('settings', 'Settings')}
             </Text>
           </View>
 
           <Pressable
             onPress={handleOpenSupport}
-            className="h-11 w-11 items-center justify-center rounded-full bg-navy-foreground/10 active:bg-navy-foreground/20"
+            className="h-11 w-11 items-center justify-center rounded-full bg-muted active:bg-muted"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('support_help', 'Help & Support')}
           >
-            <Icon as={HelpCircle} size={20} className="text-navy-foreground" />
+            <Icon as={HelpCircle} size={20} className="text-foreground" />
           </Pressable>
         </View>
       </View>
 
       <ScrollView
-        className="flex-1 overflow-hidden rounded-t-3xl bg-background"
+        className="flex-1 bg-background"
         contentContainerStyle={{ paddingTop: 8, paddingBottom: Math.max(insets.bottom, 16) + 80 }}
         showsVerticalScrollIndicator={false}
         {...scrollHandlerProps}
@@ -505,6 +506,8 @@ export default function SettingsScreen() {
         >
           <View className="flex-1 justify-end bg-navy/50">
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={'Close'}
               className="absolute inset-0"
               onPress={() => setLanguageModalOpen(false)}
             />

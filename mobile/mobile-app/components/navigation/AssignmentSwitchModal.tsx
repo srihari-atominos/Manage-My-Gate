@@ -168,7 +168,7 @@ export const AssignmentSwitchModal: React.FC<AssignmentSwitchModalProps> = ({
               <DetailRow label={t('type', 'Type')} value={getAssignmentTypeLabel(pendingAssignment.type)} />
             </DetailWell>
 
-            <View className="gap-2.5">
+            <View className="gap-3">
               <Button onPress={handleConfirmSwitch} loading={isSwitching}>
                 <Text>{t('yes_switch', 'Yes, Switch')}</Text>
               </Button>

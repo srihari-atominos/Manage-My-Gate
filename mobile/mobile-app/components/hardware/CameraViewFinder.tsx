@@ -97,7 +97,7 @@ export const CameraViewFinder: React.FC<CameraViewFinderProps> = ({
           accessibilityRole="switch"
           accessibilityState={{ checked: internalTorchOn }}
           className={cn(
-            'absolute right-3 top-3 z-30 min-h-9 flex-row items-center gap-1.5 rounded-full px-3',
+            'absolute right-3 top-3 z-30 min-h-9 flex-row items-center gap-2 rounded-full px-3',
             internalTorchOn ? 'bg-primary' : 'bg-black/70'
           )}
         >

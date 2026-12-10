@@ -144,7 +144,7 @@ export const IntegrationHubScreen: React.FC = () => {
           onPress={openBankModal}
           activeOpacity={0.8}
           hitSlop={6}
-          className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-secondary px-3.5"
+          className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-secondary px-4"
           accessibilityRole="button"
           accessibilityLabel="Banking Vault"
         >
@@ -179,7 +179,7 @@ export const IntegrationHubScreen: React.FC = () => {
                       hitSlop={{ top: 4, bottom: 4 }}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isActive }}
-                      className={`min-h-9 flex-row items-center gap-1.5 rounded-full px-4 shadow-xs ${
+                      className={`min-h-9 flex-row items-center gap-2 rounded-full px-4 shadow-xs ${
                         isActive
                           ? 'bg-primary'
                           : 'bg-card'
@@ -188,7 +188,7 @@ export const IntegrationHubScreen: React.FC = () => {
                       <Text className={`text-xs font-semibold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                         {chip.label}
                       </Text>
-                      <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
+                      <View className={`rounded-full px-2 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
                         <Text className={`text-2xs font-bold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                           {chip.count}
                         </Text>
@@ -209,7 +209,7 @@ export const IntegrationHubScreen: React.FC = () => {
                 <Text className="text-lg font-bold tracking-tight text-foreground text-start">
                   Available Providers
                 </Text>
-                <View className="rounded-full bg-card px-2.5 py-1">
+                <View className="rounded-full bg-card px-3 py-1">
                   <Text className="text-2xs font-bold text-muted-foreground">
                     {catalog.length} Available
                   </Text>

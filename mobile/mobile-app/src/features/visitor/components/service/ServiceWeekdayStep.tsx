@@ -53,7 +53,7 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
         </PressableScale>
       </View>
 
-      <View className="gap-2.5">
+      <View className="gap-3">
         {MOCK_WEEKDAYS.map((day) => {
           const isSelected = selectedWeekdays.includes(day.id);
           return (
@@ -62,7 +62,7 @@ export const ServiceWeekdayStep: React.FC<ServiceWeekdayStepProps> = ({
               accessibilityState={{ selected: isSelected }}
               key={day.id}
               onPress={() => onToggleWeekday(day.id)}
-              className={`p-3.5 rounded-xl border flex-row items-center justify-between ${
+              className={`p-4 rounded-xl border flex-row items-center justify-between ${
                 isSelected
                   ? 'bg-primary/10 border-primary'
                   : 'bg-card border-border'

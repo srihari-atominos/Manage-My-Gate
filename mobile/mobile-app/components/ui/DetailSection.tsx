@@ -25,7 +25,7 @@ export interface DetailSectionProps {
 }
 
 const detailSectionVariants = cva(
-  'mb-3 rounded-3xl bg-card p-4 shadow-sm',
+  'mb-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
   {
     variants: {
       collapsible: {

@@ -107,7 +107,7 @@ export const FinanceExportSheet: React.FC<FinanceExportSheetProps> = ({
         {/* 1. Active Filters & Scope Summary */}
         <View className="rounded-2xl bg-muted p-4">
           <View className="mb-2 flex-row items-center justify-between gap-2">
-            <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <View className="min-w-0 flex-1 flex-row items-center gap-2">
               <Icon as={hasCustomFilters ? Filter : Layers} size={16} className="text-primary" />
               <Text numberOfLines={1} className="flex-1 text-xs font-semibold text-foreground">
                 {hasCustomFilters ? 'Active Filter Scope' : 'Export Scope'}
@@ -128,9 +128,9 @@ export const FinanceExportSheet: React.FC<FinanceExportSheetProps> = ({
             )}
           </View>
 
-          <View className="mt-1 flex-row flex-wrap gap-1.5">
+          <View className="mt-1 flex-row flex-wrap gap-2">
             {/* Period Badge */}
-            <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+            <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-3 py-1">
               <Text className="text-2xs font-medium text-muted-foreground">Period:</Text>
               <Text className="text-2xs font-bold text-foreground">
                 {safeFilters.period}
@@ -139,7 +139,7 @@ export const FinanceExportSheet: React.FC<FinanceExportSheetProps> = ({
 
             {/* Type Badge */}
             {safeFilters.type !== 'all' && (
-              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-3 py-1">
                 <Text className="text-2xs font-medium text-muted-foreground">Flow:</Text>
                 <Text className="text-2xs font-bold text-foreground">
                   {safeFilters.type === 'income' ? 'Inflows' : 'Outflows'}
@@ -149,7 +149,7 @@ export const FinanceExportSheet: React.FC<FinanceExportSheetProps> = ({
 
             {/* Domain Badge */}
             {safeFilters.domain !== 'ALL' && (
-              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-3 py-1">
                 <Text className="text-2xs font-medium text-muted-foreground">Source:</Text>
                 <Text className="text-2xs font-bold text-foreground">
                   {safeFilters.domain}
@@ -159,7 +159,7 @@ export const FinanceExportSheet: React.FC<FinanceExportSheetProps> = ({
 
             {/* Status Badge */}
             {safeFilters.status !== 'ALL' && (
-              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-3 py-1">
                 <Text className="text-2xs font-medium text-muted-foreground">Status:</Text>
                 <Text className="text-2xs font-bold text-foreground">
                   {safeFilters.status}
@@ -169,7 +169,7 @@ export const FinanceExportSheet: React.FC<FinanceExportSheetProps> = ({
 
             {/* Search Badge */}
             {Boolean(safeFilters.search) && (
-              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-3 py-1">
                 <Text className="text-2xs font-medium text-muted-foreground">Query:</Text>
                 <Text className="shrink text-2xs font-bold text-foreground" numberOfLines={1}>
                   "{safeFilters.search}"
@@ -179,7 +179,7 @@ export const FinanceExportSheet: React.FC<FinanceExportSheetProps> = ({
 
             {/* Date Range if set */}
             {Boolean(safeFilters.startDate && safeFilters.endDate) && (
-              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+              <View className="max-w-full flex-row items-center gap-1 rounded-full bg-card px-3 py-1">
                 <Text className="text-2xs font-medium text-muted-foreground">Dates:</Text>
                 <Text className="text-2xs font-bold text-foreground">
                   {safeFilters.startDate} to {safeFilters.endDate}

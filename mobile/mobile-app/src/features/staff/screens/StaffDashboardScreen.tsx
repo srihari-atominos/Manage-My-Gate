@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react';
 import { View, ScrollView, RefreshControl, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -155,17 +155,17 @@ export const StaffDashboardScreen: React.FC<StaffDashboardScreenProps> = ({
 
             {/* Quick metrics only include allocations where this staff member may work in units. */}
             {canViewAttendance ? (
-              <EnterView index={1} className="flex-row items-stretch gap-2.5">
+              <EnterView index={1} className="flex-row items-stretch gap-3">
                 {canViewAllocations ? (
                   <>
-                    <View className="min-w-0 flex-1 rounded-2xl bg-card p-3.5 shadow-xs">
+                    <View className="min-w-0 flex-1 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
                       <View className="mb-2 h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                         <Icon as={Home} size={20} className="text-primary" />
                       </View>
                       <Text className="text-2xl font-extrabold tracking-tight text-foreground">{activeAllocations.length}</Text>
                       <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>Allocated Units</Text>
                     </View>
-                    <View className="min-w-0 flex-1 rounded-2xl bg-card p-3.5 shadow-xs">
+                    <View className="min-w-0 flex-1 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
                       <View className="mb-2 h-10 w-10 items-center justify-center rounded-full bg-warning-soft">
                         <Icon as={Mail} size={20} className="text-warning" />
                       </View>
@@ -174,7 +174,7 @@ export const StaffDashboardScreen: React.FC<StaffDashboardScreenProps> = ({
                     </View>
                   </>
                 ) : null}
-                <View className="min-w-0 flex-1 rounded-2xl bg-card p-3.5 shadow-xs">
+                <View className="min-w-0 flex-1 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
                   <View className={`mb-2 h-10 w-10 items-center justify-center rounded-full ${activeSession ? 'bg-success-soft' : 'bg-muted'}`}>
                     <Icon as={DoorOpen} size={20} className={activeSession ? 'text-success' : 'text-muted-foreground'} />
                   </View>
@@ -294,7 +294,7 @@ export const StaffDashboardScreen: React.FC<StaffDashboardScreenProps> = ({
                 </View>
 
                 {activeAllocations.length === 0 ? (
-                  <View className="items-center justify-center gap-2 rounded-3xl bg-card p-5 shadow-sm">
+                  <View className="items-center justify-center gap-2 rounded-3xl bg-card border border-border/60 p-5 shadow-sm">
                     <Icon as={Home} size={22} color={colors.subtle} />
                     <Text className="text-center text-xs font-medium leading-snug text-muted-foreground">
                       No residential units currently allocated. Accepted household invitations will appear here.
@@ -308,7 +308,7 @@ export const StaffDashboardScreen: React.FC<StaffDashboardScreenProps> = ({
                     return (
                       <View
                         key={alloc._id}
-                        className="flex-row items-center justify-between gap-2 rounded-2xl bg-card p-4 shadow-xs"
+                        className="flex-row items-center justify-between gap-2 rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
                       >
                         <View className="min-w-0 flex-1 flex-row items-center gap-3">
                           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -348,7 +348,7 @@ export const StaffDashboardScreen: React.FC<StaffDashboardScreenProps> = ({
 
                 <PressableScale
                   onPress={() => router.push('/(resident)/complaints/assignee' as any)}
-                  className="flex-row items-center justify-between gap-3 rounded-2xl bg-card p-4 shadow-xs"
+                  className="flex-row items-center justify-between gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
                   accessibilityRole="button"
                   accessibilityLabel="View assigned work orders"
                 >
@@ -402,7 +402,7 @@ export const StaffDashboardScreen: React.FC<StaffDashboardScreenProps> = ({
               {isAttendanceLoading && recentAttendance.length === 0 ? (
                 <SkeletonLoader count={2} />
               ) : recentAttendance.length === 0 ? (
-                <View className="items-center justify-center gap-2 rounded-3xl bg-card p-5 shadow-sm">
+                <View className="items-center justify-center gap-2 rounded-3xl bg-card border border-border/60 p-5 shadow-sm">
                   <Icon as={CalendarClock} size={22} color={colors.subtle} />
                   <Text className="text-center text-xs font-medium leading-snug text-muted-foreground">
                     No gate check-in or checkout activity recorded yet. Show your QR pass at the security gate to record attendance.

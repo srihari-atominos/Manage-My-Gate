@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
@@ -192,7 +192,7 @@ export default function ResidentPassesScreen() {
       {pendingWalkInCount > 0 ? (
         <PressableScale
           onPress={() => router.navigate('/(resident)/visitor/walk-ins' as any)}
-          className="min-h-touch flex-row items-center justify-between gap-3 rounded-2xl bg-warning-soft p-3.5"
+          className="min-h-touch flex-row items-center justify-between gap-3 rounded-2xl bg-warning-soft p-4"
           accessibilityRole="button"
           accessibilityLabel="Review pending walk-in approvals"
         >
@@ -202,7 +202,7 @@ export default function ResidentPassesScreen() {
           <Text className="flex-1 text-xs font-bold text-foreground">
             {pendingWalkInCount} Walk-In Approval{pendingWalkInCount > 1 ? 's' : ''} Waiting at Gate
           </Text>
-          <View className="shrink-0 rounded-full bg-card px-3 py-1.5">
+          <View className="shrink-0 rounded-full bg-card px-3 py-2">
             <Text className="text-xs font-bold text-warning">
               Review →
             </Text>

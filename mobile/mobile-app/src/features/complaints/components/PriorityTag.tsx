@@ -39,7 +39,7 @@ export const PriorityTag: React.FC<PriorityTagProps> = ({ priority, className })
       accessible
       accessibilityRole="text"
       accessibilityLabel={`Priority: ${label}`}
-      className={cn('flex-row items-center gap-1 self-start rounded-md border px-1.5 py-0.5', style.border, className)}
+      className={cn('flex-row items-center gap-1 self-start rounded-md border px-2 py-0.5', style.border, className)}
     >
       <Icon as={style.icon} size={12} className={style.text} />
       <Text className={cn('text-micro font-bold uppercase tracking-wider', style.text)}>{label}</Text>

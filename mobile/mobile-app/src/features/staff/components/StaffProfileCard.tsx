@@ -32,7 +32,7 @@ export const StaffProfileCard: React.FC<StaffProfileCardProps> = ({
   onOpenQrPass,
 }) => {
   return (
-    <View className="mb-4 rounded-2xl bg-card p-4 shadow-xs">
+    <View className="mb-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {/* Top Profile Summary */}
       <View className="relative items-center border-b border-border/60 pb-4">
         {onOpenQrPass ? (
@@ -42,7 +42,7 @@ export const StaffProfileCard: React.FC<StaffProfileCardProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Open digital gate QR pass"
           >
-            <Icon as={QrCode} size={20} className="text-primary" />
+            <Icon as={QrCode} size={20} className="text-primary-ink" />
           </TouchableOpacity>
         ) : null}
         <View className="mb-3 rounded-full border-2 border-primary/20 p-0.5">
@@ -70,7 +70,7 @@ export const StaffProfileCard: React.FC<StaffProfileCardProps> = ({
             size="md"
           />
           {member.staffCode ? (
-            <View className="flex-row items-center gap-1 rounded-full bg-muted px-2.5 py-1">
+            <View className="flex-row items-center gap-1 rounded-full bg-muted px-3 py-1">
               <Icon as={ShieldCheck} size={12} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-muted-foreground">
                 {member.staffCode}

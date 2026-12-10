@@ -11,7 +11,7 @@ import { useTheme } from '@/lib/theme';
 // Button icon slot: routed through `Icon` so the label colour class applies.
 const ReadIcon = (props) => <Icon as={ChevronRight} {...props} />;
 
-const reactionChipClass = 'flex-row items-center rounded-full bg-muted px-1.5 py-0.5';
+const reactionChipClass = 'flex-row items-center rounded-full bg-muted px-2 py-0.5';
 
 /**
  * NoticeCard Component
@@ -168,10 +168,11 @@ export function NoticeCard({
       }
       className={`mb-3 ${cardToneClass}`}
     >
-      <View className="mt-3 gap-2.5 border-t border-border/60 pt-3">
+      <View className="mt-3 gap-3 border-t border-border/60 pt-3">
         {/* Notice Description Snippet */}
         {notice?.description ? (
           <TouchableOpacity
+            className="min-h-[44px] justify-center"
             activeOpacity={0.7}
             onPress={() => onPress?.(notice)}
             accessibilityRole="button"
@@ -187,7 +188,7 @@ export function NoticeCard({
 
         {/* Status Pills / Badges (Pinned, Target Audience) */}
         {(isPinned || (isAdmin && notice?.targetAudience?.targetType)) && (
-          <View className="flex-row flex-wrap items-center gap-1.5">
+          <View className="flex-row flex-wrap items-center gap-2">
             {isPinned && (
               <View className="flex-row items-center gap-1 rounded-full bg-warning-soft px-2 py-1">
                 <Pin size={12} color={colors.warning} />
@@ -219,7 +220,7 @@ export function NoticeCard({
         {isAdmin ? (
           <View className="flex-row items-center justify-end">
             {/* Quick Action Icons */}
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               {/* Pin Action */}
               {canPin && (
                 <TouchableOpacity
@@ -304,7 +305,7 @@ export function NoticeCard({
         ) : (
           /* Resident Action Row */
           <View className="flex-row items-center justify-between gap-2">
-            <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-1.5">
+            <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
               <Text className="me-1 text-2xs font-medium text-muted-foreground">
                 {notice?.readerCount || notice?.readBy?.length || 0} read{(notice?.readerCount || notice?.readBy?.length) === 1 ? '' : 's'}
               </Text>
@@ -338,7 +339,7 @@ export function NoticeCard({
                     onBookmarkToggle?.(notice?._id, !isBookmarked);
                   }}
                   activeOpacity={0.7}
-                  className="min-h-touch flex-row items-center gap-1.5 rounded-lg px-2.5"
+                  className="min-h-touch flex-row items-center gap-2 rounded-lg px-3"
                   accessibilityRole="button"
                   accessibilityLabel="Bookmark notice"
                 >

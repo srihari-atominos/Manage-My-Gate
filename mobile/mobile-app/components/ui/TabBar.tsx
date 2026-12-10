@@ -134,8 +134,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
                 tabItemVariants({ variant, isActive }),
                 isScrollable && variant === 'pill' && 'min-w-[56px] flex-none shrink-0 px-4 py-2',
                 Platform.select({ web: isScrollable ? 'whitespace-nowrap shrink-0' : undefined }),
-                isStatusTab && variant === 'pill' && isActive && `border ${statusStyle?.containerClass} shadow-none`
-              )}
+                isStatusTab && variant === 'pill' && isActive && `border ${statusStyle?.containerClass} shadow-none`, 'min-h-[44px] justify-center', 'active:opacity-70')}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={tab.label}
@@ -145,7 +144,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
                   as={TabIcon}
                   size={16}
                   className={cn(
-                    'me-1.5 shrink-0',
+                    'me-2 shrink-0',
                     isActive
                       ? isStatusTab
                         ? statusStyle?.textClass
@@ -170,7 +169,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
               </Text>
 
               {hasBadge && (
-                <View className="ms-1.5 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1">
+                <View className="ms-2 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1">
                   <Text className="text-center text-micro font-bold text-destructive-foreground">
                     {tab.badge! > 99 ? '99+' : tab.badge}
                   </Text>

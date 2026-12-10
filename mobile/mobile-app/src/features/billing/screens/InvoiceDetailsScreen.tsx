@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, ScrollView, RefreshControl, Share, TouchableOpacity, Image as RNImage, Modal, Linking } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
@@ -355,13 +356,13 @@ export function InvoiceDetailsScreen() {
       hideBottomNav={true}
       headerRight={
         invoice ? (
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Button
               variant="outline"
               size="sm"
               leftIcon={QrCode}
               onPress={() => setShowQR(true)}
-              className="px-2.5 shrink-0"
+              className="px-3 shrink-0"
               textClassName="text-xs font-semibold text-foreground"
               accessibilityRole="button"
               accessibilityLabel="Show Invoice QR Pass"
@@ -430,11 +431,11 @@ export function InvoiceDetailsScreen() {
 
               <View className="flex-row items-center justify-between flex-wrap gap-2 mt-4 pt-3 border-t border-navy-foreground/15">
                 <View className="flex-row items-center min-w-0">
-                  <Icon as={Calendar} size={14} className="text-navy-foreground/70 me-1.5 shrink-0" />
+                  <Icon as={Calendar} size={14} className="text-navy-foreground/70 me-2 shrink-0" />
                   <Text className="text-xs text-navy-foreground/80 font-medium">Due: {dueDateStr}</Text>
                 </View>
                 <View className="flex-row items-center min-w-0">
-                  <Icon as={Clock} size={14} className="text-navy-foreground/70 me-1.5 shrink-0" />
+                  <Icon as={Clock} size={14} className="text-navy-foreground/70 me-2 shrink-0" />
                   <Text className="text-xs text-navy-foreground/80 font-medium">Billed: {invoiceDateStr}</Text>
                 </View>
               </View>
@@ -442,7 +443,7 @@ export function InvoiceDetailsScreen() {
               {/* Payment Settlement Progress Bar */}
               {isPartial || paidAmount > 0 ? (
                 <View className="mt-4">
-                  <View className="flex-row items-center justify-between mb-1.5">
+                  <View className="flex-row items-center justify-between mb-2">
                     <Text className="text-xs font-medium text-navy-foreground/70">Settlement Progress</Text>
                     <Text className="text-xs font-bold text-navy-foreground">{paidPercentage}%</Text>
                   </View>
@@ -543,7 +544,7 @@ export function InvoiceDetailsScreen() {
                             Linking.openURL(fullUrl);
                           }
                         }}
-                        className="flex-row items-center gap-1 bg-primary/10 px-2.5 py-1.5 rounded-md"
+                        className="flex-row items-center gap-1 bg-primary/10 px-3 py-2 rounded-md"
                         accessibilityRole="button"
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
@@ -563,11 +564,12 @@ export function InvoiceDetailsScreen() {
                         accessibilityLabel="Tap to Zoom"
                       >
                         <RNImage
+                          accessible accessibilityLabel="Payment proof screenshot"
                           source={{ uri: getImageUrl(invoice.paymentScreenshot) }}
                           className="w-full h-full"
                           resizeMode="cover"
                         />
-                        <View className="absolute bottom-2 right-2 bg-black/70 px-2.5 py-1 rounded-md flex-row items-center gap-1">
+                        <View className="absolute bottom-2 right-2 bg-black/70 px-3 py-1 rounded-md flex-row items-center gap-1">
                           <Icon as={Eye} size={12} color="#ffffff" />
                           <Text className="text-white text-2xs font-semibold">Tap to Zoom</Text>
                         </View>
@@ -765,7 +767,7 @@ export function InvoiceDetailsScreen() {
         />
 
         {/* Fullscreen Proof Preview Modal */}
-        <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewProofUrl} transparent animationType="fade">
+        <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewProofUrl} transparent animationType="fade" onRequestClose={() => setPreviewProofUrl(null)}>
           <View className="flex-1 bg-black/90 items-center justify-center p-4">
             <View className="absolute left-6 right-6 flex-row justify-between items-center z-10" style={{ top: Math.max(insets.top, 16) + 8 }}>
               <TouchableOpacity
@@ -791,6 +793,7 @@ export function InvoiceDetailsScreen() {
 
             {previewProofUrl ? (
               <RNImage
+                accessible accessibilityLabel="Payment proof screenshot"
                 source={{ uri: previewProofUrl }}
                 className="w-full h-4/5"
                 resizeMode="contain"

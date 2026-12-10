@@ -62,9 +62,9 @@ export const InvoiceQRModal: React.FC<InvoiceQRModalProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title="Invoice QR Pass">
       <View className="items-center py-2 gap-4">
         {/* Unit & Invoice Metadata Banner */}
-        <View className="w-full bg-muted rounded-2xl p-3.5">
-          <View className="flex-row items-center justify-between mb-1.5">
-            <View className="flex-row items-center gap-1.5">
+        <View className="w-full bg-muted rounded-2xl p-4">
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center gap-2">
               <Building2 size={16} className="text-primary" />
               <Text className="text-sm font-semibold text-foreground">{unitStr}</Text>
             </View>
@@ -100,7 +100,7 @@ export const InvoiceQRModal: React.FC<InvoiceQRModalProps> = ({
         />
 
         {/* Front-Desk Settlement Instruction */}
-        <View className="flex-row items-start gap-2.5 bg-info-soft rounded-2xl p-3 w-full">
+        <View className="flex-row items-start gap-3 bg-info-soft rounded-2xl p-3 w-full">
           <ShieldCheck size={18} className="text-info mt-0.5 shrink-0" />
           <View className="flex-1">
             <Text className="text-xs font-semibold text-foreground">Front-Desk Fast Checkout</Text>

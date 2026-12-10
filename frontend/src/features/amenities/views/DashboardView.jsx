@@ -57,26 +57,28 @@ const DashboardView = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '32px',
+              marginBottom: '16px',
+              gap: '12px',
+              flexWrap: 'wrap',
             }}
           >
             <div>
-              <h2 style={{ margin: 0 }} className="fs-2">
+              <h2 style={{ margin: 0 }} className="fs-4 fw-bold">
                 Management Overview
               </h2>
-              <p style={{ color: 'var(--text-muted)', margin: 0 }} className="fw-medium">
+              <p style={{ color: 'var(--text-muted)', margin: 0 }} className="small fw-medium">
                 Real-time metrics across all community facilities.
               </p>
             </div>
             <button className="btn btn-primary" onClick={handleExport}>
-              <i className="fa-solid fa-download" style={{ marginRight: '8px' }}></i> Export Report
+              <i className="fa-solid fa-download"></i> Export Report
             </button>
           </div>
 
           <KpiWidget />
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '32px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <RevenueChart />
             </div>
             <RecentActivityWidget />

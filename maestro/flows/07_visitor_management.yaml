@@ -1,0 +1,37 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Navigate to Visitor Management
+- tapOn:
+    text: ".*[Vv]isitor.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/07_visitor_list
+
+# Try opening add visitor form
+- tapOn:
+    text: ".*[Aa]dd.*[Vv]isitor.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/07_visitor_add_form
+
+# Fill in visitor name field
+- tapOn:
+    text: ".*[Nn]ame.*"
+    optional: true
+- inputText: "Test Visitor"
+- hideKeyboard
+- takeScreenshot: screenshots/07_visitor_form_filled
+
+# Go back without submitting
+- back
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/07_visitor_back
+
+# Scroll through visitor list
+- scroll
+- takeScreenshot: screenshots/07_visitor_list_scrolled

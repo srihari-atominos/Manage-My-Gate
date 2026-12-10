@@ -34,7 +34,7 @@ export function AiDataConsentModal({ visible, onAgree, onDecline }: AiDataConsen
       title={t('ai_consent_title', 'Before you use the AI Assistant')}
     >
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="gap-4 pb-6">
-        <View className="flex-row items-start gap-3 rounded-2xl bg-secondary p-3.5">
+        <View className="flex-row items-start gap-3 rounded-2xl bg-secondary p-4">
           <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy">
             <Sparkles size={18} color={colors.primary} />
           </View>
@@ -86,7 +86,7 @@ export function AiDataConsentModal({ visible, onAgree, onDecline }: AiDataConsen
           </Text>
         </TouchableOpacity>
 
-        <View className="flex-row gap-2.5 pt-2">
+        <View className="flex-row gap-3 pt-2">
           <Button variant="outline" className="flex-1" onPress={onDecline}>
             {t('not_now', 'Not Now')}
           </Button>

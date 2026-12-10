@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { useRouter, usePathname } from 'expo-router';
+import { usePathname } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useTranslation } from '@/src/utils/i18n';
 import { useNoticeBoard } from '../hooks/useNoticeBoard';
 

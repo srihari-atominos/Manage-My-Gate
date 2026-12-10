@@ -483,7 +483,7 @@ export function RazorpayCheckoutModal({
                   Development Test Key Detected ({options.razorpayKeyId || 'Mock Mode'})
                 </Text>
 
-                <View className="mb-6 w-full max-w-md rounded-2xl bg-card px-4 py-1 shadow-xs">
+                <View className="mb-6 w-full max-w-md rounded-2xl bg-card border border-border/60 px-4 py-1 shadow-xs">
                   <View className="flex-row items-center justify-between gap-3 py-3">
                     <Text className="text-xs font-medium text-muted-foreground">Order ID</Text>
                     <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>#{options.orderId}</Text>
@@ -536,7 +536,7 @@ export function RazorpayCheckoutModal({
                   Online payment is temporarily unavailable for this community. Please contact your property administrator or settle this invoice via direct bank transfer or cheque.
                 </Text>
 
-                <View className="mb-6 w-full max-w-md rounded-2xl bg-card px-4 py-1 shadow-xs">
+                <View className="mb-6 w-full max-w-md rounded-2xl bg-card border border-border/60 px-4 py-1 shadow-xs">
                   <View className="flex-row items-center justify-between gap-3 py-3">
                     <Text className="text-xs font-medium text-muted-foreground">Invoice Reference</Text>
                     <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>#{options.orderId}</Text>

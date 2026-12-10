@@ -88,11 +88,11 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
       onPress={() => onPress(booking)}
       className={cn('mb-3', className)}
     >
-      <View className="gap-2.5 pt-2">
+      <View className="gap-3 pt-2">
         {/* Booking details */}
-        <View className="gap-1.5">
-          <View className="flex-row flex-wrap items-center justify-between gap-y-1.5">
-            <View className="flex-row items-center gap-1.5">
+        <View className="gap-2">
+          <View className="flex-row flex-wrap items-center justify-between gap-y-2">
+            <View className="flex-row items-center gap-2">
               <CalendarClock size={13} className="text-muted-foreground" />
               <Text className="text-xs text-foreground">{when}</Text>
             </View>
@@ -102,7 +102,7 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
             </View>
           </View>
           {methodKey ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Wallet size={13} className="text-muted-foreground" />
               <Text className="text-xs text-muted-foreground">{t(methodKey, methodLabel)}</Text>
             </View>
@@ -111,13 +111,13 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
 
         {/* Money */}
         <View className="flex-row items-stretch gap-2">
-          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-2.5">
+          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-3">
             <Text className="text-2xs font-medium text-muted-foreground">{t('amenity_payment_total', 'Total')}</Text>
             <Text className="text-sm font-bold text-foreground" style={TABULAR} numberOfLines={1}>
               {total > 0 ? formatAmenityAmount(total) : t('amenity_payment_free', 'Free')}
             </Text>
           </View>
-          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-2.5">
+          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-3">
             <Text className="text-2xs font-medium text-muted-foreground">{t('amenity_payment_paid', 'Paid')}</Text>
             <Text
               className={cn('text-sm font-bold', paid > 0 ? 'text-success' : 'text-foreground')}
@@ -127,7 +127,7 @@ export function AmenityLedgerCard({ booking, onPress, className }: AmenityLedger
               {formatAmenityAmount(paid)}
             </Text>
           </View>
-          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-2.5">
+          <View className="flex-1 gap-0.5 rounded-xl bg-muted p-3">
             <Text className="text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {refunded > 0 ? t('amenity_ledger_refunded', 'Refunded') : t('amenity_payment_balance', 'Balance due')}
             </Text>

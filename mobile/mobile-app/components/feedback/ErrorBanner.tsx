@@ -54,7 +54,7 @@ Timestamp: ${new Date().toISOString()}`
       entering={enter.drop()}
       accessibilityRole="alert"
       className={cn(
-        'flex-row items-start gap-3 rounded-2xl p-3.5',
+        'flex-row items-start gap-3 rounded-2xl p-4',
         isConnectivityIssue ? 'bg-warning-soft' : 'bg-danger-soft',
         className
       )}
@@ -74,7 +74,7 @@ Timestamp: ${new Date().toISOString()}`
           {displayMessage}
         </Text>
         {(onRetry || (!isConnectivityIssue && !!supportEmail)) && (
-          <View className="mt-2.5 flex-row flex-wrap items-center gap-2">
+          <View className="mt-3 flex-row flex-wrap items-center gap-2">
             {onRetry && (
               <Button variant="outline" size="sm" onPress={onRetry}>
                 Retry

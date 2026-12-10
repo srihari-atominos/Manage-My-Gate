@@ -1,10 +1,15 @@
 import * as React from 'react';
-import { StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import {
+  Image,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
   runOnJS,
-  useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -12,463 +17,580 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, {
+  Circle,
+  Defs,
+  Path,
+  RadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg';
 import { useSelector } from 'react-redux';
-import { brand, fontFamily, fontSize } from '@/lib/theme/tokens';
-import { useTheme } from '@/lib/theme/useTheme';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const SPLASH_NAVY = '#101D35';
+const SPLASH_ORANGE = '#FF8A24';
+const SPLASH_WHITE = '#FFFFFF';
+const SPLASH_TAGLINE_MUTED = 'rgba(255,255,255,0.72)';
 
-// Entrance: the mark is drawn and the letters settle in about a second.
-const MIN_VISIBLE_MS = 1150; // Long enough for the entrance to finish before the reveal starts
-const MAX_VISIBLE_MS = 2400; // Safety fallback so the user is never stuck on the splash
-const LETTER_STAGGER_MS = 70;
-const DRAW_MS = 720; // House and ring strokes are drawn
-const WINDOW_DELAY_MS = 560; // Window panes light up once the house is drawn
+// Timing budget: ~2.15s total choreography (entrance -> 3D orb jump -> white screen -> reveal sign-in)
+const MIN_VISIBLE_MS = 2150;
+const MAX_VISIBLE_MS = 2600;
+const EXIT_MS = 280;
+const REDUCE_MOTION_EXIT_MS = 200;
+const FAILSAFE_BUFFER_MS = 350;
 
-// Exit: an orange iris opens from the mark, the app canvas follows it, then the overlay clears.
-const IRIS_MS = 420;
-const CANVAS_DELAY_MS = 140;
-const CANVAS_MS = 420;
-const CLEAR_MS = 220;
-const EXIT_TOTAL_MS = CANVAS_DELAY_MS + CANVAS_MS + CLEAR_MS;
+// Official 3D emblem layer dimensions (545 x 573 aspect ratio)
+const LOGO_WIDTH = 152;
+const LOGO_HEIGHT = Math.round(LOGO_WIDTH * (573 / 545)); // 160
+const GLOW_SIZE = 320;
 
-const GLOW_OPACITY = 1; // Peak opacity of the glow layer (its gradient carries the softness)
-const GLOW_SIZE = 440;
-const WORDMARK_SCALE = 1.35; // The wordmark is drawn at 1x and presented larger
-const IRIS_SIZE = 120; // Diameter of the iris circles before they scale up
-const STROKE_DASH = 40; // Longer than any house stroke, so one dash draws the whole stroke
-const RING_RADIUS = 11.6;
-const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+// Exact geometric center of the orange orb inside the 545x573 canvas: (0.811, 0.209)
+// Shifting the pivot wrapper puts (0, 0) transform origin directly on the orb's center.
+const ORB_PIVOT_DX = (0.811 - 0.5) * LOGO_WIDTH;
+const ORB_PIVOT_DY = (0.209 - 0.5) * LOGO_HEIGHT;
 
-const settle = Easing.bezier(0.2, 0, 0, 1);
+const easeOutCubic = Easing.bezier(0.22, 1, 0.36, 1);
+const easeInOutCubic = Easing.bezier(0.65, 0, 0.35, 1);
+const easeJump = Easing.bezier(0.18, 0.88, 0.32, 1);
+const easeExit = Easing.bezier(0.4, 0, 0.2, 1);
 
-/** One wordmark glyph: rises into place with a soft spring, staggered by `index`. */
-function Glyph({
-  index,
-  reduceMotion,
-  style,
-  children,
-}: {
-  index: number;
-  reduceMotion: boolean;
-  style?: any;
-  children: React.ReactNode;
-}) {
-  const opacity = useSharedValue(reduceMotion ? 1 : 0);
-  const translateY = useSharedValue(reduceMotion ? 0 : 22);
+const LOGO_FULL_SOURCE = require('../../assets/images/nahom_splash_logo.png');
+const LOGO_N_SOURCE = require('../../assets/images/nahom_splash_n.png');
+const LOGO_ORB_SOURCE = require('../../assets/images/nahom_splash_orb.png');
 
-  React.useEffect(() => {
-    if (reduceMotion) return;
-    const delay = 120 + index * LETTER_STAGGER_MS;
-    opacity.value = withDelay(delay, withTiming(1, { duration: 260 }));
-    translateY.value = withDelay(delay, withSpring(0, { damping: 14, stiffness: 190, mass: 0.7 }));
-  }, [index, opacity, reduceMotion, translateY]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;
-}
-
-/** A house stroke that is drawn from its start as `draw` goes 0 -> 1. */
-function DrawnStroke({
-  d,
-  draw,
-  strokeWidth,
-  opacity,
-}: {
-  d: string;
-  draw: SharedValue<number>;
-  strokeWidth: number;
-  opacity?: number;
-}) {
-  const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: STROKE_DASH * (1 - draw.value),
-  }));
+function NahomWordmark() {
   return (
-    <AnimatedPath
-      d={d}
-      stroke={brand.orange}
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeDasharray={STROKE_DASH}
-      animatedProps={animatedProps}
-      opacity={opacity}
-    />
+    <View
+      testID="splash-wordmark"
+      style={styles.wordmarkRow}
+      accessibilityRole="header"
+      accessibilityLabel="NAHOM"
+    >
+      <Text style={styles.letterWhite}>N</Text>
+      <View style={styles.letterA}>
+        <Svg width={22} height={27} viewBox="0 0 24 30" fill="none">
+          <Path
+            d="M 3 28 L 12 3 L 21 28"
+            stroke={SPLASH_WHITE}
+            strokeWidth={4.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
+      </View>
+      <View style={styles.houseH}>
+        <Svg width={30} height={34} viewBox="0 0 34 38" fill="none">
+          <Path
+            d="M 2 15 L 17 3 L 32 15"
+            stroke={SPLASH_ORANGE}
+            strokeWidth={3.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <Path d="M 6 34 L 6 13" stroke={SPLASH_ORANGE} strokeWidth={3.8} strokeLinecap="round" />
+          <Path d="M 28 34 L 28 13" stroke={SPLASH_ORANGE} strokeWidth={3.8} strokeLinecap="round" />
+          <Path d="M 6 24 L 28 24" stroke={SPLASH_ORANGE} strokeWidth={2.5} strokeLinecap="round" opacity={0.75} />
+          <Rect x={12} y={10} width={4} height={4} rx={0.5} fill={SPLASH_WHITE} />
+          <Rect x={18} y={10} width={4} height={4} rx={0.5} fill={SPLASH_WHITE} />
+          <Rect x={12} y={16} width={4} height={4} rx={0.5} fill={SPLASH_WHITE} />
+          <Rect x={18} y={16} width={4} height={4} rx={0.5} fill={SPLASH_WHITE} />
+        </Svg>
+      </View>
+      <View style={styles.ringO}>
+        <Svg width={25} height={25} viewBox="0 0 28 28" fill="none">
+          <Circle cx={14} cy={14} r={11.4} stroke={SPLASH_ORANGE} strokeWidth={4.8} />
+        </Svg>
+      </View>
+      <Text style={styles.letterWhite}>M</Text>
+    </View>
   );
 }
 
 /**
- * App entry animation.
+ * 3D Nahom Launch Splash
  *
- * Flow:
- * 1. Brand navy canvas; a soft orange glow blooms behind the mark.
- * 2. The wordmark assembles: N, A, the house "H", the ring "O" and M rise in
- *    one after another. The house and the ring are drawn stroke by stroke, a
- *    hairline sweeps across, and the four window panes light up.
- * 3. "CONNECTED COMMUNITY" settles in below.
- * 4. When auth is ready, an orange iris opens from the mark, the app canvas
- *    follows through it, and the overlay clears to show the app.
- *
- * With Reduce Motion on, the wordmark is shown at rest and the splash simply
- * cross-fades away: no drawing, springs or iris.
+ * Choreography:
+ * 1. 3D N ribbon tilts into place and the 3D orange ball settles above it (0–680ms).
+ * 2. Wordmark & tagline reveal underneath (280–680ms).
+ * 3. Orange ball anticipates downward, then jumps high in 3D with perspective spin & depth surge (720–1480ms).
+ * 4. Radiant bloom expands into a clean white screen (1420–1760ms) and holds briefly.
+ * 5. Once auth is initialized, the white screen dissolves cleanly to reveal the Sign-In page.
  */
 export function AnimatedSplash() {
   const isInitialized = useSelector((state: any) => !!state.auth?.isInitialized);
   const [mounted, setMounted] = React.useState(true);
   const [minElapsed, setMinElapsed] = React.useState(false);
   const [maxElapsed, setMaxElapsed] = React.useState(false);
-  const exiting = React.useRef(false);
+  const [isExiting, setIsExiting] = React.useState(false);
+  const [isWhitePhase, setIsWhitePhase] = React.useState(false);
+  const exitingRef = React.useRef(false);
   const reduceMotion = useReducedMotion();
-  const { colors } = useTheme();
-  const { width, height } = useWindowDimensions();
-
-  // Scale that makes an iris circle cover the screen from its centre.
-  const irisCoverScale = (Math.hypot(width, height) / IRIS_SIZE) * 1.1;
-
-  const draw = useSharedValue(reduceMotion ? 1 : 0);
-  const windows = useSharedValue(reduceMotion ? 1 : 0);
-  const sweep = useSharedValue(reduceMotion ? 1 : 0);
-
-  const ambientScale = useSharedValue(reduceMotion ? 1 : 0.5);
-  const ambientOpacity = useSharedValue(reduceMotion ? GLOW_OPACITY : 0);
-
-  const subTranslateY = useSharedValue(reduceMotion ? 0 : 10);
-  const subOpacity = useSharedValue(reduceMotion ? 1 : 0);
-
-  const brandScale = useSharedValue(1);
-  const brandOpacity = useSharedValue(1);
-
-  const irisScale = useSharedValue(0);
-  const canvasScale = useSharedValue(0);
-  const overlayOpacity = useSharedValue(1);
-
-  // Entrance sequence
-  React.useEffect(() => {
-    if (!reduceMotion) {
-      // Glow blooms, then breathes once
-      ambientOpacity.value = withTiming(GLOW_OPACITY, { duration: 600 });
-      ambientScale.value = withSequence(
-        withTiming(1.08, { duration: 700, easing: settle }),
-        withTiming(1, { duration: 500, easing: Easing.inOut(Easing.quad) })
-      );
-
-      // House and ring are drawn while the letters rise around them
-      draw.value = withDelay(220, withTiming(1, { duration: DRAW_MS, easing: settle }));
-      sweep.value = withDelay(160, withTiming(1, { duration: 620, easing: settle }));
-      windows.value = withDelay(WINDOW_DELAY_MS, withSpring(1, { damping: 11, stiffness: 220, mass: 0.6 }));
-
-      // Tagline follows the wordmark
-      subTranslateY.value = withDelay(620, withTiming(0, { duration: 420, easing: settle }));
-      subOpacity.value = withDelay(620, withTiming(1, { duration: 420 }));
-    }
-
-    const t1 = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
-    const t2 = setTimeout(() => setMaxElapsed(true), MAX_VISIBLE_MS);
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [ambientOpacity, ambientScale, draw, reduceMotion, subOpacity, subTranslateY, sweep, windows]);
 
   const unmount = React.useCallback(() => setMounted(false), []);
 
-  // Exit: iris opens -> canvas follows -> overlay clears
+  // ── 3D N Ribbon Shared Values ────────────────────────────────────────────────
+  const nOp = useSharedValue(0);
+  const nScale = useSharedValue(reduceMotion ? 1 : 0.72);
+  const nTy = useSharedValue(reduceMotion ? 0 : 18);
+  const nRotX = useSharedValue(reduceMotion ? 0 : 18);
+  const nRotY = useSharedValue(reduceMotion ? 0 : -28);
+
+  // ── 3D Orange Ball Shared Values (pivoted at orb center) ─────────────────────
+  const orbOp = useSharedValue(0);
+  const orbTy = useSharedValue(reduceMotion ? 0 : -46);
+  const orbScaleX = useSharedValue(reduceMotion ? 1 : 0.45);
+  const orbScaleY = useSharedValue(reduceMotion ? 1 : 0.45);
+  const orbRotX = useSharedValue(0);
+  const orbRotY = useSharedValue(reduceMotion ? 0 : 40);
+  const orbRotZ = useSharedValue(0);
+
+  // ── Ambient Glow + White Screen Transition ───────────────────────────────────
+  const glowOp = useSharedValue(reduceMotion ? 0.55 : 0);
+  const glowScale = useSharedValue(1);
+  const bloomOp = useSharedValue(0);
+  const bloomScale = useSharedValue(0.2);
+  const whiteScreenOp = useSharedValue(0);
+
+  // ── Wordmark + Tagline ───────────────────────────────────────────────────────
+  const wordmarkOp = useSharedValue(reduceMotion ? 1 : 0);
+  const wordmarkTy = useSharedValue(reduceMotion ? 0 : 12);
+  const taglineOp = useSharedValue(reduceMotion ? 1 : 0);
+
+  // ── Exit ─────────────────────────────────────────────────────────────────────
+  const overlayOp = useSharedValue(1);
+  const exitSc = useSharedValue(1);
+
   React.useEffect(() => {
-    if (exiting.current || !((isInitialized && minElapsed) || maxElapsed)) return;
-    exiting.current = true;
-
-    // Failsafe: guarantees unmount even if a native frame is interrupted
-    const failsafeTimer = setTimeout(() => {
-      unmount();
-    }, EXIT_TOTAL_MS + 300);
-
     if (reduceMotion) {
-      // A plain cross-fade is the only movement; it must still run with Reduce Motion on.
-      overlayOpacity.value = withTiming(0, { duration: 320, reduceMotion: ReduceMotion.Never }, () => {
-        runOnJS(unmount)();
-      });
+      const whiteTimer = setTimeout(() => {
+        setIsWhitePhase(true);
+        whiteScreenOp.value = withTiming(1, { duration: 240, reduceMotion: ReduceMotion.Never });
+      }, 1500);
+      const minTimer = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
+      const maxTimer = setTimeout(() => setMaxElapsed(true), MAX_VISIBLE_MS);
       return () => {
-        clearTimeout(failsafeTimer);
+        clearTimeout(whiteTimer);
+        clearTimeout(minTimer);
+        clearTimeout(maxTimer);
       };
     }
 
-    // 1. The mark gathers itself as the iris opens over it
-    brandScale.value = withTiming(0.9, { duration: IRIS_MS, easing: settle });
-    brandOpacity.value = withTiming(0, { duration: IRIS_MS * 0.7 });
-    subOpacity.value = withTiming(0, { duration: 160 });
-    ambientOpacity.value = withTiming(0, { duration: IRIS_MS });
-
-    // 2. Orange iris, then the app canvas through it
-    const open = Easing.bezier(0.6, 0, 0.2, 1);
-    irisScale.value = withTiming(irisCoverScale, { duration: IRIS_MS, easing: open });
-    canvasScale.value = withDelay(
-      CANVAS_DELAY_MS,
-      withTiming(irisCoverScale, { duration: CANVAS_MS, easing: open }, () => {
-        // 3. Overlay clears to reveal the live app underneath
-        overlayOpacity.value = withTiming(0, { duration: CLEAR_MS }, () => {
-          runOnJS(unmount)();
-        });
-      })
+    // 1. Ambient glow & 3D N ribbon entrance (0–580ms)
+    glowOp.value = withSequence(
+      withTiming(0.65, { duration: 360, easing: easeOutCubic }),
+      withDelay(420, withTiming(1, { duration: 420, easing: easeOutCubic })),
+    );
+    glowScale.value = withDelay(
+      760,
+      withTiming(1.45, { duration: 640, easing: easeOutCubic }),
     );
 
+    nOp.value = withTiming(1, { duration: 380, easing: easeOutCubic });
+    nScale.value = withSequence(
+      withSpring(1, { damping: 14, stiffness: 150, mass: 0.75 }),
+      // Subtle recoil when the orange ball pushes off
+      withDelay(240, withTiming(0.96, { duration: 140, easing: easeInOutCubic })),
+      withSpring(1, { damping: 12, stiffness: 180, mass: 0.7 }),
+    );
+    nTy.value = withSequence(
+      withSpring(0, { damping: 14, stiffness: 150, mass: 0.75 }),
+      withDelay(240, withTiming(4, { duration: 140, easing: easeInOutCubic })),
+      withSpring(0, { damping: 12, stiffness: 180, mass: 0.7 }),
+    );
+    nRotX.value = withSequence(
+      withSpring(0, { damping: 14, stiffness: 140, mass: 0.8 }),
+      withDelay(240, withTiming(8, { duration: 140, easing: easeInOutCubic })),
+      withSpring(0, { damping: 12, stiffness: 160, mass: 0.75 }),
+    );
+    nRotY.value = withSpring(0, { damping: 14, stiffness: 140, mass: 0.8 });
+
+    // 2. Orange ball drops into place above N (120–620ms), then crouches & JUMPS in 3D (700–1480ms)
+    orbOp.value = withDelay(100, withTiming(1, { duration: 300, easing: easeOutCubic }));
+
+    orbTy.value = withDelay(
+      100,
+      withSequence(
+        // Drop onto perch above N
+        withSpring(0, { damping: 12, stiffness: 160, mass: 0.7 }),
+        // Anticipation crouch (starts ~700ms)
+        withDelay(180, withTiming(10, { duration: 140, easing: easeInOutCubic })),
+        // High 3D jump upward above logo
+        withTiming(-112, { duration: 420, easing: easeJump }),
+        // Surge forward slightly at apex before white flash
+        withTiming(-126, { duration: 220, easing: easeOutCubic }),
+      ),
+    );
+
+    orbScaleX.value = withDelay(
+      100,
+      withSequence(
+        withSpring(1, { damping: 12, stiffness: 160, mass: 0.7 }),
+        // Squash horizontally during crouch
+        withDelay(180, withTiming(1.14, { duration: 140, easing: easeInOutCubic })),
+        // Stretch vertically at takeoff, then expand toward camera in 3D
+        withTiming(0.92, { duration: 120, easing: easeOutCubic }),
+        withTiming(1.55, { duration: 300, easing: easeOutCubic }),
+        withTiming(2.9, { duration: 240, easing: easeInOutCubic }),
+      ),
+    );
+
+    orbScaleY.value = withDelay(
+      100,
+      withSequence(
+        withSpring(1, { damping: 12, stiffness: 160, mass: 0.7 }),
+        // Squash vertically during crouch
+        withDelay(180, withTiming(0.86, { duration: 140, easing: easeInOutCubic })),
+        // Stretch vertically at takeoff, then expand toward camera in 3D
+        withTiming(1.16, { duration: 120, easing: easeOutCubic }),
+        withTiming(1.55, { duration: 300, easing: easeOutCubic }),
+        withTiming(2.9, { duration: 240, easing: easeInOutCubic }),
+      ),
+    );
+
+    orbRotY.value = withDelay(
+      100,
+      withSequence(
+        withSpring(0, { damping: 13, stiffness: 140 }),
+        // 360° 3D spin during jump
+        withDelay(320, withTiming(360, { duration: 540, easing: easeOutCubic })),
+      ),
+    );
+
+    orbRotX.value = withDelay(
+      720,
+      withSequence(
+        withTiming(14, { duration: 140, easing: easeInOutCubic }),
+        withTiming(-18, { duration: 360, easing: easeOutCubic }),
+        withTiming(0, { duration: 220, easing: easeOutCubic }),
+      ),
+    );
+
+    orbRotZ.value = withDelay(
+      720,
+      withSequence(
+        withTiming(-6, { duration: 140, easing: easeInOutCubic }),
+        withTiming(8, { duration: 360, easing: easeOutCubic }),
+        withTiming(0, { duration: 220, easing: easeOutCubic }),
+      ),
+    );
+
+    // 3. Wordmark & tagline reveal (280–680ms)
+    wordmarkOp.value = withDelay(280, withTiming(1, { duration: 260, easing: easeOutCubic }));
+    wordmarkTy.value = withDelay(280, withSpring(0, { damping: 15, stiffness: 150 }));
+    taglineOp.value = withDelay(440, withTiming(1, { duration: 240, easing: easeOutCubic }));
+
+    // 4. Radiant white bloom from the jumping ball's apex -> pure white screen (1320–1720ms)
+    bloomOp.value = withDelay(
+      1260,
+      withTiming(1, { duration: 240, easing: easeOutCubic }),
+    );
+    bloomScale.value = withDelay(
+      1260,
+      withTiming(14, { duration: 420, easing: easeInOutCubic }),
+    );
+
+    whiteScreenOp.value = withDelay(
+      1420,
+      withTiming(1, { duration: 280, easing: easeOutCubic }),
+    );
+
+    const whiteTimer = setTimeout(() => setIsWhitePhase(true), 1520);
+    const minTimer = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
+    const maxTimer = setTimeout(() => setMaxElapsed(true), MAX_VISIBLE_MS);
     return () => {
-      clearTimeout(failsafeTimer);
+      clearTimeout(whiteTimer);
+      clearTimeout(minTimer);
+      clearTimeout(maxTimer);
     };
-  }, [
-    isInitialized,
-    minElapsed,
-    maxElapsed,
-    ambientOpacity,
-    brandOpacity,
-    brandScale,
-    canvasScale,
-    irisCoverScale,
-    irisScale,
-    overlayOpacity,
-    subOpacity,
-    unmount,
-    reduceMotion,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduceMotion]);
 
-  // Animated styles
-  const overlayStyle = useAnimatedStyle(() => ({ opacity: overlayOpacity.value }));
+  // ── Exit transition: white screen fades out to reveal Sign-In / Home screen ──
+  React.useEffect(() => {
+    if (exitingRef.current || !((isInitialized && minElapsed) || maxElapsed)) return;
+    exitingRef.current = true;
+    setIsExiting(true);
 
-  const brandStyle = useAnimatedStyle(() => ({
-    opacity: brandOpacity.value,
-    transform: [{ scale: brandScale.value * WORDMARK_SCALE }],
+    const exitDuration = reduceMotion ? REDUCE_MOTION_EXIT_MS : EXIT_MS;
+    const failsafe = setTimeout(unmount, exitDuration + FAILSAFE_BUFFER_MS);
+
+    if (reduceMotion) {
+      overlayOp.value = withTiming(
+        0,
+        { duration: REDUCE_MOTION_EXIT_MS, reduceMotion: ReduceMotion.Never },
+        (ok) => {
+          if (ok) runOnJS(unmount)();
+        },
+      );
+    } else {
+      exitSc.value = withTiming(1.02, { duration: EXIT_MS, easing: easeExit });
+      overlayOp.value = withTiming(
+        0,
+        { duration: EXIT_MS, easing: easeExit },
+        (ok) => {
+          if (ok) runOnJS(unmount)();
+        },
+      );
+    }
+    return () => clearTimeout(failsafe);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitialized, minElapsed, maxElapsed, reduceMotion, unmount]);
+
+  // ── Animated Styles ──────────────────────────────────────────────────────────
+  const overlayStyle = useAnimatedStyle(() => ({
+    opacity: overlayOp.value,
   }));
 
-  const ambientStyle = useAnimatedStyle(() => ({
-    opacity: ambientOpacity.value,
-    transform: [{ scale: ambientScale.value }],
+  const compositionStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: exitSc.value }],
   }));
 
-  const subStyle = useAnimatedStyle(() => ({
-    opacity: subOpacity.value,
-    transform: [{ translateY: subTranslateY.value }],
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: glowOp.value,
+    transform: [{ scale: glowScale.value }],
   }));
 
-  const sweepStyle = useAnimatedStyle(() => ({
-    opacity: 0.18 * sweep.value,
-    transform: [{ scaleX: sweep.value }],
+  const nStyle = useAnimatedStyle(() => ({
+    opacity: nOp.value,
+    transform: [
+      { perspective: 900 },
+      { translateY: nTy.value },
+      { rotateX: `${nRotX.value}deg` },
+      { rotateY: `${nRotY.value}deg` },
+      { scale: nScale.value },
+    ],
   }));
 
-  const windowStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, windows.value),
-    transform: [{ scale: windows.value }],
+  const orbStyle = useAnimatedStyle(() => ({
+    opacity: orbOp.value,
+    transform: [
+      { perspective: 900 },
+      { translateY: orbTy.value },
+      { rotateX: `${orbRotX.value}deg` },
+      { rotateY: `${orbRotY.value}deg` },
+      { rotateZ: `${orbRotZ.value}deg` },
+      { scaleX: orbScaleX.value },
+      { scaleY: orbScaleY.value },
+    ],
   }));
 
-  const ringProps = useAnimatedProps(() => ({
-    strokeDashoffset: RING_LENGTH * (1 - draw.value),
+  const bloomStyle = useAnimatedStyle(() => ({
+    opacity: bloomOp.value,
+    transform: [{ scale: bloomScale.value }],
   }));
 
-  const irisStyle = useAnimatedStyle(() => ({ transform: [{ scale: irisScale.value }] }));
-  const canvasStyle = useAnimatedStyle(() => ({ transform: [{ scale: canvasScale.value }] }));
+  const whiteScreenStyle = useAnimatedStyle(() => ({
+    opacity: whiteScreenOp.value,
+  }));
+
+  const wordmarkStyle = useAnimatedStyle(() => ({
+    opacity: wordmarkOp.value,
+    transform: [{ translateY: wordmarkTy.value }],
+  }));
+
+  const taglineStyle = useAnimatedStyle(() => ({
+    opacity: taglineOp.value,
+  }));
 
   if (!mounted) return null;
 
   return (
     <Animated.View
-      pointerEvents={exiting.current ? 'none' : 'auto'}
-      style={[StyleSheet.absoluteFill, overlayStyle, styles.container]}
+      testID="animated-splash"
+      pointerEvents={isExiting ? 'none' : 'auto'}
+      style={[StyleSheet.absoluteFill, styles.container, overlayStyle]}
+      accessibilityViewIsModal
     >
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={isWhitePhase ? 'dark-content' : 'light-content'} />
 
-      {/* Ambient orange glow */}
-      <Animated.View style={[ambientStyle, styles.ambientGlow]}>
-        <Svg width={GLOW_SIZE} height={GLOW_SIZE}>
-          <Defs>
-            <RadialGradient id="splashGlow" cx="50%" cy="50%" r="50%">
-              <Stop offset="0%" stopColor={brand.orange} stopOpacity={0.3} />
-              <Stop offset="45%" stopColor={brand.orange} stopOpacity={0.1} />
-              <Stop offset="100%" stopColor={brand.orange} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Circle cx={GLOW_SIZE / 2} cy={GLOW_SIZE / 2} r={GLOW_SIZE / 2} fill="url(#splashGlow)" />
-        </Svg>
-      </Animated.View>
+      <Animated.View style={[styles.centerContent, compositionStyle]}>
+        {/* Ambient orange glow behind the 3D emblem */}
+        <Animated.View style={[styles.glow, glowStyle]} pointerEvents="none">
+          <Svg width={GLOW_SIZE} height={GLOW_SIZE}>
+            <Defs>
+              <RadialGradient id="splashGlow" cx="50%" cy="50%" r="50%">
+                <Stop offset="0%" stopColor={SPLASH_ORANGE} stopOpacity={0.34} />
+                <Stop offset="48%" stopColor={SPLASH_ORANGE} stopOpacity={0.12} />
+                <Stop offset="100%" stopColor={SPLASH_ORANGE} stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Circle cx={GLOW_SIZE / 2} cy={GLOW_SIZE / 2} r={GLOW_SIZE / 2} fill="url(#splashGlow)" />
+          </Svg>
+        </Animated.View>
 
-      {/* Wordmark + tagline */}
-      <Animated.View style={[brandStyle, styles.centerContent]}>
-        <View style={styles.wordmarkRow}>
-          {/* Hairline that sweeps across behind the letters */}
-          <Animated.View style={[styles.sweepLine, { width: width * 0.7, left: -width * 0.1 }, sweepStyle]} />
+        {/* 3D Logo Stage: N ribbon + separately articulated jumping orange orb */}
+        <View style={styles.logoStage}>
+          {/* Static composite fallback (active for Reduce Motion; kept accessible for screen readers) */}
+          <Image
+            testID="splash-logo-full"
+            source={LOGO_FULL_SOURCE}
+            resizeMode="contain"
+            accessibilityLabel="NAHOM logo"
+            style={[
+              styles.logoImage,
+              { opacity: reduceMotion ? 1 : 0 },
+            ]}
+          />
 
-          <Glyph index={0} reduceMotion={reduceMotion}>
-            <Text style={styles.letterWhite}>N</Text>
-          </Glyph>
+          {/* 3D N Ribbon Layer */}
+          <Animated.View
+            style={[styles.layerFill, nStyle]}
+            pointerEvents="none"
+          >
+            <Image
+              testID="splash-logo-n"
+              source={LOGO_N_SOURCE}
+              resizeMode="contain"
+              accessible={false}
+              style={styles.logoImage}
+            />
+          </Animated.View>
 
-          {/* Chevron 'A' */}
-          <Glyph index={1} reduceMotion={reduceMotion} style={styles.letterA}>
-            <Svg width={24} height={30} viewBox="0 0 24 30" fill="none">
-              <Path
-                d="M 3 28 L 12 3 L 21 28"
-                stroke={brand.white}
-                strokeWidth={4.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-          </Glyph>
-
-          {/* Signature house 'H': drawn stroke by stroke, then its windows light up */}
-          <Glyph index={2} reduceMotion={reduceMotion} style={styles.houseH}>
-            <Svg width={34} height={38} viewBox="0 0 34 38" fill="none">
-              <DrawnStroke d="M 2 15 L 17 3 L 32 15" draw={draw} strokeWidth={3.8} />
-              <DrawnStroke d="M 6 34 L 6 13" draw={draw} strokeWidth={3.8} />
-              <DrawnStroke d="M 28 34 L 28 13" draw={draw} strokeWidth={3.8} />
-              <DrawnStroke d="M 6 24 L 28 24" draw={draw} strokeWidth={2.5} opacity={0.6} />
-            </Svg>
-            <Animated.View style={[styles.windowPanes, windowStyle]}>
-              <Svg width={34} height={38} viewBox="0 0 34 38" fill="none">
-                <Rect x={12} y={10} width={4} height={4} rx={0.5} fill={brand.white} />
-                <Rect x={18} y={10} width={4} height={4} rx={0.5} fill={brand.white} />
-                <Rect x={12} y={16} width={4} height={4} rx={0.5} fill={brand.white} />
-                <Rect x={18} y={16} width={4} height={4} rx={0.5} fill={brand.white} />
-              </Svg>
-            </Animated.View>
-          </Glyph>
-
-          {/* Orange ring 'O', drawn clockwise from the top */}
-          <Glyph index={3} reduceMotion={reduceMotion} style={styles.ringO}>
-            <Svg width={28} height={28} viewBox="0 0 28 28" fill="none">
-              <AnimatedCircle
-                cx={14}
-                cy={14}
-                r={RING_RADIUS}
-                stroke={brand.orange}
-                strokeWidth={4.8}
-                strokeLinecap="round"
-                strokeDasharray={RING_LENGTH}
-                animatedProps={ringProps}
-                transform="rotate(-90 14 14)"
-              />
-            </Svg>
-          </Glyph>
-
-          <Glyph index={4} reduceMotion={reduceMotion}>
-            <Text style={styles.letterWhite}>M</Text>
-          </Glyph>
+          {/* 3D Jumping Orange Ball Layer (pivot aligned exactly to orb center) */}
+          <Animated.View
+            style={[
+              styles.layerFill,
+              { left: ORB_PIVOT_DX, top: ORB_PIVOT_DY },
+              orbStyle,
+            ]}
+            pointerEvents="none"
+          >
+            {/* Expanding white-hot bloom emanating from the jumping orb */}
+            <Animated.View style={[styles.orbBloom, bloomStyle]} />
+            <Image
+              testID="splash-logo-orb"
+              source={LOGO_ORB_SOURCE}
+              resizeMode="contain"
+              accessible={false}
+              style={[
+                styles.logoImage,
+                { left: -ORB_PIVOT_DX, top: -ORB_PIVOT_DY },
+              ]}
+            />
+          </Animated.View>
         </View>
 
+        {/* NAHOM Wordmark */}
+        <Animated.View style={[styles.wordmarkContainer, wordmarkStyle]}>
+          <NahomWordmark />
+        </Animated.View>
+
         {/* Tagline */}
-        <Animated.View style={[subStyle, styles.subRow]}>
-          <Text style={styles.subText}>
-            CONNECTED <Text style={styles.subAccent}>COMMUNITY</Text>
+        <Animated.View testID="splash-tagline" style={[styles.taglineContainer, taglineStyle]}>
+          <Text style={styles.taglineText}>
+            CONNECTED <Text style={styles.taglineAccent}>COMMUNITY</Text>
           </Text>
         </Animated.View>
       </Animated.View>
 
-      {/* Iris reveal: orange first, then the app canvas colour through it */}
-      <Animated.View pointerEvents="none" style={[styles.iris, { backgroundColor: brand.orange }, irisStyle]} />
-      <Animated.View pointerEvents="none" style={[styles.iris, { backgroundColor: colors.background }, canvasStyle]} />
+      {/* Pure White Screen Transition Layer */}
+      <Animated.View
+        testID="splash-white-screen"
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, styles.whiteScreen, whiteScreenStyle]}
+      />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: brand.navy,
+    backgroundColor: SPLASH_NAVY,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 9999,
+    elevation: 9999,
+    overflow: 'hidden',
   },
   centerContent: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ambientGlow: {
+  glow: {
     position: 'absolute',
     width: GLOW_SIZE,
     height: GLOW_SIZE,
   },
+  logoStage: {
+    width: LOGO_WIDTH,
+    height: LOGO_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  layerFill: {
+    position: 'absolute',
+    width: LOGO_WIDTH,
+    height: LOGO_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoImage: {
+    width: LOGO_WIDTH,
+    height: LOGO_HEIGHT,
+  },
+  orbBloom: {
+    position: 'absolute',
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: SPLASH_WHITE,
+  },
+  whiteScreen: {
+    backgroundColor: SPLASH_WHITE,
+    zIndex: 20,
+    elevation: 20,
+  },
+  wordmarkContainer: {
+    marginTop: 22,
+    alignItems: 'center',
+  },
   wordmarkRow: {
-    position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 0,
-    gap: 7,
-    zIndex: 5,
-  },
-  sweepLine: {
-    position: 'absolute',
-    height: 1,
-    top: '50%',
-    backgroundColor: brand.white,
-  },
-  windowPanes: {
-    position: 'absolute',
-    top: 0,
-    left: 1,
-    width: 34,
-    height: 38,
-  },
-  ringO: {
-    width: 28,
-    height: 28,
-    marginHorizontal: 2,
-    shadowColor: brand.orange,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 12,
-  },
-  iris: {
-    position: 'absolute',
-    width: IRIS_SIZE,
-    height: IRIS_SIZE,
-    borderRadius: IRIS_SIZE / 2,
-    zIndex: 50,
+    gap: 8,
   },
   letterWhite: {
-    fontSize: fontSize['4xl'],
-    fontFamily: fontFamily.extrabold,
-    color: brand.white,
-    lineHeight: 38,
+    fontSize: 32,
+    fontFamily: 'HankenGrotesk_800ExtraBold',
+    color: SPLASH_WHITE,
+    lineHeight: 36,
     letterSpacing: 1,
   },
   letterA: {
-    width: 26,
-    height: 32,
+    width: 24,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
   },
   houseH: {
-    width: 36,
-    height: 38,
+    width: 32,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 2,
-    shadowColor: brand.orange,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 10,
-    elevation: 8,
+    marginHorizontal: 1,
   },
-  subRow: {
-    marginTop: 14,
+  ringO: {
+    width: 26,
+    height: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 5,
+    marginHorizontal: 1,
   },
-  subText: {
-    fontSize: fontSize.micro,
-    fontFamily: fontFamily.extrabold,
-    letterSpacing: 5,
-    color: 'rgba(255, 255, 255, 0.72)',
+  taglineContainer: {
+    marginTop: 12,
+    alignItems: 'center',
+  },
+  taglineText: {
+    fontSize: 10.5,
+    fontFamily: 'HankenGrotesk_800ExtraBold',
+    letterSpacing: 4.5,
+    color: SPLASH_TAGLINE_MUTED,
     textTransform: 'uppercase',
   },
-  subAccent: {
-    color: brand.orange,
+  taglineAccent: {
+    color: SPLASH_ORANGE,
     letterSpacing: 4,
   },
 });

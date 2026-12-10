@@ -152,6 +152,7 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
         <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
           {/* Backdrop dismiss touchable */}
           <TouchableOpacity
+            accessibilityRole="button"
             style={StyleSheet.absoluteFill}
             activeOpacity={1}
             onPress={onClose}
@@ -169,7 +170,7 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
             {/* Keep the drag gesture on the handle only, so the close control remains tappable. */}
             <View className="bg-popover">
               <GestureDetector gesture={headerPanGesture}>
-                <View className="items-center pb-1 pt-2.5">
+                <View className="items-center pb-1 pt-3">
                   <View className="h-1.5 w-10 rounded-full bg-border" />
                 </View>
               </GestureDetector>
@@ -208,7 +209,7 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
             {/* One grid: starred tiles are selected Quick Actions; all other actions remain selectable here. */}
             <ScrollView
               style={{ flex: 1, backgroundColor: colors.background }}
-              contentContainerStyle={{ paddingBottom: 18 }}
+              contentContainerStyle={{ paddingBottom: 16 }}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >

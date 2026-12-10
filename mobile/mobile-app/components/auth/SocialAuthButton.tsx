@@ -150,7 +150,7 @@ export const SocialAuthButton = ({
               ? 'flex-row items-center justify-center gap-2 px-3'
               : isGoogle
               ? 'flex-row items-center justify-center gap-2 px-3'
-              : `h-[48px] rounded-2xl flex-row items-center justify-center gap-2.5 shadow-2xs backdrop-blur-md active:bg-white/30 ${
+              : `h-[48px] rounded-2xl flex-row items-center justify-center gap-3 backdrop-blur-md active:bg-white/30 ${
                   isGlass
                     ? 'bg-white/20 dark:bg-white/15 border border-white/35'
                     : 'bg-white/75 dark:bg-[#1C1917]/75 border border-white/80 dark:border-white/20'
@@ -198,14 +198,16 @@ export const SocialAuthButton = ({
         <View className="flex-1 bg-black/60 items-center justify-center p-6">
           <View className="bg-card border border-border/80 rounded-3xl p-6 items-center max-w-xs w-full shadow-2xl gap-3">
             {/* Icon Container */}
-            <View className="w-14 h-14 rounded-2xl bg-muted/60 dark:bg-muted/30 items-center justify-center border border-border/80 shadow-xs">
-              {isGoogle ? (
-                <GoogleIcon size={28} />
-              ) : isApple ? (
-                <AppleIcon size={28} />
-              ) : (
-                <MicrosoftIcon size={28} />
-              )}
+            <View className="w-14 h-14 rounded-2xl bg-card border border-border/80 shadow-xs">
+              <View className="flex-1 w-full rounded-2xl bg-muted/60 dark:bg-muted/30 items-center justify-center">
+                {isGoogle ? (
+                  <GoogleIcon size={28} />
+                ) : isApple ? (
+                  <AppleIcon size={28} />
+                ) : (
+                  <MicrosoftIcon size={28} />
+                )}
+              </View>
             </View>
 
             {/* Title */}
@@ -224,11 +226,12 @@ export const SocialAuthButton = ({
 
             {/* Dismiss CTA Button */}
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => setModalVisible(false)}
               activeOpacity={0.85}
-              className="mt-2 w-full h-11 bg-[#FF5E00] active:bg-[#E65100] rounded-xl items-center justify-center shadow-xs"
+              className="mt-2 w-full h-11 bg-primary active:bg-primary-strong rounded-xl items-center justify-center shadow-xs"
             >
-              <Text className="font-bold text-white text-xs font-sans">
+              <Text className="font-bold text-primary-foreground text-xs font-sans">
                 Understood
               </Text>
             </TouchableOpacity>

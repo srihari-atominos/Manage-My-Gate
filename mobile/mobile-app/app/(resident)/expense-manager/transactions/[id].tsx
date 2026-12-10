@@ -1,5 +1,6 @@
 import React from 'react';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { TransactionDetailsScreen, TransactionEditScreen } from '@/src/features/personalExpense';
 
 export default function TransactionRoute() {

@@ -112,12 +112,12 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
         description="Repeat this upkeep on a scheduled cadence (e.g. every Monday or monthly)"
         value={isRecurring}
         onValueChange={onToggleRecurring}
-        className="p-3.5 bg-card rounded-3xl shadow-sm"
+        className="p-4 bg-card rounded-3xl shadow-sm"
       />
 
       {!isRecurring ? (
         /* ── One-Off Window Schedule ────────────────────────────── */
-        <View className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
+        <View className="gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <View className="flex-row items-center gap-2 pb-1 border-b border-border/50">
             <Calendar size={15} className="text-primary" />
             <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -125,7 +125,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
             </Text>
           </View>
 
-          <View className="flex-row gap-2.5">
+          <View className="flex-row gap-3">
             <View className="flex-1">
               <DatePicker
                 label="Start Date *"
@@ -146,7 +146,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
             </View>
           </View>
 
-          <View className="flex-row gap-2.5">
+          <View className="flex-row gap-3">
             <View className="flex-1">
               <TextInput
                 label="Start Time"
@@ -168,24 +168,26 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
           </View>
 
           {/* Time Presets */}
-          <View className="gap-1.5 pt-1">
+          <View className="gap-2 pt-1">
             <Text className="text-2xs font-semibold text-muted-foreground">
               Quick Time Presets:
             </Text>
-            <View className="flex-row flex-wrap gap-1.5">
+            <View className="flex-row flex-wrap gap-2">
               {TIME_PRESETS.map((preset) => {
                 const isActive = startTime === preset.start && endTime === preset.end;
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: !!isActive }}
                     key={preset.label}
                     onPress={() => {
                       onChangeStartTime(preset.start);
                       onChangeEndTime(preset.end);
                     }}
                     activeOpacity={0.7}
-                    className={`px-2.5 py-1 rounded-lg border ${
+                    className={`px-3 py-1 rounded-lg border ${
                       isActive ? 'bg-primary/15 border-primary' : 'bg-muted/40 border-border'
-                    }`}
+                    } min-h-[44px] justify-center`}
                   >
                     <Text
                       className={`text-xs font-medium ${
@@ -202,7 +204,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
         </View>
       ) : (
         /* ── Recurring Series Configuration ─────────────────────── */
-        <View className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
+        <View className="gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <View className="flex-row items-center gap-2 pb-1 border-b border-border/50">
             <Repeat size={15} className="text-info" />
             <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -211,19 +213,21 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
           </View>
 
           {/* Frequency Chips */}
-          <View className="gap-1.5">
+          <View className="gap-2">
             <Text className="text-xs font-bold text-foreground">Repeat Frequency</Text>
             <View className="flex-row gap-2">
               {FREQUENCIES.map((f) => {
                 const isSelected = frequency === f.value;
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: !!isSelected }}
                     key={f.value}
                     onPress={() => onChangeFrequency(f.value)}
                     activeOpacity={0.7}
                     className={`flex-1 py-2 rounded-xl border items-center justify-center ${
                       isSelected ? 'bg-primary/10 border-primary' : 'bg-muted/40 border-border'
-                    }`}
+                    } min-h-[44px]`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
@@ -240,19 +244,21 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
 
           {/* Days of Week (Weekly) */}
           {frequency === 'WEEKLY' && (
-            <View className="gap-1.5">
+            <View className="gap-2">
               <Text className="text-xs font-bold text-foreground">Repeat On</Text>
               <View className="flex-row justify-between gap-1">
                 {DAYS_OF_WEEK.map((d) => {
                   const isSelected = selectedDays.includes(d.value);
                   return (
                     <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: !!isSelected }}
                       key={d.value}
                       onPress={() => onToggleDay(d.value)}
                       activeOpacity={0.7}
                       className={`flex-1 py-2 rounded-xl border items-center justify-center ${
                         isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
-                      }`}
+                      } min-h-[44px]`}
                     >
                       <Text
                         className={`text-xs font-bold ${
@@ -276,7 +282,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
           />
 
           {/* Operating Time Range */}
-          <View className="flex-row gap-2.5">
+          <View className="flex-row gap-3">
             <View className="flex-1">
               <TextInput
                 label="Daily Start Time"
@@ -302,11 +308,13 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
             <Text className="text-xs font-bold text-foreground">Series Duration</Text>
             <View className="flex-row gap-2">
               <TouchableOpacity
+                accessibilityState={{ selected: !!(isOngoing) }}
+                accessibilityRole="button"
                 onPress={() => onToggleOngoing(true)}
                 activeOpacity={0.7}
-                className={`flex-1 py-2.5 px-2 rounded-xl border items-center justify-center ${
+                className={`flex-1 py-3 px-2 rounded-xl border items-center justify-center ${
                   isOngoing ? 'bg-primary/10 border-primary' : 'bg-muted/40 border-border'
-                }`}
+                } min-h-[44px]`}
               >
                 <Text
                   className={`text-xs font-semibold ${
@@ -317,11 +325,13 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
+                accessibilityState={{ selected: !isOngoing }}
+                accessibilityRole="button"
                 onPress={() => onToggleOngoing(false)}
                 activeOpacity={0.7}
-                className={`flex-1 py-2.5 px-2 rounded-xl border items-center justify-center ${
+                className={`flex-1 py-3 px-2 rounded-xl border items-center justify-center ${
                   !isOngoing ? 'bg-primary/10 border-primary' : 'bg-muted/40 border-border'
-                }`}
+                } min-h-[44px]`}
               >
                 <Text
                   className={`text-xs font-semibold ${
@@ -343,17 +353,19 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
             ) : (
               <View className="gap-2 pt-1">
                 {/* Quick Presets */}
-                <View className="flex-row flex-wrap gap-1.5">
+                <View className="flex-row flex-wrap gap-2">
                   {(OCCURRENCE_PRESETS[frequency] || OCCURRENCE_PRESETS.WEEKLY).map((p) => {
                     const isSelected = occurrenceCount === p.count;
                     return (
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: !!isSelected }}
                         key={p.count}
                         onPress={() => onChangeOccurrences(p.count)}
                         activeOpacity={0.7}
-                        className={`px-3 py-1.5 rounded-lg border ${
+                        className={`px-3 py-2 rounded-lg border ${
                           isSelected ? 'bg-primary/15 border-primary' : 'bg-card border-border/60'
-                        }`}
+                        } min-h-[44px] justify-center`}
                       >
                         <Text
                           className={`text-xs font-medium ${

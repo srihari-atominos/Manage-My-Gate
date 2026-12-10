@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { View, ScrollView, BackHandler, Platform } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { Stack, useRouter } from 'expo-router';
+
+import { Stack } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MobileHeader from '@/components/navigation/MobileHeader';
 import RoleBasedGreeting from '@/components/dashboard/RoleBasedGreeting';
@@ -10,7 +11,7 @@ import QuickActionsGrid from '@/components/dashboard/QuickActionsGrid';
 import CustomiseSheetModal from '@/components/dashboard/CustomiseSheetModal';
 import DashboardBackground from '@/components/dashboard/DashboardBackground';
 import BottomNavigationBar from '@/components/navigation/BottomNavigationBar';
-import { useBottomNavScroll, YOUTUBE_PHYSICS } from '@/components/navigation/BottomNavScrollContext';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useDoubleBackToExit } from '@/src/hooks/useDoubleBackToExit';
@@ -24,7 +25,7 @@ export default function DashboardScreen() {
   const router = useRouter();
   const [customiseOpen, setCustomiseOpen] = React.useState(false);
   const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const { scrollHandlerProps, headerTranslateY, registerScrollRef } = useBottomNavScroll();
+  const { scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [headerHeight, setHeaderHeight] = React.useState(0);
@@ -34,13 +35,6 @@ export default function DashboardScreen() {
       return registerScrollRef(scrollViewRef);
     }
   }, [registerScrollRef]);
-
-  // The scroll context slides the header by a fixed 56pt; scale that to the header's real height
-  // so the whole header leaves the screen and the greeting moves up with the page.
-  const headerAnimatedStyle = useAnimatedStyle(() => {
-    const ratio = headerHeight > 0 ? headerHeight / YOUTUBE_PHYSICS.HEADER_HEIGHT : 1;
-    return { transform: [{ translateY: (headerTranslateY ? headerTranslateY.value : 0) * ratio }] };
-  }, [headerHeight]);
 
   const {
     activeQuickActions,
@@ -178,16 +172,12 @@ export default function DashboardScreen() {
       {/* Calm canvas shared with the rest of the app */}
       <DashboardBackground />
 
-      {/* Top navigation header; slides away with the scroll */}
-      {/* Opaque and pinned over the content, so scrolled content never shows through its edge */}
-      <Animated.View
+      {/* Fixed top header — always pinned, never scrolls away */}
+      <View
         onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
-        style={[
-          headerAnimatedStyle,
-          { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 30, backgroundColor: colors.background },
-        ]}>
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 30, backgroundColor: colors.background }}>
         <MobileHeader transparent />
-      </Animated.View>
+      </View>
 
       {/* Main dashboard content */}
       <ScrollView

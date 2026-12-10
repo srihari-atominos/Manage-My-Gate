@@ -22,7 +22,7 @@ export const AssessmentStepIndicator: React.FC<AssessmentStepIndicatorProps> = (
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 1, max: steps.length, now: currentStepIndex + 1 }}
     >
-      <View className="mb-2.5 flex-row items-center gap-1.5">
+      <View className="mb-3 flex-row items-center gap-2">
         {steps.map((step, idx) => {
           const isActive = idx === currentStepIndex;
           const isCompleted = idx < currentStepIndex;

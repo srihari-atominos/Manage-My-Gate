@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image } from 'react-native';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -104,7 +105,7 @@ export function AmenityCatalogCard({
       : t('reserve_book_slot', 'Reserve & Book Slot');
 
   return (
-    <View className="mb-4 overflow-hidden rounded-3xl bg-card shadow-sm">
+    <View className="mb-4 overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
       {/* 1. Clickable Card Area */}
       <PressableScale
         onPress={() => onPress(amenity)}
@@ -115,7 +116,7 @@ export function AmenityCatalogCard({
         {/* Image-led hero: photo, soft navy scrim, name and availability */}
         <View className="relative h-44 w-full overflow-hidden bg-navy">
           {imageUrl ? (
-            <Image source={{ uri: imageUrl }} className="h-full w-full" resizeMode="cover" />
+            <Image accessible={false} source={{ uri: getImageUrl(imageUrl) }} className="h-full w-full" resizeMode="cover" />
           ) : (
             <View className="h-full w-full items-center justify-center opacity-40">
               <Building2 size={40} color={colors.onNavy} />
@@ -129,7 +130,7 @@ export function AmenityCatalogCard({
           {/* Top Badges Row */}
           <View className="absolute inset-x-3 top-3 z-10 flex-row items-center justify-between gap-2">
             {/* Archetype Pill */}
-            <View className="min-w-0 shrink flex-row items-center gap-1.5 rounded-full bg-navy/70 px-2.5 py-1">
+            <View className="min-w-0 shrink flex-row items-center gap-2 rounded-full bg-navy/70 px-3 py-1">
               {rawArchetype === 'INVENTORY_TOOLS' ? (
                 <Wrench size={12} color={colors.onNavy} />
               ) : rawArchetype === 'ROOM_RESOURCE' ? (
@@ -184,7 +185,7 @@ export function AmenityCatalogCard({
           {/* Spec Chips Row */}
           <View className="flex-row flex-wrap items-center gap-2">
             {/* Capacity Chip */}
-            <View className="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
+            <View className="flex-row items-center gap-2 rounded-full bg-muted px-3 py-1">
               <Users size={12} color={colors.mutedForeground} />
               <Text className="text-2xs font-semibold text-foreground">
                 {t('max', 'Max')} {maxCapacity} {maxHeadcount ? `(Per res: ${maxHeadcount})` : t('persons', 'persons')}
@@ -192,7 +193,7 @@ export function AmenityCatalogCard({
             </View>
 
             {/* Operating Hours Chip */}
-            <View className="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
+            <View className="flex-row items-center gap-2 rounded-full bg-muted px-3 py-1">
               <Clock size={12} color={colors.mutedForeground} />
               <Text className="text-2xs font-semibold text-foreground">
                 {hoursDisplay}
@@ -200,7 +201,7 @@ export function AmenityCatalogCard({
             </View>
 
             {/* Slot Duration Chip */}
-            <View className="flex-row items-center gap-1.5 rounded-full bg-muted px-3 py-1">
+            <View className="flex-row items-center gap-2 rounded-full bg-muted px-3 py-1">
               <Timer size={12} color={colors.mutedForeground} />
               <Text className="text-2xs font-semibold text-foreground">
                 {slotDuration}m {t('slots', 'slots')}
@@ -209,14 +210,14 @@ export function AmenityCatalogCard({
 
             {/* Resource Indicator Chip for ROOM_RESOURCE / INVENTORY_TOOLS */}
             {rawArchetype === 'INVENTORY_TOOLS' ? (
-              <View className="flex-row items-center gap-1.5 rounded-full bg-success-soft px-3 py-1">
+              <View className="flex-row items-center gap-2 rounded-full bg-success-soft px-3 py-1">
                 <Wrench size={12} color={colors.success} />
                 <Text className="text-2xs font-semibold text-success">
                   Tool Checkout
                 </Text>
               </View>
             ) : rawArchetype === 'ROOM_RESOURCE' ? (
-              <View className="flex-row items-center gap-1.5 rounded-full bg-info-soft px-3 py-1">
+              <View className="flex-row items-center gap-2 rounded-full bg-info-soft px-3 py-1">
                 <DoorOpen size={12} color={colors.info} />
                 <Text className="text-2xs font-semibold text-info">
                   Room Resources

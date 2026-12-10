@@ -69,6 +69,7 @@ export function FacilityResourceStep({
 
           return (
             <TouchableOpacity
+              accessibilityState={{ selected: !!isSelected }}
               key={res._id}
               disabled={!isAvailable}
               onPress={() => onSelectResource(res)}

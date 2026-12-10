@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Pressable, Modal, ScrollView, TouchableOpacity } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -97,7 +97,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
           onPress={() => router.navigate('/(resident)/complaints/my-tickets' as any)}
           hitSlop={12}
           accessibilityRole="button"
-          className="flex-row items-center gap-1 active:opacity-70"
+          className="flex-row items-center gap-1 active:opacity-70 min-h-[44px]"
         >
           <Text className="text-xs font-bold text-primary-ink">View All</Text>
           <Icon as={ArrowRight} size={14} className="text-primary-ink" />
@@ -106,7 +106,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
 
       {/* Maintenance Notices Banner Cards */}
       {filteredNotices.length > 0 ? (
-        <View className="mb-3 gap-2.5">
+        <View className="mb-3 gap-3">
           {filteredNotices.slice(0, 3).map((notice) => {
             const tone = noticeTone(notice.variant);
             return (
@@ -114,7 +114,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
                 key={notice.id}
                 onPress={() => setSelectedNotice(notice)}
                 accessibilityRole="button"
-                className={cn('flex-row items-start gap-3 rounded-2xl border p-3.5', tone.surface)}
+                className={cn('flex-row items-start gap-3 rounded-2xl border p-4', tone.surface)}
               >
                 <View className="mt-0.5 h-9 w-9 items-center justify-center rounded-xl bg-card">
                   <Icon as={AlertTriangle} size={18} className={tone.icon} />
@@ -140,7 +140,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
 
       {/* Active Complaints Feed List */}
       {recentComplaints.length > 0 ? (
-        <View className="gap-2.5">
+        <View className="gap-3">
           {recentComplaints.map((item) => {
             const variant = getStatusBadgeVariant(item.status);
             const dateStr = item.createdAt
@@ -157,7 +157,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
                 key={item._id}
                 onPress={() => setSelectedComplaint(item)}
                 accessibilityRole="button"
-                className="flex-row items-center justify-between gap-3 rounded-2xl bg-card p-4 shadow-xs"
+                className="flex-row items-center justify-between gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
               >
                 <View className="min-w-0 flex-1 flex-row items-center gap-3">
                   <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
@@ -263,7 +263,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
                     </View>
                   </View>
 
-                  <View className="rounded-xl bg-muted p-3.5">
+                  <View className="rounded-xl bg-muted p-4">
                     <Text className="text-sm font-medium leading-snug text-foreground">
                       {selectedNotice.message}
                     </Text>

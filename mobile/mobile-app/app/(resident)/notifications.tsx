@@ -37,7 +37,8 @@ import {
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/src/store/store';
 import { switchWorkspaceContextThunk } from '@/src/features/auth/store/authSlice';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useTranslation } from '@/src/utils/i18n';
 
 export default function NotificationsScreen() {
@@ -308,6 +309,7 @@ export default function NotificationsScreen() {
           </Text>
         ) : null}
         <TouchableOpacity
+          accessibilityState={{ selected: !!(isUnread && !isSelected) }}
           onPress={() => {
             if (isSelectionMode) {
               const newSet = new Set(selectedIds);
@@ -321,10 +323,13 @@ export default function NotificationsScreen() {
           activeOpacity={0.8}
           accessibilityRole="button"
           className={cn(
-            'mb-2.5 flex-row items-start gap-3 rounded-2xl p-4 shadow-xs',
-            isSelected ? 'bg-primary/15' : isUnread ? 'bg-secondary' : 'bg-card'
+            'mb-3 flex-row items-start gap-3 rounded-2xl border border-border/60 p-4 shadow-xs',
+            isUnread && !isSelected ? 'bg-secondary' : 'bg-card'
           )}
         >
+          {isSelected && (
+            <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/15" />
+          )}
           {/* Selection Checkbox */}
           {isSelectionMode && (
             <View
@@ -363,7 +368,7 @@ export default function NotificationsScreen() {
 
             {/* Invitation Badge */}
             {isInvite ? (
-              <View className="mt-1.5 flex-row items-center">
+              <View className="mt-2 flex-row items-center">
                 <StatusBadge
                   variant="info"
                   label={t('workspace_invitation', 'Workspace Invitation')}

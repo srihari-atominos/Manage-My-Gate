@@ -64,7 +64,7 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
         </Animated.View>
 
         {/* 2. Heading & Subtitle */}
-        <Text accessibilityRole="header" className="mb-1.5 text-center text-2xl font-bold tracking-tight text-foreground">
+        <Text accessibilityRole="header" className="mb-2 text-center text-2xl font-bold tracking-tight text-foreground">
           {t('report_submitted_title', 'Report Submitted')}
         </Text>
         <Text className="mb-5 max-w-xs text-center text-sm font-medium text-muted-foreground">
@@ -82,7 +82,7 @@ export const ReportSubmittedView: React.FC<ReportSubmittedViewProps> = ({
         </View>
 
         {/* 4. Report Summary Card */}
-        <EnterView index={1} className="mb-8 w-full rounded-3xl bg-card px-4 py-1 shadow-sm">
+        <EnterView index={1} className="mb-8 w-full rounded-3xl bg-card border border-border/60 px-4 py-1 shadow-sm">
           <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
             <Text className="text-xs font-medium text-muted-foreground">
               {t('report_type_label', 'Report Type')}

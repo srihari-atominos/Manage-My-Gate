@@ -53,7 +53,7 @@ export function BookingCheckoutModal({
     <BottomSheet visible={visible} onClose={onClose} title="Review Reservation">
       <View className="py-2">
         {/* Reservation Detail Rows */}
-        <View className="bg-muted p-3.5 rounded-2xl mb-4">
+        <View className="bg-muted p-4 rounded-2xl mb-4">
           <DetailRow label="Facility" value={amenity.name} iconName="Building2" />
           <DetailRow label="Date" value={date} iconName="Calendar" />
           <DetailRow 
@@ -88,8 +88,10 @@ export function BookingCheckoutModal({
         <Text variant="small" className="font-semibold text-foreground mb-2">
           Select Payment Method
         </Text>
-        <View className="flex-row gap-2.5 mb-4">
+        <View className="flex-row gap-3 mb-4">
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: paymentMethod === 'WALLET' }}
             onPress={() => onPaymentMethodChange('WALLET')}
             className={cn(
               'flex-1 p-3 rounded-xl border flex-col justify-between active:opacity-80',
@@ -114,6 +116,8 @@ export function BookingCheckoutModal({
           </Pressable>
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: paymentMethod === 'ONLINE' }}
             onPress={() => onPaymentMethodChange('ONLINE')}
             className={cn(
               'flex-1 p-3 rounded-xl border flex-col justify-between active:opacity-80',
@@ -133,7 +137,7 @@ export function BookingCheckoutModal({
 
         {/* Balance warning */}
         {paymentMethod === 'WALLET' && !isBalanceSufficient && (
-          <View className="bg-danger-soft border border-danger/20 p-2.5 rounded-xl mb-4">
+          <View className="bg-danger-soft border border-danger/20 p-3 rounded-xl mb-4">
             <Text className="text-xs text-danger font-medium">
               Insufficient wallet balance (₹{(walletBalance || 0).toFixed(2)}). Please switch to Online Payment or tap "Top Up Wallet" below.
             </Text>
@@ -142,7 +146,7 @@ export function BookingCheckoutModal({
 
         {/* API Error warning */}
         {error && (
-          <View className="bg-danger-soft border border-danger/20 p-2.5 rounded-xl mb-4">
+          <View className="bg-danger-soft border border-danger/20 p-3 rounded-xl mb-4">
             <Text className="text-xs text-danger font-medium">
               {error}
             </Text>

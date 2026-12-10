@@ -1,0 +1,35 @@
+# Sign-in screen. Run signed out: clearState wipes the saved session.
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome to NAHOM"
+    timeout: 60000
+- assertVisible: "Your gated community, now in your hands"
+- assertVisible: "Continue with Email"
+- assertVisible: "Continue with Mobile"
+- assertVisible: "Continue with Google"
+- assertVisible: "Continue with Apple"
+- takeScreenshot: signin_default
+# Email must come before Mobile (layout order check)
+- assertVisible:
+    text: "Continue with Mobile"
+    below: "Continue with Email"
+# Email method: empty submit shows validation
+- tapOn: "Continue with Email"
+- extendedWaitUntil:
+    visible: "Send OTP"
+    timeout: 10000
+- takeScreenshot: signin_email
+- tapOn: "Send OTP"
+- takeScreenshot: signin_email_validation
+- back
+# Mobile method
+- tapOn: "Continue with Mobile"
+- extendedWaitUntil:
+    visible: "Send OTP"
+    timeout: 10000
+- takeScreenshot: signin_mobile
+- tapOn: "Send OTP"
+- takeScreenshot: signin_mobile_validation

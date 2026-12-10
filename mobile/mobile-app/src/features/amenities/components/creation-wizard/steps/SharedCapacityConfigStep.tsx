@@ -40,7 +40,7 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
         </Text>
       </View>
 
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-4">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Users size={20} className="text-primary" />
@@ -68,7 +68,7 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
         </Text>
       </View>
 
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
         <Text className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           Guest Quota Per Booking
         </Text>

@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import {
   Receipt,
   FileText,
@@ -473,6 +473,7 @@ export default function RecordExpenseScreen() {
               const isCompleted = idx < currentSlide;
               return (
                 <Pressable
+                  accessibilityState={{ selected: !!(isCompleted || isActive) }}
                   key={idx}
                   onPress={() => {
                     setCurrentSlide(idx as 0 | 1);
@@ -480,7 +481,7 @@ export default function RecordExpenseScreen() {
                   hitSlop={{ top: 18, bottom: 18 }}
                   className={`h-2 flex-1 rounded-full ${
                     isCompleted || isActive ? 'bg-primary' : 'bg-muted'
-                  }`}
+                  } active:opacity-70`}
                   accessibilityRole="button"
                   accessibilityLabel={`Go to Slide ${idx + 1}`}
                 />
@@ -512,7 +513,7 @@ export default function RecordExpenseScreen() {
         {currentSlide === 0 && (
           <>
             {/* RECEIPT PROOF & OCR SCAN */}
-            <View className="rounded-3xl bg-card p-4 gap-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border/60 p-4 gap-4 shadow-sm">
               {sectionHeader(
                 FileText,
                 'Receipt / Proof (Optional)',
@@ -530,7 +531,7 @@ export default function RecordExpenseScreen() {
                         onPress={() => setReplacingReceipt((value) => !value)}
                         hitSlop={12}
                         accessibilityRole="button"
-                        className="active:opacity-70"
+                        className="active:opacity-70 min-h-[44px] justify-center"
                       >
                         <Text className="text-xs font-bold text-primary-ink">Replace</Text>
                       </Pressable>
@@ -543,7 +544,7 @@ export default function RecordExpenseScreen() {
                         }}
                         hitSlop={12}
                         accessibilityRole="button"
-                        className="active:opacity-70"
+                        className="active:opacity-70 min-h-[44px] justify-center"
                       >
                         <Text className="text-xs font-bold text-danger">Remove</Text>
                       </Pressable>
@@ -616,7 +617,7 @@ export default function RecordExpenseScreen() {
                   )}
                 </View>
               ) : (
-                <View className="flex-row gap-2.5">
+                <View className="flex-row gap-3">
                   <Button variant="secondary" onPress={pick} leftIcon={UploadCloud} className="flex-1 px-2" textClassName="text-xs">
                     Upload Receipt
                   </Button>
@@ -643,7 +644,7 @@ export default function RecordExpenseScreen() {
                       : 'border-warning/20 bg-warning-soft'
                   }`}
                 >
-                  <View className="flex-row items-start gap-2.5">
+                  <View className="flex-row items-start gap-3">
                     {ocrFeedback.tone === 'success' ? (
                       <CheckCircle2 size={16} className="text-success mt-0.5 shrink-0" />
                     ) : (
@@ -654,13 +655,13 @@ export default function RecordExpenseScreen() {
                         }
                       />
                     )}
-                    <View className="flex-1 gap-1.5">
+                    <View className="flex-1 gap-2">
                       <Text className="text-xs font-medium text-foreground">
                         {ocrFeedback.message}
                       </Text>
                       <Pressable
                         onPress={handleNextSlide}
-                        className="flex-row items-center gap-1.5 pt-0.5 active:opacity-70"
+                        className="flex-row items-center gap-2 pt-0.5 active:opacity-70"
                         hitSlop={12}
                         accessibilityRole="button"
                       >
@@ -709,7 +710,7 @@ export default function RecordExpenseScreen() {
         {currentSlide === 1 && (
           <>
             {/* SECTION 1: EXTRACTED BILL SPECIFICATIONS */}
-            <View className="rounded-3xl bg-card p-4 gap-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border/60 p-4 gap-4 shadow-sm">
               {sectionHeader(
                 DollarSign,
                 'Bill Specifications',
@@ -717,7 +718,7 @@ export default function RecordExpenseScreen() {
               )}
 
               {hasReviewFields && (
-                <View className="flex-row items-start gap-2.5 rounded-2xl bg-warning-soft p-3">
+                <View className="flex-row items-start gap-3 rounded-2xl bg-warning-soft p-3">
                   <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warning" />
                   <Text className="flex-1 text-xs font-medium text-foreground">
                     OCR values are pre-filled. Please confirm fields highlighted in amber before saving.
@@ -756,7 +757,7 @@ export default function RecordExpenseScreen() {
               )}
 
               {/* Expense Date */}
-              <View className="gap-1.5">
+              <View className="gap-2">
                 <DatePicker
                   label="Bill / Expense Date"
                   value={f.date}
@@ -788,7 +789,7 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 2: CLASSIFICATION & PURPOSE */}
-            <View className="rounded-3xl bg-card p-4 gap-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border/60 p-4 gap-4 shadow-sm">
               {sectionHeader(
                 FileEdit,
                 'Classification',
@@ -834,7 +835,7 @@ export default function RecordExpenseScreen() {
             </View>
 
             {/* SECTION 3: PAYMENT & SETTLEMENT */}
-            <View className="rounded-3xl bg-card p-4 gap-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border/60 p-4 gap-4 shadow-sm">
               {sectionHeader(
                 CreditCard,
                 'Payment & Settlement',
@@ -850,13 +851,13 @@ export default function RecordExpenseScreen() {
               />
 
               <View>
-                <Text className="text-xs font-semibold text-foreground mb-1.5">Payment Status</Text>
+                <Text className="text-xs font-semibold text-foreground mb-2">Payment Status</Text>
                 <View className="flex-row rounded-full bg-muted p-1">
                   <Pressable
                     onPress={() => set('settlement', 'PAID')}
-                    className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-lg ${
+                    className={`min-h-touch flex-1 flex-row items-center justify-center gap-2 rounded-lg ${
                       f.settlement === 'PAID' ? 'bg-success-soft' : 'bg-transparent'
-                    }`}
+                    } active:opacity-70`}
                     accessibilityRole="button"
                     accessibilityState={{ selected: f.settlement === 'PAID' }}
                     accessibilityLabel="Mark as Paid"
@@ -873,9 +874,9 @@ export default function RecordExpenseScreen() {
 
                   <Pressable
                     onPress={() => set('settlement', 'UNPAID')}
-                    className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-lg ${
+                    className={`min-h-touch flex-1 flex-row items-center justify-center gap-2 rounded-lg ${
                       f.settlement === 'UNPAID' ? 'bg-warning-soft' : 'bg-transparent'
-                    }`}
+                    } active:opacity-70`}
                     accessibilityRole="button"
                     accessibilityState={{ selected: f.settlement === 'UNPAID' }}
                     accessibilityLabel="Mark as Unpaid"
@@ -895,7 +896,7 @@ export default function RecordExpenseScreen() {
             {/* SLIDE 2 ACTIONS: BACK & SAVE */}
             <View className="pt-2 pb-6 gap-3">
               {Object.keys(fieldErrors).length > 0 ? (
-                <View accessibilityRole="alert" className="flex-row items-center gap-2.5 rounded-2xl bg-danger-soft p-3">
+                <View accessibilityRole="alert" className="flex-row items-center gap-3 rounded-2xl bg-danger-soft p-3">
                   <AlertTriangle size={16} className="text-danger shrink-0" />
                   <Text className="text-xs font-semibold text-danger flex-1">
                     {Object.values(fieldErrors)[0]}

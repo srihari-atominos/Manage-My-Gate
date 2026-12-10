@@ -22,7 +22,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -190,7 +190,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center bg-primary active:bg-primary-strong shadow-xs gap-1.5 rounded-full px-4 py-2 min-w-0 min-h-11"
+    className="group flex-row items-center justify-center bg-primary active:bg-primary-strong shadow-xs gap-2 rounded-full px-4 py-2 min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -248,7 +248,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -304,7 +304,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -362,7 +362,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-destructive active:opacity-90 shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-destructive active:opacity-90 shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -418,7 +418,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-destructive active:opacity-90 shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-destructive active:opacity-90 shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -476,7 +476,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-muted px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-muted px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -532,7 +532,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-muted px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none active:bg-muted px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -590,7 +590,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none border border-info/25 bg-info-soft active:opacity-80 px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-info/25 bg-info-soft active:opacity-80 px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -646,7 +646,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none border border-info/25 bg-info-soft active:opacity-80 px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-info/25 bg-info-soft active:opacity-80 px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -704,7 +704,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none min-h-control px-5 py-2.5 rounded-full min-w-0"
+    className="group flex-row items-center justify-center gap-2 shadow-none min-h-control px-5 py-3 rounded-full min-w-0"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -760,7 +760,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none min-h-control px-5 py-2.5 rounded-full min-w-0"
+    className="group flex-row items-center justify-center gap-2 shadow-none min-h-control px-5 py-3 rounded-full min-w-0"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -818,7 +818,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none border border-input bg-card active:bg-muted px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-input bg-card active:bg-muted px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -874,7 +874,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none border border-input bg-card active:bg-muted px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-input bg-card active:bg-muted px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -932,7 +932,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -988,7 +988,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-primary active:bg-primary-strong shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1046,7 +1046,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none bg-secondary active:opacity-85 px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none bg-secondary active:opacity-85 px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1102,7 +1102,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none bg-secondary active:opacity-85 px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none bg-secondary active:opacity-85 px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1160,7 +1160,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-emerald-700 active:bg-emerald-800 shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1216,7 +1216,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 shadow-xs px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 bg-emerald-700 active:bg-emerald-800 shadow-xs px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1274,7 +1274,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none border border-warning/25 bg-warning-soft active:opacity-80 px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-warning/25 bg-warning-soft active:opacity-80 px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1330,7 +1330,7 @@ exports[`design system — token & structure snapshots Button (canonical: compon
       }
     }
     accessible={true}
-    className="group flex-row items-center justify-center gap-2 shadow-none border border-warning/25 bg-warning-soft active:opacity-80 px-5 py-2.5 rounded-full min-w-0 min-h-11"
+    className="group flex-row items-center justify-center gap-2 shadow-none border border-warning/25 bg-warning-soft active:opacity-80 px-5 py-3 rounded-full min-w-0 min-h-11"
     collapsable={false}
     focusable={true}
     onBlur={[Function]}
@@ -1660,7 +1660,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: CRITICAL"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
@@ -1695,7 +1695,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: CRITICAL"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
@@ -1732,7 +1732,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: danger"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
@@ -1751,7 +1751,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
       numberOfLines={1}
       style={
         {
-          "color": "#D92D20",
+          "color": "#C62A2A",
         }
       }
     >
@@ -1767,7 +1767,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: danger"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
@@ -1786,7 +1786,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
       numberOfLines={1}
       style={
         {
-          "color": "#D92D20",
+          "color": "#C62A2A",
         }
       }
     >
@@ -1804,7 +1804,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: gold"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
@@ -1839,7 +1839,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: gold"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
@@ -1876,7 +1876,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: info"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
@@ -1911,7 +1911,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: info"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
@@ -1948,11 +1948,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: neutral"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
-          "backgroundColor": "#F6EEEA",
+          "backgroundColor": "#F5F7FA",
         },
         undefined,
       ]
@@ -1967,7 +1967,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
       numberOfLines={1}
       style={
         {
-          "color": "#586174",
+          "color": "#606B7B",
         }
       }
     >
@@ -1983,11 +1983,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: neutral"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
-          "backgroundColor": "#F6EEEA",
+          "backgroundColor": "#F5F7FA",
         },
         undefined,
       ]
@@ -2002,7 +2002,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
       numberOfLines={1}
       style={
         {
-          "color": "#586174",
+          "color": "#606B7B",
         }
       }
     >
@@ -2020,11 +2020,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: Success"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
-          "backgroundColor": "#E4F6EB",
+          "backgroundColor": "#E6F9F2",
         },
         undefined,
       ]
@@ -2039,7 +2039,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
       numberOfLines={1}
       style={
         {
-          "color": "#198754",
+          "color": "#0E7C50",
         }
       }
     >
@@ -2055,11 +2055,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: Success"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
-          "backgroundColor": "#E4F6EB",
+          "backgroundColor": "#E6F9F2",
         },
         undefined,
       ]
@@ -2074,7 +2074,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
       numberOfLines={1}
       style={
         {
-          "color": "#198754",
+          "color": "#0E7C50",
         }
       }
     >
@@ -2092,11 +2092,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: warning"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
-          "backgroundColor": "#FFF3D1",
+          "backgroundColor": "#FFF5E0",
         },
         undefined,
       ]
@@ -2111,7 +2111,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
       numberOfLines={1}
       style={
         {
-          "color": "#B86A05",
+          "color": "#965508",
         }
       }
     >
@@ -2127,11 +2127,11 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
     accessibilityLabel="Status: warning"
     accessibilityRole="text"
     accessible={true}
-    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-1.5 px-2.5 py-1"
+    className="inline-flex flex-row items-center justify-center self-start rounded-full min-h-[26px] gap-2 px-3 py-1"
     style={
       [
         {
-          "backgroundColor": "#FFF3D1",
+          "backgroundColor": "#FFF5E0",
         },
         undefined,
       ]
@@ -2146,7 +2146,7 @@ exports[`design system — token & structure snapshots StatusBadge (the live sta
       numberOfLines={1}
       style={
         {
-          "color": "#B86A05",
+          "color": "#965508",
         }
       }
     >

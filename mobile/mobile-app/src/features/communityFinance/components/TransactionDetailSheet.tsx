@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DetailSection } from '@/components/ui/DetailSection';
 import { DetailRow } from '@/components/ui/DetailRow';
@@ -191,7 +191,7 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
         </DetailSection>
 
         {/* Immutability notice */}
-        <View className="mb-4 flex-row items-center gap-2.5 rounded-xl bg-muted p-3">
+        <View className="mb-4 flex-row items-center gap-3 rounded-xl bg-muted p-3">
           <Icon as={ShieldCheck} size={16} className="shrink-0 text-muted-foreground" />
           <Text className="flex-1 text-2xs font-medium text-muted-foreground">
             This record is permanently committed to the community ledger for audit compliance.

@@ -21,7 +21,7 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
     const { translateText } = useTranslation();
 
     return (
-      <View className="w-full gap-1.5">
+      <View className="w-full gap-2">
         {Boolean(label) && (
           <Text className="text-xs font-semibold text-foreground">
             {label}
@@ -36,7 +36,7 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
             Boolean(error) && 'border-[1.5px] border-danger'
           )}
         >
-          {leftIcon && <View className="me-2.5" pointerEvents="none">{leftIcon}</View>}
+          {leftIcon && <View className="me-3" pointerEvents="none">{leftIcon}</View>}
 
           <TextInput
             ref={ref}

@@ -219,7 +219,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
   const baselineWidth = isCompactLayout ? 42 : displayData.length <= 8 ? 34 : 26;
 
   return (
-    <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
+    <View className="mb-6 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {/* ── 1. Header ── */}
       <View className="mb-2 flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
@@ -232,11 +232,11 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
 
       {/* Legend */}
       <View className="mb-4 flex-row items-center gap-4">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="h-2.5 w-2.5 rounded-sm bg-success" />
           <Text className="text-xs font-medium text-muted-foreground">Collections</Text>
         </View>
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <View className="h-2.5 w-2.5 rounded-sm bg-muted-foreground" />
           <Text className="text-xs font-medium text-muted-foreground">Expenses</Text>
         </View>
@@ -279,7 +279,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
 
       {/* ── 3. Inspection Banner ── */}
       {activePoint ? (
-        <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2.5">
+        <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2 rounded-xl bg-muted px-3 py-3">
           <View className="min-w-0 shrink flex-row flex-wrap items-center gap-2">
             <Text className="text-xs font-bold text-foreground">
               {activePoint.label}
@@ -405,11 +405,11 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
                   accessibilityState={{ selected: isSelected }}
                   accessibilityLabel={`${point.label}: Collections ${formatINR(rawIncome)}, Expenses ${formatINR(rawExpense)}`}
                   style={{ minWidth: itemMinWidth }}
-                  className="items-center px-1 active:opacity-80">
+                  className="items-center px-1 active:opacity-80 min-h-[44px] justify-center">
                   {/* Paired columns */}
                   <View
                     style={{ height: CHART_HEIGHT }}
-                    className="w-full flex-row items-end justify-center gap-1.5">
+                    className="w-full flex-row items-end justify-center gap-2">
                     {/* Income column (Collections) */}
                     <Animated.View
                       style={{
@@ -442,7 +442,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
                   />
 
                   {/* Period Date Label with Selection Pill */}
-                  <View className={`mt-1.5 rounded-md px-2 py-0.5 ${isSelected ? 'bg-foreground' : ''}`}>
+                  <View className={`mt-2 rounded-md px-2 py-0.5 ${isSelected ? 'bg-foreground' : ''}`}>
                     <Text
                       className={`text-center text-2xs ${
                         isSelected ? 'font-bold text-background' : 'font-medium text-muted-foreground'

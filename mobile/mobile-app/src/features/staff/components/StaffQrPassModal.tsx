@@ -76,7 +76,7 @@ export const StaffQrPassModal: React.FC<StaffQrPassModalProps> = ({
             <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-danger-soft">
               <Icon as={AlertCircle} size={26} className="text-danger" />
             </View>
-            <Text className="mb-1.5 text-center text-base font-semibold text-foreground">
+            <Text className="mb-2 text-center text-base font-semibold text-foreground">
               Failed to Load Pass
             </Text>
             <Text className="mb-4 text-center text-xs font-medium text-muted-foreground">

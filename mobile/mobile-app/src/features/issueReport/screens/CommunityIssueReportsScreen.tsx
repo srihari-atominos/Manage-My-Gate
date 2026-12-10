@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { EnterView, useTheme } from '@/lib/theme';
@@ -144,7 +145,7 @@ export function CommunityIssueReportsScreen() {
           {/* REPORTS LIST FEED */}
           <EnterView index={1} className="px-4 tablet:px-6 pt-2">
             {filteredReports.length === 0 ? (
-              <View className="mt-2 rounded-3xl bg-card p-4 shadow-sm">
+              <View className="mt-2 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
                 <EmptyState
                   icon={reports.length === 0 ? CheckCircle2 : FileQuestion}
                   title={reports.length === 0 ? 'No Issue Reports Yet' : 'No Matching Reports'}

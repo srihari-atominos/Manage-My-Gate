@@ -166,7 +166,7 @@ export function AllNotesScreen() {
     >
       <View className="flex-1 bg-background pt-3" style={columnStyle}>
         {/* Navigation Segmented Control */}
-        <EnterView index={0} className="mb-3.5">
+        <EnterView index={0} className="mb-4">
           <SegmentedControl
             segments={[
               { key: 'feed', label: `${t('all_notes_tab', 'All Notes')} (${visibleNotes.length || 0})` },
@@ -192,7 +192,7 @@ export function AllNotesScreen() {
                     <Text className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-primary-ink">
                       {t('active_community_note_banner', 'Active Community Note')}
                     </Text>
-                    <View className="flex-row items-center gap-1 rounded-full bg-card px-2.5 py-1">
+                    <View className="flex-row items-center gap-1 rounded-full bg-card px-3 py-1">
                       <Clock size={12} color={colors.mutedForeground} />
                       <Text className="text-2xs font-semibold text-muted-foreground">
                         {formatExpirationCountdown(myActiveNote.expiresAt)}
@@ -204,7 +204,7 @@ export function AllNotesScreen() {
                   </Text>
                 </View>
               ) : (
-                <View className="flex-row items-center gap-3 rounded-3xl bg-card p-4 shadow-sm">
+                <View className="flex-row items-center gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
                   <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
                     <Sparkles size={20} color={colors.primary} />
                   </View>
@@ -221,7 +221,7 @@ export function AllNotesScreen() {
             </EnterView>
 
             {/* Composer panel: presets + custom input */}
-            <EnterView index={2} className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+            <EnterView index={2} className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
               {/* Quick Presets */}
               <View className="gap-3">
                 <View className="flex-row items-center gap-2">
@@ -236,7 +236,7 @@ export function AllNotesScreen() {
                       <TouchableOpacity
                         onPress={() => onSelectPreset(preset.id, preset.defaultText)}
                         accessibilityRole="button"
-                        className="min-h-touch flex-row items-center gap-1.5 rounded-full bg-muted px-4 active:bg-primary/10"
+                        className="min-h-touch flex-row items-center gap-2 rounded-full bg-muted px-4 active:bg-primary/10"
                       >
                         <Text className="text-base">{preset.emoji}</Text>
                         <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
@@ -247,14 +247,14 @@ export function AllNotesScreen() {
               </View>
 
               {/* Custom Input */}
-              <View className="gap-1.5">
+              <View className="gap-2">
                 <Input
                   value={noteText}
                   onChangeText={setNoteText}
                   placeholder={t('custom_note_placeholder', 'Type your 24-hour note (max 80 chars)...')}
                   multiline
                   numberOfLines={3}
-                  className="min-h-[100px] rounded-2xl border-input bg-card p-3.5 text-sm text-foreground"
+                  className="min-h-[100px] rounded-2xl border-input bg-card p-4 text-sm text-foreground"
                 />
                 <View className="flex-row justify-end px-1">
                   <Text className={`text-2xs font-semibold ${isOverLimit ? 'text-danger' : 'text-muted-foreground'}`}>
@@ -265,7 +265,7 @@ export function AllNotesScreen() {
             </EnterView>
 
             {/* Safety & Conduct Disclaimer (Apple Review Guideline 1.2 Compliance) */}
-            <EnterView index={3} className="flex-row items-start gap-3 rounded-2xl bg-info-soft p-3.5">
+            <EnterView index={3} className="flex-row items-start gap-3 rounded-2xl bg-info-soft p-4">
               <ShieldAlert size={18} color={colors.info} />
               <View className="min-w-0 flex-1">
                 <Text className="text-xs font-bold text-foreground">
@@ -347,7 +347,7 @@ export function AllNotesScreen() {
                   <Animated.View
                     key={note._id || note.id}
                     entering={noteIndex <= 8 ? enter.rise(noteIndex + 1) : undefined}
-                    className="gap-3 rounded-2xl bg-card p-4 shadow-xs"
+                    className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
                   >
                     {/* Header Row: Avatar + Author Info + Expiry & Controls */}
                     <View className="flex-row items-start justify-between">
@@ -370,7 +370,7 @@ export function AllNotesScreen() {
 
                       {/* Expiry Pill & Flag Report Button (Guideline 1.2 Compliance) */}
                       <View className="shrink-0 flex-row items-center gap-1">
-                        <View className="shrink-0 rounded-full bg-muted px-2.5 py-1">
+                        <View className="shrink-0 rounded-full bg-muted px-3 py-1">
                           <Text className="text-2xs font-semibold text-muted-foreground">
                             {formatExpirationCountdown(note.expiresAt)}
                           </Text>
@@ -391,7 +391,7 @@ export function AllNotesScreen() {
                     </View>
 
                     {/* Note Content Bubble */}
-                    <View className="rounded-2xl bg-muted p-3.5">
+                    <View className="rounded-2xl bg-muted p-4">
                       <Text className="text-sm font-medium leading-relaxed text-foreground">
                         {note.emoji ? `${note.emoji} ` : ''}{note.text}
                       </Text>
@@ -441,7 +441,7 @@ export function AllNotesScreen() {
                 );
               })
             ) : (
-              <EnterView index={1} className="items-center justify-center gap-2 rounded-3xl bg-card px-4 py-12 shadow-sm">
+              <EnterView index={1} className="items-center justify-center gap-2 rounded-3xl bg-card border border-border/60 px-4 py-12 shadow-sm">
                 <View className="mb-2 h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                   <Sparkles size={28} color={colors.primary} />
                 </View>

@@ -60,7 +60,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Review Summary Card */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
         <View className="flex-row items-center gap-2 pb-2 border-b border-border/50">
           <CheckCircle2 size={16} className="text-success" />
           <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
@@ -69,7 +69,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
         </View>
 
         {/* Facility Info */}
-        <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center gap-3">
           <Building2 size={16} className="text-primary shrink-0" />
           <View className="flex-1">
             <Text className="text-xs text-muted-foreground">Facility</Text>
@@ -80,7 +80,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
         </View>
 
         {/* Maintenance Type & Title */}
-        <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center gap-3">
           <Wrench size={16} className="text-primary shrink-0" />
           <View className="flex-1">
             <Text className="text-xs text-muted-foreground">Task & Type</Text>
@@ -94,7 +94,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
         </View>
 
         {/* Schedule */}
-        <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center gap-3">
           <Calendar size={16} className="text-primary shrink-0" />
           <View className="flex-1">
             <Text className="text-xs text-muted-foreground">Schedule</Text>
@@ -111,7 +111,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
         </View>
 
         {/* Operating Times */}
-        <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center gap-3">
           <Clock size={16} className="text-primary shrink-0" />
           <View className="flex-1">
             <Text className="text-xs text-muted-foreground">Hours</Text>
@@ -123,7 +123,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
 
         {/* Staff */}
         {assignedStaff ? (
-          <View className="flex-row items-center gap-2.5">
+          <View className="flex-row items-center gap-3">
             <Users size={16} className="text-primary shrink-0" />
             <View className="flex-1">
               <Text className="text-xs text-muted-foreground">Assigned Team / Vendor</Text>
@@ -142,7 +142,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
       </View>
 
       {/* Auto-Cancel Conflicts Toggle */}
-      <View className="rounded-3xl bg-card p-3.5 shadow-sm gap-2">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-2">
         <ToggleSwitch
           label="Auto-Cancel Conflicting Bookings"
           description="Automatically cancel any resident reservations overlapping with this window and notify residents"
@@ -150,7 +150,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
           onValueChange={onToggleAutoCancel}
         />
         {autoCancelBookings && (
-          <View className="p-2.5 bg-warning-soft border border-warning/20 rounded-xl flex-row items-center gap-2 mt-1">
+          <View className="p-3 bg-warning-soft border border-warning/20 rounded-xl flex-row items-center gap-2 mt-1">
             <ShieldAlert size={14} className="text-warning shrink-0" />
             <Text className="text-2xs text-warning flex-1">
               Existing conflicting reservations will be cancelled and slots unblocked upon confirmation.

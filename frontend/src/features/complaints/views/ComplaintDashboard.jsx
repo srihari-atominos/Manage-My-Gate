@@ -119,35 +119,37 @@ const ComplaintDashboard = () => {
     <div className="complaints-module-wrapper complaints-os-theme">
       <ComplaintTopNav />
       <div className="view-container">
-        {/* PRIMARY ACTIONS - Sleek Grid Layout */}
+        {/* PRIMARY ACTIONS - Compact Balanced Grid */}
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: '24px',
-            marginBottom: '48px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: '14px',
+            marginBottom: '24px',
           }}
         >
           {/* Action 1 */}
           <div
             onClick={() => navigate('/admin/complaints/create')}
             style={{
-              background: 'var(--surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: '32px 24px',
-              border: '1px solid var(--border)',
+              background: 'var(--nahom-glass-bg, var(--surface))',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              borderRadius: 'var(--nahom-radius-md, var(--radius-md))',
+              padding: '18px 18px',
+              border: '1px solid var(--nahom-glass-border, var(--border))',
               cursor: 'pointer',
               transition:
-                'color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease, width 0.3s ease, height 0.3s ease, max-height 0.3s ease',
+                'color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease',
               display: 'flex',
               flexDirection: 'column',
-              gap: '16px',
+              gap: '12px',
               position: 'relative',
               overflow: 'hidden',
-              borderBottom: '4px solid var(--primary)',
+              borderBottom: '3px solid var(--primary)',
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-4px)'
+              e.currentTarget.style.transform = 'translateY(-3px)'
               e.currentTarget.style.boxShadow = 'var(--shadow-md)'
             }}
             onMouseOut={(e) => {
@@ -157,24 +159,27 @@ const ComplaintDashboard = () => {
           >
             <div
               style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '50%',
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
                 background: 'var(--primary-light)',
                 color: 'var(--primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
-              className="fs-3"
+              className="fs-5"
             >
               <i className="fa-solid fa-screwdriver-wrench"></i>
             </div>
             <div>
-              <h3 style={{ color: 'var(--ink)', marginBottom: '8px' }} className="fw-bold fs-5">
+              <h3 style={{ color: 'var(--ink)', marginBottom: '4px' }} className="fw-bold fs-6">
                 Raise a Ticket
               </h3>
-              <p style={{ color: 'var(--ink-soft)', margin: 0, lineHeight: 1.5 }} className="small">
+              <p
+                style={{ color: 'var(--ink-soft)', margin: 0, lineHeight: 1.45 }}
+                className="small"
+              >
                 Report electrical, plumbing, or facility issues instantly.
               </p>
             </div>
@@ -184,22 +189,24 @@ const ComplaintDashboard = () => {
           <div
             onClick={() => navigate('/admin/complaints/my-tickets')}
             style={{
-              background: 'var(--surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: '32px 24px',
-              border: '1px solid var(--border)',
+              background: 'var(--nahom-glass-bg, var(--surface))',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              borderRadius: 'var(--nahom-radius-md, var(--radius-md))',
+              padding: '18px 18px',
+              border: '1px solid var(--nahom-glass-border, var(--border))',
               cursor: 'pointer',
               transition:
-                'color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease, width 0.3s ease, height 0.3s ease, max-height 0.3s ease',
+                'color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease',
               display: 'flex',
               flexDirection: 'column',
-              gap: '16px',
+              gap: '12px',
               position: 'relative',
               overflow: 'hidden',
-              borderBottom: '4px solid var(--warning)',
+              borderBottom: '3px solid var(--warning)',
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-4px)'
+              e.currentTarget.style.transform = 'translateY(-3px)'
               e.currentTarget.style.boxShadow = 'var(--shadow-md)'
             }}
             onMouseOut={(e) => {
@@ -209,24 +216,27 @@ const ComplaintDashboard = () => {
           >
             <div
               style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '50%',
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
                 background: 'var(--warning-light)',
                 color: 'var(--warning)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
-              className="fs-3"
+              className="fs-5"
             >
               <i className="fa-solid fa-magnifying-glass-location"></i>
             </div>
             <div>
-              <h3 style={{ color: 'var(--ink)', marginBottom: '8px' }} className="fw-bold fs-5">
+              <h3 style={{ color: 'var(--ink)', marginBottom: '4px' }} className="fw-bold fs-6">
                 Track Requests
               </h3>
-              <p style={{ color: 'var(--ink-soft)', margin: 0, lineHeight: 1.5 }} className="small">
+              <p
+                style={{ color: 'var(--ink-soft)', margin: 0, lineHeight: 1.45 }}
+                className="small"
+              >
                 Check the real-time status of your reported issues.
               </p>
             </div>
@@ -236,22 +246,24 @@ const ComplaintDashboard = () => {
           <div
             onClick={() => setShowFeedbackModal(true)}
             style={{
-              background: 'var(--surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: '32px 24px',
-              border: '1px solid var(--border)',
+              background: 'var(--nahom-glass-bg, var(--surface))',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              borderRadius: 'var(--nahom-radius-md, var(--radius-md))',
+              padding: '18px 18px',
+              border: '1px solid var(--nahom-glass-border, var(--border))',
               cursor: 'pointer',
               transition:
-                'color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease, width 0.3s ease, height 0.3s ease, max-height 0.3s ease',
+                'color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease',
               display: 'flex',
               flexDirection: 'column',
-              gap: '16px',
+              gap: '12px',
               position: 'relative',
               overflow: 'hidden',
-              borderBottom: '4px solid var(--danger)',
+              borderBottom: '3px solid var(--danger)',
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-4px)'
+              e.currentTarget.style.transform = 'translateY(-3px)'
               e.currentTarget.style.boxShadow = 'var(--shadow-md)'
             }}
             onMouseOut={(e) => {
@@ -261,24 +273,27 @@ const ComplaintDashboard = () => {
           >
             <div
               style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '50%',
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
                 background: '#fee2e2',
                 color: '#ef4444',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
-              className="fs-3"
+              className="fs-5"
             >
               <i className="fa-solid fa-comment-dots"></i>
             </div>
             <div>
-              <h3 style={{ color: 'var(--ink)', marginBottom: '8px' }} className="fw-bold fs-5">
+              <h3 style={{ color: 'var(--ink)', marginBottom: '4px' }} className="fw-bold fs-6">
                 Provide Feedback
               </h3>
-              <p style={{ color: 'var(--ink-soft)', margin: 0, lineHeight: 1.5 }} className="small">
+              <p
+                style={{ color: 'var(--ink-soft)', margin: 0, lineHeight: 1.45 }}
+                className="small"
+              >
                 Share your suggestions or overall feedback with us.
               </p>
             </div>
@@ -288,22 +303,24 @@ const ComplaintDashboard = () => {
           <div
             onClick={() => navigate('/admin/complaints/issue-reports')}
             style={{
-              background: 'var(--surface)',
-              borderRadius: 'var(--radius-lg)',
-              padding: '32px 24px',
-              border: '1px solid var(--border)',
+              background: 'var(--nahom-glass-bg, var(--surface))',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              borderRadius: 'var(--nahom-radius-md, var(--radius-md))',
+              padding: '18px 18px',
+              border: '1px solid var(--nahom-glass-border, var(--border))',
               cursor: 'pointer',
               transition:
-                'color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease, width 0.3s ease, height 0.3s ease, max-height 0.3s ease',
+                'color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease',
               display: 'flex',
               flexDirection: 'column',
-              gap: '16px',
+              gap: '12px',
               position: 'relative',
               overflow: 'hidden',
-              borderBottom: '4px solid #f43f5e',
+              borderBottom: '3px solid #f43f5e',
             }}
             onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-4px)'
+              e.currentTarget.style.transform = 'translateY(-3px)'
               e.currentTarget.style.boxShadow = 'var(--shadow-md)'
             }}
             onMouseOut={(e) => {
@@ -313,24 +330,27 @@ const ComplaintDashboard = () => {
           >
             <div
               style={{
-                width: '56px',
-                height: '56px',
-                borderRadius: '50%',
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
                 background: '#ffe4e6',
                 color: '#f43f5e',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
-              className="fs-3"
+              className="fs-5"
             >
               <i className="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
-              <h3 style={{ color: 'var(--ink)', marginBottom: '8px' }} className="fw-bold fs-5">
+              <h3 style={{ color: 'var(--ink)', marginBottom: '4px' }} className="fw-bold fs-6">
                 App Issue Reports
               </h3>
-              <p style={{ color: 'var(--ink-soft)', margin: 0, lineHeight: 1.5 }} className="small">
+              <p
+                style={{ color: 'var(--ink-soft)', margin: 0, lineHeight: 1.45 }}
+                className="small"
+              >
                 Track and inspect bugs or feature requests reported by residents.
               </p>
             </div>

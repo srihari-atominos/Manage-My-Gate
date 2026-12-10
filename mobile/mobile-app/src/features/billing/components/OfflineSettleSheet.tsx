@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Alert, Pressable, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -319,7 +319,7 @@ export function OfflineSettleSheet({
             <View className="gap-4">
               {/* Submission Blocked Guard */}
               {isSubmissionBlocked ? (
-                <View className="flex-row items-center gap-2.5 rounded-2xl bg-warning-soft p-3">
+                <View className="flex-row items-center gap-3 rounded-2xl bg-warning-soft p-3">
                   <Icon as={AlertCircle} size={16} className="text-warning" />
                   <Text className="flex-1 text-xs font-medium text-foreground">
                     {isPaid
@@ -413,7 +413,7 @@ export function OfflineSettleSheet({
               </View>
 
               {/* 3. Reference and Date Details */}
-              <View className="gap-2.5">
+              <View className="gap-3">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   2. Reference & Date Details
                 </Text>
@@ -452,7 +452,7 @@ export function OfflineSettleSheet({
               </View>
 
               {/* 4. Receipt / Proof Attachment */}
-              <View className="gap-1.5">
+              <View className="gap-2">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   3. Receipt / Document Proof
                 </Text>
@@ -469,11 +469,12 @@ export function OfflineSettleSheet({
               </View>
 
               {/* 5. Payer Remarks / Description */}
-              <View className="gap-1.5">
+              <View className="gap-2">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   4. Payer Description / Notes (Optional)
                 </Text>
                 <TextInput
+                  accessibilityLabel={"Add any remarks for the approver (e.g. Paid from HDFC account ending 4012)..."}
                   placeholder="Add any remarks for the approver (e.g. Paid from HDFC account ending 4012)..."
                   value={payerNotes}
                   onChangeText={setPayerNotes}

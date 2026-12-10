@@ -1,0 +1,37 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Navigate to Amenities
+- tapOn:
+    text: ".*[Aa]menit.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/08_amenities_list
+
+# Scroll through amenities
+- scroll
+- takeScreenshot: screenshots/08_amenities_scrolled
+
+# Tap on first amenity to view detail
+- tapOn:
+    index: 0
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/08_amenity_detail
+
+# Look for booking button
+- tapOn:
+    text: ".*[Bb]ook.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/08_amenity_booking_form
+
+# Cancel / Go back
+- back
+- waitForAnimationToEnd
+- back
+- waitForAnimationToEnd

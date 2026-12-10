@@ -90,7 +90,7 @@ export function TimeSlotSelector({
 
         {/* Top Legend Indicator */}
         <View className="flex-row items-center">
-          <View className="me-1.5 h-2 w-2 rounded-full bg-success" />
+          <View className="me-2 h-2 w-2 rounded-full bg-success" />
           <Text className="text-2xs font-semibold text-muted-foreground">
             {visibleSlots.length} Available
           </Text>
@@ -138,7 +138,7 @@ export function TimeSlotSelector({
               accessibilityRole="button"
               accessibilityState={{ selected: !!isSelected, disabled: !isAvailable }}
               className={cn(
-                'w-[48.5%] min-h-[78px] flex-col justify-between rounded-xl border p-2.5 active:opacity-80',
+                'w-[48.5%] min-h-[78px] flex-col justify-between rounded-xl border p-3 active:opacity-80',
                 isSelected
                   ? 'border-primary bg-primary'
                   : isUnderMaintenance
@@ -176,7 +176,7 @@ export function TimeSlotSelector({
               <View className="my-0.5 flex-row items-center">
                 <Text
                   className={cn(
-                    'me-1.5 text-2xs font-semibold',
+                    'me-2 text-2xs font-semibold',
                     isSelected ? 'text-primary-foreground' : isUnderMaintenance ? 'text-warning' : 'text-muted-foreground'
                   )}
                 >

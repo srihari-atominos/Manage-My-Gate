@@ -1,4 +1,5 @@
 import React from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, TouchableOpacity, Image } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -36,7 +37,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
       >
         {/* Header Banner */}
         <View className="flex-row items-center justify-between gap-2">
-          <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+          <View className="flex-1 min-w-0 flex-row items-center gap-3">
             <View className="w-9 h-9 rounded-xl bg-warning-soft items-center justify-center shrink-0">
               <ShieldAlert size={16} className="text-warning" />
             </View>
@@ -50,7 +51,7 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
             </View>
           </View>
 
-          <View className="flex-row items-center gap-1.5 bg-warning-soft px-2.5 py-1 rounded-full shrink-0">
+          <View className="flex-row items-center gap-2 bg-warning-soft px-3 py-1 rounded-full shrink-0">
             <Clock size={12} className="text-warning" />
             <Text className="text-2xs font-bold text-warning">
               {t('waiting', 'Waiting')} {item.waitingDurationMinutes}{t('mins_unit', 'm')}
@@ -65,7 +66,8 @@ export const WalkInApprovalCard: React.FC<WalkInApprovalCardProps> = ({
           {item.photoUrl ? (
             <View className="relative">
               <Image
-                source={{ uri: item.photoUrl }}
+                accessible accessibilityLabel="Visitor photo"
+                source={{ uri: getImageUrl(item.photoUrl) }}
                 className="w-14 h-14 rounded-xl bg-muted"
                 resizeMode="cover"
               />

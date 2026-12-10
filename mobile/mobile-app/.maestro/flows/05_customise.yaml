@@ -1,0 +1,41 @@
+# Dashboard > Customise Quick Actions. Run signed in.
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 60000
+- tapOn: "Customise"
+- extendedWaitUntil:
+    visible: "Customise Quick Actions"
+    timeout: 5000
+- assertVisible: "Reset"
+- assertVisible: "Save"
+- takeScreenshot: customise_open
+# feature grid scrolls to its last tiles
+- scroll
+- scroll
+- takeScreenshot: customise_scrolled
+# pin a feature, then save
+- scrollUntilVisible:
+    element: "Admin Console"
+    direction: UP
+    timeout: 20000
+- tapOn: "Admin Console"
+- takeScreenshot: customise_pinned
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 5000
+- assertVisible: "Admin Console"
+- takeScreenshot: customise_saved
+# Reset restores the defaults, and Close leaves without saving
+- tapOn: "Customise"
+- extendedWaitUntil:
+    visible: "Customise Quick Actions"
+    timeout: 5000
+- tapOn: "Reset"
+- tapOn: "Close"
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 5000

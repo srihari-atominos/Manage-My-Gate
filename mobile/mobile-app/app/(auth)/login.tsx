@@ -2,7 +2,6 @@ import { Text } from '@/components/ui/text';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { vars } from 'nativewind';
 import { ArrowLeft } from 'lucide-react-native';
-import { GradientFill } from '@/components/auth/GradientFill';
 import * as WebBrowser from 'expo-web-browser';
 import {
   Mail,
@@ -13,8 +12,6 @@ import {
   EyeOff,
   Check,
   Shield,
-  ArrowRight,
-  Send,
   Sparkles,
   X,
 } from 'lucide-react-native';
@@ -34,6 +31,7 @@ import {
   LayoutAnimation,
   AccessibilityInfo,
   Text as RNText,
+  StyleSheet,
   useWindowDimensions,
 } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
@@ -301,6 +299,9 @@ export default function LoginScreen() {
   // 8. Tactile Micro-Interaction Drivers
   const buttonPressScale = React.useRef(new Animated.Value(1)).current;
   const arrowShiftX = React.useRef(new Animated.Value(0)).current;
+  // Submit button glow: a slow ambient pulse plus a burst on every tap.
+  const buttonGlowPulse = React.useRef(new Animated.Value(0)).current;
+  const buttonTapBurst = React.useRef(new Animated.Value(0)).current;
 
   // 9. Input Focus Micro-Interaction Drivers
   const [isLoginFocused, setIsLoginFocused] = React.useState(false);
@@ -485,6 +486,39 @@ export default function LoginScreen() {
       buttonSweepLoop?.stop();
     };
   }, [reduceMotion]);
+
+  // Submit button: ambient glow breathing (static glow when reduce motion is on).
+  React.useEffect(() => {
+    if (reduceMotion) {
+      buttonGlowPulse.setValue(0.5);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(buttonGlowPulse, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(buttonGlowPulse, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [reduceMotion]);
+
+  // Submit button tap: glow ring bursts outward and a light streak sweeps across.
+  const playSubmitTapEffect = () => {
+    if (reduceMotion) return;
+    buttonTapBurst.setValue(0);
+    Animated.timing(buttonTapBurst, { toValue: 1, duration: 600, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    buttonSweepX.setValue(-120);
+    buttonSweepOpacity.setValue(0);
+    Animated.parallel([
+      Animated.timing(buttonSweepX, { toValue: 420, duration: 650, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.sequence([
+        Animated.timing(buttonSweepOpacity, { toValue: 0.45, duration: 150, useNativeDriver: true }),
+        Animated.delay(300),
+        Animated.timing(buttonSweepOpacity, { toValue: 0, duration: 200, useNativeDriver: true }),
+      ]),
+    ]).start();
+  };
 
   // Tactile Micro-Interactions: Sign In CTA
   const handleBasicSignIn = () => {
@@ -778,7 +812,7 @@ export default function LoginScreen() {
     minHeight: sizes.input,
   });
   const inputTextStyle = { fontSize: 16, fontWeight: '500' as const, color: '#F1F5F9', backgroundColor: 'transparent' };
-  const feedbackContainerClassName = 'flex-row items-center gap-1 mt-1.5 ms-1';
+  const feedbackContainerClassName = 'flex-row items-center gap-1 mt-2 ms-1';
   const errorClassName = 'text-2xs font-semibold text-danger';
 
   const renderFieldHeader = (label: string, changeDisabled: boolean) => (
@@ -788,6 +822,7 @@ export default function LoginScreen() {
       </Text>
       {otpSent && (
         <TouchableOpacity
+          className="min-h-[44px] justify-center"
           onPress={handleChangeEmailOrPhone}
           disabled={changeDisabled}
           activeOpacity={0.7}
@@ -806,7 +841,7 @@ export default function LoginScreen() {
     onCodeChange: (value: string) => void,
     resendDisabled: boolean,
   ) => (
-    <View className="gap-2.5">
+    <View className="gap-3">
       <View className="flex-row items-center justify-between">
         <Text className="text-xs font-semibold text-foreground">
           {t('enter_verification_code', 'Enter verification code')}
@@ -817,6 +852,7 @@ export default function LoginScreen() {
           </Text>
         ) : (
           <TouchableOpacity
+            className="min-h-[44px] justify-center"
             onPress={handleResendOtp}
             disabled={resendDisabled}
             activeOpacity={0.7}
@@ -845,7 +881,7 @@ export default function LoginScreen() {
 
   const renderAuthError = () =>
     showAuthError ? (
-      <View accessibilityRole="alert" className="flex-row items-center gap-2 bg-danger-soft border border-danger/20 rounded-xl px-3 py-2.5">
+      <View accessibilityRole="alert" className="flex-row items-center gap-2 bg-danger-soft border border-danger/20 rounded-xl px-3 py-3">
         <Shield size={16} color={colors.danger} />
         <Text className="text-danger text-xs font-semibold flex-1">{error}</Text>
       </View>
@@ -853,8 +889,62 @@ export default function LoginScreen() {
 
   const renderSubmitButton = (onPress: () => void, disabled: boolean, submitting: boolean) => (
     <Animated.View style={{ transform: [{ scale: buttonPressScale }] }}>
+      {/* Ambient glow: a soft orange-to-navy halo that breathes behind the pill. */}
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: -6,
+          bottom: -6,
+          left: -6,
+          right: -6,
+          borderRadius: 999,
+          opacity: buttonGlowPulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.9] }),
+          transform: [{ scaleX: buttonGlowPulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.02] }) }],
+          shadowColor: brand.orange,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.85,
+          shadowRadius: 14,
+        }}
+      >
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="sendOtpGlow" x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor="#FF8A24" stopOpacity="0.55" />
+              <Stop offset="1" stopColor="#3A5A9A" stopOpacity="0.55" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" rx="30" fill="url(#sendOtpGlow)" />
+        </Svg>
+      </Animated.View>
+      {/* Tap burst: a glowing ring that expands and fades out on each press. */}
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          borderRadius: 999,
+          borderWidth: 2,
+          borderColor: brand.orange,
+          opacity: buttonTapBurst.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.9, 0] }),
+          transform: [
+            { scaleX: buttonTapBurst.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
+            { scaleY: buttonTapBurst.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) },
+          ],
+          shadowColor: brand.orange,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 1,
+          shadowRadius: 12,
+        }}
+      />
       <TouchableOpacity
-        onPress={onPress}
+        onPress={() => {
+          playSubmitTapEffect();
+          onPress();
+        }}
         disabled={disabled}
         activeOpacity={0.9}
         accessibilityRole="button"
@@ -862,53 +952,73 @@ export default function LoginScreen() {
         style={{
           height: sizes.buttonLg,
           borderRadius: 999,
-          backgroundColor: 'transparent',
-          shadowColor: brand.orange,
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.28,
-          shadowRadius: 16,
-          elevation: 5,
+          // Base colour shows until the gradient below has drawn.
+          backgroundColor: brand.navy,
+          borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.18)',
           opacity: deviceOffline ? 0.55 : 1,
         }}
         className="flex-row items-center justify-center gap-2 overflow-hidden relative"
       >
-        <GradientFill />
-        {/* Subtle light sweep across the call to action */}
+        {/* Half orange, half dark navy, blended softly through the centre, with a top gloss. */}
+        <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="sendOtpFill" x1="0" y1="0" x2="1" y2="0">
+              <Stop offset="0" stopColor="#FF8A24" />
+              <Stop offset="0.38" stopColor="#FF7A3D" />
+              <Stop offset="0.62" stopColor="#1E3560" />
+              <Stop offset="1" stopColor="#101D35" />
+            </LinearGradient>
+            <LinearGradient id="sendOtpGloss" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.22" />
+              <Stop offset="0.55" stopColor="#FFFFFF" stopOpacity="0" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#sendOtpFill)" />
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#sendOtpGloss)" />
+        </Svg>
+        {/* Light streak that sweeps across on tap (and periodically). */}
         <Animated.View
+          pointerEvents="none"
           style={{
             position: 'absolute',
             top: -10,
             bottom: -10,
-            width: 55,
-            transform: [{ translateX: buttonSweepX }, { skewX: '-24deg' }],
+            width: 70,
+            left: 0,
             opacity: buttonSweepOpacity,
-            backgroundColor: 'rgba(255, 255, 255, 0.22)',
+            transform: [{ translateX: buttonSweepX }, { skewX: '-20deg' }],
           }}
-          pointerEvents="none"
-        />
-
+        >
+          <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+            <Defs>
+              <LinearGradient id="sendOtpStreak" x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
+                <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity="1" />
+                <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+              </LinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#sendOtpStreak)" />
+          </Svg>
+        </Animated.View>
         {submitting ? (
           <View className="flex-row items-center gap-2 z-10">
-            <ActivityIndicator color={colors.onPrimary} size="small" />
-            <Text style={{ color: colors.onPrimary }} className="text-base font-bold">
+            <ActivityIndicator color="#FFFFFF" size="small" />
+            <Text style={{ color: '#FFFFFF' }} className="text-base font-bold">
               {otpSent ? t('verifying_code', 'Verifying...') : t('sending_otp', 'Sending OTP Code...')}
             </Text>
           </View>
         ) : (
-          <View className="flex-row items-center justify-center gap-2.5 z-10">
-            <Send size={18} color={colors.onPrimary} strokeWidth={2.4} style={{ transform: [{ rotate: '-10deg' }] }} />
+          <View className="flex-row items-center justify-center gap-3 z-10">
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.75}
-              style={{ color: colors.onPrimary, includeFontPadding: false }}
+              style={{ color: '#FFFFFF', includeFontPadding: false, textAlign: 'center' }}
               className="text-base font-bold"
             >
               {otpSent ? t('verify_and_sign_in', 'Verify & Sign In') : t('send_otp', 'Send OTP')}
             </Text>
-            <Animated.View style={{ transform: [{ translateX: arrowShiftX }] }}>
-              <ArrowRight size={19} color={colors.onPrimary} strokeWidth={2.5} />
-            </Animated.View>
           </View>
         )}
       </TouchableOpacity>
@@ -967,7 +1077,7 @@ export default function LoginScreen() {
           textColor={brand.white}
           orangeColor={brand.orange}
         />
-        <View className="flex-row items-center gap-2.5 mt-2" style={keyboardCompact ? { display: 'none' } : undefined}>
+        <View className="flex-row items-center gap-3 mt-2" style={keyboardCompact ? { display: 'none' } : undefined}>
           <View style={{ height: 1.5, width: 18, backgroundColor: brand.orange, borderRadius: 1 }} />
           <RNText
             style={{
@@ -997,15 +1107,15 @@ export default function LoginScreen() {
       </Text>
 
       <AuthPillButton
-        label={t('continue_with_mobile', 'Continue with Mobile')}
-        icon={<Smartphone size={18} color={brand.orange} strokeWidth={2.2} />}
-        onPress={() => chooseMethod('phone')}
-        disabled={anySubmitting}
-      />
-      <AuthPillButton
         label={t('continue_with_email', 'Continue with Email')}
         icon={<Mail size={18} color={brand.orange} strokeWidth={2.2} />}
         onPress={() => chooseMethod('basic')}
+        disabled={anySubmitting}
+      />
+      <AuthPillButton
+        label={t('continue_with_mobile', 'Continue with Mobile')}
+        icon={<Smartphone size={18} color={brand.orange} strokeWidth={2.2} />}
+        onPress={() => chooseMethod('phone')}
         disabled={anySubmitting}
       />
 
@@ -1081,7 +1191,7 @@ export default function LoginScreen() {
       <View className="gap-4">
         {/* Context Switch Auth Requirement Banner */}
         {params.switchType && params.targetName && !switchDismissed && (
-          <View className="bg-card border border-border rounded-xl p-3.5 gap-2.5">
+          <View className="bg-card border border-border/60 rounded-xl p-4 gap-3 shadow-xs">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2 flex-1 min-w-0">
                 <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center">
@@ -1119,7 +1229,7 @@ export default function LoginScreen() {
 
         {/* Invitation context hint banner */}
         {hasPendingInvite && (
-          <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 flex-row items-center gap-2.5">
+          <View className="bg-warning-soft border border-warning/20 rounded-xl p-3 flex-row items-center gap-3">
             <Sparkles size={16} color={colors.warning} />
             <Text className="text-xs font-medium text-foreground flex-1">
               {t('invite_sign_in_hint', 'Sign in with the email or phone your invitation was sent to, to join your community.')}
@@ -1137,6 +1247,7 @@ export default function LoginScreen() {
                 name="login"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <TextInput
+                    accessibilityLabel={t('enter_email', 'Enter your email')}
                     required
                     value={value}
                     onChangeText={onChange}
@@ -1201,7 +1312,7 @@ export default function LoginScreen() {
                     dividerClassName="border-input"
                     chevronColor={colors.mutedForeground}
                     showCount={false}
-                    helperContainerClassName="bg-muted px-2.5 py-1 rounded-lg self-start mt-1.5"
+                    helperContainerClassName="bg-muted px-3 py-1 rounded-lg self-start mt-2"
                     helperClassName="text-2xs font-semibold text-muted-foreground"
                     style={inputTextStyle}
                     value={value}
@@ -1232,6 +1343,7 @@ export default function LoginScreen() {
       {/* Legal Links: Privacy Policy & Terms of Service (App Store Review Guideline 5.1.1) */}
       <View className="flex-row items-center justify-center gap-2 mt-5">
         <TouchableOpacity
+          className="min-h-[44px] justify-center"
           accessibilityRole="link"
           accessibilityLabel={t('privacy_policy', 'Privacy Policy')}
           onPress={() => {
@@ -1246,6 +1358,7 @@ export default function LoginScreen() {
         </TouchableOpacity>
         <Text className="text-2xs text-muted-foreground">•</Text>
         <TouchableOpacity
+          className="min-h-[44px] justify-center"
           accessibilityRole="link"
           accessibilityLabel={t('terms_conditions', 'Terms of Service')}
           onPress={() => {
@@ -1278,6 +1391,7 @@ export default function LoginScreen() {
         pointerEvents="none"
       >
         <Image
+          accessible={false}
           source={require('../../assets/images/auth-bg.jpg')}
           style={{ width: '100%', height: '100%' }}
           resizeMode="cover"

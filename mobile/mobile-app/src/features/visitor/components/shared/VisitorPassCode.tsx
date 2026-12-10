@@ -31,8 +31,8 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
   }, [cleanCode]);
 
   return (
-    <View className="bg-muted rounded-2xl p-4 items-center justify-center gap-2.5">
-      <View className="flex-row items-center gap-1.5">
+    <View className="bg-muted rounded-2xl p-4 items-center justify-center gap-3">
+      <View className="flex-row items-center gap-2">
         <KeyRound size={16} className="text-muted-foreground" />
         <Text className="text-xs font-semibold text-muted-foreground">
           {label}
@@ -42,7 +42,7 @@ export const VisitorPassCode: React.FC<VisitorPassCodeProps> = ({
       <TouchableOpacity
         onPress={handleCopy}
         activeOpacity={0.7}
-        className="min-h-touch flex-row items-center gap-3 bg-card border border-border/60 px-5 py-2.5 rounded-xl shadow-xs"
+        className="min-h-touch flex-row items-center gap-3 bg-card border border-border/60 px-5 py-3 rounded-xl shadow-xs"
         accessibilityRole="button"
         accessibilityLabel={`Copy pass code ${code}`}
       >

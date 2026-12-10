@@ -51,9 +51,10 @@ export function SecurityLogDetailModal({ visible, onClose, onDelete, log }: Secu
     <BottomSheet visible={visible} onClose={onClose} title="Security Audit Log Details">
       <View className="py-2 items-center">
         {/* Header Avatar & Resident Info */}
-        <View className="flex-row items-center gap-3 w-full bg-muted p-3.5 rounded-2xl mb-4">
+        <View className="flex-row items-center gap-3 w-full bg-muted p-4 rounded-2xl mb-4">
           {log.residentPhoto ? (
             <Image
+              accessible accessibilityLabel="Resident photo"
               source={{ uri: log.residentPhoto }}
               className="w-12 h-12 rounded-full border border-border"
             />
@@ -77,7 +78,7 @@ export function SecurityLogDetailModal({ visible, onClose, onDelete, log }: Secu
         </View>
 
         {/* Audit Trail Details */}
-        <View className="w-full bg-muted p-3.5 rounded-2xl mb-4">
+        <View className="w-full bg-muted p-4 rounded-2xl mb-4">
           <DetailRow label="Amenity Facility" value={log.amenityName || 'Community Amenity'} iconName="Building2" />
           <DetailRow label="Booking Reference" value={log.bookingReference || log.bookingId || 'N/A'} copyable={true} iconName="Hash" />
           <DetailRow label="Security Guard" value={log.guardName || 'Gate Security System'} iconName="ShieldCheck" />

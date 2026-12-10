@@ -70,7 +70,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
                 <FeatureIcon iconName={iconName} color={featureIconColor} size={22} />
               </View>
-              <View className="min-w-0 flex-1 gap-1.5">
+              <View className="min-w-0 flex-1 gap-2">
                 <Text className="text-lg font-bold tracking-tight text-foreground">{translatedTitle}</Text>
                 <StatusBadge label={badgeLabel} variant="success" />
                 <Text className="text-sm font-medium text-muted-foreground">{translatedDesc}</Text>
@@ -79,13 +79,13 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
 
             {/* Shared Redux Slice & Domain Info */}
             <View className="mt-4 flex-row flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-              <View className="min-w-0 shrink flex-row items-center gap-1.5">
+              <View className="min-w-0 shrink flex-row items-center gap-2">
                 <Icon as={Zap} size={14} className="text-primary" />
                 <Text className="shrink text-xs font-medium text-muted-foreground">
                   {t('domain_label', 'Domain')}: <Text className="text-xs font-bold text-foreground">{translatedCategory}</Text>
                 </Text>
               </View>
-              <View className="rounded-lg bg-muted px-2.5 py-1">
+              <View className="rounded-lg bg-muted px-3 py-1">
                 <Text className="font-mono text-2xs text-muted-foreground">
                   {t('store_label', 'Store')}: {sharedSlice}
                 </Text>
@@ -97,7 +97,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
           {permission ? (
             <EnterView
               index={1}
-              className="flex-row items-center justify-between gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3"
+              className="flex-row items-center justify-between gap-3 rounded-xl border border-info/20 bg-info-soft p-3"
             >
               <View className="min-w-0 flex-1 flex-row items-center gap-2">
                 <Icon as={ShieldCheck} size={16} className="text-info" />
@@ -112,7 +112,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
           {/* Real-time Status Metric Overview Cards */}
           <EnterView index={2} className="flex-row gap-3">
             <View className="min-w-0 flex-1 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
-              <View className="mb-1.5 flex-row items-center justify-between gap-2">
+              <View className="mb-2 flex-row items-center justify-between gap-2">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('status_label', 'Status')}</Text>
                 <Icon as={CheckCircle2} size={16} className="text-success" />
               </View>
@@ -121,7 +121,7 @@ export const FeatureDetailScreen: React.FC<FeatureDetailScreenProps> = ({
             </View>
 
             <View className="min-w-0 flex-1 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
-              <View className="mb-1.5 flex-row items-center justify-between gap-2">
+              <View className="mb-2 flex-row items-center justify-between gap-2">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('activity_label', 'Activity')}</Text>
                 <Icon as={Clock} size={16} className="text-info" />
               </View>

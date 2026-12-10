@@ -22,6 +22,9 @@ const IGNORED_WARNINGS = [
   'Download the React DevTools for a better development experience',
   'Added non-passive event listener to a scroll-blocking',
   'Expected static flag was missing',
+  // React Native internal: a native-driven Animated value reports a change after its JS listener
+  // was removed (usually during unmount). Dev-only, harmless, and not raised by app code.
+  'Sending `onAnimatedValueUpdate` with no listeners registered',
 ];
 
 LogBox.ignoreLogs(IGNORED_WARNINGS);

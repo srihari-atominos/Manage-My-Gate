@@ -62,7 +62,7 @@ describe('ScreenShell Component', () => {
     expect(titleEl).toBeTruthy();
     expect(subtitleEl).toBeTruthy();
     expect(titleEl.props.className).toContain('text-xl');
-    expect(subtitleEl.props.className).toContain('text-navy-foreground/70');
+    expect(subtitleEl.props.className).toContain('text-muted-foreground');
   });
 
   it('renders back button and triggers navigation on press', async () => {

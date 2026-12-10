@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import { useRouter, Stack } from 'expo-router';
+import { Stack } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { AppLoader } from '@/components/ui/AppLoader';

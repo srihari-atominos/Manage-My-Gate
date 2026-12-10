@@ -40,7 +40,7 @@ export const AgenticStateTracker = ({
   };
 
   return (
-    <View className={cn('rounded-2xl bg-card p-4 shadow-xs', className)}>
+    <View className={cn('rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}>
       <View className="flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-muted">
@@ -57,7 +57,7 @@ export const AgenticStateTracker = ({
             )}
           </View>
         </View>
-        <View className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-muted px-2.5 py-1">
+        <View className="shrink-0 flex-row items-center gap-2 rounded-full bg-muted px-3 py-1">
           <View className={cn('h-2 w-2 rounded-full', getStateColor())} />
           <Text className="text-2xs font-semibold capitalize text-foreground">
             {state}

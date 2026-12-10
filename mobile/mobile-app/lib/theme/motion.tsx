@@ -161,7 +161,7 @@ export interface EnterViewProps extends ViewProps {
  */
 export function EnterView({ index = 0, variant = 'rise', children, ...props }: EnterViewProps) {
   // Cap the stagger so long lists never wait on late rows.
-  const cappedIndex = Math.min(index, 8);
+  const cappedIndex = Math.min(index, 5);
   return (
     <Animated.View entering={enter[variant](cappedIndex)} {...props}>
       {children}

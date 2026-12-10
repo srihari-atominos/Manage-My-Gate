@@ -13,8 +13,8 @@ const KpiWidget = () => {
   }
 
   const renderSection = (title, items) => (
-    <div style={{ marginBottom: '32px' }}>
-      <h3 style={{ marginBottom: '16px', color: 'var(--body-color)' }} className="fw-semibold fs-5">
+    <div style={{ marginBottom: '20px' }}>
+      <h3 style={{ marginBottom: '10px', color: 'var(--body-color)' }} className="fw-semibold fs-6">
         {title}
       </h3>
       <div className="dashboard-grid">
@@ -42,9 +42,21 @@ const KpiWidget = () => {
     </div>
   )
 
+  const rawRevenue = kpis.revenue
+  const numericRevenue =
+    typeof rawRevenue === 'object' && rawRevenue !== null
+      ? Number(
+          rawRevenue.today ??
+            rawRevenue.daily ??
+            rawRevenue.total ??
+            kpis.payments?.todayRevenue ??
+            0,
+        )
+      : Number(rawRevenue || 0)
+
   return (
     <div>
-      {renderSection('Management Overview', [
+      {renderSection('Key Metrics', [
         {
           label: 'Confirmed Check-ins',
           value: kpis.checkIns || 0,
@@ -54,7 +66,7 @@ const KpiWidget = () => {
         },
         {
           label: 'Daily Revenue',
-          value: `₹${(kpis.revenue || 0).toLocaleString()}`,
+          value: `₹${(Number.isFinite(numericRevenue) ? numericRevenue : 0).toLocaleString()}`,
           icon: 'fa-solid fa-indian-rupee-sign',
           trend: 'Today',
           trendIcon: 'fa-solid fa-arrow-trend-up',

@@ -116,7 +116,7 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
       >
         <View className="gap-4 pb-6">
           {/* Header Warning Banner */}
-          <View className="flex-row items-center gap-3 rounded-2xl border border-warning/20 bg-warning-soft p-3.5">
+          <View className="flex-row items-center gap-3 rounded-2xl border border-warning/20 bg-warning-soft p-4">
             <View className="h-11 w-11 items-center justify-center rounded-xl bg-card">
               <Icon as={ShieldAlert} size={20} className="text-warning" />
             </View>
@@ -163,7 +163,7 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
           </View>
 
           {/* Action CTAs */}
-          <View className="flex-row items-center gap-2.5 pt-2">
+          <View className="flex-row items-center gap-3 pt-2">
             <Button
               variant="destructive"
               onPress={() => setConfirmRejectOpen(true)}

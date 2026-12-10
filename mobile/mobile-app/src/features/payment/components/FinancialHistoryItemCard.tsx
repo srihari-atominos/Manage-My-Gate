@@ -100,7 +100,7 @@ export function FinancialHistoryItemCard({
       }}
       showChevron
       onPress={() => onPress(item)}
-      className={`mb-2.5 ${className}`}
+      className={`mb-3 ${className}`}
       rightContent={
         <View className="items-end justify-center ms-2 shrink-0">
           <Text

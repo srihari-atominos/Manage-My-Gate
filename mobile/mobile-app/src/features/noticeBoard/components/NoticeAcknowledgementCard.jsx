@@ -96,7 +96,7 @@ export function NoticeAcknowledgementCard({
       </Text>
 
       {formattedDeadline && (
-        <View className="mb-3 flex-row items-center gap-1.5">
+        <View className="mb-3 flex-row items-center gap-2">
           <Clock size={14} color={colors.mutedForeground} />
           <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">
             {isPastDeadline ? 'Deadline passed on: ' : 'Acknowledgement Deadline: '}

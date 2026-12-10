@@ -1,0 +1,36 @@
+# Opens every digital_wallet feature from All Features, checks no crash screen, goes back. Run signed in as a user with these permissions;
+# features hidden by role are skipped (optional).
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 60000
+- tapOn: "View All"
+- extendedWaitUntil:
+    visible: "All Features"
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Digital Wallet"
+    commands:
+      - tapOn: "Digital Wallet"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: digital_wallet_billing_wallet
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Financial History"
+    commands:
+      - tapOn: "Financial History"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: digital_wallet_financial_history
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000

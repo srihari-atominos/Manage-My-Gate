@@ -39,7 +39,7 @@ export function BlacklistEntryCard({
   if (entry.idProofNumber) subtitleParts.push(`${t('id', 'ID')}: ${entry.idProofNumber}`);
 
   return (
-    <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+    <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-soft">
           <ShieldAlert size={20} color={colors.danger} />

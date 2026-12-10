@@ -238,13 +238,13 @@ export const NahomAnimatedLogoSplash: React.FC<NahomAnimatedLogoSplashProps> = (
             opacity: taglineOpacity,
             transform: [{ translateY: taglineTranslateY }],
           }}
-          className="items-center gap-1.5"
+          className="items-center gap-2"
         >
           <Text className="text-center text-2xs font-bold uppercase tracking-widest text-white/80">
             Nexus Around Home
           </Text>
 
-          <View className="mt-1 flex-row items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
+          <View className="mt-1 flex-row items-center gap-2 rounded-full bg-white/10 px-3 py-2">
             <ShieldCheck size={14} color={brand.orange} />
             <Text className="text-2xs font-semibold text-white/90">
               Connected Harmony & Security

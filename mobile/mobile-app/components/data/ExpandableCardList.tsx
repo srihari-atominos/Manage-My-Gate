@@ -30,7 +30,7 @@ export const ExpandableItem = ({
   });
 
   return (
-    <View className="mb-3 overflow-hidden rounded-2xl bg-card shadow-xs">
+    <View className="mb-3 overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs">
       <Pressable
         onPress={() => setExpanded(!expanded)}
         accessibilityRole="button"

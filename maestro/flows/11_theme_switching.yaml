@@ -1,0 +1,38 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Go to Profile/Settings to find theme toggle
+- tapOn:
+    text: ".*[Pp]rofile.*"
+    optional: true
+- waitForAnimationToEnd
+
+- tapOn:
+    text: ".*[Ss]ettings.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/11_theme_settings
+
+# Look for dark/light mode toggle
+- tapOn:
+    text: ".*[Dd]ark.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/11_theme_dark
+
+- tapOn:
+    text: ".*[Ll]ight.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/11_theme_light
+
+# Toggle back
+- tapOn:
+    text: ".*[Tt]heme.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/11_theme_toggled

@@ -66,6 +66,7 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
           <View className="mt-5 gap-3">
             {/* Option 1: Honor Existing */}
             <Pressable
+              accessibilityRole="button"
               disabled={loading}
               onPress={onHonorExisting}
               className="p-4 rounded-2xl border border-info/20 bg-info-soft active:bg-info/20"
@@ -97,6 +98,7 @@ export const AmenityDeactivationConflictModal: React.FC<AmenityDeactivationConfl
 
             {/* Option 2: Cancel & Refund All */}
             <Pressable
+              accessibilityRole="button"
               disabled={loading}
               onPress={onCancelAndRefund}
               className="p-4 rounded-2xl border border-danger/20 bg-danger-soft active:bg-danger/20"

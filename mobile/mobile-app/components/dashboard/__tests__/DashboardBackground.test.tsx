@@ -27,10 +27,8 @@ describe('DashboardBackground Component', () => {
     const view = root.findByProps({ testID: 'test-bg' });
     expect(view).toBeDefined();
 
-    const svg = root.findByType(Svg);
-    expect(svg).toBeDefined();
-    expect(svg.props.viewBox).toBe('0 0 400 900');
-    expect(svg.props.preserveAspectRatio).toBe('xMidYMid slice');
+    // Flat canvas: no gradient artwork behind the home screen.
+    expect(root.findAllByType(Svg)).toHaveLength(0);
   });
 
   it('renders correctly in dark mode', () => {
@@ -47,9 +45,7 @@ describe('DashboardBackground Component', () => {
     const view = root.findByProps({ testID: 'test-bg-dark' });
     expect(view).toBeDefined();
 
-    const svg = root.findByType(Svg);
-    expect(svg).toBeDefined();
-    expect(svg.props.viewBox).toBe('0 0 400 900');
+    expect(root.findAllByType(Svg)).toHaveLength(0);
   });
 
   it('applies custom style when provided', () => {

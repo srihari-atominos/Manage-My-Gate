@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { View, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -181,7 +181,7 @@ export function RaiseTicketForm() {
         ) : null}
 
         {/* Section 1: Issue Classification */}
-        <View className="mb-4 gap-4 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="mb-4 gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Issue Classification</Text>
 
           {/* Category Dropdown */}
@@ -200,7 +200,7 @@ export function RaiseTicketForm() {
           />
 
           {/* Priority Level Selector */}
-          <View className="gap-1.5">
+          <View className="gap-2">
             <Text className="text-xs font-semibold text-foreground">Priority Level *</Text>
             <View className="flex-row gap-2">
               {PRIORITY_OPTIONS.map((p) => {
@@ -210,7 +210,7 @@ export function RaiseTicketForm() {
                     key={p.value}
                     onPress={() => setValue('priority', p.value, { shouldValidate: true })}
                     className={cn(
-                      'min-h-touch flex-1 items-center justify-center rounded-xl border px-2 py-2.5',
+                      'min-h-touch flex-1 items-center justify-center rounded-xl border px-2 py-3',
                       isSelected ? p.color : 'border-border bg-card'
                     )}
                     accessibilityRole="button"
@@ -234,7 +234,7 @@ export function RaiseTicketForm() {
         </View>
 
         {/* Section 2: Issue Details */}
-        <View className="mb-4 gap-4 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="mb-4 gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Incident Details</Text>
 
           {/* Title Input */}
@@ -330,7 +330,7 @@ export function RaiseTicketForm() {
         </View>
 
         {/* Section 3: Photo Attachments */}
-        <View className="mb-4 gap-3 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="mb-4 gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <View>
             <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Photo Attachments</Text>
             <Text className="mt-0.5 text-xs font-medium text-muted-foreground">

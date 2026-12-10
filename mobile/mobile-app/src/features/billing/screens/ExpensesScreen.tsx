@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSelector } from 'react-redux';
-import { useRouter, useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Receipt, RotateCcw, Plus, CreditCard, ChevronRight, FileDown, FileSpreadsheet, FileText, X, CheckCircle2 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useTheme } from '@/lib/theme/useTheme';
@@ -350,14 +351,14 @@ export default function ExpensesScreen() {
         )}
 
         {/* Action Buttons Row */}
-        <View className="flex-row gap-2.5">
+        <View className="flex-row gap-3">
           <View className="min-w-0 flex-1">
             <Button
               leftIcon={Plus}
               onPress={() =>
                 router.push('/(resident)/admin/billing/expenses/record' as any)
               }
-              className="w-full shadow-xs px-2.5"
+              className="w-full shadow-xs px-3"
               textClassName="text-xs font-bold leading-tight"
             >
               Record Expense
@@ -371,7 +372,7 @@ export default function ExpensesScreen() {
                 onPress={() =>
                   router.push('/(resident)/admin/billing/expenses/pay-online' as any)
                 }
-                className="w-full px-2.5"
+                className="w-full px-3"
                 textClassName="text-xs font-bold leading-tight"
               >
                 Pay Online
@@ -411,7 +412,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear search ${search}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Search: "{search}"</Text>
                 <X size={13} className="text-primary-ink" />
@@ -423,7 +424,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear category ${category}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Category: {category}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -435,7 +436,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear type ${readable(expenseType)}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Type: {readable(expenseType)}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -452,7 +453,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Clear custom date filter"
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">{startDate} to {endDate}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -481,7 +482,7 @@ export default function ExpensesScreen() {
             disabled={isExporting}
             accessibilityRole="button"
             accessibilityLabel="Export Expense Records"
-            className="min-h-touch px-3.5 rounded-full border border-border bg-card flex-row items-center justify-center gap-1.5 active:bg-muted"
+            className="min-h-touch px-4 rounded-full border border-border bg-card flex-row items-center justify-center gap-2 active:bg-muted"
           >
             {isExporting ? (
               <ActivityIndicator size="small" color={colors.primary} />
@@ -577,7 +578,7 @@ export default function ExpensesScreen() {
           return (
             <Animated.View
               entering={index > 8 ? undefined : enter.rise(index)}
-              className="rounded-2xl bg-card p-4 shadow-xs"
+              className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
               style={listColumns > 1 ? { flex: 1, maxWidth: '50%' } : undefined}
             >
               {/* Clickable Card Body leading to Details */}
@@ -589,7 +590,7 @@ export default function ExpensesScreen() {
               >
                 {/* Top Row: Status Badge, Category Tag & Date */}
                 <View className="flex-row items-center justify-between gap-2 mb-3">
-                  <View className="flex-row items-center gap-1.5 flex-1 min-w-0 me-1">
+                  <View className="flex-row items-center gap-2 flex-1 min-w-0 me-1">
                     <StatusBadge label={badgeLabel} variant={badgeVariant} size="sm" dot />
                     {item.category ? (
                       <View className="rounded-md bg-muted px-2 py-0.5 shrink min-w-0 max-w-[60%]">
@@ -635,7 +636,7 @@ export default function ExpensesScreen() {
 
               {/* Bottom Row: Settlement Breakdown & Details Affordance (Sibling View, NOT nested in button) */}
               <View className="mt-3 flex-row items-center justify-between border-t border-border pt-3 gap-2">
-                <View className="flex-row items-center gap-2.5 flex-wrap flex-1 min-w-0">
+                <View className="flex-row items-center gap-3 flex-wrap flex-1 min-w-0">
                   <Text className="text-xs text-muted-foreground" numberOfLines={1}>
                     Paid: <Text className="font-semibold text-foreground">{formatCurrency(item.recordedPaidAmount)}</Text>
                   </Text>
@@ -652,7 +653,7 @@ export default function ExpensesScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={`Mark expense ${item.name} as paid`}
                       hitSlop={8}
-                      className="min-h-[36px] flex-row items-center gap-1.5 px-3 rounded-full bg-success-soft active:opacity-75"
+                      className="min-h-[36px] flex-row items-center gap-2 px-3 rounded-full bg-success-soft active:opacity-75"
                     >
                       <CheckCircle2 size={14} className="text-success" />
                       <Text className="text-xs font-bold text-success">
@@ -722,7 +723,7 @@ export default function ExpensesScreen() {
               accessibilityState={{ selected: exportScope === 'ALL_TIME' }}
               className={`flex-1 min-h-touch px-2 items-center justify-center rounded-full ${
                 exportScope === 'ALL_TIME' ? 'bg-card shadow-xs' : ''
-              }`}
+              } active:opacity-70`}
             >
               <Text
                 numberOfLines={1}
@@ -741,7 +742,7 @@ export default function ExpensesScreen() {
               accessibilityState={{ selected: exportScope === 'CURRENT_FILTER' }}
               className={`flex-1 min-h-touch px-2 items-center justify-center rounded-full ${
                 exportScope === 'CURRENT_FILTER' ? 'bg-card shadow-xs' : ''
-              }`}
+              } active:opacity-70`}
             >
               <Text
                 numberOfLines={1}
@@ -757,7 +758,7 @@ export default function ExpensesScreen() {
           </View>
 
           {/* Active Filter Parameters Summary Card */}
-          <View className="rounded-xl bg-muted p-3.5 gap-2.5">
+          <View className="rounded-xl bg-muted p-4 gap-3">
             <View className="flex-row items-center justify-between">
               <Text className="text-xs font-bold text-foreground">
                 {exportScope === 'ALL_TIME' ? 'Export Scope' : 'Active Filter Parameters'}
@@ -766,7 +767,7 @@ export default function ExpensesScreen() {
                 {exportScope === 'ALL_TIME' ? 'All Community Records' : `${data.length} records in view`}
               </Text>
             </View>
-            <View className="flex-row flex-wrap gap-1.5">
+            <View className="flex-row flex-wrap gap-2">
               <View className="rounded-md bg-card px-2 py-1">
                 <Text className="text-2xs font-medium text-muted-foreground">
                   Scope: <Text className="font-bold text-foreground">{exportScope === 'ALL_TIME' ? 'All Time (Every Expense)' : periodDisplayNames[period] || period}</Text>
@@ -817,7 +818,7 @@ export default function ExpensesScreen() {
               handleExportCSV();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl bg-card shadow-xs flex-row items-center gap-3 active:bg-muted"
+            className="p-4 rounded-2xl bg-card border border-border/60 shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download CSV report"
           >
@@ -839,7 +840,7 @@ export default function ExpensesScreen() {
               handleExportExcel();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl bg-card shadow-xs flex-row items-center gap-3 active:bg-muted"
+            className="p-4 rounded-2xl bg-card border border-border/60 shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download Excel workbook"
           >
@@ -861,7 +862,7 @@ export default function ExpensesScreen() {
               handleExportPDF();
             }}
             disabled={isExporting}
-            className="p-3.5 rounded-2xl bg-card shadow-xs flex-row items-center gap-3 active:bg-muted"
+            className="p-4 rounded-2xl bg-card border border-border/60 shadow-xs flex-row items-center gap-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Download PDF report"
           >

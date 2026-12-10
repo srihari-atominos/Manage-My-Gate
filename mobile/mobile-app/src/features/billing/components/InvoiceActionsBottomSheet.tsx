@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Share, Alert, Pressable, Image as RNImage, Modal, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -252,7 +252,7 @@ export function InvoiceActionsBottomSheet({
 
           {/* Resident Submission Details & Proof Preview */}
           {isPendingVerification && (invoice.payerNotes || invoice.paymentScreenshot || invoice.offlineReference) ? (
-            <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+            <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Resident Submission Details
               </Text>
@@ -286,7 +286,7 @@ export function InvoiceActionsBottomSheet({
                 <View className="gap-2">
                   <View className="h-px bg-border" />
                   <View className="flex-row items-center justify-between gap-2">
-                    <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                    <View className="min-w-0 flex-1 flex-row items-center gap-2">
                       <Icon as={FileText} size={16} className="text-primary" />
                       <Text className="shrink text-xs font-semibold text-foreground" numberOfLines={1}>Attached Proof of Payment</Text>
                     </View>
@@ -318,11 +318,12 @@ export function InvoiceActionsBottomSheet({
                       className="mt-1 h-44 items-center justify-center overflow-hidden rounded-xl bg-muted active:opacity-90"
                     >
                       <RNImage
+                        accessible accessibilityLabel="Payment proof screenshot"
                         source={{ uri: getImageUrl(invoice.paymentScreenshot) }}
                         className="w-full h-full"
                         resizeMode="cover"
                       />
-                      <View className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md bg-black/70 px-2.5 py-1">
+                      <View className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md bg-black/70 px-3 py-1">
                         <Icon as={Eye} size={12} className="text-white" />
                         <Text className="text-2xs font-semibold text-white">Tap to Zoom</Text>
                       </View>
@@ -412,7 +413,7 @@ export function InvoiceActionsBottomSheet({
           </DetailSection>
 
           {/* Action CTAs */}
-          <View className="gap-2.5 pt-2">
+          <View className="gap-3 pt-2">
             {/* Direct Link to Child Invoice Details Screen */}
             <Button
               variant="outline"
@@ -536,7 +537,7 @@ export function InvoiceActionsBottomSheet({
       />
 
       {/* Fullscreen Proof Preview Modal */}
-      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewProofUrl} transparent animationType="fade">
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewProofUrl} transparent animationType="fade" onRequestClose={() => setPreviewProofUrl(null)}>
         <View className="flex-1 bg-black/90 items-center justify-center p-4">
           <View
             className="absolute left-4 right-4 z-10 flex-row items-center justify-between"
@@ -547,7 +548,7 @@ export function InvoiceActionsBottomSheet({
               onPress={() => {
                 if (previewProofUrl) Linking.openURL(previewProofUrl);
               }}
-              className="min-h-touch flex-row items-center gap-1.5 rounded-full bg-white/20 px-4 active:opacity-80"
+              className="min-h-touch flex-row items-center gap-2 rounded-full bg-white/20 px-4 active:opacity-80"
             >
               <Icon as={ExternalLink} size={16} className="text-white" />
               <Text className="text-xs font-semibold text-white">Open Original</Text>
@@ -565,6 +566,7 @@ export function InvoiceActionsBottomSheet({
 
           {previewProofUrl ? (
             <RNImage
+              accessible accessibilityLabel="Payment proof screenshot"
               source={{ uri: previewProofUrl }}
               className="w-full h-4/5"
               resizeMode="contain"

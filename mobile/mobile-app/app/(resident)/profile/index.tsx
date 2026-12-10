@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import * as Location from 'expo-location';
 import { View, ScrollView, Modal, Pressable, Alert, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useDispatch } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
@@ -711,7 +711,7 @@ export default function ProfileScreen() {
           </EnterView>
 
           {/* Section: Organisation, Role & Villa Switching */}
-          <EnterView index={1} className="overflow-hidden rounded-3xl bg-card shadow-sm">
+          <EnterView index={1} className="overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
             <Text accessibilityRole="header" className="px-4 pb-1 pt-4 text-lg font-bold tracking-tight text-foreground">
               {t('workspace_context', 'Organisation, Role & Villa')}
             </Text>
@@ -804,7 +804,7 @@ export default function ProfileScreen() {
 
               {/* Action Buttons (Rendered if multiple switchable options exist) */}
               {(hasMultipleOrgs || hasMultipleRoles || (isResidentRole && hasMultipleUnits) || hasMultipleAssignments) && (
-                <View className="gap-2.5 border-t border-border/60 p-4">
+                <View className="gap-3 border-t border-border/60 p-4">
                   {hasMultipleOrgs && (
                     <Button
                       variant="secondary"
@@ -858,7 +858,7 @@ export default function ProfileScreen() {
           </EnterView>
 
           {/* Section: Personal Details & Edit Form */}
-          <EnterView index={2} className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+          <EnterView index={2} className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
               {t('personal_details', 'Personal Details')}
             </Text>
@@ -907,7 +907,7 @@ export default function ProfileScreen() {
               />
 
               {/* Directory Privacy Toggle */}
-              <View className="gap-1.5 rounded-xl bg-muted p-3.5">
+              <View className="gap-2 rounded-xl bg-muted p-4">
                 <View className="flex-row items-center gap-2">
                   <Icon as={ShieldCheck} size={16} className="shrink-0 text-primary" />
                   <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
@@ -928,7 +928,7 @@ export default function ProfileScreen() {
               <View className="h-px bg-border" />
 
               {/* Bio with suggestions */}
-              <View className="gap-2.5">
+              <View className="gap-3">
                 <TextInput
                   label={t('bio', 'Bio')}
                   placeholder={t('bio_placeholder', 'Tell your neighbours about yourself')}
@@ -939,7 +939,7 @@ export default function ProfileScreen() {
                   leftIcon={UserRound}
                 />
                 <View className="gap-2">
-                  <View className="flex-row items-center gap-1.5 px-0.5">
+                  <View className="flex-row items-center gap-2 px-0.5">
                     <Icon as={Sparkles} size={12} className="text-primary" />
                     <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                       {t('quick_bio_suggestions', 'Quick Bio Suggestions')}
@@ -953,7 +953,7 @@ export default function ProfileScreen() {
                         hitSlop={CHIP_HIT_SLOP}
                         accessibilityRole="button"
                         accessibilityState={{ selected: bio === suggestion }}
-                        className={cn(CHIP_BASE, bio === suggestion ? CHIP_SELECTED : CHIP_IDLE)}
+                        className={cn(CHIP_BASE, bio === suggestion ? CHIP_SELECTED : CHIP_IDLE, 'active:opacity-70')}
                       >
                         <Text className={cn('text-xs font-semibold', bio === suggestion ? 'text-primary-foreground' : 'text-muted-foreground')} numberOfLines={1}>
                           {suggestion}
@@ -965,7 +965,7 @@ export default function ProfileScreen() {
               </View>
 
               {/* Work / Profession (Full Width) */}
-              <View className="gap-2.5">
+              <View className="gap-3">
                 <TextInput
                   containerClassName="w-full"
                   label={t('work', 'Work / Profession')}
@@ -976,7 +976,7 @@ export default function ProfileScreen() {
                   leftIcon={BriefcaseBusiness}
                 />
                 <View className="gap-2">
-                  <View className="flex-row items-center gap-1.5 px-0.5">
+                  <View className="flex-row items-center gap-2 px-0.5">
                     <Icon as={Sparkles} size={12} className="text-primary" />
                     <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                       {t('popular_roles', 'Popular Roles')}
@@ -990,7 +990,7 @@ export default function ProfileScreen() {
                         hitSlop={CHIP_HIT_SLOP}
                         accessibilityRole="button"
                         accessibilityState={{ selected: work === w }}
-                        className={cn(CHIP_BASE, work === w ? CHIP_SELECTED : CHIP_IDLE)}
+                        className={cn(CHIP_BASE, work === w ? CHIP_SELECTED : CHIP_IDLE, 'active:opacity-70')}
                       >
                         <Text className={cn('text-xs font-semibold', work === w ? 'text-primary-foreground' : 'text-muted-foreground')}>
                           {w}
@@ -1002,9 +1002,9 @@ export default function ProfileScreen() {
               </View>
 
               {/* Hometown / Location (Full Width & Accessible) */}
-              <View className="gap-2.5">
+              <View className="gap-3">
                 <View className="flex-row items-center justify-between gap-2 px-0.5">
-                  <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-2">
                     <Icon as={MapPin} size={14} className="text-primary" />
                     <Text className="shrink text-xs font-semibold text-foreground" numberOfLines={1}>
                       {t('hometown', 'Hometown / Location')}
@@ -1014,7 +1014,7 @@ export default function ProfileScreen() {
                     onPress={() => setShowLocationModal(true)}
                     hitSlop={CHIP_HIT_SLOP}
                     accessibilityRole="button"
-                    className="min-h-[32px] flex-row items-center gap-1 rounded-lg bg-secondary px-2.5 active:opacity-80"
+                    className="min-h-[44px] flex-row items-center gap-1 rounded-lg bg-secondary px-3 active:opacity-80"
                   >
                     <Icon as={LocateFixed} size={12} className="text-primary-ink" />
                     <Text className="text-xs font-bold text-primary-ink">
@@ -1024,6 +1024,7 @@ export default function ProfileScreen() {
                 </View>
 
                 <TextInput
+                  accessibilityLabel={"Hometown"}
                   containerClassName="w-full"
                   placeholder={t('add_hometown', 'e.g. Bengaluru, Karnataka, India')}
                   value={hometown}
@@ -1042,7 +1043,7 @@ export default function ProfileScreen() {
                     onPress={() => setShowLocationModal(true)}
                     hitSlop={CHIP_HIT_SLOP}
                     accessibilityRole="button"
-                    className={cn(CHIP_BASE, 'gap-1.5 border-transparent bg-secondary')}
+                    className={cn(CHIP_BASE, 'gap-2 border-transparent bg-secondary', 'active:opacity-70')}
                   >
                     <Icon as={MapPin} size={14} className="text-primary-ink" />
                     <Text className="text-xs font-bold text-primary-ink">
@@ -1057,7 +1058,7 @@ export default function ProfileScreen() {
                     hitSlop={CHIP_HIT_SLOP}
                     accessibilityRole="button"
                     accessibilityState={{ disabled: isDetectingGps, busy: isDetectingGps }}
-                    className={cn(CHIP_BASE, 'gap-1.5 border-transparent bg-info-soft')}
+                    className={cn(CHIP_BASE, 'gap-2 border-transparent bg-info-soft', 'active:opacity-70')}
                   >
                     {isDetectingGps ? (
                       <AppLoader variant="inline" />
@@ -1080,7 +1081,7 @@ export default function ProfileScreen() {
                         hitSlop={CHIP_HIT_SLOP}
                         accessibilityRole="button"
                         accessibilityState={{ selected: isSelected }}
-                        className={cn(CHIP_BASE, isSelected ? CHIP_SELECTED : CHIP_IDLE)}
+                        className={cn(CHIP_BASE, isSelected ? CHIP_SELECTED : CHIP_IDLE, 'active:opacity-70')}
                       >
                         <Text className={cn('text-xs font-semibold', isSelected ? 'text-primary-foreground' : 'text-muted-foreground')}>
                           {cityName}
@@ -1117,7 +1118,7 @@ export default function ProfileScreen() {
         onRequestClose={() => setShowPhotoOptions(false)}
       >
         <View className="flex-1 justify-end bg-navy/50">
-          <Pressable className="absolute inset-0" onPress={() => setShowPhotoOptions(false)} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={() => setShowPhotoOptions(false)} />
           <View className="w-full max-w-[640px] self-center overflow-hidden rounded-t-3xl bg-popover">
             <SheetGrabHandle onClose={() => setShowPhotoOptions(false)} />
             <Text accessibilityRole="header" className="py-2 text-center text-lg font-bold tracking-tight text-foreground">

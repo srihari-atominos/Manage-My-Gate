@@ -1,4 +1,5 @@
 import React from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image, TouchableOpacity, Share } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -198,11 +199,11 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
           </View>
 
           <View className="min-w-0 flex-1">
-            <View className="flex-row flex-wrap items-center gap-1.5">
+            <View className="flex-row flex-wrap items-center gap-2">
               <Text className="shrink text-sm font-bold text-foreground" numberOfLines={1}>
                 {authorName}
               </Text>
-              <View className={`rounded-md px-1.5 py-0.5 ${isEmergency ? 'bg-card' : 'bg-muted'}`}>
+              <View className={`rounded-md px-2 py-0.5 ${isEmergency ? 'bg-card' : 'bg-muted'}`}>
                 <Text className="text-2xs font-semibold text-muted-foreground">
                   {authorRole}
                 </Text>
@@ -215,7 +216,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
         </View>
 
         {/* Priority & Pinned Badges */}
-        <View className="shrink-0 flex-row items-center gap-1.5">
+        <View className="shrink-0 flex-row items-center gap-2">
           {isPinned && (
             <View className="flex-row items-center gap-1 rounded-full border border-warning/20 bg-warning-soft px-2 py-1">
               <Icon as={Pin} size={12} className="text-warning" />
@@ -255,7 +256,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
           </Text>
         </View>
         {description ? (
-          <Text numberOfLines={2} className="mt-1.5 text-sm font-medium leading-snug text-muted-foreground">
+          <Text numberOfLines={2} className="mt-2 text-sm font-medium leading-snug text-muted-foreground">
             {translateText(description)}
           </Text>
         ) : null}
@@ -271,12 +272,13 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
         {imageUrl ? (
           <View className="relative h-52 w-full bg-muted">
             <Image
-              source={{ uri: imageUrl }}
+              accessible accessibilityLabel="Notice attachment"
+              source={{ uri: getImageUrl(imageUrl) }}
               className="h-full w-full"
               resizeMode="cover"
             />
             {totalImages > 1 && (
-              <View className="absolute bottom-2.5 end-2.5 flex-row items-center gap-1 rounded-full bg-black/70 px-2.5 py-1">
+              <View className="absolute bottom-2.5 end-2.5 flex-row items-center gap-1 rounded-full bg-black/70 px-3 py-1">
                 <Camera size={12} color={colors.onNavy} />
                 <Text className="text-2xs font-bold text-white">
                   {t('photo_count_indicator', '1 of {{count}} photos', { count: totalImages })}
@@ -287,7 +289,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
         ) : (
           <View className="mx-4 flex-row items-center gap-3 rounded-xl bg-muted p-3">
             <View className="min-w-0 flex-1">
-              <View className="mb-1 flex-row items-center gap-1.5">
+              <View className="mb-1 flex-row items-center gap-2">
                 <Icon as={CategoryIcon} size={12} className={catMeta.text} />
                 <Text className={`shrink text-micro font-bold uppercase ${catMeta.text}`} numberOfLines={1}>
                   {t('official_category_update', 'Official {{category}} Update', {
@@ -307,7 +309,7 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
       </TouchableOpacity>
 
       {/* 4. Context Specifications Row */}
-      <View className="flex-row flex-wrap items-center gap-1.5 px-4 pb-1 pt-3">
+      <View className="flex-row flex-wrap items-center gap-2 px-4 pb-1 pt-3">
         {/* Audience Pill */}
         <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
           <Icon as={Users} size={12} className="text-muted-foreground" />
@@ -364,14 +366,14 @@ export const NoticePostCard: React.FC<NoticePostCardProps> = ({
       <View className="flex-row items-center justify-between ps-4 pe-2">
         {/* Reaction & Comments stats */}
         <View className="min-w-0 flex-1 flex-row items-center gap-4">
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Heart size={16} color={colors.danger} fill={totalReactions > 0 ? colors.danger : 'none'} />
             <Text className="text-xs font-semibold text-muted-foreground">
               {totalReactions > 0 ? totalReactions : t('like', 'Like')}
             </Text>
           </View>
 
-          <View className="min-w-0 shrink flex-row items-center gap-1.5">
+          <View className="min-w-0 shrink flex-row items-center gap-2">
             <Icon as={MessageSquare} size={16} className="text-muted-foreground" />
             <Text className="shrink text-xs font-semibold text-muted-foreground" numberOfLines={1}>
               {commentsCount > 0 ? t('comments_count', '{{count}} comments', { count: commentsCount }) : t('discuss', 'Discuss')}

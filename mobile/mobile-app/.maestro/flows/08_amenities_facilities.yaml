@@ -1,0 +1,144 @@
+# Opens every amenities_facilities feature from All Features, checks no crash screen, goes back. Run signed in as a user with these permissions;
+# features hidden by role are skipped (optional).
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 60000
+- tapOn: "View All"
+- extendedWaitUntil:
+    visible: "All Features"
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Discover Amenities|Discover"
+    commands:
+      - tapOn: "Discover Amenities|Discover"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_discover
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "My Bookings"
+    commands:
+      - tapOn: "My Bookings"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_my_booking
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Amenity Master"
+    commands:
+      - tapOn: "Amenity Master"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_master
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Booking Queue"
+    commands:
+      - tapOn: "Booking Queue"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_admin_bookings
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Amenity Settings"
+    commands:
+      - tapOn: "Amenity Settings"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_settings
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Admin Calendar"
+    commands:
+      - tapOn: "Admin Calendar"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_admin_calendar
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Maintenance"
+    commands:
+      - tapOn: "Maintenance"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_maintenance
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Amenity Dashboard"
+    commands:
+      - tapOn: "Amenity Dashboard"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_dashboard
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Ledgers"
+    commands:
+      - tapOn: "Ledgers"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_ledgers
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Security Scanner"
+    commands:
+      - tapOn: "Security Scanner"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_scanner
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000
+- runFlow:
+    when:
+      visible: "Security Logs"
+    commands:
+      - tapOn: "Security Logs"
+      - waitForAnimationToEnd
+      - assertNotVisible: "Something went wrong"
+      - takeScreenshot: amenities_facilities_amenities_security_logs
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "All Features"
+          timeout: 5000

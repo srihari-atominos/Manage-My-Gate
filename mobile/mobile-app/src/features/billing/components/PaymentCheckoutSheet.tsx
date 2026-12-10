@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Alert, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { Text } from '@/components/ui/text';
@@ -285,7 +285,7 @@ export function PaymentCheckoutSheet({
 
           {/* Payment Disabled Alert */}
           {isPaymentDisabled ? (
-            <View className="mb-4 flex-row items-center gap-2.5 rounded-2xl bg-warning-soft p-3">
+            <View className="mb-4 flex-row items-center gap-3 rounded-2xl bg-warning-soft p-3">
               <Icon as={AlertCircle} size={16} className="text-warning" />
               <Text className="flex-1 text-xs font-medium text-foreground">
                 {isPaid ? 'This invoice has already been fully settled.' :
@@ -303,7 +303,7 @@ export function PaymentCheckoutSheet({
           ) : null}
 
           {/* Section 1: Payment Amount Selection */}
-          <View className="mb-6 gap-2.5">
+          <View className="mb-6 gap-3">
             <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               1. Select Payment Amount
             </Text>
@@ -385,7 +385,7 @@ export function PaymentCheckoutSheet({
           </View>
 
           {/* Section 2: Payment Method Selection */}
-          <View className="mb-6 gap-2.5">
+          <View className="mb-6 gap-3">
             <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {t('select_payment_method', '2. Select Payment Method')}
             </Text>
@@ -412,7 +412,7 @@ export function PaymentCheckoutSheet({
               </View>
 
               {isWalletInsufficient ? (
-                <View className="shrink-0 rounded-md bg-danger-soft px-2.5 py-1">
+                <View className="shrink-0 rounded-md bg-danger-soft px-3 py-1">
                   <Text className="text-2xs font-semibold text-danger">{t('insufficient', 'Insufficient')}</Text>
                 </View>
               ) : (

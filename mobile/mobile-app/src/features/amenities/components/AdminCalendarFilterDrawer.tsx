@@ -191,10 +191,11 @@ export function AdminCalendarFilterDrawer({
   const renderFacilitySection = () => (
     <View className="gap-3 pt-1">
       {/* Search Input for Facilities */}
-      <View className="rounded-2xl bg-card p-2 shadow-sm">
-        <View className="h-11 flex-row items-center rounded-xl border border-border/60 bg-background/70 px-3.5 shadow-xs">
-          <Icon as={Search} size={18} className="text-muted-foreground me-2.5 shrink-0" />
+      <View className="rounded-2xl bg-card border border-border/60 p-2 shadow-sm">
+        <View className="h-11 flex-row items-center rounded-xl border border-border/60 bg-background px-4 shadow-xs">
+          <Icon as={Search} size={18} className="text-muted-foreground me-3 shrink-0" />
           <RNTextInput
+            accessibilityLabel={t('search_facility_or_feature', 'Search facility or feature...')}
             value={facilitySearch}
             onChangeText={setFacilitySearch}
             placeholder={t('search_facility_or_feature', 'Search facility or feature...')}
@@ -202,7 +203,7 @@ export function AdminCalendarFilterDrawer({
             className="h-full min-w-0 flex-1 p-0 font-sans text-xs font-medium text-foreground"
           />
           {facilitySearch ? (
-            <Pressable onPress={() => setFacilitySearch('')} hitSlop={6} className="rounded-full p-1 active:bg-secondary">
+            <Pressable accessibilityRole="button" accessibilityLabel={'Clear facility search'} onPress={() => setFacilitySearch('')} hitSlop={6} className="rounded-full p-1 active:bg-secondary min-h-[44px] min-w-[44px] justify-center items-center">
               <Icon as={X} size={16} className="text-muted-foreground" />
             </Pressable>
           ) : null}
@@ -215,7 +216,7 @@ export function AdminCalendarFilterDrawer({
           label={t('all_facilities', 'All Facilities')}
           selected={isAllFacilities}
           onPress={() => handleToggleFacility('All')}
-          className="py-1.5 px-3"
+          className="py-2 px-3"
         />
         {amenities.map((a) => {
           const isSelected = specificFacilityIds.includes(a._id);
@@ -231,7 +232,7 @@ export function AdminCalendarFilterDrawer({
               label={a.name}
               selected={isSelected}
               onPress={() => handleToggleFacility(a._id)}
-              className="py-1.5 px-3"
+              className="py-2 px-3"
             />
           );
         })}
@@ -248,7 +249,7 @@ export function AdminCalendarFilterDrawer({
               label={t('all_resources', 'All Resources')}
               selected={draft.resourceIds.length === 0}
               onPress={() => handleToggleResource('All')}
-              className="py-1.5 px-3"
+              className="py-2 px-3"
             />
             {applicableResources.map((res) => {
               const isSelected = draft.resourceIds.includes(res._id);
@@ -258,7 +259,7 @@ export function AdminCalendarFilterDrawer({
                   label={res.name}
                   selected={isSelected}
                   onPress={() => handleToggleResource(res._id)}
-                  className="py-1.5 px-3"
+                  className="py-2 px-3"
                 />
               );
             })}

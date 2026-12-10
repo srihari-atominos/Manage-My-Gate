@@ -41,7 +41,7 @@ export const ROLE_SCOPE_OPTIONS: RoleScopeOption[] = [
     titleClass: 'text-emerald-600 dark:text-emerald-400',
     tagClass: 'bg-emerald-500/15',
     tagTextClass: 'text-emerald-600 dark:text-emerald-400',
-    radioClass: 'border-emerald-600 bg-emerald-600',
+    radioClass: 'border-emerald-600 bg-emerald-700',
   },
   {
     value: 'COMMUNITY_STAFF',
@@ -66,7 +66,7 @@ export const ROLE_SCOPE_OPTIONS: RoleScopeOption[] = [
     titleClass: 'text-amber-600 dark:text-amber-400',
     tagClass: 'bg-amber-500/15',
     tagTextClass: 'text-amber-600 dark:text-amber-400',
-    radioClass: 'border-amber-600 bg-amber-600',
+    radioClass: 'border-amber-600 bg-amber-700',
   },
 ];
 

@@ -61,7 +61,7 @@ export function AppHeader({ title, subtitle, onBackPress, right, safeArea = true
             </Text>
           ) : null}
         </View>
-        {right ? <View className="shrink-0 flex-row items-center gap-1.5">{right}</View> : null}
+        {right ? <View className="shrink-0 flex-row items-center gap-2">{right}</View> : null}
       </View>
     </View>
   );

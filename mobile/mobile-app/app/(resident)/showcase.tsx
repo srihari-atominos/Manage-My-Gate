@@ -56,7 +56,7 @@ export default function ComponentShowcaseScreen() {
           </View>
 
           {/* Section 1: Typography */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+          <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
             <Text variant="h3" className="text-foreground">
               1. Typography Variants
             </Text>
@@ -75,11 +75,11 @@ export default function ComponentShowcaseScreen() {
           </View>
 
           {/* Section 2: Buttons */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+          <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
             <Text variant="h3" className="text-foreground">
               2. Button Variants & Sizes
             </Text>
-            <View className="gap-2.5 pt-1 border-t border-border">
+            <View className="gap-3 pt-1 border-t border-border">
               <Button variant="default">
                 <Text>Primary Default</Text>
               </Button>
@@ -105,7 +105,7 @@ export default function ComponentShowcaseScreen() {
           </View>
 
           {/* Section 3: Inputs */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+          <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
             <Text variant="h3" className="text-foreground">
               3. Form Inputs
             </Text>
@@ -131,7 +131,7 @@ export default function ComponentShowcaseScreen() {
           </View>
 
           {/* Section 4: Status Badges */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+          <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
             <Text variant="h3" className="text-foreground">
               4. Status Badges
             </Text>
@@ -146,7 +146,7 @@ export default function ComponentShowcaseScreen() {
           </View>
 
           {/* Section 5: Cards */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+          <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
             <Text variant="h3" className="text-foreground">
               5. Composite Cards
             </Text>
@@ -179,7 +179,7 @@ export default function ComponentShowcaseScreen() {
           </View>
 
           {/* Section 6: Loading Skeletons */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+          <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
             <Text variant="h3" className="text-foreground">
               6. Skeleton Loader Variants
             </Text>
@@ -189,11 +189,11 @@ export default function ComponentShowcaseScreen() {
           </View>
 
           {/* Section 7: Overlays */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+          <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
             <Text variant="h3" className="text-foreground">
               7. Overlay Triggers
             </Text>
-            <View className="gap-2.5 pt-1 border-t border-border">
+            <View className="gap-3 pt-1 border-t border-border">
               <Button variant="outline" onPress={() => setBottomSheetOpen(true)}>
                 <Text>Open Bottom Sheet</Text>
               </Button>
@@ -204,7 +204,7 @@ export default function ComponentShowcaseScreen() {
           </View>
 
           {/* Section 8: Visitor Management UI Components */}
-          <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+          <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
             <Text variant="h3" className="text-foreground">
               8. Visitor Feature Components
             </Text>

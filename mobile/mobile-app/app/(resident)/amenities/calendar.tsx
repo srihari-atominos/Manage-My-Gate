@@ -15,7 +15,7 @@
 import { EnterView } from '@/lib/theme';
 import React, { useMemo } from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Calendar } from '@/components/common/Calendar';
@@ -92,6 +92,7 @@ export default function ResidentAmenityCalendarScreen() {
 
     return (
       <TouchableOpacity
+        accessibilityState={{ selected: !!isSelected }}
         key={`${slot.startTime}-${slot.endTime}`}
         onPress={() => isAvailable && handleSlotBook(slot)}
         disabled={!isAvailable}
@@ -103,7 +104,7 @@ export default function ResidentAmenityCalendarScreen() {
         }`}
       >
         {/* Time Window + Fee */}
-        <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center gap-3">
           <View
             className={`h-10 w-10 items-center justify-center rounded-full ${
               isSelected ? 'bg-primary-foreground/20' : 'bg-card'
@@ -176,7 +177,7 @@ export default function ResidentAmenityCalendarScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Facility Selector */}
-        <EnterView index={0} className="rounded-3xl bg-card p-4 shadow-sm">
+        <EnterView index={0} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <DropdownSelect
             label="Select Facility"
             options={
@@ -216,9 +217,9 @@ export default function ResidentAmenityCalendarScreen() {
         </EnterView>
 
         {/* Slot Grid Section */}
-        <EnterView index={3} className="gap-3 rounded-3xl bg-card p-4 shadow-sm">
+        <EnterView index={3} className="gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-2.5">
+            <View className="flex-row items-center gap-3">
               <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                 <CalendarDays size={18} className="text-primary" />
               </View>
@@ -272,7 +273,7 @@ export default function ResidentAmenityCalendarScreen() {
 
         {/* Facility Operating Hours Info Footer */}
         {currentAmenity && (
-          <EnterView index={4} className="gap-1.5 rounded-3xl bg-card p-4 shadow-sm">
+          <EnterView index={4} className="gap-2 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <Text className="text-lg font-bold tracking-tight text-foreground">Operating Hours</Text>
             <Text variant="muted" className="text-xs">
               {currentAmenity.openTime || '06:00'} – {currentAmenity.closeTime || '22:00'}

@@ -228,7 +228,7 @@ export function ResidentReservationCard({
               e?.stopPropagation?.();
               onShowQR(reservation);
             }}
-            className="flex-row items-center gap-1.5 px-2.5"
+            className="flex-row items-center gap-2 px-3"
             accessibilityRole="button"
             accessibilityLabel={`View Pass Code for ${facilityName}`}
           >
@@ -242,22 +242,22 @@ export function ResidentReservationCard({
       accessibilityLabel={`Reservation for ${facilityName}, Code ${passCode}`}
     >
       {detailed && (
-        <View className="pt-2.5 mt-1 border-t border-border/50 gap-2.5">
+        <View className="pt-3 mt-1 border-t border-border/50 gap-3">
           {/* Schedule & Headcount Row */}
           <View className="flex-row items-center flex-wrap gap-x-4 gap-y-2">
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Icon as={Calendar} size={14} className="text-muted-foreground" />
             <Text variant="muted" className="text-xs font-medium">
               {formattedDate}
             </Text>
           </View>
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Icon as={Clock} size={14} className="text-muted-foreground" />
             <Text variant="muted" className="text-xs font-medium">
               {formattedTimeRange}
             </Text>
           </View>
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Icon as={Users} size={14} className="text-muted-foreground" />
             <Text variant="muted" className="text-xs font-medium">
               {reservation.headcount || 1} {reservation.headcount === 1 ? 'Guest' : 'Guests'}
@@ -269,7 +269,7 @@ export function ResidentReservationCard({
         <View className="bg-muted p-3 rounded-2xl gap-2">
           {/* Approval Dimension */}
           <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Icon as={ShieldCheck} size={13} className="text-muted-foreground" />
               <Text variant="muted" className="text-xs font-medium text-muted-foreground">
                 Approval
@@ -284,7 +284,7 @@ export function ResidentReservationCard({
 
           {/* Access Dimension */}
           <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Icon as={QrCode} size={13} className="text-muted-foreground" />
               <Text variant="muted" className="text-xs font-medium text-muted-foreground">
                 Gate Pass
@@ -299,7 +299,7 @@ export function ResidentReservationCard({
 
           {/* Session / Completion Dimension */}
           <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Icon as={Hourglass} size={13} className="text-muted-foreground" />
               <Text variant="muted" className="text-xs font-medium text-muted-foreground">
                 Session

@@ -1,0 +1,25 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: screenshots/06_community_initial
+
+# Look for community switcher (often in header or profile)
+- tapOn:
+    text: ".*[Cc]ommunity.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/06_community_list
+
+# Try tapping on a community item if visible
+- tapOn:
+    index: 0
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/06_community_switched
+
+# Back to initial state
+- back
+- waitForAnimationToEnd

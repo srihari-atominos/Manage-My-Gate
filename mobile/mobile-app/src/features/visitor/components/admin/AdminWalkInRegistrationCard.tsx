@@ -103,31 +103,31 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
       </View>
 
       {formSuccess && (
-        <View className="flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3">
+        <View className="flex-row items-center gap-3 rounded-xl border border-success/20 bg-success-soft p-3">
           <CircleCheck size={16} className="shrink-0 text-success" />
           <Text className="flex-1 text-xs font-semibold text-success">{formSuccess}</Text>
         </View>
       )}
 
       {activeError && (
-        <View accessibilityRole="alert" className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3">
+        <View accessibilityRole="alert" className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
           <ShieldAlert size={16} className="shrink-0 text-danger" />
           <Text className="flex-1 text-xs font-semibold text-danger">{activeError}</Text>
         </View>
       )}
 
       {/* Target Villa / Resident Host Picker */}
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-semibold text-foreground">
           Target Resident Host & Unit *
         </Text>
         <Button
           variant="outline"
           onPress={onOpenVillaPicker}
-          className="h-auto min-h-[56px] flex-row items-center justify-between px-3.5 py-3"
+          className="h-auto min-h-[56px] flex-row items-center justify-between px-4 py-3"
           accessibilityLabel="Select Target Villa and Resident"
         >
-          <View className="me-2 flex-1 min-w-0 flex-row items-center gap-2.5">
+          <View className="me-2 flex-1 min-w-0 flex-row items-center gap-3">
             <Building size={18} className="shrink-0 text-primary" />
             <View className="flex-1 min-w-0">
               <Text

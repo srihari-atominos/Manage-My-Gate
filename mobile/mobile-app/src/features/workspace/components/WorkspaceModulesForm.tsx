@@ -53,7 +53,7 @@ export const WorkspaceModulesForm = () => {
         </TouchableOpacity>
       ) : null}
 
-      <View className="overflow-hidden rounded-3xl bg-card shadow-sm">
+      <View className="overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
         {allModules.length === 0 && !loading && (
           <View className="items-center p-8">
             <Text className="text-center text-sm font-medium text-muted-foreground">No modules available.</Text>
@@ -112,6 +112,8 @@ export const WorkspaceModulesForm = () => {
               
               <View style={{ pointerEvents: 'none' }}>
                 <Switch
+                  accessible={false}
+                  importantForAccessibility="no-hide-descendants"
                   trackColor={{ false: colors.input, true: colors.primary }}
                   thumbColor={brand.white}
                   ios_backgroundColor={colors.input}

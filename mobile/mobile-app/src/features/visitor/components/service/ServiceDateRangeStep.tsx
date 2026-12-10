@@ -76,7 +76,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
       )}
 
       {/* Quick Duration Presets */}
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-bold text-muted-foreground">Quick Duration Presets</Text>
         <View className="flex-row items-center gap-2">
           {DURATION_PRESETS.map((preset) => (
@@ -84,7 +84,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
               accessibilityRole="button"
               key={preset.label}
               onPress={() => applyDurationPreset(preset.months)}
-              className="flex-1 py-2 bg-primary/10 border border-primary/20 rounded-xl items-center justify-center"
+              className="flex-1 py-2 bg-primary/10 border border-primary/20 rounded-xl items-center justify-center min-h-[44px]"
             >
               <Text className="text-xs font-bold text-primary-ink">{preset.label}</Text>
             </PressableScale>
@@ -92,7 +92,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
         </View>
       </View>
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <DatePicker
           label="Pass Start Date"
           value={data.startDate ? new Date(data.startDate + 'T00:00:00') : new Date()}

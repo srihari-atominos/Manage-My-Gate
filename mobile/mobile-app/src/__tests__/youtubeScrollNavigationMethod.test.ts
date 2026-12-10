@@ -46,9 +46,9 @@ describe('YouTube Navigation & Scroll Animation Architecture', () => {
     it('defines standard YouTube collapsible metrics', () => {
       expect(YOUTUBE_PHYSICS.HEADER_HEIGHT).toBe(56);
       expect(YOUTUBE_PHYSICS.BOTTOM_NAV_HEIGHT).toBe(84);
-      expect(YOUTUBE_PHYSICS.SCROLL_DOWN_THRESHOLD).toBe(15);
-      expect(YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD).toBe(-12);
-      expect(YOUTUBE_PHYSICS.TOP_ANCHOR_THRESHOLD).toBe(60);
+      expect(YOUTUBE_PHYSICS.SCROLL_DOWN_THRESHOLD).toBe(180);
+      expect(YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD).toBe(-2);
+      expect(YOUTUBE_PHYSICS.TOP_ANCHOR_THRESHOLD).toBe(120);
     });
   });
 
@@ -151,8 +151,8 @@ describe('YouTube Navigation & Scroll Animation Architecture', () => {
       simulateScroll(30);
       expect(isCompact).toBe(false);
 
-      // 2. Drag down by 25px past 60px (scrollY = 100) -> Chrome tucks away!
-      simulateScroll(100);
+      // 2. A long scroll down past the 120px anchor (scrollY = 400) -> Chrome tucks away!
+      simulateScroll(400);
       expect(isCompact).toBe(true);
 
       // 3. Keep scrolling down deep into the feed (scrollY = 500, 1000)

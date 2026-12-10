@@ -106,7 +106,7 @@ export function AmenityGateConsole() {
     >
       <View className="flex-1 bg-background">
         {/* Top KPI Box: Today's Entries, Today's Exits, Denied Access */}
-        <View className="py-2.5 bg-background border-b border-border/40">
+        <View className="py-3 bg-background border-b border-border/40">
           <KPIRow
             cards={[
               {
@@ -179,7 +179,7 @@ export function AmenityGateConsole() {
                   variant="outline"
                   size="sm"
                   onPress={onClearLogFilters}
-                  className="self-end px-2.5"
+                  className="self-end px-3"
                 >
                   Clear Filters
                 </Button>
@@ -225,7 +225,7 @@ export function AmenityGateConsole() {
           >
             {/* Verification Input Card */}
             <View className="bg-card rounded-3xl p-4 gap-3 shadow-sm">
-              <View className="flex-row items-center gap-2 border-b border-border/40 pb-2.5">
+              <View className="flex-row items-center gap-2 border-b border-border/40 pb-3">
                 <ScanLine size={18} className="text-status-warning" />
                 <Text className="text-sm font-bold text-foreground">
                   Verify Access Pass
@@ -235,6 +235,7 @@ export function AmenityGateConsole() {
               <View className="flex-row items-center gap-2">
                 <View className="flex-1">
                   <TextInput
+                    accessibilityLabel={"Pass token or QR code"}
                     value={passCode}
                     onChangeText={setPassCode}
                     placeholder="Enter Pass Token or QR Code..."
@@ -272,7 +273,7 @@ export function AmenityGateConsole() {
             </View>
 
             {/* Live Attendance Stream Section */}
-            <View className="gap-2.5">
+            <View className="gap-3">
               <View className="flex-row items-center justify-between px-1">
                 <Text className="text-sm font-bold text-foreground">Recent Check-In Stream</Text>
                 <Text className="text-xs text-muted-foreground font-semibold">Today</Text>

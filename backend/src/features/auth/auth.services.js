@@ -2312,7 +2312,10 @@ emitInvitationAccepted(user._id, orgId);
     if (!normalizedPhone) throw new HttpError(400, 'Invalid phone number format.');
     let user = await userService.getUserByPhone(normalizedPhone);
     if (!user && otpService.isReviewAccount(normalizedPhone)) {
-      user = (await userService.getUserByEmail('naveenpv5886@gmail.com')) || (await userService.getUserByEmail('naveen@atominosconsulting.com'));
+      user =
+        (await userService.getUserByEmail('naveenpv5886@gmail.com')) ||
+        (await userService.getUserByEmail('naveen@atominosconsulting.com')) ||
+        (await userService.getUserByEmail('admin@enterprise.com'));
     }
     if (!user) {
       throw new HttpError(404, 'No account was found for this phone number. Please contact your community administrator.');
@@ -2324,7 +2327,8 @@ emitInvitationAccepted(user._id, orgId);
 
     await otpService.assertCanSend(normalizedPhone);
     if (otpService.isReviewAccount(normalizedPhone)) {
-      const plainCode = await otpService.createOTP(normalizedPhone, 'LOGIN', 5, null, null, 4);
+      const reviewOtpLength = (otpService.getReviewStaticOtp() || '123456').length;
+      const plainCode = await otpService.createOTP(normalizedPhone, 'LOGIN', 5, null, null, reviewOtpLength);
       return { message: 'OTP sent successfully', ...devCodeField(normalizedPhone, plainCode) };
     }
 
@@ -2405,7 +2409,7 @@ emitInvitationAccepted(user._id, orgId);
     }
 
     // Fallback: Generate local OTP
-    const plainCode = await otpService.createOTP(normalizedPhone, 'LOGIN', 5, null, null, 4);
+    const plainCode = await otpService.createOTP(normalizedPhone, 'LOGIN', 5, null, null, 6);
 
     // Emit event for SMS delivery
     sendOtpNotification({ identifier: normalizedPhone, code: plainCode, type: 'SMS' }).catch(err => logger.error('Failed to send OTP:' + err.message));
@@ -2476,7 +2480,10 @@ emitInvitationAccepted(user._id, orgId);
 
       let user = await userService.getUserByPhone(normalizedPhone, session);
       if (!user && otpService.isReviewAccount(normalizedPhone)) {
-        user = (await userService.getUserByEmail('naveenpv5886@gmail.com', session)) || (await userService.getUserByEmail('naveen@atominosconsulting.com', session));
+        user =
+          (await userService.getUserByEmail('naveenpv5886@gmail.com', session)) ||
+          (await userService.getUserByEmail('naveen@atominosconsulting.com', session)) ||
+          (await userService.getUserByEmail('admin@enterprise.com', session));
       }
       if (!user) {
         throw new HttpError(400, 'This code has expired or is no longer valid. Please request a new OTP.', { code: 'OTP_EXPIRED' });

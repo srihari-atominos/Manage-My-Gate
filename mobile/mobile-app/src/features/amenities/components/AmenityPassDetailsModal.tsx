@@ -302,12 +302,12 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
         </View>
 
         {/* Action Controls */}
-        <View className="gap-2.5">
+        <View className="gap-3">
           {/* Primary Action: Send Barcode & Pass to WhatsApp */}
           <Button
             onPress={handleShareBarcodeToWhatsApp}
             disabled={sharingImage || !hasIssuedPass}
-            className="w-full bg-[#25D366] active:bg-[#1EBE5D] flex-row items-center justify-center gap-2.5"
+            className="w-full bg-[#0B7A43] active:bg-[#1EBE5D] flex-row items-center justify-center gap-3"
             accessibilityLabel="Share Amenity Pass Barcode and Code on WhatsApp"
           >
             {sharingImage ? (
@@ -358,7 +358,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
               variant="outline"
               onPress={() => setShowQR(!showQR)}
               disabled={!hasIssuedPass}
-              className="px-3.5 border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+              className="px-4 border-border bg-card active:bg-muted flex-row items-center justify-center gap-2"
             >
               <QrCode size={15} className="text-foreground" />
               <Text className="font-bold text-foreground text-xs">
@@ -388,7 +388,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
         )}
 
         {/* Pass Status Pill Row */}
-        <View className="flex-row items-center justify-between bg-card border border-border rounded-xl p-3">
+        <View className="flex-row items-center justify-between bg-card border border-border/60 rounded-xl p-3 shadow-xs">
           <Text variant="small" className="font-semibold text-foreground">
             {t('pass_status', 'Pass Status')}
           </Text>
@@ -399,7 +399,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
         {((reservation as any)?.accessStatus === 'CHECKED_IN' ||
           String(rawStatus).toUpperCase() === 'CHECKED_IN' ||
           (booking as any)?.checkInTime) && (
-          <View className="bg-primary/10 border border-primary/20 rounded-xl p-3 flex-row items-center gap-2.5">
+          <View className="bg-primary/10 border border-primary/20 rounded-xl p-3 flex-row items-center gap-3">
             <View className="h-8 w-8 rounded-full bg-primary/20 items-center justify-center">
               <QrCode size={16} className="text-primary" />
             </View>
@@ -415,7 +415,7 @@ export const AmenityPassDetailsModal: React.FC<AmenityPassDetailsModalProps> = (
         )}
 
         {/* Detailed Attribute Rows */}
-        <View className="bg-card border border-border rounded-xl p-3 gap-2">
+        <View className="bg-card border border-border/60 rounded-xl p-3 shadow-xs gap-2">
           <DetailRow label={t('facility', 'Facility')} value={facilityName} />
           {resourceName ? <DetailRow label={t('court_resource', 'Court / Resource')} value={resourceName} /> : null}
           {location ? <DetailRow label={t('location', 'Location')} value={location} /> : null}

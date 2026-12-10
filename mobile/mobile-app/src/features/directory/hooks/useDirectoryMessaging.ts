@@ -12,7 +12,7 @@ import {
 import { DirectoryMember } from '../types/directoryTypes';
 import { CONTEXTUAL_QUICK_MESSAGES, getLocalizedQuickMessages } from '../types/messagingTypes';
 import { useTranslation } from '@/src/utils/i18n';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 
 export const useDirectoryMessaging = () => {
   const dispatch = useDispatch<AppDispatch>();

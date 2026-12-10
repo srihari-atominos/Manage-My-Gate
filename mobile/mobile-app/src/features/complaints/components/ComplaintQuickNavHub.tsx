@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Text } from '@/components/ui/text';
 import * as LucideIcons from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
@@ -100,7 +100,7 @@ export function ComplaintQuickNavHub({ searchQuery = '', onFeedbackPress }: Comp
 
   const columns = responsive.columns({ phone: 3, tablet: 4, tabletLandscape: 6 });
   const tileClass =
-    'min-h-[104px] items-center justify-center rounded-2xl bg-card p-3 shadow-xs';
+    'min-h-[104px] items-center justify-center rounded-2xl bg-card border border-border/60 p-3 shadow-xs';
   const tileLabelClass = 'text-center text-2xs font-semibold text-foreground';
 
   return (

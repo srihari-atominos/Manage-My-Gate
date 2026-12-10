@@ -95,18 +95,19 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
 
               {/* Readonly Email */}
               <View className="mb-5">
-                <Text className="mb-1.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('email_label', 'Email Address')}</Text>
-                <View className="min-h-[52px] flex-row items-center gap-2.5 rounded-xl bg-muted px-3.5">
+                <Text className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('email_label', 'Email Address')}</Text>
+                <View className="min-h-[52px] flex-row items-center gap-3 rounded-xl bg-muted px-4">
                   <Icon as={Mail} size={16} className="text-muted-foreground" />
                   <Text className="min-w-0 flex-1 text-sm font-medium text-muted-foreground" numberOfLines={1}>{user.email}</Text>
                 </View>
-                <Text className="mt-1.5 text-2xs font-medium text-muted-foreground">Email cannot be changed.</Text>
+                <Text className="mt-2 text-2xs font-medium text-muted-foreground">Email cannot be changed.</Text>
               </View>
 
               {/* Name Input */}
               <View className="mb-5">
-                <Text className="mb-1.5 text-xs font-semibold text-foreground">{t('name_label', 'Full Name')} <Text className="text-xs font-semibold text-danger">*</Text></Text>
+                <Text className="mb-2 text-xs font-semibold text-foreground">{t('name_label', 'Full Name')} <Text className="text-xs font-semibold text-danger">*</Text></Text>
                 <TextInput
+                  accessibilityLabel={t('name_label', 'Full Name')}
                   value={name}
                   onChangeText={setName}
                   placeholder={t('enter_name', 'Enter full name')}
@@ -116,8 +117,9 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
 
               {/* Phone Input */}
               <View className="mb-2">
-                <Text className="mb-1.5 text-xs font-semibold text-foreground">{t('phone_label', 'Phone Number')}</Text>
+                <Text className="mb-2 text-xs font-semibold text-foreground">{t('phone_label', 'Phone Number')}</Text>
                 <TextInput
+                  accessibilityLabel={t('phone_label', 'Phone Number')}
                   value={phone}
                   onChangeText={setPhone}
                   placeholder={t('enter_phone', 'Enter phone number')}

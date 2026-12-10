@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Modal, ScrollView } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { SearchBar } from '@/components/forms/SearchBar';
@@ -204,7 +204,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
         >
           {filteredCategories.length > 0 ? (
             filteredCategories.map((category, catIdx) => (
-              <EnterView key={catIdx} index={catIdx} className="mb-4 gap-3 rounded-3xl bg-card p-4 shadow-sm">
+              <EnterView key={catIdx} index={catIdx} className="mb-4 gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
                 <SectionOverline>{category.title}</SectionOverline>
 
                 <AdaptiveGrid columns={{ compact: 3, phone: 4, tablet: 5, tabletLandscape: 5 }} gap={8}>
@@ -216,7 +216,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
                         accessibilityRole="button"
                         accessibilityLabel={item.label}
                       >
-                        <View className="items-center gap-1.5 py-1">
+                        <View className="items-center gap-2 py-1">
                           <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/10">
                             <Icon as={item.icon} size={24} className="text-primary" />
                           </View>
@@ -236,7 +236,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
               </EnterView>
             ))
           ) : (
-            <View className="mt-4 items-center justify-center rounded-3xl bg-card p-8 shadow-sm">
+            <View className="mt-4 items-center justify-center rounded-3xl bg-card border border-border/60 p-8 shadow-sm">
               <Text className="text-center text-xs font-semibold text-muted-foreground">
                 {t('no_matching_feature', 'No matching feature found for')} "{searchQuery}"
               </Text>

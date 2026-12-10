@@ -138,6 +138,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
             <View className="flex-row items-center gap-2">
               <View className="min-w-0 flex-1">
                 <TextInput
+                  accessibilityLabel={"Pass or reference code"}
                   value={manualCode}
                   onChangeText={setManualCode}
                   placeholder="Or enter pass/ref code..."

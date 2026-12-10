@@ -428,7 +428,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
 
           {/* Metadata */}
           <View className="rounded-xl bg-muted px-3">
-            <View className="flex-row items-center justify-between gap-3 py-2.5">
+            <View className="flex-row items-center justify-between gap-3 py-3">
               <Text className={metaLabelClass}>Category</Text>
               <Text className={metaValueClass}>
                 {complaint.category}{complaint.subCategory ? ` / ${complaint.subCategory}` : ''}
@@ -436,7 +436,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
             </View>
 
             <View className="h-px bg-border" />
-            <View className="flex-row items-center justify-between gap-3 py-2.5">
+            <View className="flex-row items-center justify-between gap-3 py-3">
               <Text className={metaLabelClass}>Created Date</Text>
               <Text className={metaValueClass}>
                 {new Date(complaint.createdAt).toLocaleString()}
@@ -446,7 +446,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
             {complaint.preferredVisitDate ? (
               <>
                 <View className="h-px bg-border" />
-                <View className="flex-row items-center justify-between gap-3 py-2.5">
+                <View className="flex-row items-center justify-between gap-3 py-3">
                   <Text className={metaLabelClass}>Preferred Visit Schedule</Text>
                   <Text className="min-w-0 flex-1 text-right text-xs font-semibold text-primary-ink">
                     {new Date(complaint.preferredVisitDate).toLocaleDateString()} {complaint.preferredVisitTime || ''}
@@ -458,7 +458,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
             {complaint.slaDueDate ? (
               <>
                 <View className="h-px bg-border" />
-                <View className="flex-row items-center justify-between gap-3 py-2.5">
+                <View className="flex-row items-center justify-between gap-3 py-3">
                   <Text className={metaLabelClass}>SLA Target Due Date</Text>
                   <Text className="min-w-0 flex-1 text-right text-xs font-semibold text-warning">
                     {new Date(complaint.slaDueDate).toLocaleString()}
@@ -470,7 +470,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
             {locationStr ? (
               <>
                 <View className="h-px bg-border" />
-                <View className="flex-row items-center justify-between gap-3 py-2.5">
+                <View className="flex-row items-center justify-between gap-3 py-3">
                   <Text className={metaLabelClass}>Location</Text>
                   <Text className={metaValueClass}>{locationStr}</Text>
                 </View>
@@ -478,7 +478,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
             ) : null}
 
             <View className="h-px bg-border" />
-            <View className="flex-row items-center justify-between gap-3 py-2.5">
+            <View className="flex-row items-center justify-between gap-3 py-3">
               <Text className={metaLabelClass}>Assigned Technician</Text>
               <Text className={metaValueClass}>
                 {complaint.assignedTechnicianName || complaint.vendor || 'Unassigned'}
@@ -489,7 +489,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
           {/* Photo Evidence Gallery */}
           {complaint.attachments && complaint.attachments.length > 0 ? (
             <View className="gap-2">
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-2">
                 <Icon as={ImageIcon} size={14} className="text-muted-foreground" />
                 <Text className={overlineClass}>
                   Photo Evidence ({complaint.attachments.length})
@@ -505,7 +505,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                     accessibilityLabel={`View photo ${idx + 1}`}
                     className="me-2 h-16 w-16 overflow-hidden rounded-xl bg-muted"
                   >
-                    <Image source={{ uri: getImageUrl(imgUrl) }} className="h-full w-full object-cover" />
+                    <Image accessible accessibilityLabel="Complaint photo" source={{ uri: getImageUrl(imgUrl) }} className="h-full w-full object-cover" />
                   </TouchableOpacity>
                 ))}
               </ScrollView>
@@ -618,7 +618,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
           {complaint.feedback && (complaint.feedback.overallRating || complaint.feedback.remarks) ? (
             <View className="gap-3 rounded-2xl border border-success/20 bg-success-soft p-4">
               <View className="flex-row items-center justify-between gap-2">
-                <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                <View className="min-w-0 flex-1 flex-row items-center gap-2">
                   <Icon as={Sparkles} size={14} className="text-success" />
                   <Text className="flex-1 text-2xs font-bold uppercase tracking-wider text-success text-start">
                     Resident Verification & Rating
@@ -627,7 +627,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                 <StatusBadge label="Confirmed" variant="success" />
               </View>
 
-              <View className="gap-2.5">
+              <View className="gap-3">
                 <View className="flex-row items-center justify-between gap-3">
                   <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">Overall Satisfaction</Text>
                   <Rating rating={complaint.feedback.overallRating || (complaint.feedback as any).rating || 5} size={16} />
@@ -648,7 +648,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                 ) : null}
 
                 {complaint.feedback.remarks ? (
-                  <View className="mt-1 border-t border-success/20 pt-2.5">
+                  <View className="mt-1 border-t border-success/20 pt-3">
                     <Text className="text-xs font-medium italic text-foreground text-start">"{complaint.feedback.remarks}"</Text>
                   </View>
                 ) : null}
@@ -659,7 +659,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
           {/* RESIDENT: work finished, please confirm or reopen */}
           {effectiveViewMode === 'resident' && isPendingResidentConfirmation && (
             <View className="gap-3 rounded-2xl border border-warning/20 bg-warning-soft p-4">
-              <View className="flex-row items-start gap-2.5">
+              <View className="flex-row items-start gap-3">
                 <Icon as={Sparkles} size={18} className="mt-0.5 text-warning" />
                 <View className="min-w-0 flex-1">
                   <Text className="text-base font-bold text-foreground text-start">
@@ -690,6 +690,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                           accessibilityLabel={`View work photo ${i + 1}`}
                         >
                           <Image
+                            accessible accessibilityLabel="Complaint photo"
                             source={{ uri: getImageUrl(url) }}
                             className="h-[72px] w-[72px] rounded-lg bg-muted"
                             resizeMode="cover"
@@ -712,6 +713,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                       <Text className="text-xs font-semibold text-foreground text-start">How was the service?</Text>
                       <Rating rating={overallRating} onRatingChange={setOverallRating} size={24} />
                       <TextInput
+                        accessibilityLabel={"How was the service?"}
                         placeholder="Add a comment (optional)"
                         value={feedbackRemarks}
                         onChangeText={setFeedbackRemarks}
@@ -760,6 +762,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                 <View className="gap-2 rounded-xl bg-card p-3">
                   <Text className="text-xs font-semibold text-foreground text-start">What is still not fixed?</Text>
                   <TextInput
+                    accessibilityLabel={"What is still not fixed?"}
                     placeholder="e.g. The tap is still leaking under the sink"
                     value={reopenRemarks}
                     onChangeText={setReopenRemarks}
@@ -787,7 +790,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
 
           {/* STAFF / MANAGER: nothing to do, the resident has the next move */}
           {effectiveViewMode !== 'resident' && isPendingResidentConfirmation && (
-            <View className="flex-row items-center gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+            <View className="flex-row items-center gap-3 rounded-xl border border-warning/20 bg-warning-soft p-3">
               <Icon as={Clock} size={16} className="text-warning" />
               <Text className="flex-1 text-xs font-medium text-foreground text-start">
                 Work submitted. Waiting for the resident to confirm. It closes automatically if they do not reply.
@@ -880,6 +883,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
 
             <View className="gap-2">
               <TextInput
+                accessibilityLabel={"Comment or work note"}
                 placeholder="Write a comment or internal work note..."
                 value={commentText}
                 onChangeText={setCommentText}
@@ -944,6 +948,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                         Reason for Reopening Ticket
                       </Text>
                       <TextInput
+                        accessibilityLabel={"Reason for Reopening Ticket"}
                         placeholder="Explain why the issue was not completely resolved..."
                         value={reopenRemarks}
                         onChangeText={setReopenRemarks}
@@ -1002,7 +1007,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
       />
 
       {/* FULLSCREEN PHOTO PREVIEW MODAL */}
-      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewImageUrl} transparent animationType="fade">
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!previewImageUrl} transparent animationType="fade" onRequestClose={() => setPreviewImageUrl(null)}>
         <View className="flex-1 bg-black/90 items-center justify-center p-4">
           <TouchableOpacity
             onPress={() => setPreviewImageUrl(null)}
@@ -1014,7 +1019,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
             <Icon as={X} size={24} className="text-white" />
           </TouchableOpacity>
           {previewImageUrl ? (
-            <Image source={{ uri: getImageUrl(previewImageUrl) }} className="w-full h-4/6 object-contain rounded-2xl" />
+            <Image accessible accessibilityLabel="Complaint photo" source={{ uri: getImageUrl(previewImageUrl) }} className="w-full h-4/6 object-contain rounded-2xl" />
           ) : null}
         </View>
       </Modal>

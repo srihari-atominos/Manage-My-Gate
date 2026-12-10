@@ -147,13 +147,13 @@ export function PaymentReceiptModal({
                 label="VERIFICATION PENDING"
                 variant="warning"
               />
-              <View className="bg-card px-2.5 py-1 rounded-full">
+              <View className="bg-card px-3 py-1 rounded-full">
                 <Text className="text-2xs font-bold text-warning">
                   Not yet settled.
                 </Text>
               </View>
             </View>
-            <Text className="text-xs text-warning text-center mt-2.5 px-2">
+            <Text className="text-xs text-warning text-center mt-3 px-2">
               Your payment submission is awaiting admin verification. Funds will be credited once verified.
             </Text>
           </View>
@@ -180,7 +180,7 @@ export function PaymentReceiptModal({
                 label="REJECTED"
                 variant="danger"
               />
-              <View className="bg-card px-2.5 py-1 rounded-full">
+              <View className="bg-card px-3 py-1 rounded-full">
                 <Text skipTranslate className="text-2xs font-bold text-danger">
                   Payment submission rejected.
                 </Text>
@@ -230,7 +230,7 @@ export function PaymentReceiptModal({
         ) : null}
 
         {/* Assessment Purpose Card */}
-        <View className="bg-muted rounded-xl p-3.5 gap-1.5">
+        <View className="bg-muted rounded-xl p-4 gap-2">
           <Text className="text-xs text-muted-foreground font-medium">Assessment Purpose</Text>
           <Text className="font-bold text-sm text-foreground">{assessmentTitle}</Text>
           <Text className="text-xs text-muted-foreground">
@@ -245,7 +245,7 @@ export function PaymentReceiptModal({
               Statement & Invoice Documents
             </Text>
 
-            <View className="flex-row gap-2.5">
+            <View className="flex-row gap-3">
               <Button
                 variant="outline"
                 size="default"
@@ -274,7 +274,7 @@ export function PaymentReceiptModal({
             </View>
           </View>
         ) : isVerificationPending ? (
-          <View className="bg-muted rounded-xl p-3.5 items-center">
+          <View className="bg-muted rounded-xl p-4 items-center">
             <Text className="text-xs text-muted-foreground text-center">
               Official settled statement will be available once administrative verification is complete.
             </Text>

@@ -47,6 +47,7 @@ export function AuthHeroShell({ children, hasHeader = false }: AuthHeroShellProp
         pointerEvents="none"
       >
         <Image
+          accessible={false}
           source={require('../../assets/images/auth-bg.jpg')}
           style={{ width: '100%', height: '100%' }}
           resizeMode="cover"

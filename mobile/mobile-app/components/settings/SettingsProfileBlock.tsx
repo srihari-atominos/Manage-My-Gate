@@ -33,7 +33,7 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
   return (
     <View
       className={cn(
-        'mx-4 mt-4 rounded-3xl bg-card p-4 shadow-sm',
+        'mx-4 mt-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
         className
       )}
     >
@@ -48,7 +48,7 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
           {/* Large Circular Avatar */}
           <View className="h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
             {avatarUrl && avatarUrl.trim() ? (
-              <Image source={{ uri: getImageUrl(avatarUrl) }} className="h-full w-full" resizeMode="cover" />
+              <Image accessible={false} source={{ uri: getImageUrl(avatarUrl) }} className="h-full w-full" resizeMode="cover" />
             ) : (
               <Text skipTranslate className="text-xl font-bold text-secondary-foreground">
                 {avatarLetter.toUpperCase()}
@@ -63,7 +63,7 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
             </Text>
             <View className="mt-1 flex-row flex-wrap items-center gap-2">
               {unitId ? (
-                <View className="rounded-full bg-primary/10 px-2.5 py-0.5">
+                <View className="rounded-full bg-primary/10 px-3 py-0.5">
                   <Text className="text-2xs font-bold text-primary-ink">
                     {unitId}
                   </Text>

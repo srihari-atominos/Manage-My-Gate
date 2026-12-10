@@ -66,7 +66,7 @@ export const StaffMemberAttendanceModal: React.FC<StaffMemberAttendanceModalProp
       <ScrollView className="px-4 py-2" contentContainerStyle={{ paddingBottom: 40 }}>
         <ResponsiveContainer size="reading" noGutter>
           {/* Overview Header Card */}
-          <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
+          <View className="mb-6 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
             <View className="mb-3 flex-row items-center justify-between gap-2">
               <View className="min-w-0 flex-1">
                 <Text className="text-base font-semibold tracking-tight text-foreground" numberOfLines={1}>{staffName}</Text>
@@ -83,17 +83,17 @@ export const StaffMemberAttendanceModal: React.FC<StaffMemberAttendanceModalProp
 
             {/* Quick Metrics */}
             <View className="flex-row gap-2">
-              <View className="min-w-0 flex-1 items-center rounded-xl bg-muted p-2.5">
+              <View className="min-w-0 flex-1 items-center rounded-xl bg-muted p-3">
                 <Text className="text-center text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>Total Shifts</Text>
                 <Text className="mt-1 text-lg font-bold tracking-tight text-foreground">{records.length}</Text>
               </View>
-              <View className="min-w-0 flex-1 items-center rounded-xl bg-muted p-2.5">
+              <View className="min-w-0 flex-1 items-center rounded-xl bg-muted p-3">
                 <Text className="text-center text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>Completed</Text>
                 <Text className="mt-1 text-lg font-bold tracking-tight text-success">
                   {totalCompleted}
                 </Text>
               </View>
-              <View className="min-w-0 flex-1 items-center rounded-xl bg-muted p-2.5">
+              <View className="min-w-0 flex-1 items-center rounded-xl bg-muted p-3">
                 <Text className="text-center text-micro font-bold uppercase tracking-widest text-muted-foreground" numberOfLines={1}>Hours Logged</Text>
                 <Text className="mt-1 text-lg font-bold tracking-tight text-primary-ink">{totalHours}h</Text>
               </View>
@@ -106,7 +106,7 @@ export const StaffMemberAttendanceModal: React.FC<StaffMemberAttendanceModalProp
           </Text>
 
           {records.length === 0 ? (
-            <View className="items-center justify-center rounded-2xl bg-card p-6 shadow-xs">
+            <View className="items-center justify-center rounded-2xl bg-card border border-border/60 p-6 shadow-xs">
               <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-muted">
                 <Icon as={Clock} size={22} className="text-muted-foreground" />
               </View>
@@ -115,7 +115,7 @@ export const StaffMemberAttendanceModal: React.FC<StaffMemberAttendanceModalProp
               </Text>
             </View>
           ) : (
-            <View className="rounded-2xl bg-card p-4 shadow-xs">
+            <View className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               {records.map((rec, index) => {
                 const isOpen = rec.status === 'Open';
                 const isLast = index === records.length - 1;
@@ -129,7 +129,7 @@ export const StaffMemberAttendanceModal: React.FC<StaffMemberAttendanceModalProp
 
                     <View className={isLast ? 'min-w-0 flex-1 ps-2' : 'min-w-0 flex-1 pb-4 ps-2'}>
                       <View className="mb-2 flex-row items-center justify-between gap-2">
-                        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                        <View className="min-w-0 flex-1 flex-row items-center gap-2">
                           <Icon as={Calendar} size={14} className="text-muted-foreground" />
                           <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1}>
                             {formatDate(rec.checkInTime)}

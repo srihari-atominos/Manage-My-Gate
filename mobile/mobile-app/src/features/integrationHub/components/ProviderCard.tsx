@@ -43,7 +43,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
       onPress={() => onConnect(provider)}
       accessibilityRole="button"
       accessibilityLabel={`${isMapped ? 'Manage' : 'Connect'} ${provider.name}`}
-      className="me-3 w-44 items-center rounded-2xl bg-card p-4 shadow-xs"
+      className="me-3 w-44 items-center rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
     >
       <View
         className={`mb-3 h-14 w-14 items-center justify-center rounded-full ${getProviderColorClass(
@@ -60,7 +60,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
         {provider.category || 'Integration'}
       </Text>
 
-      <View className="mb-3 mt-2 flex-row items-center gap-1.5">
+      <View className="mb-3 mt-2 flex-row items-center gap-2">
         <View
           className={`h-1.5 w-1.5 rounded-full ${
             isMapped ? 'bg-success' : 'bg-muted-foreground/60'
@@ -77,7 +77,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
 
       {/* Action Indicator */}
       <View
-        className={`min-h-9 w-full flex-row items-center justify-center gap-1.5 rounded-full px-3 ${
+        className={`min-h-9 w-full flex-row items-center justify-center gap-2 rounded-full px-3 ${
           isMapped ? 'bg-secondary' : 'bg-primary'
         }`}
       >

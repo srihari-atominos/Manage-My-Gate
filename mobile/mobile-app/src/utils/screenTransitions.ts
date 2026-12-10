@@ -19,8 +19,10 @@ import { Platform } from 'react-native';
  * This mimics the premium feel of iOS native navigation but works cross-platform.
  */
 export const premiumScreenTransition: any = Platform.select({
+  // Short push/pop (forward and back) so navigation feels immediate; swipe-back still works.
   ios: {
-    animation: 'default',
+    animation: 'simple_push',
+    animationDuration: 170,
     gestureEnabled: true,
     gestureDirection: 'horizontal',
     fullScreenGestureEnabled: true,
@@ -29,7 +31,7 @@ export const premiumScreenTransition: any = Platform.select({
     animation: 'slide_from_right',
     gestureEnabled: true,
     gestureDirection: 'horizontal',
-    animationDuration: 160,
+    animationDuration: 140,
   },
   web: {
     animation: 'fade',

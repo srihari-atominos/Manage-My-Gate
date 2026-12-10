@@ -127,7 +127,7 @@ export default function OtpScreen() {
                 <TextInput
                   testID="otp-code-input"
                   placeholder="123456"
-                  placeholderTextColor={colors.subtle}
+                  placeholderTextColor={colors.mutedForeground}
                   onFocus={() => setCodeFocused(true)}
                   onBlur={() => {
                     setCodeFocused(false);
@@ -159,7 +159,7 @@ export default function OtpScreen() {
               )}
             />
             {errors.code && (
-              <Text className="ms-1 mt-1.5 text-2xs font-semibold text-danger">{errors.code.message}</Text>
+              <Text className="ms-1 mt-2 text-2xs font-semibold text-danger">{errors.code.message}</Text>
             )}
           </View>
 
@@ -167,7 +167,7 @@ export default function OtpScreen() {
             <View
               testID="otp-error"
               accessibilityRole="alert"
-              className="flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3 py-2.5"
+              className="flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft px-3 py-3"
             >
               <Shield size={16} color={colors.danger} />
               <Text className="flex-1 text-xs font-semibold text-danger">{error}</Text>

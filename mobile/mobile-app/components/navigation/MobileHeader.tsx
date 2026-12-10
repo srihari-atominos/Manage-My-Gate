@@ -9,7 +9,8 @@ import { useColorScheme } from 'nativewind';
 import storage from '../../src/utils/storage';
 import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { useSelector } from 'react-redux';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { RoleSwitchModal } from './RoleSwitchModal';
 import { VillaSwitchModal } from './VillaSwitchModal';
 import { OrgSwitchModal } from './OrgSwitchModal';
@@ -228,11 +229,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   // Small phones: drop the leading pill icons so unit and community names keep their room.
   const { isCompact } = useResponsive();
   const pillClass = cn(
-    'min-h-touch flex-row items-center gap-1.5 rounded-full bg-card shadow-sm',
-    isCompact ? 'px-2.5' : 'px-3'
+    'min-h-touch flex-row items-center gap-2 rounded-full bg-card shadow-sm',
+    isCompact ? 'px-3' : 'px-3'
   );
   const iconButtonClass =
-    'h-touch w-touch items-center justify-center rounded-full bg-card shadow-sm';
+    'size-10 items-center justify-center rounded-full bg-card shadow-sm';
 
   const villaPillContent = (
     <>
@@ -253,7 +254,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
         )}
       >
         {/* Left Section: Community & Villa Context Switchers */}
-        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2">
           {/* Villa / Unit Switcher Pill (Resident roles only) */}
           {hasUnit && activeVilla ? (
             hasMultipleUnits ? (
@@ -298,11 +299,12 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
         </View>
 
         {/* Right Section: Theme Toggle, AI, Notification Bell & Profile Avatar */}
-        <View className="shrink-0 flex-row items-center gap-1.5">
+        <View className="shrink-0 flex-row items-center gap-2">
           {/* Theme Shift Toggle Icon Button */}
           <PressableScale
             onPress={toggleTheme}
-            scaleTo={0.9}
+            scaleTo={0.88}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel="Toggle Light and Dark Theme"
           >
@@ -314,7 +316,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           {/* Notification Bell Icon Button */}
           <PressableScale
             onPress={handleBellPress}
-            scaleTo={0.9}
+            scaleTo={0.88}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel="Notifications"
           >
@@ -339,13 +342,15 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               blurActiveElement();
               router.navigate('/(resident)/profile' as any);
             }}
-            scaleTo={0.9}
+            scaleTo={0.88}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel={t('profile', 'Profile')}
           >
             <View className={cn(iconButtonClass, 'overflow-hidden')}>
               {resolvedAvatarUrl && !imageError ? (
                 <Image
+                  accessible={false}
                   source={{ uri: resolvedAvatarUrl }}
                   className="size-full rounded-full"
                   onError={() => setImageError(true)}

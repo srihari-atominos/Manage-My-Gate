@@ -6,6 +6,7 @@ import { CameraOff, RefreshCcw, SwitchCamera, X, Check, Camera } from 'lucide-re
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/src/utils/i18n';
+import { brand } from '@/lib/theme/tokens';
 import type { VisitorPhotoFile } from './VisitorPhotoCapture';
 
 interface VisitorCameraCaptureModalProps {
@@ -125,7 +126,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
             {t('visitor_camera_perm_hint', 'Allow camera access to capture visitor photos directly at the gate console.')}
           </Text>
           <Button variant="default" size="sm" onPress={requestPermission} className="mt-2 bg-primary">
-            <Text className="text-white font-bold text-xs">{t('grant_permission', 'Grant Permission')}</Text>
+            <Text className="text-primary-foreground font-bold text-xs">{t('grant_permission', 'Grant Permission')}</Text>
           </Button>
         </View>
       );
@@ -134,7 +135,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
     if (preview) {
       return (
         <View className="flex-1 bg-black">
-          <Image source={{ uri: preview.uri }} style={{ flex: 1 }} resizeMode="contain" />
+          <Image accessible accessibilityLabel="Captured visitor photo" source={{ uri: preview.uri }} style={{ flex: 1 }} resizeMode="contain" />
         </View>
       );
     }
@@ -188,7 +189,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel={t('close', 'Close')}
-            className="h-10 w-10 rounded-full bg-white/20 items-center justify-center active:bg-white/30"
+            className="h-11 w-11 rounded-full bg-white/20 items-center justify-center active:bg-white/30 min-h-[44px] min-w-[44px]"
           >
             <X size={20} color="#ffffff" />
           </Pressable>
@@ -205,7 +206,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
               }}
               accessibilityRole="button"
               accessibilityLabel={t('switch_camera', 'Switch camera')}
-              className="h-10 w-10 rounded-full bg-white/20 items-center justify-center active:bg-white/30"
+              className="h-11 w-11 rounded-full bg-white/20 items-center justify-center active:bg-white/30 min-h-[44px] min-w-[44px]"
             >
               <SwitchCamera size={20} color="#ffffff" />
             </Pressable>
@@ -219,7 +220,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
 
         {/* Error Feedback */}
         {error ? (
-          <View className="absolute bottom-24 inset-x-4 bg-red-600/90 rounded-xl p-2.5 z-20 items-center">
+          <View className="absolute bottom-24 inset-x-4 bg-red-600/90 rounded-xl p-3 z-20 items-center">
             <Text className="text-white text-xs font-semibold">{error}</Text>
           </View>
         ) : null}
@@ -247,11 +248,11 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
                 className="flex-1 h-12 rounded-xl bg-primary items-center justify-center flex-row gap-2 ms-2 active:opacity-90"
               >
                 {saving ? (
-                  <ActivityIndicator color="#ffffff" size="small" />
+                  <ActivityIndicator color={brand.navy} size="small" />
                 ) : (
                   <>
-                    <Check size={18} color="#ffffff" />
-                    <Text className="text-white font-bold text-sm">{t('use_photo', 'Use Photo')}</Text>
+                    <Check size={18} color={brand.navy} />
+                    <Text className="text-primary-foreground font-bold text-sm">{t('use_photo', 'Use Photo')}</Text>
                   </>
                 )}
               </Pressable>

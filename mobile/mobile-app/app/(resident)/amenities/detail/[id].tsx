@@ -5,7 +5,8 @@
  */
 
 import React, { useEffect } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useResidentAmenities } from '@/src/features/amenities/hooks/useResidentAmenities';

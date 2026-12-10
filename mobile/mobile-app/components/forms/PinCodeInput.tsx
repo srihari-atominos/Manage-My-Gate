@@ -66,7 +66,7 @@ export const PinCodeInput = ({
         </Text>
       )}
       <Pressable
-        className="flex-row justify-center gap-3"
+        className="flex-row justify-center gap-3 active:opacity-70"
         onPress={handlePress}
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -79,6 +79,7 @@ export const PinCodeInput = ({
           onChangeText={onValueChange}
           maxLength={length}
           keyboardType="number-pad"
+          accessibilityLabel={label || 'Verification code'}
           className="absolute h-0 w-0 opacity-0"
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}

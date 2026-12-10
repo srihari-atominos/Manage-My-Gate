@@ -93,7 +93,7 @@ export default function RoleBuilderScreen() {
             <Icon as={ShieldCheck} size={28} className="text-muted-foreground" />
           </View>
           <Text className="text-center text-lg font-bold tracking-tight text-foreground">Role Builder access is restricted</Text>
-          <Text className="mt-1.5 max-w-xs text-center text-xs font-medium text-muted-foreground">Your account needs the roles:read permission to view community roles.</Text>
+          <Text className="mt-2 max-w-xs text-center text-xs font-medium text-muted-foreground">Your account needs the roles:read permission to view community roles.</Text>
         </View>
       </ScreenShell>
     );
@@ -208,14 +208,14 @@ export default function RoleBuilderScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: isActive }}
                   hitSlop={{ top: 4, bottom: 4 }}
-                  className={`min-h-9 flex-row items-center gap-1.5 rounded-full px-4 shadow-xs ${
+                  className={`min-h-9 flex-row items-center gap-2 rounded-full px-4 shadow-xs ${
                     isActive ? 'bg-primary' : 'bg-card'
                   }`}
                 >
                   <Text className={`text-xs font-semibold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                     {tab.label}
                   </Text>
-                  <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
+                  <View className={`rounded-full px-2 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
                     <Text className={`text-2xs font-bold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                       {tab.count}
                     </Text>
@@ -362,6 +362,7 @@ export default function RoleBuilderScreen() {
               </Text>
 
               <TextInput
+                accessibilityLabel={"Page number"}
                 value={targetPageInput}
                 onChangeText={setTargetPageInput}
                 placeholder={`1 - ${totalPages}`}

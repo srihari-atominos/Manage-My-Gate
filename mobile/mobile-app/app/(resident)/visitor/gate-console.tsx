@@ -671,13 +671,13 @@ export default function GateConsoleScreen() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} />}
           >
             {statusMessage && (
-              <View className="flex-row items-center gap-3 rounded-2xl bg-primary/10 p-3.5">
+              <View className="flex-row items-center gap-3 rounded-2xl bg-primary/10 p-4">
                 <CheckCircle2 size={18} color={colors.primaryInk} />
                 <Text className="flex-1 text-xs font-semibold text-foreground">{statusMessage}</Text>
               </View>
             )}
             {/* Verification panel with integrated minimized barcode scanner */}
-            <EnterView index={1} className="gap-4 overflow-hidden rounded-3xl bg-card p-4 shadow-sm">
+            <EnterView index={1} className="gap-4 overflow-hidden rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
               <View className="flex-row items-center justify-between gap-3">
                 <View className="min-w-0 flex-1 flex-row items-center gap-3">
                   <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-soft">
@@ -689,9 +689,10 @@ export default function GateConsoleScreen() {
                 </View>
 
                 {/* Top Controls: Light / Torch, Minimize/Expand, Fullscreen */}
-                <View className="flex-row items-center gap-1.5">
+                <View className="flex-row items-center gap-2">
                   {cameraPermission?.granted && !isScannerMinimized && (
                     <TouchableOpacity
+                      accessibilityState={{ selected: !!(inlineTorchOn) }}
                       onPress={() => setInlineTorchOn((prev) => !prev)}
                       hitSlop={4}
                       className={`h-10 w-10 items-center justify-center rounded-full ${
@@ -774,7 +775,7 @@ export default function GateConsoleScreen() {
                 <TouchableOpacity
                   onPress={() => setIsScannerMinimized(false)}
                   accessibilityRole="button"
-                  className="min-h-touch flex-row items-center justify-between gap-3 rounded-full bg-muted px-4 py-2.5"
+                  className="min-h-touch flex-row items-center justify-between gap-3 rounded-full bg-muted px-4 py-3"
                 >
                   <View className="min-w-0 flex-1 flex-row items-center gap-2">
                     <Barcode size={16} color={colors.success} />
@@ -788,6 +789,7 @@ export default function GateConsoleScreen() {
               <View className="flex-row items-center gap-2">
                 <View className="flex-1">
                   <TextInput
+                    accessibilityLabel={t('enter_6_digit_pin_plate_or_name', 'Enter 6-digit PIN, Plate, or Name...')}
                     value={passCode}
                     onChangeText={setPassCode}
                     placeholder={t('enter_6_digit_pin_plate_or_name', 'Enter 6-digit PIN, Plate, or Name...')}

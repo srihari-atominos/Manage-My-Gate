@@ -66,7 +66,7 @@ export const CommunityEngagementTypeSheet: React.FC<CommunityEngagementTypeSheet
               }}
               activeOpacity={0.7}
               className={cn(
-                'flex-row items-center gap-3.5 rounded-2xl border p-4',
+                'flex-row items-center gap-4 rounded-2xl border p-4',
                 isSelected
                   ? 'border-primary bg-primary/10'
                   : 'border-border/60 bg-card active:bg-muted'

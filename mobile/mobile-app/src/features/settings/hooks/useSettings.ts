@@ -26,6 +26,45 @@ export interface AppPreferences {
 let globalThemeMode: ThemeMode = 'light';
 const themeListeners = new Set<(mode: ThemeMode) => void>();
 
+
+let restorePromise: Promise<void> | null = null;
+let globalRestoredPrefs: Partial<AppPreferences> = {};
+
+const PREFERENCE_KEYS: (keyof AppPreferences)[] = [
+  'gateAlerts',
+  'maintenanceNotices',
+  'communityPolls',
+  'emergencyBroadcasts',
+  'biometricUnlock',
+  'requireGateApprovalPin',
+];
+
+async function restoreSettingsOnce(): Promise<void> {
+  try {
+    const savedTheme = await storage.getItem('theme_preference');
+    globalThemeMode =
+      savedTheme === 'dark' || savedTheme === 'light' || savedTheme === 'system'
+        ? (savedTheme as ThemeMode)
+        : 'light';
+
+    const restored: Partial<AppPreferences> = {};
+    for (const key of PREFERENCE_KEYS) {
+      const val = await storage.getItem(`setting_${key}`);
+      if (val !== null && val !== undefined) {
+        try {
+          restored[key] = JSON.parse(val);
+        } catch {
+          restored[key] = val === 'true';
+        }
+      }
+    }
+    globalRestoredPrefs = restored;
+    await i18n.initLanguage();
+  } catch (err) {
+    console.warn('Failed to restore settings:', err);
+  }
+}
+
 export const useSettings = () => {
   const { user } = useAuth();
   const userId = user?.id || (user as any)?._id;
@@ -56,59 +95,24 @@ export const useSettings = () => {
     requireGateApprovalPin: false,
   });
 
-  // Restore saved theme mode, language & preferences on mount
+  // Restore saved theme mode, language & preferences. This is shared by every screen that calls
+  // useSettings (the header, Settings, ...), so it runs once per app session. Re-running it on
+  // every mount re-applied the colour scheme and re-initialised the language on each tab switch,
+  // which forced a full re-render and made theme changes glitch. The root layout owns applying
+  // the saved colour scheme at startup; here we only mirror it into local state.
   useEffect(() => {
-    const restoreSettings = async () => {
-      try {
-        const savedTheme = await storage.getItem('theme_preference');
-        if (savedTheme === 'dark' || savedTheme === 'light') {
-          globalThemeMode = savedTheme as ThemeMode;
-          setThemeModeState(savedTheme as ThemeMode);
-          setColorScheme(savedTheme as 'light' | 'dark');
-        } else if (savedTheme === 'system') {
-          globalThemeMode = 'system';
-          setThemeModeState('system');
-          setColorScheme('system');
-        } else {
-          // Default to system theme on fresh install
-          globalThemeMode = 'system';
-          setThemeModeState('system');
-          setColorScheme('system');
-          await storage.setItem('theme_preference', 'system');
-        }
-
-        const preferenceKeys: (keyof AppPreferences)[] = [
-          'gateAlerts',
-          'maintenanceNotices',
-          'communityPolls',
-          'emergencyBroadcasts',
-          'biometricUnlock',
-          'requireGateApprovalPin',
-        ];
-
-        const restoredPrefs: Partial<AppPreferences> = {};
-        for (const key of preferenceKeys) {
-          const val = await storage.getItem(`setting_${key}`);
-          if (val !== null && val !== undefined) {
-            try {
-              restoredPrefs[key] = JSON.parse(val);
-            } catch {
-              restoredPrefs[key] = val === 'true';
-            }
-          }
-        }
-
-        if (Object.keys(restoredPrefs).length > 0) {
-          setPreferences((prev) => ({ ...prev, ...restoredPrefs }));
-        }
-
-        await i18n.initLanguage();
-      } catch (err) {
-        console.warn('Failed to restore settings:', err);
+    let active = true;
+    if (!restorePromise) restorePromise = restoreSettingsOnce();
+    restorePromise.then(() => {
+      if (!active) return;
+      setThemeModeState(globalThemeMode);
+      if (Object.keys(globalRestoredPrefs).length > 0) {
+        setPreferences((prev) => ({ ...prev, ...globalRestoredPrefs }));
       }
+    });
+    return () => {
+      active = false;
     };
-    restoreSettings();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setThemeMode = useCallback(

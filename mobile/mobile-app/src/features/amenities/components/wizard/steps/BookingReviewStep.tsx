@@ -133,7 +133,7 @@ export function BookingReviewStep({
           </View>
         </View>
       ) : (
-        <View className="p-3.5 rounded-2xl bg-success-soft border border-success/20 flex-row items-center gap-2.5">
+        <View className="p-4 rounded-2xl bg-success-soft border border-success/20 flex-row items-center gap-3">
           <ShieldCheck size={18} className="text-success" />
           <Text className="text-xs text-success font-medium flex-1">
             Instant Confirmation: Your booking will be automatically confirmed upon successful hold.

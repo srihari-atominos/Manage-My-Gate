@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView, Share, Platform, Alert, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { Text } from '@/components/ui/text';
@@ -72,6 +72,7 @@ const ActionRow = ({
   const resolvedIconTone = tone ?? iconTone;
   return (
     <Pressable
+      accessibilityState={{ selected: tone === 'success' }}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -411,7 +412,7 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
                         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
 
                         return (
-                          <View key={opt._id || idx} className="gap-1.5">
+                          <View key={opt._id || idx} className="gap-2">
                             <View className="flex-row items-center justify-between gap-2">
                               <Text className="min-w-0 flex-1 text-xs font-medium text-foreground">
                                 {translateText(opt.text)}
@@ -466,7 +467,7 @@ export const EngagementActionsBottomSheet: React.FC<EngagementActionsBottomSheet
             )}
 
             {/* MANAGEMENT Section */}
-            <View className="gap-2.5">
+            <View className="gap-3">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 {t('management')}
               </Text>

@@ -78,7 +78,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
         {error && (
           <View
             accessibilityRole="alert"
-            className="mx-4 mt-3 flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft py-1 pl-3.5 pr-1"
+            className="mx-4 mt-3 flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft py-1 pl-4 pr-1"
           >
             <Text className="min-w-0 flex-1 text-xs font-medium text-danger">
               {error}
@@ -98,6 +98,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
         <View className="px-4 pb-2 pt-4">
           {/* Search bar */}
           <TextInput
+            accessibilityLabel={"Search by staff name, role, unit..."}
             placeholder="Search by staff name, role, unit..."
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -174,7 +175,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
                     accessibilityState={{ selected: isSelected }}
                     hitSlop={4}
                     className={cn(
-                      'min-h-9 flex-row items-center gap-1.5 rounded-full px-4 active:opacity-80',
+                      'min-h-9 flex-row items-center gap-2 rounded-full px-4 active:opacity-80',
                       isSelected ? 'bg-primary' : 'bg-card'
                     )}
                   >
@@ -216,7 +217,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
           </EnterView>
 
           {filteredAssociations.length === 0 ? (
-            <EnterView index={1} className="rounded-3xl bg-card p-4 shadow-sm">
+            <EnterView index={1} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <EmptyState
               icon={UsersRound}
               title={

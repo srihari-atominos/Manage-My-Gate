@@ -55,12 +55,12 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
   return (
     <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Facility Selection */}
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-bold text-foreground">
           Target Facility *
         </Text>
         {isEditing || selectedAmenity ? (
-          <View className="p-3 bg-muted rounded-2xl flex-row items-center gap-2.5">
+          <View className="p-3 bg-muted rounded-2xl flex-row items-center gap-3">
             <Building2 size={18} className="text-primary" />
             <View className="flex-1">
               <Text className="text-sm font-bold text-foreground">
@@ -92,6 +92,8 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
             const IconComponent = typeItem.icon;
             return (
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityState={{ selected: !!isSelected }}
                 key={typeItem.value}
                 onPress={() => onSelectType(typeItem.value)}
                 activeOpacity={0.7}
@@ -99,7 +101,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-card border-border/60'
-                }`}
+                } min-h-[44px]`}
               >
                 <IconComponent size={14} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                 <Text

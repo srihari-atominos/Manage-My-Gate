@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { View, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -77,13 +77,13 @@ export function FinancialHistoryDetailModal({
           >
             {item.isCredit ? '+' : ''}₹{absAmount.toLocaleString('en-IN')}
           </Text>
-          <View className="mt-2.5">
+          <View className="mt-3">
             <StatusBadge label={statusLabel} variant={statusVariant} dot />
           </View>
         </View>
 
         {/* Domain-Specific Details Grid */}
-        <View className="bg-card shadow-xs rounded-2xl p-4 gap-3 mb-4">
+        <View className="bg-card border border-border/60 shadow-xs rounded-2xl p-4 gap-3 mb-4">
           {/* Common Date Row */}
           <View className="flex-row justify-between items-center pb-2 border-b border-border gap-2">
             <Text className="text-xs text-muted-foreground shrink-0">{t('date_and_time', 'Date & Time')}</Text>
@@ -133,7 +133,7 @@ export function FinancialHistoryDetailModal({
               )}
 
               {item.status === 'VERIFICATION_PENDING' ? (
-                <View className="mt-2 p-2.5 rounded-xl bg-warning-soft border border-warning/20">
+                <View className="mt-2 p-3 rounded-xl bg-warning-soft border border-warning/20">
                   <Text className="text-xs text-warning font-medium">
                     {t('offline_payment_submitted_pending', 'Offline payment submitted. Pending management verification.')}
                   </Text>
@@ -189,7 +189,7 @@ export function FinancialHistoryDetailModal({
               )}
 
               {item.paymentMethod === 'PAY_AT_GATE' && item.paymentStatus === 'PENDING' ? (
-                <View className="mt-2 p-2.5 rounded-xl bg-warning-soft border border-warning/20">
+                <View className="mt-2 p-3 rounded-xl bg-warning-soft border border-warning/20">
                   <Text className="text-xs text-warning font-medium">
                     {t('cash_collection_pending_notice', 'Cash collection pending. Present your access pass at the gate or counter to pay.')}
                   </Text>
@@ -253,7 +253,7 @@ export function FinancialHistoryDetailModal({
         </View>
 
         {/* Action Buttons */}
-        <View className="gap-2.5">
+        <View className="gap-3">
           {item.type === 'INVOICE' && (
             <Button
               variant="default"

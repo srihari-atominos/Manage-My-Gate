@@ -1,5 +1,6 @@
 import React from 'react';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { VisitorPassWizard } from '@/src/features/visitor/components/wizard/VisitorPassWizard';

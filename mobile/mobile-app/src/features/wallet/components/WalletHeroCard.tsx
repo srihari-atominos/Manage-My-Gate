@@ -41,7 +41,7 @@ export function WalletHeroCard({
         </Text>
 
         {isVerified ? (
-          <View className="flex-row items-center bg-navy-foreground/10 px-2.5 py-1 rounded-full ms-2">
+          <View className="flex-row items-center bg-navy-foreground/10 px-3 py-1 rounded-full ms-2">
             <Icon as={ShieldCheck} size={12} className="text-navy-foreground me-1 shrink-0" />
             <Text className="text-2xs font-semibold text-navy-foreground">Verified Ledger</Text>
           </View>

@@ -61,7 +61,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
         />
 
         {/* Options */}
-        <ScrollView className="max-h-[55vh]" contentContainerClassName="gap-2.5 pb-2" showsVerticalScrollIndicator={false}>
+        <ScrollView className="max-h-[55vh]" contentContainerClassName="gap-3 pb-2" showsVerticalScrollIndicator={false}>
           <TouchableOpacity
             onPress={() => {
               onSelectVilla(undefined, 'All Villas', undefined, undefined);
@@ -148,8 +148,8 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
 
                 {/* Residents Sub-List */}
                 {isExpanded && villa.residents.length > 0 && (
-                  <View className="gap-1.5 border-t border-border bg-muted p-2.5">
-                    <Text className="px-1.5 pt-0.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+                  <View className="gap-2 border-t border-border bg-muted p-3">
+                    <Text className="px-2 pt-0.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                       Select Specific Resident Host:
                     </Text>
                     {villa.residents.map((resident) => {
@@ -173,7 +173,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                             isResSelected ? 'bg-primary/10' : 'bg-card'
                           }`}
                         >
-                          <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+                          <View className="flex-1 min-w-0 flex-row items-center gap-3">
                             <View className="h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
                               <User size={16} className="text-primary" />
                             </View>

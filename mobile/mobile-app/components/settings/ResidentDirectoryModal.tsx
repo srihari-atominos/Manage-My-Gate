@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Modal, Pressable, ScrollView, Image, Alert, Linking, KeyboardAvoidingView, Platform } from 'react-native';
 import { X, Users, User as UserIcon, MessageCircle, Send, Phone, MessageSquare } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
@@ -153,7 +154,7 @@ export const ResidentDirectoryModal = ({
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
-          <Pressable className="absolute inset-0" onPress={onClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={onClose} />
 
           <View className="overflow-hidden rounded-t-3xl bg-popover shadow-2xl" style={[sheetFrame, { maxHeight: '92%' }]}>
           {/* Grab Handle */}
@@ -213,7 +214,7 @@ export const ResidentDirectoryModal = ({
                     hitSlop={{ top: 4, bottom: 4 }}
                     className={`min-h-9 flex-1 items-center justify-center rounded-full ${
                       isActive ? 'bg-primary' : ''
-                    }`}
+                    } active:opacity-70`}
                   >
                     <Text
                       className={`text-xs ${
@@ -239,7 +240,7 @@ export const ResidentDirectoryModal = ({
                 filteredNeighbors.map((item) => (
                   <View
                     key={item.id}
-                    className="mb-3 overflow-hidden rounded-2xl bg-card shadow-xs"
+                    className="mb-3 overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs"
                   >
                     {/* Profile Row */}
                     <Pressable
@@ -249,7 +250,7 @@ export const ResidentDirectoryModal = ({
                     >
                       <View className="h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
                         {item.avatar ? (
-                          <Image source={{ uri: item.avatar }} className="h-full w-full" />
+                          <Image accessible={false} source={{ uri: getImageUrl(item.avatar) }} className="h-full w-full" />
                         ) : (
                           <UserIcon size={20} className="text-muted-foreground" />
                         )}
@@ -266,7 +267,7 @@ export const ResidentDirectoryModal = ({
                         onPress={() => setConnectNeighbor(item)}
                         hitSlop={{ top: 4, bottom: 4 }}
                         accessibilityRole="button"
-                        className="min-h-9 shrink-0 flex-row items-center gap-1.5 rounded-full bg-secondary px-3 active:opacity-80"
+                        className="min-h-9 shrink-0 flex-row items-center gap-2 rounded-full bg-secondary px-3 active:opacity-80"
                       >
                         <MessageCircle size={14} className="text-primary" />
                         <Text className="text-xs font-bold text-secondary-foreground">Connect</Text>
@@ -282,7 +283,7 @@ export const ResidentDirectoryModal = ({
                             onPress={() => setSearchQuery(interest.name)}
                             hitSlop={{ top: 6, bottom: 6 }}
                             accessibilityRole="button"
-                            className="min-h-8 flex-row items-center gap-1 rounded-full bg-muted px-2.5 active:opacity-70"
+                            className="min-h-8 flex-row items-center gap-1 rounded-full bg-muted px-3 active:opacity-70"
                           >
                             <Text className="text-2xs">{interest.emoji}</Text>
                             <Text className="text-2xs font-semibold text-muted-foreground">
@@ -300,7 +301,7 @@ export const ResidentDirectoryModal = ({
                     <Users size={28} className="text-primary" />
                   </View>
                   <Text className="text-center text-lg font-bold tracking-tight text-foreground">No neighbors found</Text>
-                  <Text className="mt-1.5 text-center text-sm font-medium text-muted-foreground">
+                  <Text className="mt-2 text-center text-sm font-medium text-muted-foreground">
                     Try adjusting your search or filter.
                   </Text>
                 </View>
@@ -312,7 +313,7 @@ export const ResidentDirectoryModal = ({
         {/* Connect / Communicate Overlay */}
         {connectNeighbor ? (
           <View className="absolute inset-0 z-50 justify-end" style={{ backgroundColor: colors.overlay }}>
-            <Pressable className="absolute inset-0" onPress={() => setConnectNeighbor(null)} />
+            <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={() => setConnectNeighbor(null)} />
             <View className="overflow-hidden rounded-t-3xl bg-popover shadow-2xl" style={sheetFrame}>
               <SheetGrabHandle onClose={() => setConnectNeighbor(null)} />
 
@@ -356,7 +357,7 @@ export const ResidentDirectoryModal = ({
                           hitSlop={{ top: 4, bottom: 4 }}
                           accessibilityRole="button"
                           accessibilityState={{ selected: messageText === chip }}
-                          className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
+                          className={`min-h-[36px] justify-center rounded-full border px-4 ${
                             messageText === chip
                               ? 'border-primary bg-primary'
                               : 'border-border bg-card active:bg-muted'

@@ -229,7 +229,7 @@ export function StaffVendorDirectoryScreen() {
           </EnterView>
 
           {/* HORIZONTAL DEPARTMENT FILTER CHIPS */}
-          <View className="py-1.5">
+          <View className="py-2">
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -267,7 +267,7 @@ export function StaffVendorDirectoryScreen() {
           {/* STAFF & VENDORS LIST FEED */}
           <EnterView index={2} className="px-4 tablet:px-6 pt-1">
             {filteredTechnicians.length === 0 ? (
-              <View className="mt-3 rounded-3xl bg-card p-4 shadow-sm">
+              <View className="mt-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
                 <EmptyState
                   icon={Users}
                   title="No Staff Found"
@@ -281,7 +281,7 @@ export function StaffVendorDirectoryScreen() {
                 const isBusy = (tech.activeJobsCount || 0) > 0;
 
                 return (
-                  <View key={tech._id} className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+                  <View key={tech._id} className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
                     {/* Header Row: Avatar, Name, Specialization & Badges */}
                     <View className="flex-row items-center gap-3">
                       <View
@@ -325,7 +325,7 @@ export function StaffVendorDirectoryScreen() {
                       </View>
 
                       {/* QUICK ACTION BUTTONS (CALL, WHATSAPP, EDIT, DELETE) */}
-                      <View className="shrink-0 flex-row items-center gap-1.5">
+                      <View className="shrink-0 flex-row items-center gap-2">
                         <PressableScale
                           scaleTo={0.9}
                           onPress={() => handleCall(tech.phone)}

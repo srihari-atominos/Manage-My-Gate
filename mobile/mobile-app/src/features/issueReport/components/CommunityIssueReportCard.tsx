@@ -43,7 +43,7 @@ export function CommunityIssueReportCard({ report, onPress }: CommunityIssueRepo
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${reportNumber}: ${title}`}
-      className="rounded-2xl bg-card p-4 shadow-xs"
+      className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
     >
       {/* Header Row: type icon, title, report # */}
       <View className="flex-row items-start gap-3">
@@ -81,14 +81,14 @@ export function CommunityIssueReportCard({ report, onPress }: CommunityIssueRepo
 
       {/* Footer Info: Reporter & Submitted Timestamp */}
       <View className="mt-3 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/60 pt-3">
-        <View className="min-w-[96px] flex-1 flex-row items-center gap-1.5">
+        <View className="min-w-[96px] flex-1 flex-row items-center gap-2">
           <Icon as={User} size={14} className="shrink-0 text-muted-foreground" />
           <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
             {reporterName}
           </Text>
         </View>
 
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <Icon as={Calendar} size={14} className="text-muted-foreground" />
           <Text className="text-2xs font-medium text-muted-foreground">{formattedDate}</Text>
         </View>

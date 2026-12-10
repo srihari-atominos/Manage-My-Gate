@@ -52,7 +52,7 @@ export const GroupVisitDetailsStep: React.FC<GroupVisitDetailsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Event / Group Title"
           placeholder="e.g. Housewarming Party, Team Lunch"

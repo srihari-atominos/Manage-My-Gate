@@ -47,7 +47,7 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
       </View>
 
       {/* Stock Quantity Counter */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Wrench size={20} className="text-primary" />
@@ -69,7 +69,7 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
               onPress={decrementStock}
               accessibilityRole="button"
               accessibilityLabel="Decrease available quantity"
-              className="h-11 w-11 rounded-xl bg-card border border-border items-center justify-center active:bg-muted"
+              className="h-11 w-11 rounded-xl bg-card border border-border/60 items-center justify-center active:bg-muted"
             >
               <Minus size={16} className="text-foreground" />
             </TouchableOpacity>
@@ -91,7 +91,7 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
       </View>
 
       {/* Max Loan Duration Chips */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Clock size={20} className="text-primary" />
@@ -122,7 +122,7 @@ export const InventoryToolsConfigStep: React.FC<InventoryToolsConfigStepProps> =
       </View>
 
       {/* Return Inspection Requirement */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-2">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-2">
         <ToggleSwitch
           label="Mandatory Return Inspection"
           description="Security guard or staff must sign off on tool condition before closing booking"

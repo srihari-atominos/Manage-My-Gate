@@ -179,7 +179,7 @@ export function CreatePollModal({
 
         {/* Options List */}
         <View className="mb-4">
-          <View className="mb-1.5 flex-row items-center justify-between gap-2">
+          <View className="mb-2 flex-row items-center justify-between gap-2">
             <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
               {t('poll_options', 'Poll Options')} (2 to 10) *
             </Text>
@@ -187,7 +187,7 @@ export function CreatePollModal({
               <TouchableOpacity
                 onPress={handleAddOption}
                 hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
-                className="shrink-0 flex-row items-center gap-1"
+                className="shrink-0 flex-row items-center gap-1 min-h-[44px]"
                 accessibilityRole="button"
                 accessibilityLabel="Add Option"
               >
@@ -202,6 +202,7 @@ export function CreatePollModal({
               <View key={index} className="flex-row items-center gap-2">
                 <View className="flex-1">
                   <TextInput
+                    accessibilityLabel={`${t('option', 'Option')} ${index + 1}`}
                     placeholder={`${t('option', 'Option')} ${index + 1}`}
                     value={opt}
                     onChangeText={(t) => handleOptionChange(t, index)}
@@ -282,7 +283,7 @@ export function CreatePollModal({
           activeOpacity={0.7}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: isAnonymous }}
-          className="mb-5 min-h-touch flex-row items-center justify-between gap-3 rounded-xl border border-input bg-card p-3.5"
+          className="mb-5 min-h-touch flex-row items-center justify-between gap-3 rounded-xl border border-input bg-card p-4"
         >
           <View className="min-w-0 flex-1">
             <Text className="text-sm font-semibold text-foreground">{t('anonymous_ballot', 'Anonymous Ballot')}</Text>

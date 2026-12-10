@@ -74,12 +74,12 @@
   :root {
     /* Canvas & surfaces */
     --background: 0 0% 100%;            /* #FFFFFF white canvas */
-    --foreground: 219 54% 14%;          /* #101D35 navy ink */
+    --foreground: 220 32% 15%;          /* #172033 primary text */
     --card: 0 0% 100%;                  /* #FFFFFF primary surface */
-    --card-foreground: 219 54% 14%;
+    --card-foreground: 220 32% 15%;
     --popover: 0 0% 100%;               /* sheets, menus, dialogs */
-    --popover-foreground: 219 54% 14%;
-    --surface-sunken: 18 60% 96%;       /* #FBF0EB wells, input fills, track backgrounds */
+    --popover-foreground: 220 32% 15%;
+    --surface-sunken: 20 100% 97%;      /* #FFF7F4 wells, input fills, track backgrounds */
 
     /* Brand */
     --primary: 28 100% 57%;             /* #FF8A24 brand orange */
@@ -91,27 +91,28 @@
     --navy-foreground: 0 0% 100%;
 
     /* Neutrals */
-    --secondary: 20 100% 95%;           /* #FFEFE6 warm tint */
+    --secondary: 20 100% 97%;           /* #FFF7F4 secondary background */
     --secondary-foreground: 216 54% 20%;
-    --muted: 20 40% 94%;                /* #F6EEEA */
-    --muted-foreground: 219 14% 40%;    /* #586174 secondary text, 5.6:1 on canvas */
+    --muted: 220 20% 96%;               /* #F5F7FA */
+    --muted-foreground: 218 12% 43%;    /* #606B7B secondary text, 5.4:1 on canvas, 4.5:1+ on tints */
     --accent: 216 54% 20%;              /* #172B4D */
     --accent-foreground: 0 0% 100%;
-    --border: 22 38% 90%;               /* #EFE3DC hairline */
-    --input: 23 30% 86%;                /* #E6DAD1 control outline */
+    --border: 216 20% 93%;              /* #ECEFF3 cool hairline */
+    --input: 216 18% 87%;               /* #DDE2EA control outline */
     --ring: 28 100% 57%;
 
     /* Semantic */
-    --destructive: 4 74% 49%;           /* #D92D20 */
+    --destructive: 0 65% 47%;           /* #C62A2A 5.6:1 with white */
     --destructive-foreground: 0 0% 100%;
-    --success: 152 69% 31%;             /* #198754-ish, readable as text */
-    --success-soft: 146 55% 93%;
-    --warning: 32 95% 37%;              /* #B86A05 */
-    --warning-soft: 42 100% 91%;
+    --success: 155 80% 27%;             /* #0E7C50 5.2:1 with white */
+    --success-soft: 155 70% 94%;
+    --warning: 36 78% 56%;              /* #E9A23B fills only */
+    --warning-ink: 32 90% 31%;          /* #965508 amber that is readable as text */
+    --warning-soft: 40 100% 93%;
     --info: 214 72% 42%;                /* #1E5FB8 */
     --info-soft: 214 90% 94%;
-    --danger: 4 74% 49%;
-    --danger-soft: 4 86% 95%;
+    --danger: 0 65% 47%;                /* #C62A2A */
+    --danger-soft: 0 80% 95%;
 
     --radius: 1rem;                     /* 16px base; see borderRadius scale */
 
@@ -149,15 +150,16 @@
     --input: 221 28% 30%;
     --ring: 28 100% 60%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 72% 48%;           /* fill: 5:1 with white */
     --destructive-foreground: 0 0% 100%;
     --success: 152 60% 55%;
     --success-soft: 152 45% 16%;
     --warning: 38 95% 60%;
+    --warning-ink: 38 95% 60%;
     --warning-soft: 34 60% 16%;
     --info: 214 90% 68%;
     --info-soft: 216 50% 20%;
-    --danger: 0 90% 70%;
+    --danger: 0 90% 72%;
     --danger-soft: 0 45% 18%;
 
     --chart-1: 28 100% 60%;

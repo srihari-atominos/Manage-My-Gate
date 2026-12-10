@@ -74,7 +74,7 @@ export const AssessmentReviewStep: React.FC<AssessmentReviewStepProps> = ({
 
   return (
     <View className="gap-4">
-      <View className="flex-row items-center gap-2.5 rounded-2xl bg-success-soft p-3">
+      <View className="flex-row items-center gap-3 rounded-2xl bg-success-soft p-3">
         <Icon as={ShieldCheck} size={16} className="shrink-0 text-success" />
         <Text className="flex-1 text-xs font-semibold text-foreground">
           Review your assessment calculation rules and target scope before creating.

@@ -38,7 +38,7 @@ export const TechnicianRosterCard: React.FC<TechnicianRosterCardProps> = ({
     >
       {/* Rating, call and assign actions */}
       <View className="mt-3 flex-row items-center justify-between gap-2 border-t border-border/60 pt-3">
-        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2">
           <Icon as={Star} size={14} color={colors.warning} fill={colors.warning} />
           <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
             {tech.rating} ★ Rating

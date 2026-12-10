@@ -8,7 +8,7 @@ import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { EnterView } from '@/lib/theme';
 import React from 'react';
 import { View, ScrollView, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { formatBookingWindow } from '../../utils/amenityStateHelpers';
 import { AmenityFacility } from '../../types/amenityDomain.types';

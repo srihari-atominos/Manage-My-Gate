@@ -1,4 +1,5 @@
 import React from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image, Pressable } from 'react-native';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -105,7 +106,8 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
         <View className="h-44 w-full relative bg-muted overflow-hidden">
           {imageUrl ? (
             <Image
-              source={{ uri: imageUrl }}
+              accessible={false}
+              source={{ uri: getImageUrl(imageUrl) }}
               className="w-full h-full"
               resizeMode="cover"
             />
@@ -118,7 +120,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           {/* Top Badges Row */}
           <View className="absolute top-3 inset-x-3 flex-row justify-between items-center gap-2 z-10">
             {/* Canonical Archetype Pill */}
-            <View className="flex-1 min-w-0 bg-navy/70 px-3 py-1 rounded-full flex-row items-center gap-1.5 shadow-xs">
+            <View className="flex-1 min-w-0 bg-navy/70 px-3 py-1 rounded-full flex-row items-center gap-2">
               {renderArchetypeIcon()}
               <Text className="flex-1 min-w-0 text-xs font-bold text-white uppercase tracking-wider" numberOfLines={1}>
                 {translateText(archetypeMeta.label)}
@@ -137,7 +139,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           {/* Facility Code Chip */}
           {item.code ? (
             <View className="absolute bottom-3 left-3 z-10">
-              <View className="bg-navy/70 px-2.5 py-1 rounded-lg shadow-xs">
+              <View className="bg-navy/70 px-3 py-1 rounded-lg">
                 <Text className="text-2xs font-mono font-bold text-white tracking-widest">
                   {item.code}
                 </Text>
@@ -147,7 +149,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
 
           {/* Bottom-Right Price Tag Pill on Image */}
           <View className="absolute bottom-3 right-3 z-10">
-            <View className="bg-card/95 px-3 py-1.5 rounded-xl border border-border/70 shadow-sm flex-row items-center gap-1">
+            <View className="bg-card px-3 py-2 rounded-xl border border-border/70 shadow-sm flex-row items-center gap-1">
               <Text className="text-2xs font-semibold text-muted-foreground">{t('fee', 'Fee')}:</Text>
               <Text className="text-xs font-extrabold text-primary-ink">
                 {pricingInfo.displayRate}
@@ -172,7 +174,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           </View>
 
           {/* Spec Chips Row */}
-          <View className="flex-row flex-wrap items-center gap-2 pt-2.5 border-t border-border/40">
+          <View className="flex-row flex-wrap items-center gap-2 pt-3 border-t border-border/40">
             {/* Archetype Short Pill */}
             <View className={cn('flex-row items-center gap-1 px-2 py-1 rounded-lg', archetypeMeta.badgeBg)}>
               <Text className={cn('text-2xs font-bold', archetypeMeta.badgeText)}>
@@ -181,7 +183,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             </View>
 
             {/* Capacity & Headcount */}
-            <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
+            <View className="flex-row items-center gap-2 bg-secondary/80 px-3 py-1 rounded-lg">
               <Users size={12} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-foreground">
                 {t('cap', 'Cap')}: {capacity} ({t('max', 'Max')}: {maxHeadcount})
@@ -189,7 +191,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             </View>
 
             {/* Hours */}
-            <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
+            <View className="flex-row items-center gap-2 bg-secondary/80 px-3 py-1 rounded-lg">
               <Clock size={12} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-foreground">
                 {openTime} - {closeTime}
@@ -197,7 +199,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             </View>
 
             {/* Duration */}
-            <View className="flex-row items-center gap-1.5 bg-secondary/80 px-2.5 py-1 rounded-lg">
+            <View className="flex-row items-center gap-2 bg-secondary/80 px-3 py-1 rounded-lg">
               <Timer size={12} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-foreground">
                 {item.pricingConfig?.type === 'DAILY' ? t('full_day', 'Full Day') : `${slotDuration}${t('mins_unit', 'm')}`}
@@ -224,7 +226,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant="edit"
           size="sm"
           onPress={() => onEdit(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5"
+          className="flex-1 flex-row items-center justify-center gap-2"
           accessibilityLabel={`Edit ${item.name}`}
         >
           <Edit2 size={14} className="text-success" />
@@ -235,7 +237,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant={isActive ? 'warning' : 'info'}
           size="sm"
           onPress={() => onToggleStatus(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5"
+          className="flex-1 flex-row items-center justify-center gap-2"
           accessibilityLabel={isActive ? `Deactivate ${item.name}` : `Activate ${item.name}`}
         >
           <Power size={14} className={isActive ? 'text-warning' : 'text-info'} />
@@ -246,7 +248,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant="destructive-outline"
           size="sm"
           onPress={() => onDelete(item)}
-          className="flex-1 flex-row items-center justify-center gap-1.5"
+          className="flex-1 flex-row items-center justify-center gap-2"
           accessibilityLabel={`Delete ${item.name}`}
         >
           <Trash2 size={14} className="text-danger" />

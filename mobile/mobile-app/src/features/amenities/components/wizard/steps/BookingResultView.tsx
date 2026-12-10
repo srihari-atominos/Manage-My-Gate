@@ -145,7 +145,7 @@ export function BookingResultView({
 
       {/* Access Pass QR Presentation (When Eligible & Returned) */}
       {isPassEligible && (primaryPass?.qrData || reservation._id) ? (
-        <View className="items-center gap-3 rounded-3xl bg-card p-6 shadow-sm">
+        <View className="items-center gap-3 rounded-3xl bg-card border border-border/60 p-6 shadow-sm">
           <View className="flex-row items-center justify-between w-full">
             <View className="flex-row items-center gap-2">
               <QrCode size={18} className="text-primary" />
@@ -155,7 +155,7 @@ export function BookingResultView({
               variant="outline"
               size="sm"
               onPress={handleSharePass}
-              className="flex-row items-center gap-1.5 px-3 rounded-full border-primary/40 bg-primary/5 active:bg-primary/10">
+              className="flex-row items-center gap-2 px-3 rounded-full border-primary/40 bg-primary/5 active:bg-primary/10">
               <Share2 size={13} className="text-primary" />
               <Text className="text-xs font-bold text-primary-ink">Share</Text>
             </Button>
@@ -294,7 +294,7 @@ export function BookingResultView({
       </EnterView>
 
       {/* Action Buttons */}
-      <View className="gap-2.5 pt-2">
+      <View className="gap-3 pt-2">
         <Button variant="default" onPress={onViewBookings} className="w-full">
           <Text className="font-bold text-base text-primary-foreground">View My Bookings</Text>
         </Button>

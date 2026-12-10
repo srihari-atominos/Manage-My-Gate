@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Image, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Wallet, CreditCard, History } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
@@ -57,7 +57,7 @@ export const FinancialSuiteBannerCard: React.FC<FinancialSuiteBannerCardProps> =
         <View className="flex-row items-center justify-between gap-2 mt-2 px-1">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/billing/wallet' as any)}
-            className="flex-1 min-h-touch flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-full bg-card border border-border/60 shadow-xs active:bg-muted"
+            className="flex-1 min-h-touch flex-row items-center justify-center gap-2 py-2 px-3 rounded-full bg-card border border-border/60 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Open Digital Wallet"
           >
@@ -66,7 +66,7 @@ export const FinancialSuiteBannerCard: React.FC<FinancialSuiteBannerCardProps> =
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/billing/my-dues' as any)}
-            className="flex-1 min-h-touch flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-full bg-card border border-border/60 shadow-xs active:bg-muted"
+            className="flex-1 min-h-touch flex-row items-center justify-center gap-2 py-2 px-3 rounded-full bg-card border border-border/60 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Open Dues & Payments"
           >
@@ -75,7 +75,7 @@ export const FinancialSuiteBannerCard: React.FC<FinancialSuiteBannerCardProps> =
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/billing/history' as any)}
-            className="flex-1 min-h-touch flex-row items-center justify-center gap-1.5 py-2 px-2.5 rounded-full bg-card border border-border/60 shadow-xs active:bg-muted"
+            className="flex-1 min-h-touch flex-row items-center justify-center gap-2 py-2 px-3 rounded-full bg-card border border-border/60 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Open Financial History"
           >

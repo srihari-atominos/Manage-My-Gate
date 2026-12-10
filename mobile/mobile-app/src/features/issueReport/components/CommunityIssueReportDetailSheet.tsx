@@ -38,7 +38,7 @@ function AttachmentImage({ url, className, resizeMode }: { url: string; classNam
       </View>
     );
   }
-  return <Image source={source} className={className} resizeMode={resizeMode} />;
+  return <Image accessible accessibilityLabel="Issue screenshot" source={source} className={className} resizeMode={resizeMode} />;
 }
 
 export function CommunityIssueReportDetailSheet({
@@ -106,7 +106,7 @@ export function CommunityIssueReportDetailSheet({
               </DetailSection>
 
               {/* DESCRIPTION SECTION */}
-              <View className="mb-4 rounded-2xl bg-card p-4 shadow-xs">
+              <View className="mb-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
                 <View className="mb-2 flex-row items-center gap-2">
                   <Icon as={FileText} size={16} className="text-primary" />
                   <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -135,7 +135,7 @@ export function CommunityIssueReportDetailSheet({
 
               {/* ATTACHMENTS VIEW */}
               {hasAttachments ? (
-                <View className="mb-4 rounded-2xl bg-card p-4 shadow-xs">
+                <View className="mb-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
                   <View className="mb-3 flex-row items-center gap-2">
                     <Icon as={Paperclip} size={16} className="text-primary" />
                     <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">

@@ -2,12 +2,11 @@ import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Text } from '../ui/text';
 import { Star } from 'lucide-react-native';
-import { cn } from '../../lib/utils';
-import { useTheme } from '../../lib/theme/useTheme';
 import { useResponsive } from '../../lib/theme/responsive';
-import FeatureIcon from '../ui/FeatureIcon';
+import { PremiumIconTile } from '../ui/PremiumIconTile';
 import { ALL_AVAILABLE_FEATURES, AppFeatureItem } from '../../src/features/dashboard/dashboardCatalog';
 import { useTranslation } from '../../src/utils/i18n';
+import { useTheme } from '../../lib/theme/useTheme';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 
 export type AvailableFeatureCardItem = AppFeatureItem;
@@ -29,8 +28,8 @@ const AvailableFeatureCard: React.FC<AvailableFeatureCardProps> = React.memo(({
   isSelected,
   onToggleSelect,
 }) => {
-  const { tFeatureName } = useTranslation();
   const { colors } = useTheme();
+  const { tFeatureName } = useTranslation();
   const meta = ALL_AVAILABLE_FEATURES.find((item) => item.id === feature.id);
   const iconName = meta?.iconName || feature.iconName;
 
@@ -40,28 +39,28 @@ const AvailableFeatureCard: React.FC<AvailableFeatureCardProps> = React.memo(({
   );
 
   return (
-    <View className="w-full">
+    <View className="w-1/4 px-1">
       <GestureDetector gesture={tapGesture}>
         <View
-          className="flex-row items-center gap-3 border-b border-border/60 py-3"
+          className="items-center py-3"
           accessibilityRole="button"
           accessibilityState={{ selected: isSelected }}
           accessibilityLabel={`${meta?.name || feature.name}, ${isSelected ? 'Pinned quick action' : 'Add to quick actions'}`}
         >
-          <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
-            <FeatureIcon iconName={iconName} color={colors.primary} size={22} strokeWidth={2} />
+          <View>
+            <PremiumIconTile iconName={iconName} color={meta?.colorIcon || '#FF8A24'} />
+            {isSelected ? (
+              <View className="absolute -right-1.5 -top-1.5 size-6 items-center justify-center rounded-full border-2 border-background bg-primary">
+                <Star size={12} color={colors.onPrimary} fill={colors.onPrimary} />
+              </View>
+            ) : null}
           </View>
-          <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1}>
+          <Text
+            className="mt-2 min-h-[32px] w-full px-0.5 text-center text-xs font-semibold leading-4 text-foreground"
+            numberOfLines={2}
+          >
             {tFeatureName(feature.id, meta?.name || feature.name)}
           </Text>
-          <View
-            className={cn(
-              'h-7 w-7 items-center justify-center rounded-full',
-              isSelected ? 'bg-primary' : 'border border-border'
-            )}
-          >
-            {isSelected ? <Star size={13} color={colors.onPrimary} fill={colors.onPrimary} /> : null}
-          </View>
         </View>
       </GestureDetector>
     </View>
@@ -78,7 +77,7 @@ export const CustomiseAvailableZone: React.FC<CustomiseAvailableZoneProps> = ({
 
   return (
     <View className="pb-2 pt-4" style={{ paddingHorizontal: gutter - 6 }}>
-      <View>
+      <View className="-mx-1 flex-row flex-wrap">
         {features.map((feature) => (
           <AvailableFeatureCard
             key={feature.id}

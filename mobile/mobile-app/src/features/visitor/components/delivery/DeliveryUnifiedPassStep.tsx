@@ -109,7 +109,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                 accessibilityState={{ selected: isSelected }}
                 key={partner.id}
                 onPress={() => onSelectPartner(partner.id)}
-                className={`min-h-[44px] px-3.5 py-2 rounded-xl border flex-row items-center gap-2 ${
+                className={`min-h-[44px] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -184,13 +184,13 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                     deliveryAction: action.id as any,
                   })
                 }
-                className={`flex-1 min-h-[60px] p-2.5 tablet:p-3 rounded-xl border gap-1 justify-center ${
+                className={`flex-1 min-h-[60px] p-3 tablet:p-3 rounded-xl border gap-1 justify-center ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
                 }`}
               >
-                <View className="flex-row items-center gap-1.5 min-w-0">
+                <View className="flex-row items-center gap-2 min-w-0">
                   <IconComp
                     size={16}
                     className={`shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`}
@@ -240,7 +240,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
       </View>
 
       {/* Card 3: Pass Validity Window */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3.5 shadow-xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <Text className="text-sm font-bold text-foreground mb-0.5">
           {t('pass_validity', '3. Pass Validity')}
         </Text>
@@ -260,7 +260,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                       validityDuration: preset.id as any,
                     })
                   }
-                  className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
+                  className={`w-[31.5%] min-h-[70px] py-3 px-1 rounded-xl border items-center justify-center gap-1 ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
                       : 'bg-muted/20 border-border active:bg-muted/40'
@@ -293,7 +293,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
           </View>
 
           {validityDuration === 'CUSTOM' ? (
-            <View className="mt-2.5 p-3.5 bg-muted/40 border border-border rounded-xl gap-3">
+            <View className="mt-3 p-4 bg-muted/40 border border-border rounded-xl gap-3">
               <Text className="text-xs font-semibold text-foreground">
                 Custom Arrival Window
               </Text>

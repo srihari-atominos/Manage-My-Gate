@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Image, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { PlusCircle, ListTodo, Wrench } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
@@ -41,7 +41,7 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
       >
         <View
           style={{ width: cardWidth - 8, height: cardHeight }}
-          className="relative self-center overflow-hidden rounded-3xl bg-card shadow-sm"
+          className="relative self-center overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm"
         >
           <Image
             source={require('../../../../assets/images/banners/banner_complaints.png')}
@@ -58,7 +58,7 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
         <View className="mt-2 flex-row items-center justify-between gap-2 px-1">
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/raise-ticket' as any)}
-            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Raise Support Ticket"
           >
@@ -67,7 +67,7 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/my-tickets' as any)}
-            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="Track My Tickets"
           >
@@ -76,7 +76,7 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/complaints/dashboard' as any)}
-            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
+            className="min-h-touch min-w-0 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-card px-3 py-2 shadow-xs active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel="View SLA Dashboard"
           >

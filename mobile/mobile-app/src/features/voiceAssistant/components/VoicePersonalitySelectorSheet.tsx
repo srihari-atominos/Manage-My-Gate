@@ -96,13 +96,13 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                       />
                     </View>
                     <View className="min-w-0 flex-1">
-                      <View className="flex-row flex-wrap items-center gap-1.5">
+                      <View className="flex-row flex-wrap items-center gap-2">
                         <Text
                           className="text-sm font-bold text-foreground"
                         >
                           {preset.name}
                         </Text>
-                        <View className="rounded-md bg-muted px-1.5 py-0.5">
+                        <View className="rounded-md bg-muted px-2 py-0.5">
                           <Text className="text-2xs font-semibold capitalize text-muted-foreground">
                             {preset.gender}
                           </Text>
@@ -135,7 +135,7 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                       handlePreview(preset);
                     }}
                     hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-9 flex-row items-center gap-1.5 rounded-full px-3.5 active:opacity-80 ${
+                    className={`min-h-9 flex-row items-center gap-2 rounded-full px-4 active:opacity-80 ${
                       isPreviewing ? 'bg-primary/10' : 'bg-muted'
                     }`}
                     accessibilityRole="button"
@@ -156,9 +156,10 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                   </Pressable>
 
                   <Pressable
+                    accessibilityState={{ selected: !!isSelected }}
                     onPress={() => handleSelect(preset)}
                     hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-9 justify-center rounded-full px-3.5 active:opacity-80 ${
+                    className={`min-h-9 justify-center rounded-full px-4 active:opacity-80 ${
                       isSelected ? 'bg-primary/10' : 'border border-border bg-card'
                     }`}
                     accessibilityRole="button"

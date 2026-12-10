@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Modal, ScrollView, Image } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Home, Settings, Mail, Building2, Users, Sparkles, ShieldCheck } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { DialogSurface, OptionRow, OverlayHeader, Panel, SectionOverline } from './SwitcherPrimitives';
@@ -128,9 +128,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Edit Profile"
             >
-              <Panel className="items-center gap-1.5 p-4">
+              <Panel className="items-center gap-2 p-4">
               {resolvedAvatarUrl ? (
-                <Image source={{ uri: resolvedAvatarUrl }} className="size-16 rounded-full border-2 border-card" />
+                <Image accessible={false} source={{ uri: resolvedAvatarUrl }} className="size-16 rounded-full border-2 border-card" />
               ) : (
                 <View className="size-16 items-center justify-center rounded-full bg-primary">
                   <Text className="text-2xl font-bold text-primary-foreground">{avatarLetter}</Text>
@@ -141,20 +141,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 {user?.name || (user?.email ? user.email.split('@')[0] : 'User')}
               </Text>
 
-              <View className="max-w-full flex-row items-center gap-1.5">
+              <View className="max-w-full flex-row items-center gap-2">
                 <Icon as={Mail} size={14} className="shrink-0 text-muted-foreground" />
                 <Text numberOfLines={1} className="shrink text-center text-xs font-medium text-muted-foreground">
                   {user?.email || ''}
                 </Text>
               </View>
 
-              <View className="mt-1.5 flex-row flex-wrap justify-center gap-2">
+              <View className="mt-2 flex-row flex-wrap justify-center gap-2">
                 {isResidentRole && dynamicUnit && dynamicUnit !== 'No Unit Assigned' ? (
-                  <View className="rounded-full bg-primary/10 px-2.5 py-1">
+                  <View className="rounded-full bg-primary/10 px-3 py-1">
                     <Text className="text-2xs font-bold text-primary-ink">{dynamicUnit}</Text>
                   </View>
                 ) : null}
-                <View className="rounded-full bg-success-soft px-2.5 py-1">
+                <View className="rounded-full bg-success-soft px-3 py-1">
                   <Text className="text-2xs font-bold text-success">{dynamicRole}</Text>
                 </View>
               </View>
@@ -169,7 +169,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
             {/* 2. Context Switchers Section (Only rendered if user has switchable contexts) */}
             {hasAnyContextSwitcher && (
-              <EnterView index={2} className="gap-1.5">
+              <EnterView index={2} className="gap-2">
                 <SectionOverline>{t('context_switchers', 'Context Switchers')}</SectionOverline>
                 <Panel>
 
@@ -225,7 +225,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             )}
 
             {/* 3. Community & Directory Section */}
-            <EnterView index={3} className="gap-1.5">
+            <EnterView index={3} className="gap-2">
               <SectionOverline>{t('community_directory', 'Community & Directory')}</SectionOverline>
               <Panel>
 
@@ -257,7 +257,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             </EnterView>
 
             {/* 4. Preferences Section */}
-            <EnterView index={4} className="gap-1.5">
+            <EnterView index={4} className="gap-2">
               <SectionOverline>{t('preferences', 'Preferences')}</SectionOverline>
 
               <Panel>

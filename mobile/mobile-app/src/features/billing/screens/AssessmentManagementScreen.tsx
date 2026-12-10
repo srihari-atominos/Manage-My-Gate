@@ -10,7 +10,8 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -471,7 +472,7 @@ export function AssessmentManagementScreen() {
 
               {/* Assessments Rules List */}
               {filteredAssessments.length === 0 && !isLoading ? (
-                <View className="my-4 items-center rounded-2xl bg-card p-6 shadow-xs">
+                <View className="my-4 items-center rounded-2xl bg-card border border-border/60 p-6 shadow-xs">
                   <View className="mb-3 h-14 w-14 items-center justify-center rounded-full bg-muted">
                     <Icon as={Landmark} size={26} className="text-muted-foreground" />
                   </View>
@@ -576,10 +577,12 @@ export function AssessmentManagementScreen() {
         }}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <Pressable
-          className="flex-1 items-center justify-center p-4"
+          accessibilityRole="button"
+          className="flex-1 items-center justify-center p-4 active:opacity-70"
           style={{ backgroundColor: colors.overlay }}
           onPress={() => !isExecutingRun && setShowRunConfirmModal(false)}>
           <Pressable
+            accessible={false}
             className="w-full max-w-[480px] gap-4 rounded-3xl bg-popover p-5 shadow-2xl"
             onPress={(e) => e.stopPropagation()}>
             {/* Header */}
@@ -602,7 +605,7 @@ export function AssessmentManagementScreen() {
             <View className="h-px bg-border" />
 
             {/* Assessment Rule Details */}
-            <View className="gap-1.5 rounded-xl bg-muted p-3">
+            <View className="gap-2 rounded-xl bg-muted p-3">
               <Text className="text-xs font-bold text-foreground">
                 📊 Rule: {selectedAssessment?.name}
               </Text>
@@ -653,6 +656,7 @@ export function AssessmentManagementScreen() {
               </View>
 
               <TextInput
+                accessibilityLabel={"Billing period code"}
                 placeholder={
                   selectedAssessment?.billingCycle === 'WEEKLY'
                     ? 'e.g. 2026-W36'
@@ -681,7 +685,7 @@ export function AssessmentManagementScreen() {
 
             {/* Cycle Already Run Warning */}
             {selectedAssessment?.lastBilledPeriod === billingPeriodString.trim() ? (
-              <View className="flex-row items-start gap-2.5 rounded-2xl bg-warning-soft p-3">
+              <View className="flex-row items-start gap-3 rounded-2xl bg-warning-soft p-3">
                 <Icon as={Clock} size={16} className="mt-0.5 text-warning" />
                 <View className="min-w-0 flex-1">
                   <Text className="text-xs font-bold text-foreground">

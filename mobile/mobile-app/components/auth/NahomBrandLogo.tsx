@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text as RNText, Image, Dimensions, Animated, Easing } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
+import Svg, { G, Path, Rect } from 'react-native-svg';
 import { ShieldCheck, Wifi, Sparkles, BellRing } from 'lucide-react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
@@ -24,23 +24,29 @@ export const NahomHouseH: React.FC<NahomHouseHProps> = ({
   windowColor = brand.white,
 }) => {
   return (
-    <View
-      style={{
-        width,
-        height,
-        shadowColor: brand.night,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.75,
-        shadowRadius: 4,
-        elevation: 4,
-      }}
-    >
+    <View style={{ width, height }}>
       <Svg
         width={width}
         height={height}
         viewBox="0 0 32 36"
         fill="none"
       >
+      <G transform="translate(0, 1.5)" opacity={0.45}>
+        <Path
+          d="M 3 13 L 16 3 L 29 13"
+          stroke={brand.night}
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <Path d="M 6.5 13 L 6.5 33" stroke={brand.night} strokeWidth="3.6" strokeLinecap="round" />
+        <Path d="M 25.5 13 L 25.5 33" stroke={brand.night} strokeWidth="3.6" strokeLinecap="round" />
+        <Path d="M 6.5 25 L 25.5 25" stroke={brand.night} strokeWidth="3.6" strokeLinecap="round" />
+        <Rect x="12" y="11" width="3.2" height="3.2" rx="0.5" fill={brand.night} />
+        <Rect x="16.8" y="11" width="3.2" height="3.2" rx="0.5" fill={brand.night} />
+        <Rect x="12" y="15.8" width="3.2" height="3.2" rx="0.5" fill={brand.night} />
+        <Rect x="16.8" y="15.8" width="3.2" height="3.2" rx="0.5" fill={brand.night} />
+      </G>
       {/* Pitched House Roof with Overhang Eaves */}
       <Path
         d="M 3 13 L 16 3 L 29 13"
@@ -214,6 +220,7 @@ export const NahomEmblem: React.FC<NahomBrandLogoProps> = ({
       className="items-center justify-center self-center bg-transparent"
     >
       <Image
+        accessible={false}
         source={require('../../assets/images/nahom_emblem.png')}
         style={{
           width: size,
@@ -233,6 +240,7 @@ export const NahomTitle: React.FC<{ width?: number }> = ({ width }) => {
   return (
     <View className="items-center justify-center self-center bg-transparent">
       <Image
+        accessible={false}
         source={require('../../assets/images/nahom_title.png')}
         style={{
           width: TITLE_WIDTH,
@@ -252,6 +260,7 @@ export const NahomAbbreviation: React.FC<{ width?: number }> = ({ width }) => {
   return (
     <View className="items-center justify-center self-center bg-transparent">
       <Image
+        accessible={false}
         source={require('../../assets/images/nahom_abbreviation.png')}
         style={{
           width: ABBR_WIDTH,
@@ -271,6 +280,7 @@ export const NahomSlogan: React.FC<{ width?: number }> = ({ width }) => {
   return (
     <View className="items-center justify-center self-center bg-transparent">
       <Image
+        accessible={false}
         source={require('../../assets/images/nahom_slogan.png')}
         style={{
           width: SLOGAN_WIDTH,
@@ -299,7 +309,7 @@ export const NahomWordmark: React.FC<{ width?: number; showSubtext?: boolean; ma
           <View className="mt-1">
             <NahomAbbreviation />
           </View>
-          <View className="mt-1.5">
+          <View className="mt-2">
             <NahomSlogan />
           </View>
         </>

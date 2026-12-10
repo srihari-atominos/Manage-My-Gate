@@ -27,7 +27,7 @@ export const RealtimeMetricChart = ({
   const currentVal = data.length > 0 ? data[data.length - 1].value : 0;
 
   return (
-    <View className={cn('rounded-3xl bg-card p-4 shadow-sm', className)}>
+    <View className={cn('rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
       <View className="mb-2 flex-row items-center justify-between gap-2">
         <Text skipTranslate numberOfLines={1} className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
           {title}

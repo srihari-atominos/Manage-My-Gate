@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Pressable, Platform, Image } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
@@ -78,7 +79,7 @@ export function formatRelativeTime(date: string | Date, tFunc?: (key: string, fb
 
 const listCardVariants = cva(
   cn(
-    'mb-3 rounded-2xl bg-card p-4 shadow-xs',
+    'mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
     Platform.select({
       web: 'cursor-pointer select-none transition-all',
     })
@@ -130,7 +131,8 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         {/* Left Avatar / Image / Icon Container */}
         {leftAvatar ? (
           <Image
-            source={{ uri: leftAvatar }}
+            accessible={false}
+            source={{ uri: getImageUrl(leftAvatar) }}
             className="me-3 h-11 w-11 shrink-0 rounded-full bg-muted"
             resizeMode="cover"
           />
@@ -140,7 +142,8 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
           </View>
         ) : leftImage ? (
           <Image
-            source={{ uri: leftImage }}
+            accessible={false}
+            source={{ uri: getImageUrl(leftImage) }}
             className="me-3 h-11 w-11 shrink-0 rounded-xl bg-muted"
             resizeMode="cover"
           />
@@ -261,7 +264,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
       return (
         <View
           ref={ref}
-          className={cn('mb-3 overflow-hidden rounded-2xl bg-card p-4 shadow-xs', className)}
+          className={cn('mb-3 overflow-hidden rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}
           style={[{ touchAction: 'pan-y' } as any, style as any]}
           testID={(props as any).testID}
           accessibilityLabel={(props as any).accessibilityLabel}
@@ -270,7 +273,8 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
           {backgroundImage ? (
             <>
               <Image
-                source={{ uri: backgroundImage }}
+                accessible={false}
+                source={{ uri: getImageUrl(backgroundImage) }}
                 className="absolute inset-0 w-full h-full"
                 resizeMode="cover"
               />
@@ -301,7 +305,8 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         {backgroundImage ? (
           <>
             <Image
-              source={{ uri: backgroundImage }}
+              accessible={false}
+              source={{ uri: getImageUrl(backgroundImage) }}
               className="absolute inset-0 w-full h-full"
               resizeMode="cover"
             />

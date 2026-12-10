@@ -123,7 +123,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
     if (preview) {
       return (
         <View className="flex-1 bg-black">
-          <Image source={{ uri: preview.uri }} style={{ flex: 1 }} resizeMode="contain" />
+          <Image accessible accessibilityLabel="Captured staff photo" source={{ uri: preview.uri }} style={{ flex: 1 }} resizeMode="contain" />
         </View>
       );
     }
@@ -228,7 +228,7 @@ export const StaffCameraCaptureModal: React.FC<StaffCameraCaptureModalProps> = (
               accessibilityRole="button"
               accessibilityLabel={t('take_photo', 'Take Photo')}
               style={{ opacity: !cameraReady || capturing ? 0.5 : 1 }}
-              className="h-[72px] w-[72px] rounded-full border-4 border-white items-center justify-center"
+              className="h-[72px] w-[72px] rounded-full border-4 border-white items-center justify-center active:opacity-70"
             >
               {capturing ? (
                 <ActivityIndicator color={ON_CAMERA} />

@@ -27,7 +27,7 @@ const textVariants = cva(
           Platform.select({ web: 'scroll-m-20 text-balance' })
         ),
         h2: cn(
-          'border-border border-b pb-1.5 text-xl phone-md:text-2xl font-bold tracking-tight text-left',
+          'border-border border-b pb-2 text-xl phone-md:text-2xl font-bold tracking-tight text-left',
           Platform.select({ web: 'scroll-m-20 first:mt-0' })
         ),
         h3: cn(

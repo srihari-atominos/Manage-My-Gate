@@ -27,7 +27,7 @@ export const AssessmentTypeStep: React.FC<AssessmentTypeStepProps> = ({
 }) => {
   return (
     <View className="gap-4">
-      <View className="flex-row items-center gap-2.5 rounded-2xl bg-info-soft p-3">
+      <View className="flex-row items-center gap-3 rounded-2xl bg-info-soft p-3">
         <Icon as={Info} size={16} className="shrink-0 text-info" />
         <Text className="text-xs text-foreground font-medium flex-1">
           Give your assessment rule a clear name and select the type of fee collection.

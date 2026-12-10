@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Alert, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Plus } from 'lucide-react-native';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';

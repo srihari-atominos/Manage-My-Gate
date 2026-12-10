@@ -308,7 +308,7 @@ export function StaffAssigneeQueueScreen() {
         >
           {/* ALLOCATED WORK NOTIFICATION BANNER (MATCHES WEB Assignee.jsx) */}
           {metrics.pending > 0 && (
-            <EnterView index={0} className="mx-4 tablet:mx-6 mt-3 flex-row items-center gap-3 rounded-2xl bg-info-soft p-3.5">
+            <EnterView index={0} className="mx-4 tablet:mx-6 mt-3 flex-row items-center gap-3 rounded-2xl bg-info-soft p-4">
               <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card">
                 <Icon as={AlertCircle} size={20} className="text-info" />
               </View>
@@ -346,7 +346,7 @@ export function StaffAssigneeQueueScreen() {
           {/* TECHNICIAN TASK LIST FEED */}
           <EnterView index={2} className="px-4 tablet:px-6 pt-1">
             {filteredTasks.length === 0 ? (
-              <View className="mt-3 rounded-3xl bg-card p-4 shadow-sm">
+              <View className="mt-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
                 <EmptyState
                   icon={CheckCircle2}
                   title="Task Queue Clear"

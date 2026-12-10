@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Share } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -306,7 +307,7 @@ function NoticeDetailContent() {
           />
 
           {/* 11. Collapsible Notice Details Metadata */}
-          <View className="mb-4 mt-2 overflow-hidden rounded-2xl bg-card shadow-xs">
+          <View className="mb-4 mt-2 overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs">
             <Button
               variant="ghost"
               size="sm"

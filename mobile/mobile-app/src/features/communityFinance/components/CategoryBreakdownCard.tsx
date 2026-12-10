@@ -28,7 +28,7 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
   const hasItems = Array.isArray(items) && items.length > 0;
 
   return (
-    <View className="mb-6 rounded-2xl bg-card p-4 shadow-xs">
+    <View className="mb-6 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {/* Header */}
       <View className="mb-1 flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
@@ -52,9 +52,9 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
           accessibilityRole="tab"
           accessibilityState={{ selected: isExpense }}
           accessibilityLabel="Expenses tab"
-          className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-2 ${
+          className={`min-h-touch flex-1 flex-row items-center justify-center gap-2 rounded-full px-2 ${
             isExpense ? 'bg-card shadow-xs' : ''
-          }`}>
+          } active:opacity-70`}>
           <Icon
             as={ArrowUpRight}
             size={14}
@@ -72,9 +72,9 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
           accessibilityRole="tab"
           accessibilityState={{ selected: !isExpense }}
           accessibilityLabel="Income sources tab"
-          className={`min-h-touch flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-2 ${
+          className={`min-h-touch flex-1 flex-row items-center justify-center gap-2 rounded-full px-2 ${
             !isExpense ? 'bg-card shadow-xs' : ''
-          }`}>
+          } active:opacity-70`}>
           <Icon
             as={ArrowDownLeft}
             size={14}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
@@ -56,7 +57,7 @@ export default function AdminCreatePassScreen() {
           onAdminScopeChange={setAdminScope}
           renderExtraStepHeader={() => (
             <View className="px-4 py-2 bg-muted/40 border-b border-border flex-row items-center gap-2">
-              <View className="flex-1 min-w-0 flex-row items-center gap-1.5">
+              <View className="flex-1 min-w-0 flex-row items-center gap-2">
                 <Building2 size={16} className="text-primary shrink-0" />
                 <Text className="text-xs font-semibold text-muted-foreground shrink-0">Target:</Text>
                 <Text className="flex-1 min-w-0 text-xs font-bold text-foreground" numberOfLines={1} ellipsizeMode="tail">
@@ -71,8 +72,8 @@ export default function AdminCreatePassScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Change target destination"
               >
-                <Text className="text-xs font-bold text-primary">Change</Text>
-                <Filter size={12} className="text-primary ms-0.5" />
+                <Text className="text-xs font-bold text-primary-ink">Change</Text>
+                <Filter size={12} className="text-primary-ink ms-0.5" />
               </TouchableOpacity>
             </View>
           )}

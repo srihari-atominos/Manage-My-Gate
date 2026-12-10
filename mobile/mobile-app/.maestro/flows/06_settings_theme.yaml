@@ -1,0 +1,34 @@
+# Settings > Theme Mode: Light -> Dark -> Auto -> Light must switch without any error banner.
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Theme Mode"
+    timeout: 10000
+- takeScreenshot: theme_start
+- tapOn: "Dark"
+- assertVisible: "Dark Mode"
+- takeScreenshot: theme_dark
+- assertNotVisible: "Open debugger to view warnings."
+# other tabs still render in dark
+- tapOn: "Home"
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 10000
+- takeScreenshot: theme_dark_home
+- tapOn: "Settings"
+- tapOn: "Auto"
+- assertVisible: "Phone Default"
+- takeScreenshot: theme_auto
+- tapOn: "Light"
+- assertVisible: "Light Mode"
+- takeScreenshot: theme_light
+- assertNotVisible: "Open debugger to view warnings."
+# the choice survives a restart
+- tapOn: "Dark"
+- launchApp:
+    stopApp: true
+- tapOn: "Settings"
+- assertVisible: "Dark Mode"
+- tapOn: "Light"

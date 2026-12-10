@@ -132,14 +132,14 @@ export function ResidentReservationDetailView({
       contentContainerClassName="px-4 pt-4 pb-28 gap-4"
     >
       {/* 1. Hero Header Card */}
-      <EnterView index={0} className="gap-2 rounded-3xl bg-card p-5 shadow-sm">
+      <EnterView index={0} className="gap-2 rounded-3xl bg-card border border-border/60 p-5 shadow-sm">
         <View className="flex-row items-start justify-between gap-2">
           <View className="flex-1 gap-1">
             <Text className="font-bold text-xl text-foreground" numberOfLines={2}>
               {facilityName}
             </Text>
             {reservation.resourceName ? (
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-2">
                 <Building2 size={13} className="text-primary" />
                 <Text variant="muted" className="text-xs font-semibold text-primary-ink">
                   {reservation.resourceName}
@@ -179,7 +179,7 @@ export function ResidentReservationDetailView({
       <ReservationPaymentSection reservation={reservation} {...payment} />
 
       {/* 2. Digital Access Pass Section */}
-      <View className="gap-2.5">
+      <View className="gap-3">
         <ResidentAccessPassCard
           passes={accessPasses}
           reservation={reservation}
@@ -293,7 +293,7 @@ export function ResidentReservationDetailView({
 
           {/* Guest Information */}
           {reservation.guests && reservation.guests.length > 0 ? (
-            <View className="mt-2 pt-2 border-t border-border/50 gap-1.5">
+            <View className="mt-2 pt-2 border-t border-border/50 gap-2">
               <Text variant="muted" className="text-xs font-semibold text-foreground">
                 Registered Guests ({reservation.guests.length}):
               </Text>
@@ -317,7 +317,7 @@ export function ResidentReservationDetailView({
           <Button
             variant="outline"
             onPress={onReschedulePress}
-            className="w-full flex-row items-center justify-center gap-2 py-3.5"
+            className="w-full flex-row items-center justify-center gap-2 py-4"
             accessibilityRole="button"
             accessibilityLabel="Change time"
           >
@@ -332,7 +332,7 @@ export function ResidentReservationDetailView({
           <Button
             variant="destructive"
             onPress={onCancelPress}
-            className="w-full flex-row items-center justify-center gap-2 py-3.5"
+            className="w-full flex-row items-center justify-center gap-2 py-4"
             accessibilityRole="button"
             accessibilityLabel="Cancel Booking"
           >

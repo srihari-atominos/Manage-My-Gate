@@ -8,6 +8,7 @@ import {
 import { Search, X, SlidersHorizontal, QrCode } from 'lucide-react-native';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Text } from './text';
+import { GlassSurface } from './GlassSurface';
 import { Icon } from './icon';
 import { cn } from '../../lib/utils';
 import { GlobalFilterPanel } from './GlobalFilterPanel';
@@ -61,6 +62,8 @@ export interface SearchFilterBarProps
   currentSort?: string;
   filterTitle?: string;
   className?: string;
+  /** 'ios' = translucent grey field; 'glass' = frosted blur like the bottom bar. Default keeps the card look. */
+  appearance?: 'default' | 'ios' | 'glass';
 }
 
 export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>, SearchFilterBarProps>(
@@ -78,13 +81,16 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
       filterTitle = 'Filter & Sort Options',
       variant,
       className,
+      appearance = 'default',
       ...props
     },
     ref
   ) => {
     const { t, translateText } = useTranslation();
-    const { colors } = useTheme();
+    const { colors, isDark } = useTheme();
     const [isFocused, setIsFocused] = React.useState(false);
+    const isIosLook = appearance === 'ios';
+    const isGlassLook = appearance === 'glass';
 
     const [isInternalModalOpen, setIsInternalModalOpen] = React.useState(false);
 
@@ -138,18 +144,16 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
         {/* Shared search surface used by every searchable list. */}
         <View className="flex-row items-center gap-2">
           {/* Search input container */}
-          <View
-            className={cn(
-              'h-12 min-w-0 flex-1 flex-row items-center rounded-full border border-transparent bg-card px-4 shadow-xs',
-              isFocused && 'border-primary'
-            )}
-          >
+          {isGlassLook ? (
+            <GlassSurface radius={22} style={{ flex: 1, minWidth: 0, height: 44 }}>
+              <View className="h-full min-w-0 flex-1 flex-row items-center px-4">
             <Icon
               as={Search}
               size={20}
-              className="me-2.5 shrink-0 text-muted-foreground"
+              className="me-3 shrink-0 text-muted-foreground"
             />
             <TextInput
+              accessibilityLabel={translateText(searchPlaceholder)}
               value={searchValue}
               onChangeText={onSearchChange}
               placeholder={translateText(searchPlaceholder)}
@@ -183,20 +187,84 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
               <Pressable
                 onPress={onScanPress}
                 hitSlop={10}
-                className="ms-1.5 h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 active:opacity-80"
+                className="ms-2 h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Scan QR or Barcode"
               >
-                <Icon as={QrCode} size={18} className="text-primary" />
+                <Icon as={QrCode} size={18} className="text-primary-ink" />
+              </Pressable>
+            )}
+              </View>
+            </GlassSurface>
+          ) : (
+          <View
+            className={cn(
+              isIosLook
+                ? 'h-10 min-w-0 flex-1 flex-row items-center rounded-xl border border-transparent px-3'
+                : 'h-12 min-w-0 flex-1 flex-row items-center rounded-full border border-transparent bg-card px-4 shadow-xs',
+              isFocused && 'border-primary'
+            )}
+            style={
+              isIosLook
+                ? { backgroundColor: isDark ? 'rgba(235,235,245,0.14)' : 'rgba(118,118,128,0.12)' }
+                : undefined
+            }
+          >
+            <Icon
+              as={Search}
+              size={20}
+              className="me-3 shrink-0 text-muted-foreground"
+            />
+            <TextInput
+              accessibilityLabel={translateText(searchPlaceholder)}
+              value={searchValue}
+              onChangeText={onSearchChange}
+              placeholder={translateText(searchPlaceholder)}
+              placeholderTextColor={colors.subtle}
+              onFocus={() => setIsFocused(true)}
+              onBlur={() => setIsFocused(false)}
+              className={cn(
+                'h-full min-w-0 flex-1 bg-transparent p-0 text-sm font-medium text-foreground',
+                Platform.select({
+                  web: 'outline-none',
+                })
+              )}
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="search"
+              numberOfLines={1}
+            />
+            {searchValue.length > 0 && (
+              <Pressable
+                onPress={() => onSearchChange('')}
+                hitSlop={12}
+                className="ms-1 h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-80"
+                accessibilityRole="button"
+                accessibilityLabel="Clear search text"
+              >
+                <Icon as={X} size={14} className="text-muted-foreground" />
+              </Pressable>
+            )}
+
+            {onScanPress && (
+              <Pressable
+                onPress={onScanPress}
+                hitSlop={10}
+                className="ms-2 h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 active:opacity-80"
+                accessibilityRole="button"
+                accessibilityLabel="Scan QR or Barcode"
+              >
+                <Icon as={QrCode} size={18} className="text-primary-ink" />
               </Pressable>
             )}
           </View>
+          )}
 
           {/* Filter button */}
           {showFilterButton && (
             <Pressable
               onPress={handleFilterButtonPress}
-              className={cn(filterButtonVariants({ hasActiveFilter }))}
+              className={cn(filterButtonVariants({ hasActiveFilter }), 'active:opacity-70')}
               accessibilityRole="button"
               accessibilityLabel="Open filter options"
             >

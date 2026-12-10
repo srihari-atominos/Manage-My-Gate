@@ -73,11 +73,11 @@ export const AmenitySecurityLogCard: React.FC<AmenitySecurityLogCardProps> = ({
         variant: statusVariant,
       }}
       onPress={() => onPress?.(log)}
-      className={cn('mb-2.5', className)}
+      className={cn('mb-3', className)}
     >
-      <View className="pt-2 border-t border-border/40 gap-1.5">
+      <View className="pt-2 border-t border-border/40 gap-2">
         <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <ShieldCheck size={12} className="text-muted-foreground" />
             <Text className="text-xs text-muted-foreground">
               Guard: <Text className="font-semibold text-foreground">{log.guardName || 'Security Gate'}</Text>

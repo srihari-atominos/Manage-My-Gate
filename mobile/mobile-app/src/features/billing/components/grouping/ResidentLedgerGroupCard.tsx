@@ -122,7 +122,7 @@ export const ResidentLedgerGroupCard: React.FC<ResidentLedgerGroupCardProps> = (
       {/* Header */}
       <View className="flex-row items-start justify-between">
         <View className="flex-1 me-3">
-          <View className="flex-row items-center gap-2.5 mb-1.5">
+          <View className="flex-row items-center gap-3 mb-2">
             <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
               <Icon as={User} size={18} className="text-primary" />
             </View>
@@ -151,7 +151,7 @@ export const ResidentLedgerGroupCard: React.FC<ResidentLedgerGroupCardProps> = (
 
       {/* Associated Units Tag Strip */}
       {units.length > 0 && (
-        <View className="flex-row flex-wrap items-center gap-1.5 mt-2.5">
+        <View className="flex-row flex-wrap items-center gap-2 mt-3">
           <Text className="text-2xs font-bold text-muted-foreground me-1">Units:</Text>
           {units.map((u) => (
             <View key={u} className="bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-md">
@@ -184,8 +184,9 @@ export const ResidentLedgerGroupCard: React.FC<ResidentLedgerGroupCardProps> = (
         accessibilityRole="button"
         accessibilityState={{ expanded }}>
         <Pressable
+          accessibilityRole="button"
           onPress={() => setExpanded(!expanded)}
-          className="flex-row items-center gap-1"
+          className="flex-row items-center gap-1 min-h-[44px] active:opacity-70"
         >
           <Text className="text-xs font-bold text-primary-ink">
             {expanded ? 'Hide Invoices' : `Invoices (${invoicesList.length})`}
@@ -232,7 +233,7 @@ export const ResidentLedgerGroupCard: React.FC<ResidentLedgerGroupCardProps> = (
                 accessibilityRole="button"
               >
                 <View className="flex-1 me-2">
-                  <View className="flex-row items-center gap-1.5">
+                  <View className="flex-row items-center gap-2">
                     <Icon
                       as={isPaid ? CheckCircle2 : AlertCircle}
                       size={13}

@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
+import { useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
@@ -448,7 +449,7 @@ export default function ActiveBoardScreen() {
               <PressableScale
                 scaleTo={0.95}
                 onPress={() => setPerspectiveMode(item.id)}
-                className={`min-h-touch flex-row items-center justify-center gap-1.5 rounded-full px-2 ${
+                className={`min-h-touch flex-row items-center justify-center gap-2 rounded-full px-2 ${
                   isSelected ? 'bg-primary' : 'bg-card shadow-xs'
                 }`}
                 accessibilityRole="button"
@@ -469,7 +470,7 @@ export default function ActiveBoardScreen() {
                   {item.label}
                 </Text>
                 <View
-                  className={`min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5 ${
+                  className={`min-w-[20px] items-center justify-center rounded-full px-2 py-0.5 ${
                     isSelected ? 'bg-primary-foreground/10' : 'bg-muted'
                   }`}
                 >

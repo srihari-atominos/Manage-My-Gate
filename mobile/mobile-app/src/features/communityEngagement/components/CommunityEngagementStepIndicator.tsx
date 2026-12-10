@@ -18,7 +18,7 @@ export const CommunityEngagementStepIndicator: React.FC<CommunityEngagementStepI
   return (
     <View className="border-b border-border/60 bg-card px-4 py-3">
       {/* Horizontal Progress Bars */}
-      <View className="flex-row items-center gap-1.5">
+      <View className="flex-row items-center gap-2">
         {steps.map((step, idx) => {
           const isCompleted = idx < currentStepIndex;
           const isActive = idx === currentStepIndex;
@@ -53,7 +53,7 @@ export const CommunityEngagementStepIndicator: React.FC<CommunityEngagementStepI
       </View>
 
       {/* Active step name and step count indicator */}
-      <View className="mt-1.5 flex-row items-center justify-between gap-3">
+      <View className="mt-2 flex-row items-center justify-between gap-3">
         <Text className="min-w-0 flex-1 text-2xs font-semibold text-primary-ink" numberOfLines={1}>
           {steps[currentStepIndex]?.title}
         </Text>

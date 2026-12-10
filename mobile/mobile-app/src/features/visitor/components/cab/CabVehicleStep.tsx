@@ -37,7 +37,7 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         {/* Vehicle Type Selection */}
         <View className="gap-2">
           <Text className="text-sm font-semibold text-foreground">Vehicle Type</Text>
@@ -55,7 +55,7 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
                   accessibilityState={{ selected: isSelected }}
                   key={type.id}
                   onPress={() => onChange({ ...data, vehicleType: type.id as any })}
-                  className={`flex-1 min-h-11 py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
+                  className={`flex-1 min-h-11 py-3 px-2 rounded-xl border items-center justify-center gap-1 ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
                       : 'bg-background border-border'

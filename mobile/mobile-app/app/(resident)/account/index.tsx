@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { View, Image, BackHandler, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   useSharedValue,
@@ -207,12 +207,12 @@ export default function AccountScreen() {
             {/* 1. User Profile Header Hero Card */}
             <PressableScale
               onPress={() => router.navigate('/(resident)/profile' as any)}
-              className="relative items-center gap-2 overflow-hidden rounded-3xl bg-card p-5 shadow-sm"
+              className="relative items-center gap-2 overflow-hidden rounded-3xl bg-card border border-border/60 p-5 shadow-sm"
               accessibilityRole="button"
               accessibilityLabel={t('edit_profile', 'Edit Profile')}
             >
               {/* Top Right Edit Hint Pill */}
-              <View className="absolute right-3 top-3 flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1">
+              <View className="absolute right-3 top-3 flex-row items-center gap-1 rounded-full bg-secondary px-3 py-1">
                 <Icon as={Edit3} size={12} className="text-primary-ink" strokeWidth={2.4} />
                 <Text className="text-2xs font-bold text-primary-ink">
                   {t('edit_profile', 'Edit Profile')}
@@ -223,6 +223,7 @@ export default function AccountScreen() {
               <View className="relative mt-4">
                 {resolvedAvatarUrl ? (
                   <Image
+                    accessible={false}
                     source={{ uri: resolvedAvatarUrl }}
                     className="size-20 rounded-full border-2 border-card bg-muted"
                   />
@@ -244,7 +245,7 @@ export default function AccountScreen() {
               </View>
 
               {user?.email ? (
-                <View className="flex-row items-center gap-1.5 px-2">
+                <View className="flex-row items-center gap-2 px-2">
                   <Icon as={Mail} size={14} className="text-muted-foreground" />
                   <Text className="shrink text-center text-xs font-medium text-muted-foreground" numberOfLines={1}>
                     {user.email}
@@ -356,7 +357,7 @@ export default function AccountScreen() {
 
           <EnterView index={4}>
             {/* 6. Account Sign Out Section */}
-            <View className="gap-2.5 pt-4">
+            <View className="gap-3 pt-4">
               <Button
                 variant="destructive-outline"
                 leftIcon={LogOut}

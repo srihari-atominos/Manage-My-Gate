@@ -34,7 +34,7 @@ export const MaintenanceFlowFooter: React.FC<MaintenanceFlowFooterProps> = ({
             variant="outline"
             onPress={onBack}
             disabled={loading}
-            className="px-4 flex-row items-center gap-1.5 border-border"
+            className="px-4 flex-row items-center gap-2 border-border"
             accessibilityLabel="Back button"
           >
             <ArrowLeft size={16} className="text-foreground" />

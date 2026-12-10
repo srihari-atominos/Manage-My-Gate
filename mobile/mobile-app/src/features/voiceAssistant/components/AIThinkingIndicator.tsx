@@ -268,7 +268,7 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
           )}
 
           {/* Header Row: Status text + 3 Bouncing Wave Dots */}
-          <View className="flex-row items-center justify-between mb-2.5">
+          <View className="flex-row items-center justify-between mb-3">
             <Text className="min-w-0 flex-1 pe-2 text-xs font-semibold text-foreground">
               {getStatusText()}
             </Text>
@@ -282,7 +282,7 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
           </View>
 
           {/* Shimmering Skeleton Token Lines */}
-          <View className="gap-1.5 w-full">
+          <View className="gap-2 w-full">
             <ShimmerSkeletonLine widthClass="w-3/4" reducedMotion={Boolean(reducedMotion)} />
             <ShimmerSkeletonLine widthClass="w-2/5" reducedMotion={Boolean(reducedMotion)} />
           </View>

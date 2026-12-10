@@ -152,7 +152,7 @@ export const ExpenseFilterDrawer: React.FC<ExpenseFilterDrawerProps> = ({
             label={preset.label}
             selected={datePreset === preset.id}
             onPress={() => handleSelectPreset(preset.id)}
-            className="py-1.5 px-3"
+            className="py-2 px-3"
           />
         ))}
       </View>
@@ -192,7 +192,7 @@ export const ExpenseFilterDrawer: React.FC<ExpenseFilterDrawerProps> = ({
         onChangeText={setSelectedCategory}
       />
 
-      <View className="gap-1.5 pt-1">
+      <View className="gap-2 pt-1">
         <Text className="text-xs font-semibold text-muted-foreground">
           {t('quick_categories', 'Popular Categories')}
         </Text>
@@ -201,7 +201,7 @@ export const ExpenseFilterDrawer: React.FC<ExpenseFilterDrawerProps> = ({
             label={t('all', 'All Categories')}
             selected={!selectedCategory}
             onPress={() => setSelectedCategory('')}
-            className="py-1 px-2.5"
+            className="py-1 px-3"
           />
           {quickCategories.map((cat) => (
             <Chip
@@ -209,7 +209,7 @@ export const ExpenseFilterDrawer: React.FC<ExpenseFilterDrawerProps> = ({
               label={cat}
               selected={selectedCategory.toLowerCase() === cat.toLowerCase()}
               onPress={() => setSelectedCategory(selectedCategory.toLowerCase() === cat.toLowerCase() ? '' : cat)}
-              className="py-1 px-2.5"
+              className="py-1 px-3"
             />
           ))}
         </View>

@@ -110,12 +110,13 @@ export const NoticeBoardFilters = ({
   const { colors } = useTheme();
 
   return (
-    <View className="gap-2.5">
+    <View className="gap-3">
       {/* Search Bar & Reset Row */}
       <View className="flex-row items-center gap-2">
         <View className="h-11 flex-1 flex-row items-center gap-2 rounded-xl border border-input bg-card px-3">
           <Search size={16} color={colors.mutedForeground} />
           <RNTextInput
+            accessibilityLabel={t('search_announcements', 'Search announcements...')}
             value={searchTerm}
             onChangeText={(text) => {
               setSearchTerm(text);
@@ -142,7 +143,7 @@ export const NoticeBoardFilters = ({
         <TouchableOpacity
           onPress={onReset}
           activeOpacity={0.7}
-          className="h-11 shrink-0 flex-row items-center gap-1.5 rounded-xl border border-border bg-card px-3"
+          className="h-11 shrink-0 flex-row items-center gap-2 rounded-xl border border-border bg-card px-3"
           accessibilityRole="button"
           accessibilityLabel="Reset all filters"
         >
@@ -155,7 +156,7 @@ export const NoticeBoardFilters = ({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 6, paddingVertical: 2 }}
+        contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
       >
         {CATEGORIES.map((cat) => (
           <NoticeCategoryChip

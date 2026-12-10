@@ -187,7 +187,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
         {serverError && (
           <View
             accessibilityRole="alert"
-            className="mb-4 flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            className="mb-4 flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
           >
             <Icon as={AlertTriangle} size={16} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-foreground">{serverError}</Text>
@@ -209,7 +209,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             error={errors.unitId}
           />
           {myUnits.length === 0 && (
-            <Text className="mt-1.5 text-xs font-medium text-danger">
+            <Text className="mt-2 text-xs font-medium text-danger">
               No authorized residential units found for your account.
             </Text>
           )}
@@ -229,7 +229,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
           {selectedStaffId ? (() => {
             const selected = eligibleStaff.find((staff) => staff._id === selectedStaffId);
             return selected ? (
-              <View className="mt-3 flex-row items-center gap-3 rounded-xl bg-muted px-3 py-2.5">
+              <View className="mt-3 flex-row items-center gap-3 rounded-xl bg-muted px-3 py-3">
                 <StaffAvatar name={selected.name} photoUrl={selected.photoUrl} size={44} />
                 <View className="min-w-0 flex-1">
                   <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{selected.name}</Text>
@@ -241,7 +241,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
             ) : null;
           })() : null}
           {eligibleStaff.length === 0 && (
-            <Text className="mt-1.5 text-xs font-medium text-muted-foreground">
+            <Text className="mt-2 text-xs font-medium text-muted-foreground">
               No active staff currently registered in this community.
             </Text>
           )}
@@ -259,7 +259,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
         </View>
 
         {/* Daily Working Hours & Shift Window */}
-        <View className="mb-4 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="mb-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <Text className="mb-1 text-base font-semibold tracking-tight text-foreground">
             Daily Working Hours (Start - End)
           </Text>

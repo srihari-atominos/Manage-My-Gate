@@ -1,0 +1,30 @@
+# Visitor pass sheet: opens, validates an empty name, accepts input. Does not tap "Generate Pass" with valid data.
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 60000
+- tapOn: "View All"
+- extendedWaitUntil:
+    visible: "All Features"
+    timeout: 5000
+- tapOn: "Resident Passes"
+- extendedWaitUntil:
+    visible: "Visitor Passes"
+    timeout: 5000
+- assertVisible: "Quick Actions"
+- takeScreenshot: visitor_home
+- tapOn: "New Invite"
+- extendedWaitUntil:
+    visible: "Create Visitor Pass"
+    timeout: 5000
+- takeScreenshot: visitor_sheet
+# Submitting empty must show validation, not create a pass
+- tapOn: "Generate Pass"
+- assertVisible: "Create Visitor Pass"
+- tapOn: "e.g. Rahul Sharma"
+- inputText: "Maestro Visitor"
+- hideKeyboard
+- assertVisible: "Maestro Visitor"
+- takeScreenshot: visitor_sheet_filled

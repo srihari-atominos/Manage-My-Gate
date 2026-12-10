@@ -97,7 +97,7 @@ export default function AmenitySecurityLogsScreen() {
       <KPIRow layout="grid" cards={kpiCards} loading={loading && logs.length === 0} className="px-0" />
 
       {/* Search & Moveable Slide Status Filter Bar */}
-      <View className="gap-2.5">
+      <View className="gap-3">
         <SearchFilterBar
           searchValue={filters.search || ''}
           onSearchChange={(text) => handleFilterChange('search', text)}

@@ -42,7 +42,7 @@ export const VisitorPassStepIndicator: React.FC<VisitorPassStepIndicatorProps> =
       </View>
 
       {/* Segmented Progress Track */}
-      <View className="flex-row gap-1.5 items-center">
+      <View className="flex-row gap-2 items-center">
         {steps.map((step, idx) => {
           const isCompleted = idx < currentStepIndex;
           const isCurrent = idx === currentStepIndex;

@@ -1,6 +1,7 @@
 ﻿import React, { useState, useMemo, useEffect } from 'react';
 import { View, ScrollView, FlatList, RefreshControl, Alert, Pressable } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
@@ -397,7 +398,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('directory')}
               className={cn(
-                'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80',
+                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'directory' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -420,7 +421,7 @@ export default function StaffManagementScreen() {
                 loadAttendance();
               }}
               className={cn(
-                'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80',
+                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'attendance' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -443,7 +444,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('allocations')}
               className={cn(
-                'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80',
+                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'allocations' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -463,7 +464,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('portal')}
               className={cn(
-                'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-80',
+                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'portal' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -497,7 +498,7 @@ export default function StaffManagementScreen() {
 
           {/* Metrics Row */}
           <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">
-              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
                 <Text className={'text-xl font-extrabold tracking-tight text-foreground'} numberOfLines={1}>
                   {metrics.total}
                 </Text>
@@ -505,7 +506,7 @@ export default function StaffManagementScreen() {
                   Total Staff
                 </Text>
               </View>
-              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
                 <Text className={'text-xl font-extrabold tracking-tight text-success'} numberOfLines={1}>
                   {metrics.active}
                 </Text>
@@ -513,7 +514,7 @@ export default function StaffManagementScreen() {
                   Active
                 </Text>
               </View>
-              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
                 <Text className={'text-xl font-extrabold tracking-tight text-primary-ink'} numberOfLines={1}>
                   {metrics.inHouse}
                 </Text>
@@ -521,7 +522,7 @@ export default function StaffManagementScreen() {
                   In-House
                 </Text>
               </View>
-              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
                 <Text className={'text-xl font-extrabold tracking-tight text-foreground'} numberOfLines={1}>
                   {metrics.vendor}
                 </Text>
@@ -550,7 +551,7 @@ export default function StaffManagementScreen() {
               error ? (
                 <View
                   accessibilityRole="alert"
-                  className="mb-4 flex-row items-center justify-between gap-3 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-2"
+                  className="mb-4 flex-row items-center justify-between gap-3 rounded-xl border border-danger/20 bg-danger-soft px-4 py-2"
                 >
                   <Text className="min-w-0 flex-1 text-xs font-medium text-danger">{error}</Text>
                   <Button size="sm" variant="destructive-outline" onPress={loadStaff}>
@@ -624,7 +625,7 @@ export default function StaffManagementScreen() {
         <>
           {/* Attendance Summary Metrics */}
           <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">
-              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
                 <Text className={'text-xl font-extrabold tracking-tight text-foreground'} numberOfLines={1}>
                   {attendanceStats?.totalSessions ?? 0}
                 </Text>
@@ -632,7 +633,7 @@ export default function StaffManagementScreen() {
                   Total
                 </Text>
               </View>
-              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
                 <Text className={'text-xl font-extrabold tracking-tight text-warning'} numberOfLines={1}>
                   {attendanceStats?.openSessions ?? 0}
                 </Text>
@@ -640,7 +641,7 @@ export default function StaffManagementScreen() {
                   On-Site
                 </Text>
               </View>
-              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
                 <Text className={'text-xl font-extrabold tracking-tight text-success'} numberOfLines={1}>
                   {attendanceStats?.closedSessions ?? 0}
                 </Text>
@@ -648,7 +649,7 @@ export default function StaffManagementScreen() {
                   Completed
                 </Text>
               </View>
-              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+              <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
                 <Text className={cn('text-xl font-extrabold tracking-tight', (attendanceStats?.missingCheckoutSessions ?? 0) > 0 ? 'text-danger' : 'text-foreground')} numberOfLines={1}>
                   {attendanceStats?.missingCheckoutSessions ?? 0}
                 </Text>
@@ -669,7 +670,7 @@ export default function StaffManagementScreen() {
             />
             {/* Export Toolbar & Active Period Info */}
             <View className="mt-2 flex-row flex-wrap items-center justify-between gap-2">
-              <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-1.5">
+              <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
                 <Text className="text-xs font-medium text-muted-foreground">
                   {attendanceRecords.length} {attendanceRecords.length === 1 ? 'record' : 'records'}
                 </Text>
@@ -766,7 +767,7 @@ export default function StaffManagementScreen() {
             {attendanceError ? (
               <View
                 accessibilityRole="alert"
-                className="mb-4 flex-row items-center justify-between gap-3 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-2"
+                className="mb-4 flex-row items-center justify-between gap-3 rounded-xl border border-danger/20 bg-danger-soft px-4 py-2"
               >
                 <Text className="min-w-0 flex-1 text-xs font-medium text-danger">{attendanceError}</Text>
                 <Button size="sm" variant="destructive-outline" onPress={loadAttendance}>
@@ -779,7 +780,7 @@ export default function StaffManagementScreen() {
             {isAttendanceLoading && attendanceRecords.length === 0 ? (
               <SkeletonLoader count={4} />
             ) : attendanceRecords.length === 0 ? (
-              <View className="rounded-3xl bg-card p-4 shadow-sm">
+              <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
               <EmptyState
                 title="No Attendance Records"
                 description={

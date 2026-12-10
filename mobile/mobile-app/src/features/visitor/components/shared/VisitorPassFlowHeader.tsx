@@ -36,7 +36,7 @@ export const VisitorPassFlowHeader: React.FC<VisitorPassFlowHeaderProps> = ({
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="bg-card border-b border-border/60 px-4 pb-3.5 gap-2"
+    <View className="bg-card border-b border-border/60 px-4 pb-4 gap-2"
       style={{ paddingTop: Math.max(insets.top, 12) }}>
       <View className="flex-row items-center justify-between gap-2">
         <View className="flex-1 min-w-0 flex-row items-center gap-2">

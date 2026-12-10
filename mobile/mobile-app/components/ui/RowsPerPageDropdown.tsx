@@ -37,7 +37,7 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
       <TouchableOpacity
         onPress={() => setIsOpen(true)}
         activeOpacity={0.7}
-        className="min-h-11 flex-row items-center gap-2 rounded-full bg-card px-3.5 py-1.5 shadow-xs"
+        className="min-h-11 flex-row items-center gap-2 rounded-full bg-card px-4 py-2 shadow-xs"
         accessibilityRole="button"
         accessibilityLabel={`${displayLabel}: ${value}`}
       >
@@ -60,11 +60,13 @@ export const RowsPerPageDropdown: React.FC<RowsPerPageDropdownProps> = ({
         onRequestClose={() => setIsOpen(false)}
       >
         <Pressable
-          className="flex-1 items-center justify-center p-4"
+          accessibilityRole="button"
+          className="flex-1 items-center justify-center p-4 active:opacity-70"
           style={{ backgroundColor: colors.overlay }}
           onPress={() => setIsOpen(false)}
         >
           <Pressable
+            accessible={false}
             className="w-full max-w-[280px] overflow-hidden rounded-3xl bg-popover p-4 shadow-2xl"
             onPress={(e) => e.stopPropagation()}
           >

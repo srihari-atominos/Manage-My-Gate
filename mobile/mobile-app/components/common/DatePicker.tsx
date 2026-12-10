@@ -35,7 +35,7 @@ export const DatePicker = ({
   return (
     <View className={cn('w-full', className)}>
       {Boolean(label) && (
-        <Text skipTranslate className="mb-1.5 text-xs font-semibold text-foreground">
+        <Text skipTranslate className="mb-2 text-xs font-semibold text-foreground">
           {label}
         </Text>
       )}
@@ -44,7 +44,7 @@ export const DatePicker = ({
         accessibilityRole="button"
         accessibilityLabel={label ? `${label}, ${displayValue}` : displayValue}
         className={cn(
-          'min-h-[52px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5 py-3 active:bg-muted',
+          'min-h-[52px] flex-row items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 active:bg-muted',
           Boolean(error) && 'border-danger'
         )}
         onPress={() => setModalVisible(true)}
@@ -63,7 +63,7 @@ export const DatePicker = ({
       </Pressable>
 
       {Boolean(error) && (
-        <Text skipTranslate accessibilityRole="alert" className="ms-1 mt-1.5 text-2xs font-medium text-danger">
+        <Text skipTranslate accessibilityRole="alert" className="ms-1 mt-2 text-2xs font-medium text-danger">
           {error}
         </Text>
       )}

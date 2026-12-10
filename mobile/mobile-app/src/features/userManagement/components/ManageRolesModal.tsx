@@ -75,7 +75,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
-          <Pressable className="flex-1" onPress={onClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="flex-1" onPress={onClose} />
           <View
             className="max-h-[85%] w-full self-center rounded-t-3xl bg-popover px-5 pt-4 shadow-2xl"
             style={{ maxWidth: sheetMaxWidth, paddingBottom: Math.max(insets.bottom, 16) }}
@@ -113,7 +113,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
 
             {/* Multi-Role Selection List */}
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }} className="mb-4">
-              <Text className="mb-2.5 text-start text-xs font-semibold text-muted-foreground">
+              <Text className="mb-3 text-start text-xs font-semibold text-muted-foreground">
                 Select user access roles:
               </Text>
 
@@ -129,7 +129,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
                       key={roleName}
                       onPress={() => toggleRoleSelect(roleName)}
                       className={cn(
-                        'mb-2 min-h-[52px] flex-row items-center justify-between gap-3 rounded-xl border px-3.5 py-3 active:opacity-80',
+                        'mb-2 min-h-[52px] flex-row items-center justify-between gap-3 rounded-xl border px-4 py-3 active:opacity-80',
                         isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card'
                       )}
                       accessibilityRole="checkbox"

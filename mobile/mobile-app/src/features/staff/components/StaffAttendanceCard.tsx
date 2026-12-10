@@ -71,7 +71,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
   );
 
   return (
-    <View className="mb-3 rounded-2xl bg-card p-4 shadow-xs">
+    <View className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {/* Header */}
       {!hideStaffHeader ? (
         <View className="mb-3 flex-row items-center justify-between gap-2">
@@ -88,7 +88,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
                   {staffDepartment}
                 </Text>
                 {staffCode ? (
-                  <View className="shrink-0 rounded-md bg-muted px-1.5 py-0.5">
+                  <View className="shrink-0 rounded-md bg-muted px-2 py-0.5">
                     <Text className="text-2xs font-semibold text-muted-foreground">
                       {staffCode}
                     </Text>
@@ -101,7 +101,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
         </View>
       ) : (
         <View className="mb-3 flex-row items-center justify-between gap-2">
-          <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+          <View className="min-w-0 flex-1 flex-row items-center gap-2">
             <Icon as={Clock} size={16} className="text-muted-foreground" />
             <Text className="min-w-0 flex-1 text-sm font-semibold text-foreground" numberOfLines={1}>
               {formatDate(record.checkInTime) || 'Attendance Log'}
@@ -115,7 +115,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
       {isMissing ? (
         <View
           accessibilityRole="alert"
-          className="mb-3 flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+          className="mb-3 flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
         >
           <Icon as={ShieldAlert} size={16} className="text-danger" />
           <Text className="flex-1 text-xs font-medium text-foreground">
@@ -181,7 +181,7 @@ export const StaffAttendanceCard: React.FC<StaffAttendanceCardProps> = ({
               Duration
             </Text>
           </View>
-          <View className="items-center rounded-full bg-card px-2.5 py-1">
+          <View className="items-center rounded-full bg-card px-3 py-1">
             <Text className="text-xs font-bold text-foreground">
               {formatDuration(record.durationMinutes, isOpen)}
             </Text>

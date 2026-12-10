@@ -95,7 +95,7 @@ export const CycleLedgerGroupCard: React.FC<CycleLedgerGroupCardProps> = ({
       {/* Header */}
       <View className="flex-row items-start justify-between">
         <View className="flex-1 me-3">
-          <View className="flex-row items-center gap-2.5 mb-1.5">
+          <View className="flex-row items-center gap-3 mb-2">
             <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
               <Icon as={Layers} size={18} className="text-primary" />
             </View>
@@ -103,7 +103,7 @@ export const CycleLedgerGroupCard: React.FC<CycleLedgerGroupCardProps> = ({
               {assessmentName}
             </Text>
           </View>
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Icon as={Calendar} size={11} className="text-muted-foreground" />
             <Text className="text-xs font-semibold text-muted-foreground">
               Period: {billingPeriodString} • {totalTargeted} Units
@@ -120,7 +120,7 @@ export const CycleLedgerGroupCard: React.FC<CycleLedgerGroupCardProps> = ({
 
       {/* Canonical Reusable Progress Bar */}
       <View className="mt-3">
-        <View className="flex-row items-center justify-between mb-1.5">
+        <View className="flex-row items-center justify-between mb-2">
           <Text className="text-xs font-semibold text-foreground">
             ₹{totalCollected.toLocaleString('en-IN')}{' '}
             <Text className="text-muted-foreground">/ ₹{grossDemand.toLocaleString('en-IN')}</Text>
@@ -132,17 +132,17 @@ export const CycleLedgerGroupCard: React.FC<CycleLedgerGroupCardProps> = ({
 
       {/* Status Breakdown Pills */}
       <View className="flex-row items-center gap-2 mt-3">
-        <View className="flex-1 bg-success-soft border border-success/20 py-1.5 px-2 rounded-xl items-center">
+        <View className="flex-1 bg-success-soft border border-success/20 py-2 px-2 rounded-xl items-center">
           <Text className="text-micro uppercase font-bold text-success">Paid</Text>
           <Text className="text-xs font-bold text-success mt-0.5">{paidCount}</Text>
         </View>
 
-        <View className="flex-1 bg-warning-soft border border-warning/20 py-1.5 px-2 rounded-xl items-center">
+        <View className="flex-1 bg-warning-soft border border-warning/20 py-2 px-2 rounded-xl items-center">
           <Text className="text-micro uppercase font-bold text-warning">Pending</Text>
           <Text className="text-xs font-bold text-warning mt-0.5">{pendingCount}</Text>
         </View>
 
-        <View className="flex-1 bg-danger-soft border border-danger/20 py-1.5 px-2 rounded-xl items-center">
+        <View className="flex-1 bg-danger-soft border border-danger/20 py-2 px-2 rounded-xl items-center">
           <Text className="text-micro uppercase font-bold text-danger">Unpaid</Text>
           <Text className="text-xs font-bold text-danger mt-0.5">{unpaidCount}</Text>
         </View>
@@ -184,7 +184,7 @@ export const CycleLedgerGroupCard: React.FC<CycleLedgerGroupCardProps> = ({
                 accessibilityRole="button"
               >
                 <View className="flex-1 me-2">
-                  <View className="flex-row items-center gap-1.5">
+                  <View className="flex-row items-center gap-2">
                     <Icon
                       as={isPaid ? CheckCircle2 : isPending ? Clock : AlertCircle}
                       size={13}

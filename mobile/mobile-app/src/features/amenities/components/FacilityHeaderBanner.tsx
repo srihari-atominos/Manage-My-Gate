@@ -35,13 +35,13 @@ export function FacilityHeaderBanner({
   return (
     <View
       className={cn(
-        'bg-card p-3.5 rounded-3xl flex-row items-center justify-between shadow-sm',
+        'bg-card p-4 rounded-3xl flex-row items-center justify-between shadow-sm',
         className
       )}
     >
       <View className="flex-1 min-w-0 me-3">
         {/* Facility Title & Category */}
-        <View className="flex-row items-center gap-1.5 flex-wrap">
+        <View className="flex-row items-center gap-2 flex-wrap">
           <Text variant="large" className="flex-shrink font-bold text-foreground" numberOfLines={2}>
             {facilityName}
           </Text>
@@ -90,7 +90,7 @@ export function FacilityHeaderBanner({
           variant="default"
           size="sm"
           onPress={onBookPress}
-          className="shrink-0 rounded-full px-3.5"
+          className="shrink-0 rounded-full px-4"
           accessibilityLabel={`${bookButtonLabel} for ${facilityName}`}
         >
           <Text className="text-primary-foreground font-bold text-xs">

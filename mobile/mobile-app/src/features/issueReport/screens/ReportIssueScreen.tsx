@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { HelpCircle, Send } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
@@ -82,7 +82,7 @@ export const ReportIssueScreen: React.FC = () => {
     >
       <ResponsiveContainer size="form" className="gap-4 pb-16 pt-4">
         {/* 1. Header Explanatory Card */}
-        <EnterView index={0} className="flex-row items-start gap-3 rounded-3xl bg-card p-4 shadow-sm">
+        <EnterView index={0} className="flex-row items-start gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <Icon as={HelpCircle} size={20} className="text-primary" />
           </View>
@@ -110,7 +110,7 @@ export const ReportIssueScreen: React.FC = () => {
         ) : null}
 
         {/* 3. Issue Type Selector */}
-        <EnterView index={1} className="rounded-3xl bg-card p-4 shadow-sm">
+        <EnterView index={1} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <ReportTypeSelector
             value={reportType}
             onSelect={setReportType}
@@ -119,7 +119,7 @@ export const ReportIssueScreen: React.FC = () => {
           />
         </EnterView>
 
-        <EnterView index={2} className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+        <EnterView index={2} className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           {/* 4. Feature / Module Selector */}
           <DropdownSelect
             label={t('feature_module', 'Feature / Module')}
@@ -174,7 +174,7 @@ export const ReportIssueScreen: React.FC = () => {
         </EnterView>
 
         {/* 7. Screenshot Uploader (Optional) */}
-        <EnterView index={3} className="rounded-3xl bg-card p-4 shadow-sm">
+        <EnterView index={3} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <ScreenshotUploader
             screenshot={screenshot}
             onSelect={setScreenshot}

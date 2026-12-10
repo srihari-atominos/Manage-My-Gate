@@ -29,8 +29,9 @@ export const TermsConsentCheckbox = ({
         className={cn(
           'me-3 mt-0.5 h-5 w-5 items-center justify-center rounded-md border',
           checked ? 'border-primary bg-primary' : 'border-input bg-card'
-        )}
+        , 'active:opacity-70')}
         accessibilityRole="checkbox"
+        accessibilityLabel="I agree to the Terms of Service and Privacy Policy"
         accessibilityState={{ checked }}
       >
         {checked && <Check size={13} color={colors.onPrimary} strokeWidth={3} />}

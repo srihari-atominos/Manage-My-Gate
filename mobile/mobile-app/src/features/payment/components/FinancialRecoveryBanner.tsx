@@ -48,7 +48,7 @@ export function FinancialRecoveryBanner({
     >
       {/* Banner Header */}
       <View className="flex-row items-center justify-between">
-        <View className="flex-row items-center gap-2.5 flex-1">
+        <View className="flex-row items-center gap-3 flex-1">
           <View className="w-8 h-8 rounded-full bg-card items-center justify-center">
             <AlertCircle size={18} className="text-warning" />
           </View>
@@ -80,7 +80,7 @@ export function FinancialRecoveryBanner({
 
       {/* Expanded Cards List */}
       {isExpanded && (
-        <View className="gap-2.5 pt-1">
+        <View className="gap-3 pt-1">
           {unresolvedDiagnostics.map((diagnostic) => (
             <FinancialDiagnosticCard
               key={diagnostic.operationId}
@@ -96,7 +96,7 @@ export function FinancialRecoveryBanner({
               variant="outline"
               onPress={onReconcileAll}
               disabled={isReconciling}
-              className="rounded-xl flex-row items-center justify-center gap-1.5 border-warning/25 bg-card active:opacity-80"
+              className="rounded-xl flex-row items-center justify-center gap-2 border-warning/25 bg-card active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel="Check all pending transaction statuses with server"
             >

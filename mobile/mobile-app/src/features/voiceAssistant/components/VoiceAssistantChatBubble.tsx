@@ -160,28 +160,29 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
   if (isUser) {
     if (isEditing) {
       return (
-        <View className="w-full items-end my-1.5 px-2">
+        <View className="w-full items-end my-2 px-2">
           <View className="w-full max-w-[90%] rounded-2xl border border-border/60 bg-card p-3 shadow-xs">
-            <Text className="text-2xs font-semibold text-muted-foreground mb-1.5">
+            <Text className="text-2xs font-semibold text-muted-foreground mb-2">
               Edit Message
             </Text>
             <TextInput
+              accessibilityLabel={"Edit Message"}
               value={editText}
               onChangeText={setEditText}
               multiline
               autoFocus
-              className="text-sm text-foreground bg-muted rounded-xl p-2.5 min-h-[50px] max-h-[120px]"
+              className="text-sm text-foreground bg-muted rounded-xl p-3 min-h-[50px] max-h-[120px]"
               placeholder="Edit your message..."
               placeholderTextColor={colors.subtle}
               testID={`edit-textinput-${message.id}`}
             />
-            <View className="flex-row items-center justify-end gap-2 mt-2.5 pt-2 border-t border-border/40">
+            <View className="flex-row items-center justify-end gap-2 mt-3 pt-2 border-t border-border/40">
               <Pressable
                 onPress={() => {
                   setIsEditing(false);
                   setEditText(message.text);
                 }}
-                className="min-h-touch justify-center px-4 py-1.5 rounded-full border border-border bg-card active:bg-secondary"
+                className="min-h-touch justify-center px-4 py-2 rounded-full border border-border bg-card active:bg-secondary"
                 accessibilityRole="button"
                 accessibilityLabel="Cancel editing"
                 testID={`cancel-edit-${message.id}`}
@@ -190,6 +191,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
               </Pressable>
 
               <Pressable
+                accessibilityState={{ selected: !editText.trim() || editText.trim() === message.text }}
                 disabled={!editText.trim() || editText.trim() === message.text}
                 onPress={() => {
                   const updated = editText.trim();
@@ -198,17 +200,17 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     onEditPrompt?.(message.id, updated);
                   }
                 }}
-                className={`min-h-touch px-4 py-1.5 rounded-full flex-row items-center gap-1.5 ${
+                className={`min-h-touch px-4 py-2 rounded-full flex-row items-center gap-2 ${
                   !editText.trim() || editText.trim() === message.text
-                    ? 'bg-primary/40'
+                    ? 'bg-muted'
                     : 'bg-primary active:bg-primary/90'
                 }`}
                 accessibilityRole="button"
                 accessibilityLabel="Save and update message"
                 testID={`save-edit-${message.id}`}
               >
-                <Check size={13} color={colors.onPrimary} />
-                <Text className="text-xs font-bold text-primary-foreground">Update</Text>
+                <Check size={13} color={!editText.trim() || editText.trim() === message.text ? colors.mutedForeground : colors.onPrimary} />
+                <Text className={`text-xs font-bold ${!editText.trim() || editText.trim() === message.text ? 'text-muted-foreground' : 'text-primary-foreground'}`}>Update</Text>
               </Pressable>
             </View>
           </View>
@@ -217,10 +219,10 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
     }
 
     return (
-      <View className="w-full items-end my-1.5 px-0.5">
-        <View className="max-w-[85%] rounded-2xl rounded-tr-md bg-primary px-3.5 py-2.5">
+      <View className="w-full items-end my-2 px-0.5">
+        <View className="max-w-[85%] rounded-3xl bg-muted px-4 py-3">
           {Array.isArray(message.metadata?.attachments) && message.metadata.attachments.length > 0 && (
-            <View className="flex-row flex-wrap gap-1.5 mb-2">
+            <View className="flex-row flex-wrap gap-2 mb-2">
               {message.metadata.attachments.map((att: any, idx: number) => {
                 const uri = att?.uri || att?.url || (typeof att === 'string' ? att : null);
                 if (!uri) return null;
@@ -236,7 +238,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
               })}
             </View>
           )}
-          <Text className="text-sm font-medium text-primary-foreground leading-relaxed">
+          <Text className="text-base font-normal text-foreground leading-6">
             {message.text}
           </Text>
         </View>
@@ -251,7 +253,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
           <Pressable
             onPress={() => handleCopy(message.text)}
             hitSlop={14}
-            className="flex-row items-center gap-1 py-0.5 px-1 rounded active:bg-secondary"
+            className="flex-row items-center gap-1 py-0.5 px-1 rounded active:bg-secondary min-h-[44px]"
             accessibilityRole="button"
             accessibilityLabel="Copy message"
             testID={`copy-user-msg-${message.id}`}
@@ -274,7 +276,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
               hitSlop={14}
               className={`flex-row items-center gap-1 py-0.5 px-1 rounded active:bg-secondary ${
                 isActionExecuting ? 'opacity-40' : ''
-              }`}
+              } min-h-[44px]`}
               accessibilityRole="button"
               accessibilityLabel="Edit message"
               testID={`edit-user-msg-${message.id}`}
@@ -364,17 +366,17 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
   const hasFullWidthTemplate = Boolean(bookingTemplate || effectiveCreationTemplate || effectiveComplaintTemplate || effectiveVisitorTemplate);
 
   return (
-    <View className="w-full items-start my-1.5 px-0.5">
+    <View className="w-full items-start my-2 px-0.5">
       <View className="flex-row items-start w-full max-w-full">
         {/* Gemini Avatar Icon */}
-        <View className="w-7 h-7 rounded-full bg-primary/10 items-center justify-center me-2 mt-0.5 shrink-0">
+        <View className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 items-center justify-center me-3 mt-0.5 shrink-0">
           <Sparkles size={14} className="text-primary" />
         </View>
 
         <View className="flex-1 w-full min-w-0">
-          <View className="w-full rounded-2xl rounded-tl-md bg-muted p-3 sm:p-3.5">
+          <View className="w-full py-0.5">
             {/* Natural language response is always rendered as the primary text */}
-            <Text className="text-sm font-normal text-foreground leading-relaxed">
+            <Text className="text-base font-normal text-foreground leading-6">
               {message.text}
             </Text>
 
@@ -438,7 +440,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 
             {/* Optional Structured Data Breakdown Pills */}
             {topExpenseCategories.length > 0 && (
-              <View className="mt-2.5 pt-2 border-t border-border/40 gap-1.5">
+              <View className="mt-3 pt-2 border-t border-border/40 gap-2">
                 <Text className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Expense Breakdown ({structuredData?.period || 'Current Month'})
                 </Text>
@@ -459,7 +461,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
             )}
 
             {recentInvoices.length > 0 && (
-              <View className="mt-2.5 pt-2 border-t border-border/40 gap-1.5">
+              <View className="mt-3 pt-2 border-t border-border/40 gap-2">
                 <Text className="text-2xs font-semibold text-muted-foreground uppercase tracking-wider">
                   Recent Invoices
                 </Text>
@@ -483,10 +485,10 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 
             {/* Two-Phase Action Confirmation Proposal Card */}
             {actionCard?.type === 'confirmation' && (
-              <View className="mt-2.5 w-full rounded-xl border border-border/60 bg-card p-3">
+              <View className="mt-3 w-full rounded-xl border border-border/60 bg-card p-3">
                 {/* Header */}
                 <View className="flex-row items-center justify-between mb-2">
-                  <View className="flex-row items-center gap-1.5 flex-1 me-2">
+                  <View className="flex-row items-center gap-2 flex-1 me-2">
                     {actionCard.actionType?.includes('VISITOR') ? (
                       <ShieldCheck size={16} className="text-primary" />
                     ) : actionCard.actionType?.includes('EXPENSE') ? (
@@ -509,18 +511,18 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 
                 {/* Summary */}
                 {actionCard.summary && (
-                  <Text className="text-xs text-muted-foreground mb-2.5 leading-relaxed">
+                  <Text className="text-xs text-muted-foreground mb-3 leading-relaxed">
                     {actionCard.summary}
                   </Text>
                 )}
 
                 {/* Key-Value Details */}
                 {actionCard.details && typeof actionCard.details === 'object' && (
-                  <View className="mb-3 rounded-lg bg-muted p-2.5">
+                  <View className="mb-3 rounded-lg bg-muted p-3">
                     {Object.entries(actionCard.details).map(([key, val], idx, arr) => (
                       <View
                         key={key}
-                        className={`flex-row justify-between items-start py-1.5 gap-3 ${
+                        className={`flex-row justify-between items-start py-2 gap-3 ${
                           idx !== arr.length - 1 ? 'border-b border-border/30' : ''
                         }`}
                       >
@@ -537,7 +539,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 
                 {/* Action CTA Row: Dual Payment Options OR Standard Pair */}
                 {Array.isArray(actionCard.paymentOptions) && actionCard.paymentOptions.length > 0 ? (
-                  <View className="gap-2 pt-2.5 border-t border-border/40 w-full">
+                  <View className="gap-2 pt-3 border-t border-border/40 w-full">
                     <Text className="text-2xs font-semibold text-muted-foreground mb-0.5 text-start">
                       Choose Payment Method:
                     </Text>
@@ -548,6 +550,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                         const isSufficient = opt.isSufficient !== false;
                         return (
                           <Pressable
+                            accessibilityState={{ selected: !!(isWallet) }}
                             key={opt.id}
                             disabled={isActionExecuting}
                             onPress={() => {
@@ -570,7 +573,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                             accessibilityLabel={opt.actionLabel || opt.label}
                           >
                             {/* Top Tier: Icon + Title & Subtitle across full card width */}
-                            <View className="flex-row items-start gap-2.5 w-full">
+                            <View className="flex-row items-start gap-3 w-full">
                               <View className="h-9 w-9 items-center justify-center rounded-lg bg-card shrink-0 mt-0.5">
                                 {isWallet ? (
                                   <Wallet
@@ -601,7 +604,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                             </View>
 
                             {/* Bottom Tier: Helper status + Clean CTA Button */}
-                            <View className="flex-row items-center justify-between pt-2.5 mt-2.5 border-t border-border/30 w-full">
+                            <View className="flex-row items-center justify-between pt-3 mt-3 border-t border-border/30 w-full">
                               <Text className="text-2xs text-muted-foreground font-medium text-start">
                                 {isWallet
                                   ? isSufficient
@@ -611,7 +614,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                               </Text>
 
                               <View
-                                className="flex-row items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5"
+                                className="flex-row items-center gap-2 rounded-full bg-primary px-4 py-2"
                               >
                                 <Text className="text-xs font-bold text-primary-foreground">
                                   {opt.actionLabel || (isWallet && !isSufficient ? 'Top Up' : 'Pay')}
@@ -627,7 +630,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     <Pressable
                       disabled={isActionExecuting}
                       onPress={() => onCancelAction?.(actionCard.actionId)}
-                      className="min-h-touch py-2.5 px-3 rounded-full border border-border bg-card active:bg-secondary items-center justify-center mt-1"
+                      className="min-h-touch py-3 px-3 rounded-full border border-border bg-card active:bg-secondary items-center justify-center mt-1"
                       accessibilityRole="button"
                       accessibilityLabel={actionCard.cancelLabel || 'Cancel'}
                     >
@@ -637,7 +640,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                     </Pressable>
                   </View>
                 ) : (
-                  <View className="flex-row items-center gap-1.5 pt-2 border-t border-border/40 w-full">
+                  <View className="flex-row items-center gap-2 pt-2 border-t border-border/40 w-full">
                     <Pressable
                       disabled={isActionExecuting}
                       onPress={() => onCancelAction?.(actionCard.actionId)}
@@ -689,14 +692,14 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
             {/* Action Execution Result Card */}
             {actionCard?.type === 'action_result' && (
               <View
-                className={`mt-3 p-3.5 rounded-xl border ${
+                className={`mt-3 p-4 rounded-xl border ${
                   actionCard.status === 'failed'
                     ? 'bg-danger-soft border-danger/20'
                     : 'bg-success-soft border-success/20'
                 }`}
               >
-                <View className="flex-row items-center justify-between mb-1.5">
-                  <View className="flex-row items-center gap-1.5 flex-1 me-2">
+                <View className="flex-row items-center justify-between mb-2">
+                  <View className="flex-row items-center gap-2 flex-1 me-2">
                     {actionCard.status === 'failed' ? (
                       <XCircle size={16} className="text-danger" />
                     ) : (
@@ -724,7 +727,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                 </View>
 
                 {actionCard.referenceId && (
-                  <View className="my-1.5 flex-row items-center justify-between rounded-lg bg-card p-2">
+                  <View className="my-2 flex-row items-center justify-between rounded-lg bg-card p-2">
                     <Text className="text-2xs text-muted-foreground font-medium">Reference Code</Text>
                     <Text className="text-xs font-mono font-bold text-primary-ink">{actionCard.referenceId}</Text>
                   </View>
@@ -733,7 +736,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                 {actionCard.route && onNavigate && (
                   <Pressable
                     onPress={() => onNavigate(actionCard.route)}
-                    className="mt-2 min-h-touch flex-row items-center justify-between rounded-lg bg-card px-3 py-1.5 active:bg-secondary"
+                    className="mt-2 min-h-touch flex-row items-center justify-between rounded-lg bg-card px-3 py-2 active:bg-secondary"
                     accessibilityRole="button"
                     accessibilityLabel="View details"
                   >
@@ -772,11 +775,11 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
 
             {/* Error Retry CTA */}
             {message.isError && onRetry && message.failedPrompt && (
-              <View className="mt-3 pt-2.5 border-t border-border/40 flex-row items-center justify-between">
+              <View className="mt-3 pt-3 border-t border-border/40 flex-row items-center justify-between">
                 <Text className="text-xs text-danger font-medium">Request failed</Text>
                 <Pressable
                   onPress={() => onRetry(message.failedPrompt!)}
-                  className="min-h-touch bg-primary/10 px-4 py-1.5 rounded-full flex-row items-center gap-1.5 active:bg-primary/20"
+                  className="min-h-touch bg-primary/10 px-4 py-2 rounded-full flex-row items-center gap-2 active:bg-primary/20"
                   accessibilityRole="button"
                   accessibilityLabel="Retry sending message"
                 >
@@ -792,11 +795,11 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
               {formatTimestamp(message.timestamp)}
             </Text>
             {Boolean(message.text) && (
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-2">
                 <Pressable
                   onPress={handleReportResponse}
                   hitSlop={14}
-                  className="flex-row items-center gap-1 py-0.5 px-1.5 rounded-md active:bg-secondary"
+                  className="flex-row items-center gap-1 py-0.5 px-2 rounded-md active:bg-secondary"
                   accessibilityRole="button"
                   accessibilityLabel="Report inappropriate or inaccurate AI response"
                   testID={`report-assistant-msg-${message.id}`}
@@ -810,7 +813,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
                 <Pressable
                   onPress={() => handleCopy(message.text)}
                   hitSlop={14}
-                  className="flex-row items-center gap-1 py-0.5 px-1.5 rounded-md active:bg-secondary"
+                  className="flex-row items-center gap-1 py-0.5 px-2 rounded-md active:bg-secondary"
                   accessibilityRole="button"
                   accessibilityLabel="Copy response to clipboard"
                   testID={`copy-assistant-msg-${message.id}`}

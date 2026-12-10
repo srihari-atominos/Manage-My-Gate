@@ -131,7 +131,7 @@ export function AdminReservationCard({
       onPress={() => onPress(booking)}
       className={className || 'mb-3'}
     >
-      <View className="mt-1 flex-row items-center justify-between gap-3 border-t border-border pt-2.5">
+      <View className="mt-1 flex-row items-center justify-between gap-3 border-t border-border pt-3">
         <Text className="min-w-0 flex-1 font-mono text-2xs font-medium text-muted-foreground" numberOfLines={1}>
           Ref: #{refId}
         </Text>

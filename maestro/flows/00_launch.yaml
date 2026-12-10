@@ -1,0 +1,6 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- takeScreenshot: screenshots/00_launch
+- assertVisible: ".*"

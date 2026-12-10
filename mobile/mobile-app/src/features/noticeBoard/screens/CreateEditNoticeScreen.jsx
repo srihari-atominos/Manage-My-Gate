@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -359,7 +360,7 @@ export default function CreateEditNoticeScreen() {
           )}
 
           {/* Section 1: Notice Content Details */}
-          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
+          <View className="mb-4 gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <FileText size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -411,7 +412,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 2: Classification & Urgency (Pill Selectors matching Visitor Management) */}
-          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
+          <View className="mb-4 gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <Tag size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -448,7 +449,7 @@ export default function CreateEditNoticeScreen() {
                             onPress={() => onChange(option.value)}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-3.5 ${statusStyle.containerClass}`}
+                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -493,7 +494,7 @@ export default function CreateEditNoticeScreen() {
                             }}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-3.5 ${statusStyle.containerClass}`}
+                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -514,7 +515,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 3: Target Audience (Everyone, All Staff, Owners Only, Specific Resident, Specific Role) */}
-          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
+          <View className="mb-4 gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <Users size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -560,7 +561,7 @@ export default function CreateEditNoticeScreen() {
                               onPress={() => onChange(tab.value)}
                               activeOpacity={0.8}
                               hitSlop={{ top: 4, bottom: 4 }}
-                              className={`min-h-[36px] flex-row items-center rounded-full border px-3.5 ${
+                              className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${
                                 isSelected
                                   ? 'bg-primary border-primary'
                                   : 'bg-card border-border'
@@ -571,7 +572,7 @@ export default function CreateEditNoticeScreen() {
                               <TabIcon
                                 size={14}
                                 color={isSelected ? colors.onPrimary : colors.mutedForeground}
-                                className="me-1.5"
+                                className="me-2"
                               />
                               <Text
                                 className={`text-xs font-bold ${
@@ -659,7 +660,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 4: Publishing & Schedule (Status Pills & Date Controls) */}
-          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
+          <View className="mb-4 gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <Calendar size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -696,7 +697,7 @@ export default function CreateEditNoticeScreen() {
                             onPress={() => onChange(option.value)}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-3.5 ${statusStyle.containerClass}`}
+                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -751,7 +752,7 @@ export default function CreateEditNoticeScreen() {
           </View>
 
           {/* Section 4: Security & Compliance */}
-          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
+          <View className="mb-4 gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <ShieldAlert size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">
@@ -774,7 +775,7 @@ export default function CreateEditNoticeScreen() {
                   description="Keep this announcement pinned at the top of the community board."
                   value={value}
                   onValueChange={onChange}
-                  className="rounded-xl bg-muted px-4 py-2.5"
+                  className="rounded-xl bg-muted px-4 py-3"
                 />
               )}
             />
@@ -789,7 +790,7 @@ export default function CreateEditNoticeScreen() {
                   description="Permit residents, staff, and owners to post questions and discussions."
                   value={value}
                   onValueChange={onChange}
-                  className="rounded-xl bg-muted px-4 py-2.5"
+                  className="rounded-xl bg-muted px-4 py-3"
                 />
               )}
             />
@@ -804,14 +805,14 @@ export default function CreateEditNoticeScreen() {
                   description="Permit community members to like and react to this announcement."
                   value={value}
                   onValueChange={onChange}
-                  className="rounded-xl bg-muted px-4 py-2.5"
+                  className="rounded-xl bg-muted px-4 py-3"
                 />
               )}
             />
           </View>
 
           {/* Section 5: Media Attachments */}
-          <View className="mb-4 gap-4 rounded-3xl bg-card p-4 shadow-sm">
+          <View className="mb-4 gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="flex-row items-center gap-3 border-b border-border/60 pb-3">
               <Paperclip size={20} color={colors.primary} />
               <View className="min-w-0 flex-1">

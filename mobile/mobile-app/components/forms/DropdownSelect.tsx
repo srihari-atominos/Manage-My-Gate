@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import {
   View,
   Text,
@@ -90,7 +91,7 @@ export const DropdownSelect = ({
       style={inline && isOpen ? { zIndex: 1000 } : undefined}
     >
       {Boolean(label) && (
-        <Text className="mb-1.5 font-sans text-xs font-semibold text-foreground">
+        <Text className="mb-2 font-sans text-xs font-semibold text-foreground">
           {translateText(label || '')}
           {required && !label?.includes('*') && (
             <Text className="font-semibold text-danger"> *</Text>
@@ -122,14 +123,14 @@ export const DropdownSelect = ({
       </Pressable>
 
       {Boolean(error) && (
-        <View className="mt-1.5 ms-0.5 flex-row items-center gap-1.5" accessibilityRole="alert">
+        <View className="mt-2 ms-0.5 flex-row items-center gap-2" accessibilityRole="alert">
           <AlertCircle size={14} color={colors.danger} />
           <Text className="min-w-0 flex-1 font-sans text-xs font-medium text-danger">{translateText(error || '')}</Text>
         </View>
       )}
 
       {!error && Boolean(helperText) && (
-        <Text className="mt-1.5 ms-0.5 font-sans text-xs font-medium text-muted-foreground">{translateText(helperText || '')}</Text>
+        <Text className="mt-2 ms-0.5 font-sans text-xs font-medium text-muted-foreground">{translateText(helperText || '')}</Text>
       )}
 
       {/* Inline Dropdown List overlay */}
@@ -195,7 +196,7 @@ export const DropdownSelect = ({
         >
           <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
             <Pressable
-              className="absolute bottom-0 left-0 right-0 top-0"
+              className="absolute bottom-0 left-0 right-0 top-0 active:opacity-70"
               onPress={() => setModalVisible(false)}
               accessible={false}
             />
@@ -213,9 +214,10 @@ export const DropdownSelect = ({
 
               {/* In-modal search bar when options > 5 */}
               {(searchable || options.length > 5) && (
-                <View className="mb-3 min-h-[48px] flex-row items-center gap-2.5 rounded-full bg-muted px-4">
+                <View className="mb-3 min-h-[48px] flex-row items-center gap-3 rounded-full bg-muted px-4">
                   <Search size={20} color={colors.mutedForeground} />
                   <RNTextInput
+                    accessibilityLabel={t('search_options', 'Search options...')}
                     value={searchQuery}
                     onChangeText={setSearchQuery}
                     placeholder={t('search_options', 'Search options...')}
@@ -250,7 +252,7 @@ export const DropdownSelect = ({
                   return (
                     <Pressable
                       className={cn(
-                        'mb-1 min-h-[48px] flex-row items-center justify-between rounded-2xl px-3.5 py-3 active:bg-muted',
+                        'mb-1 min-h-[48px] flex-row items-center justify-between rounded-2xl px-4 py-3 active:bg-muted',
                         isSelected && 'bg-primary/10'
                       )}
                       accessibilityRole="button"
@@ -262,7 +264,7 @@ export const DropdownSelect = ({
                     >
                       <View className="me-3 min-w-0 flex-1 flex-row items-center">
                         {item.imageUrl ? (
-                          <Image source={{ uri: item.imageUrl }} className="me-3 h-10 w-10 rounded-full bg-muted" />
+                          <Image accessible={false} source={{ uri: getImageUrl(item.imageUrl) }} className="me-3 h-10 w-10 rounded-full bg-muted" />
                         ) : null}
                         <View className="min-w-0 flex-1">
                           <Text

@@ -41,11 +41,11 @@ export const TimePicker = ({
     return (
       <View className={cn('w-full', className)}>
         {label && (
-          <Text className="mb-1.5 text-xs font-semibold text-foreground">
+          <Text className="mb-2 text-xs font-semibold text-foreground">
             {label}
           </Text>
         )}
-        <View className="min-h-[52px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5 py-2">
+        <View className="min-h-[52px] flex-row items-center gap-3 rounded-xl border border-input bg-card px-4 py-2">
           <Clock size={18} className="text-muted-foreground" />
           <input
             type="time"
@@ -62,7 +62,7 @@ export const TimePicker = ({
             }}
           />
         </View>
-        {error && <Text className="ms-1 mt-1.5 text-2xs font-medium text-danger">{error}</Text>}
+        {error && <Text className="ms-1 mt-2 text-2xs font-medium text-danger">{error}</Text>}
       </View>
     );
   }
@@ -136,7 +136,7 @@ export const TimePicker = ({
   return (
     <View className={cn('w-full', className)}>
       {Boolean(label) && (
-        <Text className="mb-1.5 text-xs font-semibold text-foreground">
+        <Text className="mb-2 text-xs font-semibold text-foreground">
           {label}
         </Text>
       )}
@@ -145,7 +145,7 @@ export const TimePicker = ({
         testID="time-picker-pressable"
         accessibilityRole="button"
         className={cn(
-          'min-h-[52px] flex-row items-center gap-2.5 rounded-xl border border-input bg-card px-3.5 py-3 active:bg-muted',
+          'min-h-[52px] flex-row items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 active:bg-muted',
           Boolean(error) && 'border-danger'
         )}
         onPress={handleOpenModal}
@@ -163,7 +163,7 @@ export const TimePicker = ({
       </Pressable>
 
       {Boolean(error) && (
-        <Text accessibilityRole="alert" className="ms-1 mt-1.5 text-2xs font-medium text-danger">
+        <Text accessibilityRole="alert" className="ms-1 mt-2 text-2xs font-medium text-danger">
           {error}
         </Text>
       )}
@@ -222,7 +222,7 @@ export const TimePicker = ({
                         onPress={() => setSelectedHour(h)}
                         accessibilityRole="button"
                         accessibilityState={{ selected: isSelected }}
-                        className={cn('h-10', optionClass(isSelected))}
+                        className={cn('h-11', optionClass(isSelected), 'min-h-[44px] justify-center')}
                       >
                         <Text className={optionTextClass(isSelected)}>
                           {h}
@@ -251,7 +251,7 @@ export const TimePicker = ({
                       onPress={() => setSelectedMinute(m)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      className={cn('h-10 flex-1', optionClass(isSelected))}
+                      className={cn('h-11 flex-1', optionClass(isSelected), 'min-h-[44px] justify-center')}
                     >
                       <Text className={optionTextClass(isSelected)}>
                         :{m}
@@ -262,16 +262,16 @@ export const TimePicker = ({
               </View>
 
               {/* Custom Minute Stepper & Input */}
-              <View className="flex-row items-center justify-between gap-2 rounded-full bg-muted p-1.5 ps-4">
+              <View className="flex-row items-center justify-between gap-2 rounded-full bg-muted p-2 ps-4">
                 <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
                   Custom Minute:
                 </Text>
 
-                <View className="flex-row items-center gap-1.5">
+                <View className="flex-row items-center gap-2">
                   <TouchableOpacity
                     onPress={() => handleMinuteStep(-1)}
                     activeOpacity={0.7}
-                    className="h-10 w-10 items-center justify-center rounded-full bg-card"
+                    className="h-10 w-11 items-center justify-center rounded-full bg-card min-w-[44px]"
                     hitSlop={{ top: 2, bottom: 2, left: 2 }}
                     accessibilityRole="button"
                     accessibilityLabel="Decrease minute"
@@ -280,6 +280,7 @@ export const TimePicker = ({
                   </TouchableOpacity>
 
                   <TextInput
+                    accessibilityLabel={"Custom Minute"}
                     value={selectedMinute}
                     onChangeText={handleCustomMinuteChange}
                     onBlur={handleCustomMinuteBlur}
@@ -294,7 +295,7 @@ export const TimePicker = ({
                   <TouchableOpacity
                     onPress={() => handleMinuteStep(1)}
                     activeOpacity={0.7}
-                    className="h-10 w-10 items-center justify-center rounded-full bg-card"
+                    className="h-10 w-11 items-center justify-center rounded-full bg-card min-w-[44px]"
                     hitSlop={{ top: 2, bottom: 2, right: 2 }}
                     accessibilityRole="button"
                     accessibilityLabel="Increase minute"

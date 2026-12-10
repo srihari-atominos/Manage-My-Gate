@@ -69,10 +69,12 @@ const BANNER_PALETTES: Record<string, { from: string; to: string; accent: string
   '8': { from: '#0B4F3E', to: '#14A37A', accent: '#B8F2DA' },
 };
 
+// Bundled royalty-free Unsplash photographs (Unsplash License: free commercial & app use,
+// localized offline copies so external URL changes or offline sessions never break banners).
 export const CANDIDATE_BANNERS: BannerItem[] = [
   {
     id: '1',
-    image: require('../../assets/images/banners/banner_community.png'),
+    image: require('../../assets/images/banners/photo_community.jpg'),
     titleKey: 'banner_welcome_title',
     defaultTitle: 'Community',
     subTitleKey: 'banner_welcome_sub',
@@ -82,7 +84,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
   },
   {
     id: '2',
-    image: require('../../assets/images/banners/banner_security.png'),
+    image: require('../../assets/images/banners/photo_security.jpg'),
     titleKey: 'banner_qr_title',
     defaultTitle: 'Security Gate',
     subTitleKey: 'banner_qr_sub',
@@ -104,7 +106,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
   },
   {
     id: '3',
-    image: require('../../assets/images/banners/banner_amenities.png'),
+    image: require('../../assets/images/banners/photo_amenities.jpg'),
     titleKey: 'banner_amenities_title',
     defaultTitle: 'Amenities',
     subTitleKey: 'banner_amenities_sub',
@@ -130,7 +132,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
   },
   {
     id: '4',
-    image: require('../../assets/images/banners/banner_financial.png'),
+    image: require('../../assets/images/banners/photo_financial.jpg'),
     titleKey: 'banner_billing_title',
     defaultTitle: 'Financial Suite',
     subTitleKey: 'banner_billing_sub',
@@ -157,7 +159,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
   },
   {
     id: '5',
-    image: require('../../assets/images/banners/banner_complaints.png'),
+    image: require('../../assets/images/banners/photo_complaints.jpg'),
     titleKey: 'banner_complaints_title',
     defaultTitle: 'Complaints & Helpdesk',
     subTitleKey: 'banner_complaints_sub',
@@ -188,7 +190,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
   },
   {
     id: '6',
-    image: require('../../assets/images/banners/banner_notices.png'),
+    image: require('../../assets/images/banners/photo_notices.jpg'),
     titleKey: 'banner_notices_title',
     defaultTitle: 'Notice Board & Polls',
     subTitleKey: 'banner_notices_sub',
@@ -214,7 +216,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
   },
   {
     id: '7',
-    image: require('../../assets/images/banners/banner_staff.png'),
+    image: require('../../assets/images/banners/photo_staff.jpg'),
     titleKey: 'banner_staff_title',
     defaultTitle: 'Staff Management',
     subTitleKey: 'banner_staff_sub',
@@ -249,7 +251,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
   },
   {
     id: '8',
-    image: require('../../assets/images/banners/banner_directory.png'),
+    image: require('../../assets/images/banners/photo_directory.jpg'),
     titleKey: 'banner_directory_title',
     defaultTitle: 'Community Directory',
     subTitleKey: 'banner_directory_sub',
@@ -605,9 +607,28 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                           id={banner.id}
                           palette={BANNER_PALETTES[banner.id] ?? BANNER_PALETTES['1']}
                           icon={banner.icon ?? Building2}
-                          width={BANNER_WIDTH}
+                          width={CARD_WIDTH}
                           height={BANNER_HEIGHT}
                         />
+                        <Image
+                          source={banner.image}
+                          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+                          resizeMode="cover"
+                          fadeDuration={0}
+                          onError={() => handleImageError(banner.id)}
+                          accessible={false}
+                          {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
+                        />
+                        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none">
+                          <BannerArt
+                            id={banner.id}
+                            variant="scrim"
+                            palette={BANNER_PALETTES[banner.id] ?? BANNER_PALETTES['1']}
+                            icon={banner.icon ?? Building2}
+                            width={CARD_WIDTH}
+                            height={BANNER_HEIGHT}
+                          />
+                        </View>
                       </BannerParallax>
                     ) : null}
                     {!isFailed ? (
@@ -618,7 +639,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                               <Icon as={IconComponent} size={22} className="text-white" />
                             ) : null}
                           </View>
-                          <View className="rounded-full bg-white/20 px-2.5 py-1">
+                          <View className="rounded-full bg-white/20 px-3 py-1">
                             <Text className="font-bold text-micro uppercase tracking-widest text-white">NAHOM</Text>
                           </View>
                         </View>
@@ -631,7 +652,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                               {t(banner.subTitleKey, banner.defaultSubTitle || '')}
                             </Text>
                           ) : null}
-                          <View className="mt-2 flex-row items-center gap-1 self-start rounded-full bg-white px-3 py-1.5">
+                          <View className="mt-2 flex-row items-center gap-1 self-start rounded-full bg-white px-3 py-2">
                             <Text className="font-bold text-xs text-navy">{t('explore', 'Explore')}</Text>
                             <Text className="font-bold text-xs text-primary-ink">→</Text>
                           </View>
@@ -679,7 +700,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
 
       {/* Interactive Pagination Dots (Tappable for Direct Jump) */}
       {visibleBanners.length > 1 ? (
-        <View className="flex-row items-center justify-center gap-1.5 pt-3">
+        <View className="flex-row items-center justify-center gap-2 pt-3">
           {visibleBanners.map((banner, idx) => (
             <TouchableOpacity
               key={idx}

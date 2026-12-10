@@ -60,7 +60,7 @@ export const ConnectionDetailsModal: React.FC<ConnectionDetailsModalProps> = ({
 
             <View className="flex-row items-center justify-between">
               <Text className="text-xs font-medium text-muted-foreground">Provider Key</Text>
-              <View className="flex-row items-center gap-1 rounded-md bg-primary/10 px-2.5 py-1">
+              <View className="flex-row items-center gap-1 rounded-md bg-primary/10 px-3 py-1">
                 <Icon as={Plug} size={12} className="text-primary" />
                 <Text className="text-xs font-bold text-primary-ink uppercase">
                   {connection.provider}
@@ -114,7 +114,7 @@ export const ConnectionDetailsModal: React.FC<ConnectionDetailsModalProps> = ({
               <Text className="text-2xs font-medium text-danger">{connection.lastCheck.message}</Text>
             ) : null}
             {onTest ? (
-              <Button variant="outline" size="sm" className="mt-1.5" disabled={isTesting} onPress={() => onTest(connection.id)}>
+              <Button variant="outline" size="sm" className="mt-2" disabled={isTesting} onPress={() => onTest(connection.id)}>
                 <Icon as={RefreshCw} size={13} className="text-foreground me-1" />
                 <Text className="text-xs font-semibold text-foreground">{isTesting ? 'Testing...' : 'Test connection'}</Text>
               </Button>
@@ -122,7 +122,7 @@ export const ConnectionDetailsModal: React.FC<ConnectionDetailsModalProps> = ({
           </View>
 
           {/* Security Assurance Banner */}
-          <View className="flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3">
+          <View className="flex-row items-center gap-3 rounded-xl border border-success/20 bg-success-soft p-3">
             <Icon as={ShieldCheck} size={18} className="text-success" />
             <Text className="flex-1 text-xs font-medium text-foreground">
               Credentials for this provider are encrypted before persistence. Plaintext keys are never transmitted back to clients.

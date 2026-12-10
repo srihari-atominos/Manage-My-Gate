@@ -58,7 +58,7 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
     <View className={cn('gap-3', className)}>
       {/* Header Row */}
       <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+        <View className="flex-1 min-w-0 flex-row items-center gap-3">
           <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
             <TrendingUp size={18} className="text-primary" />
           </View>
@@ -95,7 +95,7 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
       </AdaptiveGrid>
 
       {/* Footer Telemetry Information */}
-      <View className="flex-row items-center justify-between gap-3 rounded-xl bg-muted px-3.5 py-3">
+      <View className="flex-row items-center justify-between gap-3 rounded-xl bg-muted px-4 py-3">
         <View className="flex-1 min-w-0 flex-row items-center gap-2">
           <Clock size={14} className="shrink-0 text-muted-foreground" />
           <Text className="flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
@@ -104,7 +104,7 @@ export const VisitorAnalyticsCard: React.FC<VisitorAnalyticsCardProps> = ({
         </View>
 
         {blacklisted > 0 && (
-          <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1">
+          <View className="shrink-0 flex-row items-center gap-1 rounded-full bg-danger-soft px-3 py-1">
             <AlertTriangle size={12} className="text-danger" />
             <Text className="text-2xs font-bold text-danger">
               {blacklisted} Blocked

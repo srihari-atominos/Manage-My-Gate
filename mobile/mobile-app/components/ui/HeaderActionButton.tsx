@@ -33,7 +33,7 @@ export function HeaderActionButton({
       disabled={disabled || loading}
       className={cn(
         label
-          ? 'h-10 min-w-10 max-w-[160px] shrink flex-row items-center justify-center gap-1.5 rounded-full bg-card px-3 active:bg-muted'
+          ? 'h-10 min-w-10 max-w-[160px] shrink flex-row items-center justify-center gap-2 rounded-full bg-card px-3 active:bg-muted'
           : 'h-10 w-10 items-center justify-center rounded-full bg-card active:bg-muted',
         (disabled || loading) && 'opacity-50',
         className

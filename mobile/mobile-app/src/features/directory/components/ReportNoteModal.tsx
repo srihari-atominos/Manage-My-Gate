@@ -74,7 +74,7 @@ export function ReportNoteModal({
         contentContainerClassName="gap-4 pb-6"
       >
         {/* Banner with notice of policy */}
-        <View className="flex-row items-start gap-3 rounded-2xl bg-danger-soft p-3.5">
+        <View className="flex-row items-start gap-3 rounded-2xl bg-danger-soft p-4">
           <ShieldAlert size={20} color={colors.danger} />
           <View className="min-w-0 flex-1">
             <Text className="text-xs font-bold text-danger">
@@ -90,7 +90,7 @@ export function ReportNoteModal({
         </View>
 
         {/* Note Preview Quote */}
-        <View className="rounded-2xl bg-muted p-3.5">
+        <View className="rounded-2xl bg-muted p-4">
           <Text className="mb-1 text-2xs font-semibold text-muted-foreground">
             {t('reported_note_by', `Reported ${contentNoun.charAt(0).toUpperCase()}${contentNoun.slice(1)} by`)} {authorName}:
           </Text>
@@ -113,7 +113,7 @@ export function ReportNoteModal({
                   key={category.id}
                   activeOpacity={0.7}
                   onPress={() => setSelectedReason(category.id)}
-                  className={`min-h-touch flex-row items-center justify-between rounded-2xl border p-3.5 ${
+                  className={`min-h-touch flex-row items-center justify-between rounded-2xl border p-4 ${
                     isSelected
                       ? 'border-primary bg-primary/10'
                       : 'border-border/60 bg-card'
@@ -153,7 +153,7 @@ export function ReportNoteModal({
         <TouchableOpacity
           activeOpacity={0.75}
           onPress={() => setBlockAuthorChecked(!blockAuthorChecked)}
-          className="min-h-touch flex-row items-center gap-3 rounded-2xl bg-muted p-3.5"
+          className="min-h-touch flex-row items-center gap-3 rounded-2xl bg-muted p-4"
           accessibilityRole="checkbox"
           accessibilityState={{ checked: blockAuthorChecked }}
         >

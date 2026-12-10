@@ -35,6 +35,7 @@ export const StaffAvatar: React.FC<StaffAvatarProps> = ({ name, photoUrl, size =
     >
       {uri && !failed ? (
         <Image
+          accessible={false}
           source={{ uri }}
           style={{ width: size, height: size }}
           resizeMode="cover"

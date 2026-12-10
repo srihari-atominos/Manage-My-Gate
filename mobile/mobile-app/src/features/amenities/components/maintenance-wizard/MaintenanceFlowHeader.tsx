@@ -35,7 +35,7 @@ export const MaintenanceFlowHeader: React.FC<MaintenanceFlowHeaderProps> = ({
             <TouchableOpacity
               onPress={onBack}
               activeOpacity={0.7}
-              className="w-9 h-9 rounded-full bg-muted items-center justify-center"
+              className="w-11 h-11 rounded-full bg-muted items-center justify-center min-h-[44px] min-w-[44px]"
               accessibilityRole="button"
               accessibilityLabel="Go back to previous step"
             >
@@ -47,7 +47,7 @@ export const MaintenanceFlowHeader: React.FC<MaintenanceFlowHeaderProps> = ({
             </View>
           )}
 
-          <View className="bg-secondary px-2.5 py-1 rounded-full">
+          <View className="bg-secondary px-3 py-1 rounded-full">
             <Text className="text-xs font-bold text-secondary-foreground">
               {archetypeMeta.label || category}
             </Text>
@@ -57,7 +57,7 @@ export const MaintenanceFlowHeader: React.FC<MaintenanceFlowHeaderProps> = ({
         <TouchableOpacity
           onPress={onCancel}
           activeOpacity={0.7}
-          className="w-9 h-9 rounded-full bg-muted items-center justify-center"
+          className="w-11 h-11 rounded-full bg-muted items-center justify-center min-h-[44px] min-w-[44px]"
           accessibilityRole="button"
           accessibilityLabel="Cancel maintenance wizard"
         >

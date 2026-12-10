@@ -237,7 +237,7 @@ export const EditProfileModal = ({
         style={{ flex: 1, backgroundColor: colors.overlay }}
         className="flex-1 justify-end"
       >
-        <Pressable className="absolute inset-0" onPress={onClose} />
+        <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={onClose} />
 
         <View className="overflow-hidden rounded-t-3xl bg-popover shadow-2xl" style={[sheetFrame, { maxHeight: '88%' }]}>
           {/* Grab Handle */}
@@ -275,7 +275,7 @@ export const EditProfileModal = ({
               >
                 <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-secondary">
                   {avatarUri ? (
-                    <Image source={{ uri: getImageUrl(avatarUri) }} className="h-full w-full" />
+                    <Image accessible={false} source={{ uri: getImageUrl(avatarUri) }} className="h-full w-full" />
                   ) : (
                     <UserIcon size={40} className="text-muted-foreground" />
                   )}
@@ -284,7 +284,7 @@ export const EditProfileModal = ({
                   <Camera size={14} className="text-primary-foreground" />
                 </View>
               </Pressable>
-              <Pressable onPress={handleChangePhoto} hitSlop={10} accessibilityRole="button" className="mt-2 active:opacity-70">
+              <Pressable onPress={handleChangePhoto} hitSlop={10} accessibilityRole="button" className="mt-2 active:opacity-70 min-h-[44px] justify-center">
                 <Text className="text-xs font-bold text-primary-ink">
                   {translate('change_photo', 'Change Photo')}
                 </Text>
@@ -298,7 +298,7 @@ export const EditProfileModal = ({
                   Personal Information
                 </Text>
 
-                <View className="overflow-hidden rounded-3xl bg-card shadow-sm">
+                <View className="overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
                   {/* Full Name */}
                   <View className="px-4 pb-1 pt-3">
                     <Text className="text-2xs font-semibold text-muted-foreground">
@@ -350,7 +350,7 @@ export const EditProfileModal = ({
                 <Text className="px-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   {translate('appearance_language', 'Appearance')}
                 </Text>
-                <View className="overflow-hidden rounded-3xl bg-card shadow-sm">
+                <View className="overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
                   <ThemeToggleSwitch
                     themeMode={themeMode}
                     onSelectMode={setThemeMode}
@@ -379,7 +379,7 @@ export const EditProfileModal = ({
                           hitSlop={{ top: 4, bottom: 4 }}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: isSelected }}
-                          className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
+                          className={`min-h-[36px] flex-row items-center gap-2 rounded-full border px-4 ${
                             isSelected
                               ? 'border-primary bg-primary'
                               : 'border-border bg-card active:bg-muted'
@@ -419,7 +419,7 @@ export const EditProfileModal = ({
       {/* Photo Source Picker Overlay */}
       {showPhotoOptions && (
         <View className="absolute inset-0 z-50 justify-end" style={{ backgroundColor: colors.overlay }}>
-          <Pressable className="absolute inset-0" onPress={() => setShowPhotoOptions(false)} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={() => setShowPhotoOptions(false)} />
           <View className="overflow-hidden rounded-t-3xl bg-popover shadow-2xl" style={sheetFrame}>
             <SheetGrabHandle onClose={() => setShowPhotoOptions(false)} />
             <Text accessibilityRole="header" className="py-2 text-center text-lg font-bold tracking-tight text-foreground">

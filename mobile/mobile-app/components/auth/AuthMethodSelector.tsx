@@ -91,7 +91,7 @@ export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, redu
         const iconColor = isSelected ? colors.primary : colors.mutedForeground;
 
         return (
-          <Pressable
+          <Pressable className="active:opacity-70"
             key={mode}
             disabled={disabled}
             onPress={() => onChange(mode)}
@@ -107,7 +107,7 @@ export function AuthMethodSelector({ value, onChange, emailLabel, otpLabel, redu
               borderRadius: radius.lg,
             }}
           >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minWidth: 0 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minWidth: 0 }}>
               {mode === 'basic' ? (
                 <Mail size={16} color={iconColor} strokeWidth={2.2} />
               ) : (

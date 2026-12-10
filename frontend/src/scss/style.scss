@@ -14,6 +14,11 @@
 
 body {
   background-color: var(--cui-tertiary-bg);
+  background-image:
+    radial-gradient(52% 48% at 92% 6%, rgba(255, 122, 26, 0.12), transparent 65%),
+    radial-gradient(50% 54% at 8% 92%, rgba(30, 58, 138, 0.1), transparent 65%),
+    linear-gradient(165deg, #f5f7fc 0%, #eaf0f9 55%, #dfe8f6 100%);
+  background-attachment: fixed;
 }
 
 :root,
@@ -30,18 +35,24 @@ body {
   --nahom-accent: #1e2a4a;
   --nahom-accent-rgb: 30, 42, 74;
   --nahom-on-accent: #ffffff;
-  --nahom-sidebar-bg: #1b2232;
-  --nahom-sidebar-foreground: #c5ccdb;
-  --nahom-sidebar-hover: #262f44;
-  --nahom-sidebar-label: #7c879f;
+  --nahom-sidebar-bg: rgba(15, 24, 44, 0.84);
+  --nahom-sidebar-foreground: #d1d9e8;
+  --nahom-sidebar-hover: rgba(255, 255, 255, 0.09);
+  --nahom-sidebar-label: #8d9ab5;
   --nahom-focus: #1e2a4a;
   --nahom-villa-gradient-start: #172b70;
   --nahom-villa-gradient-end: #c2410c;
-  --nahom-surface: #ffffff;
-  --nahom-surface-muted: #f5f6fa;
+  --nahom-surface: rgba(255, 255, 255, 0.68);
+  --nahom-surface-muted: rgba(240, 245, 252, 0.64);
+  --nahom-glass-bg: rgba(255, 255, 255, 0.64);
+  --nahom-glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --nahom-glass-bg-subtle: rgba(255, 255, 255, 0.45);
+  --nahom-glass-border: rgba(255, 255, 255, 0.78);
+  --nahom-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --nahom-glass-shadow: 0 18px 40px -20px rgba(15, 29, 53, 0.18), 0 2px 10px -2px rgba(15, 29, 53, 0.06);
   --nahom-text: #1e2a4a;
-  --nahom-text-muted: #5b6680;
-  --nahom-border: #e4e8f0;
+  --nahom-text-muted: #55627d;
+  --nahom-border: rgba(30, 42, 74, 0.12);
   --nahom-success: #1d6b3a;
   --nahom-success-rgb: 29, 107, 58;
   --nahom-warning: #5c3d00;
@@ -53,25 +64,25 @@ body {
   --nahom-info: #1d4ed8;
   --nahom-info-rgb: 29, 78, 216;
   --nahom-space-1: 0.25rem;
-  --nahom-space-2: 0.5rem;
-  --nahom-space-3: 0.75rem;
-  --nahom-space-4: 1rem;
-  --nahom-space-5: 1.25rem;
-  --nahom-space-6: 1.5rem;
-  --nahom-space-8: 2rem;
-  --nahom-radius-sm: 0.5625rem;
+  --nahom-space-2: 0.4375rem;
+  --nahom-space-3: 0.625rem;
+  --nahom-space-4: 0.875rem;
+  --nahom-space-5: 1.0625rem;
+  --nahom-space-6: 1.25rem;
+  --nahom-space-8: 1.5rem;
+  --nahom-radius-sm: 0.625rem;
   --nahom-radius-md: 0.875rem;
-  --nahom-control-height: 2.5rem;
-  --nahom-control-height-sm: 2rem;
-  --nahom-control-height-lg: 3rem;
-  --nahom-section-header-height: 3.5rem;
-  --nahom-font-xs: 0.75rem;
-  --nahom-font-sm: 0.875rem;
-  --nahom-font-base: 1rem;
-  --nahom-font-lg: 1.25rem;
-  --nahom-font-xl: 1.5rem;
-  --nahom-font-2xl: 2rem;
-  --nahom-font-stat: 2.375rem;
+  --nahom-control-height: 2.25rem;
+  --nahom-control-height-sm: 1.875rem;
+  --nahom-control-height-lg: 2.625rem;
+  --nahom-section-header-height: 2.875rem;
+  --nahom-font-xs: 0.725rem;
+  --nahom-font-sm: 0.84375rem;
+  --nahom-font-base: 0.9375rem;
+  --nahom-font-lg: 1.125rem;
+  --nahom-font-xl: 1.3125rem;
+  --nahom-font-2xl: 1.5rem;
+  --nahom-font-stat: 1.75rem;
   --nahom-transition: 150ms;
   --nahom-shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.06), 0 1px 3px rgba(23, 32, 51, 0.04);
   --nahom-shadow-md: 0 12px 28px rgba(23, 32, 51, 0.1);
@@ -95,18 +106,24 @@ body {
   --nahom-accent: #a5b4fc;
   --nahom-accent-rgb: 165, 180, 252;
   --nahom-on-accent: #0a1220;
-  --nahom-sidebar-bg: #111827;
+  --nahom-sidebar-bg: rgba(11, 20, 38, 0.84);
   --nahom-sidebar-foreground: #d6deeb;
-  --nahom-sidebar-hover: #263752;
+  --nahom-sidebar-hover: rgba(148, 197, 255, 0.12);
   --nahom-sidebar-label: #9ba9bf;
   --nahom-focus: #a5b4fc;
   --nahom-villa-gradient-start: #172b70;
   --nahom-villa-gradient-end: #c2410c;
-  --nahom-surface: #111d35;
-  --nahom-surface-muted: #0a1220;
+  --nahom-surface: rgba(16, 29, 54, 0.62);
+  --nahom-surface-muted: rgba(10, 18, 34, 0.62);
+  --nahom-glass-bg: rgba(15, 28, 54, 0.58);
+  --nahom-glass-bg-strong: rgba(13, 24, 46, 0.84);
+  --nahom-glass-bg-subtle: rgba(12, 22, 42, 0.45);
+  --nahom-glass-border: rgba(148, 197, 255, 0.2);
+  --nahom-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --nahom-glass-shadow: 0 22px 50px -20px rgba(0, 0, 0, 0.68), 0 2px 10px -2px rgba(0, 0, 0, 0.32);
   --nahom-text: #f8fafc;
   --nahom-text-muted: #b8c4d6;
-  --nahom-border: #263752;
+  --nahom-border: rgba(148, 197, 255, 0.16);
   --nahom-success: #4ade80;
   --nahom-success-rgb: 74, 222, 128;
   --nahom-warning: #fcd34d;
@@ -177,15 +194,25 @@ body {
 
 .footer {
   min-height: calc(3rem + 1px); // stylelint-disable-line function-disallowed-list
+  background: var(--nahom-glass-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-top: 1px solid var(--nahom-glass-border);
+  box-shadow: var(--nahom-glass-highlight);
 }
 
 @include color-mode(dark) {
   body {
-    background-color: var(--cui-dark-bg-subtle);
+    background-color: #070e1d;
+    background-image:
+      radial-gradient(54% 50% at 88% 10%, rgba(255, 122, 26, 0.14), transparent 65%),
+      radial-gradient(54% 56% at 12% 88%, rgba(37, 99, 235, 0.16), transparent 65%),
+      linear-gradient(165deg, #070e1d 0%, #0b162c 55%, #102042 100%);
+    background-attachment: fixed;
   }
 
   .footer {
-    --cui-footer-bg: var(--cui-body-bg);
+    --cui-footer-bg: var(--nahom-glass-bg);
   }
 }
 
@@ -255,4 +282,58 @@ body {
   letter-spacing: 0.1em;
   color: var(--cui-text-muted, #768192);
   background: transparent;
+}
+
+/* ==========================================================================
+   Premium motion layer — depth, hover lift and entrance reveals.
+   CSS-only, GPU-friendly (transform/opacity), no behaviour changes.
+   ========================================================================== */
+:root {
+  --nahom-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nahom-shadow-lift: 0 18px 40px rgba(16, 29, 53, 0.14), 0 2px 6px rgba(16, 29, 53, 0.06);
+}
+
+.dashboard-stat-card,
+.portal-card,
+.card.card-hover {
+  transition:
+    transform 0.22s var(--nahom-ease),
+    box-shadow 0.22s var(--nahom-ease),
+    border-color 0.22s var(--nahom-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-stat-card:hover,
+  .portal-card-link:hover .portal-card,
+  .card.card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--nahom-shadow-lift);
+    border-color: rgba(255, 138, 36, 0.38) !important;
+  }
+}
+
+.body .container-fluid,
+.body .container-lg {
+  animation: nahom-reveal 0.35s var(--nahom-ease) both;
+}
+
+@keyframes nahom-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-stat-card,
+  .portal-card,
+  .card.card-hover,
+  .body .container-fluid,
+  .body .container-lg {
+    animation: none;
+    transition: none;
+  }
+  .dashboard-stat-card:hover,
+  .portal-card-link:hover .portal-card,
+  .card.card-hover:hover {
+    transform: none;
+  }
 }

@@ -59,7 +59,7 @@ export const AmenityBookingFlowHeader: React.FC<AmenityBookingFlowHeaderProps> =
             </View>
           )}
 
-          <View className="shrink-0 rounded-full bg-secondary px-2.5 py-1">
+          <View className="shrink-0 rounded-full bg-secondary px-3 py-1">
             <Text className="text-2xs font-bold text-secondary-foreground">
               {archetypeMeta.label}
             </Text>

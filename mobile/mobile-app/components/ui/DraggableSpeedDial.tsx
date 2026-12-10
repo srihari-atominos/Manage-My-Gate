@@ -128,7 +128,7 @@ export const DraggableSpeedDial: React.FC<DraggableSpeedDialProps> = ({
     >
       {/* Semi-transparent Dimmed Backdrop when Speed Dial is open */}
       {isOpen && (
-        <Pressable
+        <Pressable className="active:opacity-70"
           onPress={closeDial}
           accessible={false}
           style={[
@@ -290,7 +290,7 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
       ]}
     >
       <View
-        className="flex-row-reverse items-center gap-2.5"
+        className="flex-row-reverse items-center gap-3"
         style={{ pointerEvents: isOpen ? 'box-none' : 'none' }}
       >
         {/* Circular Sub-Action Button (Logo) */}
@@ -316,11 +316,12 @@ const SpeedDialActionItem: React.FC<SpeedDialActionItemProps> = ({
 
         {/* Inward-facing Pill Label (Name) */}
         <TouchableOpacity
+          accessibilityRole="button"
           activeOpacity={0.75}
           onPress={handleActionPress}
           testID={`speed-dial-action-${action.id}-label`}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          className="rounded-full bg-popover px-3.5 py-2 shadow-md"
+          className="rounded-full bg-popover px-4 py-2 shadow-md"
           style={{
             cursor: Platform.OS === 'web' ? 'pointer' : undefined,
             elevation: 8,

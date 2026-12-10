@@ -1,0 +1,28 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Navigate to Home/Dashboard
+- tapOn:
+    text: ".*[Hh]ome.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/03_dashboard_top
+
+# Scroll down to see full dashboard content
+- scroll
+- takeScreenshot: screenshots/03_dashboard_mid
+
+- scroll
+- takeScreenshot: screenshots/03_dashboard_bottom
+
+# Scroll back to top
+- scrollUntilVisible:
+    element:
+      text: ".*[Hh]ome.*"
+    direction: UP
+    timeout: 5000
+    optional: true

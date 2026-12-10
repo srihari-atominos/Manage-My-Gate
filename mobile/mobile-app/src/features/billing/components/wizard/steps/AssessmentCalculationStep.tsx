@@ -64,7 +64,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 }) => {
   return (
     <View className="gap-4">
-      <View className="flex-row items-center gap-2.5 rounded-2xl bg-info-soft p-3">
+      <View className="flex-row items-center gap-3 rounded-2xl bg-info-soft p-3">
         <Icon as={Calculator} size={16} className="shrink-0 text-info" />
         <Text className="text-xs text-foreground font-medium flex-1">
           Select how fee amounts will be calculated for each villa or resident unit.
@@ -82,7 +82,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── FLAT RATE ─────────────────────────────────────────────────── */}
       {calcMethod === 'FLAT_RATE' && (
-        <View className="gap-2 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="gap-2 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
             Fixed Flat Fee Configuration
           </Text>
@@ -101,7 +101,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── PER SQ FT ─────────────────────────────────────────────────── */}
       {calcMethod === 'PER_SQ_FT' && (
-        <View className="gap-2 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="gap-2 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
             Area Multiplier Configuration
           </Text>
@@ -120,7 +120,7 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
 
       {/* ── TIERED BHK MATRIX GRID ───────────────────────────────────── */}
       {calcMethod === 'TIERED_BHK' && (
-        <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Floorplan Tiered BHK Rates (₹)
           </Text>
@@ -133,8 +133,9 @@ export const AssessmentCalculationStep: React.FC<AssessmentCalculationStepProps>
               const fieldKey = item.key as keyof TieredRatesMap;
               return (
                 <View key={item.key} className="w-[48%]">
-                  <Text className="mb-1.5 text-xs font-semibold text-foreground">{item.label}</Text>
+                  <Text className="mb-2 text-xs font-semibold text-foreground">{item.label}</Text>
                   <TextInput
+                    accessibilityLabel={"₹ 0"}
                     placeholder="₹ 0"
                     keyboardType="decimal-pad"
                     value={tieredRates[fieldKey]}

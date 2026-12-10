@@ -96,7 +96,7 @@ export const MandatoryUpdateModal: React.FC<MandatoryUpdateModalProps> = ({
           {/* Release Notes Preview */}
           {policy.releaseNotes && policy.releaseNotes.length > 0 && (
             <View className="mb-6 max-h-36 w-full rounded-2xl bg-muted p-4">
-              <Text className="mb-1.5 text-xs font-semibold text-foreground">Update Details:</Text>
+              <Text className="mb-2 text-xs font-semibold text-foreground">Update Details:</Text>
               <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled>
                 {policy.releaseNotes.map((note, idx) => (
                   <View key={idx} className="mb-1 flex-row items-start gap-2">

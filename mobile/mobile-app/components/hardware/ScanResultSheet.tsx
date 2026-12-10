@@ -195,7 +195,7 @@ export const ScanResultSheet: React.FC<ScanResultSheetProps> = ({
         </DetailSection>
 
         {/* Action Button Row */}
-        <View className="gap-2.5 pt-1">
+        <View className="gap-3 pt-1">
           {(isSuccess || requiresServerDecision) && onPrimaryAction ? (
             <Button
               onPress={onPrimaryAction}

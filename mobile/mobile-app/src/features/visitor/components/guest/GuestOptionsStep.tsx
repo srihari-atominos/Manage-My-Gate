@@ -38,7 +38,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
       showsVerticalScrollIndicator={false}
     >
       {/* Visual Quick Summary Card */}
-      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 gap-2.5">
+      <View className="bg-primary/5 border border-primary/20 rounded-2xl p-4 gap-3">
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
             <User size={18} className="text-primary" />
@@ -46,7 +46,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
               {details.visitorName || 'Guest Visitor'}
             </Text>
           </View>
-          <View className="bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
+          <View className="bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
             <Text className="text-2xs font-bold text-primary-ink">
               {schedule.timeSlot === 'NOW' ? 'Arriving Now' : schedule.timeSlot}
             </Text>
@@ -68,7 +68,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
       </View>
 
       {/* Card 1: Entry Mode */}
-      <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
         <Text className="text-sm font-bold text-foreground">
           {t('entry_mode_title', 'Entry Mode')}
         </Text>
@@ -101,13 +101,13 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
                     entryMode: mode.id as any,
                   })
                 }
-                className={`flex-1 min-h-[58px] p-2.5 rounded-xl border gap-1 ${
+                className={`flex-1 min-h-[58px] p-3 rounded-xl border gap-1 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
                 }`}
               >
-                <View className="flex-row items-center gap-1.5">
+                <View className="flex-row items-center gap-2">
                   <IconComp
                     size={15}
                     className={isSelected ? 'text-primary' : 'text-muted-foreground'}
@@ -130,7 +130,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
       </View>
 
       {/* Card 2: Vehicle Registration (Optional) */}
-      <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
         <View className="flex-row items-center justify-between">
           <Text className="text-sm font-bold text-foreground">
             {t('vehicle_plate_optional', 'Vehicle Number (Optional)')}
@@ -144,6 +144,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
         </View>
 
         <TextInput
+          accessibilityLabel={t('vehicle_plate_optional', 'Vehicle Number (Optional)')}
           value={options.vehicleNo}
           onChangeText={(text) =>
             onOptionsChange({ ...options, vehicleNo: text.toUpperCase() })
@@ -160,7 +161,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
       </View>
 
       {/* Card 3: Gate & Security Instructions */}
-      <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
         <View className="flex-row items-center gap-2">
           <MessageSquare size={16} className="text-primary" />
           <Text className="text-sm font-bold text-foreground">
@@ -169,6 +170,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
         </View>
 
         <TextInput
+          accessibilityLabel={t('gate_instructions', 'Security Instructions (Optional)')}
           value={options.gateInstructions}
           onChangeText={(text) =>
             onOptionsChange({ ...options, gateInstructions: text })

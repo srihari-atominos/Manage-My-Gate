@@ -61,7 +61,7 @@ export const QRScannerOverlay: React.FC<QRScannerOverlayProps> = ({
     <View className={cn('absolute inset-0 flex-col', className)} style={{ pointerEvents: 'box-none' }}>
       {/* Top Dimmed Letterbox */}
       <View className="flex-1 items-center justify-end bg-black/60 px-6 pb-5">
-        <View className="flex-row items-center gap-2 rounded-full bg-black/70 px-3.5 py-1.5">
+        <View className="flex-row items-center gap-2 rounded-full bg-black/70 px-4 py-2">
           {mode === 'barcode' ? (
             <Barcode size={16} color={brand.orange} />
           ) : (
@@ -110,7 +110,7 @@ export const QRScannerOverlay: React.FC<QRScannerOverlayProps> = ({
           {instruction}
         </Text>
 
-        <View className="flex-row items-center gap-1.5 rounded-full bg-black/70 px-3.5 py-1.5">
+        <View className="flex-row items-center gap-2 rounded-full bg-black/70 px-4 py-2">
           <ScanLine size={14} color={brand.orange} />
           <Text className="text-micro font-bold uppercase tracking-widest text-white">
             Auto-Detect QR / Barcode

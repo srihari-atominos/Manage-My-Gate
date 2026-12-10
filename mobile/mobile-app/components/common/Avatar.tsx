@@ -3,6 +3,7 @@ import { View, Image, ImageSourcePropType, ViewProps } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { cn } from '../../lib/utils';
 import { User } from 'lucide-react-native';
+import { getImageUrl } from '@/src/utils/imageUrl';
 
 export interface AvatarProps extends ViewProps {
   source?: ImageSourcePropType | null;
@@ -43,6 +44,19 @@ export const Avatar = ({
     xl: 'text-xl',
   };
 
+  const [failed, setFailed] = React.useState(false);
+  // Server paths such as "uploads/avatars/x.jpg" are relative; make them absolute so iOS
+  // does not look for them inside the app bundle.
+  const resolvedSource = React.useMemo<ImageSourcePropType | null>(() => {
+    if (!source) return null;
+    if (typeof source === 'object' && !Array.isArray(source) && 'uri' in source && source.uri) {
+      return { ...source, uri: getImageUrl(source.uri) };
+    }
+    return source;
+  }, [source]);
+  const sourceKey = resolvedSource && typeof resolvedSource === 'object' && 'uri' in resolvedSource ? resolvedSource.uri : undefined;
+  React.useEffect(() => setFailed(false), [sourceKey]);
+
   return (
     <View
       className={cn(
@@ -52,9 +66,11 @@ export const Avatar = ({
       )}
       {...props}
     >
-      {source ? (
+      {resolvedSource && !failed ? (
         <Image
-          source={source}
+          accessible={false}
+          source={resolvedSource}
+          onError={() => setFailed(true)}
           className={cn('h-full w-full', imageClassName)}
           accessibilityRole="image"
         />

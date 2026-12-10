@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, ScrollView, Image } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
@@ -48,7 +49,7 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
         <ScrollView className="max-h-[520px] p-2">
           <View className="gap-4 pb-6">
             {/* Canonical Header Alert Banner */}
-            <View className="bg-warning-soft border border-warning/20 p-3.5 rounded-xl gap-2">
+            <View className="bg-warning-soft border border-warning/20 p-4 rounded-xl gap-2">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center gap-2 flex-1 me-2">
                   <Icon as={ShieldAlert} size={18} className="text-warning shrink-0" />
@@ -72,7 +73,7 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
             {item.photoUrl ? (
               <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
                 <View className="flex-row items-center justify-between">
-                  <View className="flex-row items-center gap-1.5">
+                  <View className="flex-row items-center gap-2">
                     <Camera size={15} className="text-primary" />
                     <Text className="text-xs font-semibold text-foreground">
                       Live Gate Photo
@@ -83,7 +84,8 @@ export const WalkInVisitorDetailsModal: React.FC<WalkInVisitorDetailsModalProps>
 
                 <View className="w-full h-52 rounded-xl overflow-hidden bg-muted items-center justify-center">
                   <Image
-                    source={{ uri: item.photoUrl }}
+                    accessible accessibilityLabel="Visitor photo"
+                    source={{ uri: getImageUrl(item.photoUrl) }}
                     className="w-full h-full"
                     resizeMode="cover"
                   />

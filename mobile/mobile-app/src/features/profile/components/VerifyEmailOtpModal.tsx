@@ -84,7 +84,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
-          <Pressable className="flex-1" onPress={onClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="flex-1" onPress={onClose} />
           <View className="w-full max-w-[640px] self-center overflow-hidden rounded-t-3xl bg-popover px-5 pb-8 pt-2 shadow-2xl">
             <SheetGrabHandle onClose={onClose} />
 
@@ -108,7 +108,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
 
             {/* Developer Test Helper */}
             {devCode ? (
-              <View className="mb-3 items-center rounded-xl border border-warning/20 bg-warning-soft px-3 py-1.5">
+              <View className="mb-3 items-center rounded-xl border border-warning/20 bg-warning-soft px-3 py-2">
                 <Text className="text-xs font-semibold text-warning">
                   Dev Code: {devCode}
                 </Text>
@@ -135,7 +135,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
             ) : null}
 
             {/* Resend Section */}
-            <View className="flex-row items-center justify-center gap-1.5 mt-4 mb-3">
+            <View className="flex-row items-center justify-center gap-2 mt-4 mb-3">
               <Text className="text-xs text-muted-foreground">
                 {t('did_not_receive_code', "Didn't receive code?")}
               </Text>
@@ -160,7 +160,7 @@ export const VerifyEmailOtpModal: React.FC<VerifyEmailOtpModalProps> = ({
             </View>
 
             {/* Actions */}
-            <View className="gap-2.5 mt-2">
+            <View className="gap-3 mt-2">
               <Button
                 variant="default"
                 size="default"

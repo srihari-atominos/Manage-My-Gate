@@ -76,7 +76,7 @@ export function PollVotersModal({
       <View className="py-2">
         {/* Privacy Notice Banner */}
         {isAnonymous && (
-          <View className="mb-3 flex-row items-center gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3">
+          <View className="mb-3 flex-row items-center gap-3 rounded-xl border border-info/20 bg-info-soft p-3">
             <Shield size={18} color={colors.info} />
             <Text className="flex-1 text-xs font-medium text-foreground">
               This is an anonymous ballot. Personal identity details and individual ballot choices are concealed by cryptographic protocol.

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, ScrollView, RefreshControl, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
@@ -116,7 +116,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
       loading={hasPermission && loading && !dashboard}
       headerRight={
         hasPermission ? (
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <HeaderActionButton
               onPress={handleViewAllTransactions}
               icon={Receipt}

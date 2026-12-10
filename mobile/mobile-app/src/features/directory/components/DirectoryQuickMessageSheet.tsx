@@ -66,7 +66,7 @@ export const DirectoryQuickMessageSheet = ({
                 onPress={() => handleSendQuickOption(opt.text)}
                 disabled={sending}
                 accessibilityRole="button"
-                className="min-h-touch justify-center rounded-xl bg-primary/10 px-3.5 active:bg-primary/20"
+                className="min-h-touch justify-center rounded-xl bg-primary/10 px-4 active:bg-primary/20"
               >
                 <Text className="text-xs font-semibold text-primary-ink">{opt.label}</Text>
               </TouchableOpacity>

@@ -58,7 +58,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
   const primaryResName = villa.primaryResident?.name || villa.primaryResident?.email;
 
   return (
-    <View className={`mb-3 rounded-2xl bg-card p-4 shadow-xs ${className}`}>
+    <View className={`mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs ${className}`}>
       {/* Identity + status */}
       <View className="flex-row items-start justify-between gap-2">
         <View className="min-w-0 flex-1 flex-row items-start gap-3">
@@ -76,7 +76,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
             </Text>
 
             <View className="mt-2 flex-row flex-wrap items-center gap-2">
-              <View className="rounded-full bg-muted px-2.5 py-1">
+              <View className="rounded-full bg-muted px-3 py-1">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   {villa.type || 'Apartment'}
                 </Text>
@@ -96,7 +96,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
 
       {/* Assigned resident */}
       {primaryResName ? (
-        <View className="mt-3 flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2.5">
+        <View className="mt-3 flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-3">
           <View className="min-w-0 flex-1 flex-row items-center gap-2">
             <View className="h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success-soft">
               <Icon as={User} size={14} className="text-success" />

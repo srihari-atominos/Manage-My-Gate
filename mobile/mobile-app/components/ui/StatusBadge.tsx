@@ -143,7 +143,7 @@ const statusBadgeVariants = cva(
     variants: {
       size: {
         sm: 'min-h-[22px] gap-1 px-2 py-0.5',
-        md: 'min-h-[26px] gap-1.5 px-2.5 py-1',
+        md: 'min-h-[26px] gap-2 px-3 py-1',
       },
     },
     defaultVariants: {

@@ -48,7 +48,7 @@ export const ExclusiveHourlyConfigStep: React.FC<ExclusiveHourlyConfigStepProps>
       </View>
 
       {/* 1. Slot Duration Chips */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Timer size={20} className="text-primary" />
@@ -85,7 +85,7 @@ export const ExclusiveHourlyConfigStep: React.FC<ExclusiveHourlyConfigStepProps>
       </View>
 
       {/* 2. Buffer Time Chips */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Hourglass size={20} className="text-primary" />
@@ -113,7 +113,7 @@ export const ExclusiveHourlyConfigStep: React.FC<ExclusiveHourlyConfigStepProps>
       </View>
 
       {/* 3. Advance Booking Window */}
-      <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+      <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
         <View className="flex-row items-center gap-3">
           <View className="h-11 w-11 rounded-xl bg-primary/10 items-center justify-center">
             <Calendar size={20} className="text-primary" />

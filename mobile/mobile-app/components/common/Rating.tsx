@@ -34,7 +34,7 @@ export const Rating = ({
           key={i}
           disabled={readOnly}
           onPress={() => !readOnly && onRatingChange && onRatingChange(i)}
-          className="p-1 active:opacity-70"
+          className="p-1 active:opacity-70 min-h-[44px] min-w-[44px] justify-center items-center"
           hitSlop={{ top: slop, bottom: slop }}
           accessibilityRole={readOnly ? 'image' : 'button'}
           accessibilityLabel={`Rate ${i} stars`}

@@ -111,14 +111,14 @@ export function NoticeEngagementBar({
                 onPress={() => handleReaction(item.type)}
                 disabled={loading}
                 activeOpacity={0.7}
-                className={`min-h-touch flex-row items-center rounded-full border px-3.5 ${
+                className={`min-h-touch flex-row items-center rounded-full border px-4 ${
                   isActive ? item.activeBg : 'border-border bg-card'
                 }`}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isActive, disabled: loading }}
                 accessibilityLabel={`${item.label} reaction, count ${count}`}
               >
-                <Text className="text-sm me-1.5">{item.emoji}</Text>
+                <Text className="text-sm me-2">{item.emoji}</Text>
                 <Text
                   className={`text-xs font-semibold ${
                     isActive ? item.activeText : 'text-foreground'
@@ -128,7 +128,7 @@ export function NoticeEngagementBar({
                 </Text>
                 {count > 0 && (
                   <Text
-                    className={`ms-1.5 text-xs font-bold ${
+                    className={`ms-2 text-xs font-bold ${
                       isActive ? 'text-primary-ink' : 'text-muted-foreground'
                     }`}
                   >

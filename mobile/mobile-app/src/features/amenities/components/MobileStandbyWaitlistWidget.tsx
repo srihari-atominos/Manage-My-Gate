@@ -52,7 +52,7 @@ export function MobileStandbyWaitlistWidget() {
   };
 
   return (
-    <View className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
+    <View className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
       <View className="mb-3 flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 flex-row items-center gap-3">
           <View className="h-11 w-11 items-center justify-center rounded-xl bg-warning-soft">
@@ -70,7 +70,7 @@ export function MobileStandbyWaitlistWidget() {
         <StatusBadge label="8 QUEUED" variant="warning" />
       </View>
 
-      <View className="gap-2.5">
+      <View className="gap-3">
         {sampleQueues.map((item) => (
           <View
             key={item.id}
@@ -95,7 +95,7 @@ export function MobileStandbyWaitlistWidget() {
             </View>
 
             {item.status === 'NOTIFIED' && item.claimTimerSeconds ? (
-              <View className="items-end rounded-lg bg-success-soft px-2.5 py-1.5">
+              <View className="items-end rounded-lg bg-success-soft px-3 py-2">
                 <View className="flex-row items-center gap-1">
                   <Icon as={Clock} size={12} className="text-success" />
                   <Text className="text-2xs font-bold text-success">
@@ -107,7 +107,7 @@ export function MobileStandbyWaitlistWidget() {
                 </Text>
               </View>
             ) : (
-              <View className="items-center rounded-lg bg-card px-2.5 py-1.5">
+              <View className="items-center rounded-lg bg-card px-3 py-2">
                 <Icon as={Users} size={14} className="mb-0.5 text-muted-foreground" />
                 <Text className="text-2xs font-bold text-muted-foreground">
                   Queue #{item.queueCount}

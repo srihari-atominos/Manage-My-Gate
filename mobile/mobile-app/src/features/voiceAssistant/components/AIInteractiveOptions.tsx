@@ -136,7 +136,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
   return (
     <View
       testID={`ai-interactive-options-${messageId}`}
-      className="mt-2.5 gap-2 border-t border-border/40 pt-2.5 w-full"
+      className="mt-3 gap-2 border-t border-border/40 pt-3 w-full"
     >
       {/* Header Row: Title & Clear CTA */}
       <View className="flex-row items-center justify-between">
@@ -183,8 +183,8 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                     : 'border-border/60 bg-card active:bg-secondary'
                 } flex-row items-center justify-between`}
               >
-                <View className="flex-1 min-w-0 me-2.5">
-                  <View className="flex-row items-center gap-1.5 flex-wrap">
+                <View className="flex-1 min-w-0 me-3">
+                  <View className="flex-row items-center gap-2 flex-wrap">
                     <Text
                       className={`text-xs font-semibold ${
                         isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
@@ -194,8 +194,8 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
                     </Text>
                     {opt.badge && (
                       <View
-                        className={`px-1.5 py-0.5 rounded-full ${
-                          isSelected ? 'bg-primary/20' : 'bg-primary/10'
+                        className={`px-2 py-0.5 rounded-full ${
+                          isSelected ? 'bg-primary/15' : 'bg-primary/10'
                         }`}
                       >
                         <Text className="text-2xs font-bold text-primary-ink">
@@ -241,7 +241,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
           })}
         </View>
       ) : (
-        <View className="flex-row flex-wrap gap-1.5 w-full">
+        <View className="flex-row flex-wrap gap-2 w-full">
           {options.map((opt, idx) => {
             const optVal = opt.value || opt.id || opt.label;
             const isSelected = mode === 'multiple'
@@ -284,7 +284,7 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
             testID={`submit-multiselect-${messageId}`}
             disabled={disabled || selectedValues.length === 0}
             onPress={handleMultiSubmit}
-            className={`min-h-touch px-4 py-1.5 rounded-full flex-row items-center gap-1.5 ${
+            className={`min-h-touch px-4 py-2 rounded-full flex-row items-center gap-2 ${
               selectedValues.length === 0 || disabled
                 ? 'bg-primary/40'
                 : 'bg-primary active:bg-primary-strong'

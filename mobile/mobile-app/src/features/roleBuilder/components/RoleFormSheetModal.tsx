@@ -112,7 +112,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
       <View className="gap-4 pb-6">
         {/* Preset Archetypes (when creating new role) */}
         {!role && (
-          <View className="gap-2.5 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
+          <View className="gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs">
             <Text className="text-sm font-bold tracking-tight text-foreground">Community Default Templates</Text>
             <Text className="text-2xs font-medium text-muted-foreground">
               Tap a preset to load its recommended baseline permissions, then customize freely:
@@ -124,7 +124,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
                   onPress={() => applyPreset(preset)}
                   accessibilityRole="button"
                   hitSlop={{ top: 4, bottom: 4 }}
-                  className="min-h-[36px] justify-center rounded-full bg-secondary px-3.5 active:opacity-70"
+                  className="min-h-[36px] justify-center rounded-full bg-secondary px-4 active:opacity-70"
                 >
                   <Text className="text-xs font-semibold text-secondary-foreground">{preset.name}</Text>
                 </TouchableOpacity>
@@ -174,11 +174,11 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
                     }`}
                   >
                     <View className="min-w-0 flex-1 me-3 pointer-events-none">
-                      <View className="flex-row items-center gap-1.5 flex-wrap">
+                      <View className="flex-row items-center gap-2 flex-wrap">
                         <Text className={`text-xs font-bold ${isSelected ? option.titleClass : 'text-foreground'}`}>
                           {option.label}
                         </Text>
-                        <View className={`${option.tagClass} rounded-md px-1.5 py-0.5`}>
+                        <View className={`${option.tagClass} rounded-md px-2 py-0.5`}>
                           <Text className={`text-micro font-bold ${option.tagTextClass}`}>{option.tag}</Text>
                         </View>
                       </View>
@@ -234,8 +234,8 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
                 </View>
               </View>
 
-              <View className="flex-row items-center gap-1.5">
-                <View className="rounded-full bg-secondary px-2.5 py-1">
+              <View className="flex-row items-center gap-2">
+                <View className="rounded-full bg-secondary px-3 py-1">
                   <Text className="text-2xs font-bold text-secondary-foreground">
                     {mappedCount} Mapped
                   </Text>

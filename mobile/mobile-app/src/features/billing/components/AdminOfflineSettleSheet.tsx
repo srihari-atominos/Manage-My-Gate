@@ -303,7 +303,7 @@ export function AdminOfflineSettleSheet({
                   Invoice & Statement Documents
                 </Text>
 
-                <View className="flex-row gap-2.5">
+                <View className="flex-row gap-3">
                   <Button
                     variant="outline"
                     size="default"
@@ -378,7 +378,7 @@ export function AdminOfflineSettleSheet({
                         onPress={() => handleMethodChange(method.key)}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: isSelected }}
-                        className={`min-h-touch flex-row items-center gap-2 rounded-xl border p-2.5 active:opacity-80 ${
+                        className={`min-h-touch flex-row items-center gap-2 rounded-xl border p-3 active:opacity-80 ${
                           isSelected ? 'border-foreground bg-muted' : 'border-border bg-card'
                         } ${method.key === 'DEMAND_DRAFT' ? 'w-full' : 'min-w-[45%] flex-1'}`}
                       >
@@ -413,7 +413,7 @@ export function AdminOfflineSettleSheet({
               </View>
 
               {/* 2. Amount Mode: Full vs Custom */}
-              <View className="gap-2.5">
+              <View className="gap-3">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   2. Settle Amount Mode
                 </Text>
@@ -423,7 +423,7 @@ export function AdminOfflineSettleSheet({
                   onPress={() => setPaymentMode('FULL')}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: paymentMode === 'FULL' }}
-                  className={`min-h-touch flex-row items-center justify-between gap-2 rounded-xl border p-3.5 active:opacity-80 ${
+                  className={`min-h-touch flex-row items-center justify-between gap-2 rounded-xl border p-4 active:opacity-80 ${
                     paymentMode === 'FULL'
                       ? 'border-foreground bg-muted'
                       : 'border-border bg-card'
@@ -458,7 +458,7 @@ export function AdminOfflineSettleSheet({
                   onPress={() => setPaymentMode('CUSTOM')}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: paymentMode === 'CUSTOM' }}
-                  className={`min-h-touch justify-center rounded-xl border p-3.5 active:opacity-80 ${
+                  className={`min-h-touch justify-center rounded-xl border p-4 active:opacity-80 ${
                     paymentMode === 'CUSTOM'
                       ? 'border-foreground bg-muted'
                       : 'border-border bg-card'
@@ -532,7 +532,7 @@ export function AdminOfflineSettleSheet({
               </View>
 
               {/* 3. Reference */}
-              <View className="gap-1.5">
+              <View className="gap-2">
                 <TextInput
                   label={currentMethodOption.refLabel || '3. Reference / Receipt Number'}
                   required={isReferenceRequired}
@@ -549,7 +549,7 @@ export function AdminOfflineSettleSheet({
               </View>
 
               {/* 4. Receipt / Proof Attachment (Optional) */}
-              <View className="gap-1.5">
+              <View className="gap-2">
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   4. Receipt / Document Proof (Optional)
                 </Text>
@@ -566,7 +566,7 @@ export function AdminOfflineSettleSheet({
               </View>
 
               {/* 5. Internal Notes */}
-              <View className="gap-2.5">
+              <View className="gap-3">
                 <TextInput
                   label="5. Internal Notes / Received From (Optional)"
                   value={notes}

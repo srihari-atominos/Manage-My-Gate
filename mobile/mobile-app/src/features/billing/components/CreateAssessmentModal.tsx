@@ -165,7 +165,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
         style={{ flex: 1 }}
       >
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
-          <Pressable className="flex-1" onPress={handleModalClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="flex-1" onPress={handleModalClose} />
           <View className="max-h-[88%] w-full max-w-[640px] flex-col self-center overflow-hidden rounded-t-3xl bg-popover shadow-2xl">
             {/* Modal Navigation Header */}
             <View className="flex-row items-center justify-between gap-3 border-b border-border px-5 py-4">

@@ -33,7 +33,7 @@ export const Chip = ({
       accessibilityState={{ selected }}
       hitSlop={{ top: 4, bottom: 4 }}
       className={cn(
-        'min-h-9 flex-row items-center justify-center px-4 py-1.5 active:opacity-80',
+        'min-h-9 flex-row items-center justify-center px-4 py-2 active:opacity-80',
         shape === 'box' ? 'rounded-xl' : 'rounded-full',
         selected ? 'bg-primary' : 'bg-card shadow-xs active:bg-muted',
         className
@@ -44,7 +44,7 @@ export const Chip = ({
         <Icon
           size={14}
           className={cn(
-            'me-1.5 shrink-0',
+            'me-2 shrink-0',
             selected ? 'text-primary-foreground' : 'text-muted-foreground'
           )}
         />
@@ -61,8 +61,8 @@ export const Chip = ({
       {onRemove && (
         <Pressable
           onPress={onRemove}
-          className="ms-1.5 p-0.5 active:opacity-60"
-          hitSlop={12}
+          className="ms-2 p-0.5 active:opacity-60"
+          hitSlop={14}
           accessibilityRole="button"
           accessibilityLabel="Remove"
         >

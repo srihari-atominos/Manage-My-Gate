@@ -242,7 +242,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
 
         {/* Error Notice */}
         {errorMsg ? (
-          <View accessibilityRole="alert" className="flex-row items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3">
+          <View accessibilityRole="alert" className="flex-row items-start gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
             <Icon as={AlertCircle} size={16} className="mt-0.5 shrink-0 text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{errorMsg}</Text>
           </View>
@@ -298,7 +298,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
 
         {/* Information Callout */}
         {!isRejected && !isAccepted ? (
-          <View className="flex-row items-start gap-2.5 rounded-xl border border-info/20 bg-info-soft p-3">
+          <View className="flex-row items-start gap-3 rounded-xl border border-info/20 bg-info-soft p-3">
             <Icon as={Info} size={16} className="mt-0.5 shrink-0 text-info" />
             <Text className="flex-1 text-xs font-medium leading-snug text-foreground">
               {t(
@@ -310,7 +310,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
         ) : null}
 
         {/* Action Buttons */}
-        <View className="gap-2.5 pb-2 pt-2">
+        <View className="gap-3 pb-2 pt-2">
           {!isRejected && !isAccepted ? (
             <>
               <Button

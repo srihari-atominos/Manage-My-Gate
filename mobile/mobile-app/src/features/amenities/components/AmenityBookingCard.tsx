@@ -158,12 +158,12 @@ export function AmenityBookingCard({
             {t('guests', 'Guests')}: <Text className="font-semibold text-foreground text-xs">{booking.numberOfPersons || booking.guestsCount || 1} {t('persons_count', 'Person(s)')}</Text>
           </Text>
         </View>
-        <View className="flex-row justify-between items-center pt-1.5 border-t border-border/20">
-          <View className="flex-row items-center gap-1.5">
+        <View className="flex-row justify-between items-center pt-2 border-t border-border/20">
+          <View className="flex-row items-center gap-2">
             <Text variant="muted" className="text-xs">{t('entry', 'Entry')}:</Text>
             <StatusBadge label={translateText(entryStatus.label)} variant={entryStatus.variant} size="sm" />
           </View>
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Text variant="muted" className="text-xs">{t('pass_qr', 'Pass QR')}:</Text>
             <StatusBadge label={translateText(qrStatus.label)} variant={qrStatus.variant} size="sm" />
           </View>
@@ -180,7 +180,7 @@ export function AmenityBookingCard({
               e?.stopPropagation?.();
               onViewPassQR(booking);
             }}
-            className="flex-row items-center gap-1.5 px-2.5"
+            className="flex-row items-center gap-2 px-3"
             accessibilityRole="button"
             accessibilityLabel={`View Pass Code for ${translateText(amenityName)}`}
           >

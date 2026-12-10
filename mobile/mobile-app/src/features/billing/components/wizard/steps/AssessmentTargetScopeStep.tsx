@@ -107,13 +107,14 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
       />
 
       {/* ── CHARGE TO RESIDENT ROLES CHECKBOXES ───────────────────────── */}
-      <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+      <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
         <View className="flex-row items-center justify-between gap-3">
           <Text className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Charge To Resident Roles * ({checkedRoles.length} selected)
           </Text>
           {displayRoles.length > 0 && (
             <TouchableOpacity
+              className="min-h-[44px] justify-center"
               onPress={() => {
                 const allRoleIds = displayRoles.map((r) => String(r._id || r.id));
                 const allChecked = allRoleIds.every((id) => checkedRoles.includes(id));
@@ -162,7 +163,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
                 activeOpacity={0.7}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: isChecked }}
-                className={`min-h-touch flex-row items-center gap-2 rounded-full border px-3.5 ${
+                className={`min-h-touch flex-row items-center gap-2 rounded-full border px-4 ${
                   isChecked ? 'border-primary bg-primary' : 'border-border bg-card'
                 }`}
               >
@@ -189,6 +190,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
               ⚠️ Please select at least one resident role.
             </Text>
             <TouchableOpacity
+              className="min-h-[44px] justify-center"
               onPress={() => {
                 if (onSelectAllRoles) {
                   onSelectAllRoles();
@@ -210,7 +212,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
       {/* ── ALL COMMUNITY NOTICE ─────────────────────────────────────── */}
       {scopeType === 'ALL_COMMUNITY' && (
-        <View className="flex-row items-center gap-2.5 rounded-2xl bg-success-soft p-3">
+        <View className="flex-row items-center gap-3 rounded-2xl bg-success-soft p-3">
           <Icon as={Check} size={16} className="shrink-0 text-success" />
           <Text className="flex-1 text-xs font-medium text-foreground">
             Applies to all active homes across the community matching the selected roles.
@@ -220,15 +222,15 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
       {/* ── SPECIFIC UNITS QUICK FILTER PRESETS & CHECKLIST ─────────────── */}
       {isSpecificUnits && (
-        <View className="gap-3.5 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-3">
-            <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <View className="min-w-0 flex-1 flex-row items-center gap-2">
               <Icon as={Filter} size={16} className="text-muted-foreground" />
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Quick Select Presets
               </Text>
             </View>
-            <View className="rounded-full bg-muted px-2.5 py-1">
+            <View className="rounded-full bg-muted px-3 py-1">
               <Text className="text-2xs font-semibold text-foreground">
                 {selectedIds.length} {totalUnitsCount ? `of ${totalUnitsCount}` : ''} Units Selected
               </Text>
@@ -241,14 +243,14 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
           {/* Block Filter Chips */}
           {availableBlocks.length > 0 && (
-            <View className="gap-1.5">
+            <View className="gap-2">
               <View className="flex-row items-center gap-1">
                 <Icon as={Layers} size={14} className="text-muted-foreground" />
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   Select by Block / Tower:
                 </Text>
               </View>
-              <View className="flex-row flex-wrap gap-1.5">
+              <View className="flex-row flex-wrap gap-2">
                 {availableBlocks.map((blockName) => {
                   const state = getBlockSelectionState
                     ? getBlockSelectionState(blockName)
@@ -292,14 +294,14 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
           {/* Unit Type (BHK) Filter Chips */}
           {availableUnitTypes.length > 0 && (
-            <View className="gap-1.5">
+            <View className="gap-2">
               <View className="flex-row items-center gap-1">
                 <Icon as={Home} size={14} className="text-muted-foreground" />
                 <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                   Select by Floorplan (BHK):
                 </Text>
               </View>
-              <View className="flex-row flex-wrap gap-1.5">
+              <View className="flex-row flex-wrap gap-2">
                 {availableUnitTypes.map((uType) => {
                   const state = getTypeSelectionState
                     ? getTypeSelectionState(uType)
@@ -345,13 +347,14 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
       {/* ── SCOPE CHECKLIST SELECTOR TABLE ───────────────────────────── */}
       {showScopeTable && (
-        <View className="gap-3 rounded-2xl bg-card p-4 shadow-xs">
+        <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-3">
             <Text className="min-w-0 flex-1 text-micro font-bold uppercase tracking-widest text-muted-foreground">
               {isSpecificUsers ? 'Select Residents' : 'Granular Unit Exclusion'} ({selectedIds.length} active)
             </Text>
             {scopeRows.length > 0 && (
               <TouchableOpacity
+                className="min-h-[44px] justify-center"
                 onPress={() =>
                   allSelected
                     ? onDeselectAll(scopeRows.map((r) => r._id))
@@ -397,7 +400,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
                       activeOpacity={0.7}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: isChecked }}
-                      className={`min-h-touch flex-row items-center justify-between gap-3 border-b border-border px-3 py-2.5 ${
+                      className={`min-h-touch flex-row items-center justify-between gap-3 border-b border-border px-3 py-3 ${
                         isChecked ? 'bg-secondary' : ''
                       }`}
                     >

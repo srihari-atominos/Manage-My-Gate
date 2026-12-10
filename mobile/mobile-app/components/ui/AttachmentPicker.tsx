@@ -219,12 +219,13 @@ export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>
               return (
                 <View
                   key={`${resolvedUri}-${index}`}
-                  className="flex-row items-center justify-between rounded-2xl bg-muted p-2.5"
+                  className="flex-row items-center justify-between rounded-2xl bg-muted p-3"
                 >
                   <View className="me-2 min-w-0 flex-1 flex-row items-center">
                     <View className="me-3 h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-card">
                       {isImg && resolvedUri ? (
                         <RNImage
+                          accessible accessibilityLabel="Attached file preview"
                           source={{ uri: resolvedUri }}
                           className="h-full w-full"
                           resizeMode="cover"

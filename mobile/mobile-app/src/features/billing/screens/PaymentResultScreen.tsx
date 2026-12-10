@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { EnterView } from '@/lib/theme';
 import { View, ScrollView, Share, Alert } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -252,7 +253,7 @@ export function PaymentResultScreen() {
         </ScrollView>
 
         {/* Sticky Bottom Completion CTAs */}
-        <View className="border-t border-border bg-card"><View className="gap-2.5 px-4 pt-3 pb-6 w-full max-w-[552px] self-center">
+        <View className="border-t border-border bg-card"><View className="gap-3 px-4 pt-3 pb-6 w-full max-w-[552px] self-center">
           {isChecking ? (
             <Button
               variant="default"

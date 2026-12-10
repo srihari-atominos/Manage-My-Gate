@@ -79,7 +79,7 @@ export const UserCard: React.FC<UserCardProps> = ({
   return (
     <>
       <View
-        className={cn('mb-3 rounded-2xl bg-card p-4 shadow-xs', className)}
+        className={cn('mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}
       >
         {/* Top Section: Avatar + Details (Left) and Status + Menu Button (Right) */}
         <View className="flex-row items-start gap-3">
@@ -102,7 +102,7 @@ export const UserCard: React.FC<UserCardProps> = ({
           <Pressable
             onPress={handleMenuPress}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            className="-me-1.5 -mt-1.5 h-touch w-touch shrink-0 items-center justify-center rounded-full active:bg-muted"
+            className="-me-2 -mt-2 h-touch w-touch shrink-0 items-center justify-center rounded-full active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel={`More options for ${user.name}`}
           >
@@ -130,7 +130,7 @@ export const UserCard: React.FC<UserCardProps> = ({
           {globalRolesList.map((roleStr, idx) => (
             <View
               key={idx}
-              className="flex-row items-center gap-1 rounded-full bg-secondary px-2.5 py-1"
+              className="flex-row items-center gap-1 rounded-full bg-secondary px-3 py-1"
             >
               <Icon as={Shield} size={12} className="text-primary" />
               <Text className="text-2xs font-semibold text-secondary-foreground">
@@ -146,7 +146,7 @@ export const UserCard: React.FC<UserCardProps> = ({
             {user.assignedUnits.map((unit, idx) => (
               <View
                 key={idx}
-                className="flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2.5"
+                className="flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-3"
               >
                 <View className="min-w-0 flex-1 flex-row items-center gap-2">
                   <Icon as={Home} size={16} className="shrink-0 text-success" />

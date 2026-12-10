@@ -1,0 +1,40 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: screenshots/12_features_start
+
+# Navigate through key feature areas from dashboard
+# Gate pass / Visitor
+- tapOn:
+    text: ".*[Gg]ate.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/12_feature_gate
+- back
+
+# Notices / Announcements
+- tapOn:
+    text: ".*[Nn]otic.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/12_feature_notices
+- back
+
+# Payments / Billing
+- tapOn:
+    text: ".*[Pp]ay.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/12_feature_payments
+- back
+
+# Polls / Community
+- tapOn:
+    text: ".*[Pp]oll.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/12_feature_polls
+- back

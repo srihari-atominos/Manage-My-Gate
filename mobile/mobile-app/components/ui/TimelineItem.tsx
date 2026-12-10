@@ -87,7 +87,7 @@ const TimelineItem = React.forwardRef<React.ComponentRef<typeof View>, TimelineI
         {/* Left Indicator Column: Circle dot & vertical line connector */}
         <View className="w-3 shrink-0 items-center">
           <View
-            className="mt-1.5 h-2.5 w-2.5 rounded-full border-2 border-card"
+            className="mt-2 h-2.5 w-2.5 rounded-full border-2 border-card"
             style={{ backgroundColor: dotColor }}
           />
           {!isLast ? (

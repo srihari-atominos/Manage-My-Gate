@@ -1,4 +1,5 @@
 import React from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image, Pressable } from 'react-native';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Text } from '@/components/ui/text';
@@ -100,7 +101,8 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
       <View className="h-40 w-full relative bg-muted overflow-hidden">
         {imageUrl ? (
           <Image
-            source={{ uri: imageUrl }}
+            accessible={false}
+            source={{ uri: getImageUrl(imageUrl) }}
             className="w-full h-full"
             resizeMode="cover"
           />
@@ -116,7 +118,7 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
         {/* Top Badges Row */}
         <View className="absolute top-3 inset-x-3 flex-row justify-between items-center z-10">
           {/* Category / Archetype Pill */}
-          <View className="bg-navy/70 px-3 py-1 rounded-full flex-row items-center gap-1.5 shadow-xs">
+          <View className="bg-navy/70 px-3 py-1 rounded-full flex-row items-center gap-2">
             {renderArchetypeIcon()}
             <Text className="text-xs font-bold text-white uppercase tracking-wider">
               {archetypeMeta.label || amenity.category || amenity.type || 'Facility'}
@@ -144,7 +146,7 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
         {/* Bottom Recurring Series Pill on Image */}
         {hasMaintenance && hasRecurring ? (
           <View className="absolute bottom-3 left-3 z-10">
-            <View className="bg-navy/70 px-2.5 py-1 rounded-lg shadow-xs flex-row items-center gap-1">
+            <View className="bg-navy/70 px-3 py-1 rounded-lg flex-row items-center gap-1">
               <Repeat size={11} color="#FFFFFF" />
               <Text className="text-2xs font-bold text-white tracking-wide">
                 Recurring Series
@@ -178,8 +180,8 @@ export const AmenityMaintenanceCard: React.FC<AmenityMaintenanceCardProps> = ({
         </View>
 
         {/* Maintenance Indicator / State Summary */}
-        <View className="mt-3 pt-2.5 border-t border-border/50 flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1.5 flex-1 me-2">
+        <View className="mt-3 pt-3 border-t border-border/50 flex-row items-center justify-between">
+          <View className="flex-row items-center gap-2 flex-1 me-2">
             <View
               className={`w-2 h-2 rounded-full ${
                 hasMaintenance

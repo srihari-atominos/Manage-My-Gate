@@ -106,7 +106,8 @@ export const OtpInputField = ({
 
   return (
     <Pressable
-      className={cn('flex-row items-center justify-between relative w-full', className)}
+      accessibilityRole="button"
+      className={cn('flex-row items-center justify-between relative w-full', className, 'active:opacity-70')}
       onPress={handlePress}
     >
       <View pointerEvents="none" className="flex-row items-center justify-center w-full gap-2">

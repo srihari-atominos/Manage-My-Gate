@@ -22,7 +22,7 @@ export const MaintenanceStepIndicator: React.FC<MaintenanceStepIndicatorProps> =
   const progressPercent = Math.round(((currentStepIndex + 1) / totalSteps) * 100);
 
   return (
-    <View className="bg-card px-4 py-2.5 border-b border-border gap-2">
+    <View className="bg-card px-4 py-3 border-b border-border gap-2">
       <View className="flex-row items-center justify-between">
         <Text variant="small" className="text-foreground font-semibold font-sans">
           {`Step ${currentStepIndex + 1} of ${totalSteps}: ${currentStep.title}`}
@@ -33,7 +33,7 @@ export const MaintenanceStepIndicator: React.FC<MaintenanceStepIndicatorProps> =
       </View>
 
       {/* Segmented Progress Track */}
-      <View className="flex-row gap-1.5 items-center">
+      <View className="flex-row gap-2 items-center">
         {steps.map((step, idx) => {
           const isCompleted = idx < currentStepIndex;
           const isCurrent = idx === currentStepIndex;

@@ -402,7 +402,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
         style={{ flex: 1 }}
       >
         <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
-          <Pressable className="absolute inset-0" onPress={onClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={onClose} />
           <View
             style={{ height: sheetHeight, width: '100%', maxWidth: 560 }}
             className="flex-col rounded-t-3xl bg-popover px-4 pb-3 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
@@ -471,7 +471,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                   onPress={() => setActiveTab('upload')}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: activeTab === 'upload' }}
-                  className={cn('min-h-[40px] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'upload' && 'bg-card shadow-xs')}
+                  className={cn('min-h-[44px] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'upload' && 'bg-card shadow-xs', 'active:opacity-70')}
                 >
                   <Text numberOfLines={1} className={cn('text-xs', activeTab === 'upload' ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground')}>
                     Upload File
@@ -482,7 +482,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                   onPress={() => setActiveTab('manual')}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: activeTab === 'manual' }}
-                  className={cn('min-h-[40px] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'manual' && 'bg-card shadow-xs')}
+                  className={cn('min-h-[44px] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'manual' && 'bg-card shadow-xs', 'active:opacity-70')}
                 >
                   <Text numberOfLines={1} className={cn('text-xs', activeTab === 'manual' ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground')}>
                     Manual Entries ({rows.length})
@@ -491,7 +491,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
               </View>
 
               {errorMsg ? (
-                <View accessibilityRole="alert" className="mb-3 flex-row items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3">
+                <View accessibilityRole="alert" className="mb-3 flex-row items-start gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
                   <Icon as={AlertTriangle} size={16} className="mt-0.5 text-danger" />
                   <Text className="flex-1 text-start text-xs font-semibold text-danger">{errorMsg}</Text>
                 </View>
@@ -591,8 +591,9 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
 
                           {/* Full Name Field */}
                           <View className="mb-3">
-                            <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">Full Name</Text>
+                            <Text className="mb-2 text-start text-xs font-semibold text-foreground">Full Name</Text>
                             <TextInput
+                              accessibilityLabel={"Full Name"}
                               placeholder="e.g. John Doe"
                               value={row.name || ''}
                               onChangeText={(val) => handleRowChange(row.id, 'name', val)}
@@ -602,8 +603,9 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
 
                           {/* Email Field */}
                           <View className="mb-3">
-                            <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">Email Address *</Text>
+                            <Text className="mb-2 text-start text-xs font-semibold text-foreground">Email Address *</Text>
                             <TextInput
+                              accessibilityLabel={"Email Address"}
                               placeholder="user@domain.com"
                               value={row.email}
                               onChangeText={(val) => handleRowChange(row.id, 'email', val)}
@@ -614,8 +616,9 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
 
                           {/* Phone Field */}
                           <View className="mb-3">
-                            <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">Phone Number *</Text>
+                            <Text className="mb-2 text-start text-xs font-semibold text-foreground">Phone Number *</Text>
                             <TextInput
+                              accessibilityLabel={"Phone Number"}
                               placeholder="+1234567890"
                               value={row.phone}
                               onChangeText={(val) => handleRowChange(row.id, 'phone', val)}
@@ -625,7 +628,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
 
                           {/* Role Selection */}
                           <View className="mb-3">
-                            <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">Assigned Role *</Text>
+                            <Text className="mb-2 text-start text-xs font-semibold text-foreground">Assigned Role *</Text>
                             <DropdownSelect
                               options={roleOptions}
                               value={row.roleName || null}
@@ -636,7 +639,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
 
                           {isTenantRole || isStaff ? (
                             <View className="mb-3">
-                              <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
+                              <Text className="mb-2 text-start text-xs font-semibold text-foreground">
                                 {isStaff ? 'Assigned Unit (Optional for Staff)' : 'Unit Number *'}
                               </Text>
                               <DropdownSelect
@@ -652,7 +655,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                                 placeholder="-- Select Unit Number --"
                               />
                               {isStaff && (
-                                <Text className="mt-1.5 text-start text-2xs font-medium text-muted-foreground">
+                                <Text className="mt-2 text-start text-2xs font-medium text-muted-foreground">
                                   Configures unit-specific household staff or community-wide access. Automatically synced to Staff Management.
                                 </Text>
                               )}

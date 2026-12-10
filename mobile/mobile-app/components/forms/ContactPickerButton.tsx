@@ -53,17 +53,18 @@ export const ContactPickerButton: React.FC<ContactPickerButtonProps> = ({ onPick
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           testID={testID || 'contact-picker-button'}
         >
-          <BookUser size={20} color={colors.primary} />
+          <BookUser size={20} color={colors.primaryInk} />
         </TouchableOpacity>
       </View>
 
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={!!pending} transparent statusBarTranslucent animationType="fade" onRequestClose={() => setPending(null)}>
         <Pressable
-          className="flex-1 items-center justify-center p-4"
+          accessibilityRole="button"
+          className="flex-1 items-center justify-center p-4 active:opacity-70"
           style={{ backgroundColor: colors.overlay }}
           onPress={() => setPending(null)}
         >
-          <Pressable className="w-full max-w-sm rounded-3xl bg-popover p-5 shadow-2xl" onPress={(e) => e.stopPropagation()}>
+          <Pressable accessible={false} className="w-full max-w-sm rounded-3xl bg-popover p-5 shadow-2xl" onPress={(e) => e.stopPropagation()}>
             <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">
               {pending?.name || 'Choose a number'}
             </Text>

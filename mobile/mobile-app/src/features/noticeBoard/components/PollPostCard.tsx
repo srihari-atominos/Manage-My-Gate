@@ -90,7 +90,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
   };
 
   return (
-    <View className="mb-3 overflow-hidden rounded-2xl bg-card shadow-xs">
+    <View className="mb-3 overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs">
       {/* 1. Publisher & Category Header */}
       <TouchableOpacity
         onPress={() => onPress(poll)}
@@ -104,11 +104,11 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
           </View>
 
           <View className="min-w-0 flex-1">
-            <View className="flex-row flex-wrap items-center gap-1.5">
+            <View className="flex-row flex-wrap items-center gap-2">
               <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                 {t('community_poll_survey', 'Community Poll & Survey')}
               </Text>
-              <View className="rounded-full bg-info-soft px-1.5 py-0.5">
+              <View className="rounded-full bg-info-soft px-2 py-0.5">
                 <Text className="text-micro font-bold text-info">
                   {t('vote_action', 'VOTE')}
                 </Text>
@@ -135,7 +135,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
         accessibilityRole="button"
         className="px-4 pb-3"
       >
-        <Text className="mb-1.5 text-base font-bold leading-snug tracking-tight text-foreground">
+        <Text className="mb-2 text-base font-bold leading-snug tracking-tight text-foreground">
           {translateText(question)}
         </Text>
         {description ? (
@@ -195,7 +195,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
       </View>
 
       {/* 4. Ballot Context Chips */}
-      <View className="flex-row flex-wrap items-center gap-1.5 border-t border-border/60 px-4 py-3">
+      <View className="flex-row flex-wrap items-center gap-2 border-t border-border/60 px-4 py-3">
         {isAnonymous ? (
           <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
             <Lock size={12} color={colors.mutedForeground} />
@@ -243,7 +243,7 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({ poll, onPress }) => 
 
       {/* 5. Votes Stats & Share */}
       <View className="flex-row items-center justify-between px-4 pb-1">
-        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2">
           <Users size={16} color={colors.mutedForeground} />
           <Text className="text-xs font-semibold text-foreground" numberOfLines={1}>
             {t('votes_recorded', '{{count}} votes recorded', { count: totalVotes })}

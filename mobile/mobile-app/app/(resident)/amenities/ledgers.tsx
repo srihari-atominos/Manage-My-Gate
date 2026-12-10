@@ -112,7 +112,7 @@ function AmenityLedgerContent() {
       />
 
       {summary ? (
-        <Text testID="ledger-summary" variant="muted" className="rounded-2xl bg-card px-4 py-3 text-xs font-semibold text-muted-foreground shadow-xs">
+        <Text testID="ledger-summary" variant="muted" className="rounded-2xl bg-card border border-border/60 px-4 py-3 text-xs font-semibold text-muted-foreground shadow-xs">
           {t('amenity_ledger_summary', '{count} bookings · Net {net} · Due {due} · Refunded {refunded}', {
             count: summary.totalBookings,
             net: formatAmenityAmount(summary.totalRevenue),

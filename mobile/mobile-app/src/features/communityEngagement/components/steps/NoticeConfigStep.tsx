@@ -77,7 +77,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         {error ? (
           <View
               accessibilityRole="alert"
-              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+              className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
             <AlertCircle size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
@@ -94,7 +94,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Resident Interactions Section */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm gap-4">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Resident Interaction
           </Text>
@@ -113,6 +113,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
               </View>
             </View>
             <Switch
+              accessibilityLabel={"Allow Comments"}
               value={allowComments}
               onValueChange={(val: boolean) => onChangeField('allowComments', val)}
               trackColor={{ false: colors.input, true: colors.success }}
@@ -134,6 +135,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
               </View>
             </View>
             <Switch
+              accessibilityLabel={"Allow Reactions"}
               value={allowReactions}
               onValueChange={(val: boolean) => onChangeField('allowReactions', val)}
               trackColor={{ false: colors.input, true: colors.success }}
@@ -143,7 +145,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Governance & Sign-off Section */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm gap-4">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
           <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
             Compliance & Alerts
           </Text>
@@ -164,6 +166,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
               </View>
             </View>
             <Switch
+              accessibilityLabel={"Require Resident Sign-off"}
               value={requiresAcknowledgement}
               onValueChange={(val: boolean) =>
                 onChangeField('requiresAcknowledgement', val)
@@ -204,6 +207,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
               </View>
             </View>
             <Switch
+              accessibilityLabel={"Emergency Priority Broadcast"}
               value={isCritical}
               onValueChange={(val: boolean) => onChangeField('isCritical', val)}
               trackColor={{ false: colors.input, true: colors.success }}
@@ -213,7 +217,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
         </View>
 
         {/* Photos & Document Attachments (Details first, media at bottom) */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <Paperclip size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">

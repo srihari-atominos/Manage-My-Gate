@@ -99,8 +99,8 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
       accessibilityRole="button"
       accessibilityLabel={`View ticket ${complaint.complaintNumber}: ${complaint.title}`}
       className={cn(
-        'rounded-2xl bg-card p-4 shadow-xs',
-        isPendingConfirmation && 'border border-warning/50'
+        'rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
+        isPendingConfirmation && 'border-warning/50'
       )}
     >
       {/* 1. Header: category tile, title, ticket meta */}
@@ -137,7 +137,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
         <StatusBadge label={statusDisplay.label} variant={statusVariant} size="sm" dot />
         <PriorityTag priority={complaint.priority} />
         {slaInfo ? (
-          <View className="flex-row items-center gap-1 rounded-md bg-danger-soft px-1.5 py-0.5">
+          <View className="flex-row items-center gap-1 rounded-md bg-danger-soft px-2 py-0.5">
             <Icon as={AlertTriangle} size={12} className="text-danger" />
             <Text className="text-micro font-bold uppercase tracking-wider text-danger">{slaInfo.label}</Text>
           </View>
@@ -146,9 +146,9 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
 
       {/* 3. Location & resident */}
       {locationStr || complaint.residentName ? (
-        <View className="mt-2.5 gap-1">
+        <View className="mt-3 gap-1">
           {locationStr ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Icon as={MapPin} size={12} className="shrink-0 text-muted-foreground" />
               <Text className="min-w-0 flex-1 text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
                 {locationStr}
@@ -166,7 +166,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
 
       {/* 4. Action needed notice */}
       {isPendingConfirmation ? (
-        <View className="mt-3 flex-row items-center gap-2.5 rounded-xl bg-warning-soft p-3">
+        <View className="mt-3 flex-row items-center gap-3 rounded-xl bg-warning-soft p-3">
           <Icon as={Sparkles} size={16} className="shrink-0 text-warning" />
           <Text className="min-w-0 flex-1 text-start text-xs font-semibold text-foreground">
             {residentView
@@ -190,7 +190,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
 
       {/* 5. Footer: assignee & actions */}
       <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-        <View className="min-w-[120px] flex-1 flex-row items-center gap-1.5">
+        <View className="min-w-[120px] flex-1 flex-row items-center gap-2">
           <Icon as={UserCheck} size={14} className="shrink-0 text-muted-foreground" />
           <Text className="min-w-0 flex-1 text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
             {t('assigned', 'Assigned')}:{' '}
@@ -201,7 +201,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
         </View>
 
         {actionButtons ? (
-          <View className="flex-row flex-wrap items-center justify-end gap-1.5">{actionButtons}</View>
+          <View className="flex-row flex-wrap items-center justify-end gap-2">{actionButtons}</View>
         ) : showAssignButton && onAssignPress ? (
           <Button
             variant={isUnassigned ? 'default' : 'outline'}

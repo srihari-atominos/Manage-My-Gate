@@ -80,7 +80,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         {error ? (
           <View
               accessibilityRole="alert"
-              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+              className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
             <AlertCircle size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
@@ -97,7 +97,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Dynamic Options List */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
           <View className="flex-row items-center justify-between">
             <Text className="text-sm font-bold text-foreground">
               Options ({options.length}/10)
@@ -105,17 +105,17 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
             {options.length < 10 && (
               <TouchableOpacity
                 onPress={handleAddOption}
-                className="flex-row items-center gap-1 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/20"
+                className="flex-row items-center gap-1 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 min-h-[44px]"
                 accessibilityRole="button"
                 accessibilityLabel="Add option"
               >
-                <Plus size={14} className="text-primary" />
-                <Text className="text-xs font-bold text-primary">Add Option</Text>
+                <Plus size={14} className="text-primary-ink" />
+                <Text className="text-xs font-bold text-primary-ink">Add Option</Text>
               </TouchableOpacity>
             )}
           </View>
 
-          <View className="gap-2.5 pt-1">
+          <View className="gap-3 pt-1">
             {options.map((opt, idx) => (
               <View key={idx} className="flex-row items-center gap-2">
                 <View className="w-7 h-7 rounded-full bg-muted items-center justify-center">
@@ -125,6 +125,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                 </View>
                 <View className="flex-1">
                   <TextInput
+                    accessibilityLabel={`Option ${idx + 1}`}
                     placeholder={`Option ${idx + 1}`}
                     value={opt}
                     onChangeText={(val) => handleOptionChange(val, idx)}
@@ -133,7 +134,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                 {options.length > 2 && (
                   <TouchableOpacity
                     onPress={() => handleRemoveOption(idx)}
-                    className="w-10 h-10 rounded-xl bg-danger-soft items-center justify-center ms-1"
+                    className="w-11 h-11 rounded-xl bg-danger-soft items-center justify-center ms-1 min-h-[44px] min-w-[44px]"
                     accessibilityRole="button"
                     accessibilityLabel={`Remove option ${idx + 1}`}
                   >
@@ -146,24 +147,28 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Choice Type (Single vs Multi) */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <CheckSquare size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Selection Format</Text>
           </View>
 
-          <View className="flex-row gap-2.5">
+          <View className="flex-row gap-3">
             <TouchableOpacity
+              accessibilityState={{ selected: choiceType === 'SINGLE_CHOICE' }}
               onPress={() => onChangeField('choiceType', 'SINGLE_CHOICE')}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3 rounded-xl border items-center justify-center',
+                'flex-1 p-3 rounded-xl border bg-card items-center justify-center',
                 choiceType === 'SINGLE_CHOICE'
-                  ? 'border-primary bg-primary/10 shadow-xs'
-                  : 'border-border bg-card'
+                  ? 'border-primary shadow-xs'
+                  : 'border-border'
               )}
               accessibilityRole="button"
             >
+              {choiceType === 'SINGLE_CHOICE' && (
+                <View pointerEvents="none" className="absolute inset-0 rounded-xl bg-primary/10" />
+              )}
               <Text
                 className={cn(
                   'text-xs font-bold',
@@ -178,16 +183,20 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityState={{ selected: choiceType === 'MULTIPLE_CHOICE' }}
               onPress={() => onChangeField('choiceType', 'MULTIPLE_CHOICE')}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3 rounded-xl border items-center justify-center',
+                'flex-1 p-3 rounded-xl border bg-card items-center justify-center',
                 choiceType === 'MULTIPLE_CHOICE'
-                  ? 'border-primary bg-primary/10 shadow-xs'
-                  : 'border-border bg-card'
+                  ? 'border-primary shadow-xs'
+                  : 'border-border'
               )}
               accessibilityRole="button"
             >
+              {choiceType === 'MULTIPLE_CHOICE' && (
+                <View pointerEvents="none" className="absolute inset-0 rounded-xl bg-primary/10" />
+              )}
               <Text
                 className={cn(
                   'text-xs font-bold',
@@ -219,24 +228,28 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Voting Mode (User vs Unit) */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <Users size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Voting Mode</Text>
           </View>
 
-          <View className="flex-row gap-2.5">
+          <View className="flex-row gap-3">
             <TouchableOpacity
+              accessibilityState={{ selected: votingMode === 'ONE_PER_USER' }}
               onPress={() => onChangeField('votingMode', 'ONE_PER_USER')}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3 rounded-xl border items-center justify-center',
+                'flex-1 p-3 rounded-xl border bg-card items-center justify-center',
                 votingMode === 'ONE_PER_USER'
-                  ? 'border-primary bg-primary/10 shadow-xs'
-                  : 'border-border bg-card'
+                  ? 'border-primary shadow-xs'
+                  : 'border-border'
               )}
               accessibilityRole="button"
             >
+              {votingMode === 'ONE_PER_USER' && (
+                <View pointerEvents="none" className="absolute inset-0 rounded-xl bg-primary/10" />
+              )}
               <Text
                 className={cn(
                   'text-xs font-bold',
@@ -251,16 +264,20 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityState={{ selected: votingMode === 'ONE_PER_UNIT' }}
               onPress={() => onChangeField('votingMode', 'ONE_PER_UNIT')}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3 rounded-xl border items-center justify-center',
+                'flex-1 p-3 rounded-xl border bg-card items-center justify-center',
                 votingMode === 'ONE_PER_UNIT'
-                  ? 'border-primary bg-primary/10 shadow-xs'
-                  : 'border-border bg-card'
+                  ? 'border-primary shadow-xs'
+                  : 'border-border'
               )}
               accessibilityRole="button"
             >
+              {votingMode === 'ONE_PER_UNIT' && (
+                <View pointerEvents="none" className="absolute inset-0 rounded-xl bg-primary/10" />
+              )}
               <Text
                 className={cn(
                   'text-xs font-bold',
@@ -277,7 +294,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Results Visibility */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <Eye size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Results Visibility</Text>
@@ -293,17 +310,20 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               const isSelected = resultsVisibility === vis.value;
               return (
                 <TouchableOpacity
+                  accessibilityState={{ selected: !!isSelected }}
                   key={vis.value}
                   onPress={() => onChangeField('resultsVisibility', vis.value)}
                   activeOpacity={0.7}
                   className={cn(
-                    'px-3.5 py-2.5 rounded-xl border',
+                    'px-4 py-3 rounded-xl border bg-card',
                     isSelected
-                      ? 'border-primary bg-primary/10 shadow-xs'
-                      : 'border-border bg-card'
-                  )}
+                      ? 'border-primary shadow-xs'
+                      : 'border-border', 'min-h-[44px] justify-center')}
                   accessibilityRole="button"
                 >
+                  {isSelected && (
+                    <View pointerEvents="none" className="absolute inset-0 rounded-xl bg-primary/10" />
+                  )}
                   <Text
                     className={cn(
                       'text-xs font-bold',
@@ -319,7 +339,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Quorum Percentage Presets */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm gap-3">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-3">
           <View className="flex-row items-center gap-2">
             <Percent size={16} className="text-primary" />
             <Text className="text-sm font-bold text-foreground">Minimum Quorum</Text>
@@ -333,15 +353,15 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               const isSelected = quorumPercentage === pct;
               return (
                 <TouchableOpacity
+                  accessibilityState={{ selected: !!isSelected }}
                   key={pct}
                   onPress={() => onChangeField('quorumPercentage', pct)}
                   activeOpacity={0.7}
                   className={cn(
-                    'flex-1 py-2.5 rounded-xl border items-center justify-center',
+                    'flex-1 py-3 rounded-xl border items-center justify-center',
                     isSelected
                       ? 'border-primary bg-primary shadow-xs'
-                      : 'border-border bg-card'
-                  )}
+                      : 'border-border bg-card', 'min-h-[44px]')}
                   accessibilityRole="button"
                 >
                   <Text
@@ -359,7 +379,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
         </View>
 
         {/* Anonymous Ballot Toggle */}
-        <View className="rounded-3xl bg-card p-4 shadow-sm">
+        <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
               <View className="h-11 w-11 rounded-xl bg-info-soft items-center justify-center shrink-0">
@@ -373,6 +393,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
               </View>
             </View>
             <Switch
+              accessibilityLabel={"Anonymous Voting"}
               value={isAnonymous}
               onValueChange={(val: boolean) => onChangeField('isAnonymous', val)}
               trackColor={{ false: colors.input, true: colors.success }}

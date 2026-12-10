@@ -127,7 +127,7 @@ export function NoticeCommentsSection({
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={() => setIsExpanded((prev) => !prev)}
-        className="mb-3 min-h-touch flex-row items-center justify-between rounded-xl bg-muted px-3.5 py-2.5"
+        className="mb-3 min-h-touch flex-row items-center justify-between rounded-xl bg-muted px-4 py-3"
         accessibilityRole="button"
         accessibilityLabel={`${isExpanded ? t('hide', 'Hide') : t('show', 'Show')} ${t('comments', 'comments')}`}
       >
@@ -145,7 +145,7 @@ export function NoticeCommentsSection({
           )}
         </View>
 
-        <View className="flex-row items-center gap-1.5 shrink-0">
+        <View className="flex-row items-center gap-2 shrink-0">
           {loading && <ActivityIndicator size="small" color={colors.mutedForeground} />}
           <Text className="text-xs font-semibold text-muted-foreground">
             {isExpanded ? t('hide', 'Hide') : t('show', 'Show')}
@@ -166,6 +166,7 @@ export function NoticeCommentsSection({
             <View className="mb-4 flex-row items-center gap-2">
               <View className="min-w-0 flex-1">
                 <TextInput
+                  accessibilityLabel={t('write_a_comment', 'Write a comment...')}
                   placeholder={t('write_a_comment', 'Write a comment...')}
                   value={commentText}
                   onChangeText={setCommentText}
@@ -250,7 +251,7 @@ export function NoticeCommentsSection({
                     : 'border-border/60 bg-card'
                 }`}
               >
-                <View className="mb-1.5 flex-row items-center justify-between">
+                <View className="mb-2 flex-row items-center justify-between">
                   <View className="min-w-0 flex-1 flex-row items-center gap-2">
                     <Avatar
                       fallback={initials}
@@ -258,7 +259,7 @@ export function NoticeCommentsSection({
                       className={isAdminComment ? 'bg-primary/20' : ''}
                     />
                     <View className="min-w-0 flex-1">
-                      <View className="flex-row flex-wrap items-center gap-1.5">
+                      <View className="flex-row flex-wrap items-center gap-2">
                         <Text
                           className={`shrink text-xs ${
                             isAdminComment ? 'font-bold text-primary-ink' : 'font-semibold text-foreground'
@@ -268,7 +269,7 @@ export function NoticeCommentsSection({
                           {authorDisplayName}
                         </Text>
                         {isAdminComment && (
-                          <View className="rounded-full bg-primary/15 px-1.5 py-0.5">
+                          <View className="rounded-full bg-primary/15 px-2 py-0.5">
                             <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
                               Admin
                             </Text>

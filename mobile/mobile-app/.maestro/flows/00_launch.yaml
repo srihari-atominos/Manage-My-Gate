@@ -1,0 +1,11 @@
+# Starts from a clean launch and lands on the sign-in screen (signed out) or the dashboard (signed in).
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+    stopApp: true
+- extendedWaitUntil:
+    visible:
+      text: "Welcome to NAHOM|Quick Actions"
+    timeout: 60000
+- takeScreenshot: launch_default

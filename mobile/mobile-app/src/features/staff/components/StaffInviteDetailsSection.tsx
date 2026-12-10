@@ -23,7 +23,7 @@ interface StaffInviteDetailsSectionProps {
 }
 
 const FieldLabel: React.FC<{ children: React.ReactNode; hint?: string }> = ({ children, hint }) => (
-  <View className="mb-2 flex-row items-baseline gap-1.5">
+  <View className="mb-2 flex-row items-baseline gap-2">
     <Text className="text-xs font-semibold text-foreground">{children}</Text>
     {hint ? <Text className="text-2xs font-medium text-muted-foreground">{hint}</Text> : null}
   </View>
@@ -48,7 +48,7 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
   const { t } = useTranslation();
 
   return (
-    <View className="gap-5 rounded-2xl bg-card p-4 shadow-xs">
+    <View className="gap-5 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {/* Photo */}
       <StaffPhotoPicker photo={photo} onChange={onPhotoChange} disabled={disabled} centered />
 
@@ -68,7 +68,7 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 hitSlop={4}
-                className={`min-h-[36px] justify-center rounded-full border px-3.5 active:opacity-80 ${
+                className={`min-h-[36px] justify-center rounded-full border px-4 active:opacity-80 ${
                   selected ? 'border-foreground bg-foreground' : 'border-border bg-card'
                 }`}
               >
@@ -83,6 +83,7 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
         {department === 'Others' ? (
           <View className="mt-3">
             <TextInput
+              accessibilityLabel={"Other department"}
               placeholder={t('department_other_placeholder', 'Type the trade, e.g. Gardener, Driver')}
               value={departmentOther}
               onChangeText={(val) => onDepartmentOtherChange(val.slice(0, 60))}
@@ -98,6 +99,7 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
       <View>
         <FieldLabel hint={t('optional', '(optional)')}>{t('designation_title', 'Job title')}</FieldLabel>
         <TextInput
+          accessibilityLabel={t('designation_placeholder', 'e.g. Senior Electrician, Private Maid')}
           placeholder={t('designation_placeholder', 'e.g. Senior Electrician, Private Maid')}
           value={designation}
           onChangeText={onDesignationChange}

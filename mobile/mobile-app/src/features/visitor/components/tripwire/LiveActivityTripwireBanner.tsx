@@ -95,12 +95,12 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
     >
       {/* Top Bar: Dynamic Island Indicator & Timer */}
       <View className="flex-row items-center justify-between gap-2">
-        <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+        <View className="flex-1 min-w-0 flex-row items-center gap-3">
           <View className="size-9 rounded-xl bg-primary/10 items-center justify-center shrink-0">
             <ShieldAlert size={17} className="text-primary" />
           </View>
           <View className="flex-1 min-w-0">
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Text numberOfLines={1} className="shrink text-micro font-bold uppercase tracking-widest text-primary-ink">
                 {t('gate_tripwire_live', 'Gate Clearance • Live')}
               </Text>
@@ -113,7 +113,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
         </View>
 
         {/* Live Waiting Badge */}
-        <View className="flex-row items-center gap-1.5 bg-warning-soft px-2.5 py-1 rounded-full shrink-0">
+        <View className="flex-row items-center gap-2 bg-warning-soft px-3 py-1 rounded-full shrink-0">
           <Clock size={12} className="text-warning" />
           <Text className="text-2xs font-bold text-warning">
             {formatTimer(elapsedSeconds)}
@@ -152,7 +152,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
           variant="success"
           onPress={() => handleAction('APPROVE')}
           disabled={Boolean(submittingAction)}
-          className="flex-1 px-2 gap-1.5"
+          className="flex-1 px-2 gap-2"
           accessibilityRole="button"
           accessibilityLabel={t('allow_entry', 'Allow Entry')}
         >
@@ -171,7 +171,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
           variant="warning"
           onPress={() => handleAction('LEAVE_AT_GATE')}
           disabled={Boolean(submittingAction)}
-          className="flex-1 px-2 gap-1.5"
+          className="flex-1 px-2 gap-2"
           accessibilityRole="button"
           accessibilityLabel={t('leave_at_gate', 'Leave at Gate')}
         >
@@ -192,7 +192,7 @@ export const LiveActivityTripwireBanner: React.FC<LiveActivityTripwireBannerProp
           variant="destructive"
           onPress={() => handleAction('REJECT')}
           disabled={Boolean(submittingAction)}
-          className="flex-1 px-2 gap-1.5"
+          className="flex-1 px-2 gap-2"
           accessibilityRole="button"
           accessibilityLabel={t('deny', 'Deny')}
         >

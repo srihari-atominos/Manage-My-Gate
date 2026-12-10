@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, FlatList, RefreshControl, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Users, Mail, UserPlus } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';

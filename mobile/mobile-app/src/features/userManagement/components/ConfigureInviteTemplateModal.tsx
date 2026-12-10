@@ -162,7 +162,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
         style={{ flex: 1 }}
       >
         <View className="flex-1 items-center justify-end" style={{ backgroundColor: colors.overlay }}>
-          <Pressable className="absolute inset-0" onPress={onClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={onClose} />
           <View
             style={{ height: sheetHeight, width: '100%', maxWidth: 560 }}
             className="flex-col rounded-t-3xl bg-popover px-4 pb-3 pt-4 shadow-2xl sm:mb-4 sm:rounded-3xl sm:px-5 sm:pt-5"
@@ -190,14 +190,14 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
           </View>
 
           {errorMsg ? (
-            <View accessibilityRole="alert" className="mb-3 flex-row items-start gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3">
+            <View accessibilityRole="alert" className="mb-3 flex-row items-start gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
               <Icon as={AlertTriangle} size={16} className="mt-0.5 text-danger" />
               <Text className="flex-1 text-start text-xs font-semibold text-danger">{errorMsg}</Text>
             </View>
           ) : null}
 
           {successMsg ? (
-            <View className="mb-3 flex-row items-center gap-2.5 rounded-xl border border-success/20 bg-success-soft p-3">
+            <View className="mb-3 flex-row items-center gap-3 rounded-xl border border-success/20 bg-success-soft p-3">
               <Icon as={CheckCircle2} size={16} className="text-success" />
               <Text className="flex-1 text-start text-xs font-semibold text-success">{successMsg}</Text>
             </View>
@@ -218,10 +218,11 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
               <View>
                 {/* Template Label */}
                 <View className="mb-4">
-                  <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
+                  <Text className="mb-2 text-start text-xs font-semibold text-foreground">
                     Template Label *
                   </Text>
                   <TextInput
+                    accessibilityLabel={"Template Label"}
                     placeholder="e.g. Standard Org Welcome"
                     value={name}
                     onChangeText={setName}
@@ -230,7 +231,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
 
                 {/* Channel Selector */}
                 <View className="mb-4">
-                  <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
+                  <Text className="mb-2 text-start text-xs font-semibold text-foreground">
                     Dispatch Channel (Integration Hub Derived)
                   </Text>
                   <DropdownSelect
@@ -244,10 +245,11 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                 {type === 'email' && (
                   <>
                     <View className="mb-4">
-                      <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
+                      <Text className="mb-2 text-start text-xs font-semibold text-foreground">
                         Email Subject Line *
                       </Text>
                       <TextInput
+                        accessibilityLabel={"Email Subject Line"}
                         placeholder="Invitation to join Workspace"
                         value={subject}
                         onChangeText={setSubject}
@@ -260,20 +262,22 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                       className="mb-4 gap-3"
                     >
                       <View className="flex-1">
-                        <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
+                        <Text className="mb-2 text-start text-xs font-semibold text-foreground">
                           CC (Optional)
                         </Text>
                         <TextInput
+                          accessibilityLabel={"CC (Optional)"}
                           placeholder="admin@org.com"
                           value={cc}
                           onChangeText={setCc}
                         />
                       </View>
                       <View className="flex-1">
-                        <Text className="mb-1.5 text-start text-xs font-semibold text-foreground">
+                        <Text className="mb-2 text-start text-xs font-semibold text-foreground">
                           BCC (Optional)
                         </Text>
                         <TextInput
+                          accessibilityLabel={"BCC (Optional)"}
                           placeholder="audit@org.com"
                           value={bcc}
                           onChangeText={setBcc}
@@ -285,7 +289,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
 
                 {/* Template Body */}
                 <View className="mb-4">
-                  <View className="mb-1.5 flex-row items-center justify-between gap-2">
+                  <View className="mb-2 flex-row items-center justify-between gap-2">
                     <Text className="min-w-0 flex-1 text-start text-xs font-semibold text-foreground">
                       Template Body Canvas *
                     </Text>
@@ -293,7 +297,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                       onPress={handleInsertPlaceholder}
                       hitSlop={6}
                       accessibilityRole="button"
-                      className="min-h-[32px] flex-row items-center gap-1 rounded-lg bg-primary/10 px-2.5 active:opacity-80"
+                      className="min-h-[32px] flex-row items-center gap-1 rounded-lg bg-primary/10 px-3 active:opacity-80"
                     >
                       <Icon as={Plus} size={14} className="text-primary-ink" />
                       <Text className="text-2xs font-bold text-primary-ink">Insert {'{{invite_link}}'}</Text>
@@ -301,6 +305,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                   </View>
 
                   <TextInput
+                    accessibilityLabel={"Template Body Canvas"}
                     placeholder="Write your email body template..."
                     value={body}
                     onChangeText={setBody}
@@ -309,7 +314,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                     className="font-mono text-xs min-h-[140px]"
                   />
 
-                  <View className="mt-2 flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-2.5">
+                  <View className="mt-2 flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-3">
                     <Text className="min-w-0 flex-1 text-start text-2xs font-medium text-muted-foreground">
                       Required token: <Text className="font-mono text-2xs font-bold text-primary-ink">{'{{invite_link}}'}</Text>
                     </Text>

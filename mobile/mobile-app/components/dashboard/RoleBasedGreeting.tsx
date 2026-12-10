@@ -10,7 +10,8 @@ import Animated, {
   Easing,
   useReducedMotion,
 } from 'react-native-reanimated';
-import { ChevronDown, Hand, MapPin } from 'lucide-react-native';
+import { ChevronDown, MapPin } from 'lucide-react-native';
+import { Image as RNImage } from 'react-native';
 import { Icon } from '../ui/icon';
 import { cn } from '../../lib/utils';
 import { useResponsive } from '../../lib/theme/responsive';
@@ -33,7 +34,6 @@ export interface RoleBasedGreetingProps {
 const WavingHand: React.FC = () => {
   const rotation = useSharedValue(0);
   const reduceMotion = useReducedMotion();
-  const { colors } = useTheme();
 
   useEffect(() => {
     if (reduceMotion) {
@@ -50,18 +50,19 @@ const WavingHand: React.FC = () => {
         withTiming(0, { duration: 220, easing: Easing.inOut(Easing.quad) }),
         withTiming(0, { duration: 1200 }) // pause before next waving cycle
       ),
-      -1,
+      3, // wave a few times, then rest: an endless loop keeps the UI thread busy on every tab
       false
     );
   }, [rotation, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotateZ: `${rotation.value}deg` }],
+    // Pivot around the wrist (bottom of the emoji), like a real wave.
+    transform: [{ translateY: 9 }, { rotateZ: `${rotation.value}deg` }, { translateY: -9 }],
   }));
 
   return (
     <Animated.View style={animatedStyle} className="items-center justify-center">
-      <Hand size={26} color={colors.primary} strokeWidth={2} />
+      <RNImage source={require('../../assets/emoji/waving-hand.png')} accessible={false} style={{ width: 30, height: 30 }} resizeMode="contain" />
     </Animated.View>
   );
 };
@@ -378,7 +379,7 @@ export const RoleBasedGreeting: React.FC<RoleBasedGreetingProps> = ({
   ) : null;
 
   const locationPillClass =
-    'min-h-touch max-w-full flex-row items-center gap-1.5 self-start rounded-full bg-muted px-3.5';
+    'min-h-touch max-w-full flex-row items-center gap-2 self-start rounded-full bg-muted px-4';
 
   return (
     <>

@@ -52,7 +52,7 @@ export interface VisitorPanelProps {
 /** White section panel with its title inside. */
 export function VisitorPanel({ title, subtitle, action, className, children }: VisitorPanelProps) {
   return (
-    <View className={cn('rounded-3xl bg-card p-4 shadow-sm', className)}>
+    <View className={cn('rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
       {title || action ? (
         <View className="mb-3 flex-row items-center justify-between gap-3">
           <View className="min-w-0 flex-1">
@@ -94,7 +94,7 @@ export function VisitorStatTile({ label, value, iconName, tone = 'primary', capt
       <View className={cn('h-10 w-10 items-center justify-center rounded-full', TONE_BG[tone])}>
         {IconComp ? <IconComp size={20} color={color} /> : null}
       </View>
-      <Text numberOfLines={1} adjustsFontSizeToFit className="mt-2.5 text-2xl font-extrabold tracking-tight text-foreground">
+      <Text numberOfLines={1} adjustsFontSizeToFit className="mt-3 text-2xl font-extrabold tracking-tight text-foreground">
         {value}
       </Text>
       <Text numberOfLines={2} className="text-xs font-medium text-muted-foreground">
@@ -115,14 +115,14 @@ export function VisitorStatTile({ label, value, iconName, tone = 'primary', capt
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value}`}
         testID={testID}
-        className="min-h-[124px] rounded-2xl bg-card p-3.5 shadow-xs"
+        className="min-h-[124px] rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
       >
         {body}
       </PressableScale>
     );
   }
   return (
-    <View testID={testID} className="min-h-[124px] rounded-2xl bg-card p-3.5 shadow-xs">
+    <View testID={testID} className="min-h-[124px] rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {body}
     </View>
   );
@@ -149,7 +149,7 @@ export function VisitorIconGrid({ items }: { items: VisitorIconAction[] }) {
   return (
     <View className="-mx-1 flex-row flex-wrap">
       {items.map((item, index) => (
-        <Animated.View key={item.id} entering={enter.pop(Math.min(index, 8))} style={{ width }} className="px-1 py-1.5">
+        <Animated.View key={item.id} entering={enter.pop(Math.min(index, 8))} style={{ width }} className="px-1 py-2">
           <VisitorIconTile item={item} />
         </Animated.View>
       ))}
@@ -176,7 +176,7 @@ function VisitorIconTile({ item }: { item: VisitorIconAction }) {
       <View className={cn('h-14 w-14 items-center justify-center rounded-full', TONE_BG[tone])}>
         <IconComp size={24} color={color} />
         {item.badge ? (
-          <View className="absolute -end-1 -top-1 min-w-[20px] items-center rounded-full bg-destructive px-1.5 py-0.5">
+          <View className="absolute -end-1 -top-1 min-w-[20px] items-center rounded-full bg-destructive px-2 py-0.5">
             <Text className="text-micro font-bold text-destructive-foreground">{item.badge}</Text>
           </View>
         ) : null}
@@ -210,7 +210,7 @@ export function VisitorFilterChip({ label, selected, onPress, index = 0, accessi
         accessibilityState={{ selected }}
         testID={testID}
         className={cn(
-          'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-4',
+          'min-h-9 flex-row items-center justify-center gap-2 rounded-full px-4',
           selected ? 'bg-primary' : 'bg-card shadow-xs',
         )}
       >

@@ -371,15 +371,17 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
       onClose={onClose}
       title={initialData ? 'Edit Maintenance Task' : 'Schedule Maintenance'}
     >
-      <View className="gap-3.5 pb-4 px-0.5 pt-2 shrink-0">
+      <View className="gap-4 pb-4 px-0.5 pt-2 shrink-0">
         {/* Schedule Mode Selector (One-Off Window vs Recurring Series) */}
         <View className="flex-row p-1 bg-secondary/80 rounded-2xl mb-0.5">
           <TouchableOpacity
+            accessibilityState={{ selected: !watch('isRecurring') }}
+            accessibilityRole="button"
             onPress={() => setValue('isRecurring', false, { shouldDirty: true })}
             activeOpacity={0.7}
-            className={`flex-1 flex-row items-center justify-center py-2.5 rounded-xl gap-1.5 ${
+            className={`flex-1 flex-row items-center justify-center py-3 rounded-xl gap-2 ${
               !watch('isRecurring') ? 'bg-primary shadow-xs' : 'bg-transparent'
-            }`}
+            } min-h-[44px]`}
           >
             <Calendar size={15} className={!watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
             <Text
@@ -392,11 +394,13 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
           </TouchableOpacity>
 
           <TouchableOpacity
+            accessibilityState={{ selected: !!(watch('isRecurring')) }}
+            accessibilityRole="button"
             onPress={() => setValue('isRecurring', true, { shouldDirty: true })}
             activeOpacity={0.7}
-            className={`flex-1 flex-row items-center justify-center py-2.5 rounded-xl gap-1.5 ${
+            className={`flex-1 flex-row items-center justify-center py-3 rounded-xl gap-2 ${
               watch('isRecurring') ? 'bg-primary shadow-xs' : 'bg-transparent'
-            }`}
+            } min-h-[44px]`}
           >
             <Repeat size={15} className={watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
             <Text
@@ -443,19 +447,21 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
         )}
 
         {/* Maintenance Type Selector Chips */}
-        <View className="gap-1.5">
+        <View className="gap-2">
           <Text className="text-xs font-semibold text-foreground">Maintenance Type</Text>
-          <View className="flex-row flex-wrap gap-1.5">
+          <View className="flex-row flex-wrap gap-2">
             {MAINTENANCE_TYPES.map((t) => {
               const isSelected = watch('maintenanceType') === t.value;
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: !!isSelected }}
                   key={t.value}
                   onPress={() => setValue('maintenanceType', t.value, { shouldDirty: true })}
                   activeOpacity={0.7}
-                  className={`px-3 py-1.5 rounded-xl border ${
+                  className={`px-3 py-2 rounded-xl border ${
                     isSelected ? 'bg-primary border-primary' : 'bg-muted/40 border-border'
-                  }`}
+                  } min-h-[44px] justify-center`}
                 >
                   <Text
                     className={`text-xs font-medium ${
@@ -488,9 +494,9 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
 
         {/* ===================== RECURRING CONTROLS (AMENITY UPKEEP SCHEDULE) ===================== */}
         {watch('isRecurring') ? (
-          <View className="rounded-3xl bg-card p-4 shadow-sm gap-3.5">
-            <View className="flex-row items-center justify-between border-b border-border/60 pb-2.5">
-              <View className="flex-row items-center gap-1.5">
+          <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
+            <View className="flex-row items-center justify-between border-b border-border/60 pb-3">
+              <View className="flex-row items-center gap-2">
                 <Repeat size={15} className="text-primary" />
                 <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
                   Recurring Upkeep Schedule
@@ -502,11 +508,13 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             </View>
 
             {/* Frequency Selector: Weekly / Monthly / Daily / Yearly */}
-            <View className="flex-row gap-1.5">
+            <View className="flex-row gap-2">
               {FREQUENCY_OPTIONS.map((f) => {
                 const isSelected = watch('frequency') === f.value;
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: !!isSelected }}
                     key={f.value}
                     onPress={() => {
                       setValue('frequency', f.value as any, { shouldDirty: true });
@@ -526,7 +534,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                       isSelected
                         ? 'bg-primary border-primary'
                         : 'bg-secondary/60 border-border/60'
-                    }`}
+                    } min-h-[44px]`}
                   >
                     <Text
                       className={`text-xs font-bold ${
@@ -542,7 +550,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
 
             {/* If Weekly: Days of Week */}
             {watch('frequency') === 'WEEKLY' && (
-              <View className="gap-1.5">
+              <View className="gap-2">
                 <View className="flex-row items-center justify-between">
                   <Text className="text-2xs font-bold text-muted-foreground">
                     Repeat on Days:
@@ -557,6 +565,8 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                     const isSelected = selectedDays.includes(d.value);
                     return (
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: !!isSelected }}
                         key={d.value}
                         onPress={() => {
                           const nextDays = isSelected
@@ -571,7 +581,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                           isSelected
                             ? 'bg-primary border-primary'
                             : 'bg-background border-border'
-                        }`}
+                        } min-h-[44px]`}
                       >
                         <Text
                           className={`text-xs font-bold ${
@@ -593,7 +603,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                 <Text className="text-2xs font-bold text-muted-foreground">
                   Repeat on Day of Month:
                 </Text>
-                <View className="flex-row gap-1.5">
+                <View className="flex-row gap-2">
                   {[
                     { day: 1, label: '1st of Mo' },
                     { day: 15, label: '15th of Mo' },
@@ -602,6 +612,8 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                     const isSelected = !customDayMode && Number(watch('dayOfMonth')) === item.day;
                     return (
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: !!isSelected }}
                         key={item.day}
                         onPress={() => {
                           setCustomDayMode(false);
@@ -612,7 +624,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                           isSelected
                             ? 'bg-primary border-primary'
                             : 'bg-background border-border'
-                        }`}
+                        } min-h-[44px]`}
                       >
                         <Text
                           className={`text-xs font-bold ${
@@ -625,13 +637,15 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                     );
                   })}
                   <TouchableOpacity
+                    accessibilityState={{ selected: !!(customDayMode || ![1, 15, 28].includes(Number(watch('dayOfMonth')))) }}
+                    accessibilityRole="button"
                     onPress={() => setCustomDayMode(true)}
                     activeOpacity={0.7}
                     className={`px-3 py-2 rounded-xl border items-center justify-center ${
                       customDayMode || ![1, 15, 28].includes(Number(watch('dayOfMonth')))
                         ? 'bg-primary border-primary'
                         : 'bg-background border-border'
-                    }`}
+                    } min-h-[44px]`}
                   >
                     <Text
                       className={`text-xs font-bold ${
@@ -646,18 +660,20 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                 </View>
 
                 {(customDayMode || ![1, 15, 28].includes(Number(watch('dayOfMonth')))) && (
-                  <View className="flex-row items-center justify-between bg-muted rounded-xl p-2.5">
+                  <View className="flex-row items-center justify-between bg-muted rounded-xl p-3">
                     <Text className="text-xs font-semibold text-foreground">Specific Day of Month:</Text>
                     <View className="flex-row items-center gap-2">
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel={'Earlier day of month'}
                         onPress={() => setValue('dayOfMonth', Math.max(1, (Number(watch('dayOfMonth')) || 1) - 1), { shouldDirty: true })}
                         disabled={(Number(watch('dayOfMonth')) || 1) <= 1}
                         activeOpacity={0.7}
-                        className={`w-7 h-7 rounded-lg border items-center justify-center ${
+                        className={`w-11 h-11 rounded-lg border items-center justify-center ${
                           (Number(watch('dayOfMonth')) || 1) <= 1
                             ? 'bg-muted border-border/50 opacity-40'
                             : 'bg-card border-border active:bg-muted'
-                        }`}
+                        } min-h-[44px] min-w-[44px]`}
                       >
                         <Minus size={13} className="text-foreground" />
                       </TouchableOpacity>
@@ -667,10 +683,12 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                         </Text>
                       </View>
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityLabel={'Later day of month'}
                         onPress={() => setValue('dayOfMonth', Math.min(31, (Number(watch('dayOfMonth')) || 1) + 1), { shouldDirty: true })}
                         disabled={(Number(watch('dayOfMonth')) || 1) >= 31}
                         activeOpacity={0.7}
-                        className="w-7 h-7 rounded-lg border border-border bg-card items-center justify-center active:bg-muted"
+                        className="w-11 h-11 rounded-lg border border-border bg-card items-center justify-center active:bg-muted min-h-[44px] min-w-[44px]"
                       >
                         <Plus size={13} className="text-foreground" />
                       </TouchableOpacity>
@@ -682,7 +700,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
 
             {/* If Yearly: Anniversary Notice */}
             {watch('frequency') === 'YEARLY' && (
-              <View className="p-2.5 bg-secondary/50 rounded-xl flex-row items-center gap-2">
+              <View className="p-3 bg-secondary/50 rounded-xl flex-row items-center gap-2">
                 <Calendar size={14} className="text-primary shrink-0" />
                 <Text className="text-2xs text-muted-foreground flex-1">
                   Anniversary recurrence scheduled on <Text className="font-bold text-foreground">{getFormattedAnniversary(startDateVal)}</Text> each year.
@@ -738,16 +756,17 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
           /* ===================== MULTI-WINDOW MAINTENANCE DATES ===================== */
           <View className="gap-3">
             <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-2">
                 <Calendar size={15} className="text-primary" />
                 <Text className="text-xs font-bold text-foreground uppercase tracking-wider">
                   Maintenance Windows ({windows.length})
                 </Text>
               </View>
               <TouchableOpacity
+                accessibilityRole="button"
                 onPress={handleAddWindow}
                 activeOpacity={0.7}
-                className="flex-row items-center gap-1 px-2.5 py-1.5 bg-primary/10 rounded-xl border border-primary/20"
+                className="flex-row items-center gap-1 px-3 py-2 bg-primary/10 rounded-xl border border-primary/20 min-h-[44px]"
               >
                 <Plus size={13} className="text-primary" />
                 <Text className="text-xs font-bold text-primary-ink">+ Add Date Window</Text>
@@ -757,7 +776,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             {windows.map((w, idx) => (
               <View
                 key={w.id}
-                className="rounded-2xl bg-card p-3 shadow-sm gap-2.5"
+                className="rounded-2xl bg-card border border-border/60 p-3 shadow-sm gap-3"
               >
                 <View className="flex-row items-center justify-between pb-1 border-b border-border/50">
                   <Text className="text-xs font-bold text-foreground">
@@ -765,16 +784,17 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                   </Text>
                   {windows.length > 1 && (
                     <TouchableOpacity
+                      accessibilityRole="button"
                       onPress={() => handleRemoveWindow(w.id)}
                       activeOpacity={0.7}
-                      className="flex-row items-center gap-1"
+                      className="flex-row items-center gap-1 min-h-[44px]"
                     >
                       <Text className="text-xs font-semibold text-destructive">Remove</Text>
                     </TouchableOpacity>
                   )}
                 </View>
 
-                <View className="flex-row gap-2.5">
+                <View className="flex-row gap-3">
                   <View className="flex-1">
                     <DatePicker
                       label="Start Date *"
@@ -798,7 +818,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                   </View>
                 </View>
 
-                <View className="flex-row gap-2.5">
+                <View className="flex-row gap-3">
                   <View className="flex-1">
                     <TextInput
                       label="Start Time"
@@ -820,11 +840,13 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                 </View>
 
                 {/* Quick Presets for this window */}
-                <View className="flex-row flex-wrap gap-1.5 mt-0.5">
+                <View className="flex-row flex-wrap gap-2 mt-0.5">
                   {TIME_PRESETS.map((preset) => {
                     const isActive = w.startTime === preset.start && w.endTime === preset.end;
                     return (
                       <TouchableOpacity
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: !!isActive }}
                         key={preset.label}
                         onPress={() =>
                           handleUpdateWindow(w.id, {
@@ -835,7 +857,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                         activeOpacity={0.7}
                         className={`px-2 py-0.5 rounded-lg border ${
                           isActive ? 'bg-primary/15 border-primary' : 'bg-muted/40 border-border'
-                        }`}
+                        } min-h-[44px] justify-center`}
                       >
                         <Text
                           className={`text-2xs font-medium ${
@@ -891,20 +913,22 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
         )}
 
         {watch('isRecurring') && (
-          <View className="flex-row flex-wrap gap-1.5 -mt-1">
+          <View className="flex-row flex-wrap gap-2 -mt-1">
             {TIME_PRESETS.map((preset) => {
               const isActive = watch('startTime') === preset.start && watch('endTime') === preset.end;
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: !!isActive }}
                   key={preset.label}
                   onPress={() => {
                     setValue('startTime', preset.start, { shouldDirty: true });
                     setValue('endTime', preset.end, { shouldDirty: true });
                   }}
                   activeOpacity={0.7}
-                  className={`px-2.5 py-1 rounded-lg border ${
+                  className={`px-3 py-1 rounded-lg border ${
                     isActive ? 'bg-primary/15 border-primary' : 'bg-muted/40 border-border'
-                  }`}
+                  } min-h-[44px] justify-center`}
                 >
                   <Text
                     className={`text-2xs font-medium ${

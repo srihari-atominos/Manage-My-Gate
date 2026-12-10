@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { View, TouchableOpacity, ScrollView, TextInput, BackHandler, Pressable, useWindowDimensions } from 'react-native';
 import { useTabletLayout, getTileGrid } from '@/src/hooks/useTabletLayout';
 import { Text } from '@/components/ui/text';
@@ -16,7 +16,8 @@ import ActionTile from '@/components/dashboard/ActionTile';
 import { PremiumIconTile } from '@/components/ui/PremiumIconTile';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
 import { isFeatureAllowedForUser, checkIsAdmin } from '@/src/utils/rbac';
 import { useTranslation } from '@/src/utils/i18n';
@@ -27,8 +28,11 @@ import { useColorScheme } from 'nativewind';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Icon } from '@/components/ui/icon';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { PressableScale } from '@/lib/theme/motion';
+import { GlassSurface } from '@/components/ui/GlassSurface';
 import { EnterView } from '@/lib/theme/motion';
 import { useTheme } from '@/lib/theme/useTheme';
+import { brand } from '@/lib/theme/tokens';
 
 
 const FEATURES_BY_ID = new Map((ALL_AVAILABLE_FEATURES as any[]).map((f) => [f.id, f]));
@@ -52,6 +56,7 @@ const DEFAULT_CATEGORY_META = {
   bgColor: 'bg-primary/10',
   darkBgColor: 'bg-primary/20',
 };
+
 
 export default function AllFeaturesScreen() {
   const router = useRouter();
@@ -114,6 +119,7 @@ export default function AllFeaturesScreen() {
   }, [accessibleCategories, selectedCategoryKey]);
 
   // Standard Back Button Handler: Navigates back to previous page
+  const closedOnPressInRef = useRef(false);
   const handleBackPress = useCallback(() => {
     if (router.canGoBack()) {
       router.back();
@@ -192,30 +198,62 @@ export default function AllFeaturesScreen() {
   return (
     <ScreenShell
       title={t('all_features', 'All Features')}
-      subtitle={t('explore_quick_actions', 'Explore community quick actions and services')}
       iconName="LayoutGrid"
       lightHeader
       scrollable={false}
+      hideHeader
       showBackButton={true}
       onBackPress={handleBackPress}
     >
-      <ScrollView
-        className="flex-1 px-4 pt-3"
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        {...scrollHandlerProps}
-        contentContainerStyle={{ paddingBottom: Math.max(insets.bottom + 95, 130) }}
-      >
-        <View className="gap-4 pb-8 max-w-3xl mx-auto w-full" style={fullWidthStyle}>
-          {/* Search All Features Bar */}
+      {/* Floating glass header: search bar plus an X that goes back. It sits over the list, so tiles blur through it as they scroll. */}
+      <View
+        pointerEvents="box-none"
+        className="absolute left-0 right-0 top-0 z-20 flex-row items-center gap-3 px-4"
+        style={{ paddingTop: Math.max(insets.top, 12) + 4 }}>
+        <View className="min-w-0 flex-1">
           <SearchFilterBar
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
             searchPlaceholder={t('search_all_features', 'Search all features...')}
             className="px-0 py-0"
+            appearance="glass"
           />
+        </View>
+        <PressableScale
+          // Goes back on touch-down, like the bottom bar, so it feels instant.
+          onPressIn={() => {
+            closedOnPressInRef.current = true;
+            handleBackPress();
+          }}
+          onPress={() => {
+            if (closedOnPressInRef.current) {
+              closedOnPressInRef.current = false;
+              return;
+            }
+            handleBackPress();
+          }}
+          scaleTo={0.88}
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel={t('close', 'Close')}>
+          <GlassSurface radius={22} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+            <X size={20} color={colors.foreground} strokeWidth={2.25} />
+          </GlassSurface>
+        </PressableScale>
+      </View>
 
+      <ScrollView
+        className="flex-1 px-4"
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        {...scrollHandlerProps}
+        contentContainerStyle={{
+          paddingTop: Math.max(insets.top, 12) + 4 + 44 + 8,
+          paddingBottom: Math.max(insets.bottom + 95, 130),
+        }}
+      >
+        <View className="gap-4 pb-8 max-w-3xl mx-auto w-full" style={fullWidthStyle}>
           {/* Filter Pills */}
           {accessibleCategories && accessibleCategories.length > 0 && (
             <ScrollView 
@@ -225,8 +263,10 @@ export default function AllFeaturesScreen() {
               contentContainerStyle={{ paddingRight: 20 }}
             >
               <TouchableOpacity
+                accessibilityState={{ selected: !selectedCategoryKey }}
+                accessibilityRole="button"
                 onPress={() => setSelectedCategoryKey(null)}
-                className={`px-4 py-1.5 min-h-9 items-center justify-center rounded-full mr-2.5 ${!selectedCategoryKey ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
+                className={`px-4 py-2 min-h-[44px] items-center justify-center rounded-full mr-3 ${!selectedCategoryKey ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
               >
                 <Text className={`text-xs phone-md:text-[13px] font-bold tracking-tight ${!selectedCategoryKey ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                   {t('all', 'All')}
@@ -241,9 +281,11 @@ export default function AllFeaturesScreen() {
                 }
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: !!isSelected }}
                     key={cat.categoryKey}
                     onPress={() => setSelectedCategoryKey(cat.categoryKey)}
-                    className={`px-4 py-1.5 min-h-9 items-center justify-center rounded-full mr-2.5 ${isSelected ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
+                    className={`px-4 py-2 min-h-[44px] items-center justify-center rounded-full mr-3 ${isSelected ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
                   >
                     <Text className={`text-xs phone-md:text-[13px] font-bold tracking-tight ${isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                       {shortName}
@@ -278,7 +320,7 @@ export default function AllFeaturesScreen() {
                   <EnterView
                     key={category.categoryKey}
                     index={Math.min(categoryIndex, 6)}
-                    className={categoryIndex > 0 ? 'gap-3 border-t border-border/70 pt-4' : 'gap-3'}>
+                    className={categoryIndex > 0 ? 'gap-2 pt-2' : 'gap-2'}>
                     {/* Section heading sits straight on the canvas: accent bar, title, count, action */}
                     <View className="flex-row items-center gap-3">
                       <View
@@ -301,31 +343,63 @@ export default function AllFeaturesScreen() {
                       {hasMore ? (
                         <Pressable
                           onPress={() => toggleCategoryExpand(category.categoryKey)}
-                          hitSlop={10}
+                          hitSlop={8}
                           accessibilityRole="button"
                           accessibilityState={{ expanded: isExpanded }}
-                          className="min-h-9 flex-row items-center gap-0.5 active:opacity-70">
-                          <Text className="text-xs font-bold text-primary-ink">{actionLabel}</Text>
-                          <Icon
-                            as={isExpanded ? ChevronUp : ChevronDown}
-                            size={16}
-                            className="text-primary-ink"
-                          />
+                          style={{
+                            height: 28,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 5,
+                            paddingLeft: 11,
+                            paddingRight: 4,
+                            borderRadius: 14,
+                            backgroundColor: isDark ? 'rgba(255,138,36,0.12)' : 'rgba(255,138,36,0.10)',
+                            borderWidth: 1,
+                            borderColor: 'rgba(255,138,36,0.28)',
+                          }}
+                          className="active:opacity-80">
+                          <Text
+                            noTranslate
+                            numberOfLines={1}
+                            style={{
+                              color: isDark ? '#FFC593' : '#A8500F',
+                              fontSize: 11.5,
+                              lineHeight: 15,
+                              fontWeight: '600',
+                            }}>
+                            {actionLabel}
+                          </Text>
+                          <View
+                            style={{
+                              width: 20,
+                              height: 20,
+                              borderRadius: 10,
+                              backgroundColor: 'rgba(255,138,36,0.22)',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}>
+                            {isExpanded ? (
+                              <ChevronUp size={13} color={isDark ? '#FFC593' : '#A8500F'} strokeWidth={2.5} />
+                            ) : (
+                              <ChevronDown size={13} color={isDark ? '#FFC593' : '#A8500F'} strokeWidth={2.5} />
+                            )}
+                          </View>
                         </Pressable>
                       ) : null}
                     </View>
 
-                    <View className="flex-row flex-wrap justify-start" style={{ rowGap: 14 }}>
+                    <View className="flex-row flex-wrap justify-start" style={{ rowGap: 2 }}>
                       {displayedItems.map((item) => {
                         const meta = FEATURES_BY_ID.get(item.id);
                         const iconName = meta?.iconName || item.iconName;
-                        const colorIcon = meta?.colorIcon || item.colorIcon || '#245FA8';
                         return (
                           <View key={item.id} style={{ width: flatTileWidth }}>
                             <ActionTile
                               containerClassName="w-full"
-                              iconBgColor="transparent"
-                              icon={<PremiumIconTile iconName={iconName} color={colorIcon} size={56} />}
+                              bareIcon
+                              icon={<PremiumIconTile iconName={iconName} />}
                               label={tFeatureName(item.id, meta?.name || item.name)}
                               subtitle={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
                               metaValue={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}

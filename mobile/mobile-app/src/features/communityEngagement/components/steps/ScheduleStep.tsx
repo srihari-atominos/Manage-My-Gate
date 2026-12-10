@@ -57,7 +57,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
         {error ? (
           <View
               accessibilityRole="alert"
-              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+              className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
             <AlertCircle size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
@@ -69,17 +69,21 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
           <Text className="text-sm font-semibold text-foreground">Publication Timing</Text>
           <View className="flex-row gap-3">
             <TouchableOpacity
+              accessibilityState={{ selected: !!(publishNow) }}
               onPress={() => onChangeField('publishNow', true)}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3.5 rounded-2xl border items-center justify-center gap-1.5',
+                'flex-1 p-4 rounded-2xl border bg-card items-center justify-center gap-2',
                 publishNow
-                  ? 'border-primary bg-primary/10 shadow-xs'
-                  : 'border-border bg-card active:bg-muted/40'
+                  ? 'border-primary shadow-xs'
+                  : 'border-border active:bg-muted/40'
               )}
               accessibilityRole="button"
               accessibilityLabel="Publish Immediately"
             >
+              {publishNow && (
+                <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/10" />
+              )}
               <Zap
                 size={20}
                 className={publishNow ? 'text-primary' : 'text-muted-foreground'}
@@ -98,17 +102,21 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityState={{ selected: !publishNow }}
               onPress={() => onChangeField('publishNow', false)}
               activeOpacity={0.7}
               className={cn(
-                'flex-1 p-3.5 rounded-2xl border items-center justify-center gap-1.5',
+                'flex-1 p-4 rounded-2xl border bg-card items-center justify-center gap-2',
                 !publishNow
-                  ? 'border-primary bg-primary/10 shadow-xs'
-                  : 'border-border bg-card active:bg-muted/40'
+                  ? 'border-primary shadow-xs'
+                  : 'border-border active:bg-muted/40'
               )}
               accessibilityRole="button"
               accessibilityLabel="Schedule for Later"
             >
+              {!publishNow && (
+                <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/10" />
+              )}
               <CalendarClock
                 size={20}
                 className={!publishNow ? 'text-primary' : 'text-muted-foreground'}
@@ -160,7 +168,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
 
         {/* Notice Pinning Card */}
         {isNotice && (
-          <View className="rounded-3xl bg-card p-4 shadow-sm gap-2 mt-2">
+          <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-2 mt-2">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-3 flex-1 me-3 min-w-0">
                 <View className="h-11 w-11 rounded-xl bg-warning-soft items-center justify-center shrink-0">
@@ -174,6 +182,7 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
                 </View>
               </View>
               <Switch
+                accessibilityLabel={"Pin to Top of Feed"}
                 value={isPinned}
                 onValueChange={(val: boolean) => onChangeField('isPinned', val)}
                 trackColor={{ false: colors.input, true: colors.success }}

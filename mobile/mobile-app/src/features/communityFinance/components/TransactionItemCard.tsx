@@ -62,7 +62,7 @@ export const TransactionItemCard: React.FC<TransactionItemCardProps> = ({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Transaction ${transaction.description || 'Details'}, ${displayAmount}`}
-      className="mb-3 rounded-2xl bg-card p-4 shadow-xs active:bg-muted">
+      className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs active:bg-muted">
       <View className="flex-row items-center justify-between">
         {/* Left: icon tile + identity */}
         <View className="me-2 min-w-0 flex-1 flex-row items-center">
@@ -99,7 +99,7 @@ export const TransactionItemCard: React.FC<TransactionItemCardProps> = ({
         </View>
 
         {/* Right: Amount & Status Badge */}
-        <View className="max-w-[46%] shrink-0 items-end gap-1.5">
+        <View className="max-w-[46%] shrink-0 items-end gap-2">
           <Text
             numberOfLines={1}
             className={`text-base font-semibold ${

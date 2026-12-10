@@ -76,12 +76,13 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         {/* Entry Mode Toggle */}
         <View className="gap-2">
           <Text className="text-sm font-semibold text-foreground">Entry Mode</Text>
           <View className="flex-row gap-3">
             <PressableScale
+              accessibilityState={{ selected: data.entryMode === 'SINGLE' }}
               accessibilityRole="button"
               onPress={() => onChange({ ...data, entryMode: 'SINGLE' })}
               className={`flex-1 p-3 rounded-xl border items-center gap-1 ${
@@ -103,6 +104,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
             </PressableScale>
 
             <PressableScale
+              accessibilityState={{ selected: data.entryMode === 'MULTIPLE' }}
               accessibilityRole="button"
               onPress={() => onChange({ ...data, entryMode: 'MULTIPLE' })}
               className={`flex-1 p-3 rounded-xl border items-center gap-1 ${
@@ -146,6 +148,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
 
       {/* Invite by ID Proof Card Toggle */}
       <PressableScale
+        accessibilityState={{ selected: !!(isIdProofPass) }}
         accessibilityRole="button"
         onPress={() => onChange({ ...data, isIdProofPass: !isIdProofPass })}
         className={`p-4 rounded-2xl border flex-row items-center justify-between ${
@@ -187,7 +190,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
                   onPress={() => onChange({ ...data, idProofType: type })}
                   className={`px-3 py-2 rounded-xl border ${
                     isSelected ? 'bg-primary border-primary' : 'bg-background border-border'
-                  }`}
+                  } min-h-[44px] justify-center`}
                 >
                   <Text
                     className={`text-xs font-bold ${

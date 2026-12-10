@@ -113,6 +113,15 @@ module.exports = {
           gold:    { DEFAULT: '#c5a059', light: '#fbf7ee', foreground: '#997328', dark: '#d4af37' }, /* Champagne */
         },
       },
+      // Text-only overrides: fills keep the brighter tone, labels get the shade
+      // that meets 4.5:1.
+      textColor: {
+        warning: { DEFAULT: 'hsl(var(--warning-ink))', soft: 'hsl(var(--warning-soft))' },
+        destructive: {
+          DEFAULT: 'hsl(var(--danger))',
+          foreground: 'hsl(var(--destructive-foreground))',
+        },
+      },
       borderRadius: {
         '3xl': 'calc(var(--radius) + 8px)',
         '2xl': 'calc(var(--radius) + 4px)',

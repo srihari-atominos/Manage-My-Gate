@@ -40,7 +40,7 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
   return (
     <View className="mt-3 gap-3 border-t border-border/60 pt-3">
       {/* Title Header */}
-      <View className="flex-row items-center gap-2.5">
+      <View className="flex-row items-center gap-3">
         <View className="h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
           <Icon as={Plug} size={16} className="text-primary" />
         </View>
@@ -69,7 +69,7 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
                 hitSlop={{ top: 4, bottom: 4 }}
-                className={`min-h-[36px] flex-row items-center gap-1.5 rounded-full border px-3.5 ${
+                className={`min-h-[36px] flex-row items-center gap-2 rounded-full border px-4 ${
                   isSelected
                     ? 'border-primary bg-primary'
                     : 'border-border bg-card'
@@ -111,7 +111,7 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
               activeOpacity={0.7}
               accessibilityRole="radio"
               accessibilityState={{ selected: !tempMappings[selectedProvider] }}
-              className="min-h-touch flex-row items-center justify-between gap-2 px-3 py-2.5"
+              className="min-h-touch flex-row items-center justify-between gap-2 px-3 py-3"
             >
               <Text className="min-w-0 flex-1 text-xs font-semibold italic text-muted-foreground">
                 (None / Disconnect Provider)
@@ -147,7 +147,7 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
                     activeOpacity={0.7}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: isChecked }}
-                    className="min-h-touch flex-row items-center justify-between gap-2 border-t border-border/60 px-3 py-2.5"
+                    className="min-h-touch flex-row items-center justify-between gap-2 border-t border-border/60 px-3 py-3"
                   >
                     <View className="min-w-0 flex-1">
                       <Text className="text-xs font-bold text-foreground">

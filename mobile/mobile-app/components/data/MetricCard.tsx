@@ -51,7 +51,7 @@ export const MetricCard = ({
   };
 
   return (
-    <View className={cn('rounded-2xl bg-card p-3.5 shadow-xs', className)}>
+    <View className={cn('rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}>
       <View className="mb-2 flex-row items-center justify-between gap-2">
         <View className={cn('h-10 w-10 items-center justify-center rounded-full', getTrendWell())}>
           {getTrendIcon()}

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { View } from 'react-native';
 import { AppLoader } from '@/components/ui/AppLoader';
 

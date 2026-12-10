@@ -71,7 +71,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Guest Full Name"
           placeholder="e.g. Ananya Roy"
@@ -114,7 +114,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
           {guests.map((item, index) => (
             <View
               key={item.id}
-              className="bg-card border border-border rounded-xl p-3 flex-row items-center justify-between"
+              className="bg-card border border-border/60 rounded-xl p-3 flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-3 flex-1 me-2">
                 <View className="w-7 h-7 rounded-full bg-primary/10 items-center justify-center">

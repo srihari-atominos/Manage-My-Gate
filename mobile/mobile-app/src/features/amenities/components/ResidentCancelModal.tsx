@@ -93,7 +93,7 @@ export function ResidentCancelModal({
             : facilityName}
         </Text>
 
-        <View className="bg-muted p-3 rounded-2xl gap-1.5">
+        <View className="bg-muted p-3 rounded-2xl gap-2">
           <Text className="text-sm font-semibold text-foreground">{refundMessage()}</Text>
           {!blocked && refund && refund.total > 0 ? (
             <>

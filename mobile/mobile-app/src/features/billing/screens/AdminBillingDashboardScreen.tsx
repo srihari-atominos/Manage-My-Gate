@@ -1,6 +1,6 @@
 import React, { useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
@@ -266,7 +266,7 @@ export function AdminBillingDashboardScreen() {
 
             {/* 2. Collection Target Progress Widget */}
             <EnterView index={2}>
-              <Card className="rounded-3xl bg-card p-4 shadow-sm">
+              <Card className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
                 <View className="mb-3 flex-row items-center justify-between gap-3">
                   <View className="min-w-0 flex-1 flex-row items-center gap-3">
                     <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
@@ -340,7 +340,7 @@ export function AdminBillingDashboardScreen() {
             </EnterView>
 
             {/* 5. Recent Invoices Feed Snippet (Strict 3-Item Limit) */}
-            <EnterView index={4} className="rounded-3xl bg-card p-4 shadow-sm">
+            <EnterView index={4} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
               <SectionHeader
                 title="Recent Invoices"
                 actionLabel="View All"

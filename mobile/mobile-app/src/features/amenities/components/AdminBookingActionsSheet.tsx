@@ -107,7 +107,7 @@ export function AdminBookingActionsSheet({
 
         {error ? <ErrorBanner title={t('amenity_admin_action_failed', 'Not completed')} message={error} /> : null}
 
-        <View className="gap-2.5">
+        <View className="gap-3">
           {pendingApproval ? (
             <View className="flex-row gap-3">
               <Button variant="destructive-outline" className="flex-1" disabled={loading} onPress={onReject} testID="admin-booking-reject">

@@ -39,13 +39,13 @@ export function ErrorState({
     return (
       <View
         accessibilityRole="alert"
-        className={cn('flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-3', className)}
+        className={cn('flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft px-4 py-3', className)}
       >
         <Icon as={icon} size={18} className="text-danger shrink-0" />
         <View className="flex-1 min-w-0">
           <Text className="text-xs font-bold text-danger">{translateText(title)}</Text>
           {message ? (
-            <Text className="mt-0.5 text-2xs font-medium text-danger/90">{translateText(message)}</Text>
+            <Text className="mt-0.5 text-2xs font-medium text-danger">{translateText(message)}</Text>
           ) : null}
         </View>
         {onRetry ? (
@@ -64,7 +64,7 @@ export function ErrorState({
       </View>
       <Text className="text-center text-lg font-bold tracking-tight text-foreground">{translateText(title)}</Text>
       {message ? (
-        <Text className="mt-1.5 max-w-xs text-center text-xs font-medium leading-snug text-muted-foreground">
+        <Text className="mt-2 max-w-xs text-center text-xs font-medium leading-snug text-muted-foreground">
           {translateText(message)}
         </Text>
       ) : null}

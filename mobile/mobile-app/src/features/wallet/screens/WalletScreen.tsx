@@ -1,7 +1,7 @@
 import { runSoon } from '@/src/utils/runSoon';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { View, ScrollView, RefreshControl, Alert, KeyboardAvoidingView, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/src/store/store';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -243,7 +243,7 @@ export function WalletScreen() {
               <FinancialTransactionCard
                 key={tx._id || tx.id || tx.transactionId}
                 transaction={tx}
-                className="mb-2.5"
+                className="mb-3"
               />
             )}
             pagination={pagination}
@@ -255,7 +255,7 @@ export function WalletScreen() {
                 {/* Gateway unconfigured notice */}
                 {!isGatewayReady && !isLoading ? (
                   <View className="bg-warning-soft rounded-2xl p-4 mb-3 flex-row items-center">
-                    <Icon as={AlertCircle} size={16} className="text-warning me-2.5 shrink-0" />
+                    <Icon as={AlertCircle} size={16} className="text-warning me-3 shrink-0" />
                     <Text className="text-xs text-foreground font-medium flex-1">
                       Online Top-Up Disabled: Community administrator has not configured Razorpay in the Integration Hub.
                     </Text>
@@ -294,7 +294,7 @@ export function WalletScreen() {
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="w-full">
             <View className="py-2 gap-4">
               {/* Apple Review Guideline 3.1.3(e) Goods and Services Outside of the App notice */}
-              <View className="bg-muted rounded-xl p-3 flex-row items-center gap-2.5">
+              <View className="bg-muted rounded-xl p-3 flex-row items-center gap-3">
                 <Icon as={ShieldCheck} size={16} className="text-primary shrink-0" />
                 <Text className="text-2xs font-medium text-muted-foreground flex-1">
                   Funds added to this wallet are strictly allocated toward real-world community maintenance assessments, utility fees, and amenity facility deposits.
@@ -313,7 +313,7 @@ export function WalletScreen() {
               </Text>
 
               {/* Quick Denomination Presets */}
-              <View className="flex-row gap-2.5">
+              <View className="flex-row gap-3">
                 {[500, 1000, 2000].map((preset) => {
                   const isSelected = selectedPreset === preset;
                   return (
@@ -358,7 +358,7 @@ export function WalletScreen() {
               </View>
 
               {/* Expected Balance Preview */}
-              <View className="bg-muted rounded-xl p-3.5 flex-row items-center justify-between">
+              <View className="bg-muted rounded-xl p-4 flex-row items-center justify-between">
                 <View className="flex-1 min-w-0 me-2">
                   <Text className="text-xs font-medium text-muted-foreground" numberOfLines={1}>{t('top_up_amount', 'Top-Up Amount')}</Text>
                   <Text className="text-base font-semibold text-success">
@@ -412,7 +412,7 @@ export function WalletScreen() {
               ) : null}
 
               <View className="bg-info-soft rounded-2xl p-3 flex-row items-start">
-                <Icon as={RotateCcw} size={18} className="text-info mt-0.5 me-2.5 shrink-0" />
+                <Icon as={RotateCcw} size={18} className="text-info mt-0.5 me-3 shrink-0" />
                 <View className="flex-1">
                   <Text className="font-semibold text-sm text-foreground mb-1">{t('refund_to_paid_account', 'Refund to your paid account')}</Text>
                   <Text className="text-xs font-medium text-muted-foreground">
@@ -421,7 +421,7 @@ export function WalletScreen() {
                 </View>
               </View>
 
-              <View className="bg-muted rounded-xl p-3.5 flex-row items-center justify-between">
+              <View className="bg-muted rounded-xl p-4 flex-row items-center justify-between">
                 <Text className="text-xs font-medium text-muted-foreground flex-1 min-w-0 me-2" numberOfLines={1}>{t('available_to_refund_now', 'Available to refund now')}</Text>
                 <Text className="text-base font-semibold text-foreground shrink-0">₹{refundEligibleBalance.toLocaleString('en-IN')}</Text>
               </View>

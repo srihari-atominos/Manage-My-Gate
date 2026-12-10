@@ -178,7 +178,7 @@ export const VillaSwitchModal: React.FC<VillaSwitchModalProps> = ({
                 );
               })
             ) : (
-              <View className="items-center justify-center gap-1.5 p-5">
+              <View className="items-center justify-center gap-2 p-5">
                 <Icon as={Home} size={24} className="text-muted-foreground" />
                 <Text className="text-center text-sm font-semibold text-foreground">
                   {t('no_unit_assigned_title', 'No Unit Assigned')}
@@ -203,7 +203,7 @@ export const VillaSwitchModal: React.FC<VillaSwitchModalProps> = ({
             accessibilityRole="button"
           >
             <Panel className="min-h-touch flex-row items-center justify-between gap-3 px-4 py-3">
-              <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
                 <Icon as={Building2} size={18} className="text-muted-foreground" />
                 <Text numberOfLines={2} className="min-w-0 flex-1 text-xs font-semibold text-foreground">
                   {t('switch_community', 'Switch Community / Workspace')}

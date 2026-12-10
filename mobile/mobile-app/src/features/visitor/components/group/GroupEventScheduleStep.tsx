@@ -147,14 +147,14 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
       </View>
 
       {/* Card 2: Event Timing (3-Column Side-by-Side Grid with Generous Spacing) */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3.5 shadow-xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <View className="flex-row items-center justify-between mb-1">
           <Text className="text-sm font-bold text-foreground">
             {t('event_schedule', '2. Event Schedule')}
           </Text>
           <PressableScale
             onPress={() => setDatePickerOpen(true)}
-            className="flex-row items-center gap-1.5 bg-primary/10 border border-primary/25 px-3 py-1.5 rounded-xl active:bg-primary/20"
+            className="flex-row items-center gap-2 bg-primary/10 border border-primary/25 px-3 py-2 rounded-xl active:bg-primary/20 min-h-[44px]"
             accessibilityRole="button"
             accessibilityLabel={t('select_event_date', 'Select event date')}
           >
@@ -191,7 +191,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                     });
                   }
                 }}
-                className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
+                className={`w-[31.5%] min-h-[70px] py-3 px-1 rounded-xl border items-center justify-center gap-1 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/20 border-border active:bg-muted/40'
@@ -221,7 +221,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
         </View>
 
         {timePreset === 'CUSTOM' ? (
-          <View className="mt-2.5 p-3.5 bg-muted/40 border border-border rounded-xl gap-3">
+          <View className="mt-3 p-4 bg-muted/40 border border-border rounded-xl gap-3">
             <Text className="text-xs font-semibold text-foreground">Custom Arrival Window</Text>
             <DatePicker
               label="Visit Date"
@@ -290,7 +290,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
         <Button
           variant="outline"
           onPress={handleAddGuest}
-          className="h-10 rounded-xl flex-row items-center justify-center gap-1.5"
+          className="h-10 rounded-xl flex-row items-center justify-center gap-2"
         >
           <UserPlus size={15} className="text-foreground" />
           <Text className="text-xs font-bold text-foreground">Add Guest to List</Text>
@@ -314,8 +314,9 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                 {onRemoveGuest ? (
                   <PressableScale
                     accessibilityRole="button"
+                    accessibilityLabel={`Remove guest ${g.name}`}
                     onPress={() => onRemoveGuest(g.id)}
-                    className="p-1"
+                    className="p-1 min-h-[44px] min-w-[44px] justify-center items-center"
                   >
                     <Trash2 size={14} className="text-destructive" />
                   </PressableScale>

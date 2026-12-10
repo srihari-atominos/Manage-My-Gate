@@ -89,7 +89,7 @@ export function ReceiptCameraCaptureModal({
     }
 
     if (preview) {
-      return <Image source={{ uri: preview.uri }} style={{ flex: 1 }} resizeMode="contain" />;
+      return <Image accessible accessibilityLabel="Captured receipt photo" source={{ uri: preview.uri }} style={{ flex: 1 }} resizeMode="contain" />;
     }
 
     return (
@@ -106,14 +106,14 @@ export function ReceiptCameraCaptureModal({
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1 bg-black">
         <View className="flex-row items-center justify-between px-4 pt-12 pb-3">
-          <Pressable onPress={onClose} className="h-touch w-touch rounded-full bg-white/15 items-center justify-center" accessibilityRole="button" accessibilityLabel="Close receipt camera">
+          <Pressable onPress={onClose} className="h-touch w-touch rounded-full bg-white/15 items-center justify-center active:opacity-70" accessibilityRole="button" accessibilityLabel="Close receipt camera">
             <X size={20} color="#ffffff" />
           </Pressable>
           <Text className="text-white font-bold">Capture Receipt</Text>
           {!preview && permission?.granted ? (
             <Pressable
               onPress={() => { setCameraReady(false); setFacing((value) => value === 'back' ? 'front' : 'back'); }}
-              className="h-touch w-touch rounded-full bg-white/15 items-center justify-center"
+              className="h-touch w-touch rounded-full bg-white/15 items-center justify-center active:opacity-70"
               accessibilityRole="button"
               accessibilityLabel="Switch camera"
             >
@@ -128,15 +128,15 @@ export function ReceiptCameraCaptureModal({
           {error ? <Text className="text-center text-xs text-red-400">{error}</Text> : null}
           {preview ? (
             <View className="w-full flex-row gap-3">
-              <Button variant="outline" className="flex-1" onPress={() => setPreview(null)}><Icon as={RefreshCcw} size={16} className="text-foreground" /><Text className="ml-1.5 text-sm font-bold text-foreground">Retake</Text></Button>
-              <Button className="flex-1" onPress={usePhoto}><Icon as={Check} size={16} className="text-primary-foreground" /><Text className="ml-1.5 text-sm font-bold text-primary-foreground">Use Photo</Text></Button>
+              <Button variant="outline" className="flex-1" onPress={() => setPreview(null)}><Icon as={RefreshCcw} size={16} className="text-foreground" /><Text className="ml-2 text-sm font-bold text-foreground">Retake</Text></Button>
+              <Button className="flex-1" onPress={usePhoto}><Icon as={Check} size={16} className="text-primary-foreground" /><Text className="ml-2 text-sm font-bold text-primary-foreground">Use Photo</Text></Button>
             </View>
           ) : permission?.granted ? (
             <Pressable
               onPress={capture}
               disabled={!cameraReady || capturing}
               style={{ opacity: !cameraReady || capturing ? 0.5 : 1 }}
-              className="h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white"
+              className="h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white active:opacity-70"
               accessibilityRole="button"
               accessibilityLabel="Capture receipt photo"
             >

@@ -96,7 +96,7 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
           {canEdit ? <TouchableOpacity
             onPress={() => handleAction(() => onEdit(role))}
             activeOpacity={0.7}
-            className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-3.5 py-2.5 active:bg-muted"
+            className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-4 py-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel={t('edit_role', 'Edit Role')}
           >
@@ -125,7 +125,7 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
               })
             }
             activeOpacity={0.7}
-            className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-3.5 py-2.5 active:bg-muted"
+            className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-4 py-3 active:bg-muted"
             accessibilityRole="button"
             accessibilityLabel={t('manage_permissions', 'Manage Permissions')}
           >
@@ -147,7 +147,7 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
             <TouchableOpacity
               onPress={() => handleAction(() => onDuplicate(role))}
               activeOpacity={0.7}
-              className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-3.5 py-2.5 active:bg-muted"
+              className="min-h-[56px] flex-row items-center gap-3 border-b border-border/60 px-4 py-3 active:bg-muted"
               accessibilityRole="button"
               accessibilityLabel={t('duplicate_role', 'Duplicate Role')}
             >
@@ -172,7 +172,7 @@ export const RoleOverflowMenu: React.FC<RoleOverflowMenuProps> = ({
               disabled={Boolean(deleteBlockedReason)}
               activeOpacity={0.7}
               style={deleteBlockedReason ? { opacity: 0.5 } : undefined}
-              className="min-h-[56px] flex-row items-center gap-3 px-3.5 py-2.5 active:bg-danger-soft"
+              className="min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-danger-soft"
               accessibilityRole="button"
               accessibilityLabel={t('delete_role', 'Delete Role')}
             >

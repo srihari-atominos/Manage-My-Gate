@@ -124,7 +124,7 @@ export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
       </View>
 
       {data.timeSlot === 'CUSTOM' ? (
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
           <DatePicker
             label="Visit Date"
             value={data.visitDate ? new Date(data.visitDate + 'T00:00:00') : new Date()}

@@ -139,7 +139,7 @@ export const AssessmentRuleCard: React.FC<AssessmentRuleCardProps> = ({
               <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
                 Last Run: <Text className="text-xs font-bold text-foreground">{rule.lastBilledPeriod}</Text>
               </Text>
-              <View className="rounded-full bg-warning-soft px-2.5 py-1">
+              <View className="rounded-full bg-warning-soft px-3 py-1">
                 <Text className="text-2xs font-bold text-warning">
                   {currentPeriod} Pending
                 </Text>
@@ -150,7 +150,7 @@ export const AssessmentRuleCard: React.FC<AssessmentRuleCardProps> = ({
               <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
                 Status: <Text className="text-xs font-bold text-foreground">Never Run</Text>
               </Text>
-              <View className="rounded-full bg-card px-2.5 py-1">
+              <View className="rounded-full bg-card px-3 py-1">
                 <Text className="text-2xs font-semibold text-muted-foreground">
                   {currentPeriod} Ready
                 </Text>

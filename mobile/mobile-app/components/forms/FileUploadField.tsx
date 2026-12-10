@@ -35,7 +35,7 @@ export const FileUploadField = ({
   return (
     <View className={cn('w-full', className)}>
       {Boolean(label) && (
-        <Text className="mb-1.5 font-sans text-xs font-semibold text-foreground">
+        <Text className="mb-2 font-sans text-xs font-semibold text-foreground">
           {translateText(label || '')}
         </Text>
       )}
@@ -46,7 +46,7 @@ export const FileUploadField = ({
           className="mb-3 items-center justify-center rounded-2xl border-[1.5px] border-dashed border-input bg-card px-4 py-6 active:bg-muted"
           accessibilityRole="button"
         >
-          <View className="mb-2.5 h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+          <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-primary/10">
             <UploadCloud size={20} color={colors.primary} />
           </View>
           <Text className="font-sans text-sm font-semibold text-primary-ink">
@@ -63,7 +63,7 @@ export const FileUploadField = ({
           {files.map((file, index) => (
             <View
               key={`${file.name}-${index}`}
-              className="flex-row items-center justify-between rounded-2xl bg-muted p-2.5"
+              className="flex-row items-center justify-between rounded-2xl bg-muted p-3"
             >
               <View className="min-w-0 flex-1 flex-row items-center">
                 {file.type === 'image' ? (

@@ -67,7 +67,7 @@ export function SheetSurface({
 /** Grab handle shown at the top of bottom sheets. */
 export function GrabHandle() {
   return (
-    <View className="items-center pb-1 pt-2.5">
+    <View className="items-center pb-1 pt-3">
       <View className="h-1.5 w-10 rounded-full bg-border" />
     </View>
   );
@@ -86,7 +86,7 @@ export function CloseButton({ onPress, label }: { onPress: () => void; label: st
 
 /** White panel that groups rows or content on the canvas surface. */
 export function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <View className={cn('overflow-hidden rounded-2xl bg-card shadow-xs', className)}>{children}</View>;
+  return <View className={cn('overflow-hidden rounded-2xl bg-card border border-border/60 shadow-xs', className)}>{children}</View>;
 }
 
 /** Leading icon tile used in headers and rows. */
@@ -162,7 +162,7 @@ export function ConfirmHero({
   children?: React.ReactNode;
 }) {
   return (
-    <View className="items-center gap-2.5">
+    <View className="items-center gap-3">
       <Animated.View entering={enter.pop(0)}>
         <IconTile icon={icon} size="lg" />
       </Animated.View>
@@ -176,7 +176,7 @@ export function ConfirmHero({
 
 /** Quiet well listing label/value pairs. */
 export function DetailWell({ children }: { children: React.ReactNode }) {
-  return <Panel className="gap-2.5 p-4">{children}</Panel>;
+  return <Panel className="gap-3 p-4">{children}</Panel>;
 }
 
 export function DetailRow({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
@@ -237,7 +237,7 @@ export function OptionRow({
     >
       <View
         className={cn(
-          'min-h-[60px] flex-row items-center gap-3 px-3.5 py-2.5',
+          'min-h-[60px] flex-row items-center gap-3 px-4 py-3',
           selected && 'bg-secondary',
           divider && 'border-b border-border/60'
         )}

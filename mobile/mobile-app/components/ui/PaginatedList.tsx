@@ -179,7 +179,7 @@ export function PaginatedList<T>({
             <Text className="mt-4 text-center text-lg font-bold tracking-tight text-foreground">
               Can't load right now
             </Text>
-            <Text className="mt-1.5 max-w-[320px] text-center text-sm font-medium text-muted-foreground">
+            <Text className="mt-2 max-w-[320px] text-center text-sm font-medium text-muted-foreground">
               Your information is safe. Reconnect and pull down to refresh.
             </Text>
           </View>
@@ -195,7 +195,7 @@ export function PaginatedList<T>({
             {emptyTitle}
           </Text>
           {emptySubtitle ? (
-            <Text className="mt-1.5 max-w-[320px] text-center text-sm font-medium text-muted-foreground">
+            <Text className="mt-2 max-w-[320px] text-center text-sm font-medium text-muted-foreground">
               {emptySubtitle}
             </Text>
           ) : null}

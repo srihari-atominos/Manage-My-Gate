@@ -109,7 +109,7 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
   const durationStr = formatDuration();
 
   return (
-    <View className={cn('gap-3 rounded-2xl bg-card p-4 shadow-xs', className)}>
+    <View className={cn('gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}>
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: iconBg }}>
           <LeftIconComponent size={20} color={iconFg} />
@@ -128,8 +128,8 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
       <View className="gap-3">
         {/* Metadata well */}
         <View className="gap-2 rounded-xl bg-muted p-3">
-          <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-            <View className="min-w-0 shrink flex-row items-center gap-1.5">
+          <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <View className="min-w-0 shrink flex-row items-center gap-2">
               <ShieldCheck size={14} className="shrink-0 text-muted-foreground" />
               <Text className="shrink text-xs font-medium text-muted-foreground" numberOfLines={1}>
                 {guard} • <Text className="text-xs font-semibold text-foreground">{gate}</Text>
@@ -153,7 +153,7 @@ export const AdminGateLogCard: React.FC<AdminGateLogCardProps> = ({
 
           {durationStr && isInside ? (
             <View className="flex-row items-center justify-between gap-3 border-t border-border pt-2">
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-2">
                 <Clock size={13} className="text-success" />
                 <Text className="text-2xs font-semibold text-success">{t('duration_inside', 'Duration Inside:')}</Text>
               </View>

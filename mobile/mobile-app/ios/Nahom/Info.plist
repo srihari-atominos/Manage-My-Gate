@@ -45,6 +45,9 @@
 	<array>
 		<string>tel</string>
 		<string>whatsapp</string>
+		<string>itms-apps</string>
+		<string>itms</string>
+		<string>itms-appss</string>
 	</array>
 	<key>LSMinimumSystemVersion</key>
 	<string>12.0</string>

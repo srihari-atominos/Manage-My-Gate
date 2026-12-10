@@ -7,7 +7,8 @@ import {
   ScrollView,
   View,
 } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import {
   Receipt,
   FileText,
@@ -405,7 +406,7 @@ export default function ExpenseDetailsScreen() {
             {/* Hero: identity + total */}
             <EnterView index={0} className="gap-3 rounded-3xl bg-navy p-5">
               <View className="flex-row items-center justify-between gap-2">
-                <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
+                <View className="flex-row items-center gap-2 flex-1 min-w-0">
                   <Receipt size={16} color={colors.onNavy} />
                   <Text className="text-xs font-semibold text-navy-foreground/80 font-mono flex-1 min-w-0" numberOfLines={1}>
                     {expense.expenseNumber}
@@ -444,14 +445,14 @@ export default function ExpenseDetailsScreen() {
               </View>
 
               <View className="flex-row flex-wrap items-center gap-2 pt-1">
-                <View className="flex-row items-center gap-1.5 rounded-md bg-navy-foreground/10 px-2 py-1">
+                <View className="flex-row items-center gap-2 rounded-md bg-navy-foreground/10 px-2 py-1">
                   <Tag size={12} color={colors.onNavy} />
                   <Text className="text-2xs font-semibold text-navy-foreground">
                     {expense.category || 'General'}
                   </Text>
                 </View>
 
-                <View className="flex-row items-center gap-1.5 rounded-md bg-navy-foreground/10 px-2 py-1">
+                <View className="flex-row items-center gap-2 rounded-md bg-navy-foreground/10 px-2 py-1">
                   <Layers size={12} color={colors.onNavy} />
                   <Text className="text-2xs font-semibold text-navy-foreground capitalize">
                     {String(expense.expenseType || '').replace(/_/g, ' ').toLowerCase()}
@@ -459,7 +460,7 @@ export default function ExpenseDetailsScreen() {
                 </View>
 
                 {expense.expenseDate ? (
-                  <View className="flex-row items-center gap-1.5 rounded-md bg-navy-foreground/10 px-2 py-1">
+                  <View className="flex-row items-center gap-2 rounded-md bg-navy-foreground/10 px-2 py-1">
                     <Calendar size={12} color={colors.onNavy} />
                     <Text className="text-2xs font-semibold text-navy-foreground">
                       {new Date(expense.expenseDate).toLocaleDateString()}
@@ -470,14 +471,14 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Financial summary (receipt rows) */}
-            <EnterView index={1} className="rounded-2xl bg-card p-4 shadow-xs">
+            <EnterView index={1} className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1">
                 Financial Overview
               </Text>
 
               {expense.vendor?.name || expense.vendor?.upiId ? (
                 <>
-                  <View className="flex-row items-start gap-2.5 py-3">
+                  <View className="flex-row items-start gap-3 py-3">
                     <Building size={16} className="text-muted-foreground mt-0.5" />
                     <View className="flex-1 min-w-0 gap-0.5">
                       <Text className="text-sm font-semibold text-foreground">
@@ -579,7 +580,7 @@ export default function ExpenseDetailsScreen() {
 
               {/* Quick CTAs if balance remains */}
               {outstanding > 0 ? (
-                <View className="flex-row gap-2.5 pt-4">
+                <View className="flex-row gap-3 pt-4">
                   {expense.vendor?.upiId ? (
                     <Button onPress={() => setShowOnline(true)} className="flex-1">
                       Pay Online
@@ -598,7 +599,7 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Attachments */}
-            <EnterView index={2} className="rounded-2xl bg-card p-4 shadow-xs">
+            <EnterView index={2} className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               <View className="flex-row items-center gap-2 mb-1">
                 <FileText size={18} className="text-primary" />
                 <Text accessibilityRole="header" className="text-base font-semibold text-foreground flex-1 min-w-0">
@@ -652,7 +653,7 @@ export default function ExpenseDetailsScreen() {
             </EnterView>
 
             {/* Payment History & Reconciliation */}
-            <EnterView index={3} className="rounded-2xl bg-card p-4 shadow-xs">
+            <EnterView index={3} className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               <View className="flex-row items-center gap-2 mb-1">
                 <CreditCard size={18} className="text-primary" />
                 <Text accessibilityRole="header" className="text-base font-semibold text-foreground flex-1 min-w-0">
@@ -667,7 +668,7 @@ export default function ExpenseDetailsScreen() {
                     return (
                       <View key={p._id}>
                         {index > 0 ? <View className="h-px bg-border" /> : null}
-                        <View className="gap-1.5 py-3">
+                        <View className="gap-2 py-3">
                           <View className="flex-row items-start justify-between gap-2">
                             <View className="flex-1 min-w-0">
                               <Text className="text-base font-semibold text-foreground">
@@ -745,7 +746,7 @@ export default function ExpenseDetailsScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <ResponsiveContainer size="form">
-            <View className="gap-4 rounded-2xl bg-card p-4 shadow-xs">
+            <View className="gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               <TextInput
                 label="Payment Amount (₹)"
                 required
@@ -793,7 +794,7 @@ export default function ExpenseDetailsScreen() {
                 onChangeText={(v) => set('transactionReference', v)}
               />
 
-              <View className="pt-2 gap-2.5">
+              <View className="pt-2 gap-3">
                 <Button size="lg" loading={saving} onPress={savePayment} className="w-full">
                   Save Payment
                 </Button>
@@ -830,7 +831,7 @@ export default function ExpenseDetailsScreen() {
             keyboardShouldPersistTaps="handled"
           >
             <ResponsiveContainer size="form">
-            <View className="gap-4 rounded-2xl bg-card p-4 shadow-xs">
+            <View className="gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
               <View className="rounded-xl bg-muted p-3 gap-1">
                 <Text className="text-sm font-semibold text-foreground">
                   Vendor: {expense?.vendor?.name || 'Not specified'}
@@ -885,7 +886,7 @@ export default function ExpenseDetailsScreen() {
                 onChangeText={(v) => set('amount', v)}
               />
 
-              <View className="pt-2 gap-2.5">
+              <View className="pt-2 gap-3">
                 <Button size="lg" loading={saving} onPress={payOnline} className="w-full">
                   {`Continue to ${onlineApp.label}`}
                 </Button>
@@ -904,7 +905,7 @@ export default function ExpenseDetailsScreen() {
       </Modal>
 
       {/* Modal: Outcome Feedback */}
-      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={Boolean(attempt)} transparent animationType="fade">
+      <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={Boolean(attempt)} transparent animationType="fade" onRequestClose={() => { /* the UPI outcome must be answered; Back does not dismiss it */ }}>
         <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
           <View
             className="w-full self-center bg-popover px-5 pt-5 rounded-t-3xl gap-4 shadow-2xl"
@@ -934,7 +935,7 @@ export default function ExpenseDetailsScreen() {
               onChangeText={setOutcomeRef}
             />
 
-            <View className="gap-2.5 pt-1">
+            <View className="gap-3 pt-1">
               <Button loading={outcomeSaving} onPress={() => saveOutcome('COMPLETED')}>
                 Payment Succeeded
               </Button>

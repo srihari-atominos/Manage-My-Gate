@@ -7,7 +7,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const proxyTarget = (env.VITE_PROXY_TARGET || env.VITE_API_URL || 'http://127.0.0.1:5002')
+  const proxyTarget = (env.VITE_PROXY_TARGET || env.VITE_API_URL || 'http://127.0.0.1:5006')
     .replace(/\/api\/?$/, '')
     .replace(/\/+$/, '')
 

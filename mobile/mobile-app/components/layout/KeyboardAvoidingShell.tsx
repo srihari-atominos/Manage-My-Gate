@@ -67,7 +67,7 @@ export const KeyboardAvoidingShell = ({
           {children}
         </View>
       ) : (
-        <Pressable onPress={Keyboard.dismiss} accessible={false} className={cn('flex-1', contentContainerClassName)}>
+        <Pressable onPress={Keyboard.dismiss} accessible={false} className={cn('flex-1', contentContainerClassName, 'active:opacity-70')}>
           <View className={cn('flex-1', contentContainerClassName)}>
             {children}
           </View>

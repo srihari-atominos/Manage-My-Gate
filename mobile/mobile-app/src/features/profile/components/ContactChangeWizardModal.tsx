@@ -185,6 +185,7 @@ export const ContactChangeWizardModal: React.FC<ContactChangeWizardModalProps> =
                   Enter your new {isEmail ? 'email address' : 'phone number'}.
                 </Text>
                 <TextInput
+                  accessibilityLabel={"New contact"}
                   value={newContact}
                   onChangeText={setNewContact}
                   placeholder={isEmail ? 'New Email Address' : 'New Phone Number'}

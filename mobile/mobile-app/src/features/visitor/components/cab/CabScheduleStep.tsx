@@ -108,11 +108,12 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
       {/* Usage Type Segmented Toggle */}
       <View className="flex-row bg-muted/30 p-1 rounded-2xl border border-border">
         <PressableScale
+          accessibilityState={{ selected: usageType === 'ONE_TIME' }}
           accessibilityRole="button"
           onPress={() => onChange({ ...data, usageType: 'ONE_TIME' })}
-          className={`flex-1 py-2.5 rounded-xl items-center justify-center ${
-            usageType === 'ONE_TIME' ? 'bg-card border border-border shadow-xs' : ''
-          }`}
+          className={`flex-1 py-3 rounded-xl items-center justify-center ${
+            usageType === 'ONE_TIME' ? 'bg-card border border-border/60 shadow-xs' : ''
+          } min-h-[44px]`}
         >
           <Text
             className={`text-xs font-bold ${
@@ -124,11 +125,12 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
         </PressableScale>
 
         <PressableScale
+          accessibilityState={{ selected: usageType === 'MULTI_USE' }}
           accessibilityRole="button"
           onPress={() => onChange({ ...data, usageType: 'MULTI_USE' })}
-          className={`flex-1 py-2.5 rounded-xl items-center justify-center ${
-            usageType === 'MULTI_USE' ? 'bg-card border border-border shadow-xs' : ''
-          }`}
+          className={`flex-1 py-3 rounded-xl items-center justify-center ${
+            usageType === 'MULTI_USE' ? 'bg-card border border-border/60 shadow-xs' : ''
+          } min-h-[44px]`}
         >
           <Text
             className={`text-xs font-bold ${
@@ -199,7 +201,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
           </View>
 
           {data.arrivalWindow === 'CUSTOM' ? (
-            <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+            <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
               <DatePicker
                 label="Visit Date"
                 value={data.customVisitDate ? new Date(data.customVisitDate + 'T00:00:00') : new Date()}
@@ -250,7 +252,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
           </View>
 
           {/* Compact Horizontal Flex Day Chips */}
-          <View className="flex-row items-center justify-between gap-1.5 my-1">
+          <View className="flex-row items-center justify-between gap-2 my-1">
             {MOCK_WEEKDAYS.map((day) => {
               const isSelected = selectedWeekdays.includes(day.id);
               return (
@@ -263,7 +265,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
                     isSelected
                       ? 'bg-primary border-primary shadow-xs'
                       : 'bg-card border-border'
-                  }`}
+                  } min-h-[44px]`}
                 >
                   <Text
                     className={`text-xs font-bold ${
@@ -300,7 +302,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
             </View>
 
             {timeSlots.map((slot, index) => (
-              <View key={index} className="p-3.5 bg-card border border-border rounded-2xl gap-3">
+              <View key={index} className="p-4 bg-card border border-border/60 rounded-2xl gap-3 shadow-xs">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-2">
                     <Clock size={16} className="text-primary" />

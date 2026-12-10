@@ -268,7 +268,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
         </View>
 
         {/* Action Controls */}
-        <View className="gap-2.5">
+        <View className="gap-3">
           {/* Primary Action: Share Visitor Pass */}
           <Button
             onPress={handleShareBarcodeToWhatsApp}
@@ -290,7 +290,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           </Button>
 
           {/* Secondary Action Row: Copy Code & Toggle QR */}
-          <View className="flex-row gap-2.5">
+          <View className="flex-row gap-3">
             <Button
               variant="outline"
               onPress={handleCopyCode}
@@ -373,7 +373,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
                   {revokeError}
                 </Text>
               ) : null}
-              <View className="flex-row gap-2.5 pt-1">
+              <View className="flex-row gap-3 pt-1">
                 <Button
                   variant="outline"
                   size="sm"

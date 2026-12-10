@@ -48,14 +48,14 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
       accessibilityState={{ selected, disabled }}
       accessibilityLabel={`${label}${badge ? ` (${badge})` : ''}${selected ? ', selected' : ''}`}
       hitSlop={{ top: 4, bottom: 4 }}
-      className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-3.5 py-1.5 active:opacity-80 ${
+      className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-4 py-2 active:opacity-80 ${
         selected
           ? 'border-primary bg-primary'
           : 'border-border bg-card active:bg-muted'
       } ${disabled ? 'opacity-50' : ''} ${className}`}
     >
       {selected && (
-        <View className="me-1.5 h-4 w-4 items-center justify-center rounded-full bg-primary-foreground/15">
+        <View className="me-2 h-4 w-4 items-center justify-center rounded-full bg-primary-foreground/15">
           <Check size={11} color={colors.onPrimary} strokeWidth={3} />
         </View>
       )}
@@ -70,7 +70,7 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
 
       {badge && (
         <View
-          className={`ms-1.5 rounded-full px-1.5 py-0.5 ${
+          className={`ms-2 rounded-full px-2 py-0.5 ${
             selected ? 'bg-primary-foreground/15' : 'bg-primary/10'
           }`}
         >
@@ -86,11 +86,11 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
 
       {selected && allowDeselect && (
         <Pressable
-          hitSlop={12}
+          hitSlop={14}
           onPress={() => onDeselect ? onDeselect(value) : onPress(value)}
           accessibilityRole="button"
           accessibilityLabel={`Deselect ${label}`}
-          className="ms-1.5 rounded-full bg-primary-foreground/15 p-1 active:bg-primary-foreground/25"
+          className="ms-2 rounded-full bg-primary-foreground/15 p-1 active:bg-primary-foreground/25"
         >
           <X size={10} color={colors.onPrimary} strokeWidth={2.5} />
         </Pressable>

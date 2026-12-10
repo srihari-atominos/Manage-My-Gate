@@ -147,7 +147,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
             </Text>
           </View>
           {isHoldExpired ? (
-            <Button variant="outline" size="sm" onPress={onRestartBooking} className="self-start mt-3 flex-row gap-1.5">
+            <Button variant="outline" size="sm" onPress={onRestartBooking} className="self-start mt-3 flex-row gap-2">
               <RotateCcw size={14} className="text-foreground" />
               <Text className="text-xs font-semibold text-foreground">
                 {t('amenity_booking_pick_again', 'Choose a new time')}
@@ -192,7 +192,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
 
       {/* Approval Required Warning */}
       {requiresApproval && (
-        <View className="p-3.5 rounded-2xl bg-warning-soft border border-warning/20 flex-row items-center gap-3">
+        <View className="p-4 rounded-2xl bg-warning-soft border border-warning/20 flex-row items-center gap-3">
           <AlertCircle size={20} className="text-warning shrink-0" />
           <View className="flex-1">
             <Text className="text-xs font-bold text-warning">
@@ -339,7 +339,7 @@ export const AmenityBookingCheckoutStep: React.FC<AmenityBookingCheckoutStepProp
             variant="outline"
             onPress={onRestartBooking}
             disabled={confirming}
-            className="px-4 flex-row items-center gap-1.5"
+            className="px-4 flex-row items-center gap-2"
             accessibilityLabel="Change details"
           >
             <RotateCcw size={16} className="text-foreground" />

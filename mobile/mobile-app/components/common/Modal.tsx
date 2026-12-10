@@ -44,6 +44,8 @@ export const Modal = ({
         className={cn('flex-1 items-center justify-center p-4', className)}
       >
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={'Close'}
           className="absolute inset-0"
           style={{ backgroundColor: colors.overlay }}
           onPress={onClose}

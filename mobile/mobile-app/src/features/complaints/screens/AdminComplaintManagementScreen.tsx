@@ -8,7 +8,7 @@ import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { CheckCircle2, Star, AlertCircle } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useComplaints } from '../hooks/useComplaints';
 import { ComplaintCard } from '../components/ComplaintCard';
 import { ComplaintFilterDrawer } from '../components/ComplaintFilterDrawer';
@@ -184,7 +184,7 @@ export function AdminComplaintManagementScreen() {
           {/* TICKETS QUEUE FEED */}
           <EnterView index={2} className="px-4 tablet:px-6 pt-2">
             {filteredComplaints.length === 0 ? (
-              <View className="mt-2 rounded-3xl bg-card p-4 shadow-sm">
+              <View className="mt-2 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
                 <EmptyState
                   icon={CheckCircle2}
                   title="Ticket Queue Clear"

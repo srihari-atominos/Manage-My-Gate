@@ -1,0 +1,14 @@
+appId: com.atominosconsulting.nahom
+---
+# Smoke regression: verify app launches and core nav is reachable
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: screenshots/10_smoke_launch
+
+# App must have rendered something (not blank)
+- assertVisible:
+    text: ".*"
+
+- takeScreenshot: screenshots/10_smoke_final

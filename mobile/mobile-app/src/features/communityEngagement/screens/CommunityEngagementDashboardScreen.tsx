@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import {
   FileText,
   Users,
@@ -148,7 +148,7 @@ export function CommunityEngagementDashboardScreen() {
           </EnterView>
 
           {/* 2. Quick Actions Row */}
-          <EnterView index={2} className="flex-row rounded-3xl bg-card px-2 py-4 shadow-sm">
+          <EnterView index={2} className="flex-row rounded-3xl bg-card border border-border/60 px-2 py-4 shadow-sm">
             <PressableScale
               onPress={() => router.navigate('/(resident)/community-engagement/ledger' as any)}
               scaleTo={0.94}
@@ -191,7 +191,7 @@ export function CommunityEngagementDashboardScreen() {
           </EnterView>
 
           {/* 3. Recent Activity Section (Strict 3-Item Limit) */}
-          <EnterView index={3} className="rounded-3xl bg-card p-4 shadow-sm">
+          <EnterView index={3} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="mb-1 flex-row items-center justify-between gap-3">
               <Text
                 accessibilityRole="header"

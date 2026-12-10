@@ -22,6 +22,9 @@ export const brand = {
   ivory: '#FFF7F4',
   night: '#0F172A',
   white: '#FFFFFF',
+  /** Duotone feature icon system: glyph colour and tile wash. */
+  iconInk: '#E87522',
+  iconWash: '#FFF1E6',
 } as const;
 
 export interface ThemePalette {
@@ -65,11 +68,11 @@ export interface ThemePalette {
 
 export const palette: Record<ColorSchemeName, ThemePalette> = {
   light: {
-    background: '#FFF7F4',
-    foreground: '#101D35',
+    background: '#FFFFFF',
+    foreground: '#172033',
     card: '#FFFFFF',
     popover: '#FFFFFF',
-    sunken: '#FBF0EB',
+    sunken: '#FFF7F4',
     primary: '#FF8A24',
     primaryStrong: '#FF7A3D',
     primaryInk: '#B0510A',
@@ -77,22 +80,22 @@ export const palette: Record<ColorSchemeName, ThemePalette> = {
     navy: '#101D35',
     navySoft: '#172B4D',
     onNavy: '#FFFFFF',
-    secondary: '#FFEFE6',
+    secondary: '#FFF7F4',
     secondaryForeground: '#172B4D',
-    muted: '#F6EEEA',
-    mutedForeground: '#586174',
-    subtle: '#8A93A3',
-    border: '#EFE3DC',
-    input: '#E6DAD1',
-    destructive: '#D92D20',
+    muted: '#F5F7FA',
+    mutedForeground: '#606B7B',
+    subtle: '#667085',
+    border: '#ECEFF3',
+    input: '#DDE2EA',
+    destructive: '#C62A2A',
     onDestructive: '#FFFFFF',
-    success: '#198754',
-    successSoft: '#E4F6EB',
-    warning: '#B86A05',
-    warningSoft: '#FFF3D1',
+    success: '#0E7C50',
+    successSoft: '#E6F9F2',
+    warning: '#965508',
+    warningSoft: '#FFF5E0',
     info: '#1E5FB8',
     infoSoft: '#E2EEFE',
-    danger: '#D92D20',
+    danger: '#C62A2A',
     dangerSoft: '#FDECEA',
     overlay: 'rgba(16, 29, 53, 0.48)',
     shadow: '#101D35',
@@ -114,10 +117,10 @@ export const palette: Record<ColorSchemeName, ThemePalette> = {
     secondaryForeground: '#E2E8F0',
     muted: '#212C45',
     mutedForeground: '#A0ABBC',
-    subtle: '#74819A',
+    subtle: '#8A97AF',
     border: '#2A3651',
     input: '#374462',
-    destructive: '#EF4444',
+    destructive: '#D22222',
     onDestructive: '#FFFFFF',
     success: '#4FCB8D',
     successSoft: '#163B2A',
@@ -125,7 +128,7 @@ export const palette: Record<ColorSchemeName, ThemePalette> = {
     warningSoft: '#412C10',
     info: '#63A4F8',
     infoSoft: '#1A2D4D',
-    danger: '#F87171',
+    danger: '#F87777',
     dangerSoft: '#431A1A',
     overlay: 'rgba(3, 7, 18, 0.64)',
     shadow: '#000000',
@@ -255,12 +258,12 @@ export const elevation = {
 /** Animation timing (ms) and spring presets. */
 export const motion = {
   duration: {
-    instant: 90,
-    fast: 160,
-    base: 240,
-    slow: 360,
-    /** Per-item delay for staggered list/section entrances. */
-    stagger: 45,
+    instant: 80,
+    fast: 120,
+    base: 170,
+    slow: 220,
+    /** Per-item delay for staggered list/section entrances (kept tiny so pages feel instant). */
+    stagger: 16,
   },
   spring: {
     /** Press feedback and small controls. */

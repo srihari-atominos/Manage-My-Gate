@@ -67,7 +67,7 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
         </View>
 
         {/* Active Archetype Badge (Read-only) */}
-        <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 shrink-0">
+        <View className="flex-row items-center gap-2 px-3 py-1 rounded-full bg-primary/10 shrink-0">
           <IconComp size={12} className="text-primary" />
           <Text
             adjustsFontSizeToFit

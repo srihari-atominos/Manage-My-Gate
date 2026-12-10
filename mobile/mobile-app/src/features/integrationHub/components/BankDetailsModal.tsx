@@ -96,7 +96,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Banking Vault & Payment Gateway">
       <ScrollView className="max-h-[520px]" showsVerticalScrollIndicator={false}>
-        <View className="gap-3.5 pb-6">
+        <View className="gap-4 pb-6">
           {(error || validationError) && (
             <View className="bg-destructive/10 p-3 rounded-xl border border-destructive/20 mb-1">
               <Text className="text-xs text-destructive font-medium text-start">
@@ -107,7 +107,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
           {/* Top Info Header */}
           <View className="bg-muted/40 p-3 rounded-xl border border-border flex-row items-center gap-3">
-            <View className="p-2.5 rounded-xl bg-primary/10 border border-primary/20">
+            <View className="p-3 rounded-xl bg-primary/10 border border-primary/20">
               <Icon as={Landmark} size={20} className="text-primary" />
             </View>
             <View className="flex-1">
@@ -120,7 +120,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
           {/* Bank Account Details Section */}
           <View className="gap-3 pt-2">
-            <View className="flex-row items-center gap-1.5 mb-1">
+            <View className="flex-row items-center gap-2 mb-1">
               <Icon as={ShieldCheck} size={14} className="text-primary" />
               <Text className="text-xs font-bold text-foreground text-start uppercase tracking-wider">
                 Bank Account Details
@@ -170,7 +170,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
 
           {/* Razorpay Credentials Section */}
           <View className="gap-3 pt-3 border-t border-border/60">
-            <View className="flex-row items-center gap-1.5 mb-1">
+            <View className="flex-row items-center gap-2 mb-1">
               <Icon as={CreditCard} size={14} className="text-primary" />
               <Text className="text-xs font-bold text-foreground text-start uppercase tracking-wider">
                 Razorpay Payment Gateway (Optional)

@@ -77,7 +77,7 @@ export function FinancialDiagnosticCard({
       'Your payment request may already have reached the server. Do not submit another payment while we verify the result.'
     );
     borderClass = 'border-primary/30';
-    bgClass = 'bg-primary/5';
+    bgClass = 'bg-card';
   }
 
   const amountDisplay = meta.amount !== undefined ? `₹${meta.amount.toLocaleString('en-IN')}` : null;
@@ -96,6 +96,9 @@ export function FinancialDiagnosticCard({
       accessibilityLabel={`Financial diagnostic: ${title}. ${referenceDisplay}. Status: ${clientState}`}
       className={`border rounded-2xl p-4 gap-3 shadow-xs ${borderClass} ${bgClass}`}
     >
+      {isRecoveryRequired && !isPendingVerification && !isRejected && (
+        <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/5" />
+      )}
       {/* Header Row: Title & Amount */}
       <View className="flex-row items-start justify-between gap-2">
         <View className="flex-1 gap-0.5">
@@ -146,7 +149,7 @@ export function FinancialDiagnosticCard({
         <View className="pt-1">
           <TouchableOpacity
             onPress={() => setTimelineExpanded(!timelineExpanded)}
-            className="flex-row items-center justify-between py-1.5 min-h-[44px]"
+            className="flex-row items-center justify-between py-2 min-h-[44px]"
             accessibilityRole="button"
             accessibilityLabel={timelineExpanded ? 'Hide operation timeline' : 'Show operation timeline'}
           >
@@ -161,14 +164,14 @@ export function FinancialDiagnosticCard({
           </TouchableOpacity>
 
           {timelineExpanded && (
-            <View className="bg-card/80 border border-border/60 rounded-xl p-3 mt-1.5 gap-2.5">
+            <View className="bg-card/80 border border-border/60 rounded-xl p-3 mt-2 gap-3">
               {timelineSteps.map((step, idx) => {
                 const isStepCompleted = step.state === 'completed';
                 const isStepCurrent = step.state === 'current';
                 const isStepFailed = step.state === 'failed';
 
                 return (
-                  <View key={step.id} className="flex-row items-start gap-2.5">
+                  <View key={step.id} className="flex-row items-start gap-3">
                     <View className="items-center mt-0.5">
                       {isStepCompleted ? (
                         <CheckCircle2 size={16} className="text-success" />
@@ -189,7 +192,7 @@ export function FinancialDiagnosticCard({
                           isStepFailed
                             ? 'text-danger'
                             : isStepCurrent
-                            ? 'text-primary'
+                            ? 'text-primary-ink'
                             : 'text-foreground'
                         }`}
                       >
@@ -213,7 +216,7 @@ export function FinancialDiagnosticCard({
           variant="default"
           onPress={() => onCheckStatus(diagnostic)}
           disabled={isChecking}
-          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-1.5"
+          className="flex-1 h-11 rounded-xl flex-row items-center justify-center gap-2"
           accessibilityRole="button"
           accessibilityLabel="Check status with server"
         >
@@ -226,7 +229,7 @@ export function FinancialDiagnosticCard({
         <Button
           variant="outline"
           onPress={() => onOpenSupportInfo(diagnostic)}
-          className="h-11 px-3.5 rounded-xl border-border bg-card flex-row items-center justify-center gap-1.5"
+          className="h-11 px-4 rounded-xl border-border bg-card flex-row items-center justify-center gap-2"
           accessibilityRole="button"
           accessibilityLabel="Open support and diagnostic details"
         >

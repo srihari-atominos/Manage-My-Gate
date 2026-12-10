@@ -122,7 +122,7 @@ export const EngagementCard: React.FC<EngagementCardProps> = ({
       className={className}
     >
       {/* Enhanced Secondary Meta Row */}
-      <View className="mt-3 flex-row flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">
+      <View className="mt-3 flex-row flex-wrap items-center gap-2 border-t border-border/60 pt-3">
         {/* Content Type Tag (Notice / Poll) */}
         <View className={`rounded-full px-2 py-1 ${isNotice ? 'bg-primary/10' : 'bg-info-soft'}`}>
           <Text className={`text-2xs font-bold ${isNotice ? 'text-primary-ink' : 'text-info'}`}>

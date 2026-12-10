@@ -96,7 +96,7 @@ export const StaffAttendanceFilterSheet: React.FC<StaffAttendanceFilterSheetProp
     <BottomSheet visible={visible} onClose={onClose} title="Attendance Filters">
       <View className="px-1 py-1">
         <View className="mb-6">
-          <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Attendance Status</Text>
+          <Text className="mb-3 text-micro font-bold uppercase tracking-widest text-muted-foreground">Attendance Status</Text>
           <View className="flex-row flex-wrap gap-2">
             {STATUS_OPTIONS.map((option) => (
               <Chip key={option.key} label={option.label} selected={selectedStatus === option.key} onPress={() => onSelectStatus(option.key)} />
@@ -106,7 +106,7 @@ export const StaffAttendanceFilterSheet: React.FC<StaffAttendanceFilterSheetProp
 
         {onSelectRole ? (
           <View className="mb-6">
-            <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Staff Scope</Text>
+            <Text className="mb-3 text-micro font-bold uppercase tracking-widest text-muted-foreground">Staff Scope</Text>
             <View className="flex-row flex-wrap gap-2">
               <Chip label="All Staff" selected={selectedRole === 'ALL'} onPress={() => onSelectRole('ALL')} />
               <Chip label="Community Staff" selected={selectedRole === 'COMMUNITY'} onPress={() => onSelectRole('COMMUNITY')} />
@@ -120,7 +120,7 @@ export const StaffAttendanceFilterSheet: React.FC<StaffAttendanceFilterSheetProp
 
         {onSelectDepartment ? (
           <View className="mb-6">
-            <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Department / Trade</Text>
+            <Text className="mb-3 text-micro font-bold uppercase tracking-widest text-muted-foreground">Department / Trade</Text>
             <View className="flex-row flex-wrap gap-2">
               <Chip label="All Departments" selected={selectedDepartment === 'ALL'} onPress={() => onSelectDepartment('ALL')} />
               {departmentOptions.map((option) => (
@@ -131,7 +131,7 @@ export const StaffAttendanceFilterSheet: React.FC<StaffAttendanceFilterSheetProp
         ) : null}
 
         <View className="mb-6">
-          <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Date Range</Text>
+          <Text className="mb-3 text-micro font-bold uppercase tracking-widest text-muted-foreground">Date Range</Text>
           <Text className="mb-3 text-xs font-medium text-muted-foreground">Leave both dates empty to include all attendance data.</Text>
           {dateError ? <Text accessibilityRole="alert" className="mb-2 text-xs font-medium text-danger">{dateError}</Text> : null}
           <View className="flex-row gap-3">

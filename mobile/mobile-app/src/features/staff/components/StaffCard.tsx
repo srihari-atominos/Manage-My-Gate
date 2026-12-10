@@ -48,18 +48,18 @@ export const StaffCard: React.FC<StaffCardProps> = ({
     : getDepartmentLabel(member);
 
   return (
-    <View className="mb-3 rounded-2xl bg-card p-4 shadow-xs">
+    <View className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       <View className="flex-row items-center gap-3">
         <View className="shrink-0">
           <StaffAvatar name={member.name} photoUrl={member.photoUrl} size={48} />
         </View>
         <View className="min-w-0 flex-1">
-          <View className="flex-row flex-wrap items-center gap-1.5">
+          <View className="flex-row flex-wrap items-center gap-2">
             <Text className="shrink text-sm font-bold tracking-tight text-foreground" numberOfLines={1}>
               {member.name}
             </Text>
             {member.staffCode ? (
-              <View className="rounded-md bg-muted px-1.5 py-0.5">
+              <View className="rounded-md bg-muted px-2 py-0.5">
                 <Text className="font-mono text-2xs font-semibold text-muted-foreground">
                   {member.staffCode}
                 </Text>
@@ -72,7 +72,7 @@ export const StaffCard: React.FC<StaffCardProps> = ({
         </View>
       </View>
 
-      <View className="mt-3 flex-row flex-wrap gap-1.5">
+      <View className="mt-3 flex-row flex-wrap gap-2">
         <StatusBadge
           label={member.status}
           variant={getStatusVariant(member.status)}
@@ -91,15 +91,15 @@ export const StaffCard: React.FC<StaffCardProps> = ({
       </View>
 
       {/* Contact Info Row */}
-      <View className="mt-3 flex-row flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/60 pt-3">
-        <View className="flex-row items-center gap-1.5">
+      <View className="mt-3 flex-row flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/60 pt-3">
+        <View className="flex-row items-center gap-2">
           <Icon as={Phone} size={14} className="text-muted-foreground" />
           <Text className="text-xs font-semibold text-foreground">
             {member.phone}
           </Text>
         </View>
         {member.email ? (
-          <View className="min-w-[120px] flex-1 flex-row items-center gap-1.5">
+          <View className="min-w-[120px] flex-1 flex-row items-center gap-2">
             <Icon as={Mail} size={14} className="text-muted-foreground" />
             <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
               {member.email}

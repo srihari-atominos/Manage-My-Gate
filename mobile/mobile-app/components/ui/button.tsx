@@ -54,8 +54,8 @@ const buttonVariants = cva(
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         success: cn(
-          'bg-emerald-600 active:bg-emerald-700 shadow-xs',
-          Platform.OS === 'web' ? 'hover:bg-emerald-700' : ''
+          'bg-emerald-700 active:bg-emerald-800 shadow-xs',
+          Platform.OS === 'web' ? 'hover:bg-emerald-800' : ''
         ),
         edit: cn(
           'border border-success/25 bg-success-soft active:opacity-80',
@@ -66,8 +66,8 @@ const buttonVariants = cva(
           Platform.OS === 'web' ? 'hover:opacity-90' : ''
         ),
         'warning-solid': cn(
-          'bg-amber-600 active:bg-amber-700 shadow-xs',
-          Platform.OS === 'web' ? 'hover:bg-amber-700' : ''
+          'bg-amber-700 active:bg-amber-800 shadow-xs',
+          Platform.OS === 'web' ? 'hover:bg-amber-800' : ''
         ),
         info: cn(
           'border border-info/25 bg-info-soft active:opacity-80',
@@ -95,8 +95,8 @@ const buttonVariants = cva(
       size: {
         // Heights come from the control tokens (spacing.control*) and never
         // drop below the 44pt touch target.
-        default: cn('min-h-control px-5 py-2.5 rounded-full', Platform.select({ web: 'has-[>svg]:px-4' })),
-        sm: cn('min-h-touch gap-1.5 rounded-full px-4 py-2', Platform.select({ web: 'has-[>svg]:px-3' })),
+        default: cn('min-h-control px-5 py-3 rounded-full', Platform.select({ web: 'has-[>svg]:px-4' })),
+        sm: cn('min-h-touch gap-2 rounded-full px-4 py-2', Platform.select({ web: 'has-[>svg]:px-3' })),
         lg: cn('min-h-control-lg rounded-full px-6 py-3', Platform.select({ web: 'has-[>svg]:px-5' })),
         icon: 'h-touch w-touch rounded-full shrink-0',
       },

@@ -127,7 +127,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                 accessibilityState={{ selected: isSelected }}
                 key={provider.id}
                 onPress={() => onSelectProvider(provider.id)}
-                className={`min-h-[44px] px-3.5 py-2 rounded-xl border flex-row items-center gap-2 ${
+                className={`min-h-[44px] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -175,7 +175,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
         </Text>
 
         {/* Vehicle Type Switcher */}
-        <View className="flex-row gap-1.5 tablet:gap-2">
+        <View className="flex-row gap-2 tablet:gap-2">
           {[
             { id: 'CAB', label: 'Cab / Taxi', icon: Car },
             { id: 'AUTO', label: 'Auto', icon: Car },
@@ -189,7 +189,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                 accessibilityState={{ selected: isSelected }}
                 key={type.id}
                 onPress={() => onVehicleChange({ ...vehicleData, vehicleType: type.id as any })}
-                className={`flex-1 min-h-[46px] py-2 px-1.5 tablet:px-2 rounded-xl border items-center justify-center flex-row gap-1 tablet:gap-1.5 ${
+                className={`flex-1 min-h-[46px] py-2 px-2 tablet:px-2 rounded-xl border items-center justify-center flex-row gap-1 tablet:gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -243,7 +243,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
       </View>
 
       {/* Card 3: Arrival Timing Window */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3.5 shadow-xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <View className="flex-row items-center justify-between mb-1">
           <Text className="text-sm font-bold text-foreground">
             {t('arrival_window', '3. Arrival Timing')}
@@ -251,11 +251,12 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
           {/* Usage Type Switcher */}
           <View className="flex-row bg-muted rounded-xl p-0.5 border border-border">
             <PressableScale
+              accessibilityState={{ selected: usageType === 'ONE_TIME' }}
               accessibilityRole="button"
               onPress={() => onScheduleChange({ ...scheduleData, usageType: 'ONE_TIME' })}
-              className={`px-3 py-1.5 rounded-lg ${
+              className={`px-3 py-2 rounded-lg ${
                 usageType === 'ONE_TIME' ? 'bg-background shadow-xs' : ''
-              }`}
+              } min-h-[44px] justify-center`}
             >
               <Text
                 className={`text-2xs font-bold ${
@@ -266,11 +267,12 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
               </Text>
             </PressableScale>
             <PressableScale
+              accessibilityState={{ selected: usageType === 'MULTI_USE' }}
               accessibilityRole="button"
               onPress={() => onScheduleChange({ ...scheduleData, usageType: 'MULTI_USE' })}
-              className={`px-3 py-1.5 rounded-lg ${
+              className={`px-3 py-2 rounded-lg ${
                 usageType === 'MULTI_USE' ? 'bg-background shadow-xs' : ''
-              }`}
+              } min-h-[44px] justify-center`}
             >
               <Text
                 className={`text-2xs font-bold ${
@@ -294,7 +296,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                     accessibilityState={{ selected: isSelected }}
                     key={preset.id}
                     onPress={() => onScheduleChange({ ...scheduleData, arrivalWindow: preset.id as any })}
-                    className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
+                    className={`w-[31.5%] min-h-[70px] py-3 px-1 rounded-xl border items-center justify-center gap-1 ${
                       isSelected
                         ? 'bg-primary/10 border-primary'
                         : 'bg-muted/20 border-border active:bg-muted/40'
@@ -324,7 +326,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
             </View>
 
             {arrivalWindow === 'CUSTOM' ? (
-              <View className="mt-2.5 p-3.5 bg-muted/40 border border-border rounded-xl gap-3">
+              <View className="mt-3 p-4 bg-muted/40 border border-border rounded-xl gap-3">
                 <Text className="text-xs font-semibold text-foreground">Custom Arrival Window</Text>
                 <DatePicker
                   label="Visit Date"

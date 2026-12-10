@@ -27,7 +27,7 @@ export function PollResultsView({ poll, results }) {
   const winningOption = poll.winningOption;
 
   return (
-    <View className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
+    <View className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
       {/* Header */}
       <View className="mb-4 flex-row items-center justify-between gap-2">
         <Text
@@ -84,7 +84,7 @@ export function PollResultsView({ poll, results }) {
               className={`h-full rounded-full ${quorumMet ? 'bg-success' : 'bg-warning'}`}
             />
           </View>
-          <Text className="mt-1.5 text-2xs font-medium text-muted-foreground">
+          <Text className="mt-2 text-2xs font-medium text-muted-foreground">
             {quorumMet
               ? '✓ Quorum requirement satisfied'
               : `Quorum not yet reached (${quorumPercentage - participationRate}% needed)`}
@@ -104,9 +104,9 @@ export function PollResultsView({ poll, results }) {
               (Array.isArray(poll.votedOptionIndices) && poll.votedOptionIndices.includes(index));
 
             return (
-              <View key={opt._id || index} className="gap-1.5">
+              <View key={opt._id || index} className="gap-2">
                 <View className="flex-row items-center justify-between gap-2">
-                  <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-2">
                     {isWinner && <Trophy size={14} color={colors.warning} />}
                     {isVoted && (
                       <View className="shrink-0 rounded-full bg-primary px-2 py-0.5">

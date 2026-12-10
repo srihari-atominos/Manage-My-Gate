@@ -70,7 +70,7 @@ export function PollEngagementBar({
   };
 
   return (
-    <View className={`mb-4 rounded-3xl bg-card p-4 shadow-sm ${className}`}>
+    <View className={`mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm ${className}`}>
       <View className="mb-3 flex-row items-center justify-between">
         <Text className="text-xs font-semibold text-muted-foreground">
           Community Reactions
@@ -89,14 +89,14 @@ export function PollEngagementBar({
               onPress={() => handlePress(item.type)}
               disabled={loading}
               activeOpacity={0.7}
-              className={`min-h-touch flex-row items-center rounded-full border px-3.5 ${
+              className={`min-h-touch flex-row items-center rounded-full border px-4 ${
                 isActive ? item.activeBg : 'border-transparent bg-muted'
               }`}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive, disabled: loading }}
               accessibilityLabel={`${item.label} reaction, count ${count}`}
             >
-              <Text className="text-sm me-1.5">{item.emoji}</Text>
+              <Text className="text-sm me-2">{item.emoji}</Text>
               <Text
                 className={`text-xs font-semibold ${
                   isActive ? item.activeText : 'text-foreground'
@@ -106,7 +106,7 @@ export function PollEngagementBar({
               </Text>
               {count > 0 && (
                 <Text
-                  className={`text-xs font-bold ms-1.5 ${
+                  className={`text-xs font-bold ms-2 ${
                     isActive ? item.activeText : 'text-muted-foreground'
                   }`}
                 >

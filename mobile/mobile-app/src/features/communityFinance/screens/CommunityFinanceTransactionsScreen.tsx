@@ -2,7 +2,8 @@ import React, { useState, useMemo } from 'react';
 import Animated from 'react-native-reanimated';
 import { EnterView, enter, useTheme } from '@/lib/theme';
 import { View, FlatList, ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, Alert } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
@@ -221,7 +222,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerClassName="px-4 gap-2.5">
+              contentContainerClassName="px-4 gap-3">
               {TYPE_TABS.map((tab) => {
                 const isActive = filters.type === tab.id;
                 return (
@@ -233,12 +234,12 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                       isActive
                         ? 'bg-primary border-primary shadow-sm'
                         : 'bg-card border-border/60'
-                    }`}
+                    } min-h-[44px]`}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}>
                     <Text
                       className={`text-xs font-bold tracking-wide ${
-                        isActive ? 'text-white' : 'text-muted-foreground'
+                        isActive ? 'text-primary-foreground' : 'text-muted-foreground'
                       }`}>
                       {tab.label}
                     </Text>
@@ -249,8 +250,8 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
           </View>
 
           {/* 3. Export Toolbar & Active Filter Status (Matching staff.tsx) */}
-          <View className="px-4 py-2.5 flex-row items-center justify-between border-b border-border bg-muted">
-            <View className="flex-row items-center flex-1 me-2 flex-wrap gap-1.5">
+          <View className="px-4 py-3 flex-row items-center justify-between border-b border-border bg-muted">
+            <View className="flex-row items-center flex-1 me-2 flex-wrap gap-2">
               <Text className="text-xs text-muted-foreground font-medium">
                 {pagination.totalRecords} {pagination.totalRecords === 1 ? 'record' : 'records'}
               </Text>
@@ -279,9 +280,10 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
 
               {(activeFilterCount > 0 || Boolean(filters.search)) && (
                 <TouchableOpacity
+                  accessibilityRole="button"
                   onPress={clearFilters}
                   activeOpacity={0.7}
-                  className="flex-row items-center px-2 py-0.5 rounded-full bg-danger-soft border border-danger/20 ms-0.5">
+                  className="flex-row items-center px-2 py-0.5 rounded-full bg-danger-soft border border-danger/20 ms-0.5 min-h-[44px]">
                   <Icon as={RotateCcw} size={10} className="text-danger me-1" />
                   <Text className="text-2xs font-bold text-danger">
                     Reset
@@ -294,7 +296,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() => setShowExportSheet(true)}
               disabled={isExporting}
-              className="min-h-9 px-4 rounded-full bg-card shadow-xs flex-row items-center justify-center gap-1.5 active:opacity-80"
+              className="min-h-[44px] px-4 rounded-full bg-card shadow-xs flex-row items-center justify-center gap-2 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel="Export Transaction Records">
               {isExporting ? (
@@ -333,7 +335,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}
             ListHeaderComponent={
               transactions.length > 0 ? (
-                <EnterView index={0} className="mb-4 p-4 rounded-3xl bg-card shadow-sm flex-row items-center justify-between">
+                <EnterView index={0} className="mb-4 p-4 rounded-3xl bg-card border border-border/60 shadow-sm flex-row items-center justify-between">
                   {/* Inflow */}
                   <View className="items-center flex-1">
                     <Text className="text-xs font-medium text-muted-foreground mb-0.5">

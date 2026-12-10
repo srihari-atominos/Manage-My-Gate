@@ -32,7 +32,7 @@ export class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <View accessibilityRole="alert" className="flex-1 items-center justify-center bg-background px-6 py-12">
-          <Text className="mb-1.5 text-center text-lg font-bold tracking-tight text-foreground">Something went wrong</Text>
+          <Text className="mb-2 text-center text-lg font-bold tracking-tight text-foreground">Something went wrong</Text>
           <Text className="mb-6 max-w-xs text-center text-xs font-medium leading-snug text-muted-foreground">
             {this.state.error?.message || 'An unexpected error occurred in this screen.'}
           </Text>

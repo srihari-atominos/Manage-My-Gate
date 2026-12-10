@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Alert, Platform } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Lock, ShieldCheck } from 'lucide-react-native';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -165,14 +166,14 @@ export default function PollDetailScreen() {
     >
       <ResponsiveContainer size="reading" className="py-4">
         {/* Top Poll Card Header */}
-        <EnterView index={0} className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
+        <EnterView index={0} className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <View className="mb-2 flex-row items-start justify-between">
             <View className="me-3 min-w-0 flex-1">
               <Text accessibilityRole="header" className="text-lg font-bold leading-snug tracking-tight text-foreground">
                 {translateText(poll.question)}
               </Text>
               {Boolean(poll.description) && (
-                <Text className="mt-1.5 text-sm font-medium leading-relaxed text-muted-foreground">
+                <Text className="mt-2 text-sm font-medium leading-relaxed text-muted-foreground">
                   {translateText(poll.description)}
                 </Text>
               )}
@@ -184,7 +185,7 @@ export default function PollDetailScreen() {
           </View>
 
           {/* Target Audience / Metadata pill row */}
-          <View className="mt-2 flex-row flex-wrap gap-1.5 border-t border-border/60 pt-3">
+          <View className="mt-2 flex-row flex-wrap gap-2 border-t border-border/60 pt-3">
             <View className="rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-medium text-muted-foreground">
                 {t('audience', 'Audience')}: {poll.targetAudience?.targetType || t('all_community_residents', 'ALL RESIDENTS')}
@@ -283,7 +284,7 @@ export default function PollDetailScreen() {
           canSeeResults ? (
             <PollResultsView poll={poll} results={results} />
           ) : (
-            <View className="mb-4 items-center justify-center rounded-3xl bg-card px-4 py-8 shadow-sm">
+            <View className="mb-4 items-center justify-center rounded-3xl bg-card border border-border/60 px-4 py-8 shadow-sm">
               <Lock size={28} color={colors.subtle} />
               <Text className="mt-2 text-sm font-bold text-foreground">{t('results_are_hidden', 'Results are Hidden')}</Text>
               <Text className="mt-1 px-4 text-center text-xs font-medium text-muted-foreground">

@@ -88,7 +88,7 @@ export function ResidentDueCard({
               Pay Now
             </Button>
           ) : (
-            <View className="bg-warning-soft px-2.5 py-1.5 rounded-lg">
+            <View className="bg-warning-soft px-3 py-2 rounded-lg">
               <Text className="text-warning text-xs font-semibold">
                 Pending
               </Text>

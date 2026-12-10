@@ -12,12 +12,14 @@ import {
 import Animated from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { useRouter, usePathname, useNavigation, useIsFocused } from 'expo-router';
+import { usePathname, useNavigation, useIsFocused } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
 import { ChevronLeft, AlertCircle, Compass, Mail, Layers } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
 import { Text } from './text';
+import { PressableScale } from '../../lib/theme/motion';
 import { Icon } from './icon';
 import { Skeleton } from './Skeleton';
 import { ProgressLoader } from '../feedback/ProgressLoader';
@@ -80,7 +82,7 @@ export interface ScreenShellProps {
   hideBottomNav?: boolean;       // Explicitly hide bottom navigation bar
   hideHeader?: boolean;          // Explicitly hide top navigation bar (for wizard flows with custom headers)
   collapsibleHeader?: boolean;   // Kept for API compatibility; the navy header band stays fixed
-  lightHeader?: boolean;         // White header band with dark ink instead of the navy band (default: false)
+  lightHeader?: boolean;         // White header band with dark ink instead of the navy band (default: true)
   showIconWithBackButton?: boolean; // Show icon badge even when back button is active (default: false)
   showGlobalNavButton?: boolean; // Force show compass navigation button even with headerRight (default: false)
   loaderVariant?: 'skeleton' | 'spinner' | 'none'; // Defines what loader to show when loading
@@ -89,7 +91,7 @@ export interface ScreenShellProps {
 
 export function ScreenShell({
   title,
-  lightHeader = false,
+  lightHeader = true,
   subtitle,
   iconName,
   showBackButton = true,
@@ -112,7 +114,7 @@ export function ScreenShell({
   disableInteractionDeferral = false,
 }: ScreenShellProps) {
   const { fullWidthStyle } = useTabletLayout();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const router = useRouter();
   const pathname = usePathname() || '';
   const insets = useSafeAreaInsets();
@@ -245,7 +247,7 @@ export function ScreenShell({
     <View className={cn('flex-1 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
       {/* The header is a navy band, so status-bar content is light while this screen is focused.
           Screens kept mounted underneath must not hold the status bar style. */}
-      {showHeader && isFocused ? <StatusBar style={lightHeader ? 'dark' : 'light'} /> : null}
+      {showHeader && isFocused ? <StatusBar style={lightHeader && !isDark ? 'dark' : 'light'} /> : null}
 
       {/* Header band: navy surface carrying the title, back button and actions.
           Standard screens own the top inset here; full-screen flows render a custom
@@ -278,15 +280,18 @@ export function ScreenShell({
               <View className="flex-row items-center justify-between gap-2 min-h-[44px]">
                 <View className="flex-row items-center flex-1 min-w-0 me-1">
                   {showBackButton && (
-                    <Pressable
+                    <PressableScale
                       onPress={executeBackNavigation}
-                      className={cn('me-3 h-touch w-touch items-center justify-center rounded-full shrink-0', lightHeader ? 'bg-muted active:bg-muted' : 'bg-navy-foreground/10 active:bg-navy-foreground/20')}
+                      scaleTo={0.88}
                       hitSlop={4}
+                      style={{ marginEnd: 12 }}
                       accessibilityRole="button"
                       accessibilityLabel="Go back"
                     >
-                      <Icon as={ChevronLeft} size={20} className={ink} />
-                    </Pressable>
+                      <View className={cn('size-10 items-center justify-center rounded-full shrink-0', lightHeader ? 'bg-muted' : 'bg-navy-foreground/10')}>
+                        <Icon as={ChevronLeft} size={20} className={ink} />
+                      </View>
+                    </PressableScale>
                   )}
 
                   {DynamicIcon && (!showBackButton || showIconWithBackButton) ? (
@@ -297,6 +302,7 @@ export function ScreenShell({
 
                   {/* Double Tap Gesture Header Area with Unified Title & Subtitle */}
                   <Pressable
+                    accessibilityRole="button"
                     onPress={handleHeaderPress}
                     className="flex-1 justify-center active:opacity-80 min-w-0"
                     accessibilityHint="Double tap header title to switch active Role or Villa Unit"
@@ -323,21 +329,31 @@ export function ScreenShell({
                 {/* Header Right Action Slots + Global Navigation Trigger Button.
                     Actions sit in a light capsule so any button style stays legible on navy. */}
                 {(headerRight || showGlobalNavButton) ? (
-                  <View className="flex-row items-center gap-1.5 shrink-0">
+                  <View className="flex-row items-center gap-2 shrink-0">
                     {headerRight ? (
-                      <View className="flex-row items-center rounded-full bg-card p-0.5">{headerRight}</View>
+                      <View
+                        className="flex-row items-center rounded-full p-0.5"
+                        style={{
+                          backgroundColor: isDark ? 'rgba(255,138,36,0.14)' : 'rgba(255,138,36,0.10)',
+                          borderWidth: 1,
+                          borderColor: isDark ? 'rgba(255,138,36,0.45)' : 'rgba(255,138,36,0.38)',
+                        }}>
+                        {headerRight}
+                      </View>
                     ) : null}
 
                     {showGlobalNavButton ? (
-                      <TouchableOpacity
-                        activeOpacity={0.8}
+                      <PressableScale
                         onPress={() => setShowGlobalNavModal(true)}
-                        className={cn('h-touch w-touch rounded-full items-center justify-center', lightHeader ? 'bg-muted' : 'bg-navy-foreground/10')}
+                        scaleTo={0.88}
+                        hitSlop={4}
                         accessibilityRole="button"
                         accessibilityLabel={t('global_navigation', 'Global Easy Navigation')}
                       >
-                        <Icon as={Compass} size={18} className={ink} />
-                      </TouchableOpacity>
+                        <View className={cn('size-10 rounded-full items-center justify-center', lightHeader ? 'bg-muted' : 'bg-navy-foreground/10')}>
+                          <Icon as={Compass} size={18} className={ink} />
+                        </View>
+                      </PressableScale>
                     ) : null}
                   </View>
                 ) : null}
@@ -358,14 +374,14 @@ export function ScreenShell({
 
       {/* Error banner */}
       {error ? (
-        <View className="bg-danger-soft border border-danger/20 rounded-xl mx-screen mb-2 px-3.5 py-2.5 flex-row items-center justify-between">
+        <View className="bg-danger-soft border border-danger/20 rounded-xl mx-screen mb-2 px-4 py-3 flex-row items-center justify-between">
           <View className="flex-row items-center flex-1 me-2">
             <Icon as={AlertCircle} size={18} className="text-danger me-2 shrink-0" />
             <Text className="text-danger text-xs font-medium flex-1" numberOfLines={2}>
               {translateText(error)}
             </Text>
           </View>
-          <View className="flex-row items-center gap-1.5 shrink-0">
+          <View className="flex-row items-center gap-2 shrink-0">
             {supportEmail ? <Pressable
               onPress={() => {
                 void openSupportMail(
@@ -376,7 +392,7 @@ Platform: ${Platform.OS}
 Time: ${new Date().toISOString()}`
                 );
               }}
-              className="min-h-touch px-2.5 rounded-lg border border-danger/30 flex-row items-center gap-1 active:opacity-75"
+              className="min-h-touch px-3 rounded-lg border border-danger/30 flex-row items-center gap-1 active:opacity-75"
               accessibilityRole="button"
               accessibilityLabel="Email App Developer"
             >
@@ -386,7 +402,7 @@ Time: ${new Date().toISOString()}`
             {onRetry ? (
               <Pressable
                 onPress={onRetry}
-                className="bg-destructive min-h-touch px-3.5 justify-center rounded-lg active:opacity-80"
+                className="bg-destructive min-h-touch px-4 justify-center rounded-lg active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel={t('retry', 'Retry')}
               >

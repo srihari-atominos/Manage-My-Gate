@@ -34,7 +34,7 @@ export const StaffFilterSheet: React.FC<StaffFilterSheetProps> = ({
       <View className="px-1 py-1">
         {/* Department Section */}
         <View className="mb-6">
-          <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Department</Text>
+          <Text className="mb-3 text-micro font-bold uppercase tracking-widest text-muted-foreground">Department</Text>
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label="All Departments"
@@ -54,7 +54,7 @@ export const StaffFilterSheet: React.FC<StaffFilterSheetProps> = ({
 
         {/* Staff Type Section */}
         <View className="mb-6">
-          <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Staff Type</Text>
+          <Text className="mb-3 text-micro font-bold uppercase tracking-widest text-muted-foreground">Staff Type</Text>
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label="All Types"
@@ -74,7 +74,7 @@ export const StaffFilterSheet: React.FC<StaffFilterSheetProps> = ({
 
         {/* Status Section */}
         <View className="mb-6">
-          <Text className="mb-2.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">Status</Text>
+          <Text className="mb-3 text-micro font-bold uppercase tracking-widest text-muted-foreground">Status</Text>
           <View className="flex-row flex-wrap gap-2">
             <Chip
               label="All Statuses"

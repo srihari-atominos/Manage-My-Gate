@@ -63,7 +63,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
         {error ? (
           <View
               accessibilityRole="alert"
-              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+              className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
             <AlertTriangle size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
@@ -80,20 +80,20 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
         </View>
 
         {/* Live Simulation Card */}
-        <View className="gap-3.5 rounded-3xl bg-card p-4 shadow-sm">
+        <View className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           {/* Header row */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2 flex-wrap flex-1 pe-2">
               {isNotice ? (
                 <>
-                  <View className="bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
-                    <Text className="text-xs font-bold text-primary">
+                  <View className="bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+                    <Text className="text-xs font-bold text-primary-ink">
                       {formData.category}
                     </Text>
                   </View>
                   <View
                     className={cn(
-                      'px-2.5 py-1 rounded-full border',
+                      'px-3 py-1 rounded-full border',
                       formData.priority === 'Critical'
                         ? 'bg-destructive/10 border-destructive/20'
                         : formData.priority === 'High'
@@ -117,7 +117,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
                 </>
               ) : (
                 <>
-                  <View className="bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
+                  <View className="bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
                     <Text className="text-xs font-bold text-primary">
                       {formData.choiceType === 'SINGLE_CHOICE'
                         ? 'Single Choice'
@@ -193,6 +193,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
                   className="w-16 h-16 rounded-xl border border-border overflow-hidden bg-muted"
                 >
                   <Image
+                    accessible accessibilityLabel="Attached image"
                     source={{ uri: img.uri }}
                     className="w-full h-full"
                     resizeMode="cover"
@@ -206,19 +207,19 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
           {isNotice && (
             <View className="flex-row items-center gap-4 pt-2 border-t border-border/60">
               {formData.allowComments && (
-                <View className="flex-row items-center gap-1.5">
+                <View className="flex-row items-center gap-2">
                   <MessageSquare size={13} className="text-muted-foreground" />
                   <Text className="text-2xs text-muted-foreground">Comments on</Text>
                 </View>
               )}
               {formData.allowReactions && (
-                <View className="flex-row items-center gap-1.5">
+                <View className="flex-row items-center gap-2">
                   <Smile size={13} className="text-muted-foreground" />
                   <Text className="text-2xs text-muted-foreground">Reactions on</Text>
                 </View>
               )}
               {formData.requiresAcknowledgement && (
-                <View className="flex-row items-center gap-1.5 ms-auto">
+                <View className="flex-row items-center gap-2 ms-auto">
                   <ShieldCheck size={13} className="text-info" />
                   <Text className="text-2xs font-semibold text-info">
                     Sign-off required
@@ -294,7 +295,7 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
                 <Percent size={14} className="text-primary" />
                 <Text className="text-xs text-muted-foreground">Quorum Threshold</Text>
               </View>
-              <Text className="text-xs font-bold text-primary">
+              <Text className="text-xs font-bold text-primary-ink">
                 {formData.quorumPercentage}% required
               </Text>
             </View>

@@ -207,7 +207,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
       <View className="py-1">
         <View className="gap-4">
           {/* Top Metadata Box */}
-          <View className="gap-2.5 rounded-2xl bg-muted p-4">
+          <View className="gap-3 rounded-2xl bg-muted p-4">
             <View className="flex-row items-center justify-between">
               <Text className="text-xs font-medium text-muted-foreground">Status</Text>
               <StatusBadge
@@ -244,7 +244,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
               <Text className="text-sm font-semibold text-foreground">{villa.type || 'Apartment'}</Text>
             </View>
             {villa.primaryResident && (
-              <View className="mt-1 flex-row items-center justify-between gap-3 border-t border-border pt-2.5">
+              <View className="mt-1 flex-row items-center justify-between gap-3 border-t border-border pt-3">
                 <Text className="text-xs font-medium text-muted-foreground">Primary Owner</Text>
                 <Text className="shrink text-sm font-semibold text-primary-ink" numberOfLines={1}>
                   {villa.primaryResident.name || villa.primaryResident.email || 'Assigned'}
@@ -314,7 +314,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                   >
                     <View className="flex-row items-center justify-between">
                       <View className="me-2 min-w-0 flex-1 gap-1">
-                        <View className="flex-row items-center gap-1.5 flex-wrap">
+                        <View className="flex-row items-center gap-2 flex-wrap">
                           <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
                             {resEmail || `Resident #${idx + 1}`}
                           </Text>
@@ -377,12 +377,13 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                     ) : (
                       <View className="flex-row items-center gap-3 pt-2 border-t border-border">
                         <TouchableOpacity
+                          accessibilityRole="button"
                           onPress={() => {
                             setEditingUserId(resId);
                             setEditResidencyTypeVal(res.residencyType || 'Tenant');
                           }}
                           hitSlop={12}
-                          className="flex-row items-center gap-1 active:opacity-75"
+                          className="flex-row items-center gap-1 active:opacity-75 min-h-[44px]"
                         >
                           <Icon as={Edit2} size={12} className="text-primary" />
                           <Text className="text-xs font-semibold text-primary-ink">Edit Type</Text>
@@ -391,9 +392,10 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                         <Text variant="muted" className="text-xs">|</Text>
 
                         <TouchableOpacity
+                          accessibilityRole="button"
                           onPress={() => handleTogglePrimary(resId, isPrimary)}
                           hitSlop={12}
-                          className="flex-row items-center gap-1 active:opacity-75"
+                          className="flex-row items-center gap-1 active:opacity-75 min-h-[44px]"
                         >
                           <Icon as={Shield} size={12} className={isPrimary ? 'text-warning' : 'text-primary'} />
                           <Text className={`text-xs font-semibold ${isPrimary ? 'text-warning' : 'text-primary-ink'}`}>
@@ -411,8 +413,10 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
             <View className="pt-3 border-t border-border">
               <View className="flex-row items-center p-1 bg-muted rounded-xl mb-3">
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: activeTab === 1 }}
                   onPress={() => setActiveTab(1)}
-                  className={`min-h-[40px] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-1.5 ${
+                  className={`min-h-[44px] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-2 ${
                     activeTab === 1 ? 'bg-card shadow-xs' : ''
                   }`}
                 >
@@ -423,8 +427,10 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                 </TouchableOpacity>
 
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: activeTab === 2 }}
                   onPress={() => setActiveTab(2)}
-                  className={`min-h-[40px] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-1.5 ${
+                  className={`min-h-[44px] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-2 ${
                     activeTab === 2 ? 'bg-card shadow-xs' : ''
                   }`}
                 >
@@ -475,6 +481,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                   />
 
                   <TouchableOpacity
+                    accessibilityRole="button"
                     onPress={() => setIsPrimaryCheck(!isPrimaryCheck)}
                     className="min-h-touch flex-row items-center gap-2 py-1 active:opacity-75"
                   >

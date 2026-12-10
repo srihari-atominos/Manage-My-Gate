@@ -93,23 +93,23 @@ const AmenitiesTopNav = () => {
   return (
     <div
       style={{
-        marginBottom: '24px',
-        backgroundColor: 'var(--surface)',
-        borderRadius: '8px',
-        padding: '12px 24px',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-        overflowX: 'auto',
-        WebkitOverflowScrolling: 'touch',
+        marginBottom: '16px',
+        background: 'var(--nahom-glass-bg, var(--surface))',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        border: '1px solid var(--nahom-glass-border, var(--border-light))',
+        borderRadius: '14px',
+        padding: '6px 14px',
+        boxShadow: 'var(--nahom-glass-shadow, 0 2px 4px rgba(0,0,0,0.05))',
       }}
     >
       <CNav
         variant="underline"
         style={{
           borderBottom: 'none',
-          gap: '16px',
-          flexWrap: 'nowrap',
-          minWidth: 'max-content',
-          paddingBottom: '4px',
+          gap: '6px',
+          flexWrap: 'wrap',
+          alignItems: 'center',
         }}
       >
         {filteredNavItems.map((item) => {
@@ -122,18 +122,19 @@ const AmenitiesTopNav = () => {
                 active={isActive}
                 style={{
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
-                  gap: '8px',
-                  color: isActive ? 'var(--primary)' : 'var(--text-muted)',
+                  gap: '7px',
+                  fontSize: '0.8125rem',
+                  color: isActive ? 'var(--nahom-primary, var(--primary))' : 'var(--text-muted)',
                   fontWeight: isActive ? '700' : '600',
-                  padding: '8px 16px',
-                  borderBottom: isActive ? '2px solid var(--primary)' : '2px solid transparent',
-                  transition:
-                    'color 0.2s ease-in-out, background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out, opacity 0.2s ease-in-out, width 0.2s ease-in-out, height 0.2s ease-in-out, max-height 0.2s ease-in-out',
+                  padding: '8px 12px',
+                  borderBottom: isActive
+                    ? '2px solid var(--nahom-primary, var(--primary))'
+                    : '2px solid transparent',
+                  transition: 'color 0.2s ease-in-out, border-color 0.2s ease-in-out',
                 }}
               >
-                <CIcon icon={item.icon} size="lg" style={{ marginBottom: '4px' }} />
+                <CIcon icon={item.icon} size="sm" />
                 {item.name}
               </CNavLink>
             </CNavItem>

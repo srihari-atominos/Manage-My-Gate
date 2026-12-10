@@ -38,7 +38,7 @@ export const Checkbox = ({
   const { colors } = useTheme();
   return (
     <Pressable
-      className={cn('flex-row items-start', disabled && 'opacity-50', className)}
+      className={cn('flex-row items-start', disabled && 'opacity-50', className, 'active:opacity-70')}
       hitSlop={10}
       onPress={() => !disabled && onCheckedChange(!checked)}
       disabled={disabled}

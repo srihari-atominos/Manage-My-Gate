@@ -85,7 +85,7 @@ const DetailRow = React.forwardRef<React.ComponentRef<typeof View>, DetailRowPro
           <Icon
             as={IconComponent}
             size={16}
-            className="me-2.5 shrink-0 text-muted-foreground"
+            className="me-3 shrink-0 text-muted-foreground"
           />
         ) : null}
 

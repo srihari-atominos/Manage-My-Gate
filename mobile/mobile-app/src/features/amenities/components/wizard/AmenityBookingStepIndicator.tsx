@@ -41,7 +41,7 @@ export const AmenityBookingStepIndicator: React.FC<AmenityBookingStepIndicatorPr
       </View>
 
       {/* Segmented Progress Track */}
-      <View className="flex-row items-center gap-1.5">
+      <View className="flex-row items-center gap-2">
         {steps.map((step, idx) => {
           const isCompleted = idx < currentStepIndex;
           const isCurrent = idx === currentStepIndex;

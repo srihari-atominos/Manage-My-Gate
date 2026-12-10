@@ -1,7 +1,8 @@
 import { EnterView } from '@/lib/theme';
 import React, { useState, useMemo } from 'react';
 import { View } from 'react-native';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { PaginatedList } from '@/components/ui/PaginatedList';
 import { Button } from '@/components/ui/button';
@@ -185,7 +186,7 @@ export default function AdminAmenityCalendarScreen() {
       <AdminAvailabilitySummary items={availabilitySummary} />
 
       {/* Selected Date / Range Header & Total Reservation Count */}
-      <View className="flex-row items-center justify-between gap-3 rounded-3xl bg-card p-4 shadow-sm">
+      <View className="flex-row items-center justify-between gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
         <View className="min-w-0 flex-1">
           <View className="flex-row items-center gap-2">
             <Text className="text-xs font-semibold text-muted-foreground">
@@ -284,7 +285,7 @@ export default function AdminAmenityCalendarScreen() {
           paginationSummary
           ListHeaderComponent={renderHeader()}
           ListEmptyComponent={renderEmptyComponent()}
-          contentContainerClassName="p-3 pt-2.5 pb-28 gap-2.5"
+          contentContainerClassName="p-3 pt-3 pb-28 gap-3"
         />
       </View>
 

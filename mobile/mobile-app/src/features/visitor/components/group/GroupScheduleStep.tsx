@@ -60,7 +60,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         {/* Visit Date Input */}
         <Input
           label="Event Date (YYYY-MM-DD)"
@@ -84,7 +84,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
                   accessibilityState={{ selected: isSelected }}
                   key={preset.id}
                   onPress={() => handleSelectPreset(preset)}
-                  className={`p-3.5 rounded-xl border flex-row items-center justify-between ${
+                  className={`p-4 rounded-xl border flex-row items-center justify-between ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
                       : 'bg-background border-border/70'
@@ -138,12 +138,13 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
             <View className="flex-row flex-wrap gap-2">
               {TIME_PILLS.map((pill) => (
                 <PressableScale
+                  accessibilityState={{ selected: data.startTime === pill }}
                   accessibilityRole="button"
                   key={`start-${pill}`}
                   onPress={() => updateField('startTime', pill)}
-                  className={`px-3 py-1.5 rounded-lg border text-xs ${
+                  className={`px-3 py-2 rounded-lg border text-xs ${
                     data.startTime === pill ? 'bg-primary border-primary' : 'bg-background border-border'
-                  }`}
+                  } min-h-[44px] justify-center`}
                 >
                   <Text className={`text-xs font-semibold ${data.startTime === pill ? 'text-primary-foreground' : 'text-foreground'}`}>
                     {pill}
@@ -165,12 +166,13 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
             <View className="flex-row flex-wrap gap-2">
               {TIME_PILLS.map((pill) => (
                 <PressableScale
+                  accessibilityState={{ selected: data.endTime === pill }}
                   accessibilityRole="button"
                   key={`end-${pill}`}
                   onPress={() => updateField('endTime', pill)}
-                  className={`px-3 py-1.5 rounded-lg border text-xs ${
+                  className={`px-3 py-2 rounded-lg border text-xs ${
                     data.endTime === pill ? 'bg-primary border-primary' : 'bg-background border-border'
-                  }`}
+                  } min-h-[44px] justify-center`}
                 >
                   <Text className={`text-xs font-semibold ${data.endTime === pill ? 'text-primary-foreground' : 'text-foreground'}`}>
                     {pill}

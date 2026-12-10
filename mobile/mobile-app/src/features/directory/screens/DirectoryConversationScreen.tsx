@@ -193,7 +193,7 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
                 }`}
               >
                 <View
-                  className={`rounded-3xl px-4 py-2.5 ${
+                  className={`rounded-3xl px-4 py-3 ${
                     isMe
                       ? 'rounded-br-md bg-primary'
                       : 'rounded-bl-md bg-card shadow-xs'
@@ -207,7 +207,7 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
                     {item.text}
                   </Text>
                 </View>
-                <View className="mt-1 flex-row items-center gap-1 px-1.5">
+                <View className="mt-1 flex-row items-center gap-1 px-2">
                   <Text className="text-2xs font-medium text-muted-foreground">
                     {item.createdAt ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                   </Text>

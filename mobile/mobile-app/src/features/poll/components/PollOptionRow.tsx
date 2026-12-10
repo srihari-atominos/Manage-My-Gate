@@ -37,7 +37,7 @@ export function PollOptionRow({
       accessibilityState={{ checked: isSelected, disabled: !isInteractive }}
       accessibilityLabel={`${text}, ${votesCount} votes, ${percentage} percent`}
       className={cn(
-        'relative min-h-touch justify-center overflow-hidden rounded-xl border px-3.5 py-3',
+        'relative min-h-touch justify-center overflow-hidden rounded-xl border px-4 py-3',
         isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card',
         disabled && !showResults ? 'opacity-60' : 'active:opacity-80',
       )}
@@ -51,7 +51,7 @@ export function PollOptionRow({
       )}
 
       <View className="relative z-10 flex-row items-center justify-between gap-3">
-        <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+        <View className="min-w-0 flex-1 flex-row items-center gap-3">
           {/* Radio / selection indicator */}
           {(!showResults || isSelected) &&
             (isSelected ? (
@@ -78,7 +78,7 @@ export function PollOptionRow({
                 <Text className="text-2xs font-bold text-primary-foreground">Your Vote</Text>
               </View>
             )}
-            <View className="flex-row items-baseline gap-1.5">
+            <View className="flex-row items-baseline gap-2">
               <Text className="text-sm font-bold text-foreground">{percentage}%</Text>
               <Text className="text-2xs font-medium text-muted-foreground">
                 ({votesCount} {votesCount === 1 ? 'vote' : 'votes'})

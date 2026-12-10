@@ -63,14 +63,15 @@ export function WalletTopUpModal({
             const isSelected = selectedAmount === amt;
             return (
               <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: !!isSelected }}
                 key={amt}
                 onPress={() => handlePresetSelect(amt)}
                 className={cn(
-                  'flex-1 py-2.5 rounded-xl border items-center justify-center active:opacity-80',
+                  'flex-1 py-3 rounded-xl border items-center justify-center active:opacity-80',
                   isSelected
                     ? 'border-primary bg-primary'
-                    : 'border-border bg-card'
-                )}
+                    : 'border-border bg-card', 'min-h-[44px]')}
               >
                 <Text
                   className={cn(

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Circle } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
 import { Text } from './text';
@@ -59,7 +59,7 @@ export function ActionGrid({
   }, [items, searchQuery]);
 
   return (
-    <View className={cn('mb-6 rounded-3xl bg-card p-4 shadow-sm', className)}>
+    <View className={cn('mb-6 rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
       {/* Optional Title Header, inside the panel */}
       {title ? (
         <View className="mb-4 flex-row items-center justify-between gap-3">
@@ -130,14 +130,14 @@ export function ActionGrid({
                     {item.badge ? (
                       <View
                         className={cn(
-                          'absolute -end-1.5 -top-1 z-10 min-w-[20px] items-center rounded-full border-2 border-card px-1.5 py-0.5',
+                          'absolute -end-1.5 -top-1 z-10 min-w-[20px] items-center rounded-full border-2 border-card px-2 py-0.5',
                           item.badgeColor || 'bg-primary'
                         )}
                       >
                         <Text
                           className={cn(
                             'text-micro font-bold',
-                            item.badgeColor ? 'text-white' : 'text-primary-foreground'
+                            item.badgeColor ? 'text-primary-foreground' : 'text-primary-foreground'
                           )}
                         >
                           {item.badge}

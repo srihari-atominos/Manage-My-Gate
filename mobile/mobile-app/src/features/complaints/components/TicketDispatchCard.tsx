@@ -47,7 +47,7 @@ export const TicketDispatchCard: React.FC<TicketDispatchCardProps> = ({
 
         {/* Location & specialty match */}
         <View className="gap-2 rounded-xl bg-muted p-3">
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Icon as={MapPin} size={14} className="shrink-0 text-muted-foreground" />
             <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground" numberOfLines={1}>
               {item.location?.flat || 'Unit'}
@@ -55,13 +55,13 @@ export const TicketDispatchCard: React.FC<TicketDispatchCardProps> = ({
             </Text>
           </View>
           <View className="flex-row items-center justify-between gap-2">
-            <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <View className="min-w-0 flex-1 flex-row items-center gap-2">
               <Icon as={User} size={14} className="shrink-0 text-muted-foreground" />
               <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
                 {item.residentName || 'Resident'}
               </Text>
             </View>
-            <View className="min-w-0 shrink flex-row items-center gap-1.5">
+            <View className="min-w-0 shrink flex-row items-center gap-2">
               <Icon as={Wrench} size={12} className="shrink-0 text-primary" />
               <Text className="shrink text-2xs font-bold text-primary-ink" numberOfLines={1}>
                 Needs {item.category || 'Specialist'}

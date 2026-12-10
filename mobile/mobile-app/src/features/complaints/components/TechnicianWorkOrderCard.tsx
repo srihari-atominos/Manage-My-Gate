@@ -76,7 +76,7 @@ export const TechnicianWorkOrderCard: React.FC<TechnicianWorkOrderCardProps> = (
 
         {/* Location & resident */}
         <View className="gap-2 rounded-xl bg-muted p-3">
-          <View className="flex-row items-start gap-1.5">
+          <View className="flex-row items-start gap-2">
             <Icon as={MapPin} size={14} className="mt-0.5 shrink-0 text-muted-foreground" />
             <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
               {item.location?.flat || 'Unit Location'}
@@ -160,7 +160,7 @@ export const TechnicianWorkOrderCard: React.FC<TechnicianWorkOrderCardProps> = (
         )}
 
         {isCompleted && (
-          <View className="flex-row items-center gap-2.5 rounded-xl bg-success-soft p-3">
+          <View className="flex-row items-center gap-3 rounded-xl bg-success-soft p-3">
             <Icon as={CheckCircle2} size={16} className="shrink-0 text-success" />
             <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
               Resolution Submitted • Waiting Resident Sign-Off

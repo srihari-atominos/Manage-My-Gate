@@ -2,13 +2,15 @@ import React from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Text } from '../ui/text';
-import FeatureIcon from '../ui/FeatureIcon';
+import { PremiumIconTile } from '../ui/PremiumIconTile';
 import { cn } from '../../lib/utils';
 import { PressableScale, enter } from '../../lib/theme/motion';
 import { useTheme } from '../../lib/theme/useTheme';
 
 export interface QuickActionCardProps {
   iconName: string;
+  /** Catalog hex color for the icon tile gradient. */
+  color?: string;
   label: string;
   subtitle?: string;
   onPress: () => void;
@@ -29,6 +31,7 @@ export interface QuickActionCardProps {
  */
 export const QuickActionCard: React.FC<QuickActionCardProps> = ({
   iconName,
+  color = '#FF8A24',
   label,
   subtitle,
   onPress,
@@ -48,16 +51,14 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
           accessibilityRole="button"
           accessibilityLabel={subtitle ? `${label} ${subtitle}` : label}>
           <View
-            className={cn('items-center justify-center gap-3 rounded-3xl px-3 py-5', tint || 'bg-primary/10')}
-            style={{ minHeight: 148 }}>
-            <View className="h-16 w-16 items-center justify-center rounded-full bg-card shadow-sm">
-              <FeatureIcon iconName={iconName} color={colors.primary} size={28} strokeWidth={2} />
-            </View>
+            className={cn('items-start justify-between rounded-3xl px-4 py-4 border border-border/40', tint || 'bg-primary/10')}
+            style={{ minHeight: 140 }}>
+            <PremiumIconTile iconName={iconName} color={color} />
             <Text
               numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.85}
-              className="w-full text-center text-base font-bold leading-5 text-foreground">
+              className="w-full text-left text-base font-bold leading-5 text-foreground mt-auto pt-3">
               {label}
             </Text>
           </View>
@@ -73,20 +74,9 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
         scaleTo={0.9}
         accessibilityRole="button"
         accessibilityLabel={subtitle ? `${label} ${subtitle}` : label}>
-        <View className="w-full items-center gap-2 py-1.5">
-          <View
-            className={cn(
-              'h-14 w-14 items-center justify-center rounded-full',
-              featured ? 'bg-primary shadow-cta' : 'bg-primary/10'
-            )}>
-            <FeatureIcon
-              iconName={iconName}
-              color={featured ? colors.onPrimary : colors.primary}
-              size={24}
-              strokeWidth={2}
-            />
-          </View>
-          <View className="min-h-[32px] w-full justify-start">
+        <View className="w-full items-center gap-1 px-0.5 py-2">
+          <PremiumIconTile iconName={iconName} color={color} />
+          <View className="min-h-[32px] w-full items-center justify-start">
             <Text
               numberOfLines={2}
               adjustsFontSizeToFit

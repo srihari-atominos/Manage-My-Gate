@@ -135,7 +135,7 @@ export function GuestQuantityStep({
               key={g.clientId || idx}
               className="p-3 rounded-xl bg-muted flex-row items-center justify-between"
             >
-              <View className="flex-row items-center gap-2.5 flex-1 me-2">
+              <View className="flex-row items-center gap-3 flex-1 me-2">
                 <UserCheck size={16} className="text-primary" />
                 <View className="flex-1">
                   <Text className="font-medium text-xs text-foreground">{g.name}</Text>
@@ -149,7 +149,7 @@ export function GuestQuantityStep({
 
               <TouchableOpacity
                 onPress={() => handleRemoveGuestRow(idx)}
-                className="p-1.5 rounded-lg bg-destructive/10 text-destructive"
+                className="p-2 rounded-lg bg-destructive/10 text-destructive min-h-[44px] min-w-[44px] justify-center items-center"
                 accessibilityRole="button"
                 accessibilityLabel={`Remove guest ${g.name}`}
               >
@@ -161,6 +161,7 @@ export function GuestQuantityStep({
           {/* Add Guest Form Inputs */}
           <View className="gap-2 pt-2 border-t border-border/40">
             <TextInput
+              accessibilityLabel={"Guest full name"}
               placeholder="Guest full name"
               value={newGuestName}
               onChangeText={setNewGuestName}
@@ -187,7 +188,7 @@ export function GuestQuantityStep({
                 variant="outline"
                 onPress={handleAddGuestRow}
                 disabled={!newGuestName.trim()}
-                className="px-3.5 flex-row items-center gap-1.5 self-end"
+                className="px-4 flex-row items-center gap-2 self-end"
               >
                 <Plus size={14} className="text-foreground" />
                 <Text className="text-xs font-semibold text-foreground">Add Guest</Text>
@@ -201,6 +202,7 @@ export function GuestQuantityStep({
       <View className="bg-card p-4 rounded-3xl gap-2 shadow-sm">
         <Text className="text-base font-bold text-foreground">Special Instructions / Notes</Text>
         <TextInput
+          accessibilityLabel={"Special Instructions / Notes"}
           placeholder="E.g., require audio setup, extra chairs, etc."
           value={notes}
           onChangeText={onNotesChange}

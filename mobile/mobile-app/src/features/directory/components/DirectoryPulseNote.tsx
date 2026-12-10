@@ -23,7 +23,7 @@ export const DirectoryPulseNote = ({
   return (
     <View className="my-2 rounded-2xl bg-primary/10 p-3">
       <View className="mb-1 flex-row items-center justify-between gap-2">
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <MessageSquareCode size={14} color={colors.primary} />
           <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
             {isMyNote ? 'MY COMMUNITY NOTE' : 'COMMUNITY NOTE'}

@@ -105,7 +105,7 @@ export const StaffPhotoPicker: React.FC<StaffPhotoPickerProps> = ({
   if (centered) {
     return (
       <View className="items-center">
-        <Pressable
+        <Pressable className="active:opacity-70"
           onPress={openCamera}
           disabled={disabled}
           accessibilityRole="button"
@@ -113,7 +113,7 @@ export const StaffPhotoPicker: React.FC<StaffPhotoPickerProps> = ({
         >
           <View className="h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-input bg-muted">
             {previewUri ? (
-              <Image source={{ uri: previewUri }} style={{ width: 96, height: 96 }} resizeMode="cover" />
+              <Image accessible accessibilityLabel="Staff photo preview" source={{ uri: previewUri }} style={{ width: 96, height: 96 }} resizeMode="cover" />
             ) : (
               <Icon as={Camera} size={28} className="text-muted-foreground" />
             )}
@@ -123,12 +123,12 @@ export const StaffPhotoPicker: React.FC<StaffPhotoPickerProps> = ({
           </View>
         </Pressable>
 
-        <Text className="mt-2.5 text-sm font-semibold text-foreground">
+        <Text className="mt-3 text-sm font-semibold text-foreground">
           {label || t('staff_photo', 'Staff photo')}
           <Text className="text-xs font-medium text-muted-foreground"> {t('optional', '(optional)')}</Text>
         </Text>
 
-        <View className="mt-1.5 flex-row flex-wrap items-center justify-center gap-x-5 gap-y-1">
+        <View className="mt-2 flex-row flex-wrap items-center justify-center gap-x-5 gap-y-1">
           <Pressable onPress={openCamera} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[32px] flex-row items-center gap-1 active:opacity-70">
             <Icon as={Camera} size={14} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
@@ -168,7 +168,7 @@ export const StaffPhotoPicker: React.FC<StaffPhotoPickerProps> = ({
         className="h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-dashed border-input bg-muted active:opacity-80"
       >
         {previewUri ? (
-          <Image source={{ uri: previewUri }} style={{ width: 80, height: 80 }} resizeMode="cover" />
+          <Image accessible accessibilityLabel="Staff photo preview" source={{ uri: previewUri }} style={{ width: 80, height: 80 }} resizeMode="cover" />
         ) : (
           <Icon as={Camera} size={28} className="text-muted-foreground" />
         )}

@@ -166,7 +166,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
         {serverError ? (
           <View
             accessibilityRole="alert"
-            className="mb-4 flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            className="mb-4 flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
           >
             <Icon as={AlertTriangle} size={16} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-foreground">{serverError}</Text>

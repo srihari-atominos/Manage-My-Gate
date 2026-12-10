@@ -71,7 +71,7 @@ function GlobalNetworkBanner() {
 
   return (
     <View
-      className={`flex-row items-center border-b px-4 pb-2.5 ${tone.surface}`}
+      className={`flex-row items-center border-b px-4 pb-3 ${tone.surface}`}
       style={{
         // Sit below the status bar / notch; screens drop their own top inset while this shows.
         paddingTop: Math.max(insets.top, 8) + 6,
@@ -80,7 +80,7 @@ function GlobalNetworkBanner() {
       accessibilityLiveRegion="polite"
     >
       <Icon size={18} color={tone.iconColor} />
-      <View className="ms-2.5 min-w-0 flex-1">
+      <View className="ms-3 min-w-0 flex-1">
         <Text className="text-xs font-bold text-foreground">{message}</Text>
         <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">{detail}</Text>
       </View>
@@ -89,7 +89,7 @@ function GlobalNetworkBanner() {
         disabled={checking}
         activeOpacity={0.7}
         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        className="ms-3 min-h-8 flex-row items-center justify-center rounded-lg border border-warning/20 bg-card px-2.5"
+        className="ms-3 min-h-8 flex-row items-center justify-center rounded-lg border border-warning/20 bg-card px-3"
         style={{ opacity: checking ? 0.65 : 1 }}
         accessibilityRole="button"
         accessibilityLabel="Check connection"

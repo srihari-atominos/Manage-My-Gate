@@ -127,7 +127,34 @@ const App = () => {
 
   return (
     <>
-      <Toaster position="top-right" reverseOrder={false} />
+      <Toaster
+        position="top-right"
+        reverseOrder={false}
+        gutter={8}
+        toastOptions={{
+          duration: 3500,
+          style: {
+            fontSize: '12.5px',
+            fontWeight: 600,
+            lineHeight: 1.35,
+            padding: '8px 12px',
+            borderRadius: '14px',
+            maxWidth: '300px',
+            background: 'rgba(15, 28, 54, 0.86)',
+            color: '#f8fafc',
+            border: '1px solid rgba(148, 197, 255, 0.22)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+            boxShadow: '0 12px 28px -10px rgba(0, 0, 0, 0.45)',
+          },
+          success: {
+            iconTheme: { primary: '#3ee0a1', secondary: '#0d1b35' },
+          },
+          error: {
+            iconTheme: { primary: '#ff7c86', secondary: '#0d1b35' },
+          },
+        }}
+      />
       <BrowserRouter>
         <Suspense fallback={<AppLoader variant="fullscreen" />}>
           <Routes>
@@ -176,7 +203,12 @@ const App = () => {
               name="Login Create Org Page"
               element={<Register />}
             />
-            <Route exact path="/start" name="Get Started Page" element={<Navigate to="/login" replace />} />
+            <Route
+              exact
+              path="/start"
+              name="Get Started Page"
+              element={<Navigate to="/login" replace />}
+            />
             <Route exact path="/invite/:token" name="Invite Handler" element={<InviteHandler />} />
             <Route exact path="/invite" name="Invite Handler" element={<InviteHandler />} />
             <Route

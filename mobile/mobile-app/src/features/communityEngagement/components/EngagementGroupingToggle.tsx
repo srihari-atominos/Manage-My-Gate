@@ -54,7 +54,7 @@ export const EngagementGroupingToggle: React.FC<EngagementGroupingToggleProps> =
                 scaleTo={0.95}
                 onPress={() => onModeChange(item.id)}
                 className={cn(
-                  'min-h-touch flex-row items-center justify-center gap-1.5 rounded-full px-2',
+                  'min-h-touch flex-row items-center justify-center gap-2 rounded-full px-2',
                   isSelected ? 'bg-primary' : 'bg-card shadow-xs'
                 )}
                 accessibilityRole="button"
@@ -77,7 +77,7 @@ export const EngagementGroupingToggle: React.FC<EngagementGroupingToggleProps> =
                 </Text>
                 <View
                   className={cn(
-                    'min-w-[20px] items-center justify-center rounded-full px-1.5 py-0.5',
+                    'min-w-[20px] items-center justify-center rounded-full px-2 py-0.5',
                     isSelected ? 'bg-primary-foreground/10' : 'bg-muted'
                   )}
                 >

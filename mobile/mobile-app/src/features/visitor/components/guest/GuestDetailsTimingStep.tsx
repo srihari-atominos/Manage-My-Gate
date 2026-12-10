@@ -144,14 +144,14 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
       </View>
 
       {/* Card 2: Visit Schedule (3-Column Side-by-Side Grid with Generous Spacing) */}
-      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3.5 shadow-xs">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <View className="flex-row items-center justify-between mb-1">
           <Text className="text-sm font-bold text-foreground">
             {t('visit_schedule', '2. Visit Schedule')}
           </Text>
           <PressableScale
             onPress={() => setDatePickerOpen(true)}
-            className="flex-row items-center gap-1.5 bg-primary/10 border border-primary/25 px-3 py-1.5 rounded-xl active:bg-primary/20"
+            className="flex-row items-center gap-2 bg-primary/10 border border-primary/25 px-3 py-2 rounded-xl active:bg-primary/20 min-h-[44px]"
             accessibilityRole="button"
             accessibilityLabel={t('select_visit_date', 'Select visit date')}
           >
@@ -172,7 +172,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
                 accessibilityState={{ selected: isSelected }}
                 key={slot.id}
                 onPress={() => onScheduleChange({ ...schedule, timeSlot: slot.id as any })}
-                className={`w-[31.5%] min-h-[70px] py-2.5 px-1 rounded-xl border items-center justify-center gap-1 ${
+                className={`w-[31.5%] min-h-[70px] py-3 px-1 rounded-xl border items-center justify-center gap-1 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/20 border-border active:bg-muted/40'
@@ -202,7 +202,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
         </View>
 
         {selectedSlot === 'CUSTOM' ? (
-          <View className="mt-2.5 p-3.5 bg-muted/40 border border-border rounded-xl gap-3">
+          <View className="mt-3 p-4 bg-muted/40 border border-border rounded-xl gap-3">
             <Text className="text-xs font-semibold text-foreground">Custom Arrival Window</Text>
             <DatePicker
               label="Visit Date"
@@ -238,7 +238,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
           </Text>
 
           {/* Entry Mode Chips */}
-          <View className="flex-row gap-2.5">
+          <View className="flex-row gap-3">
             {[
               { id: 'SINGLE', label: 'Single Entry', desc: '1 checkout', icon: ShieldCheck },
               { id: 'MULTIPLE', label: 'Multi-Entry', desc: 'Multiple visits', icon: Repeat },
@@ -256,7 +256,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
                       entryMode: mode.id as any,
                     })
                   }
-                  className={`flex-1 min-h-[56px] p-2.5 tablet:p-3 rounded-xl border flex-row items-center justify-center gap-2 tablet:gap-2.5 ${
+                  className={`flex-1 min-h-[56px] p-3 tablet:p-3 rounded-xl border flex-row items-center justify-center gap-2 tablet:gap-3 ${
                     isSelected ? 'bg-primary/10 border-primary' : 'bg-muted/30 border-border'
                   }`}
                 >

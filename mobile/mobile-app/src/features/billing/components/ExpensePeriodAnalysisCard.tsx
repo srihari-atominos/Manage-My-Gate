@@ -79,7 +79,7 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
   const displayTitle = period === 'ALL_TIME' ? 'Category Spending' : `${periodLabel} Spending`;
 
   return (
-    <Card className="rounded-2xl bg-card p-4 shadow-xs">
+    <Card className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {/* Header Row: Whole card header is clickable */}
       <Pressable
         onPress={() => setExpanded(!expanded)}
@@ -104,7 +104,7 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
           </View>
         </View>
 
-        <View className="flex-row items-center gap-1.5 shrink-0">
+        <View className="flex-row items-center gap-2 shrink-0">
           {hasComparison && (
             <View
               className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${
@@ -160,9 +160,9 @@ export const ExpensePeriodAnalysisCard: React.FC<ExpensePeriodAnalysisCardProps>
             {categories.map((item, index) => {
               const colorClass = categoryColors[index % categoryColors.length];
               return (
-                <View key={item.category} className="gap-1.5">
+                <View key={item.category} className="gap-2">
                   <View className="flex-row items-center justify-between gap-2">
-                    <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
+                    <View className="flex-row items-center gap-2 flex-1 min-w-0">
                       <View className={`size-2.5 rounded-full ${colorClass} shrink-0`} />
                       <Text
                         numberOfLines={1}

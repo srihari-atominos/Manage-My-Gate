@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Building2, Plus } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
 import { ConfirmHero, DetailRow, DetailWell, DialogSurface, OptionRow, OverlayHeader, Panel } from './SwitcherPrimitives';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -147,7 +147,7 @@ export const OrgSwitchModal: React.FC<OrgSwitchModalProps> = ({
               ) : null}
             </DetailWell>
 
-            <View className="gap-2.5">
+            <View className="gap-3">
               <Button onPress={handleConfirmSwitch} loading={isSwitching}>
                 <Text>{t('yes_switch', 'Yes, Switch')}</Text>
               </Button>

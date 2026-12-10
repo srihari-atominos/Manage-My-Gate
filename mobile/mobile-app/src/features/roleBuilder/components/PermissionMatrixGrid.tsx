@@ -501,8 +501,8 @@ const PermissionMatrixGrid = ({
             key={category}
             className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
             {/* Category Header */}
-            <View className="flex-row items-center justify-between gap-2 border-b border-border/60 px-3.5 py-3">
-              <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+            <View className="flex-row items-center justify-between gap-2 border-b border-border/60 px-4 py-3">
+              <View className="min-w-0 flex-1 flex-row items-center gap-3">
                 <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                   <Icon as={CategoryIcon} size={18} className="text-primary" />
                 </View>
@@ -541,10 +541,12 @@ const PermissionMatrixGrid = ({
 
                 return (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: !!isChecked }}
                     key={permValue}
                     onPress={() => onTogglePermission(permValue, !isChecked)}
                     activeOpacity={0.7}
-                    className={`min-h-[52px] flex-row items-center px-3.5 py-2.5 ${
+                    className={`min-h-[52px] flex-row items-center px-4 py-3 ${
                       idx > 0 ? 'border-t border-border/60' : ''
                     } ${isChecked ? 'bg-secondary' : ''}`}>
                     <View className="me-3">

@@ -1,5 +1,5 @@
 import '@/src/utils/passiveEventHelper';
-﻿import '@/src/utils/consoleFilter';
+import '@/src/utils/consoleFilter';
 import '@/src/utils/cryptoPolyfill';
 import '@/global.css';
 import React, { useEffect, useMemo, useRef } from 'react';
@@ -12,7 +12,8 @@ if (!__DEV__) {
 }
 
 import { PortalHost } from '@rn-primitives/portal';
-import { Stack, useSegments, useRouter, useGlobalSearchParams, useRootNavigationState, usePathname } from 'expo-router';
+import { Stack, useSegments, useGlobalSearchParams, useRootNavigationState, usePathname } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 import { Provider, useDispatch, useSelector } from 'react-redux';
@@ -71,7 +72,6 @@ import { useGlobalAppSocket } from '@/src/hooks/useGlobalAppSocket';
 import { getDeferredHandoffContext } from '@/src/features/auth/services/deferredDeepLinkService';
 import { GlobalNotificationPresenter } from '@/components/feedback/GlobalNotificationPresenter';
 import { AnimatedSplash } from '@/components/feedback/AnimatedSplash';
-import { SignInSplash } from '@/components/feedback/SignInSplash';
 import { ForceUpdateGate } from '@/components/feedback/ForceUpdateGate';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { NetworkRecoveryProvider } from '@/src/features/network/NetworkRecoveryProvider';
@@ -327,7 +327,6 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
       <ForceUpdateGate />
       <GlobalNotificationPresenter />
       <PortalHost />
-      <SignInSplash />
       <AnimatedSplash />
     </>
   );

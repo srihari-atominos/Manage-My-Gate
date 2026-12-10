@@ -183,7 +183,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   return (
     <View className={cn('w-full', containerClassName)}>
       {Boolean(label) && (
-        <View className="mb-1.5 flex-row items-center justify-between gap-2">
+        <View className="mb-2 flex-row items-center justify-between gap-2">
           <Text className={cn('min-w-0 flex-1 text-xs font-semibold text-foreground', labelClassName)}>
             {label}
             {required && !label?.includes('*') && (
@@ -231,7 +231,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           onPress={() => setIsPickerVisible(true)}
           disabled={!editable}
           className={cn(
-            'min-h-touch flex-row items-center gap-1 border-e me-2.5 pe-2.5',
+            'min-h-touch flex-row items-center gap-1 border-e me-3 pe-3',
             isNavy ? 'border-white/20' : 'border-border',
             dividerClassName,
             !editable && 'opacity-80'
@@ -322,7 +322,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
 
       {Boolean(error) && (
         <View
-          className={cn('mt-1.5 ms-0.5 flex-row items-center gap-1.5', feedbackContainerClassName)}
+          className={cn('mt-2 ms-0.5 flex-row items-center gap-2', feedbackContainerClassName)}
           accessibilityRole="alert"
         >
           {!isGlass && <AlertCircle size={14} color={colors.danger} />}
@@ -331,7 +331,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       )}
 
       {!error && isIncomplete && (
-        <View className={cn('mt-1.5 ms-0.5 flex-row items-center gap-1', helperContainerClassName)}>
+        <View className={cn('mt-2 ms-0.5 flex-row items-center gap-1', helperContainerClassName)}>
           <Text className={cn('text-xs font-medium text-warning', helperClassName)}>
             Enter {Math.max(0, maxDigits - currentLength)} more digit{Math.max(0, maxDigits - currentLength) !== 1 ? 's' : ''} to complete.
           </Text>
@@ -339,13 +339,13 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       )}
 
       {!error && isInvalid && (
-        <Text className="mt-1.5 ms-0.5 text-xs font-medium text-warning">
+        <Text className="mt-2 ms-0.5 text-xs font-medium text-warning">
           Check this number for {selectedCountry.name}.
         </Text>
       )}
 
       {!error && !isIncomplete && !isInvalid && Boolean(helperText) && (
-        <Text className="mt-1.5 ms-0.5 text-xs font-medium text-muted-foreground">{helperText}</Text>
+        <Text className="mt-2 ms-0.5 text-xs font-medium text-muted-foreground">{helperText}</Text>
       )}
 
       {/* Country Selection: full-screen list so every country is reachable on a phone */}
@@ -377,9 +377,10 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
             </TouchableOpacity>
           </View>
 
-          <View className="mx-5 mb-3 min-h-[48px] flex-row items-center gap-2.5 rounded-full bg-muted px-4">
+          <View className="mx-5 mb-3 min-h-[48px] flex-row items-center gap-3 rounded-full bg-muted px-4">
             <Search size={20} color={colors.mutedForeground} />
             <RNTextInput
+              accessibilityLabel={translateText('Search country or code...')}
               className="h-full min-w-0 flex-1 p-0 text-sm font-medium text-foreground"
               style={{ outlineStyle: 'none', includeFontPadding: false, textAlignVertical: 'center' } as any}
               placeholder={translateText('Search country or code...')}

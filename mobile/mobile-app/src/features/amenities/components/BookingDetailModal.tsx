@@ -71,7 +71,7 @@ export function BookingDetailModal({
         </View>
 
         {/* Complete Information Section */}
-        <View className="bg-muted p-3.5 rounded-2xl mb-4">
+        <View className="bg-muted p-4 rounded-2xl mb-4">
           <DetailRow
             label={t('resident_name', 'Resident Name')}
             value={residentName}

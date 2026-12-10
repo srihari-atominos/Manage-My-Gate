@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, ScrollView, FlatList, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
@@ -181,7 +181,7 @@ export const StaffDirectoryScreen: React.FC = () => {
       title={t('staff_dir_title', 'Staff Directory')}
       subtitle={t('staff_dir_subtitle', 'Community Staff Registry')}
       headerRight={
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           {hasManagePermission && (
             <Button
               size="sm"
@@ -223,7 +223,7 @@ export const StaffDirectoryScreen: React.FC = () => {
       />
 
       {/* Horizontal Quick Department Filter Chips */}
-      <View className="px-4 py-1.5">
+      <View className="px-4 py-2">
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -250,7 +250,7 @@ export const StaffDirectoryScreen: React.FC = () => {
 
       {/* Metrics Row: Total Staff, On-Site, Active, Vendors */}
       <EnterView index={1} className="flex-row items-stretch gap-2 px-4 py-2">
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
           <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1}>
             {metrics.total}
           </Text>
@@ -258,7 +258,7 @@ export const StaffDirectoryScreen: React.FC = () => {
             {t('staff_dir_total', 'Total Staff')}
           </Text>
         </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
           <Text className="text-xl font-extrabold tracking-tight text-success" numberOfLines={1}>
             {onSiteCount}
           </Text>
@@ -266,7 +266,7 @@ export const StaffDirectoryScreen: React.FC = () => {
             {t('staff_dir_on_site', 'On-Site')}
           </Text>
         </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
           <Text className="text-xl font-extrabold tracking-tight text-info" numberOfLines={1}>
             {metrics.active}
           </Text>
@@ -274,7 +274,7 @@ export const StaffDirectoryScreen: React.FC = () => {
             {t('staff_dir_active', 'Active')}
           </Text>
         </View>
-        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+        <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
           <Text className="text-xl font-extrabold tracking-tight text-warning" numberOfLines={1}>
             {metrics.vendor}
           </Text>
@@ -308,7 +308,7 @@ export const StaffDirectoryScreen: React.FC = () => {
           error ? (
             <View
               accessibilityRole="alert"
-              className="mb-3 flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft py-1 pl-3.5 pr-1"
+              className="mb-3 flex-row items-center gap-2 rounded-xl border border-danger/20 bg-danger-soft py-1 pl-4 pr-1"
             >
               <Text className="min-w-0 flex-1 text-xs font-medium text-danger">{error}</Text>
               <Button variant="link" size="sm" onPress={clearError} accessibilityLabel="Dismiss error" textClassName="text-danger">
@@ -321,7 +321,7 @@ export const StaffDirectoryScreen: React.FC = () => {
           isLoading ? (
             <SkeletonLoader count={4} />
           ) : (
-            <View className="rounded-3xl bg-card p-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <EmptyState
               title={t('staff_dir_empty_title', 'No Staff Members Found')}
               description={

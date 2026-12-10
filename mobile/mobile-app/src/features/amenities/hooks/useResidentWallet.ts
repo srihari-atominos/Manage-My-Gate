@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { RootState, AppDispatch } from '../../../store/store';
 import { fetchWalletThunk, clearWalletStatus } from '../../wallet/store/walletSlice';
 import { fetchMyBookingsThunk, cancelBookingThunk, AmenityBooking } from '../store/amenityBookingSlice';

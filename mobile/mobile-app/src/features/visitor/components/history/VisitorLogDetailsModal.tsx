@@ -231,7 +231,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title={t('visitor_pass_details', 'Visitor Pass Details')}>
       <View className="gap-4 pb-6">
             {/* Status Header */}
-            <View className="flex-row items-center justify-between bg-card border border-border p-3.5 rounded-2xl">
+            <View className="flex-row items-center justify-between bg-card border border-border/60 p-4 rounded-2xl shadow-xs">
               <View className="gap-1">
                 <StatusBadge label={pass.status} variant={statusVariant} dot />
                 <View className="mt-0.5">
@@ -242,12 +242,12 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
             </View>
 
             {/* Share Pass & QR Code Action Controls */}
-            <View className="gap-2.5">
+            <View className="gap-3">
               {/* Primary Action: Share Visitor Pass */}
               <Button
                 onPress={handleShareBarcodeToWhatsApp}
                 disabled={sharingImage}
-                className="w-full h-12 rounded-xl bg-primary active:opacity-90 flex-row items-center justify-center gap-2.5 shadow-sm"
+                className="w-full h-12 rounded-xl bg-primary active:opacity-90 flex-row items-center justify-center gap-3 shadow-sm"
                 accessibilityLabel="Share Visitor Pass"
               >
                 {sharingImage ? (
@@ -285,7 +285,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                 <Button
                   variant="outline"
                   onPress={() => setShowQR(!showQR)}
-                  className="flex-1 h-10 px-3.5 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1.5"
+                  className="flex-1 h-10 px-4 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-2"
                 >
                   <QrCode size={15} className="text-foreground" />
                   <Text className="font-bold text-foreground text-xs">

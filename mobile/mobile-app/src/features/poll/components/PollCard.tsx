@@ -127,7 +127,7 @@ export function PollCard({
 
       {/* Footer Details & Action CTA Row */}
       <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-        <View className="flex-row flex-wrap items-center gap-1.5">
+        <View className="flex-row flex-wrap items-center gap-2">
           {helpfulCount > 0 && (
             <View className="flex-row items-center rounded-full bg-muted px-2 py-1">
               <Text className="text-2xs font-semibold text-foreground">

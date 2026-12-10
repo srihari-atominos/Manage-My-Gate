@@ -52,8 +52,8 @@
 
   /* ── Layout ─────────────────────────────────────────────────────────── */
   .view-container {
-    padding: 24px 32px;
-    max-width: 1400px;
+    padding: 1.125rem 1.25rem;
+    max-width: 82rem;
     margin: 0 auto;
   }
 
@@ -64,8 +64,8 @@
   .dashboard-grid {
     display: grid;
     grid-template-columns: 1fr 1.25fr;
-    gap: 32px;
-    margin-top: 16px;
+    gap: 1rem;
+    margin-top: 0.75rem;
 
     @media (max-width: 992px) {
       grid-template-columns: 1fr;
@@ -74,12 +74,14 @@
 
   /* ── Cards ───────────────────────────────────────────────────────────── */
   .card {
-    background: var(--surface-card);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--border-light);
-    padding: 28px;
-    transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease, width 0.3s ease, height 0.3s ease, max-height 0.3s ease;
+    background: var(--nahom-glass-bg, var(--surface-card));
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    border-radius: var(--nahom-radius-md, var(--radius-md));
+    box-shadow: var(--nahom-glass-shadow, var(--shadow-sm));
+    border: 1px solid var(--nahom-glass-border, var(--border-light));
+    padding: 1rem 1.125rem;
+    transition: color 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
     text-align: start;
   }
 

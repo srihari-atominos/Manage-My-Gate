@@ -1,0 +1,24 @@
+# Discover Amenities: search filters the list and a result opens its detail page.
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 60000
+- tapOn: "View All"
+- extendedWaitUntil:
+    visible: "All Features"
+    timeout: 5000
+- tapOn: "Discover Amenities|Discover"
+- extendedWaitUntil:
+    visible: "Book community facilities and track slots"
+    timeout: 5000
+- takeScreenshot: amenities_list
+- tapOn: "Search amenities, clubhouse, pool..."
+- inputText: "zzzz-no-such-facility"
+- hideKeyboard
+- assertNotVisible: "Something went wrong"
+- takeScreenshot: amenities_no_results
+- eraseText: 30
+- assertNotVisible: "Something went wrong"
+- takeScreenshot: amenities_cleared

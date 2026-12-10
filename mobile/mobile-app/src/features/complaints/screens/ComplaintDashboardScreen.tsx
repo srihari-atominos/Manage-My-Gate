@@ -1,6 +1,6 @@
 import React, { useEffect, useCallback, useMemo, useState } from 'react';
 import { View, ScrollView, RefreshControl, Alert, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
@@ -370,7 +370,7 @@ export function ComplaintDashboardScreen() {
 
         {/* Facility Maintenance Outages & Notices Panel */}
         {maintenanceNotices.length > 0 ? (
-          <EnterView index={4} className="rounded-3xl bg-card p-4 shadow-sm">
+          <EnterView index={4} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="mb-1 flex-row items-center gap-2">
               <View className="h-2 w-2 rounded-full bg-warning" />
               <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground">
@@ -437,7 +437,7 @@ export function ComplaintDashboardScreen() {
 
           {/* Strict 3-Item Limit for Dashboard Activity Previews */}
           {filteredComplaints.length === 0 ? (
-            <View className="rounded-3xl bg-card p-4 shadow-sm">
+            <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
               <EmptyState
                 icon={Wrench}
                 title={t('no_recent_tickets', 'No Active Tickets')}

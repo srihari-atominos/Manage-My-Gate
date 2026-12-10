@@ -2,7 +2,8 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import { View, ScrollView, Alert, Pressable, Platform, Image as RNImage, KeyboardAvoidingView, Keyboard } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import * as ImagePicker from 'expo-image-picker';
@@ -502,13 +503,13 @@ export function ResidentRaiseTicketScreen() {
               {t('ticket_assigned_desc', 'Your request has been logged and assigned to the maintenance team.')}
             </Text>
 
-            <View className="mb-6 rounded-full bg-primary/10 px-4 py-1.5">
+            <View className="mb-6 rounded-full bg-primary/10 px-4 py-2">
               <Text className="text-xs font-bold text-primary-ink">
                 {`${t('ticket_id', 'Ticket ID')}: #${submittedTicket.complaintNumber || 'TKT-10098'}`}
               </Text>
             </View>
 
-            <EnterView index={1} className="mb-6 w-full rounded-3xl bg-card px-4 py-1 shadow-sm">
+            <EnterView index={1} className="mb-6 w-full rounded-3xl bg-card border border-border/60 px-4 py-1 shadow-sm">
               <View className="flex-row items-center justify-between gap-3 border-b border-border/60 py-3">
                 <Text className="text-xs font-medium text-muted-foreground">{t('category', 'Category')}</Text>
                 <Text className="min-w-0 flex-1 text-right text-sm font-semibold text-foreground" numberOfLines={1}>
@@ -599,7 +600,7 @@ export function ResidentRaiseTicketScreen() {
 
           {/* STEP 1: ISSUE CATEGORY & SUBJECT */}
           {step === 1 && (
-            <EnterView key="step-1" className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+            <EnterView key="step-1" className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
               <View>
                 <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">Issue Information</Text>
                 <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Select category and describe your maintenance issue.</Text>
@@ -635,7 +636,7 @@ export function ResidentRaiseTicketScreen() {
                 {/* SUGGESTED ISSUE CHIPS BELOW INPUT */}
                 {activeSuggestedIssues.length > 0 && (
                   <View className="mt-2 rounded-2xl bg-muted p-3">
-                    <View className="mb-2.5 flex-row items-center gap-1.5">
+                    <View className="mb-3 flex-row items-center gap-2">
                       <Icon as={Sparkles} size={14} className="text-primary" />
                       <Text className="min-w-0 flex-1 text-2xs font-bold uppercase tracking-wider text-muted-foreground">
                         Suggested Common Issues ({category})
@@ -684,7 +685,7 @@ export function ResidentRaiseTicketScreen() {
 
           {/* STEP 2: EVIDENCE & VISIT SCHEDULE */}
           {step === 2 && (
-            <EnterView key="step-2" className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+            <EnterView key="step-2" className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
               <View>
                 <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">{'Evidence & Preferred Schedule'}</Text>
                 <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Attach photos and select your preferred visit time window.</Text>
@@ -696,7 +697,7 @@ export function ResidentRaiseTicketScreen() {
                   ISSUE PHOTOS / EVIDENCE ({attachments.length}/5)
                 </Text>
 
-                <View className="mb-3 flex-row gap-2.5">
+                <View className="mb-3 flex-row gap-3">
                   <Button variant="secondary" leftIcon={Camera} onPress={handleTakePhoto} className="min-w-0 flex-1 px-3" numberOfLines={1}>
                     Take Photo
                   </Button>
@@ -708,10 +709,10 @@ export function ResidentRaiseTicketScreen() {
 
                 {/* ATTACHMENT PHOTO THUMBNAILS */}
                 {attachments.length > 0 && (
-                  <View className="flex-row flex-wrap gap-2.5">
+                  <View className="flex-row flex-wrap gap-3">
                     {attachments.map((item, index) => (
                       <View key={index} className="relative h-20 w-20 overflow-hidden rounded-2xl bg-muted">
-                        <RNImage source={{ uri: item.uri }} className="h-full w-full object-cover" />
+                        <RNImage accessible accessibilityLabel="Attached photo" source={{ uri: item.uri }} className="h-full w-full object-cover" />
                         <Pressable
                           onPress={() => handleRemovePhoto(index)}
                           accessibilityRole="button"
@@ -728,7 +729,7 @@ export function ResidentRaiseTicketScreen() {
               </View>
 
               {/* Preferred Visit Scheduling */}
-              <View className="gap-3.5 border-t border-border/60 pt-4">
+              <View className="gap-4 border-t border-border/60 pt-4">
                 <DatePicker
                   label="Preferred Visit Date (Optional)"
                   value={preferredVisitDate}
@@ -752,7 +753,7 @@ export function ResidentRaiseTicketScreen() {
           {/* STEP 3: URGENCY & REVIEW SUMMARY */}
           {step === 3 && (
             <View className="gap-4">
-              <EnterView key="step-3" className="gap-4 rounded-3xl bg-card p-4 shadow-sm">
+              <EnterView key="step-3" className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
                 <View>
                   <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">{'Set Urgency & Review'}</Text>
                   <Text className="mt-0.5 text-xs font-medium text-muted-foreground">Select priority level for SLA response timeline.</Text>
@@ -804,7 +805,7 @@ export function ResidentRaiseTicketScreen() {
                 <View className="gap-2 border-t border-border/60 pt-4">
                   <Text className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Ticket Summary Review</Text>
 
-                  <View className="gap-2.5 rounded-2xl bg-muted p-3.5">
+                  <View className="gap-3 rounded-2xl bg-muted p-4">
                     <View className="flex-row items-center justify-between gap-3">
                       <Text className="text-xs font-medium text-muted-foreground">Category:</Text>
                       <Text className="min-w-0 flex-1 text-right text-xs font-bold text-foreground" numberOfLines={1}>{category === 'Others' ? customCategory : category}</Text>
@@ -823,7 +824,7 @@ export function ResidentRaiseTicketScreen() {
 
               {/* DUPLICATE TICKET WARNING CARD */}
               {showDuplicateWarning && (
-                <EnterView accessibilityRole="alert" className="gap-2.5 rounded-3xl bg-warning-soft p-4">
+                <EnterView accessibilityRole="alert" className="gap-3 rounded-3xl bg-warning-soft p-4">
                   <View className="flex-row items-center gap-2">
                     <Icon as={AlertTriangle} size={18} className="text-warning" />
                     <Text className="min-w-0 flex-1 text-sm font-bold text-foreground">

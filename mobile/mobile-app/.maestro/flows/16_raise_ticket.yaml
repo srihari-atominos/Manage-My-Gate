@@ -1,0 +1,37 @@
+# Raise Ticket wizard: validation, step navigation, back. Stops before "Submit Ticket" so no real ticket is created.
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 60000
+- tapOn: "View All"
+- extendedWaitUntil:
+    visible: "All Features"
+    timeout: 5000
+- tapOn: "Raise Ticket|Raise Complaint Ticket"
+- extendedWaitUntil:
+    visible: "Step 1 of 3.*"
+    timeout: 5000
+- takeScreenshot: ticket_step1
+# Empty title must be rejected
+- tapOn: "Continue"
+- assertVisible: "Please enter an Issue Title / Subject."
+- tapOn: "OK"
+- tapOn: "e.g. Water leak under kitchen sink"
+- inputText: "Maestro test - water leak"
+- hideKeyboard
+- tapOn: "Continue"
+- assertVisible: "Step 2 of 3.*"
+- takeScreenshot: ticket_step2
+- tapOn: "Continue"
+- assertVisible: "Step 3 of 3.*"
+- assertVisible: "Ticket Summary Review"
+- assertVisible: "Submit Ticket"
+- takeScreenshot: ticket_step3
+# Back works through every step
+- tapOn: "Back"
+- assertVisible: "Step 2 of 3.*"
+- tapOn: "Back"
+- assertVisible: "Step 1 of 3.*"
+- assertVisible: "Maestro test - water leak"

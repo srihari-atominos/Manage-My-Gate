@@ -134,7 +134,7 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
         {error ? (
           <View
               accessibilityRole="alert"
-              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+              className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
             <AlertCircle size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
@@ -151,25 +151,29 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
         </View>
 
         {/* Audience preset cards */}
-        <View className="gap-2.5">
+        <View className="gap-3">
           {AUDIENCE_PRESETS.map((preset) => {
             const IconComp = preset.icon;
             const isSelected = targetType === preset.type;
 
             return (
               <TouchableOpacity
+                accessibilityState={{ selected: !!isSelected }}
                 key={preset.type}
                 onPress={() => onChangeField('targetType', preset.type)}
                 activeOpacity={0.7}
                 className={cn(
-                  'flex-row items-center bg-card border rounded-2xl p-3.5 gap-3',
+                  'flex-row items-center bg-card border rounded-2xl p-4 gap-3',
                   isSelected
-                    ? 'border-primary bg-primary/5 shadow-xs'
+                    ? 'border-primary shadow-xs'
                     : 'border-border active:bg-muted/40'
                 )}
                 accessibilityRole="button"
                 accessibilityLabel={`Audience ${preset.label}`}
               >
+                {isSelected && (
+                  <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/5" />
+                )}
                 <View
                   className={cn(
                     'w-10 h-10 rounded-xl items-center justify-center shrink-0',

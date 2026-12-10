@@ -181,7 +181,7 @@ export function ReservationPaymentSection({
         ) : null}
 
         {payments.length > 0 ? (
-          <View className="mt-2 pt-2 border-t border-border/50 gap-1.5">
+          <View className="mt-2 pt-2 border-t border-border/50 gap-2">
             <Text variant="muted" className="text-xs font-semibold text-foreground">
               {t('amenity_payment_history', 'Payments')}
             </Text>

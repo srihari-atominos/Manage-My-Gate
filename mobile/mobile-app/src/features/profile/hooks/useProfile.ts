@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 
 export interface EmergencyContact {
   name: string;

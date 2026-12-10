@@ -50,7 +50,7 @@ export const EmptyState = ({
         {translateText(title)}
       </Text>
       {description && (
-        <Text className="mt-1.5 max-w-xs text-center text-sm font-medium text-muted-foreground">
+        <Text className="mt-2 max-w-xs text-center text-sm font-medium text-muted-foreground">
           {translateText(description)}
         </Text>
       )}

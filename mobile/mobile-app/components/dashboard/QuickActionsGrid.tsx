@@ -91,34 +91,17 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
         </Button>
       </View>
 
-      {/* The two lead actions are large tiles; the rest follow in the compact grid */}
-      <View className="flex-row gap-3">
-        {displayFeatures.slice(0, 2).map((tile, index) => {
-          const meta = ALL_AVAILABLE_FEATURES.find((f) => f.id === tile.id);
-          return (
-            <QuickActionCard
-              key={tile.id}
-              size="large"
-              tint={index === 0 ? 'bg-primary/10' : 'bg-success-soft'}
-              index={index}
-              iconName={meta?.iconName || tile.iconName}
-              label={translateText(tFeatureName(tile.id, meta?.name || tile.name))}
-              subtitle={translateText(tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle))}
-              onPress={() => onTilePress && onTilePress(tile.id)}
-            />
-          );
-        })}
-      </View>
-
-      {displayFeatures.length > 2 ? (
+      {/* Every quick action is the same compact tile as All Features */}
+      {displayFeatures.length > 0 ? (
         <AdaptiveGrid columns={columns} gap={8}>
-          {displayFeatures.slice(2).map((tile, index) => {
+          {displayFeatures.map((tile, index) => {
             const meta = ALL_AVAILABLE_FEATURES.find((f) => f.id === tile.id);
             return (
               <QuickActionCard
                 key={tile.id}
-                index={index + 2}
+                index={index}
                 iconName={meta?.iconName || tile.iconName}
+                color={meta?.colorIcon || tile.colorIcon}
                 label={translateText(tFeatureName(tile.id, meta?.name || tile.name))}
                 subtitle={translateText(tFeatureSubtitle(tile.id, meta?.subtitle || tile.subtitle))}
                 onPress={() => onTilePress && onTilePress(tile.id)}

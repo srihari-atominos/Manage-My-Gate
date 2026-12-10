@@ -40,7 +40,7 @@ const OptimizedDataGridComponent = <T extends any>({
 }: OptimizedDataGridProps<T>) => {
   const { colors } = useTheme();
   const renderHeader = () => (
-    <View className="flex-row border-b border-border/60 px-4 pb-2.5 pt-4">
+    <View className="flex-row border-b border-border/60 px-4 pb-3 pt-4">
       {columns.map((col) => (
         <View
           key={col.key}

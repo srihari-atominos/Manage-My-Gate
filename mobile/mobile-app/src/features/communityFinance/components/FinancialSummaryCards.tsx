@@ -26,7 +26,7 @@ interface FinancialSummaryCardsProps {
   onOpenSimulator?: () => void;
 }
 
-const TILE_CLASS = 'min-h-[124px] rounded-2xl bg-card p-4 shadow-xs';
+const TILE_CLASS = 'min-h-[124px] rounded-2xl bg-card border border-border/60 p-4 shadow-xs';
 
 /** Metric tile; tappable (with press feedback) when `onPress` is provided. */
 const SummaryTile: React.FC<{
@@ -82,7 +82,7 @@ const RunwayBar: React.FC<{ months: number }> = ({ months }) => {
           }}
         />
       </View>
-      <View className="flex-row justify-between mt-1.5">
+      <View className="flex-row justify-between mt-2">
         <Text className="text-2xs font-medium text-navy-foreground/70">0</Text>
         <Text className="text-2xs font-medium text-navy-foreground/70">6</Text>
         <Text className="text-2xs font-medium text-navy-foreground/70">12+ months</Text>
@@ -159,7 +159,7 @@ export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
       {/* ── 1. Net Balance + Runway ── */}
       <View className="rounded-3xl bg-navy p-5 shadow-sm">
         <View className="mb-3 flex-row items-center justify-between">
-          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
+          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
             <View className="h-10 w-10 items-center justify-center rounded-xl bg-navy-foreground/10">
               <Icon as={isDeficit ? TrendingDown : Wallet} size={20} className="text-navy-foreground" />
             </View>

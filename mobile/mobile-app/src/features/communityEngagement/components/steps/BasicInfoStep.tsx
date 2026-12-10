@@ -62,7 +62,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
         {error ? (
           <View
               accessibilityRole="alert"
-              className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+              className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
             >
             <AlertCircle size={18} className="text-danger" />
             <Text className="flex-1 text-xs font-medium text-danger">{error}</Text>
@@ -93,7 +93,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
         {/* Notice Category Presets */}
         {isNotice && (
           <View className="gap-2">
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Tag size={15} className="text-primary" />
               <Text className="text-sm font-semibold text-foreground">Category</Text>
             </View>
@@ -102,22 +102,22 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                 const isSelected = category === cat.value;
                 return (
                   <TouchableOpacity
+                    accessibilityState={{ selected: !!isSelected }}
                     key={cat.value}
                     onPress={() => onChangeField('category', cat.value)}
                     activeOpacity={0.7}
                     className={cn(
-                      'px-3.5 py-2 rounded-xl border',
+                      'px-4 py-2 rounded-xl border',
                       isSelected
                         ? 'border-primary bg-primary/10'
-                        : 'border-border bg-card active:bg-muted/40'
-                    )}
+                        : 'border-border bg-card active:bg-muted/40', 'min-h-[44px] justify-center')}
                     accessibilityRole="button"
                     accessibilityLabel={`Category ${cat.label}`}
                   >
                     <Text
                       className={cn(
                         'text-xs font-semibold',
-                        isSelected ? 'text-primary' : 'text-muted-foreground'
+                        isSelected ? 'text-primary-ink' : 'text-muted-foreground'
                       )}
                     >
                       {cat.label}
@@ -132,7 +132,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
         {/* Notice Priority Presets */}
         {isNotice && (
           <View className="gap-2">
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <AlertCircle size={15} className="text-primary" />
               <Text className="text-sm font-semibold text-foreground">Priority Level</Text>
             </View>
@@ -141,15 +141,15 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                 const isSelected = priority === p.value;
                 return (
                   <TouchableOpacity
+                    accessibilityState={{ selected: !!isSelected }}
                     key={p.value}
                     onPress={() => onChangeField('priority', p.value)}
                     activeOpacity={0.7}
                     className={cn(
-                      'flex-1 py-2.5 rounded-xl border items-center justify-center',
+                      'flex-1 py-3 rounded-xl border items-center justify-center',
                       isSelected
                         ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                        : cn('border-border bg-card', p.color)
-                    )}
+                        : cn('border-border bg-card', p.color), 'min-h-[44px]')}
                     accessibilityRole="button"
                     accessibilityLabel={`Priority ${p.label}`}
                   >

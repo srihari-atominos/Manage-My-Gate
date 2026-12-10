@@ -87,7 +87,7 @@ export const TicketStatusUpdateModal: React.FC<TicketStatusUpdateModalProps> = (
         {error && (
           <View
             accessibilityRole="alert"
-            className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+            className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
           >
             <Icon as={ShieldAlert} size={16} className="shrink-0 text-danger" />
             <Text className="flex-1 text-xs font-semibold text-danger">{error}</Text>

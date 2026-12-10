@@ -1,6 +1,6 @@
 ﻿import React, { useState, useMemo, useEffect } from 'react';
 import { View, ScrollView, RefreshControl, Alert } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
@@ -245,7 +245,7 @@ export const StaffAttendanceScreen: React.FC = () => {
     >
       {/* Attendance Summary Metrics */}
       <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">
-          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
             <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1}>
               {attendanceStats?.totalSessions ?? 0}
             </Text>
@@ -253,7 +253,7 @@ export const StaffAttendanceScreen: React.FC = () => {
               Total
             </Text>
           </View>
-          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
             <Text className="text-xl font-extrabold tracking-tight text-warning" numberOfLines={1}>
               {attendanceStats?.openSessions ?? 0}
             </Text>
@@ -261,7 +261,7 @@ export const StaffAttendanceScreen: React.FC = () => {
               On-Site
             </Text>
           </View>
-          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
             <Text className="text-xl font-extrabold tracking-tight text-success" numberOfLines={1}>
               {attendanceStats?.closedSessions ?? 0}
             </Text>
@@ -269,7 +269,7 @@ export const StaffAttendanceScreen: React.FC = () => {
               Completed
             </Text>
           </View>
-          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card px-1.5 py-3 shadow-xs">
+          <View className="min-w-0 flex-1 items-center rounded-2xl bg-card border border-border/60 px-2 py-3 shadow-xs">
             <Text
               className={`text-xl font-extrabold tracking-tight ${
                 (attendanceStats?.missingCheckoutSessions ?? 0) > 0 ? 'text-danger' : 'text-foreground'
@@ -301,7 +301,7 @@ export const StaffAttendanceScreen: React.FC = () => {
 
       {/* Export Toolbar & Quick Actions */}
       <View className="mb-2 flex-row items-center justify-between gap-2 px-4">
-        <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-1.5">
+        <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
           <Text className="text-xs font-medium text-muted-foreground">
             {attendanceRecords.length} record{attendanceRecords.length === 1 ? '' : 's'} displayed
           </Text>
@@ -344,7 +344,7 @@ export const StaffAttendanceScreen: React.FC = () => {
         {attendanceError ? (
           <View
             accessibilityRole="alert"
-            className="mb-3 flex-row items-center rounded-xl border border-danger/20 bg-danger-soft px-3.5 py-3"
+            className="mb-3 flex-row items-center rounded-xl border border-danger/20 bg-danger-soft px-4 py-3"
           >
             <Text className="min-w-0 flex-1 text-xs font-medium text-danger">{attendanceError}</Text>
           </View>
@@ -354,7 +354,7 @@ export const StaffAttendanceScreen: React.FC = () => {
         {isAttendanceLoading && attendanceRecords.length === 0 ? (
           <SkeletonLoader count={4} />
         ) : attendanceRecords.length === 0 ? (
-          <View className="rounded-3xl bg-card p-4 shadow-sm">
+          <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
           <EmptyState
             title="No Attendance Records"
             description={

@@ -88,7 +88,7 @@ export const DirectoryContactCard = ({
               <TouchableOpacity
                 onPress={handlePhonePress}
                 activeOpacity={0.75}
-                className="min-h-touch flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:bg-primary-strong"
+                className="min-h-touch flex-row items-center justify-center gap-2 rounded-full bg-primary px-4 active:bg-primary-strong"
                 accessibilityRole="button"
                 accessibilityLabel={`${t('action_call', 'Call')} ${member.name}`}
               >

@@ -66,7 +66,7 @@ export function ScheduleDateNavigator({
       {/* Previous Date Chevron Button */}
       <Pressable
         onPress={() => handleStep(-1)}
-        className="p-2 rounded-full bg-muted/60 active:bg-muted"
+        className="p-2 rounded-full bg-muted/60 active:bg-muted min-h-[44px] min-w-[44px] justify-center items-center"
         accessibilityRole="button"
         accessibilityLabel="Previous date"
       >
@@ -76,7 +76,7 @@ export function ScheduleDateNavigator({
       {/* Date Picker Trigger Pill */}
       <Pressable
         onPress={() => setIsPickerOpen(true)}
-        className="flex-row items-center gap-2 px-3.5 py-1.5 rounded-xl bg-primary/10 border border-primary/20 active:bg-primary/20"
+        className="flex-row items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20 active:bg-primary/20 min-h-[44px]"
         accessibilityRole="button"
         accessibilityLabel={`Selected date: ${formattedDisplay}. Tap to choose another date.`}
       >
@@ -85,12 +85,12 @@ export function ScheduleDateNavigator({
       </Pressable>
 
       {/* Quick Today & Next Date Actions */}
-      <View className="flex-row items-center gap-1.5">
+      <View className="flex-row items-center gap-2">
         <Button
           variant="outline"
           size="sm"
           onPress={handleSetToday}
-          className="px-2.5 border-border"
+          className="px-3 border-border"
           accessibilityLabel="Jump to today"
         >
           <Text className="text-xs font-semibold text-foreground">Today</Text>
@@ -98,7 +98,7 @@ export function ScheduleDateNavigator({
 
         <Pressable
           onPress={() => handleStep(1)}
-          className="p-2 rounded-full bg-muted/60 active:bg-muted"
+          className="p-2 rounded-full bg-muted/60 active:bg-muted min-h-[44px] min-w-[44px] justify-center items-center"
           accessibilityRole="button"
           accessibilityLabel="Next date"
         >

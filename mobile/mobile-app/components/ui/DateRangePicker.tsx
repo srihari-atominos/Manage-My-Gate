@@ -66,7 +66,7 @@ const dateRangePickerVariants = cva('w-full flex-col', {
   variants: {
     variant: {
       default: '',
-      bordered: 'rounded-3xl bg-card p-4 shadow-sm',
+      bordered: 'rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
     },
   },
   defaultVariants: {
@@ -240,7 +240,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
         {...props}
       >
         {label ? (
-          <Text className="mb-1.5 text-xs font-semibold text-foreground">
+          <Text className="mb-2 text-xs font-semibold text-foreground">
             {label}
           </Text>
         ) : null}
@@ -248,11 +248,11 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
         {isSingle ? (
           <Pressable
             onPress={() => openPicker('start')}
-            className={cn(dateTriggerVariants({ hasValue: Boolean(startDate) }))}
+            className={cn(dateTriggerVariants({ hasValue: Boolean(startDate) }), 'active:opacity-70')}
             accessibilityRole="button"
             accessibilityLabel={label || 'Select date'}
           >
-            <Icon as={Calendar} size={20} className="me-2.5 shrink-0 text-muted-foreground" />
+            <Icon as={Calendar} size={20} className="me-3 shrink-0 text-muted-foreground" />
             <Text
               className={cn(
                 'min-w-0 flex-1 text-sm font-medium',
@@ -267,12 +267,12 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
           <View className="flex-row items-center gap-3">
             {/* Start Date Trigger */}
             <View className="min-w-0 flex-1">
-              <Text className="mb-1.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+              <Text className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 From
               </Text>
               <Pressable
                 onPress={() => openPicker('start')}
-                className={cn(dateTriggerVariants({ hasValue: Boolean(startDate) }))}
+                className={cn(dateTriggerVariants({ hasValue: Boolean(startDate) }), 'active:opacity-70')}
                 accessibilityRole="button"
                 accessibilityLabel="Select start date"
               >
@@ -291,12 +291,12 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
 
             {/* End Date Trigger */}
             <View className="min-w-0 flex-1">
-              <Text className="mb-1.5 text-micro font-bold uppercase tracking-widest text-muted-foreground">
+              <Text className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 To
               </Text>
               <Pressable
                 onPress={() => openPicker('end')}
-                className={cn(dateTriggerVariants({ hasValue: Boolean(endDate) }))}
+                className={cn(dateTriggerVariants({ hasValue: Boolean(endDate) }), 'active:opacity-70')}
                 accessibilityRole="button"
                 accessibilityLabel="Select end date"
               >
@@ -435,14 +435,13 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                           disabled={disabled}
                           onPress={() => setTempDate(cellDate)}
                           className={cn(
-                            'my-0.5 h-10 w-[14.28%] items-center justify-center rounded-full',
+                            'my-0.5 h-11 w-[14.28%] items-center justify-center rounded-full',
                             isSelected
                               ? 'bg-primary'
                               : isTodayDate
                               ? 'border border-primary/50 bg-primary/10'
                               : 'active:bg-muted',
-                            disabled && 'opacity-30'
-                          )}
+                            disabled && 'opacity-30', 'min-h-[44px]')}
                           accessibilityRole="button"
                           accessibilityState={{ selected: isSelected, disabled }}
                         >

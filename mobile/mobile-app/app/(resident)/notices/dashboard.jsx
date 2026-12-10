@@ -1,7 +1,7 @@
 import React, { useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import { ListChecks, Bell, Plus } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
@@ -113,7 +113,7 @@ export default function NoticeDashboardScreen() {
       onRetry={handleRefresh}
       loading={dashboardLoading && !dashboardStats}
       headerRight={
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <Button
             variant="ghost"
             size="sm"
@@ -160,7 +160,7 @@ export default function NoticeDashboardScreen() {
           </EnterView>
 
           {/* Recent activity panel */}
-          <EnterView index={2} className="rounded-3xl bg-card p-4 shadow-sm">
+          <EnterView index={2} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
             <View className="mb-1 flex-row items-center justify-between gap-3">
               <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
                 {'Recent Activity'}

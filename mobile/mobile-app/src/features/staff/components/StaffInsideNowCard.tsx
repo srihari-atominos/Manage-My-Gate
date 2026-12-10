@@ -21,7 +21,7 @@ export const StaffInsideNowCard: React.FC<StaffInsideNowCardProps> = ({ staff })
   if (staff.length === 0) return null;
 
   return (
-    <View className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
+    <View className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
       <View className="mb-1 flex-row items-center gap-2">
         <View className="h-8 w-8 items-center justify-center rounded-full bg-success-soft">
           <Icon as={UserCheck} size={16} className="text-success" />
@@ -33,7 +33,7 @@ export const StaffInsideNowCard: React.FC<StaffInsideNowCardProps> = ({ staff })
       {staff.map((s, index) => (
         <View
           key={s.sessionId}
-          className={`flex-row items-center justify-between gap-3 py-2.5 ${
+          className={`flex-row items-center justify-between gap-3 py-3 ${
             index < staff.length - 1 ? 'border-b border-border/60' : ''
           }`}
         >

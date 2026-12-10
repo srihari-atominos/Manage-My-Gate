@@ -97,7 +97,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
   return (
     <>
       <View
-        className={`mb-3 rounded-2xl bg-card p-4 shadow-xs ${className}`}
+        className={`mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs ${className}`}
       >
         {/* Top Header: Avatar + Title & Description (Left) and Overflow Menu (Right) */}
         <View className="flex-row items-start gap-3">
@@ -140,7 +140,7 @@ export const RoleCard: React.FC<RoleCardProps> = ({
         </View>
 
         {/* Bottom Section: Scope, Permissions & Metadata Badges */}
-        <View className="mt-3 flex-row flex-wrap items-center gap-1.5 border-t border-border/60 pt-3">
+        <View className="mt-3 flex-row flex-wrap items-center gap-2 border-t border-border/60 pt-3">
           <StatusBadge
             label={scopeInfo.label}
             variant={scopeInfo.variant}

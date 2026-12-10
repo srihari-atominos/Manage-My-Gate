@@ -31,7 +31,7 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
           </Text>
         </View>
 
-        <View className="bg-primary px-3 py-1.5 rounded-full flex-row items-center gap-1.5">
+        <View className="bg-primary px-3 py-2 rounded-full flex-row items-center gap-2">
           <Users size={14} className="text-primary-foreground" />
           <Text className="text-xs font-bold text-primary-foreground">
             {guests.length} Guests
@@ -40,7 +40,7 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
       </View>
 
       {guests.length === 0 ? (
-        <View className="bg-card border border-border border-dashed rounded-2xl p-6 items-center justify-center gap-2">
+        <View className="bg-card border border-border/60 border-dashed rounded-2xl p-6 items-center justify-center gap-2">
           <Users size={32} className="text-muted-foreground" />
           <Text className="font-semibold text-foreground">No Guests Added Yet</Text>
           <Text variant="muted" className="text-xs text-center">
@@ -51,11 +51,11 @@ export const GroupGuestListStep: React.FC<GroupGuestListStepProps> = ({
           </Button>
         </View>
       ) : (
-        <View className="gap-2.5">
+        <View className="gap-3">
           {guests.map((item, index) => (
             <View
               key={item.id}
-              className="bg-card border border-border rounded-xl p-3 flex-row items-center justify-between"
+              className="bg-card border border-border/60 rounded-xl p-3 flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-3">
                 <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center">

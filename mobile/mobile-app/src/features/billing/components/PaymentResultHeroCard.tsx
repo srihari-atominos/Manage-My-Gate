@@ -202,7 +202,7 @@ export function PaymentResultHeroCard({
 
       {/* Sub-headline category tag if present */}
       {outcome.subTitle ? (
-        <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-1.5 text-center">
+        <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground mb-2 text-center">
           {outcome.subTitle}
         </Text>
       ) : null}

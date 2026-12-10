@@ -59,14 +59,14 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
   };
 
   const scopeTileClass = (selected: boolean) =>
-    `rounded-2xl border p-4 gap-3 shadow-xs active:opacity-80 ${
-      selected ? 'border-primary bg-primary/5' : 'border-border/60 bg-card'
+    `rounded-2xl border bg-card p-4 gap-3 shadow-xs active:opacity-80 ${
+      selected ? 'border-primary' : 'border-border/60'
     }`;
 
   return (
     <View className="w-full max-w-[520px] self-center gap-4">
       {/* Header Info Banner */}
-      <View className="flex-row items-center gap-3 rounded-xl border border-primary/20 bg-primary/10 p-3.5">
+      <View className="flex-row items-center gap-3 rounded-xl border border-primary/20 bg-primary/10 p-4">
         <ShieldCheck size={22} className="shrink-0 text-primary" />
         <View className="flex-1 min-w-0">
           <Text className="text-sm font-bold text-foreground">Admin Pass Setup</Text>
@@ -84,6 +84,9 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
         accessibilityState={{ selected: data.scope === 'COMMUNITY' }}
         className={scopeTileClass(data.scope === 'COMMUNITY')}
       >
+        {data.scope === 'COMMUNITY' && (
+          <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/5" />
+        )}
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-1 min-w-0 flex-row items-center gap-3">
             <View
@@ -122,6 +125,9 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
         accessibilityState={{ selected: data.scope === 'VILLA' }}
         className={scopeTileClass(data.scope === 'VILLA')}
       >
+        {data.scope === 'VILLA' && (
+          <View pointerEvents="none" className="absolute inset-0 rounded-2xl bg-primary/5" />
+        )}
         <View className="flex-row items-center justify-between gap-3">
           <View className="flex-1 min-w-0 flex-row items-center gap-3">
             <View
@@ -158,9 +164,9 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
               variant="outline"
               size="default"
               onPress={() => setVillaSheetOpen(true)}
-              className="h-auto min-h-[64px] flex-row items-center justify-between px-3.5 py-2.5"
+              className="h-auto min-h-[64px] flex-row items-center justify-between px-4 py-3"
             >
-              <View className="flex-1 min-w-0 flex-row items-center gap-2.5">
+              <View className="flex-1 min-w-0 flex-row items-center gap-3">
                 <Home size={18} className="shrink-0 text-primary" />
                 <View className="flex-1 min-w-0 justify-center">
                   <Text className="text-sm font-semibold text-foreground" numberOfLines={2} ellipsizeMode="tail">

@@ -80,7 +80,7 @@ export function AdminCalendarView({
   }, [startDate, todayString]);
 
   return (
-    <View className={cn('rounded-2xl bg-card p-3 shadow-sm', className)}>
+    <View className={cn('rounded-2xl bg-card border border-border/60 p-3 shadow-sm', className)}>
       {/* Compact Month Navigation Bar */}
       <View className="mb-2 flex-row items-center justify-between">
         {/* Previous Month Button */}
@@ -97,7 +97,7 @@ export function AdminCalendarView({
         {/* Date / Month Picker Trigger Pill */}
         <Pressable
           onPress={() => setIsDatePickerOpen(true)}
-          className="min-h-[36px] flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3.5 active:bg-primary/20"
+          className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-4 active:bg-primary/20"
           hitSlop={4}
           accessibilityRole="button"
           accessibilityLabel={`Current view: ${monthYearLabel}. Tap to pick date.`}
@@ -201,7 +201,7 @@ export function AdminCalendarView({
                   className={cn(
                     'h-full w-full flex-col items-center justify-center border',
                     cellStyle
-                  )}
+                  , 'active:opacity-70')}
                 >
                   <Text className={cn('text-xs font-bold leading-tight', textStyle)}>
                     {dayNum}
@@ -211,7 +211,7 @@ export function AdminCalendarView({
                   {count > 0 ? (
                     <View
                       className={cn(
-                        'mt-0.5 items-center justify-center rounded-full px-1.5',
+                        'mt-0.5 items-center justify-center rounded-full px-2',
                         countBg
                       )}
                     >

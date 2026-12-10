@@ -77,8 +77,8 @@ export function SlotAvailabilityGrid({
   }
 
   return (
-    <View className={cn('gap-2.5', className)}>
-      <View className="flex-row flex-wrap justify-between gap-y-2.5">
+    <View className={cn('gap-3', className)}>
+      <View className="flex-row flex-wrap justify-between gap-y-3">
         {visibleSlots.map((slot, index) => {
           const slotStartTime = slot?.startTime || '00:00';
           const slotEndTime = slot?.endTime || '00:00';
@@ -104,6 +104,7 @@ export function SlotAvailabilityGrid({
 
           return (
             <Pressable
+              accessibilityState={{ selected: !!isSelected }}
               key={slotId}
               disabled={!isAvailable && !onSlotSelect}
               onPress={() => onSlotSelect && onSlotSelect(slot)}
@@ -122,7 +123,7 @@ export function SlotAvailabilityGrid({
             >
               {/* Header: Time Window & Selection Indicator */}
               <View className="flex-row items-center justify-between gap-1">
-                <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+                <View className="min-w-0 flex-1 flex-row items-center gap-2">
                   <Clock
                     size={14}
                     color={

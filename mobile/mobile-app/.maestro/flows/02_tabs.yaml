@@ -1,0 +1,36 @@
+# The five bottom-bar buttons. Run signed in. Each switch must land on the right page.
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 60000
+- takeScreenshot: tab_home
+- tapOn: "View All"
+- extendedWaitUntil:
+    visible: "All Features"
+    timeout: 5000
+- assertVisible: "Search all features..."
+- takeScreenshot: tab_all_features
+- tapOn: "Directory"
+- extendedWaitUntil:
+    visible: "Community Directory"
+    timeout: 5000
+- assertVisible: "Search residents..."
+- takeScreenshot: tab_directory
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Theme Mode"
+    timeout: 5000
+- takeScreenshot: tab_settings
+- tapOn: "AI"
+- extendedWaitUntil:
+    visible: "NAHOM AI"
+    timeout: 5000
+- assertVisible: "How can I help you today?"
+- takeScreenshot: tab_ai
+- tapOn: "Close"
+- tapOn: "Home"
+- extendedWaitUntil:
+    visible: "Quick Actions"
+    timeout: 5000

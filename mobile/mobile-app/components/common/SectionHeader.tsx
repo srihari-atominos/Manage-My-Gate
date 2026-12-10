@@ -79,7 +79,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           <Pressable
             onPress={onAction}
             hitSlop={10}
-            className="shrink-0 flex-row items-center gap-1 px-1.5 py-1 active:opacity-70"
+            className="shrink-0 flex-row items-center gap-1 px-2 py-1 active:opacity-70"
             accessibilityRole="button"
             accessibilityLabel={localizedActionLabel}
           >
@@ -94,7 +94,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   return (
     <View
       className={cn(
-        'flex-row items-center justify-between gap-3 px-1 py-2.5',
+        'flex-row items-center justify-between gap-3 px-1 py-3',
         containerClassName || className
       )}
     >
@@ -144,7 +144,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         <Pressable
           onPress={onAction}
           hitSlop={{ top: 4, bottom: 4 }}
-          className="min-h-9 shrink-0 flex-row items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1 active:opacity-80"
+          className="min-h-9 shrink-0 flex-row items-center gap-2 rounded-full bg-secondary px-4 py-1 active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel={localizedActionLabel}
         >

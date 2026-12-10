@@ -23,7 +23,7 @@ export const ComplaintFilterStrip: React.FC<ComplaintFilterStripProps> = ({
   className = '',
 }) => {
   return (
-    <View className={`gap-2 border-b border-border/60 bg-card px-4 py-2.5 ${className}`}>
+    <View className={`gap-2 border-b border-border/60 bg-card px-4 py-3 ${className}`}>
       <SearchBar
         value={searchValue}
         onChangeText={onSearchChange}
@@ -33,7 +33,7 @@ export const ComplaintFilterStrip: React.FC<ComplaintFilterStripProps> = ({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="flex-row gap-1.5 pe-4"
+        contentContainerClassName="flex-row gap-2 pe-4"
         className="pt-0.5"
       >
         {categories.map((cat) => (

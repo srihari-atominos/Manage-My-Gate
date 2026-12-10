@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '@/src/store/store';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';

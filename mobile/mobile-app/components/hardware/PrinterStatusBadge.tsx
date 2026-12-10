@@ -32,14 +32,14 @@ export const PrinterStatusBadge = ({
   const config = getStatusConfig();
 
   return (
-    <View className={cn('min-h-touch flex-row items-center gap-2.5 rounded-full bg-card px-4 py-2 shadow-xs', className)}>
+    <View className={cn('min-h-touch flex-row items-center gap-3 rounded-full bg-card px-4 py-2 shadow-xs', className)}>
       <Printer size={16} className="text-muted-foreground" />
       <View className="min-w-0 flex-1">
         <Text skipTranslate className="text-xs font-semibold text-foreground" numberOfLines={1}>
           {printerName}
         </Text>
       </View>
-      <View className="shrink-0 flex-row items-center gap-1.5">
+      <View className="shrink-0 flex-row items-center gap-2">
         <View className={cn('h-2 w-2 rounded-full', config.color)} />
         <Text skipTranslate className="text-2xs font-semibold text-muted-foreground">
           {config.text}

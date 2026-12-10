@@ -252,7 +252,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
                 isSelected ? 'border-primary bg-primary/10' : 'border-border/60 bg-card'
               }`}
             >
-              <View className="flex-row items-center gap-2.5">
+              <View className="flex-row items-center gap-3">
                 <View className={`h-4 w-4 items-center justify-center rounded-full border ${isSelected ? 'border-primary' : 'border-input'}`}>
                   {isSelected && <View className="h-2 w-2 rounded-full bg-primary" />}
                 </View>
@@ -269,9 +269,10 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
       {audienceScope === 'SPECIFIC_ROLE' && (
         <View className="gap-2 border-t border-border/60 pt-3">
           <View>
-            <View className="h-11 flex-row items-center rounded-xl border border-input bg-card px-3.5">
-              <Icon as={Search} size={18} className="text-muted-foreground me-2.5 shrink-0" />
+            <View className="h-11 flex-row items-center rounded-xl border border-input bg-card px-4">
+              <Icon as={Search} size={18} className="text-muted-foreground me-3 shrink-0" />
               <RNTextInput
+                accessibilityLabel={t('search_roles')}
                 value={roleSearch}
                 onChangeText={setRoleSearch}
                 placeholder={t('search_roles')}
@@ -280,7 +281,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
               />
             </View>
           </View>
-          <View className="flex-row flex-wrap gap-1.5 max-h-40">
+          <View className="flex-row flex-wrap gap-2 max-h-40">
             {availableRoles
               .filter((r) => !roleSearch || r.name.toLowerCase().includes(roleSearch.toLowerCase()))
               .map((r) => {
@@ -291,7 +292,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
                     label={r.name}
                     selected={isSelected}
                     onPress={() => toggleRole(r.id)}
-                    className="py-1 px-2.5"
+                    className="py-1 px-3"
                   />
                 );
               })}
@@ -310,7 +311,7 @@ export const CommunityEngagementFilterDrawer: React.FC<CommunityEngagementFilter
             label={p.label}
             selected={datePreset === p.id}
             onPress={() => handleSelectDatePreset(p.id)}
-            className="py-1.5 px-3"
+            className="py-2 px-3"
           />
         ))}
       </View>

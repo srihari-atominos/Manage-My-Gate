@@ -80,14 +80,14 @@ export const ProfileHeaderCard = ({
       >
         {name}
       </Text>
-      <View className="flex-row flex-wrap gap-x-4 gap-y-1.5">
+      <View className="flex-row flex-wrap gap-x-4 gap-y-2">
         {unitName ? (
           <TouchableOpacity
             onPress={onUnitPress}
             disabled={!onUnitPress}
             activeOpacity={0.7}
             hitSlop={10}
-            className="flex-row items-center gap-1.5"
+            className="flex-row items-center gap-2 min-h-[44px]"
             accessibilityRole={onUnitPress ? 'button' : 'none'}
             accessibilityLabel={onUnitPress ? t('switch_unit', 'Switch villa unit') : unitName}
           >
@@ -95,7 +95,7 @@ export const ProfileHeaderCard = ({
             <Text className="text-sm font-medium text-muted-foreground">{unitName}</Text>
           </TouchableOpacity>
         ) : null}
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-2">
           <Home size={16} color={colors.mutedForeground} />
           <Text className="text-sm font-medium text-muted-foreground">{tRole(roleName, roleName)}</Text>
         </View>
@@ -106,7 +106,7 @@ export const ProfileHeaderCard = ({
   // No uploaded banner: a compact identity card, with no empty banner area.
   if (!resolvedBannerUrl && !onBannerPress) {
     return (
-      <View className={cn('flex-row items-center gap-4 rounded-3xl bg-card p-4 shadow-sm', className)}>
+      <View className={cn('flex-row items-center gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
         <TouchableOpacity
           onPress={onAvatarPress}
           disabled={!onAvatarPress || isAvatarLoading}
@@ -116,7 +116,7 @@ export const ProfileHeaderCard = ({
         >
           {avatar(76)}
         </TouchableOpacity>
-        <View className="min-w-0 flex-1 gap-1.5">{details}</View>
+        <View className="min-w-0 flex-1 gap-2">{details}</View>
       </View>
     );
   }
@@ -128,10 +128,12 @@ export const ProfileHeaderCard = ({
         disabled={!onBannerPress}
         onPress={onBannerPress}
         accessibilityRole={onBannerPress ? 'button' : 'none'}
+        accessibilityLabel={onBannerPress ? 'Change profile banner' : undefined}
         className="relative h-36 overflow-hidden rounded-3xl bg-secondary"
       >
         {resolvedBannerUrl ? (
           <Image
+            accessible={false}
             source={{ uri: resolvedBannerUrl }}
             className="absolute inset-0 w-full h-full"
             resizeMode="cover"

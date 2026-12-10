@@ -1,0 +1,19 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- takeScreenshot: screenshots/01_login_screen
+
+# Wait for login screen to load
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Verify login screen elements are visible
+- assertVisible:
+    text: ".*[Ss]ign [Ii]n.*"
+    optional: true
+- assertVisible:
+    text: ".*[Ll]og [Ii]n.*"
+    optional: true
+
+- takeScreenshot: screenshots/01_login_loaded

@@ -181,9 +181,9 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
     <BottomSheet visible={visible} onClose={onClose} title="Mark Expense as Paid">
       <View className="gap-5 pt-2 pb-8">
         {/* Expense Overview Card */}
-        <View className="rounded-2xl bg-card p-4 shadow-xs">
+        <View className="rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
           <View className="flex-row items-center justify-between gap-2 mb-2">
-            <View className="flex-row items-center gap-1.5 flex-1 min-w-0">
+            <View className="flex-row items-center gap-2 flex-1 min-w-0">
               <StatusBadge
                 label={expense.settlementStatus === 'PAID' ? 'Paid' : 'Unpaid Liability'}
                 variant={expense.settlementStatus === 'PAID' ? 'success' : 'danger'}
@@ -212,7 +212,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
             </Text>
           ) : null}
 
-          <View className="flex-row items-center justify-between border-t border-border pt-2.5 mt-1">
+          <View className="flex-row items-center justify-between border-t border-border pt-3 mt-1">
             <View>
               <Text className="text-2xs text-muted-foreground">Total Incurred</Text>
               <Text className="text-sm font-semibold text-foreground">{formatINR(total)}</Text>
@@ -237,13 +237,14 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
                 onPress={handlePayInFull}
                 accessibilityRole="button"
                 accessibilityLabel="Set amount to full balance"
-                className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 active:opacity-75"
+                className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 active:opacity-75 min-h-[44px] justify-center"
               >
                 <Text className="text-2xs font-bold text-primary-ink">Pay Full ({formatINR(outstanding)})</Text>
               </Pressable>
             ) : null}
           </View>
           <TextInput
+            accessibilityLabel={`Enter amount (max ${formatINR(outstanding)})`}
             placeholder={`Enter amount (max ${formatINR(outstanding)})`}
             keyboardType="decimal-pad"
             value={amount}
@@ -252,7 +253,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
         </View>
 
         {/* 2. Payment Method */}
-        <View className="gap-2.5">
+        <View className="gap-3">
           <Text className="text-xs font-semibold text-foreground">
             2. Payment Method
           </Text>
@@ -261,11 +262,12 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
               const isSelected = method === opt.key;
               return (
                 <Pressable
+                  accessibilityState={{ selected: !!isSelected }}
                   key={opt.key}
                   onPress={() => handleMethodSelect(opt)}
                   accessibilityRole="button"
                   accessibilityLabel={`Select ${opt.label}`}
-                  className={`flex-1 min-w-[45%] flex-row items-center gap-2.5 p-3 rounded-2xl border transition-all ${
+                  className={`flex-1 min-w-[45%] flex-row items-center gap-3 p-3 rounded-2xl border transition-all ${
                     isSelected
                       ? 'border-foreground bg-card'
                       : 'border-border/60 bg-card active:opacity-80'
@@ -311,11 +313,12 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
               const isSelected = funding === f.key;
               return (
                 <Pressable
+                  accessibilityState={{ selected: !!isSelected }}
                   key={f.key}
                   onPress={() => setFunding(f.key)}
                   accessibilityRole="button"
                   accessibilityLabel={`Funded from ${f.label}`}
-                  className={`flex-1 p-2.5 rounded-xl border items-center text-center ${
+                  className={`flex-1 p-3 rounded-xl border items-center text-center ${
                     isSelected
                       ? 'border-primary bg-primary/10'
                       : 'border-border/60 bg-card active:opacity-80'
@@ -352,6 +355,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
               onChange={setPaymentDate}
             />
             <TextInput
+              accessibilityLabel={"Reference"}
               placeholder="e.g. UTR, Cheque No, or Cash Receipt # (Optional)"
               value={reference}
               onChangeText={setReference}
@@ -365,7 +369,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
           accessibilityRole="checkbox"
           accessibilityState={{ checked: autoReconcile }}
           accessibilityLabel="Post confirmed disbursement to ledger immediately"
-          className={`flex-row items-start gap-3 p-3.5 rounded-2xl border transition-all ${
+          className={`flex-row items-start gap-3 p-4 rounded-2xl border transition-all ${
             autoReconcile
               ? 'border-success/20 bg-success-soft'
               : 'border-border/60 bg-card active:opacity-80'
@@ -381,7 +385,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
             {autoReconcile ? <Icon as={Check} size={14} className="text-card" /> : null}
           </View>
           <View className="flex-1">
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <Text className="text-xs font-bold text-foreground">
                 Immediate Ledger Reconciliation
               </Text>

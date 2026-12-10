@@ -60,15 +60,15 @@ export const FlashlightToggle = ({
           accessibilityRole="radio"
           accessibilityState={{ selected: currentMode === 'off' }}
           className={cn(
-            'min-h-8 flex-row items-center gap-1.5 rounded-full px-3',
+            'min-h-8 flex-row items-center gap-2 rounded-full px-3',
             currentMode === 'off' && 'bg-white/20'
           )}
         >
-          <ZapOff size={14} color={brand.white} opacity={currentMode === 'off' ? 1 : 0.6} />
+          <ZapOff size={14} color={brand.white} opacity={currentMode === 'off' ? 1 : 0.85} />
           <Text
             className={cn(
               'text-micro font-bold uppercase tracking-widest',
-              currentMode === 'off' ? 'text-white' : 'text-white/60'
+              currentMode === 'off' ? 'text-white' : 'text-white/80'
             )}
           >
             OFF
@@ -83,7 +83,7 @@ export const FlashlightToggle = ({
           accessibilityRole="radio"
           accessibilityState={{ selected: currentMode === 'on' }}
           className={cn(
-            'min-h-8 flex-row items-center gap-1.5 rounded-full px-3',
+            'min-h-8 flex-row items-center gap-2 rounded-full px-3',
             currentMode === 'on' && 'bg-primary'
           )}
         >
@@ -96,7 +96,7 @@ export const FlashlightToggle = ({
           <Text
             className={cn(
               'text-micro font-bold uppercase tracking-widest',
-              currentMode === 'on' ? 'text-primary-foreground' : 'text-white/60'
+              currentMode === 'on' ? 'text-primary-foreground' : 'text-white/80'
             )}
           >
             ON
@@ -115,7 +115,7 @@ export const FlashlightToggle = ({
       accessibilityRole="switch"
       accessibilityState={{ checked: currentMode === 'on' }}
       className={cn(
-        'min-h-9 flex-row items-center justify-center gap-1.5 rounded-full px-3.5',
+        'min-h-9 flex-row items-center justify-center gap-2 rounded-full px-4',
         currentMode === 'on' ? 'bg-primary' : 'bg-black/70',
         className
       )}

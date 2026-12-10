@@ -63,7 +63,7 @@ const iconTone = (variant: KPIVariant, colors: ThemePalette): string => {
 
 const kpiCardVariants = cva(
   cn(
-    'min-h-[124px] w-[150px] justify-between rounded-2xl bg-card p-3.5 shadow-xs',
+    'min-h-[124px] w-[150px] justify-between rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
     Platform.select({
       web: 'cursor-pointer select-none transition-all duration-200',
     })
@@ -136,7 +136,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
           {trend ? (
             <View
               className={cn(
-                'flex-row items-center gap-1 rounded-full px-1.5 py-0.5',
+                'flex-row items-center gap-1 rounded-full px-2 py-0.5',
                 trend.direction === 'up' ? 'bg-success-soft' : 'bg-danger-soft'
               )}
             >

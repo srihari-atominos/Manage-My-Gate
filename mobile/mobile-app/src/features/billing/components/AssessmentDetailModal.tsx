@@ -119,11 +119,11 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
 
           {/* Quick Rate & Period Pill */}
           <View className="flex-row flex-wrap gap-2">
-            <View className="flex-row items-center gap-1.5 rounded-full bg-navy-foreground/10 px-3 py-1.5">
+            <View className="flex-row items-center gap-2 rounded-full bg-navy-foreground/10 px-3 py-2">
               <Icon as={Calculator} size={14} className="text-navy-foreground" />
               <Text className="text-xs font-bold text-navy-foreground">{getRateDisplay()}</Text>
             </View>
-            <View className="flex-row items-center gap-1.5 rounded-full bg-navy-foreground/10 px-3 py-1.5">
+            <View className="flex-row items-center gap-2 rounded-full bg-navy-foreground/10 px-3 py-2">
               <Icon as={Calendar} size={14} className="text-navy-foreground/70" />
               <Text className="text-xs font-medium text-navy-foreground/80">
                 {assessment.billingCycle || 'MONTHLY'}
@@ -177,11 +177,11 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
 
           {/* Tiered BHK Grid */}
           {hasTieredRates && (
-            <View className="pt-2 gap-1.5">
+            <View className="pt-2 gap-2">
               <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
                 Rates by Floorplan Layout:
               </Text>
-              <View className="flex-row flex-wrap gap-1.5">
+              <View className="flex-row flex-wrap gap-2">
                 {[
                   { label: 'Studio', key: 'studio' },
                   { label: '1 BHK', key: 'bhk1' },
@@ -196,7 +196,7 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
                   return (
                     <View
                       key={key}
-                      className="flex-row items-center gap-1 rounded-md bg-muted px-2.5 py-1.5"
+                      className="flex-row items-center gap-1 rounded-md bg-muted px-3 py-2"
                     >
                       <Text className="text-xs font-medium text-muted-foreground">{label}:</Text>
                       <Text className="text-xs font-semibold text-foreground">

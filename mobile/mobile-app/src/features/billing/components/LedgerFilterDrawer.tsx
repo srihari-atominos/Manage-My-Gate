@@ -169,14 +169,14 @@ export const LedgerFilterDrawer: React.FC<LedgerFilterDrawerProps> = ({
             label={preset.label}
             selected={datePreset === preset.id}
             onPress={() => handleSelectPreset(preset.id)}
-            className="py-1.5 px-3"
+            className="py-2 px-3"
           />
         ))}
       </View>
 
       {/* DatePicker inputs for Start and End Date */}
       {datePreset === 'CUSTOM' || startDate || endDate ? (
-        <View className="gap-2.5 pt-2 border-t border-border mt-1">
+        <View className="gap-3 pt-2 border-t border-border mt-1">
           <DatePicker
             label={t('start_date_label', 'Start Date')}
             value={startDate ? new Date(`${startDate}T00:00:00`) : null}

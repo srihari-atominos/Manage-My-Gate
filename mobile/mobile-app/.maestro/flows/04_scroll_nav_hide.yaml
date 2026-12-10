@@ -1,0 +1,23 @@
+# Bottom bar hides on a long scroll down and returns on scroll up. Run signed in.
+appId: com.atominosconsulting.nahom
+---
+- launchApp
+- tapOn: "View All"
+- extendedWaitUntil:
+    visible: "All Features"
+    timeout: 5000
+- assertVisible: "Settings"
+- scroll
+- scroll
+- scroll
+- scroll
+- takeScreenshot: scroll_bar_hidden
+- scrollUntilVisible:
+    element: "Complaints & Helpdesk"
+    direction: DOWN
+- takeScreenshot: scroll_deep
+- swipe:
+    direction: DOWN
+    duration: 300
+- takeScreenshot: scroll_bar_back
+- assertVisible: "Settings"

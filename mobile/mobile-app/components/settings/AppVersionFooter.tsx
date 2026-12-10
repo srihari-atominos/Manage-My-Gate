@@ -67,7 +67,7 @@ export const AppVersionFooter = ({
       {onPressPrivacy || onPressTerms || onPressRefund ? (
         <View className="flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4">
           {onPressPrivacy && (
-            <Pressable accessibilityRole="link" onPress={onPressPrivacy} hitSlop={12} className="active:opacity-75">
+            <Pressable accessibilityRole="link" onPress={onPressPrivacy} hitSlop={12} className="active:opacity-75 min-h-[44px] justify-center">
               <Text className="text-2xs font-semibold text-primary-ink underline">
                 {t('privacy_policy', 'Privacy Policy')}
               </Text>
@@ -77,7 +77,7 @@ export const AppVersionFooter = ({
             <Text className="text-2xs text-muted-foreground">•</Text>
           )}
           {onPressTerms && (
-            <Pressable accessibilityRole="link" onPress={onPressTerms} hitSlop={12} className="active:opacity-75">
+            <Pressable accessibilityRole="link" onPress={onPressTerms} hitSlop={12} className="active:opacity-75 min-h-[44px] justify-center">
               <Text className="text-2xs font-semibold text-primary-ink underline">
                 {t('terms_conditions', 'Terms & Conditions')}
               </Text>
@@ -87,7 +87,7 @@ export const AppVersionFooter = ({
             <Text className="text-2xs text-muted-foreground">•</Text>
           )}
           {onPressRefund && (
-            <Pressable accessibilityRole="link" onPress={onPressRefund} hitSlop={12} className="active:opacity-75">
+            <Pressable accessibilityRole="link" onPress={onPressRefund} hitSlop={12} className="active:opacity-75 min-h-[44px] justify-center">
               <Text className="text-2xs font-semibold text-primary-ink underline">
                 {t('refund_policy', 'Refund Policy')}
               </Text>
@@ -100,7 +100,7 @@ export const AppVersionFooter = ({
         onPress={handleCopyPushToken}
         onLongPress={handleCopyPushToken}
         hitSlop={12}
-        className="active:opacity-60"
+        className="active:opacity-60 min-h-[44px] justify-center"
         accessibilityLabel={`Version ${version} Build ${buildNumber}`}
         accessibilityRole="button"
       >

@@ -82,7 +82,7 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
       accessibilityLabel={translateText(visitorName)}
       className={cn(
         'gap-3',
-        flat ? 'rounded-2xl bg-muted p-3.5' : 'rounded-2xl bg-card p-4 shadow-xs',
+        flat ? 'rounded-2xl bg-muted p-4' : 'rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
         className,
       )}
     >

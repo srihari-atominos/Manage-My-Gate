@@ -107,7 +107,7 @@ export const GuardVillaDirectoryView: React.FC = () => {
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityState={{ selected: statusFilter === st }}
-            className={`min-h-touch px-3.5 py-2 rounded-full border items-center justify-center ${
+            className={`min-h-touch px-4 py-2 rounded-full border items-center justify-center ${
               statusFilter === st
                 ? 'bg-primary border-primary'
                 : 'bg-card border-transparent shadow-xs'

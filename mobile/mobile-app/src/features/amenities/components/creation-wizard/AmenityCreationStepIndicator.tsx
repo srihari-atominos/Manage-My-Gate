@@ -19,7 +19,7 @@ export const AmenityCreationStepIndicator: React.FC<AmenityCreationStepIndicator
   return (
     <View className="bg-card border-b border-border/60 px-4 pt-1 pb-3">
       {/* Horizontal Progress Bars */}
-      <View className="flex-row items-center gap-1.5">
+      <View className="flex-row items-center gap-2">
         {steps.map((step, idx) => {
           const isCompleted = idx < currentStepIndex;
           const isActive = idx === currentStepIndex;

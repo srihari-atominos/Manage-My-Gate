@@ -1,0 +1,43 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: screenshots/02_nav_initial
+
+# Tap each bottom navigation tab and screenshot
+# Home tab
+- tapOn:
+    text: ".*[Hh]ome.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/02_nav_home
+
+# Community tab
+- tapOn:
+    text: ".*[Cc]ommunity.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/02_nav_community
+
+# AI tab
+- tapOn:
+    text: ".*[Aa][Ii].*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/02_nav_ai
+
+# Services / Amenities tab
+- tapOn:
+    text: ".*[Ss]ervices.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/02_nav_services
+
+# Profile / Settings tab
+- tapOn:
+    text: ".*[Pp]rofile.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/02_nav_profile

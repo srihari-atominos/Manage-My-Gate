@@ -92,6 +92,12 @@ class InAppUpdateManager {
    * Check if App Store (iOS) or Google Play (Android) has an available update.
    */
   async checkStoreUpdate(): Promise<{ isAvailable: boolean; storeVersion?: string }> {
+    // Development builds are run from source, not installed from the store,
+    // so they should never prompt to install the store version.
+    if (__DEV__) {
+      return { isAvailable: false };
+    }
+
     const curVersion =
       Application.nativeApplicationVersion ||
       Constants.expoConfig?.version ||

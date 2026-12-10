@@ -78,7 +78,7 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
       entering={enter.drop()}
       exiting={FadeOutUp.duration(motion.duration.base).reduceMotion(ReduceMotion.System)}
       className={cn(
-        'mx-4 my-2 rounded-3xl bg-popover shadow-xl',
+        'mx-4 my-2 rounded-3xl bg-popover border border-border/60 shadow-xl',
         className
       )}
     >
@@ -104,7 +104,8 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
           <View className="min-w-0 flex-1">
             <View className="flex-row items-center gap-2">
               <Text
-                className="min-w-0 flex-1 text-sm font-bold tracking-tight text-foreground"
+                className="min-w-0 flex-1 text-sm font-bold tracking-tight"
+                style={{ color: colors.foreground }}
                 numberOfLines={1}
               >
                 {notification.title || 'New Notification'}
@@ -115,7 +116,8 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
             </View>
 
             <Text
-              className="mt-0.5 text-xs font-medium text-muted-foreground"
+              className="mt-0.5 text-xs font-medium"
+              style={{ color: colors.mutedForeground }}
               numberOfLines={2}
             >
               {notification.body || ''}

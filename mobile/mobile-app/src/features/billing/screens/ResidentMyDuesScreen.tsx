@@ -1,7 +1,7 @@
 import { runSoon } from '@/src/utils/runSoon';
 import React, { useEffect, useCallback, useState } from 'react';
 import { View, ScrollView, RefreshControl, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -168,7 +168,7 @@ export function ResidentMyDuesScreen() {
                 <Text numberOfLines={1} className="text-micro font-bold text-navy-foreground/70 uppercase tracking-widest flex-1 min-w-0">
                   {t('total_outstanding_dues', 'Total Outstanding Dues')}
                 </Text>
-                <View className="flex-row items-center bg-navy-foreground/10 px-2.5 py-1 rounded-full shrink-0">
+                <View className="flex-row items-center bg-navy-foreground/10 px-3 py-1 rounded-full shrink-0">
                   <Icon as={CreditCard} size={12} className="text-navy-foreground me-1 shrink-0" />
                   <Text className="text-2xs font-semibold text-navy-foreground">{t('active_portfolio', 'Active Portfolio')}</Text>
                 </View>
@@ -185,7 +185,7 @@ export function ResidentMyDuesScreen() {
             </View>
 
             {/* Wallet and history shortcuts */}
-            <View className="bg-card rounded-3xl px-4 py-1 shadow-sm">
+            <View className="bg-card border border-border/60 rounded-3xl px-4 py-1 shadow-sm">
               <View className="flex-row items-center justify-between py-3 gap-2">
                 <View className="flex-row items-center flex-1 min-w-0 me-2">
                   <View className="w-11 h-11 rounded-full bg-success-soft items-center justify-center me-3 shrink-0">
@@ -305,7 +305,7 @@ export function ResidentMyDuesScreen() {
                     <EnterView
                       key={invoiceId}
                       index={Math.min(rowIndex + 1, 8)}
-                      className="bg-card rounded-2xl p-4 shadow-xs"
+                      className="bg-card border border-border/60 rounded-2xl p-4 shadow-xs"
                     >
                       <Pressable
                         onPress={() => handleViewInvoiceDetails(invoiceId)}
@@ -335,7 +335,7 @@ export function ResidentMyDuesScreen() {
                           onPress={() => handleViewInvoiceDetails(invoiceId)}
                           accessibilityRole="button"
                           accessibilityLabel={`View Liability Details for invoice ${invNo}`}
-                          className="active:opacity-75"
+                          className="active:opacity-75 min-h-[44px] justify-center"
                         >
                           <Text className="text-2xs font-medium text-muted-foreground">{t('remaining_liability', 'Remaining Liability')}</Text>
                           <Text className="text-lg font-bold tracking-tight text-foreground mt-0.5">
@@ -374,7 +374,7 @@ export function ResidentMyDuesScreen() {
                               {t('pay_now', 'Pay Now')}
                             </Button>
                           ) : (
-                            <View className="bg-info-soft px-2.5 py-1.5 rounded-lg shrink-0">
+                            <View className="bg-info-soft px-3 py-2 rounded-lg shrink-0">
                               <Text className="text-info text-xs font-semibold">
                                 {t('status_pending', 'Pending')}
                               </Text>

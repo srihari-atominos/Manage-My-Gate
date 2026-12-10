@@ -77,7 +77,7 @@ export const UpdatePromptModal: React.FC<UpdatePromptModalProps> = ({
           {/* Download Progress State */}
           {isDownloading && (
             <View className="mb-3 mt-1 w-full">
-              <View className="mb-1.5 flex-row items-center justify-between">
+              <View className="mb-2 flex-row items-center justify-between">
                 <Text className="text-xs font-medium text-muted-foreground">Downloading update...</Text>
                 <Text className="text-xs font-bold text-primary-ink">{downloadPercentLabel}</Text>
               </View>

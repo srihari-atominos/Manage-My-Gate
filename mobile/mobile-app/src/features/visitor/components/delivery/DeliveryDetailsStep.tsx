@@ -39,12 +39,13 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         {/* Entry Preference */}
         <View className="gap-2">
           <Text className="text-sm font-semibold text-foreground">Delivery Location</Text>
           <View className="flex-row gap-3">
             <PressableScale
+              accessibilityState={{ selected: data.deliveryAction === 'DOORSTEP' }}
               accessibilityRole="button"
               onPress={() => onChange({ ...data, deliveryAction: 'DOORSTEP' })}
               className={`flex-1 p-3 rounded-xl border items-center gap-1 ${
@@ -70,6 +71,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
             </PressableScale>
 
             <PressableScale
+              accessibilityState={{ selected: data.deliveryAction === 'LEAVE_AT_GATE' }}
               accessibilityRole="button"
               onPress={() => onChange({ ...data, deliveryAction: 'LEAVE_AT_GATE' })}
               className={`flex-1 p-3 rounded-xl border items-center gap-1 ${

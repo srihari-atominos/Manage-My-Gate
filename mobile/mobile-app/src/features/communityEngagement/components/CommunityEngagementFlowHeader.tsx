@@ -69,7 +69,7 @@ export const CommunityEngagementFlowHeader: React.FC<CommunityEngagementFlowHead
         </View>
 
         {/* Static Locked Type Badge (No dropdown, no chevron, read-only) */}
-        <View className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5">
+        <View className="shrink-0 flex-row items-center gap-2 rounded-full bg-primary/10 px-3 py-2">
           <IconComp size={14} color={colors.primary} />
           <Text className="text-2xs font-bold text-primary-ink">{typeLabel}</Text>
         </View>

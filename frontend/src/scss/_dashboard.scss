@@ -1,7 +1,7 @@
 .portal-hub {
-  width: min(100%, 73.75rem);
+  width: min(100%, 82rem);
   margin-inline: auto;
-  padding: var(--nahom-space-8);
+  padding: 1.125rem 1.25rem;
   color: var(--nahom-text);
   font-family: var(--nahom-font-sans);
 }
@@ -10,8 +10,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--nahom-space-6);
-  margin-bottom: var(--nahom-space-6);
+  gap: var(--nahom-space-4);
+  margin-bottom: var(--nahom-space-4);
 }
 
 .dashboard-breadcrumb {
@@ -57,9 +57,12 @@
   gap: var(--nahom-space-2);
   min-height: var(--nahom-control-height);
   padding: 0 var(--nahom-space-3);
-  border: 1px solid var(--nahom-border);
+  border: 1px solid var(--nahom-glass-border);
   border-radius: 999px;
-  background: var(--nahom-surface);
+  background: var(--nahom-glass-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: var(--nahom-glass-highlight);
   color: var(--nahom-text-muted);
   font-size: 0.75rem;
   font-weight: 700;
@@ -76,10 +79,12 @@
 .dashboard-stat-card,
 .portal-card {
   height: 100%;
-  border: 1px solid var(--nahom-border) !important;
+  border: 1px solid var(--nahom-glass-border) !important;
   border-radius: var(--nahom-radius-md) !important;
-  background: var(--nahom-surface) !important;
-  box-shadow: var(--nahom-shadow-sm);
+  background: var(--nahom-glass-bg) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: var(--nahom-glass-shadow), var(--nahom-glass-highlight);
   transition:
     transform var(--nahom-transition) ease,
     box-shadow var(--nahom-transition) ease,
@@ -112,15 +117,15 @@
 .dashboard-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--nahom-space-4);
-  margin-bottom: var(--nahom-space-6);
+  gap: var(--nahom-space-3);
+  margin-bottom: var(--nahom-space-4);
 }
 
 .dashboard-stat-card .card-body {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: var(--nahom-space-3);
-  padding: var(--nahom-space-5);
+  gap: 0.3rem;
+  padding: 0.875rem 1rem;
 }
 
 .dashboard-stat-label {
@@ -195,20 +200,22 @@
 }
 
 .portal-category {
-  margin-bottom: var(--nahom-space-6);
+  margin-bottom: var(--nahom-space-4);
 }
 
 .dashboard-setup-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--nahom-space-6);
-  margin-bottom: var(--nahom-space-8);
-  padding: var(--nahom-space-5);
-  border: 1px solid var(--nahom-border);
+  gap: var(--nahom-space-4);
+  margin-bottom: var(--nahom-space-4);
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--nahom-glass-border);
   border-radius: var(--nahom-radius-md);
-  background: var(--nahom-surface);
-  box-shadow: var(--nahom-shadow-sm);
+  background: var(--nahom-glass-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: var(--nahom-glass-shadow), var(--nahom-glass-highlight);
 }
 
 .dashboard-setup-card__eyebrow {
@@ -250,7 +257,7 @@
   display: flex;
   align-items: center;
   gap: var(--nahom-space-2);
-  margin-bottom: var(--nahom-space-3);
+  margin-bottom: var(--nahom-space-2);
 }
 
 .portal-pipe {
@@ -276,7 +283,7 @@
 
 .portal-action-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.625rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.25rem), 1fr));
   gap: var(--nahom-space-3);
 }
 
@@ -284,18 +291,18 @@
   display: flex;
   align-items: center;
   flex-direction: row;
-  gap: var(--nahom-space-3);
+  gap: 0.75rem;
   justify-content: flex-start;
-  min-height: 5.625rem;
-  padding: var(--nahom-space-4) !important;
+  min-height: 4.375rem;
+  padding: 0.75rem 0.875rem !important;
 }
 
 .portal-card-icon-wrapper {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.375rem;
+  height: 2.375rem;
   flex: 0 0 auto;
   border-radius: var(--nahom-radius-sm);
   background: color-mix(in srgb, var(--nahom-primary) 12%, var(--nahom-surface));

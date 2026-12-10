@@ -337,7 +337,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       )}
 
       {submitError && (
-        <View accessibilityRole="alert" className="mx-4 mt-3 p-3 bg-danger-soft border border-danger/20 rounded-xl flex-row items-center gap-2.5">
+        <View accessibilityRole="alert" className="mx-4 mt-3 p-3 bg-danger-soft border border-danger/20 rounded-xl flex-row items-center gap-3">
           <AlertCircle size={16} className="text-danger shrink-0" />
           <Text className="text-xs font-medium text-danger flex-1">{submitError}</Text>
         </View>

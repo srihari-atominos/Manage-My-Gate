@@ -64,7 +64,7 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
     >
       {/* Sub-Metadata Footer Row matching User Management / Role Card */}
       <View className="mt-1 flex-row items-center justify-between gap-2 border-t border-border/60 pt-3">
-        <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2">
           <View className="flex-row items-center gap-1 rounded-md bg-warning-soft px-2 py-1">
             <Icon as={Lock} size={12} className="text-warning" />
             <Text className="text-2xs font-bold text-warning" numberOfLines={1}>

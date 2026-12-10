@@ -20,7 +20,7 @@ export const OfflineBanner = ({ isVisible, className }: OfflineBannerProps) => {
       accessibilityRole="alert"
       style={{ paddingTop: Math.max(insets.top, 16) }}
       className={cn(
-        'absolute left-0 right-0 top-0 z-50 flex-row items-center justify-center gap-2 bg-destructive px-4 pb-2.5 shadow-sm',
+        'absolute left-0 right-0 top-0 z-50 flex-row items-center justify-center gap-2 bg-destructive px-4 pb-3 shadow-sm',
         className
       )}
     >

@@ -18,7 +18,7 @@ const skeletonVariants = cva('rounded-md', {
       circle: 'h-10 w-10 rounded-full bg-muted',
       card: 'mb-3 h-[120px] w-full rounded-3xl bg-muted',
       listItem:
-        'mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl bg-card p-4 shadow-xs',
+        'mb-3 h-[76px] w-full flex-row items-center gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
       kpi: 'h-[124px] w-[150px] rounded-2xl bg-muted',
       detail: 'mb-2 h-5 w-full rounded-md bg-muted',
     },

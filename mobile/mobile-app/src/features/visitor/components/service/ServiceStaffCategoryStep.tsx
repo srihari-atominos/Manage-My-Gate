@@ -79,7 +79,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
       </View>
 
       {/* Card 1: Staff Details */}
-      <View className="bg-card border border-border rounded-2xl p-4 gap-3.5">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <View className="flex-row items-center justify-between">
           <Text className="text-sm font-bold text-foreground">
             {t('staff_info', '1. Staff Details')}
@@ -131,7 +131,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
       </View>
 
       {/* Card 2: Service Category */}
-      <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
         <Text className="text-sm font-bold text-foreground">
           {t('service_category', '2. Service Category')}
         </Text>
@@ -147,7 +147,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
                 accessibilityState={{ selected: isSelected }}
                 key={type.id}
                 onPress={() => onSelectCategory(type.id)}
-                className={`min-h-[44px] px-3.5 py-2 rounded-xl border flex-row items-center gap-2 ${
+                className={`min-h-[44px] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'

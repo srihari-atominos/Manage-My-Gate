@@ -40,7 +40,8 @@ export async function setPushNotificationEnabled(enabled: boolean): Promise<void
 }
 
 // Configure how incoming notifications are handled when the app is in the foreground
-if (Platform.OS !== 'web' && !(Platform.OS === 'android' && isExpoGo)) {
+// The native module is null when running in Expo Go; skip registration there instead of throwing.
+if (Platform.OS !== 'web' && !(Platform.OS === 'android' && isExpoGo) && Notifications) {
   try {
     Notifications.setNotificationHandler({
       handleNotification: async () => {

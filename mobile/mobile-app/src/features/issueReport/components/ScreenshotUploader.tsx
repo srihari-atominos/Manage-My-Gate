@@ -189,6 +189,7 @@ export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
         <View className="flex-row items-center gap-3 rounded-2xl bg-muted p-3">
           <View className="h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card">
             <RNImage
+              accessible accessibilityLabel="Attached screenshot"
               source={{ uri: screenshot.uri }}
               className="h-full w-full"
               resizeMode="cover"
@@ -224,7 +225,7 @@ export const ScreenshotUploader: React.FC<ScreenshotUploaderProps> = ({
           accessibilityLabel={t('add_screenshot', 'Add Screenshot')}
           accessibilityRole="button"
           className={cn(
-            'min-h-touch flex-row items-center justify-center gap-2.5 rounded-2xl border border-dashed border-input bg-muted/50 px-4 py-4',
+            'min-h-touch flex-row items-center justify-center gap-3 rounded-2xl border border-dashed border-input bg-muted/50 px-4 py-4',
             disabled && 'opacity-60'
           )}
         >

@@ -63,6 +63,13 @@
       },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationQueriesSchemes": [
+          "tel",
+          "whatsapp",
+          "itms-apps",
+          "itms",
+          "itms-appss"
+        ],
         "UIRequiresFullScreen": true,
         "UISupportedInterfaceOrientations": [
           "UIInterfaceOrientationPortrait",
@@ -193,8 +200,6 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash.png",
-          "resizeMode": "contain",
           "backgroundColor": "#0D1015"
         }
       ],

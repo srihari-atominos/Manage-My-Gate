@@ -187,7 +187,7 @@ export const FAB = React.forwardRef<React.ComponentRef<typeof View>, FABProps>(
           onPress={onPress}
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
-          className={cn('absolute bottom-20 end-4', fabVariants({ variant, hasLabel }), className)}
+          className={cn('absolute bottom-20 end-4', fabVariants({ variant, hasLabel }), className, 'active:opacity-70')}
           accessibilityRole="button"
           accessibilityLabel={label || `Action button ${iconName}`}
           {...props}

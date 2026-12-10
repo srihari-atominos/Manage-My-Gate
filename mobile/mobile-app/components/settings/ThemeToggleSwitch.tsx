@@ -69,7 +69,7 @@ export const ThemeToggleSwitch = ({
               key={opt.mode}
               onPress={() => onSelectMode(opt.mode)}
               className={cn(
-                'min-h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-1',
+                'min-h-9 flex-1 flex-row items-center justify-center gap-2 rounded-full px-1',
                 isSelected ? 'bg-primary' : 'bg-transparent active:opacity-70'
               )}
               hitSlop={{ top: 4, bottom: 4 }}

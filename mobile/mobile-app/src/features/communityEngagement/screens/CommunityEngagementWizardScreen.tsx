@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { SafeAreaWrapper } from '@/components/layout/SafeAreaWrapper';
 import { CommunityEngagementWizard } from '../components/CommunityEngagementWizard';
 import { EngagementContentType } from '../types/communityEngagement.types';

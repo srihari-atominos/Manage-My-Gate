@@ -89,7 +89,7 @@ export function PollVotingSection({
   };
 
   return (
-    <View className="mb-4 rounded-3xl bg-card p-4 shadow-sm">
+    <View className="mb-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
       <View className="mb-4">
         <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
           {t('cast_your_vote', 'Cast Your Vote')}
@@ -115,7 +115,7 @@ export function PollVotingSection({
               accessibilityRole={isMultiple ? 'checkbox' : 'radio'}
               accessibilityState={{ checked: isSelected }}
               className={cn(
-                'min-h-touch flex-row items-center gap-3 rounded-xl border px-3.5 py-3',
+                'min-h-touch flex-row items-center gap-3 rounded-xl border px-4 py-3',
                 isSelected
                   ? 'border-primary bg-primary/10'
                   : 'border-border bg-card'
@@ -167,7 +167,7 @@ export function PollVotingSection({
             }}
             error={!unitNumber && validationError ? validationError : undefined}
           />
-          <Text className="mt-1.5 text-2xs font-medium text-muted-foreground">
+          <Text className="mt-2 text-2xs font-medium text-muted-foreground">
             Official community ballot: Only one ballot is counted per unit.
           </Text>
         </View>

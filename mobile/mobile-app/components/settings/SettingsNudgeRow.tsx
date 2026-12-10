@@ -34,7 +34,7 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
     <PressableScale
       onPress={onActionPress}
       className={cn(
-        'mx-4 mt-3 rounded-3xl bg-card p-4 shadow-sm',
+        'mx-4 mt-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
         className
       )}
       accessibilityRole="button"

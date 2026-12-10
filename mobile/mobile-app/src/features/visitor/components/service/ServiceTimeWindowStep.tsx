@@ -115,7 +115,7 @@ export const ServiceTimeWindowStep: React.FC<ServiceTimeWindowStepProps> = ({
       </View>
 
       {data.preset === 'CUSTOM' ? (
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3">
+        <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3 shadow-xs">
           <TimePicker
             label="Allowed Start Time"
             value={parseTimeToDate(data.startTime || '09:00 AM')}

@@ -1,0 +1,28 @@
+appId: com.atominosconsulting.nahom
+---
+- launchApp:
+    clearState: false
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Navigate to Profile
+- tapOn:
+    text: ".*[Pp]rofile.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/04_profile_top
+
+# Scroll through profile
+- scroll
+- takeScreenshot: screenshots/04_profile_scrolled
+
+# Check for edit profile option
+- tapOn:
+    text: ".*[Ee]dit.*"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/04_profile_edit
+
+# Go back
+- back
+- waitForAnimationToEnd

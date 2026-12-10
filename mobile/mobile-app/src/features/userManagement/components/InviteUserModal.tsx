@@ -543,10 +543,10 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
 
                     {Boolean(successData.inviteLink) && (
                       <View className="mt-4 w-full border-t border-success/20 pt-3">
-                        <Text className="mb-1.5 text-start text-2xs font-semibold text-muted-foreground">
+                        <Text className="mb-2 text-start text-2xs font-semibold text-muted-foreground">
                           {t('invitation_link', 'Invitation Link:')}
                         </Text>
-                        <View className="flex-row items-center gap-2 rounded-xl bg-card py-1.5 pe-1.5 ps-3">
+                        <View className="flex-row items-center gap-2 rounded-xl bg-card py-2 pe-2 ps-3">
                           <Text
                             numberOfLines={1}
                             ellipsizeMode="middle"
@@ -557,7 +557,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                           <Pressable
                             onPress={handleCopyLink}
                             hitSlop={6}
-                            className="min-h-9 flex-row items-center gap-1.5 rounded-full bg-primary/10 px-3.5 active:opacity-80"
+                            className="min-h-9 flex-row items-center gap-2 rounded-full bg-primary/10 px-4 active:opacity-80"
                             accessibilityRole="button"
                             accessibilityLabel="Copy invitation link"
                           >
@@ -603,7 +603,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                   {submitError ? (
                     <View
                       accessibilityRole="alert"
-                      className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+                      className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
                     >
                       <Icon as={AlertTriangle} size={16} className="shrink-0 text-danger" />
                       <Text className="flex-1 text-start text-xs font-semibold text-danger">
@@ -733,7 +733,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                             error={!isStaff ? villaError : undefined}
                           />
                           {isStaff ? (
-                            <Text className="mt-1.5 text-2xs font-medium text-muted-foreground">
+                            <Text className="mt-2 text-2xs font-medium text-muted-foreground">
                               {t('staff_unit_hint', 'Pick a unit for household staff (maid, driver). Leave empty for community-wide staff.')}
                             </Text>
                           ) : null}

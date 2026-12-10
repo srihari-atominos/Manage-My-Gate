@@ -7,6 +7,7 @@
  */
 
 import React from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { DetailSection } from '@/components/ui/DetailSection';
@@ -97,20 +98,20 @@ export function ResidentAmenityDetailView({
       {/* 1. Hero image with a soft navy scrim */}
       {imageUrl ? (
         <EnterView index={0} className="h-52 w-full overflow-hidden rounded-3xl bg-navy tablet:h-72">
-          <Image source={{ uri: imageUrl }} className="h-full w-full" resizeMode="cover" />
+          <Image accessible={false} source={{ uri: getImageUrl(imageUrl) }} className="h-full w-full" resizeMode="cover" />
           <View pointerEvents="none" className="absolute inset-x-0 bottom-0 h-16 bg-navy/30" />
         </EnterView>
       ) : null}
 
       {/* 2. Facility Title & Status */}
-      <EnterView index={1} className="rounded-3xl bg-card p-4 shadow-sm">
+      <EnterView index={1} className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
         <View className="flex-row items-start justify-between gap-3">
           <View className="min-w-0 flex-1">
             <Text className="text-xl font-bold tracking-tight text-foreground" accessibilityRole="header">
               {facility.name}
             </Text>
-            <View className="mt-1.5 flex-row flex-wrap items-center gap-1.5">
-              <View className="rounded-full bg-primary/10 px-2.5 py-0.5">
+            <View className="mt-2 flex-row flex-wrap items-center gap-2">
+              <View className="rounded-full bg-primary/10 px-3 py-0.5">
                 <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
                   {archetypeMeta.label}
                 </Text>
@@ -136,7 +137,7 @@ export function ResidentAmenityDetailView({
 
       {/* 3. Maintenance Warning Banner (when status === 'MAINTENANCE') */}
       {isMaintenance ? (
-        <View className="flex-row items-start gap-2.5 rounded-xl border border-warning/20 bg-warning-soft p-3">
+        <View className="flex-row items-start gap-3 rounded-xl border border-warning/20 bg-warning-soft p-3">
           <AlertTriangle size={16} color={colors.warning} />
           <View className="min-w-0 flex-1">
             <Text className="text-xs font-semibold text-foreground">
@@ -285,7 +286,7 @@ export function ResidentAmenityDetailView({
                   key={res._id || res.identifier || `res-${index}`}
                   label={`${res.identifier ? `${res.identifier} - ` : ''}${res.name}`}
                   value={
-                    <View className="flex-row items-center gap-1.5">
+                    <View className="flex-row items-center gap-2">
                       <StatusBadge
                         label={res.assetState || 'AVAILABLE'}
                         variant={res.assetState === 'AVAILABLE' ? 'success' : 'warning'}

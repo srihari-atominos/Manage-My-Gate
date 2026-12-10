@@ -89,7 +89,7 @@ export const DirectoryNoteComposer = ({
           <View className="gap-4">
             {/* Active Note Banner inside Composer */}
             {myActiveNote ? (
-              <View className="flex-row items-center justify-between rounded-2xl bg-primary/10 p-3.5">
+              <View className="flex-row items-center justify-between rounded-2xl bg-primary/10 p-4">
                 <View className="min-w-0 flex-1 pe-2">
                   <View className="flex-row items-center justify-between gap-2">
                     <Text className="text-micro font-bold uppercase tracking-widest text-primary-ink">
@@ -122,8 +122,8 @@ export const DirectoryNoteComposer = ({
             )}
 
             {/* Quick Ideas Presets */}
-            <View className="gap-1.5">
-              <View className="flex-row items-center gap-1.5 mb-1">
+            <View className="gap-2">
+              <View className="flex-row items-center gap-2 mb-1">
                 <Sparkles size={16} color={colors.primary} />
                 <Text className="text-sm font-bold text-foreground">
                   {myActiveNote ? t('change_note', 'Change Note') : t('quick_ideas', 'Quick Ideas')}
@@ -135,7 +135,7 @@ export const DirectoryNoteComposer = ({
                     key={preset.id}
                     onPress={() => onSelectPreset(preset.id, preset.defaultText)}
                     accessibilityRole="button"
-                    className="min-h-touch flex-row items-center gap-1.5 rounded-full bg-muted px-4 active:bg-primary/10"
+                    className="min-h-touch flex-row items-center gap-2 rounded-full bg-muted px-4 active:bg-primary/10"
                   >
                     <Text className="text-sm">{preset.emoji}</Text>
                     <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
@@ -198,7 +198,7 @@ export const DirectoryNoteComposer = ({
           /* All Community Notes Feed Tab */
           <ScrollView className="max-h-[450px]" showsVerticalScrollIndicator={false}>
             {activeNotes.length > 0 ? (
-              <View className="gap-3.5">
+              <View className="gap-4">
                 {activeNotes.map((note) => {
                   const authorName = note.userName || t('logged_in_resident', 'Community Resident');
                   const authorUnit = note.userUnit || t('active_resident', 'Villa Resident');
@@ -226,15 +226,15 @@ export const DirectoryNoteComposer = ({
                   };
 
                   return (
-                    <View key={note._id || note.id} className="gap-2.5 rounded-2xl bg-muted p-3.5">
+                    <View key={note._id || note.id} className="gap-3 rounded-2xl bg-muted p-4">
                       {/* Top Header Row */}
                       <View className="flex-row items-center justify-between">
-                        <View className="min-w-0 flex-1 flex-row items-center gap-2.5 pe-2">
+                        <View className="min-w-0 flex-1 flex-row items-center gap-3 pe-2">
                           <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/15">
                             <Text className="text-xs font-bold text-primary-ink">{initial}</Text>
                           </View>
                           <View className="min-w-0 flex-1">
-                            <View className="flex-row flex-wrap items-center gap-1.5">
+                            <View className="flex-row flex-wrap items-center gap-2">
                               <Text className="text-xs font-bold text-foreground">{authorName}</Text>
                               <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                             </View>
@@ -253,7 +253,7 @@ export const DirectoryNoteComposer = ({
                       {interests && interests.length > 0 ? (
                         <View className="flex-row flex-wrap gap-1">
                           {interests.map((interest: string, idx: number) => (
-                            <View key={idx} className="rounded-md bg-card px-1.5 py-0.5">
+                            <View key={idx} className="rounded-md bg-card px-2 py-0.5">
                               <Text className="text-2xs font-semibold text-muted-foreground">{interest}</Text>
                             </View>
                           ))}
@@ -276,7 +276,7 @@ export const DirectoryNoteComposer = ({
                             onInterestedInNote(targetMember as any);
                           }}
                           leftIcon={ThumbsUp}
-                          className="px-3.5"
+                          className="px-4"
                           textClassName="text-2xs font-bold text-primary-foreground"
                         >
                           {t('btn_interested', 'Interested')}
@@ -288,7 +288,7 @@ export const DirectoryNoteComposer = ({
                             size="sm"
                             onPress={() => Linking.openURL(`tel:${phoneNum.replace(/[^\d+]/g, '')}`).catch(() => {})}
                             leftIcon={Phone}
-                            className="px-3.5"
+                            className="px-4"
                             textClassName="text-2xs font-semibold text-foreground"
                           >
                             {t('btn_call', 'Call')}

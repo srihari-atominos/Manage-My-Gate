@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, ScrollView } from 'react-native';
-import { useRouter, Redirect } from 'expo-router';
+import { Redirect } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
 import { KPIDashboardStrip } from '@/components/ui/KPIDashboardStrip';
@@ -140,7 +141,7 @@ export default function AmenityExecutiveDashboardScreen() {
           variant="default"
           size="sm"
           onPress={() => router.navigate('/(resident)/amenities/discover' as any)}
-          className="rounded-full px-3.5"
+          className="rounded-full px-4"
           accessibilityRole="button"
           accessibilityLabel="Discover Amenities"
         >

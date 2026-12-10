@@ -90,7 +90,7 @@ export const UnitLedgerGroupCard: React.FC<UnitLedgerGroupCardProps> = ({
       {/* Card Header */}
       <View className="flex-row items-start justify-between">
         <View className="flex-1 me-3">
-          <View className="flex-row items-center gap-2.5 mb-1.5">
+          <View className="flex-row items-center gap-3 mb-2">
             <View className="h-9 w-9 items-center justify-center rounded-full bg-primary/10">
               <Icon as={Building2} size={18} className="text-primary" />
             </View>
@@ -160,7 +160,7 @@ export const UnitLedgerGroupCard: React.FC<UnitLedgerGroupCardProps> = ({
                 accessibilityRole="button"
               >
                 <View className="flex-1 me-2">
-                  <View className="flex-row items-center gap-1.5">
+                  <View className="flex-row items-center gap-2">
                     <Icon
                       as={isPaid ? CheckCircle2 : isPending ? Clock : AlertCircle}
                       size={13}

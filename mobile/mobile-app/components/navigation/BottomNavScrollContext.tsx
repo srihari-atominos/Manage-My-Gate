@@ -87,9 +87,9 @@ export const extractScrollY = (event: any): number => {
 export const YOUTUBE_PHYSICS = {
   HEADER_HEIGHT: 56,
   BOTTOM_NAV_HEIGHT: 84,
-  SCROLL_DOWN_THRESHOLD: 15,
-  SCROLL_UP_REVEAL_THRESHOLD: -12,
-  TOP_ANCHOR_THRESHOLD: 60,
+  SCROLL_DOWN_THRESHOLD: 180, // hide only after a long scroll down
+  SCROLL_UP_REVEAL_THRESHOLD: -2, // any real scroll up brings it straight back
+  TOP_ANCHOR_THRESHOLD: 120,
 };
 
 export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

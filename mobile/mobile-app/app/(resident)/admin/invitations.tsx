@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, FlatList, RefreshControl, Alert, TouchableOpacity } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { Mail, Send, Ban, Calendar, User, Clock, Shield } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { SearchFilterBar } from '@/components/ui/SearchFilterBar';
@@ -149,7 +149,7 @@ export default function InvitationsScreen() {
     const isActionLoading = actionLoadingId === item._id;
 
     return (
-      <View className="mb-3 rounded-2xl bg-card p-4 shadow-xs">
+      <View className="mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
         {/* Header Row */}
         <View className="flex-row items-center justify-between gap-2">
           <View className="min-w-0 flex-1 flex-row items-center">
@@ -172,14 +172,14 @@ export default function InvitationsScreen() {
         <View className="mt-3 gap-2 rounded-xl bg-muted p-3">
           {item.role?.name ? (
             <View className="flex-row items-center">
-              <Icon as={Shield} size={14} className="text-muted-foreground me-1.5" />
+              <Icon as={Shield} size={14} className="text-muted-foreground me-2" />
               <Text className="me-1 text-2xs font-medium text-muted-foreground">{t('role_label', 'Role:')}</Text>
               <Text className="shrink text-2xs font-semibold text-foreground" numberOfLines={1}>{item.role.name}</Text>
             </View>
           ) : null}
 
           <View className="flex-row items-center">
-            <Icon as={User} size={14} className="text-muted-foreground me-1.5" />
+            <Icon as={User} size={14} className="text-muted-foreground me-2" />
             <Text className="me-1 text-2xs font-medium text-muted-foreground">{t('inviter_label', 'Inviter:')}</Text>
             <Text className="shrink text-2xs font-semibold text-foreground" numberOfLines={1}>
               {item.inviter?.name || item.inviter?.email || t('system_admin', 'System Admin')}
@@ -188,14 +188,14 @@ export default function InvitationsScreen() {
 
           <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <View className="flex-row items-center">
-              <Icon as={Calendar} size={14} className="text-muted-foreground me-1.5" />
+              <Icon as={Calendar} size={14} className="text-muted-foreground me-2" />
               <Text className="me-1 text-2xs font-medium text-muted-foreground">{t('sent_label', 'Sent:')}</Text>
               <Text className="text-2xs font-semibold text-foreground">
                 {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '—'}
               </Text>
             </View>
             <View className="flex-row items-center">
-              <Icon as={Clock} size={14} className="text-muted-foreground me-1.5" />
+              <Icon as={Clock} size={14} className="text-muted-foreground me-2" />
               <Text className="me-1 text-2xs font-medium text-muted-foreground">{t('expires_label', 'Expires:')}</Text>
               <Text className="text-2xs font-semibold text-foreground">
                 {item.expiresAt ? new Date(item.expiresAt).toLocaleDateString() : '—'}
@@ -250,7 +250,7 @@ export default function InvitationsScreen() {
         />
 
         {/* Status Filter Chips */}
-        <View className="flex-row flex-wrap gap-2 py-2.5">
+        <View className="flex-row flex-wrap gap-2 py-3">
           {STATUS_FILTERS.map((s, chipIndex) => {
             const isSelected = selectedStatus === s;
             return (

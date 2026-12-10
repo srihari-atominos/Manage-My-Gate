@@ -3,7 +3,7 @@ import { View, Modal, Pressable, TouchableOpacity, ScrollView } from 'react-nati
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { OverlayHeader, Panel, SheetSurface } from './SwitcherPrimitives';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import {
   Bell,
   CheckCheck,
@@ -143,7 +143,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
             className={cn(
               'min-h-9 justify-center rounded-full px-4',
               activeTab === 'all' ? 'bg-primary' : 'bg-card'
-            )}
+            , 'active:opacity-70')}
           >
             <Text
               className={cn(
@@ -163,7 +163,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
             className={cn(
               'min-h-9 justify-center rounded-full px-4',
               activeTab === 'unread' ? 'bg-primary' : 'bg-card'
-            )}
+            , 'active:opacity-70')}
           >
             <Text
               className={cn(
@@ -176,7 +176,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
           </Pressable>
 
           {unreadCount > 0 && (
-            <View className="ms-auto rounded-full bg-primary px-2.5 py-1">
+            <View className="ms-auto rounded-full bg-primary px-3 py-1">
               <Text className="text-micro font-bold uppercase text-primary-foreground">
                 {unreadCount} {t('new', 'New')}
               </Text>
@@ -199,12 +199,13 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
                 const notifId = notification.id || notification._id || Math.random().toString();
                 return (
                   <TouchableOpacity
+                    accessibilityState={{ selected: !notification.isRead }}
                     key={notifId}
                     onPress={() => handleNotificationPress(notification)}
                     activeOpacity={0.8}
                     accessibilityRole="button"
                     className={cn(
-                      'flex-row items-start gap-3 p-3.5',
+                      'flex-row items-start gap-3 p-4',
                       !notification.isRead && 'bg-secondary',
                       rowIndex < filteredItems.length - 1 && 'border-b border-border/60'
                     )}
@@ -233,7 +234,7 @@ export const NotificationSheetModal: React.FC<NotificationSheetModalProps> = ({
 
                       {/* Direct Link Tag if actionUrl exists */}
                       {notification.actionUrl && (
-                        <View className="mt-1.5 flex-row items-center gap-0.5">
+                        <View className="mt-2 flex-row items-center gap-0.5">
                           <Text className="text-2xs font-bold text-primary-ink">{t('view_details', 'View details')}</Text>
                           <Icon as={ChevronRight} size={14} className="text-primary" />
                         </View>

@@ -80,7 +80,7 @@ export const CreateVisitorPassSheet: React.FC<CreateVisitorPassSheetProps> = ({
                       activeOpacity={0.8}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      className={`min-h-touch justify-center px-3.5 rounded-full border ${
+                      className={`min-h-touch justify-center px-4 rounded-full border ${
                         isSelected
                           ? 'bg-primary border-primary'
                           : 'bg-card border-transparent shadow-xs'

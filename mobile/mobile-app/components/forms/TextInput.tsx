@@ -110,7 +110,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
         return (
           <View
             pointerEvents={isLeft ? 'none' : undefined}
-            style={isLeft ? { marginRight: 12, alignItems: 'center', justifyContent: 'center' } : { marginLeft: 10, alignItems: 'center', justifyContent: 'center' }}
+            style={isLeft ? { marginRight: 12, alignItems: 'center', justifyContent: 'center' } : { marginLeft: 12, alignItems: 'center', justifyContent: 'center' }}
           >
             {icon}
           </View>
@@ -120,7 +120,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
       return (
         <View
           pointerEvents={isLeft ? 'none' : (!isLeft && onRightIconPress ? 'auto' : 'none')}
-          style={isLeft ? { marginRight: 12, alignItems: 'center', justifyContent: 'center' } : { marginLeft: 10, alignItems: 'center', justifyContent: 'center' }}
+          style={isLeft ? { marginRight: 12, alignItems: 'center', justifyContent: 'center' } : { marginLeft: 12, alignItems: 'center', justifyContent: 'center' }}
         >
           <IconComponent
             size={20}
@@ -166,7 +166,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
     return (
       <View className={cn('w-full', containerClassName)}>
         {Boolean(translatedLabel) && (
-          <View className="mb-1.5 flex-row items-center justify-between gap-2">
+          <View className="mb-2 flex-row items-center justify-between gap-2">
             <Text
               className={cn('min-w-0 flex-1 font-sans text-xs font-semibold text-foreground', labelClassName)}
               numberOfLines={2}
@@ -213,7 +213,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
             className={cn(
               'min-w-0 flex-1 self-stretch text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none',
               !hasFontFamily && 'font-medium',
-              props.multiline ? 'min-h-[88px] py-0' : 'min-h-[44px] py-1.5',
+              props.multiline ? 'min-h-[88px] py-0' : 'min-h-[44px] py-2',
               inputClassName
             )}
             style={[
@@ -249,7 +249,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
                 if (props.onChangeText) props.onChangeText('');
               }}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="me-1 h-6 w-6 items-center justify-center rounded-full bg-muted"
+              className="me-1 h-11 w-11 items-center justify-center rounded-full bg-muted min-h-[44px] min-w-[44px]"
               accessibilityRole="button"
               accessibilityLabel="Clear input"
             >
@@ -285,7 +285,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
         {/* Feedback / Error / Helper Text */}
         {Boolean(feedbackText) && (
           <View
-            className={cn('flex-row items-center gap-1.5', feedbackContainerClassName || 'mt-1.5 ms-0.5')}
+            className={cn('flex-row items-center gap-2', feedbackContainerClassName || 'mt-2 ms-0.5')}
             accessibilityRole={feedbackType === 'error' ? 'alert' : undefined}
           >
             {feedbackType === 'error' && <AlertCircle size={14} color={colors.danger} />}

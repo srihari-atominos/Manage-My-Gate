@@ -90,7 +90,7 @@ export function AdminBookingQueueScreen() {
         <Button
           size="sm"
           onPress={launcher.start}
-          className="flex-row items-center gap-1.5 rounded-full px-3"
+          className="flex-row items-center gap-2 rounded-full px-3"
           accessibilityLabel={t('amenity_staff_new_booking', 'New booking')}
           testID="admin-new-booking"
         >

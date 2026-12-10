@@ -207,14 +207,14 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
               Assigned to Society Maintenance Team
             </Text>
           </View>
-          <View className="shrink-0 rounded-full bg-success-soft px-2.5 py-1">
+          <View className="shrink-0 rounded-full bg-success-soft px-3 py-1">
             <Text className="text-2xs font-mono font-bold text-success">
               #{createdResult.id}
             </Text>
           </View>
         </View>
 
-        <View className="gap-1.5 rounded-xl bg-muted p-3">
+        <View className="gap-2 rounded-xl bg-muted p-3">
           <Text className="text-sm font-bold text-foreground">{createdResult.title || title}</Text>
           <Text className="text-xs text-muted-foreground">
             Category: {isCustomCategory ? customCategoryText || 'Custom' : category} • Priority: {priority}
@@ -260,7 +260,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
           <Text className="text-2xs font-medium text-muted-foreground">
             Modify details, enter custom category & attach photos
           </Text>
-          <View className="mt-1.5 self-start rounded-full bg-secondary px-2.5 py-1">
+          <View className="mt-2 self-start rounded-full bg-secondary px-3 py-1">
             <Text className="text-2xs font-bold text-primary-ink" numberOfLines={1}>
               Helpdesk Ticket
             </Text>
@@ -280,10 +280,11 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
       </View>
 
       {/* Field 1: Issue Title */}
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-semibold text-foreground">Issue Title *</Text>
         <View className="flex-row items-center min-h-touch bg-card border border-input rounded-xl px-3">
           <RNTextInput
+            accessibilityLabel={"Issue Title"}
             value={title}
             onChangeText={setTitle}
             editable={!disabled && !isSubmitting}
@@ -296,7 +297,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
       </View>
 
       {/* Field 2: Category Chips with Custom Part */}
-      <View className="gap-1.5">
+      <View className="gap-2">
         <View className="flex-row justify-between items-center">
           <Text className="text-xs font-semibold text-foreground">Issue Category</Text>
           {isCustomCategory && (
@@ -308,13 +309,14 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
             const isSelected = !isCustomCategory && category === cat;
             return (
               <Pressable
+                accessibilityState={{ selected: !!isSelected }}
                 key={cat}
                 disabled={disabled || isSubmitting}
                 onPress={() => {
                   setIsCustomCategory(false);
                   setCategory(cat);
                 }}
-                className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
+                className={`min-h-[44px] justify-center rounded-full border px-4 ${
                   isSelected
                     ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
@@ -335,12 +337,13 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
 
           {/* Custom Category Chip */}
           <Pressable
+            accessibilityState={{ selected: !!(isCustomCategory) }}
             disabled={disabled || isSubmitting}
             onPress={() => {
               setIsCustomCategory(true);
               setCategory('Custom');
             }}
-            className={`min-h-[36px] justify-center rounded-full border px-3.5 ${
+            className={`min-h-[44px] justify-center rounded-full border px-4 ${
               isCustomCategory
                 ? 'bg-primary border-primary'
                 : 'bg-card border-border active:bg-muted'
@@ -361,6 +364,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
         {isCustomCategory && (
           <View className="mt-1 flex-row items-center min-h-touch bg-card border border-primary rounded-xl px-3">
             <RNTextInput
+              accessibilityLabel={"Custom category"}
               value={customCategoryText}
               onChangeText={setCustomCategoryText}
               editable={!disabled && !isSubmitting}
@@ -374,9 +378,9 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
       </View>
 
       {/* Field 3: Priority */}
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-semibold text-foreground">Priority / Urgency</Text>
-        <View className="flex-row gap-1.5">
+        <View className="flex-row gap-2">
           {priorities.map((p) => {
             const isSelected = priority === p;
             return (
@@ -384,7 +388,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
                 key={p}
                 disabled={disabled || isSubmitting}
                 onPress={() => setPriority(p)}
-                className={`min-h-[36px] flex-1 items-center justify-center rounded-full border px-1 ${getPriorityStyle(p)}`}
+                className={`min-h-[44px] flex-1 items-center justify-center rounded-full border px-1 ${getPriorityStyle(p)} active:opacity-70`}
                 accessibilityRole="button"
                 accessibilityLabel={`Priority ${p}`}
               >
@@ -402,11 +406,12 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
       </View>
 
       {/* Field 4: Location / Unit */}
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-semibold text-foreground">Location / Unit</Text>
-        <View className="flex-row items-center min-h-touch bg-card border border-input rounded-xl px-3 gap-1.5">
+        <View className="flex-row items-center min-h-touch bg-card border border-input rounded-xl px-3 gap-2">
           <Icon as={MapPin} size={16} className="text-muted-foreground" />
           <RNTextInput
+            accessibilityLabel={"Location / Unit"}
             value={location}
             onChangeText={setLocation}
             editable={!disabled && !isSubmitting}
@@ -419,10 +424,11 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
       </View>
 
       {/* Field 5: Description */}
-      <View className="gap-1.5">
+      <View className="gap-2">
         <Text className="text-xs font-semibold text-foreground">Issue Description *</Text>
         <View className="min-h-touch bg-card border border-input rounded-xl px-3">
           <RNTextInput
+            accessibilityLabel={"Issue Description"}
             value={description}
             onChangeText={setDescription}
             editable={!disabled && !isSubmitting}
@@ -430,7 +436,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
             numberOfLines={3}
             placeholder="Describe the problem, when it started, or special instructions..."
             placeholderTextColor={colors.subtle}
-            className="text-sm text-foreground min-h-[64px] py-2.5"
+            className="text-sm text-foreground min-h-[64px] py-3"
             testID="complaint-description-input"
           />
         </View>
@@ -439,7 +445,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
       {/* Field 6: Live Camera & Gallery Photo Attachments (Max 5) */}
       <View className="gap-2 border-t border-border pt-4">
         <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1.5">
+          <View className="flex-row items-center gap-2">
             <Icon as={ImageIcon} size={16} className="text-primary" />
             <Text className="text-xs font-semibold text-foreground">
               Incident Photos & Evidence
@@ -467,7 +473,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
       {errorMessage && (
         <View
           accessibilityRole="alert"
-          className="flex-row items-center gap-2.5 rounded-xl border border-danger/20 bg-danger-soft p-3"
+          className="flex-row items-center gap-3 rounded-xl border border-danger/20 bg-danger-soft p-3"
         >
           <Icon as={AlertCircle} size={16} className="shrink-0 text-danger" />
           <Text className="flex-1 text-xs font-medium leading-snug text-danger">

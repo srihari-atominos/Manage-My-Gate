@@ -75,7 +75,7 @@ export const ManualCodeEntrySheet: React.FC<ManualCodeEntrySheetProps> = ({
         />
 
         {/* Actions */}
-        <View className="gap-2.5 pt-1">
+        <View className="gap-3 pt-1">
           <Button
             variant="default"
             onPress={handleSubmit}

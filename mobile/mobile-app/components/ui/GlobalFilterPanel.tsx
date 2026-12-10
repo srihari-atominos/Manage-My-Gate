@@ -200,7 +200,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                       accessibilityLabel={`${category.label} category`}
                     >
                       <View className="me-1 min-w-0 flex-1">
-                        <View className="flex-row items-center gap-1.5">
+                        <View className="flex-row items-center gap-2">
                           {CategoryIcon && (
                             <CategoryIcon
                               size={16}
@@ -271,7 +271,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                               currentCategory.onOptionSelect(opt.id);
                             }
                           }}
-                          className="px-3 py-1.5"
+                          className="px-3 py-2"
                         />
                       );
                     })}
@@ -309,6 +309,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                             )}
                           </View>
                           <Switch
+                            accessibilityLabel={translateText(opt.label)}
                             value={isChecked}
                             onValueChange={() => currentCategory.onOptionToggle?.(opt.id)}
                             trackColor={{ false: colors.input, true: colors.primary }}
@@ -338,7 +339,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           accessibilityRole="radio"
                           accessibilityState={{ selected: isSelected }}
                         >
-                          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
+                          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                             {/* Radio Circle Indicator */}
                             <View
                               className={cn(
@@ -403,7 +404,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: isChecked }}
                         >
-                          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-2.5">
+                          <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                             {/* Square Checkbox Indicator */}
                             <View
                               className={cn(
@@ -459,7 +460,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
             <TouchableOpacity
               onPress={onClearAll}
               activeOpacity={0.7}
-              className="min-h-touch shrink-0 flex-row items-center gap-1.5 px-1 py-2"
+              className="min-h-touch shrink-0 flex-row items-center gap-2 px-1 py-2"
               accessibilityRole="button"
               accessibilityLabel="Clear all filters"
             >
@@ -476,7 +477,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
             {/* Apply Action Button */}
             <Button
               variant="default"
-              className="min-w-[128px] flex-row items-center justify-center gap-1.5 px-4"
+              className="min-w-[128px] flex-row items-center justify-center gap-2 px-4"
               onPress={onApply}
               accessibilityRole="button"
               accessibilityLabel="Apply filters"

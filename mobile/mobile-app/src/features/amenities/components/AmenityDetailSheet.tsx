@@ -1,4 +1,5 @@
 import React from 'react';
+import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -118,7 +119,7 @@ export function AmenityDetailSheet({
         {/* Amenity Cover Image Banner */}
         {imageUrl ? (
           <View className="h-44 w-full rounded-2xl overflow-hidden mb-3 border border-border">
-            <Image source={{ uri: imageUrl }} className="w-full h-full" resizeMode="cover" />
+            <Image accessible={false} source={{ uri: getImageUrl(imageUrl) }} className="w-full h-full" resizeMode="cover" />
           </View>
         ) : null}
 
@@ -126,7 +127,7 @@ export function AmenityDetailSheet({
         <View className="flex-row items-center justify-between mb-3 bg-card p-3 rounded-xl border border-border">
           <View className="flex-1 me-2">
             <Text className="text-base font-bold text-foreground">{translateText(amenity.name)}</Text>
-            <View className="flex-row items-center gap-1.5 mt-0.5">
+            <View className="flex-row items-center gap-2 mt-0.5">
               {renderArchetypeIcon()}
               <Text className="text-xs font-semibold text-muted-foreground">
                 {translateText(archetypeMeta.label)} • {translateText(amenity.location || 'Community Facilities')}
@@ -141,7 +142,7 @@ export function AmenityDetailSheet({
         </View>
 
         {/* Master Specifications Details */}
-        <View className="bg-muted p-3.5 rounded-2xl mb-4">
+        <View className="bg-muted p-4 rounded-2xl mb-4">
           {amenity.code ? (
             <DetailRow label="Facility Code" value={amenity.code} copyable={true} iconName="Tag" />
           ) : null}
@@ -199,8 +200,8 @@ export function AmenityDetailSheet({
           ) : null}
 
           {/* Operating Days */}
-          <View className="py-2.5 border-b border-border/40">
-            <Text className="text-xs text-muted-foreground mb-1.5 font-medium">Operating Schedule</Text>
+          <View className="py-3 border-b border-border/40">
+            <Text className="text-xs text-muted-foreground mb-2 font-medium">Operating Schedule</Text>
             <View className="flex-row flex-wrap gap-1 mb-2">
               {DAYS_NAMES.map((dayName, idx) => {
                 const isOpen = openDays.includes(idx);
@@ -213,7 +214,7 @@ export function AmenityDetailSheet({
                   >
                     <Text
                       className={`text-2xs font-bold ${
-                        isOpen ? 'text-primary' : 'text-muted-foreground line-through'
+                        isOpen ? 'text-primary-ink' : 'text-muted-foreground line-through'
                       }`}
                     >
                       {dayName}

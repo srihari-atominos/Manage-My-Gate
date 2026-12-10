@@ -53,7 +53,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
   if (!items || items.length === 0) return null;
 
   return (
-    <View className={cn('rounded-3xl bg-card p-4 shadow-sm', className)}>
+    <View className={cn('rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
       {/* Top Header Line with Toggle */}
       <Pressable
         onPress={() => setIsExpanded(!isExpanded)}
@@ -62,7 +62,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
         accessibilityLabel="Toggle availability breakdown"
         accessibilityState={{ expanded: isExpanded }}
       >
-        <View className="min-w-0 flex-1 flex-row items-center gap-1.5 pr-2">
+        <View className="min-w-0 flex-1 flex-row items-center gap-2 pr-2">
           <Text className="text-sm font-bold text-foreground">Availability</Text>
           <Text className="min-w-0 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
             • {items.length} {items.length === 1 ? 'facility' : 'facilities'}
@@ -99,7 +99,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
                   style.bg
                 )}
               >
-                <View className="flex-row items-center gap-1.5 min-w-0">
+                <View className="flex-row items-center gap-2 min-w-0">
                   <View className={cn('h-2 w-2 shrink-0 rounded-full', style.dot)} />
                   <Text className="min-w-0 flex-1 text-2xs font-semibold text-foreground" numberOfLines={1}>
                     {item.facilityName}
@@ -122,14 +122,14 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
             return (
               <View
                 key={item.facilityId}
-                className="flex-row items-center justify-between py-1.5"
+                className="flex-row items-center justify-between py-2"
               >
                 <Text className="min-w-0 flex-1 pr-2 text-xs font-medium text-foreground" numberOfLines={2}>
                   {item.facilityName}
                 </Text>
                 <View
                   className={cn(
-                    'flex-row items-center gap-1.5 rounded-full border px-2.5 py-1',
+                    'flex-row items-center gap-2 rounded-full border px-3 py-1',
                     style.bg
                   )}
                 >

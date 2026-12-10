@@ -93,7 +93,7 @@ export const GuardWalkInStatusView: React.FC = () => {
               accessibilityLabel={`Filter by ${f}`}
               accessibilityState={{ selected: filter === f }}
               hitSlop={4}
-              className={`min-h-[36px] justify-center px-3.5 rounded-full border ${
+              className={`min-h-[36px] justify-center px-4 rounded-full border ${
                 filter === f
                   ? 'bg-primary border-primary'
                   : 'bg-card border-transparent shadow-xs'

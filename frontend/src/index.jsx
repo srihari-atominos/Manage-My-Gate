@@ -1,6 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
+import '@fortawesome/fontawesome-free/css/all.min.css'
 
 import config from './config/config.js'
 import App from './App'
@@ -97,11 +98,11 @@ const hideBootLoader = () => {
 }
 
 // Fast Boot: If URL does not contain an MSAL callback, render immediately to eliminate blank screen latency
-const hasMsalCallback = typeof window !== 'undefined' && (
-  window.location.hash.includes('code=') ||
-  window.location.hash.includes('error=') ||
-  window.location.search.includes('code=')
-);
+const hasMsalCallback =
+  typeof window !== 'undefined' &&
+  (window.location.hash.includes('code=') ||
+    window.location.hash.includes('error=') ||
+    window.location.search.includes('code='))
 
 if (msalInstance && hasMsalCallback) {
   msalInstance

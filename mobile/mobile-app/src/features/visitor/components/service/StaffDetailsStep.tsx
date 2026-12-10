@@ -85,7 +85,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
         </Text>
       </View>
 
-      <View className="bg-card border border-border rounded-2xl p-4 gap-4">
+      <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Staff / Worker Name"
           placeholder="e.g. Sunita Devi, Ramesh Plumber"
@@ -118,6 +118,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
 
       {/* Invite by ID Proof Card Toggle */}
       <PressableScale
+        accessibilityState={{ selected: !!(isIdProofPass) }}
         accessibilityRole="button"
         onPress={() => onChange({ ...data, isIdProofPass: !isIdProofPass })}
         className={`p-4 rounded-2xl border flex-row items-center justify-between ${
@@ -159,7 +160,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
                   onPress={() => onChange({ ...data, idProofType: type })}
                   className={`px-3 py-2 rounded-xl border ${
                     isSelected ? 'bg-primary border-primary' : 'bg-background border-border'
-                  }`}
+                  } min-h-[44px] justify-center`}
                 >
                   <Text
                     className={`text-xs font-bold ${

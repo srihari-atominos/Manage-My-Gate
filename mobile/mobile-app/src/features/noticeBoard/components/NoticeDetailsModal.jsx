@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -88,9 +88,9 @@ export function NoticeDetailsModal({
           contentContainerClassName="gap-4 pb-6"
         >
           {/* Header Card / Title + Status */}
-          <View className="gap-2.5 rounded-2xl bg-muted p-4">
+          <View className="gap-3 rounded-2xl bg-muted p-4">
             <View className="flex-row items-center justify-between">
-              <View className="me-2 flex-1 flex-row items-center gap-1.5">
+              <View className="me-2 flex-1 flex-row items-center gap-2">
                 {isPinned && (
                   <View className="flex-row items-center gap-1 rounded-full bg-primary/15 px-2 py-1">
                     <Pin size={12} color={colors.primary} />

@@ -58,7 +58,7 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
 
   return (
     <View className="mb-4">
-      <View className="flex-row items-center justify-between rounded-2xl bg-card p-3 shadow-xs">
+      <View className="flex-row items-center justify-between rounded-2xl bg-card border border-border/60 p-3 shadow-xs">
         {/* Left: Interactive Reporting Period Indicator */}
         <Pressable
           disabled={disabled}
@@ -66,12 +66,12 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
           accessibilityRole="button"
           accessibilityLabel={`Reporting Period: ${selectedPeriod}. ${rangeText}. Tap to filter.`}
           className="me-3 min-h-touch min-w-0 flex-1 justify-center active:opacity-80">
-          <View className="flex-row flex-wrap items-center gap-1.5">
+          <View className="flex-row flex-wrap items-center gap-2">
             <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
               Reporting Period
             </Text>
             {isFiltered && (
-              <View className="rounded-full bg-primary/10 px-1.5 py-0.5">
+              <View className="rounded-full bg-primary/10 px-2 py-0.5">
                 <Text className="text-micro font-bold uppercase text-primary-ink">Filtered</Text>
               </View>
             )}
@@ -81,32 +81,33 @@ export const PeriodFilterChips: React.FC<PeriodFilterChipsProps> = ({
             <Text className="shrink-0 text-sm font-semibold text-foreground">
               {selectedPeriod}
             </Text>
-            <Text className="ms-1.5 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+            <Text className="ms-2 flex-1 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               • {rangeText}
             </Text>
           </View>
         </Pressable>
 
         {/* Right: Actions (Reset + Filter Button with Filter Icon) */}
-        <View className="shrink-0 flex-row items-center gap-1.5">
+        <View className="shrink-0 flex-row items-center gap-2">
           {isFiltered && (
             <Pressable
               disabled={disabled}
               onPress={handleReset}
               accessibilityRole="button"
               accessibilityLabel="Reset period filter to default"
-              className="min-h-touch flex-row items-center justify-center gap-1 rounded-full bg-muted px-2.5 active:opacity-80">
+              className="min-h-touch flex-row items-center justify-center gap-1 rounded-full bg-muted px-3 active:opacity-80">
               <Icon as={RotateCcw} size={14} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-muted-foreground">Reset</Text>
             </Pressable>
           )}
 
           <Pressable
+            accessibilityState={{ selected: !!(isFiltered) }}
             disabled={disabled}
             onPress={handleOpenFilter}
             accessibilityRole="button"
             accessibilityLabel="Open reporting period filter"
-            className={`min-h-touch flex-row items-center justify-center gap-1.5 rounded-full border px-3.5 active:opacity-80 ${
+            className={`min-h-touch flex-row items-center justify-center gap-2 rounded-full border px-4 active:opacity-80 ${
               isFiltered ? 'border-primary bg-primary' : 'border-border bg-card'
             }`}>
             <Icon as={Filter} size={16} className={isFiltered ? 'text-primary-foreground' : 'text-primary'} />

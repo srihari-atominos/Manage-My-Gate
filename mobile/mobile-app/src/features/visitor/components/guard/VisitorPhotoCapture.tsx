@@ -106,13 +106,14 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
       {photo?.uri ? (
         <View className="p-3 bg-muted rounded-2xl flex-row items-center gap-3">
           <Image
+            accessible accessibilityLabel="Visitor photo"
             source={{ uri: photo.uri }}
             className="w-20 h-20 rounded-xl bg-card"
             resizeMode="cover"
           />
 
-          <View className="flex-1 min-w-0 gap-1.5">
-            <View className="flex-row items-center gap-1.5">
+          <View className="flex-1 min-w-0 gap-2">
+            <View className="flex-row items-center gap-2">
               <CheckCircle2 size={16} className="text-success shrink-0" />
               <Text className="flex-1 text-xs font-bold text-foreground" numberOfLines={1}>
                 {photo.name || t('live_photo_ready', 'Live Gate Photo Ready')}
@@ -128,7 +129,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
                 disabled={disabled || loading}
                 activeOpacity={0.7}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-1.5 px-3 rounded-lg bg-card border border-border"
+                className="min-h-[36px] flex-row items-center gap-2 px-3 rounded-lg bg-card border border-border/60"
                 accessibilityRole="button"
                 accessibilityLabel="Retake Photo"
               >
@@ -141,7 +142,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
                 disabled={disabled || loading}
                 activeOpacity={0.7}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-1.5 px-3 rounded-lg bg-danger-soft border border-danger/20"
+                className="min-h-[36px] flex-row items-center gap-2 px-3 rounded-lg bg-danger-soft border border-danger/20"
                 accessibilityRole="button"
                 accessibilityLabel="Remove Photo"
               >
@@ -171,7 +172,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
             onPress={handlePickFromGallery}
             disabled={disabled || loading}
             activeOpacity={0.7}
-            className="min-h-touch flex-row items-center gap-1.5 px-2"
+            className="min-h-touch flex-row items-center gap-2 px-2"
             accessibilityRole="button"
             accessibilityLabel="Choose from Gallery"
           >

@@ -55,7 +55,7 @@ const MenuRow: React.FC<MenuRowProps> = ({ icon, tone, label, description, onPre
       onPress={onPress}
       disabled={disabled}
       className={cn(
-        'min-h-[56px] flex-row items-center gap-3 px-3.5 py-3 active:bg-muted',
+        'min-h-[56px] flex-row items-center gap-3 px-4 py-3 active:bg-muted',
         !first && 'border-t border-border/60',
         disabled && 'opacity-40'
       )}

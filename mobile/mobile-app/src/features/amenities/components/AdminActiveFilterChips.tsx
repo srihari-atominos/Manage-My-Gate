@@ -122,7 +122,7 @@ export function AdminActiveFilterChips({
         {/* Clear All Button */}
         <Pressable
           onPress={onClearAll}
-          className="justify-center rounded-full bg-danger-soft px-3 py-1 active:opacity-80"
+          className="justify-center rounded-full bg-danger-soft px-3 py-1 active:opacity-80 min-h-[44px]"
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={t('clear_all_filters', 'Clear all filters')}

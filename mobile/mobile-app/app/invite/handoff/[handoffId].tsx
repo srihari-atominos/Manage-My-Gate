@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useRouter } from '@/src/utils/safeRouter';
 import { useDispatch } from 'react-redux';
 import { AlertCircle, CheckCircle2, Smartphone } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';

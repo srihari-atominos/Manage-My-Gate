@@ -54,7 +54,7 @@ export const PasswordInput = forwardRef<any, PasswordInputProps>(
         </FormWrapper>
 
         {showRequirements && Boolean(stringVal) && (
-          <View className="mt-2 flex-row flex-wrap gap-1.5">
+          <View className="mt-2 flex-row flex-wrap gap-2">
             {requirementChips.map((chip) => (
               <View
                 key={chip.key}

@@ -77,7 +77,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
         style={{ flex: 1 }}
       >
         <View className="flex-1 items-center justify-center p-4" style={{ backgroundColor: colors.overlay }}>
-          <Pressable className="absolute inset-0" onPress={onClose} />
+          <Pressable accessibilityRole="button" accessibilityLabel={'Close'} className="absolute inset-0" onPress={onClose} />
           <View
             style={{ maxHeight: '90%' }}
             className="w-full max-w-[480px] flex-shrink gap-4 rounded-3xl bg-popover p-5 shadow-2xl"
