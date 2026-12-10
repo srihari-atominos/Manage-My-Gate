@@ -1,9 +1,9 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react';
+import { AccessibilityInfo, Animated, Easing, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WifiOff, CloudOff, RefreshCw } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
-import { useTheme } from '@/lib/theme/useTheme';
+import { brand } from '@/lib/theme/tokens';
 import {
   getNetworkStatus,
   refreshNetworkStatus,
@@ -36,12 +36,70 @@ export const useIsNetworkBannerVisible = () => {
   return !network.isOnline || Boolean(network.issue);
 };
 
+/**
+ * Compact floating status pill: brand navy glass with an orange live dot. It slides in under the
+ * status bar and floats over the screen, so content never jumps when connectivity changes.
+ */
 function GlobalNetworkBanner() {
   const network = useNetworkStatus();
   const [checking, setChecking] = useState(false);
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
-  if (network.isOnline && !network.issue) return null;
+  const visible = !network.isOnline || Boolean(network.issue);
+
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [mounted, setMounted] = useState(visible);
+  const enter = React.useRef(new Animated.Value(visible ? 1 : 0)).current;
+  const pulse = React.useRef(new Animated.Value(0)).current;
+  const spin = React.useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => sub.remove();
+  }, []);
+
+  // Slide down with a soft spring on show; lift and fade away on recovery.
+  useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      if (reduceMotion) {
+        enter.setValue(1);
+      } else {
+        Animated.spring(enter, { toValue: 1, friction: 8, tension: 70, useNativeDriver: true }).start();
+      }
+    } else if (mounted) {
+      Animated.timing(enter, {
+        toValue: 0,
+        duration: reduceMotion ? 0 : 220,
+        easing: Easing.in(Easing.quad),
+        useNativeDriver: true,
+      }).start(({ finished }) => finished && setMounted(false));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, reduceMotion]);
+
+  // Breathing ring around the status dot while the pill is shown.
+  useEffect(() => {
+    if (!mounted || reduceMotion) return;
+    pulse.setValue(0);
+    const loop = Animated.loop(
+      Animated.timing(pulse, { toValue: 1, duration: 1600, easing: Easing.out(Easing.quad), useNativeDriver: true })
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [mounted, reduceMotion, pulse]);
+
+  useEffect(() => {
+    if (!checking || reduceMotion) return;
+    spin.setValue(0);
+    const loop = Animated.loop(
+      Animated.timing(spin, { toValue: 1, duration: 800, easing: Easing.linear, useNativeDriver: true })
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [checking, reduceMotion, spin]);
+
+  if (!mounted) return null;
 
   const offline = !network.isOnline || network.issue === 'offline';
   const Icon = offline ? WifiOff : CloudOff;
@@ -50,25 +108,23 @@ function GlobalNetworkBanner() {
     ? new Date(network.maintenanceUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
     : null;
   const message = offline
-    ? "You're offline. Showing your last saved information."
+    ? "You're offline"
     : maintenance
       ? untilText
-        ? `Scheduled maintenance until ${untilText}.`
-        : 'Scheduled maintenance in progress.'
+        ? `Maintenance until ${untilText}`
+        : 'Scheduled maintenance'
       : network.issue === 'timeout'
-      ? 'Connection is taking longer than usual.'
-      : 'Service is temporarily unavailable.';
+      ? 'Slow connection'
+      : "Can't reach NAHOM right now";
   const detail = offline
-    ? 'Check your internet connection to continue.'
+    ? 'Showing your last saved information'
     : maintenance
-      ? network.maintenanceMessage || 'Your information is safe. Saved information is shown meanwhile.'
+      ? network.maintenanceMessage || 'Your information is safe'
       : network.issue === 'timeout'
-      ? 'Your information is safe. You can try again shortly.'
-      : 'Your information is safe. Please try again shortly.';
-  // Warm tinted notice from the theme tokens, so it reads as part of the app rather than a system overlay
-  const tone = offline
-    ? { surface: 'bg-warning-soft border-warning/20', iconColor: colors.warning }
-    : { surface: 'bg-secondary border-border', iconColor: colors.primaryInk };
+      ? 'Still trying. Your information is safe'
+      : "Your information is safe. We'll reconnect shortly";
+  // Offline reads amber; server-side issues use the brand orange.
+  const accent = offline ? '#FBBF24' : brand.orange;
 
   const checkConnection = async () => {
     setChecking(true);
@@ -80,36 +136,114 @@ function GlobalNetworkBanner() {
   };
 
   return (
-    <View
-      className={`flex-row items-center border-b px-4 pb-3 ${tone.surface}`}
+    <Animated.View
+      pointerEvents="box-none"
       style={{
-        // Sit below the status bar / notch; screens drop their own top inset while this shows.
-        paddingTop: Math.max(insets.top, 8) + 6,
+        position: 'absolute',
+        top: Math.max(insets.top, 8) + 6,
+        left: 16,
+        right: 16,
+        zIndex: 1000,
+        alignItems: 'center',
+        opacity: enter,
+        transform: [
+          { translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [-24, 0] }) },
+          { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) },
+        ],
       }}
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
     >
-      <Icon size={18} color={tone.iconColor} />
-      <View className="ms-3 min-w-0 flex-1">
-        <Text className="text-xs font-bold text-foreground">{message}</Text>
-        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">{detail}</Text>
-      </View>
-      {offline ? <TouchableOpacity
-        onPress={checkConnection}
-        disabled={checking}
-        activeOpacity={0.7}
-        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        className="ms-3 min-h-8 flex-row items-center justify-center rounded-lg border border-warning/20 bg-card px-3"
-        style={{ opacity: checking ? 0.65 : 1 }}
-        accessibilityRole="button"
-        accessibilityLabel="Check connection"
+      <View
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={`${message}. ${detail}`}
+        style={{
+          width: '100%',
+          maxWidth: 440,
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingVertical: 8,
+          paddingLeft: 10,
+          paddingRight: offline ? 6 : 14,
+          borderRadius: 999,
+          backgroundColor: 'rgba(16, 29, 53, 0.94)',
+          borderWidth: 1,
+          borderColor: 'rgba(255, 255, 255, 0.10)',
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.28,
+          shadowRadius: 18,
+          elevation: 8,
+        }}
       >
-        <RefreshCw size={14} color={tone.iconColor} />
-        <Text className="ms-1 text-2xs font-bold text-foreground">
-          {checking ? 'Checking' : 'Check'}
-        </Text>
-      </TouchableOpacity> : null}
-    </View>
+        {/* Status icon with a breathing ring */}
+        <View style={{ width: 30, height: 30, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View
+            style={{
+              position: 'absolute',
+              width: 30,
+              height: 30,
+              borderRadius: 15,
+              backgroundColor: accent,
+              opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }),
+              transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.35] }) }],
+            }}
+          />
+          <View
+            style={{
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: 'rgba(255, 138, 36, 0.16)',
+            }}
+          >
+            <Icon size={14} color={accent} strokeWidth={2.4} />
+          </View>
+        </View>
+
+        <View style={{ flex: 1, minWidth: 0, marginStart: 10 }}>
+          <Text numberOfLines={1} style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>
+            {message}
+          </Text>
+          <Text numberOfLines={1} style={{ color: 'rgba(226, 232, 240, 0.72)', fontSize: 11, fontWeight: '500', marginTop: 1 }}>
+            {detail}
+          </Text>
+        </View>
+
+        {offline ? (
+          <TouchableOpacity
+            onPress={checkConnection}
+            disabled={checking}
+            activeOpacity={0.75}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={{
+              marginStart: 8,
+              height: 30,
+              paddingHorizontal: 12,
+              borderRadius: 999,
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: brand.orange,
+              opacity: checking ? 0.75 : 1,
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Check connection"
+          >
+            <Animated.View
+              style={{
+                transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
+              }}
+            >
+              <RefreshCw size={12} color="#FFFFFF" strokeWidth={2.6} />
+            </Animated.View>
+            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '700', marginStart: 5 }}>
+              {checking ? 'Checking' : 'Retry'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </Animated.View>
   );
 }
 
@@ -121,20 +255,13 @@ export const NetworkRecoveryProvider: React.FC<{ children: React.ReactNode }> = 
     return () => unsubscribe();
   }, []);
 
-  const insets = useSafeAreaInsets();
-  const bannerVisible = !network.isOnline || Boolean(network.issue);
-  // While the banner covers the status bar, every screen below it must not reserve that inset again.
-  const childInsets = useMemo(
-    () => (bannerVisible ? { ...insets, top: 0 } : insets),
-    [bannerVisible, insets]
-  );
-
+  // The status pill floats over the screen, so screens keep their own safe-area insets.
   return (
     <NetworkStatusContext.Provider value={network}>
-      <GlobalNetworkBanner />
-      <SafeAreaInsetsContext.Provider value={childInsets}>
-        <View style={{ flex: 1 }}>{children}</View>
-      </SafeAreaInsetsContext.Provider>
+      <View style={{ flex: 1 }}>
+        {children}
+        <GlobalNetworkBanner />
+      </View>
     </NetworkStatusContext.Provider>
   );
 };
