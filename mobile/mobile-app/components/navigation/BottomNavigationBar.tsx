@@ -426,12 +426,21 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   }, [handleTabPress]);
 
   const onDragEnd = useCallback((targetIndex: number) => {
+    // Released over the AI slot: open Nexa (it opens over the page), then slide the
+    // highlight back to the tab the person is actually on.
+    if (canShowAi && targetIndex === dockTabs.length) {
+      void launchAi();
+      setTimeout(() => {
+        activeTabRatio.value = withSpring(activeIndex, INDICATOR_SPRING);
+      }, 250);
+      return;
+    }
     const item = dockTabs[targetIndex];
     if (item && item.key !== selectedTabKey) {
       setSelectedTabKey(item.key);
       navigateToTab(item);
     }
-  }, [navigateToTab, selectedTabKey, dockTabs]);
+  }, [navigateToTab, selectedTabKey, dockTabs, canShowAi, launchAi, activeTabRatio, activeIndex]);
 
   const panGesture = useMemo(() => {
     return Gesture.Pan()
@@ -447,19 +456,24 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
         'worklet';
         const w = availableWidth / dockSlots;
         if (w <= 0) return;
-        const delta = event.translationX / w;
-        const next = Math.min(Math.max(dragStartRatio.value + delta, 0), dockTabs.length - 1);
+        // Follow the finger: the slot under it is the one that opens on release
+        // (the AI slot, last, included).
+        const underFinger = (event.x - horizontalPadding) / w - 0.5;
+        const next = Math.min(Math.max(underFinger, 0), dockSlots - 1);
         activeTabRatio.value = next;
       })
-      .onEnd(() => {
+      .onEnd((event) => {
         'worklet';
         isDraggingShared.value = false;
         pillScaleX.value = withTiming(1, { duration: 50 });
-        const target = Math.min(Math.max(Math.round(activeTabRatio.value), 0), dockTabs.length - 1);
+        // Use where the finger lifted, not the last update, so a quick flick still lands right.
+        const w = availableWidth / dockSlots;
+        const ratio = w > 0 ? (event.x - horizontalPadding) / w - 0.5 : activeTabRatio.value;
+        const target = Math.min(Math.max(Math.round(ratio), 0), dockSlots - 1);
         activeTabRatio.value = withSpring(target, INDICATOR_SPRING);
         runOnJS(onDragEnd)(target);
       });
-  }, [activeTabRatio, pillScaleX, availableWidth, dragStartRatio, isDraggingShared, onDragEnd, dockTabs, dockSlots]);
+  }, [activeTabRatio, pillScaleX, availableWidth, horizontalPadding, dragStartRatio, isDraggingShared, onDragEnd, dockTabs, dockSlots]);
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const w = e.nativeEvent.layout.width;

@@ -13,6 +13,11 @@ const checkSecureStoreAvailable = (): Promise<boolean> => {
   return isSecureStoreAvailablePromise;
 };
 
+// SecureStore only accepts keys made of letters, digits, ".", "-" and "_". Keys such as
+// "@mmg_active_payment_sessions_index" were rejected, so their values never persisted.
+// Valid keys map to themselves, so existing stored values are unaffected.
+const toSecureStoreKey = (key: string): string => key.replace(/[^A-Za-z0-9._-]/g, '_');
+
 export const storage = {
   getItem: async (key: string): Promise<string | null> => {
     if (key in memoryCache) {
@@ -33,7 +38,7 @@ export const storage = {
     try {
       const isAvailable = await checkSecureStoreAvailable();
       if (isAvailable) {
-        const val = await SecureStore.getItemAsync(key);
+        const val = await SecureStore.getItemAsync(toSecureStoreKey(key));
         memoryCache[key] = val;
         return val;
       }
@@ -59,7 +64,7 @@ export const storage = {
     try {
       const isAvailable = await checkSecureStoreAvailable();
       if (isAvailable) {
-        await SecureStore.setItemAsync(key, value);
+        await SecureStore.setItemAsync(toSecureStoreKey(key), value);
         return;
       }
     } catch (err) {
@@ -83,7 +88,7 @@ export const storage = {
     try {
       const isAvailable = await checkSecureStoreAvailable();
       if (isAvailable) {
-        await SecureStore.deleteItemAsync(key);
+        await SecureStore.deleteItemAsync(toSecureStoreKey(key));
         return;
       }
     } catch (err) {

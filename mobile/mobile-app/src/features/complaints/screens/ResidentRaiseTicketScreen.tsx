@@ -1,3 +1,5 @@
+import { useKeyboard } from '@/components/layout/useKeyboard';
+import { SubmitStatusButton } from '@/components/ui/SubmitStatusButton';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import { View, ScrollView, Alert, Pressable, Platform, Image as RNImage, KeyboardAvoidingView, Keyboard } from 'react-native';
@@ -173,6 +175,8 @@ export function ResidentRaiseTicketScreen() {
 
   // Workflow State
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { keyboardShown } = useKeyboard();
+  const [submitSucceeded, setSubmitSucceeded] = useState(false);
   const [showDuplicateWarning, setShowDuplicateWarning] = useState(false);
   const [submittedTicket, setSubmittedTicket] = useState<any>(null);
 
@@ -478,6 +482,9 @@ export function ResidentRaiseTicketScreen() {
       const payload = buildPayload(photoUrls);
 
       const res = await createComplaint(payload);
+      // Let the button show its tick before the receipt replaces the form.
+      setSubmitSucceeded(true);
+      await new Promise((resolve) => setTimeout(resolve, 900));
       setSubmittedTicket(
         res || {
           complaintNumber: '',
@@ -504,6 +511,7 @@ export function ResidentRaiseTicketScreen() {
 
   const resetForm = () => {
     setSubmittedTicket(null);
+    setSubmitSucceeded(false);
     setShowDuplicateWarning(false);
     clientRequestIdRef.current = Crypto.randomUUID();
     setStep(1);
@@ -897,7 +905,8 @@ export function ResidentRaiseTicketScreen() {
           </ResponsiveContainer>
         </KeyboardAwareScrollView>
 
-        {/* STICKY BOTTOM ACTION FOOTER */}
+        {/* STICKY BOTTOM ACTION FOOTER (hidden while typing so the form keeps its room) */}
+        {!keyboardShown ? (
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
@@ -919,18 +928,29 @@ export function ResidentRaiseTicketScreen() {
                 </Button>
               ) : null}
 
-              <Button
-                variant={step === 3 ? 'success' : 'default'}
-                size="lg"
-                loading={isSubmitting}
-                onPress={handleNextStep}
-                className="min-w-0 flex-1"
-              >
-                {step === 3 ? (isSubmitting ? 'Submitting...' : 'Submit Ticket →') : 'Continue →'}
-              </Button>
+              {step === 3 ? (
+                <SubmitStatusButton
+                  status={submitSucceeded ? 'success' : isSubmitting ? 'loading' : 'idle'}
+                  label={t('submit_ticket', 'Submit Ticket')}
+                  loadingLabel={t('submitting', 'Submitting…')}
+                  successLabel={t('submitted', 'Submitted')}
+                  onPress={handleNextStep}
+                  className="min-w-0 flex-1"
+                />
+              ) : (
+                <Button
+                  variant="default"
+                  size="lg"
+                  onPress={handleNextStep}
+                  className="min-w-0 flex-1"
+                >
+                  Continue →
+                </Button>
+              )}
             </ResponsiveContainer>
           </View>
         </KeyboardAvoidingView>
+        ) : null}
 
         {/* LIVE WEB CAMERA VIEWFINDER MODAL */}
         {showCameraModal && (

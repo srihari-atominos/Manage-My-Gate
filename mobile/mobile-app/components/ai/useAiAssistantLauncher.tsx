@@ -5,6 +5,7 @@ import {
   hasAiConsent,
   grantAiConsent,
 } from '@/src/features/voiceAssistant';
+import { peekAiConsent } from '@/src/features/voiceAssistant/utils/aiConsent';
 
 /** Residents and admins can use the AI assistant (same rule as the header button). */
 export function canUseAiAssistant(user: any): boolean {
@@ -22,8 +23,14 @@ export function useAiAssistantLauncher() {
   const { startSession } = useVoiceAssistant();
   const [consentVisible, setConsentVisible] = useState(false);
 
+  // Warm the consent cache so the first tap/swipe opens instantly.
+  React.useEffect(() => {
+    void hasAiConsent();
+  }, []);
+
   const launch = useCallback(async () => {
-    if (await hasAiConsent()) {
+    // Known consent: open straight away without waiting on storage.
+    if (peekAiConsent() === true || (await hasAiConsent())) {
       void startSession();
     } else {
       setConsentVisible(true);

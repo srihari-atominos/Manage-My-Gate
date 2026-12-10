@@ -11,6 +11,8 @@ interface HeaderActionButtonProps extends Omit<PressableProps, 'children'> {
   icon: LucideIcon;
   loading?: boolean;
   className?: string;
+  /** Set when `label` is already translated, so Text doesn't translate it a second time. */
+  skipTranslate?: boolean;
 }
 
 export function HeaderActionButton({
@@ -18,6 +20,7 @@ export function HeaderActionButton({
   icon: ActionIcon,
   loading = false,
   className,
+  skipTranslate,
   disabled,
   ...props
 }: HeaderActionButtonProps) {
@@ -33,7 +36,7 @@ export function HeaderActionButton({
       disabled={disabled || loading}
       className={cn(
         label
-          ? 'h-10 min-w-10 max-w-[160px] shrink flex-row items-center justify-center gap-2 rounded-full bg-card px-3 active:bg-muted'
+          ? 'h-10 min-w-10 max-w-[136px] shrink flex-row items-center justify-center gap-1.5 rounded-full bg-card ps-2.5 pe-3 active:bg-muted'
           : 'h-10 w-10 items-center justify-center rounded-full bg-card active:bg-muted',
         (disabled || loading) && 'opacity-50',
         className
@@ -43,10 +46,11 @@ export function HeaderActionButton({
       {loading ? (
         <ActivityIndicator size="small" color={iconColor} />
       ) : (
-        <ActionIcon size={18} color={iconColor} strokeWidth={2.25} />
+        <ActionIcon size={label ? 16 : 18} color={iconColor} strokeWidth={2.5} />
       )}
       {label ? (
         <Text
+          skipTranslate={skipTranslate}
           className="min-w-0 shrink text-xs font-bold text-foreground"
           numberOfLines={1}
           minimumFontScale={0.85}

@@ -88,12 +88,11 @@ export const DirectoryContactCard = ({
               <TouchableOpacity
                 onPress={handlePhonePress}
                 activeOpacity={0.75}
-                className="min-h-touch flex-row items-center justify-center gap-2 rounded-full bg-primary px-4 active:bg-primary-strong"
+                className="h-11 w-11 items-center justify-center rounded-full bg-primary active:bg-primary-strong"
                 accessibilityRole="button"
                 accessibilityLabel={`${t('action_call', 'Call')} ${member.name}`}
               >
-                <Phone size={16} color={colors.onPrimary} />
-                <Text className="text-xs font-bold text-primary-foreground">{t('action_call', 'Call')}</Text>
+                <Phone size={20} color={colors.onPrimary} strokeWidth={2.25} />
               </TouchableOpacity>
             </View>
           ) : member.showPhoneInDirectory === false ? (

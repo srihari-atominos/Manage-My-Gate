@@ -1285,7 +1285,7 @@ export const te: Record<string, string> = {
   'max_bookings_per_resident_slot': 'నివాసికి గరిష్ట బుకింగ్‌లు / స్లాట్',
   'allow_residents_to_cancel_confirmed_rese': 'ధృవీకరించబడిన రిజర్వేషన్‌లను రద్దు చేయడానికి నివాసితులను అనుమతించండి',
   'hours_before': 'గంటల ముందు',
-  'refund': 'రీఫండ్ %',
+  'refund': 'రీఫండ్',
   'amenity_description_house_rules': 'సదుపాయం వివరణ & హౌస్ రూల్స్',
   'permission_denied': 'అనుమతి నిరాకరించబడింది',
   'permission_to_access_media_library_is_re': 'చిత్రాలను ఎంచుకోవడానికి మీడియా లైబ్రరీని యాక్సెస్ చేయడానికి అనుమతి అవసరం.',

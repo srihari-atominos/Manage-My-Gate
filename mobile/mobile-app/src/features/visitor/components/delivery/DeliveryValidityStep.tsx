@@ -9,6 +9,7 @@ import { DatePicker } from '@/components/common/DatePicker';
 import { TimePicker } from '@/components/common/TimePicker';
 import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { toLocalDateKey } from '../../utils/localDate';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface TimeSlotWindow {
   startTime: string; // e.g. "07:00 AM"
@@ -103,7 +104,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -355,6 +356,6 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
           </View>
         </>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

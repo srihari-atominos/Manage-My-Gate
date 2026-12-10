@@ -1333,7 +1333,7 @@ export const ar: Record<string, string> = {
   'max_bookings_per_resident_slot': 'أقصى عدد حجوزات لكل مقيم / فترة',
   'allow_residents_to_cancel_confirmed_rese': 'السماح للمقيمين بإلغاء الحجوزات المؤكدة',
   'hours_before': 'ساعات قبل',
-  'refund': 'نسبة الاسترداد %',
+  'refund': 'استرداد',
   'amenity_description_house_rules': 'وصف المرفق وقواعد المنزل',
   'permission_denied': 'تم رفض الإذن',
   'permission_to_access_media_library_is_re': 'مطلوب إذن الوصول إلى مكتبة الوسائط لتحديد الصور.',

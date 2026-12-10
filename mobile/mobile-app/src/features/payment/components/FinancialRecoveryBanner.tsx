@@ -13,6 +13,7 @@ import { RefreshCw, AlertCircle, ChevronDown, ChevronUp, ShieldAlert } from 'luc
 import { FinancialOperationDiagnostic } from '../types/financialDiagnostics.types';
 import { FinancialDiagnosticCard } from './FinancialDiagnosticCard';
 import { useTranslation } from '@/src/utils/i18n';
+import { SpinIcon } from '@/components/ui/SpinIcon';
 
 export interface FinancialRecoveryBannerProps {
   unresolvedDiagnostics: FinancialOperationDiagnostic[];
@@ -100,7 +101,7 @@ export function FinancialRecoveryBanner({
               accessibilityRole="button"
               accessibilityLabel="Check all pending transaction statuses with server"
             >
-              <RefreshCw size={14} className={`text-warning ${isReconciling ? 'animate-spin' : ''}`} />
+              <SpinIcon as={RefreshCw} spinning={!!isReconciling} size={14} className="text-warning" />
               <Text className="text-xs font-bold text-warning">
                 {isReconciling
                   ? t('reconciling_all', 'Reconciling All...')

@@ -1285,7 +1285,7 @@ export const ml: Record<string, string> = {
   'max_bookings_per_resident_slot': 'ഒരു താമസക്കാരന് പരമാവധി ബുക്കിംഗുകൾ / സ്ലോട്ട്',
   'allow_residents_to_cancel_confirmed_rese': 'സ്ഥിരീകരിച്ച റിസർവേഷനുകൾ റദ്ദാക്കാൻ താമസക്കാരെ അനുവദിക്കുക',
   'hours_before': 'മണിക്കൂറുകൾക്ക് മുമ്പ്',
-  'refund': 'റീഫണ്ട് %',
+  'refund': 'റീഫണ്ട്',
   'amenity_description_house_rules': 'സൗകര്യ വിവരണം & ഹൗസ് നിയമങ്ങൾ',
   'permission_denied': 'അനുമതി നിഷേധിച്ചു',
   'permission_to_access_media_library_is_re': 'ചിത്രങ്ങൾ തിരഞ്ഞെടുക്കാൻ മീഡിയ ലൈബ്രറി ആക്സസ് ചെയ്യാനുള്ള അനുമതി ആവശ്യമാണ്.',

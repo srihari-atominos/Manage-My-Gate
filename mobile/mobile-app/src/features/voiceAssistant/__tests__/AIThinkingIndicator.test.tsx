@@ -15,7 +15,7 @@ describe('AIThinkingIndicator Component', () => {
     );
 
     expect(getByTestId('ai-thinking-indicator')).toBeTruthy();
-    expect(getByLabelText(/Nahom AI is thinking/i)).toBeTruthy();
+    expect(getByLabelText(/Nexa is thinking/i)).toBeTruthy();
     expect(getByText('NAHOM is processing your request...')).toBeTruthy();
   });
 
@@ -35,7 +35,7 @@ describe('AIThinkingIndicator Component', () => {
     );
 
     expect(getByTestId('ai-thinking-indicator')).toBeTruthy();
-    expect(getByLabelText(/Nahom AI is thinking/i)).toBeTruthy();
+    expect(getByLabelText(/Nexa is thinking/i)).toBeTruthy();
     expect(getByText('NAHOM is thinking...')).toBeTruthy();
   });
 
@@ -47,6 +47,6 @@ describe('AIThinkingIndicator Component', () => {
     );
 
     expect(getByTestId('reduced-motion-indicator')).toBeTruthy();
-    expect(getByLabelText(/Nahom AI is thinking/i)).toBeTruthy();
+    expect(getByLabelText(/Nexa is thinking/i)).toBeTruthy();
   });
 });

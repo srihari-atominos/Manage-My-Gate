@@ -41,8 +41,10 @@ export const AssessmentFlowHeader: React.FC<AssessmentFlowHeaderProps> = ({
         <View className="min-w-0 flex-1">
           <Text
             accessibilityRole="header"
-            className="text-lg font-bold tracking-tight text-foreground"
+            className="text-xl font-extrabold tracking-tight text-foreground"
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
           >
             {stepTitle}
           </Text>

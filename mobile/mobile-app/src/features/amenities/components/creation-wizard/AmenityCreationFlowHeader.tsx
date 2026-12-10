@@ -6,6 +6,7 @@ import { ArrowLeft, X } from 'lucide-react-native';
 import { AmenityArchetype } from '../../types/amenityDomain.types';
 import { ARCHETYPE_CATALOG_OPTIONS } from '../../constants/amenityCatalogPresets';
 import { cn } from '@/lib/utils';
+import { FlowTypePill } from '@/components/ui/FlowTypePill';
 
 export interface AmenityCreationFlowHeaderProps {
   archetype: AmenityArchetype;
@@ -67,17 +68,7 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
         </View>
 
         {/* Active Archetype Badge (Read-only) */}
-        <View className="flex-row items-center gap-2 px-3 py-1 rounded-full bg-primary/10 shrink-0">
-          <IconComp size={12} className="text-primary" />
-          <Text
-            adjustsFontSizeToFit
-            minimumFontScale={0.85}
-            numberOfLines={1}
-            className="text-2xs font-bold text-primary-ink"
-          >
-            {currentMeta.label}
-          </Text>
-        </View>
+        <FlowTypePill icon={IconComp} label={currentMeta.label} />
 
         {/* Cancel / Close button */}
         <TouchableOpacity
@@ -93,14 +84,9 @@ export const AmenityCreationFlowHeader: React.FC<AmenityCreationFlowHeaderProps>
 
       {/* Step title & subtitle */}
       <View className="mt-1">
-        <Text className="text-xl font-bold text-foreground tracking-tight" numberOfLines={1} accessibilityRole="header">
+        <Text className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityRole="header">
           {stepTitle}
         </Text>
-        {stepSubtitle ? (
-          <Text variant="muted" className="text-xs font-medium text-muted-foreground mt-1" numberOfLines={2}>
-            {stepSubtitle}
-          </Text>
-        ) : null}
       </View>
     </View>
   );

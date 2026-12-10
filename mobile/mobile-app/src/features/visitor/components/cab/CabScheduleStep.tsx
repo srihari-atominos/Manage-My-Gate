@@ -9,6 +9,7 @@ import { DatePicker } from '@/components/common/DatePicker';
 import { TimePicker } from '@/components/common/TimePicker';
 import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { toLocalDateKey } from '../../utils/localDate';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface TimeSlotWindow {
   startTime: string; // e.g. "07:30 AM" or "07:30"
@@ -104,7 +105,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
   };
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4" contentContainerStyle={formContentStyle}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerClassName="gap-4" contentContainerStyle={formContentStyle}>
       {/* Usage Type Segmented Toggle */}
       <View className="flex-row bg-muted/30 p-1 rounded-2xl border border-border">
         <PressableScale
@@ -358,7 +359,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
           </View>
         </>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

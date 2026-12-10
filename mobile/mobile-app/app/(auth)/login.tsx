@@ -911,10 +911,6 @@ export default function LoginScreen() {
           borderRadius: 999,
           opacity: buttonGlowPulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.9] }),
           transform: [{ scaleX: buttonGlowPulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.02] }) }],
-          shadowColor: brand.orange,
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 0.85,
-          shadowRadius: 14,
         }}
       >
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
@@ -944,10 +940,6 @@ export default function LoginScreen() {
             { scaleX: buttonTapBurst.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
             { scaleY: buttonTapBurst.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) },
           ],
-          shadowColor: brand.orange,
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 1,
-          shadowRadius: 12,
         }}
       />
       <TouchableOpacity
@@ -967,6 +959,10 @@ export default function LoginScreen() {
           borderWidth: 1,
           borderColor: 'rgba(255,255,255,0.18)',
           opacity: deviceOffline ? 0.55 : 1,
+          shadowColor: brand.orange,
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.35,
+          shadowRadius: 12,
         }}
         className="flex-row items-center justify-center gap-2 overflow-hidden relative"
       >

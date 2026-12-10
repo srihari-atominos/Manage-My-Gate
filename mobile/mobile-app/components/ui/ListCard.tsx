@@ -11,6 +11,11 @@ import { cn } from '../../lib/utils';
 import { useTranslation, i18n } from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
 import { PressableScale } from '../../lib/theme/motion';
+import { elevation } from '../../lib/theme/tokens';
+
+/** Soft layered shadow + premium surface shared by every list card. */
+const CARD_SURFACE = 'mb-3 rounded-3xl bg-card border border-border/40 p-4';
+const withAlpha = (hex: string, alpha: string) => (/^#[0-9a-f]{6}$/i.test(hex) ? `${hex}${alpha}` : undefined);
 
 export interface ListCardProps extends Omit<React.ComponentPropsWithoutRef<typeof Pressable>, 'title'> {
   title: string;
@@ -79,7 +84,7 @@ export function formatRelativeTime(date: string | Date, tFunc?: (key: string, fb
 
 const listCardVariants = cva(
   cn(
-    'mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
+    CARD_SURFACE,
     Platform.select({
       web: 'cursor-pointer select-none transition-all',
     })
@@ -135,32 +140,36 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
           <Image
             accessible={false}
             source={{ uri: getImageUrl(leftAvatar) }}
-            className="me-3 h-11 w-11 shrink-0 rounded-full bg-muted"
+            className="me-3 h-12 w-12 shrink-0 rounded-full bg-muted"
             resizeMode="cover"
           />
         ) : leftAvatarFallback ? (
-          <View className="me-3 h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary">
+          <View className="me-3 h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary">
             <Text className="text-xs font-bold text-secondary-foreground">{leftAvatarFallback}</Text>
           </View>
         ) : leftImage ? (
           <Image
             accessible={false}
             source={{ uri: getImageUrl(leftImage) }}
-            className="me-3 h-11 w-11 shrink-0 rounded-xl bg-muted"
+            className="me-3 h-12 w-12 shrink-0 rounded-2xl bg-muted"
             resizeMode="cover"
           />
         ) : DynamicIcon ? (
           <View
-            className={cn('me-3 h-11 w-11 shrink-0 items-center justify-center rounded-full', !leftIconBgColor && 'bg-primary/10')}
-            style={leftIconBgColor ? { backgroundColor: leftIconBgColor } : undefined}
+            className={cn('me-3 h-12 w-12 shrink-0 items-center justify-center rounded-2xl', !leftIconBgColor && 'bg-primary/10')}
+            style={{
+              ...(leftIconBgColor ? { backgroundColor: leftIconBgColor } : null),
+              borderWidth: 1,
+              borderColor: withAlpha(iconColor, '33') ?? 'transparent',
+            }}
           >
-            <Icon as={DynamicIcon} size={20} color={iconColor} />
+            <Icon as={DynamicIcon} size={22} color={iconColor} />
           </View>
         ) : null}
 
         {/* Middle Details */}
         <View className="min-w-0 flex-1 shrink justify-center">
-          <Text className={cn('shrink text-sm font-bold', backgroundImage ? 'text-white' : 'text-foreground')} numberOfLines={titleLines}>
+          <Text className={cn('shrink text-[15px] font-bold tracking-tight', backgroundImage ? 'text-white' : 'text-foreground')} numberOfLines={titleLines}>
             {translateText(title)}
           </Text>
           {subtitle ? (
@@ -201,7 +210,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         {renderHeaderMainContent()}
         {showDefaultChevron ? (
           <View className="items-end justify-center ms-2 shrink-0">
-            <Icon as={ChevronRight} size={18} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} />
+            <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-muted')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} /></View>
           </View>
         ) : null}
       </View>
@@ -222,7 +231,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
                 {renderHeaderMainContent()}
                 {showDefaultChevron ? (
                   <View className="items-end justify-center ms-2 shrink-0">
-                    <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+                    <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-muted')}><Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} /></View>
                   </View>
                 ) : null}
               </Pressable>
@@ -231,7 +240,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
                 {renderHeaderMainContent()}
                 {showDefaultChevron ? (
                   <View className="items-end justify-center ms-2 shrink-0">
-                    <Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} />
+                    <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-muted')}><Icon as={ChevronRight} size={16} className={backgroundImage ? "text-white/70" : "text-muted-foreground"} /></View>
                   </View>
                 ) : null}
               </View>
@@ -288,7 +297,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
             {renderHeaderMainContent()}
             {showDefaultChevron ? (
               <View className="items-end justify-center ms-2 shrink-0">
-                <Icon as={ChevronRight} size={18} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} />
+                <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-muted')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} /></View>
               </View>
             ) : null}
           </Pressable>
@@ -300,7 +309,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
           {renderHeaderMainContent()}
           {showDefaultChevron ? (
             <View className="items-end justify-center ms-2 shrink-0">
-              <Icon as={ChevronRight} size={18} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} />
+              <View className={cn('h-7 w-7 items-center justify-center rounded-full', backgroundImage ? 'bg-white/15' : 'bg-muted')}><Icon as={ChevronRight} size={16} className={backgroundImage ? 'text-white/70' : 'text-muted-foreground'} /></View>
             </View>
           ) : null}
         </View>
@@ -311,8 +320,8 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
       return (
         <View
           ref={ref}
-          className={cn('mb-3 overflow-hidden rounded-2xl bg-card border border-border/60 p-4 shadow-xs', className)}
-          style={[{ touchAction: 'pan-y' } as any, style as any]}
+          className={cn(CARD_SURFACE, 'overflow-hidden', className)}
+          style={[elevation.raised as any, backgroundImage ? null : { backgroundColor: colors.card }, { touchAction: 'pan-y' } as any, style as any]}
           testID={(props as any).testID}
           accessibilityLabel={(props as any).accessibilityLabel}
           accessibilityHint={(props as any).accessibilityHint}
@@ -344,7 +353,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
         onLongPress={onLongPress}
         {...(onPress ? { unstable_pressDelay: 40, delayLongPress: 300 } : {})}
         className={cn(listCardVariants(), children ? 'flex-col items-stretch' : 'flex-row items-center', 'overflow-hidden', className)}
-        style={[{ touchAction: 'pan-y' } as any, style as any]}
+        style={[elevation.raised as any, backgroundImage ? null : { backgroundColor: colors.card }, { touchAction: 'pan-y' } as any, style as any]}
         accessibilityRole={onPress ? 'button' : undefined}
         {...props}
       >

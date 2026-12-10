@@ -58,6 +58,96 @@
               "85F4.1"
             ]
           }
+        ],
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeName",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhoneNumber",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCustomerSupport",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePurchaseHistory",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeAudioData",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePreciseLocation",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCrashData",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
         ]
       },
       "infoPlist": {
@@ -65,9 +155,13 @@
         "LSApplicationQueriesSchemes": [
           "tel",
           "whatsapp",
-          "itms-apps",
-          "itms",
-          "itms-appss"
+          "upi",
+          "gpay",
+          "tez",
+          "phonepe",
+          "paytmmp",
+          "bhim",
+          "itms-apps"
         ],
         "UIRequiresFullScreen": true,
         "UISupportedInterfaceOrientations": [
@@ -83,24 +177,17 @@
         "UIBackgroundModes": [
           "remote-notification"
         ],
-        "NSCameraUsageDescription": "Nahom requires camera access to capture receipt photos, scan visitor QR passes, and capture maintenance attachments.",
+        "NSMicrophoneUsageDescription": "Nahom uses the microphone only when you tap the mic or start a voice chat with Nexa, the Nahom assistant, so it can hear your request.",
+        "NSSpeechRecognitionUsageDescription": "Nahom uses speech recognition to turn what you say to Nexa into text.",
+        "NSCameraUsageDescription": "Nahom uses the camera when you scan a visitor QR pass or take a photo to attach to a complaint, receipt or your profile.",
         "NSLocationWhenInUseUsageDescription": "Nahom uses your precise location only when you tap Current Location in your Profile to suggest your city and state, for example Hyderabad, Telangana. Nahom does not use your location for advertising, tracking, or in the background.",
-        "NSPhotoLibraryUsageDescription": "Nahom requires photo library access to upload receipt images and other supported attachments.",
-        "NSPhotoLibraryAddUsageDescription": "Nahom requires photo library access to save receipt photos and visitor passes to your device.",
-        "NSMicrophoneUsageDescription": "Nahom requires microphone access to enable real-time voice conversation with the AI assistant.",
-        "NSSpeechRecognitionUsageDescription": "Nahom requires speech recognition access to transcribe your voice requests.",
+        "NSPhotoLibraryUsageDescription": "Nahom uses your photo library only when you choose a photo to attach, such as a receipt, a complaint photo or your profile picture.",
+        "NSPhotoLibraryAddUsageDescription": "Nahom saves a photo to your library only when you choose to save a receipt or visitor pass.",
         "NSContactsUsageDescription": "Nahom uses your contacts only when you choose one, to fill in a visitor's or staff member's name and phone number. Contacts are never uploaded.",
-        "LSApplicationQueriesSchemes": [
-          "tel",
-          "whatsapp",
-          "upi",
-          "gpay",
-          "tez",
-          "phonepe",
-          "paytmmp",
-          "bhim",
-          "itms-apps"
-        ]
+        "NSCalendarsUsageDescription": "Nahom adds community events you choose to your calendar, with a reminder, so you do not miss them.",
+        "NSCalendarsFullAccessUsageDescription": "Nahom adds community events you choose to your calendar, with a reminder, so you do not miss them.",
+        "NSMotionUsageDescription": "Nahom uses your phone's motion sensors only when you turn on Shake for SOS, to detect a firm shake and open the emergency SOS screen.",
+        "NSFaceIDUsageDescription": "Nahom uses Face ID only if you choose to protect your saved sign-in on this device with it."
       }
     },
     "android": {
@@ -197,20 +284,25 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Nahom requires photo library access to upload receipt images and other supported attachments.",
-          "cameraPermission": "Nahom requires camera access to capture receipt photos, scan visitor QR passes, and capture maintenance attachments.",
-          "microphonePermission": "Nahom requires microphone access to enable real-time voice conversation with the AI assistant."
+          "photosPermission": "Nahom uses your photo library only when you choose a photo to attach, such as a receipt, a complaint photo or your profile picture.",
+          "cameraPermission": "Nahom uses the camera when you scan a visitor QR pass or take a photo to attach to a complaint, receipt or your profile.",
+          "microphonePermission": "Nahom uses the microphone only when you tap the mic or start a voice chat with Nexa, the Nahom assistant, so it can hear your request."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Nahom requires camera access to capture receipt photos, scan visitor QR passes, and capture maintenance attachments.",
-          "microphonePermission": "Nahom requires microphone access to enable real-time voice conversation with the AI assistant.",
+          "cameraPermission": "Nahom uses the camera when you scan a visitor QR pass or take a photo to attach to a complaint, receipt or your profile.",
+          "microphonePermission": "Nahom uses the microphone only when you tap the mic or start a voice chat with Nexa, the Nahom assistant, so it can hear your request.",
           "recordAudioAndroid": false
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Nahom uses Face ID only if you choose to protect your saved sign-in on this device with it."
+        }
+      ],
       "expo-asset",
       [
         "expo-notifications",
@@ -226,8 +318,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Nahom requires microphone access to enable real-time voice conversation with the AI assistant.",
-          "speechRecognitionPermission": "Nahom requires speech recognition access to transcribe your voice requests."
+          "microphonePermission": "Nahom uses the microphone only when you tap the mic or start a voice chat with Nexa, the Nahom assistant, so it can hear your request.",
+          "speechRecognitionPermission": "Nahom uses speech recognition to turn what you say to Nexa into text."
         }
       ],
       [
@@ -238,7 +330,23 @@
       ],
       "expo-localization",
       "expo-sharing",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Nahom uses your phone's motion sensors only when you turn on Shake for SOS, to detect a firm shake and open the emergency SOS screen."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Nahom uses your precise location only when you tap Current Location in your Profile to suggest your city and state, for example Hyderabad, Telangana. Nahom does not use your location for advertising, tracking, or in the background.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": "Nahom uses your phone's motion sensors only when you turn on Shake for SOS, to detect a firm shake and open the emergency SOS screen.",
+          "isIosBackgroundLocationEnabled": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -31,6 +31,7 @@ import {
   FileText,
 } from 'lucide-react-native';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
+import { SpinIcon } from '@/components/ui/SpinIcon';
 
 export const StaffAttendanceScreen: React.FC = () => {
   const router = useRouter();
@@ -239,7 +240,7 @@ export const StaffAttendanceScreen: React.FC = () => {
           disabled={isAttendanceLoading}
           accessibilityLabel="Refresh attendance"
         >
-          <Icon as={RotateCw} size={18} className={`text-foreground ${isAttendanceLoading ? 'animate-spin' : ''}`} />
+          <SpinIcon as={RotateCw} spinning={!!isAttendanceLoading} size={18} className="text-foreground" />
         </Button>
       }
     >

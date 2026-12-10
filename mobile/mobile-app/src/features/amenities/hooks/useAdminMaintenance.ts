@@ -15,6 +15,7 @@ import {
 } from '../store/amenitySlice';
 import { MaintenanceFormData } from '../components/MaintenanceModal';
 import amenityManagementService from '../services/amenityManagementService';
+import { deleteMaintenanceTask } from '../services/amenityService';
 
 const formatLocalYmd = (isoOrDate?: string | Date | null): string => {
   if (!isoOrDate) return '';
@@ -471,8 +472,7 @@ export function useAdminMaintenance() {
             } catch (_) {
               if (task.amenityId && task.amenityId !== 'OTHER') {
                 try {
-                  const amenityService = await import('../services/amenityService');
-                  await amenityService.deleteMaintenanceTask(task.amenityId, id);
+                  await deleteMaintenanceTask(task.amenityId, id);
                 } catch (_) {}
               }
             }

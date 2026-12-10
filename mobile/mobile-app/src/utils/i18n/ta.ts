@@ -1285,7 +1285,7 @@ export const ta: Record<string, string> = {
   'max_bookings_per_resident_slot': 'ஒரு குடியிருப்பாளருக்கு அதிகபட்ச முன்பதிவுகள் / இடைவெளி',
   'allow_residents_to_cancel_confirmed_rese': 'உறுதிப்படுத்தப்பட்ட முன்பதிவுகளை ரத்து செய்ய குடியிருப்பாளர்களை அனுமதிக்கவும்',
   'hours_before': 'மணிநேரங்களுக்கு முன்',
-  'refund': 'திரும்பப்பெறும் தொகை %',
+  'refund': 'திரும்பப்பெறுதல்',
   'amenity_description_house_rules': 'வசதி விளக்கம் மற்றும் வீட்டு விதிகள்',
   'permission_denied': 'அனுமதி மறுக்கப்பட்டது',
   'permission_to_access_media_library_is_re': 'படங்களைத் தேர்ந்தெடுக்க மீடியா கேலரியை அணுக அனுமதி தேவை.',

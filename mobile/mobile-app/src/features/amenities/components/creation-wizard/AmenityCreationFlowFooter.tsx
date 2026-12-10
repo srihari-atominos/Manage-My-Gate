@@ -1,3 +1,4 @@
+import { useKeyboard } from '@/components/layout/useKeyboard';
 import React from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,9 +31,13 @@ export const AmenityCreationFlowFooter: React.FC<AmenityCreationFlowFooterProps>
   isEditing = false,
   allowSaveDraft,
 }) => {
+  // Hidden while the keyboard is open so the field being typed in has room.
+  const { keyboardShown } = useKeyboard();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const isCompactWidth = width < 360;
+
+  if (keyboardShown) return null;
 
   return (
     <View

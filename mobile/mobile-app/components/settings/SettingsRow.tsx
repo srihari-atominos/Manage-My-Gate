@@ -42,7 +42,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         onPress={onPress}
         disabled={disabled || !onPress}
         className={cn(
-          'min-h-14 flex-row items-center px-4 py-3',
+          'min-h-[52px] flex-row items-center px-4 py-2.5',
           isDestructive ? 'active:bg-danger-soft' : 'active:bg-muted',
           disabled && 'opacity-60',
           className
@@ -54,13 +54,13 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
           <View
             style={iconBgColor ? { backgroundColor: iconBgColor } : undefined}
             className={cn(
-              'me-3 h-10 w-10 shrink-0 items-center justify-center rounded-full',
+              'me-3 h-9 w-9 shrink-0 items-center justify-center rounded-xl',
               !iconBgColor && (isDestructive ? 'bg-danger-soft' : 'bg-primary/10')
             )}
           >
             <Icon
               as={icon}
-              size={18}
+              size={17}
               color={iconColor}
               className={cn(!iconColor && (isDestructive ? 'text-danger' : 'text-primary'))}
             />
@@ -85,7 +85,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
             ) : null}
           </View>
           {subtitle ? (
-            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {subtitle}
             </Text>
           ) : null}
@@ -94,11 +94,13 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         {rightElement ? (
           <View className="ms-2 shrink-0">{rightElement}</View>
         ) : showChevron && onPress ? (
-          <Icon as={ChevronRight} size={18} className="text-muted-foreground shrink-0 ms-2" />
+          <View className="ms-2 h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted">
+            <Icon as={ChevronRight} size={14} className="text-muted-foreground" />
+          </View>
         ) : null}
       </Pressable>
 
-      {!isLast && <View className={cn('h-px bg-border/60', icon ? 'ms-[68px]' : 'ms-4')} />}
+      {!isLast && <View className={cn('h-px bg-border/50', icon ? 'ms-[64px]' : 'ms-4')} />}
     </>
   );
 };

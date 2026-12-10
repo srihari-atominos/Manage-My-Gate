@@ -549,11 +549,14 @@ const persistLoginResult = async (innerData: any) => {
     // Which first screen to open; decided by the server from permissions
     landing: innerData?.landing || rawUser?.landing || null,
   };
-  await Promise.all([
+  // storage.setItem updates its in-memory cache synchronously, so the session is readable
+  // immediately; the slower keychain writes finish in the background instead of holding
+  // up the move to the home screen.
+  Promise.all([
     storage.setItem('token', token),
     refreshToken ? storage.setItem('refreshToken', refreshToken) : Promise.resolve(),
     storage.setItem('user', JSON.stringify(user)),
-  ]);
+  ]).catch(() => {});
   return { ...innerData, user };
 };
 

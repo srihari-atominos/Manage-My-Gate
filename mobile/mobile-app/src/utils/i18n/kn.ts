@@ -1285,7 +1285,7 @@ export const kn: Record<string, string> = {
   'max_bookings_per_resident_slot': 'ಪ್ರತಿ ನಿವಾಸಿಗೆ ಗರಿಷ್ಠ ಬುಕಿಂಗ್‌ಗಳು / ಸ್ಲಾಟ್',
   'allow_residents_to_cancel_confirmed_rese': 'ದೃಢಪಡಿಸಿದ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳನ್ನು ರದ್ದುಗೊಳಿಸಲು ನಿವಾಸಿಗಳಿಗೆ ಅನುಮತಿಸಿ',
   'hours_before': 'ಗಂಟೆಗಳ ಮೊದಲು',
-  'refund': 'ಮರುಪಾವತಿ %',
+  'refund': 'ಮರುಪಾವತಿ',
   'amenity_description_house_rules': 'ಸೌಲಭ್ಯದ ವಿವರಣೆ ಮತ್ತು ಮನೆ ನಿಯಮಗಳು',
   'permission_denied': 'ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ',
   'permission_to_access_media_library_is_re': 'ಚಿತ್ರಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ಮಾಧ್ಯಮ ಲೈಬ್ರರಿಯನ್ನು ಪ್ರವೇಶಿಸಲು ಅನುಮತಿ ಅಗತ್ಯವಿದೆ.',

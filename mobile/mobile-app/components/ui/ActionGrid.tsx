@@ -10,6 +10,17 @@ import i18n from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
 import { useResponsive } from '../../lib/theme/responsive';
 import { PressableScale, enter } from '../../lib/theme/motion';
+import { elevation } from '../../lib/theme/tokens';
+
+// Badge text must use the foreground of its own background. Always using
+// text-primary-foreground (navy ink) left counts invisible on bg-navy badges.
+const BADGE_TEXT_CLASS: Record<string, string> = {
+  'bg-primary': 'text-primary-foreground',
+  'bg-navy': 'text-navy-foreground',
+  'bg-destructive': 'text-destructive-foreground',
+};
+const badgeTextClass = (badgeColor?: string): string =>
+  BADGE_TEXT_CLASS[badgeColor || 'bg-primary'] ?? 'text-white';
 
 export interface ActionGridItem {
   id: string;
@@ -59,7 +70,7 @@ export function ActionGrid({
   }, [items, searchQuery]);
 
   return (
-    <View className={cn('mb-6 rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
+    <View className={cn('mb-6 rounded-3xl bg-card border border-border/40 p-4', className)} style={[elevation.raised, { backgroundColor: colors.card }]}>
       {/* Optional Title Header, inside the panel */}
       {title ? (
         <View className="mb-4 flex-row items-center justify-between gap-3">
@@ -112,7 +123,7 @@ export function ActionGrid({
                   {/* Icon circle */}
                   <View
                     className={cn(
-                      'relative mb-2 h-14 w-14 items-center justify-center rounded-full',
+                      'relative mb-2 h-14 w-14 items-center justify-center rounded-2xl border border-border/30',
                       item.colorBg || 'bg-primary/10'
                     )}
                   >
@@ -122,7 +133,7 @@ export function ActionGrid({
                       <IconComp
                         size={24}
                         color={item.colorIcon || colors.primary}
-                        strokeWidth={2}
+                        strokeWidth={2.25}
                       />
                     )}
 
@@ -137,7 +148,7 @@ export function ActionGrid({
                         <Text
                           className={cn(
                             'text-micro font-bold',
-                            item.badgeColor ? 'text-primary-foreground' : 'text-primary-foreground'
+                            badgeTextClass(item.badgeColor)
                           )}
                         >
                           {item.badge}

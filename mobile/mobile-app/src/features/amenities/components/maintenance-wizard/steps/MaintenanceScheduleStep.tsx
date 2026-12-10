@@ -5,6 +5,7 @@ import { TextInput } from '@/components/forms/TextInput';
 import { DatePicker } from '@/components/common/DatePicker';
 import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
 import { Calendar, Clock, Repeat } from 'lucide-react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface MaintenanceScheduleStepProps {
   isRecurring: boolean;
@@ -120,7 +121,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
   }, [startDate, todayStr]);
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Recurring Series Switch */}
       <ToggleSwitch
         label="Recurring Maintenance Series"
@@ -412,7 +413,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
           </View>
         </View>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

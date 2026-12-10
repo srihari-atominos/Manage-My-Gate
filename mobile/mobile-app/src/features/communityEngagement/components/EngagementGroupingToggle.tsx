@@ -28,7 +28,7 @@ export const EngagementGroupingToggle: React.FC<EngagementGroupingToggleProps> =
   const totalCount = (noticeCount || 0) + (pollCount || 0);
 
   const modes: { id: EngagementPerspectiveMode; label: string; count: number; icon: any }[] = [
-    { id: 'ALL', label: t('all_engagements', 'All Engagements'), count: totalCount, icon: Layers },
+    { id: 'ALL', label: t('all', 'All'), count: totalCount, icon: Layers },
     {
       id: 'NOTICES',
       label: t('notices_tab', 'Notices'),
@@ -66,7 +66,10 @@ export const EngagementGroupingToggle: React.FC<EngagementGroupingToggleProps> =
                   size={14}
                   className={isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}
                 />
+                {/* Already translated via t(): translating again turned "Notices" into "Notice Board"
+                    and "Polls" into "Community Polls", which were cut off in these narrow segments. */}
                 <Text
+                  skipTranslate
                   numberOfLines={1}
                   className={cn(
                     'shrink text-2xs leading-tight',

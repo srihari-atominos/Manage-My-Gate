@@ -41,6 +41,7 @@ import {
   launchUpi,
   parseUpiReturnResponse,
 } from '../services/upiService';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 const methods = [
   { label: 'UPI', value: 'UPI' },
@@ -397,7 +398,7 @@ export default function ExpenseDetailsScreen() {
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
       {expense ? (
-        <ScrollView
+        <KeyboardAwareScrollView
           className="flex-1"
           contentContainerClassName="pb-24 pt-2"
           showsVerticalScrollIndicator={false}
@@ -724,7 +725,7 @@ export default function ExpenseDetailsScreen() {
               )}
             </EnterView>
           </ResponsiveContainer>
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : null}
 
       {/* Modal: Record Manual Payment */}
@@ -740,7 +741,7 @@ export default function ExpenseDetailsScreen() {
           showBackButton
           onBackPress={() => setShowPayment(false)}
         >
-          <ScrollView
+          <KeyboardAwareScrollView
             className="flex-1"
             contentContainerClassName="pb-20 pt-2"
             keyboardShouldPersistTaps="handled"
@@ -808,7 +809,7 @@ export default function ExpenseDetailsScreen() {
               </View>
             </View>
             </ResponsiveContainer>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         </ScreenShell>
       </Modal>
 
@@ -825,7 +826,7 @@ export default function ExpenseDetailsScreen() {
           showBackButton
           onBackPress={() => setShowOnline(false)}
         >
-          <ScrollView
+          <KeyboardAwareScrollView
             className="flex-1"
             contentContainerClassName="pb-20 pt-2"
             keyboardShouldPersistTaps="handled"
@@ -900,7 +901,7 @@ export default function ExpenseDetailsScreen() {
               </View>
             </View>
             </ResponsiveContainer>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         </ScreenShell>
       </Modal>
 

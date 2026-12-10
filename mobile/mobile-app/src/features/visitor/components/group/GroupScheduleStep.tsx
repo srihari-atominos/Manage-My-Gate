@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Calendar, Clock, Sun, Sunset, Sparkles } from 'lucide-react-native';
 import { GroupVisitDetailsData, TimePresetType } from './GroupVisitDetailsStep';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface GroupScheduleStepProps {
   data: GroupVisitDetailsData;
@@ -45,7 +46,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -183,6 +184,6 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
           </View>
         )}
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

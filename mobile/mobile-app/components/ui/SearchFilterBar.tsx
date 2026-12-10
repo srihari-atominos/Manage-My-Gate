@@ -66,6 +66,21 @@ export interface SearchFilterBarProps
   appearance?: 'default' | 'ios' | 'glass';
 }
 
+// iOS text inputs can't ellipsize a placeholder, so long ones were cut mid-word
+// ("Search by facility name or reserva"). Trim to the input's width at a word boundary.
+// ~7.4pt per character matches the search field's font with a little margin.
+const PLACEHOLDER_CHAR_WIDTH = 7.4;
+const fitPlaceholder = (text: string, width: number): string => {
+  if (!width) return text;
+  const maxChars = Math.floor(width / PLACEHOLDER_CHAR_WIDTH);
+  if (text.length <= maxChars) return text;
+  const base = text.replace(/[.…]+$/, '');
+  const cut = base.slice(0, Math.max(0, maxChars - 1));
+  const lastSpace = cut.lastIndexOf(' ');
+  const trimmed = (lastSpace > 8 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:&·•-]+$/, '');
+  return `${trimmed}…`;
+};
+
 export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>, SearchFilterBarProps>(
   (
     {
@@ -89,6 +104,8 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
     const { t, translateText } = useTranslation();
     const { colors, isDark } = useTheme();
     const [isFocused, setIsFocused] = React.useState(false);
+    const [inputWidth, setInputWidth] = React.useState(0);
+    const fittedPlaceholder = fitPlaceholder(translateText(searchPlaceholder), inputWidth);
     const isIosLook = appearance === 'ios';
     const isGlassLook = appearance === 'glass';
 
@@ -156,7 +173,8 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
               accessibilityLabel={translateText(searchPlaceholder)}
               value={searchValue}
               onChangeText={onSearchChange}
-              placeholder={translateText(searchPlaceholder)}
+              placeholder={fittedPlaceholder}
+              onLayout={(e) => setInputWidth(e.nativeEvent.layout.width)}
               placeholderTextColor={colors.subtle}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
@@ -219,7 +237,8 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
               accessibilityLabel={translateText(searchPlaceholder)}
               value={searchValue}
               onChangeText={onSearchChange}
-              placeholder={translateText(searchPlaceholder)}
+              placeholder={fittedPlaceholder}
+              onLayout={(e) => setInputWidth(e.nativeEvent.layout.width)}
               placeholderTextColor={colors.subtle}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}

@@ -4,6 +4,7 @@ import { useFormContentStyle } from '../shared/useFormContentStyle';
 import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { PartyPopper, Tag, Ticket } from 'lucide-react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export type TimePresetType = 'NOW' | 'FULL_DAY' | 'CUSTOM' | 'EVENING' | 'LUNCH';
 
@@ -37,7 +38,7 @@ export const GroupVisitDetailsStep: React.FC<GroupVisitDetailsStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -81,7 +82,7 @@ export const GroupVisitDetailsStep: React.FC<GroupVisitDetailsStepProps> = ({
           error={errors.purpose}
         />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

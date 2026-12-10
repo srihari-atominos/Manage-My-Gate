@@ -36,7 +36,7 @@ export const SettingToggleRow = ({
   return (
     <View
       className={cn(
-        'min-h-[52px] flex-row items-center justify-between py-3',
+        'min-h-[52px] flex-row items-center justify-between py-2',
         !isLastItem && 'border-b border-border',
         disabled && 'opacity-50',
         className
@@ -46,13 +46,13 @@ export const SettingToggleRow = ({
         {LeftIcon && (
           <View
             className={cn(
-              'me-3 h-10 w-10 items-center justify-center rounded-full shrink-0',
+              'me-3 h-9 w-9 items-center justify-center rounded-xl shrink-0',
               iconBgColor || 'bg-primary/10'
             )}
           >
             <Icon
               as={LeftIcon}
-              size={18}
+              size={17}
               color={iconColor}
               className={!iconColor ? 'text-primary' : undefined}
             />
@@ -60,11 +60,11 @@ export const SettingToggleRow = ({
         )}
 
         <View className="flex-1 justify-center min-w-0">
-          <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
+          <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
             {label}
           </Text>
           {description ? (
-            <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
+            <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {description}
             </Text>
           ) : null}

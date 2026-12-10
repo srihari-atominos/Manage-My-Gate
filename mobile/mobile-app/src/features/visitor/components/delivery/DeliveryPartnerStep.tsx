@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { MOCK_DELIVERY_PARTNERS } from '../../mocks/visitorMocks';
 import { Package, Check } from 'lucide-react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface DeliveryPartnerStepProps {
   selectedPartner: string;
@@ -22,7 +23,7 @@ export const DeliveryPartnerStep: React.FC<DeliveryPartnerStepProps> = ({
 }) => {
   const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
+    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Select Delivery Partner
@@ -81,6 +82,6 @@ export const DeliveryPartnerStep: React.FC<DeliveryPartnerStepProps> = ({
           </Text>
         </View>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

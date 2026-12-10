@@ -257,7 +257,7 @@ export function WalletScreen() {
                   <View className="bg-warning-soft rounded-2xl p-4 mb-3 flex-row items-center">
                     <Icon as={AlertCircle} size={16} className="text-warning me-3 shrink-0" />
                     <Text className="text-xs text-foreground font-medium flex-1">
-                      Online Top-Up Disabled: Community administrator has not configured Razorpay in the Integration Hub.
+                      Online top-up isn't available for your community yet. Please contact your community management to pay your dues.
                     </Text>
                   </View>
                 ) : null}
@@ -266,6 +266,7 @@ export function WalletScreen() {
                 <WalletHeroCard
                   balance={balance}
                   onTopUpPress={() => setShowTopUpSheet(true)}
+                  topUpDisabled={!isGatewayReady}
                   onRefundPress={openRefundSheet}
                   refundDisabled={!isGatewayReady || refundEligibleBalance < minimumRefundAmount || refundableSources.length === 0}
                 />
@@ -280,7 +281,7 @@ export function WalletScreen() {
             }
             emptyIcon="Receipt"
             emptyTitle="No Wallet Transactions Yet"
-            emptySubtitle="No wallet transactions yet."
+            emptySubtitle="Your top-ups and payments will appear here."
             contentContainerClassName="px-4 pt-3 pb-28"
           />
         </View>
@@ -303,7 +304,7 @@ export function WalletScreen() {
               {!isGatewayReady ? (
                 <View className="bg-warning-soft rounded-2xl p-3">
                   <Text className="text-xs text-foreground font-medium">
-                    Online Top-Up Unavailable: Community management has not configured an online merchant account.
+                    Online top-up isn't available for your community yet. Please contact your community management to pay your dues.
                   </Text>
                 </View>
               ) : null}

@@ -30,6 +30,7 @@ import { StaffFilterSheet } from '../components/StaffFilterSheet';
 import { StaffBannerCard } from '../components/StaffBannerCard';
 import { StaffMember, CreateStaffPayload, UpdateStaffPayload } from '../services/staffService';
 import { ShieldAlert, RotateCw, Plus } from 'lucide-react-native';
+import { SpinIcon } from '@/components/ui/SpinIcon';
 
 export const StaffDirectoryScreen: React.FC = () => {
   const { scrollHandlerProps } = useBottomNavScroll();
@@ -197,7 +198,7 @@ export const StaffDirectoryScreen: React.FC = () => {
             disabled={isLoading}
             accessibilityLabel="Refresh directory"
           >
-            <Icon as={RotateCw} size={18} className={`text-foreground ${isLoading ? 'animate-spin' : ''}`} />
+            <SpinIcon as={RotateCw} spinning={!!isLoading} size={18} className="text-foreground" />
           </Button>
         </View>
       }

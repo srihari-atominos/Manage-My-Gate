@@ -322,13 +322,13 @@ export default function SettingsScreen() {
         style={{ paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 20) }}
         className="bg-background"
       >
-        <View className="min-h-[48px] flex-row items-center justify-between px-4 pb-4">
+        <View className="min-h-[48px] flex-row items-center gap-3 px-4 pb-3">
           <Pressable
             onPress={() => {
               if (router.canGoBack()) router.back();
               else router.replace('/(resident)/dashboard' as any);
             }}
-            className="h-11 w-11 items-center justify-center rounded-full bg-muted active:bg-muted"
+            className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-70"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('back', 'Back')}
@@ -336,27 +336,27 @@ export default function SettingsScreen() {
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </Pressable>
 
-          <View className="flex-1 min-w-0 items-center">
-            <Text accessibilityRole="header" numberOfLines={1} className="text-xl font-bold tracking-tight text-foreground">
+          <View className="flex-1 min-w-0">
+            <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} className="text-xl font-extrabold tracking-tight text-foreground">
               {t('settings', 'Settings')}
             </Text>
           </View>
 
           <Pressable
             onPress={handleOpenSupport}
-            className="h-11 w-11 items-center justify-center rounded-full bg-muted active:bg-muted"
+            className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-70"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('support_help', 'Help & Support')}
           >
-            <Icon as={HelpCircle} size={20} className="text-foreground" />
+            <Icon as={HelpCircle} size={18} className="text-foreground" />
           </Pressable>
         </View>
       </View>
 
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: Math.max(insets.bottom, 16) + 80 }}
+        contentContainerStyle={{ paddingTop: 0, paddingBottom: Math.max(insets.bottom, 16) + 80 }}
         showsVerticalScrollIndicator={false}
         {...scrollHandlerProps}
       >
@@ -398,13 +398,13 @@ export default function SettingsScreen() {
 
         <EnterView index={3}>
           {/* Group A: General Settings & Preferences */}
-          <SettingsCard title={t('general_settings_group', 'General Settings & Preferences')}>
+          <SettingsCard title={t('preferences', 'Preferences')}>
             <ThemeToggleSwitch
               themeMode={themeMode}
               onSelectMode={setThemeMode}
               t={t}
             />
-            <View className="mx-4 h-px bg-border" />
+            <View className="ms-[64px] h-px bg-border/50" />
             <LanguageSelector
               currentLanguage={currentLanguageLabel}
               onPress={() => setLanguageModalOpen(true)}

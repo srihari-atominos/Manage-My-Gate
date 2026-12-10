@@ -11,6 +11,7 @@ import {
   ROOM_AMENITY_CHIPS,
   DURATION_PRESETS,
 } from '../../../constants/amenityCatalogPresets';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface RoomResourceConfigData {
   isMultiResourceFacility: boolean;
@@ -85,7 +86,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"
@@ -313,7 +314,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
           }
         />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

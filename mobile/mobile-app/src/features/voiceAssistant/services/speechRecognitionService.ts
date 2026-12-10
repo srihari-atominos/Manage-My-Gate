@@ -5,11 +5,15 @@ export interface SpeechRecognitionCallbacks {
   onResult: (result: { transcript: string; isFinal: boolean }) => void;
   onError?: (error: Error) => void;
   onEnd?: () => void;
+  /** Input level, roughly 0 (silent) to 1 (loud), for recording animations. */
+  onVolume?: (level: number) => void;
 }
 
 export interface SpeechRecognitionOptions {
   lang?: string;
   interimResults?: boolean;
+  /** Keep listening through pauses (dictation) instead of stopping after the first phrase. */
+  continuous?: boolean;
 }
 
 const isTestEnvironment =
@@ -182,6 +186,8 @@ class SpeechRecognitionService {
     if (this.isListeningActive) {
       await this.stopListening();
     }
+    // Never re-open the microphone while the previous session is still releasing it.
+    await this.waitForRelease();
 
     this.currentCallbacks = callbacks;
 
@@ -239,6 +245,18 @@ class SpeechRecognitionService {
           );
           if (errorSub) this.subscriptions.push(errorSub);
 
+          if (callbacks.onVolume) {
+            const volumeSub = ExpoSpeechRecognitionModule.addListener(
+              'volumechange',
+              (event: { value: number }) => {
+                // Native range is about -2 (silent) to 10 (loud).
+                const level = Math.max(0, Math.min(1, ((event?.value ?? -2) + 2) / 12));
+                this.currentCallbacks?.onVolume?.(level);
+              }
+            );
+            if (volumeSub) this.subscriptions.push(volumeSub);
+          }
+
           const endSub = ExpoSpeechRecognitionModule.addListener('end', () => {
             this.isListeningActive = false;
             this.currentCallbacks?.onEnd?.();
@@ -250,6 +268,8 @@ class SpeechRecognitionService {
           lang: options?.lang || 'en-IN',
           interimResults: options?.interimResults !== false,
           addsPunctuation: true,
+          ...(options?.continuous ? { continuous: true } : {}),
+          ...(callbacks.onVolume ? { volumeChangeEventOptions: { enabled: true, intervalMillis: 80 } } : {}),
         });
 
         this.isListeningActive = true;
@@ -334,6 +354,7 @@ class SpeechRecognitionService {
    */
   public async stopListening(): Promise<void> {
     this.isListeningActive = false;
+    this.beginRelease();
 
     if (ExpoSpeechRecognitionModule?.stop) {
       try {
@@ -359,6 +380,7 @@ class SpeechRecognitionService {
   public async cancelListening(): Promise<void> {
     this.isListeningActive = false;
     this.currentCallbacks = null;
+    this.beginRelease();
 
     if (ExpoSpeechRecognitionModule?.abort) {
       try {
@@ -378,6 +400,41 @@ class SpeechRecognitionService {
     }
 
     this.clearSubscriptions();
+  }
+
+  /**
+   * Stopping hands the microphone back to iOS asynchronously. Starting a new session before
+   * that finishes makes the audio engine time out and iOS kills the app, so every start waits
+   * for the previous session's 'end' event (or a short timeout) plus a brief settle delay.
+   */
+  private releasePromise: Promise<void> | null = null;
+
+  private beginRelease(): void {
+    if (isTestEnvironment || !ExpoSpeechRecognitionModule?.addListener) return;
+    this.releasePromise = new Promise<void>((resolve) => {
+      let done = false;
+      let sub: { remove: () => void } | null = null;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        try {
+          sub?.remove();
+        } catch {}
+        setTimeout(resolve, 250);
+      };
+      try {
+        sub = ExpoSpeechRecognitionModule.addListener('end', finish);
+      } catch {}
+      setTimeout(finish, 1200);
+    });
+  }
+
+  private async waitForRelease(): Promise<void> {
+    const pending = this.releasePromise;
+    if (pending) {
+      await pending;
+      if (this.releasePromise === pending) this.releasePromise = null;
+    }
   }
 
   public isListening(): boolean {

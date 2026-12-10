@@ -4,6 +4,8 @@ import { QrCode, ChevronRight } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
+import { elevation } from '@/lib/theme/tokens';
 import { useTranslation } from '@/src/utils/i18n';
 import { getImageUrl } from '@/src/utils/imageUrl';
 
@@ -29,11 +31,13 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
   className,
 }) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
 
   return (
     <View
+      style={[elevation.raised as any, { backgroundColor: colors.card }]}
       className={cn(
-        'mx-4 mt-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
+        'mx-4 mt-3 rounded-3xl bg-card border border-border/40 px-3.5 py-3',
         className
       )}
     >
@@ -46,11 +50,11 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
           accessibilityLabel={`Profile, ${name}`}
         >
           {/* Large Circular Avatar */}
-          <View className="h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary">
+          <View className="h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary border-2 border-primary/30">
             {avatarUrl && avatarUrl.trim() ? (
               <Image accessible={false} source={{ uri: getImageUrl(avatarUrl) }} className="h-full w-full" resizeMode="cover" />
             ) : (
-              <Text skipTranslate className="text-xl font-bold text-secondary-foreground">
+              <Text skipTranslate className="text-lg font-bold text-secondary-foreground">
                 {avatarLetter.toUpperCase()}
               </Text>
             )}
@@ -58,12 +62,12 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
 
           {/* User Info */}
           <View className="flex-1 min-w-0">
-            <Text className="text-lg font-bold tracking-tight text-foreground" numberOfLines={1}>
+            <Text className="text-base font-extrabold tracking-tight text-foreground" numberOfLines={1}>
               {name}
             </Text>
-            <View className="mt-1 flex-row flex-wrap items-center gap-2">
+            <View className="mt-0.5 flex-row flex-wrap items-center gap-1.5">
               {unitId ? (
-                <View className="rounded-full bg-primary/10 px-3 py-0.5">
+                <View className="rounded-full bg-primary/10 px-2 py-0.5">
                   <Text className="text-2xs font-bold text-primary-ink">
                     {unitId}
                   </Text>
@@ -83,11 +87,11 @@ export const SettingsProfileBlock: React.FC<SettingsProfileBlockProps> = ({
           {onPressQr ? (
             <Pressable
               onPress={onPressQr}
-              className="h-touch w-touch items-center justify-center rounded-full bg-secondary active:opacity-80"
+              className="h-10 w-10 items-center justify-center rounded-full bg-secondary active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={t('quick_qr_pass', 'Quick Pass QR')}
             >
-              <Icon as={QrCode} size={20} className="text-secondary-foreground" />
+              <Icon as={QrCode} size={18} className="text-secondary-foreground" />
             </Pressable>
           ) : null}
           <Pressable

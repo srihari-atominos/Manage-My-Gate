@@ -323,7 +323,10 @@ export function ComplaintDashboardScreen() {
       headerRight={
         <HeaderActionButton
           icon={Plus}
-          label={t('raise_ticket', 'Raise Ticket')}
+          // Short header label; 'raise_ticket' translates to "Raise Complaint Ticket", which made
+          // the header very tall. skipTranslate stops Text translating it back to the long form.
+          label={t('raise_ticket_short', 'Raise Ticket')}
+          skipTranslate
           onPress={() => setTypeSheetOpen(true)}
           accessibilityLabel={t('raise_ticket', 'Raise Ticket')}
         />

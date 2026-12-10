@@ -6943,7 +6943,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           data: {
             rating,
             helpful,
-            message: 'Thank you for your feedback! It helps improve NAHOM AI Assistant.',
+            message: 'Thank you for your feedback! It helps improve Nexa.',
           },
         };
       }

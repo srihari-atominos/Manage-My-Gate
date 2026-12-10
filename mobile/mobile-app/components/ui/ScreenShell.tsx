@@ -245,7 +245,6 @@ export function ScreenShell({
   const showHeader = !hideHeader;
   const isFocused = useSafeIsFocused();
   const ink = lightHeader ? 'text-foreground' : 'text-navy-foreground';
-  const subInk = lightHeader ? 'text-muted-foreground' : 'text-navy-foreground/70';
 
   return (
     <View className={cn('flex-1 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
@@ -310,23 +309,18 @@ export function ScreenShell({
                     onPress={handleHeaderPress}
                     className="flex-1 justify-center active:opacity-80 min-w-0"
                     accessibilityHint="Double tap header title to switch active Role or Villa Unit"
+                    accessibilityLabel={subtitle ? `${translateText(title)}. ${translateText(subtitle)}` : translateText(title)}
                   >
+                    {/* Compact one-line title; long names shrink to fit instead of wrapping. */}
                     <Text
-                      numberOfLines={headerRight ? 2 : 1}
+                      numberOfLines={1}
                       adjustsFontSizeToFit
-                      minimumFontScale={0.75}
-                      className={cn(ink, 'text-xl tablet:text-2xl font-bold tracking-tight leading-tight')}
+                      minimumFontScale={0.7}
+                      className={cn(ink, 'text-xl tablet:text-2xl font-extrabold tracking-tight')}
                     >
                       {translateText(title)}
                     </Text>
-                    {subtitle ? (
-                      <Text
-                        numberOfLines={1}
-                        className={cn('text-xs tablet:text-sm font-medium leading-snug mt-0.5', subInk)}
-                      >
-                        {translateText(subtitle)}
-                      </Text>
-                    ) : null}
+                    {/* Headers show only the feature name; `subtitle` is kept for accessibility. */}
                   </Pressable>
                 </View>
 

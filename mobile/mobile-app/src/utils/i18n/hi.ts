@@ -1317,7 +1317,7 @@ export const hi: Record<string, string> = {
   'max_bookings_per_resident_slot': 'प्रति निवासी अधिकतम बुकिंग / स्लॉट',
   'allow_residents_to_cancel_confirmed_rese': 'निवासियों को पुष्ट आरक्षण रद्द करने की अनुमति दें',
   'hours_before': 'घंटे पहले',
-  'refund': 'रिफंड %',
+  'refund': 'रिफंड',
   'amenity_description_house_rules': 'सुविधा विवरण और सदन के नियम',
   'permission_denied': 'अनुमति अस्वीकृत',
   'permission_to_access_media_library_is_re': 'चित्र चुनने के लिए मीडिया लाइब्रेरी तक पहुंचने की अनुमति आवश्यक है।',

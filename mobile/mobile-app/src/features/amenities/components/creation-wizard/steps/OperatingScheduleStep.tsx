@@ -6,6 +6,7 @@ import { Chip } from '@/components/common/Chip';
 import { Clock, CalendarCheck } from 'lucide-react-native';
 import { SCHEDULE_PRESETS, DAYS_NAMES } from '../../../constants/amenityCatalogPresets';
 import { cn } from '@/lib/utils';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface OperatingScheduleData {
   openTime: string;
@@ -53,7 +54,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
   const setWeekdays = () => onChange({ ...data, openDays: [1, 2, 3, 4, 5] });
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"
@@ -187,7 +188,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
           </Text>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

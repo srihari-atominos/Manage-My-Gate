@@ -11,18 +11,30 @@ import { storage } from '@/src/utils/storage';
 export const AI_CONSENT_VERSION = 1;
 const AI_CONSENT_KEY = 'nahom_ai_assistant_consent_v';
 
+// Cached after the first read so opening the assistant doesn't wait on secure storage each time.
+let cachedConsent: boolean | null = null;
+
+/** Synchronous answer when already known (null = not read yet). */
+export function peekAiConsent(): boolean | null {
+  return cachedConsent;
+}
+
 export async function hasAiConsent(): Promise<boolean> {
+  if (cachedConsent !== null) return cachedConsent;
   try {
-    return (await storage.getItem(`${AI_CONSENT_KEY}${AI_CONSENT_VERSION}`)) === 'granted';
+    cachedConsent = (await storage.getItem(`${AI_CONSENT_KEY}${AI_CONSENT_VERSION}`)) === 'granted';
   } catch {
-    return false;
+    cachedConsent = false;
   }
+  return cachedConsent;
 }
 
 export async function grantAiConsent(): Promise<void> {
+  cachedConsent = true;
   await storage.setItem(`${AI_CONSENT_KEY}${AI_CONSENT_VERSION}`, 'granted');
 }
 
 export async function revokeAiConsent(): Promise<void> {
+  cachedConsent = false;
   await storage.removeItem(`${AI_CONSENT_KEY}${AI_CONSENT_VERSION}`);
 }

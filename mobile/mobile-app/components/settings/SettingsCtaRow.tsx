@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
+import { elevation } from '@/lib/theme/tokens';
 
 export interface SettingsCtaRowProps {
   label: string;
@@ -19,10 +21,12 @@ export const SettingsCtaRow: React.FC<SettingsCtaRowProps> = ({
   onPress,
   className,
 }) => {
+  const { colors } = useTheme();
   return (
     <View
+      style={[elevation.raised as any, { backgroundColor: colors.card }]}
       className={cn(
-        'mx-4 mt-3 flex-row items-center justify-between gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
+        'mx-4 mt-2.5 flex-row items-center justify-between gap-3 rounded-3xl bg-card border border-border/40 px-3.5 py-3',
         className
       )}
     >

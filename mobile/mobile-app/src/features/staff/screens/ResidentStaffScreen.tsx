@@ -19,6 +19,7 @@ import { useStaffInsideNow } from '../hooks/useStaffInsideNow';
 import { AssociateStaffModal } from '../components/AssociateStaffModal';
 import { StaffBannerCard } from '../components/StaffBannerCard';
 import { UsersRound, Search, Plus, Home } from 'lucide-react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 interface ResidentStaffScreenProps {
   embeddedMode?: boolean;
@@ -198,7 +199,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
         </View>
 
         {/* Main Content Area */}
-        <ScrollView
+        <KeyboardAwareScrollView
           showsVerticalScrollIndicator={false}
           contentContainerClassName="p-4 pb-32"
           refreshControl={
@@ -248,7 +249,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
               ))}
             </AdaptiveGrid>
           )}
-        </ScrollView>
+        </KeyboardAwareScrollView>
 
 
         {/* Association Creation Bottom Sheet */}

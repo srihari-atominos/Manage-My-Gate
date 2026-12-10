@@ -1,3 +1,4 @@
+import { useKeyboard } from '@/components/layout/useKeyboard';
 /**
  * Amenity Management Phase 6B.2 - Flow Footer
  * Bottom sticky action bar with Back, Next / Proceed CTAs, and total quote preview chip.
@@ -39,6 +40,8 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
   disabled = false,
   disabledHint,
 }) => {
+  // Hidden while the keyboard is open so the field being typed in has room.
+  const { keyboardShown } = useKeyboard();
   const insets = useSafeAreaInsets();
   const defaultLabel = isLastStep
     ? 'Done'
@@ -46,6 +49,8 @@ export const AmenityBookingFlowFooter: React.FC<AmenityBookingFlowFooterProps> =
     ? 'Create Hold & Proceed'
     : 'Continue';
   const labelText = nextLabel || defaultLabel;
+
+  if (keyboardShown) return null;
 
   return (
     <View

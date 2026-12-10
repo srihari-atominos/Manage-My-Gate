@@ -8,7 +8,7 @@ import { Platform, View } from 'react-native';
 import { useTranslation } from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
 import { PressableScale } from '../../lib/theme/motion';
-import type { ThemePalette } from '../../lib/theme/tokens';
+import { elevation, type ThemePalette } from '../../lib/theme/tokens';
 
 export interface KPICardProps {
   title: string;
@@ -63,7 +63,7 @@ const iconTone = (variant: KPIVariant, colors: ThemePalette): string => {
 
 const kpiCardVariants = cva(
   cn(
-    'min-h-[124px] w-[150px] justify-between rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
+    'min-h-[124px] w-[150px] justify-between rounded-3xl bg-card border border-border/40 p-4',
     Platform.select({
       web: 'cursor-pointer select-none transition-all duration-200',
     })
@@ -117,17 +117,18 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
         accessibilityRole={onPress ? 'button' : undefined}
         accessibilityLabel={`${translatedTitle}: ${value}`}
         className={cn(kpiCardVariants(), className)}
+        style={[elevation.raised, { backgroundColor: colors.card }]}
       >
         {/* Top Section: Icon tile & Trend Indicator */}
         <View className="mb-2 flex-row items-center justify-between">
           {IconComponent ? (
             <View
               className={cn(
-                'h-10 w-10 items-center justify-center rounded-full',
+                'h-11 w-11 items-center justify-center rounded-2xl',
                 iconTileClass[activeVariant]
               )}
             >
-              <IconComponent size={18} color={effectiveIconColor} />
+              <IconComponent size={20} color={effectiveIconColor} strokeWidth={2.25} />
             </View>
           ) : (
             <View />

@@ -1,3 +1,6 @@
+import { SubmitStatusButton, type SubmitStatus } from '@/components/ui/SubmitStatusButton';
+import { brand, sizes } from '@/lib/theme/tokens';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, ScrollView, TouchableOpacity, Linking, Alert } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -69,9 +72,18 @@ export function AllNotesScreen() {
 
   const localizedPresetOptions = getLocalizedPresetNotes(t);
 
+  const [publishStatus, setPublishStatus] = React.useState<SubmitStatus>('idle');
   const handlePublishNote = async () => {
-    await onPublish();
-    setCurrentTab('feed');
+    setPublishStatus('loading');
+    try {
+      await onPublish();
+      // Show the tick for a moment before leaving the composer.
+      setPublishStatus('success');
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      setCurrentTab('feed');
+    } finally {
+      setPublishStatus('idle');
+    }
   };
 
   const handleDeleteNote = async () => {
@@ -179,11 +191,12 @@ export function AllNotesScreen() {
         </EnterView>
 
         {currentTab === 'compose' ? (
-          <ScrollView
+          <KeyboardAwareScrollView
             className="flex-1"
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            contentContainerClassName="gap-4 pb-12"
+            contentContainerClassName="gap-4"
+            contentContainerStyle={{ paddingBottom: sizes.bottomNavClearance + 16 }}
           >
             {/* Active Note Banner */}
             <EnterView index={1}>
@@ -297,23 +310,23 @@ export function AllNotesScreen() {
                 </Button>
               ) : null}
 
-              <Button
-                variant="default"
-                size="lg"
+              <SubmitStatusButton
+                status={publishStatus}
+                label={myActiveNote ? t('update_note_btn', 'Update Note') : t('publish_note_24h_btn', 'Publish Note (24h)')}
+                loadingLabel={t('publishing', 'Publishing…')}
+                successLabel={t('published', 'Published')}
                 onPress={handlePublishNote}
                 disabled={loading || charCount === 0 || isOverLimit}
-                loading={loading}
-                leftIcon={Send}
+                icon={Send}
+                color={brand.orange}
+                textColor={brand.navy}
                 className="min-w-0 flex-1"
-                textClassName="text-xs font-bold"
-              >
-                {myActiveNote ? t('update_note_btn', 'Update Note') : t('publish_note_24h_btn', 'Publish Note (24h)')}
-              </Button>
+              />
             </EnterView>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         ) : (
           /* All Notes Feed */
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3 pb-12">
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3" contentContainerStyle={{ paddingBottom: sizes.bottomNavClearance + 16 }}>
             {visibleNotes.length > 0 ? (
               visibleNotes.map((note, noteIndex) => {
                 const authorName = note.userName || t('logged_in_resident', 'Community Resident');

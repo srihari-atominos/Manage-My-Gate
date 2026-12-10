@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, Platform, ScrollView } from 'react-native';
+import { View, TouchableOpacity, Platform } from 'react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { TextInput } from '@/components/forms/TextInput';
 import { Text } from '@/components/ui/text';
@@ -50,7 +50,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
   const isNotice = contentType === 'NOTICE';
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
@@ -192,7 +192,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
           />
         </View>
       </ResponsiveContainer>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

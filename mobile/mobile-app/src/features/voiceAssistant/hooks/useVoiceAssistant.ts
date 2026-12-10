@@ -771,7 +771,7 @@ export const useVoiceAssistant = () => {
           addMessage({
             id: 'welcome_assistant',
             sender: 'assistant',
-            text: `Hi${firstName}! I'm your NAHOM AI Assistant. How can I help you${unitSuffix} today? You can speak or type to check expenses, unpaid invoices, amenities, bookings, complaints, visitors, or notices.`,
+            text: `Hi${firstName}! I'm Nexa, your NAHOM assistant. How can I help you${unitSuffix} today? You can speak or type to check expenses, unpaid invoices, amenities, bookings, complaints, visitors, or notices.`,
             timestamp: Date.now(),
           })
         );

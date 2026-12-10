@@ -125,8 +125,10 @@ export function KPIDashboardStrip({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className={cn('w-full', className)}
-      contentContainerClassName={cn('flex-row gap-3', contentContainerClassName)}
+      // Pad the scroll content so the cards' soft shadows aren't clipped, and pull the
+      // ScrollView out by the same amount so the layout doesn't move.
+      className={cn('-mx-1 -my-3 w-full', className)}
+      contentContainerClassName={cn('flex-row gap-3 px-1 py-3', contentContainerClassName)}
     >
       {cards.map((card, idx) => (
         <View key={card.title || idx} className="w-[150px]">

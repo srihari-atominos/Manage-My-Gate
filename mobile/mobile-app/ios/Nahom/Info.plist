@@ -60,22 +60,28 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Nahom adds community events you choose to your calendar, with a reminder, so you do not miss them.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Nahom adds community events you choose to your calendar, with a reminder, so you do not miss them.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Nahom adds community events you choose to your calendar, with a reminder, so you do not miss them.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Nahom requires camera access to scan visitor QR passes and capture photo attachments for maintenance complaints.</string>
+	<string>Nahom uses the camera when you scan a visitor QR pass or take a photo to attach to a complaint, receipt or your profile.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Nahom uses your contacts only when you choose one, to fill in a visitor's or staff member's name and phone number. Contacts are never uploaded.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to access your Face ID biometric data.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to access your location</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to access your location</string>
+	<string>Nahom uses Face ID only if you choose to protect your saved sign-in on this device with it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Nahom uses your precise location only when you tap Current Location in your Profile to suggest your city and state, for example Hyderabad, Telangana. Nahom does not use your location for advertising, tracking, or in the background.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Nahom uses the microphone only when you tap the mic or start a voice chat with Nexa, the Nahom assistant, so it can hear your request.</string>
 	<key>NSMotionUsageDescription</key>
-	<string>Allow $(PRODUCT_NAME) to detect your current motion activity</string>
+	<string>Nahom uses your phone's motion sensors only when you turn on Shake for SOS, to detect a firm shake and open the emergency SOS screen.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Nahom requires photo library access to upload images for amenity bookings and complaint tickets.</string>
+	<string>Nahom uses your photo library only when you choose a photo to attach, such as a receipt, a complaint photo or your profile picture.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Nahom uses speech recognition to turn what you say to Nexa into text.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).expo.index_route</string>

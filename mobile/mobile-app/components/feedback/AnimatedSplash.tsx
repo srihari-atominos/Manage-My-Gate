@@ -11,6 +11,7 @@ import Animated, {
   ReduceMotion,
   runOnJS,
   useAnimatedStyle,
+  useFrameCallback,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -33,10 +34,18 @@ const SPLASH_ORANGE = '#FF8A24';
 const SPLASH_WHITE = '#FFFFFF';
 const SPLASH_TAGLINE_MUTED = 'rgba(255,255,255,0.72)';
 
-// Timing budget: ~2.15s total choreography (entrance -> 3D orb jump -> white screen -> reveal sign-in)
-const MIN_VISIBLE_MS = 2150;
-const MAX_VISIBLE_MS = 2600;
-const EXIT_MS = 280;
+// Timing: entrance ~380ms, then (once the app is ready) jump + splash to white ~700ms.
+const ENTRANCE_MS = 380;
+const IS_TEST = process.env.NODE_ENV === 'test';
+const JUMP_WHITE_MS = 560;
+const JUMP_TOTAL_MS = 760;
+const SMOOTH_FRAMES_NEEDED = 8; // ~130ms of smooth UI frames
+const SMOOTH_WAIT_CAP_MS = 2500;
+// Reduce Motion: static logo, then white.
+const MIN_VISIBLE_MS = 1150;
+// Ceiling: if auth is still not ready by now, run the jump anyway.
+const MAX_VISIBLE_MS = 1700;
+const EXIT_MS = 220;
 const REDUCE_MOTION_EXIT_MS = 200;
 const FAILSAFE_BUFFER_MS = 350;
 
@@ -110,11 +119,11 @@ function NahomWordmark() {
 /**
  * 3D Nahom Launch Splash
  *
- * Choreography:
- * 1. 3D N ribbon tilts into place and the 3D orange ball settles above it (0–680ms).
- * 2. Wordmark & tagline reveal underneath (280–680ms).
- * 3. Orange ball anticipates downward, then jumps high in 3D with perspective spin & depth surge (720–1480ms).
- * 4. Radiant bloom expands into a clean white screen (1420–1760ms) and holds briefly.
+ * Choreography (fast):
+ * 1. 3D N ribbon pops into place, the orange ball lands above it, wordmark reveals (0–380ms).
+ * 2. As soon as the UI is rendering smoothly, the ball crouches and jumps high above the N
+ *    with a 3D spin, then bursts: an orange ring ripples out and white floods the screen (~700ms).
+ * 3. The white screen holds until auth is ready, then dissolves to reveal the app.
  * 5. Once auth is initialized, the white screen dissolves cleanly to reveal the Sign-In page.
  */
 export function AnimatedSplash() {
@@ -124,6 +133,16 @@ export function AnimatedSplash() {
   const [maxElapsed, setMaxElapsed] = React.useState(false);
   const [isExiting, setIsExiting] = React.useState(false);
   const [isWhitePhase, setIsWhitePhase] = React.useState(false);
+  const [entranceDone, setEntranceDone] = React.useState(false);
+  const jumpStartedRef = React.useRef(false);
+  const jumpTimersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const unmountedRef = React.useRef(false);
+  const jumpFired = useSharedValue(false);
+  const jumpDone = useSharedValue(false);
+  const whiteSent = useSharedValue(false);
+  const smoothFrames = useSharedValue(0);
+  const splashStartTs = useSharedValue(0);
+  const jumpStartTs = useSharedValue(0);
   const exitingRef = React.useRef(false);
   const reduceMotion = useReducedMotion();
 
@@ -151,6 +170,8 @@ export function AnimatedSplash() {
   const bloomOp = useSharedValue(0);
   const bloomScale = useSharedValue(0.2);
   const whiteScreenOp = useSharedValue(0);
+  const splashRingOp = useSharedValue(0);
+  const splashRingScale = useSharedValue(0.6);
 
   // ── Wordmark + Tagline ───────────────────────────────────────────────────────
   const wordmarkOp = useSharedValue(reduceMotion ? 1 : 0);
@@ -161,12 +182,13 @@ export function AnimatedSplash() {
   const overlayOp = useSharedValue(1);
   const exitSc = useSharedValue(1);
 
+  // Phase 1 — entrance (runs at mount): N ribbon + ball land, wordmark reveals.
   React.useEffect(() => {
     if (reduceMotion) {
       const whiteTimer = setTimeout(() => {
         setIsWhitePhase(true);
-        whiteScreenOp.value = withTiming(1, { duration: 240, reduceMotion: ReduceMotion.Never });
-      }, 1500);
+        whiteScreenOp.value = withTiming(1, { duration: 200, reduceMotion: ReduceMotion.Never });
+      }, 800);
       const minTimer = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
       const maxTimer = setTimeout(() => setMaxElapsed(true), MAX_VISIBLE_MS);
       return () => {
@@ -176,139 +198,151 @@ export function AnimatedSplash() {
       };
     }
 
-    // 1. Ambient glow & 3D N ribbon entrance (0–580ms)
-    glowOp.value = withSequence(
-      withTiming(0.65, { duration: 360, easing: easeOutCubic }),
-      withDelay(420, withTiming(1, { duration: 420, easing: easeOutCubic })),
-    );
-    glowScale.value = withDelay(
-      760,
-      withTiming(1.45, { duration: 640, easing: easeOutCubic }),
-    );
+    glowOp.value = withTiming(0.65, { duration: 220, easing: easeOutCubic });
+    nOp.value = withTiming(1, { duration: 220, easing: easeOutCubic });
+    nScale.value = withSpring(1, { damping: 15, stiffness: 240, mass: 0.6 });
+    nTy.value = withSpring(0, { damping: 15, stiffness: 240, mass: 0.6 });
+    nRotX.value = withSpring(0, { damping: 15, stiffness: 220, mass: 0.6 });
+    nRotY.value = withSpring(0, { damping: 15, stiffness: 220, mass: 0.6 });
 
-    nOp.value = withTiming(1, { duration: 380, easing: easeOutCubic });
-    nScale.value = withSequence(
-      withSpring(1, { damping: 14, stiffness: 150, mass: 0.75 }),
-      // Subtle recoil when the orange ball pushes off
-      withDelay(240, withTiming(0.96, { duration: 140, easing: easeInOutCubic })),
-      withSpring(1, { damping: 12, stiffness: 180, mass: 0.7 }),
-    );
-    nTy.value = withSequence(
-      withSpring(0, { damping: 14, stiffness: 150, mass: 0.75 }),
-      withDelay(240, withTiming(4, { duration: 140, easing: easeInOutCubic })),
-      withSpring(0, { damping: 12, stiffness: 180, mass: 0.7 }),
-    );
-    nRotX.value = withSequence(
-      withSpring(0, { damping: 14, stiffness: 140, mass: 0.8 }),
-      withDelay(240, withTiming(8, { duration: 140, easing: easeInOutCubic })),
-      withSpring(0, { damping: 12, stiffness: 160, mass: 0.75 }),
-    );
-    nRotY.value = withSpring(0, { damping: 14, stiffness: 140, mass: 0.8 });
+    orbOp.value = withDelay(60, withTiming(1, { duration: 180, easing: easeOutCubic }));
+    orbTy.value = withDelay(60, withSpring(0, { damping: 14, stiffness: 260, mass: 0.55 }));
+    orbScaleX.value = withDelay(60, withSpring(1, { damping: 14, stiffness: 260, mass: 0.55 }));
+    orbScaleY.value = withDelay(60, withSpring(1, { damping: 14, stiffness: 260, mass: 0.55 }));
+    orbRotY.value = withDelay(60, withSpring(0, { damping: 14, stiffness: 220 }));
 
-    // 2. Orange ball drops into place above N (120–620ms), then crouches & JUMPS in 3D (700–1480ms)
-    orbOp.value = withDelay(100, withTiming(1, { duration: 300, easing: easeOutCubic }));
+    wordmarkOp.value = withDelay(150, withTiming(1, { duration: 200, easing: easeOutCubic }));
+    wordmarkTy.value = withDelay(150, withSpring(0, { damping: 15, stiffness: 200 }));
+    taglineOp.value = withDelay(260, withTiming(1, { duration: 180, easing: easeOutCubic }));
 
-    orbTy.value = withDelay(
-      100,
-      withSequence(
-        // Drop onto perch above N
-        withSpring(0, { damping: 12, stiffness: 160, mass: 0.7 }),
-        // Anticipation crouch (starts ~700ms)
-        withDelay(180, withTiming(10, { duration: 140, easing: easeInOutCubic })),
-        // High 3D jump upward above logo
-        withTiming(-112, { duration: 420, easing: easeJump }),
-        // Surge forward slightly at apex before white flash
-        withTiming(-126, { duration: 220, easing: easeOutCubic }),
-      ),
-    );
-
-    orbScaleX.value = withDelay(
-      100,
-      withSequence(
-        withSpring(1, { damping: 12, stiffness: 160, mass: 0.7 }),
-        // Squash horizontally during crouch
-        withDelay(180, withTiming(1.14, { duration: 140, easing: easeInOutCubic })),
-        // Stretch vertically at takeoff, then expand toward camera in 3D
-        withTiming(0.92, { duration: 120, easing: easeOutCubic }),
-        withTiming(1.55, { duration: 300, easing: easeOutCubic }),
-        withTiming(2.9, { duration: 240, easing: easeInOutCubic }),
-      ),
-    );
-
-    orbScaleY.value = withDelay(
-      100,
-      withSequence(
-        withSpring(1, { damping: 12, stiffness: 160, mass: 0.7 }),
-        // Squash vertically during crouch
-        withDelay(180, withTiming(0.86, { duration: 140, easing: easeInOutCubic })),
-        // Stretch vertically at takeoff, then expand toward camera in 3D
-        withTiming(1.16, { duration: 120, easing: easeOutCubic }),
-        withTiming(1.55, { duration: 300, easing: easeOutCubic }),
-        withTiming(2.9, { duration: 240, easing: easeInOutCubic }),
-      ),
-    );
-
-    orbRotY.value = withDelay(
-      100,
-      withSequence(
-        withSpring(0, { damping: 13, stiffness: 140 }),
-        // 360° 3D spin during jump
-        withDelay(320, withTiming(360, { duration: 540, easing: easeOutCubic })),
-      ),
-    );
-
-    orbRotX.value = withDelay(
-      720,
-      withSequence(
-        withTiming(14, { duration: 140, easing: easeInOutCubic }),
-        withTiming(-18, { duration: 360, easing: easeOutCubic }),
-        withTiming(0, { duration: 220, easing: easeOutCubic }),
-      ),
-    );
-
-    orbRotZ.value = withDelay(
-      720,
-      withSequence(
-        withTiming(-6, { duration: 140, easing: easeInOutCubic }),
-        withTiming(8, { duration: 360, easing: easeOutCubic }),
-        withTiming(0, { duration: 220, easing: easeOutCubic }),
-      ),
-    );
-
-    // 3. Wordmark & tagline reveal (280–680ms)
-    wordmarkOp.value = withDelay(280, withTiming(1, { duration: 260, easing: easeOutCubic }));
-    wordmarkTy.value = withDelay(280, withSpring(0, { damping: 15, stiffness: 150 }));
-    taglineOp.value = withDelay(440, withTiming(1, { duration: 240, easing: easeOutCubic }));
-
-    // 4. Radiant white bloom from the jumping ball's apex -> pure white screen (1320–1720ms)
-    bloomOp.value = withDelay(
-      1260,
-      withTiming(1, { duration: 240, easing: easeOutCubic }),
-    );
-    bloomScale.value = withDelay(
-      1260,
-      withTiming(14, { duration: 420, easing: easeInOutCubic }),
-    );
-
-    whiteScreenOp.value = withDelay(
-      1420,
-      withTiming(1, { duration: 280, easing: easeOutCubic }),
-    );
-
-    const whiteTimer = setTimeout(() => setIsWhitePhase(true), 1520);
-    const minTimer = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
+    const entranceTimer = setTimeout(() => setEntranceDone(true), ENTRANCE_MS);
+    // Safety ceiling: never hold the splash forever if auth stalls.
     const maxTimer = setTimeout(() => setMaxElapsed(true), MAX_VISIBLE_MS);
     return () => {
-      clearTimeout(whiteTimer);
-      clearTimeout(minTimer);
+      clearTimeout(entranceTimer);
       clearTimeout(maxTimer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduceMotion]);
 
+  // Phase 2 — jump + splash. Driven from the UI thread (see useFrameCallback below) so a busy
+  // JS thread during app start-up cannot delay it (package.json enables Reanimated's
+  // IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS so these transform/opacity updates paint even while
+  // React is committing the first screen underneath), and it waits for smooth UI frames so the
+  // first heavy screen mount underneath cannot freeze (and hide) the jump.
+  const runJump = () => {
+    'worklet';
+    // Ball crouches, then jumps high above the N with a 3D spin (0–390ms)
+    orbTy.value = withSequence(
+      withTiming(10, { duration: 90, easing: easeInOutCubic }),
+      withTiming(-132, { duration: 300, easing: easeJump }),
+    );
+    orbScaleX.value = withSequence(
+      withTiming(1.16, { duration: 90, easing: easeInOutCubic }),
+      withTiming(0.9, { duration: 90, easing: easeOutCubic }),
+      withTiming(1.25, { duration: 210, easing: easeOutCubic }),
+      // Splash burst at the apex
+      withTiming(3.4, { duration: 200, easing: easeInOutCubic }),
+    );
+    orbScaleY.value = withSequence(
+      withTiming(0.84, { duration: 90, easing: easeInOutCubic }),
+      withTiming(1.18, { duration: 90, easing: easeOutCubic }),
+      withTiming(1.25, { duration: 210, easing: easeOutCubic }),
+      withTiming(3.4, { duration: 200, easing: easeInOutCubic }),
+    );
+    orbRotY.value = withTiming(360, { duration: 380, easing: easeOutCubic });
+    orbRotX.value = withSequence(
+      withTiming(14, { duration: 90, easing: easeInOutCubic }),
+      withTiming(-18, { duration: 240, easing: easeOutCubic }),
+      withTiming(0, { duration: 160, easing: easeOutCubic }),
+    );
+    orbRotZ.value = withSequence(
+      withTiming(-6, { duration: 90, easing: easeInOutCubic }),
+      withTiming(8, { duration: 240, easing: easeOutCubic }),
+      withTiming(0, { duration: 160, easing: easeOutCubic }),
+    );
+
+    // N recoils as the ball pushes off
+    nScale.value = withSequence(
+      withTiming(0.95, { duration: 90, easing: easeInOutCubic }),
+      withSpring(1, { damping: 12, stiffness: 240, mass: 0.6 }),
+    );
+    nTy.value = withSequence(
+      withTiming(5, { duration: 90, easing: easeInOutCubic }),
+      withSpring(0, { damping: 12, stiffness: 240, mass: 0.6 }),
+    );
+    glowOp.value = withTiming(1, { duration: 260, easing: easeOutCubic });
+    glowScale.value = withTiming(1.45, { duration: 360, easing: easeOutCubic });
+
+    // Splash: orange ring ripples out, white burst floods the screen (370–700ms)
+    splashRingOp.value = withDelay(
+      370,
+      withSequence(withTiming(1, { duration: 60 }), withTiming(0, { duration: 320, easing: easeOutCubic })),
+    );
+    splashRingScale.value = withDelay(370, withTiming(9, { duration: 380, easing: easeOutCubic }));
+    bloomOp.value = withDelay(390, withTiming(1, { duration: 100, easing: easeOutCubic }));
+    bloomScale.value = withDelay(390, withTiming(16, { duration: 320, easing: easeOutCubic }));
+    whiteScreenOp.value = withDelay(540, withTiming(1, { duration: 160, easing: easeOutCubic }));
+  };
+
+  // Jest has no frame loop: run the jump from JS once the entrance timer fires.
+  React.useEffect(() => {
+    if (!IS_TEST || reduceMotion || jumpStartedRef.current || !entranceDone) return;
+    jumpStartedRef.current = true;
+    runJump();
+    jumpTimersRef.current.push(setTimeout(() => setIsWhitePhase(true), JUMP_WHITE_MS));
+    jumpTimersRef.current.push(setTimeout(() => setMinElapsed(true), JUMP_TOTAL_MS));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduceMotion, entranceDone]);
+
+  const markWhite = React.useCallback(() => setIsWhitePhase(true), []);
+  const markJumpDone = React.useCallback(() => setMinElapsed(true), []);
+
+  // UI-thread driver: after the entrance, wait for a run of smooth frames (or the cap),
+  // then play the jump + splash and report its progress back to JS.
+  useFrameCallback((frame) => {
+    'worklet';
+    if (reduceMotion || IS_TEST || jumpDone.value) return;
+    const now = frame.timestamp;
+    if (splashStartTs.value === 0) splashStartTs.value = now;
+
+    if (!jumpFired.value) {
+      const dt = frame.timeSincePreviousFrame;
+      smoothFrames.value = dt != null && dt <= 34 ? smoothFrames.value + 1 : 0;
+      const sinceStart = now - splashStartTs.value;
+      if (
+        (sinceStart >= ENTRANCE_MS && smoothFrames.value >= SMOOTH_FRAMES_NEEDED) ||
+        sinceStart >= SMOOTH_WAIT_CAP_MS
+      ) {
+        jumpFired.value = true;
+        jumpStartTs.value = now;
+        runJump();
+      }
+      return;
+    }
+
+    const sinceJump = now - jumpStartTs.value;
+    if (!whiteSent.value && sinceJump >= JUMP_WHITE_MS) {
+      whiteSent.value = true;
+      runOnJS(markWhite)();
+    }
+    if (sinceJump >= JUMP_TOTAL_MS) {
+      jumpDone.value = true;
+      runOnJS(markJumpDone)();
+    }
+  });
+
+  React.useEffect(
+    () => () => {
+      unmountedRef.current = true;
+      jumpTimersRef.current.forEach(clearTimeout);
+    },
+    [],
+  );
+
   // ── Exit transition: white screen fades out to reveal Sign-In / Home screen ──
   React.useEffect(() => {
-    if (exitingRef.current || !((isInitialized && minElapsed) || maxElapsed)) return;
+    if (exitingRef.current || !(minElapsed && (isInitialized || maxElapsed))) return;
     exitingRef.current = true;
     setIsExiting(true);
 
@@ -378,6 +412,11 @@ export function AnimatedSplash() {
   const bloomStyle = useAnimatedStyle(() => ({
     opacity: bloomOp.value,
     transform: [{ scale: bloomScale.value }],
+  }));
+
+  const splashRingStyle = useAnimatedStyle(() => ({
+    opacity: splashRingOp.value,
+    transform: [{ scale: splashRingScale.value }],
   }));
 
   const whiteScreenStyle = useAnimatedStyle(() => ({
@@ -457,6 +496,7 @@ export function AnimatedSplash() {
             pointerEvents="none"
           >
             {/* Expanding white-hot bloom emanating from the jumping orb */}
+            <Animated.View style={[styles.splashRing, splashRingStyle]} />
             <Animated.View style={[styles.orbBloom, bloomStyle]} />
             <Image
               testID="splash-logo-orb"
@@ -535,6 +575,14 @@ const styles = StyleSheet.create({
     height: 96,
     borderRadius: 48,
     backgroundColor: SPLASH_WHITE,
+  },
+  splashRing: {
+    position: 'absolute',
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    borderWidth: 3,
+    borderColor: SPLASH_ORANGE,
   },
   whiteScreen: {
     backgroundColor: SPLASH_WHITE,

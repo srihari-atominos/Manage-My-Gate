@@ -12,6 +12,7 @@ import { getArchetypeMeta } from '../../utils/amenityPresentation';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/lib/theme';
+import { FlowTypePill } from '@/components/ui/FlowTypePill';
 
 export interface AmenityBookingFlowHeaderProps {
   archetype: AmenityArchetype;
@@ -59,11 +60,7 @@ export const AmenityBookingFlowHeader: React.FC<AmenityBookingFlowHeaderProps> =
             </View>
           )}
 
-          <View className="shrink-0 rounded-full bg-secondary px-3 py-1">
-            <Text className="text-2xs font-bold text-secondary-foreground">
-              {archetypeMeta.label}
-            </Text>
-          </View>
+          <FlowTypePill label={archetypeMeta.label} />
 
           {facilityName ? (
             <Text className="min-w-0 shrink text-xs font-semibold text-muted-foreground" numberOfLines={1}>
@@ -84,14 +81,9 @@ export const AmenityBookingFlowHeader: React.FC<AmenityBookingFlowHeaderProps> =
       </View>
 
       <View>
-        <Text variant="h3" className="text-xl font-bold tracking-tight text-foreground" numberOfLines={1} accessibilityRole="header">
+        <Text variant="h3" className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityRole="header">
           {stepTitle}
         </Text>
-        {stepSubtitle ? (
-          <Text variant="muted" className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={2}>
-            {stepSubtitle}
-          </Text>
-        ) : null}
       </View>
     </View>
   );

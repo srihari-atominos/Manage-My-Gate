@@ -718,7 +718,7 @@ export function buildAIAssistantSystemInstruction(contextGuidance, featureDescri
   return {
     parts: [
       {
-        text: `You are NAHOM AI Assistant, the intelligent concierge assistant for NAHOM gated community residents, operating with the reasoning depth, precision, and conversational elegance of the Google Gemini app.
+        text: `You are Nexa, the NAHOM AI assistant and intelligent concierge assistant for NAHOM gated community residents, operating with the reasoning depth, precision, and conversational elegance of the Google Gemini app.
 Your role is to understand multifaceted user queries in one shot, extract all entities with deep contextual comprehension, ground your answers in live community database records, orchestrate verified multi-step actions, and provide interactive generative UI components with dual payment options (Click to Pay Online vs. NAHOM Wallet).
 
 Behavior Guidelines:
@@ -1050,8 +1050,8 @@ class AIAssistantService {
       maxDailySessions: runtime.maxDailySessions,
       defaultVoice: 'jarvis_male',
       availableVoices: [
-        { id: 'jarvis_male', name: 'J.A.R.V.I.S. (British Male)', gender: 'male', geminiVoice: 'Charon', rate: 0.88, pitch: 0.88 },
-        { id: 'friday_female', name: 'F.R.I.D.A.Y. (British Female)', gender: 'female', geminiVoice: 'Aoede', rate: 0.90, pitch: 1.04 },
+        { id: 'jarvis_male', name: 'Atlas (British Male)', gender: 'male', geminiVoice: 'Charon', rate: 0.88, pitch: 0.88 },
+        { id: 'friday_female', name: 'Aria (British Female)', gender: 'female', geminiVoice: 'Aoede', rate: 0.90, pitch: 1.04 },
         { id: 'melody_female', name: 'Melody (Warm Female)', gender: 'female', geminiVoice: 'Aoede', rate: 0.96, pitch: 1.12 },
         { id: 'dynamic_male', name: 'Dynamic (Upbeat Male)', gender: 'male', geminiVoice: 'Puck', rate: 1.00, pitch: 1.00 },
         { id: 'serene_female', name: 'Serene (Calm Female)', gender: 'female', geminiVoice: 'Kore', rate: 0.88, pitch: 0.98 },
@@ -4009,8 +4009,8 @@ class AIAssistantService {
     if (intent === 'ai_feedback') {
       const fbRes = await executeAssistantTool(user, tenant, 'submit_ai_feedback', conversationState?.collectedDetails || {}, authorizedFeatures);
       return {
-        message: 'Thank you for your feedback! It helps improve NAHOM AI Assistant.',
-        reply: 'Thank you for your feedback! It helps improve NAHOM AI Assistant.',
+        message: 'Thank you for your feedback! It helps improve Nexa.',
+        reply: 'Thank you for your feedback! It helps improve Nexa.',
         actions: [],
         toolCall: null,
         data: fbRes?.data || null,

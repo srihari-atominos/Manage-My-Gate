@@ -1,3 +1,5 @@
+import { SubmitStatusButton, type SubmitStatus } from '@/components/ui/SubmitStatusButton';
+import { brand } from '@/lib/theme/tokens';
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -58,9 +60,18 @@ export const DirectoryNoteComposer = ({
   const isOverLimit = charCount > 80;
   const localizedPresetOptions = getLocalizedPresetNotes(t);
 
+  const [publishStatus, setPublishStatus] = React.useState<SubmitStatus>('idle');
   const handlePublish = async () => {
-    await onPublish();
-    onClose();
+    setPublishStatus('loading');
+    try {
+      await onPublish();
+      // Show the tick for a moment before leaving the composer.
+      setPublishStatus('success');
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      onClose();
+    } finally {
+      setPublishStatus('idle');
+    }
   };
 
   const handleDelete = async () => {
@@ -182,17 +193,18 @@ export const DirectoryNoteComposer = ({
                 </Button>
               ) : null}
 
-              <Button
-                variant="default"
-                size="lg"
+              <SubmitStatusButton
+                status={publishStatus}
+                label={myActiveNote ? t('update_note', 'Update Note') : t('publish_note_24h', 'Publish Note (24h)')}
+                loadingLabel={t('publishing', 'Publishing…')}
+                successLabel={t('published', 'Published')}
                 onPress={handlePublish}
                 disabled={loading || charCount === 0 || isOverLimit}
-                loading={loading}
-                leftIcon={Send}
+                icon={Send}
+                color={brand.orange}
+                textColor={brand.navy}
                 className="min-w-0 flex-1"
-              >
-                {myActiveNote ? t('update_note', 'Update Note') : t('publish_note_24h', 'Publish Note (24h)')}
-              </Button>
+              />
             </View>
           </View>
         ) : (

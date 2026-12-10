@@ -1,10 +1,10 @@
+import { useKeyboard } from '@/components/layout/useKeyboard';
 import React from 'react';
 import { View } from 'react-native';
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/ui/text';
-import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react-native';
+import { SlideToConfirm } from '@/components/ui/SlideToConfirm';
 
 export interface MaintenanceFlowFooterProps {
+  /** Kept for API compatibility; going back is handled by the header arrow. */
   onBack?: () => void;
   onNext: () => void;
   canGoBack?: boolean;
@@ -15,51 +15,21 @@ export interface MaintenanceFlowFooterProps {
 }
 
 export const MaintenanceFlowFooter: React.FC<MaintenanceFlowFooterProps> = ({
-  onBack,
   onNext,
-  canGoBack = true,
   nextLabel,
   isLastStep = false,
   loading = false,
   disabled = false,
 }) => {
-  const defaultLabel = isLastStep ? 'Confirm & Schedule Upkeep' : 'Continue';
-  const labelText = nextLabel || defaultLabel;
+  // Hidden while the keyboard is open so the field being typed in has room.
+  const { keyboardShown } = useKeyboard();
+  const labelText = nextLabel || (isLastStep ? 'Confirm & Schedule Upkeep' : 'Continue');
+
+  if (keyboardShown) return null;
 
   return (
-    <View className="bg-card border-t border-border p-4 pb-6 gap-3">
-      <View className="flex-row items-center gap-3">
-        {canGoBack && onBack ? (
-          <Button
-            variant="outline"
-            onPress={onBack}
-            disabled={loading}
-            className="px-4 flex-row items-center gap-2 border-border"
-            accessibilityLabel="Back button"
-          >
-            <ArrowLeft size={16} className="text-foreground" />
-            <Text className="font-semibold text-foreground">Back</Text>
-          </Button>
-        ) : null}
-
-        <Button
-          variant={labelText === 'Continue' ? 'continue' : 'default'}
-          onPress={onNext}
-          disabled={disabled || loading}
-          loading={loading}
-          className="flex-1 flex-row items-center justify-center gap-2"
-          accessibilityLabel={labelText}
-        >
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} className={`font-extrabold text-sm shrink min-w-0 text-center ${labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'}`}>
-            {labelText}
-          </Text>
-          {isLastStep ? (
-            <CheckCircle2 size={18} className={labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'} />
-          ) : (
-            <ArrowRight size={18} className={labelText === 'Continue' ? 'text-foreground' : 'text-primary-foreground'} />
-          )}
-        </Button>
-      </View>
+    <View className="bg-card border-t border-border px-4 pt-3 pb-6">
+      <SlideToConfirm label={labelText} onConfirm={onNext} loading={loading} disabled={disabled} />
     </View>
   );
 };

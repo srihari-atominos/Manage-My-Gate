@@ -23,6 +23,7 @@ import {
 import { FinancialOperationDiagnostic } from '../types/financialDiagnostics.types';
 import { generateFinancialTimeline } from '../utils/financialDiagnostics';
 import { useTranslation } from '@/src/utils/i18n';
+import { SpinIcon } from '@/components/ui/SpinIcon';
 
 export interface FinancialDiagnosticCardProps {
   diagnostic: FinancialOperationDiagnostic;
@@ -220,7 +221,7 @@ export function FinancialDiagnosticCard({
           accessibilityRole="button"
           accessibilityLabel="Check status with server"
         >
-          <RefreshCw size={15} className={`text-primary-foreground ${isChecking ? 'animate-spin' : ''}`} />
+          <SpinIcon as={RefreshCw} spinning={!!isChecking} size={15} className="text-primary-foreground" />
           <Text className="text-xs font-bold text-primary-foreground">
             {isChecking ? t('checking', 'Checking...') : t('check_status', 'Check Status')}
           </Text>

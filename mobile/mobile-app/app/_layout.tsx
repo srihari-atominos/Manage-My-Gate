@@ -16,7 +16,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import { Stack, useSegments, useGlobalSearchParams, useRootNavigationState, usePathname } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'nativewind';
+import { useColorScheme, colorScheme as nwColorScheme } from 'nativewind';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { store } from '@/src/store/store';
 import { View, I18nManager, Linking, Platform } from 'react-native';
@@ -87,6 +87,12 @@ import { brand, palette } from '@/lib/theme/tokens';
 installLocalizedAlertTranslation();
 configureCrashReporter(getApiBaseUrl);
 installGlobalCrashHandler();
+
+// Default theme is light (white): start light before the saved preference loads,
+// so a phone in system dark mode does not flash the dark theme first.
+try {
+  nwColorScheme.set('light');
+} catch {}
 
 // Prevent splash screen from auto-hiding before asset loading is complete
 SplashScreen.preventAutoHideAsync().catch(() => {});

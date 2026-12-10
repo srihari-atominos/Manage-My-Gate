@@ -474,7 +474,8 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           </>
         )}
 
-        {(isLastStep || selectedPassType === 'SERVICE') ? (
+        {/* While typing, hide the face-photo bar and the footer so the form has room. */}
+        {(isLastStep || selectedPassType === 'SERVICE') && !keyboardShown ? (
           <View className="px-4 pt-2 pb-1">
             <Pressable
               onPress={() => setFaceSheetOpen(true)}
@@ -520,12 +521,14 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         </View>
       </BottomSheet>
 
-      <VisitorPassFlowFooter
-        onBack={handleBack}
-        onNext={handleNext}
-        isLastStep={isLastStep}
-        loading={loading}
-      />
+      {!keyboardShown ? (
+        <VisitorPassFlowFooter
+          onBack={handleBack}
+          onNext={handleNext}
+          isLastStep={isLastStep}
+          loading={loading}
+        />
+      ) : null}
 
       <VisitorInvitationTypeSheet
         visible={typeSheetOpen}

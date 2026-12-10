@@ -248,11 +248,11 @@ describe('Voice Assistant Fine-Tuning & Natural Speech Polish', () => {
     });
   });
 
-  describe('4. Multi-Voice Personalities & J.A.R.V.I.S. / F.R.I.D.A.Y. Fine-Tuning', () => {
-    it('defines J.A.R.V.I.S. (British Male) with natural baritone cadence (0.98x rate, 0.98 pitch) as default flagship', () => {
+  describe('4. Multi-Voice Personalities & Atlas / Aria Fine-Tuning', () => {
+    it('defines Atlas (British Male) with natural baritone cadence (0.98x rate, 0.98 pitch) as default flagship', () => {
       expect(DEFAULT_VOICE_ID).toBe('jarvis_male');
       const jarvis = getVoicePreset('jarvis_male');
-      expect(jarvis.name).toBe('J.A.R.V.I.S. (British Male)');
+      expect(jarvis.name).toBe('Atlas (British Male)');
       expect(jarvis.gender).toBe('male');
       expect(jarvis.rate).toBe(0.98);
       expect(jarvis.pitch).toBe(0.98);
@@ -260,9 +260,9 @@ describe('Voice Assistant Fine-Tuning & Natural Speech Polish', () => {
       expect(jarvis.geminiVoice).toBe('Charon');
     });
 
-    it('defines F.R.I.D.A.Y. (British Female) with measured poise (1.00x rate, 1.01 pitch)', () => {
+    it('defines Aria (British Female) with measured poise (1.00x rate, 1.01 pitch)', () => {
       const friday = getVoicePreset('friday_female');
-      expect(friday.name).toBe('F.R.I.D.A.Y. (British Female)');
+      expect(friday.name).toBe('Aria (British Female)');
       expect(friday.gender).toBe('female');
       expect(friday.rate).toBe(1.00);
       expect(friday.pitch).toBe(1.01);
@@ -270,7 +270,7 @@ describe('Voice Assistant Fine-Tuning & Natural Speech Polish', () => {
       expect(friday.geminiVoice).toBe('Aoede');
     });
 
-    it('falls back safely to J.A.R.V.I.S. for unknown or null voice IDs', () => {
+    it('falls back safely to Atlas for unknown or null voice IDs', () => {
       const fallback = getVoicePreset('unknown_voice_id');
       expect(fallback.id).toBe('jarvis_male');
       const nullFallback = getVoicePreset(null);
@@ -293,19 +293,19 @@ describe('Voice Assistant Fine-Tuning & Natural Speech Polish', () => {
         />
       );
 
-      expect(getByText('AI Voice Personalities')).toBeTruthy();
-      expect(getByText('J.A.R.V.I.S. (British Male)')).toBeTruthy();
-      expect(getByText('F.R.I.D.A.Y. (British Female)')).toBeTruthy();
+      expect(getByText('Nexa Voices')).toBeTruthy();
+      expect(getByText('Atlas (British Male)')).toBeTruthy();
+      expect(getByText('Aria (British Female)')).toBeTruthy();
       expect(getByText('Melody (Warm Female)')).toBeTruthy();
 
-      // Audition F.R.I.D.A.Y.
+      // Audition Aria
       const fridayAuditionBtn = getByTestId('voice-preview-btn-friday_female');
       await act(async () => {
         fireEvent.press(fridayAuditionBtn);
       });
       expect(onPreviewVoice).toHaveBeenCalledWith('friday_female');
 
-      // Select F.R.I.D.A.Y.
+      // Select Aria
       const fridayCard = getByTestId('voice-preset-friday_female');
       await act(async () => {
         fireEvent.press(fridayCard);
@@ -347,7 +347,7 @@ describe('Voice Assistant Fine-Tuning & Natural Speech Polish', () => {
       expect(getByTestId('voice-personality-selector-sheet')).toBeTruthy();
     });
 
-    it('passes calibrated rate (0.98x) and natural pitch (0.98) to Speech.speak for J.A.R.V.I.S.', async () => {
+    it('passes calibrated rate (0.98x) and natural pitch (0.98) to Speech.speak for Atlas', async () => {
       await textToSpeechService.speak('At your service, sir. All community systems are online.', {
         rate: 0.98,
         pitch: 0.98,
@@ -364,7 +364,7 @@ describe('Voice Assistant Fine-Tuning & Natural Speech Polish', () => {
       );
     });
 
-    it('passes poised rate (1.00x) and pitch (1.01) to Speech.speak for F.R.I.D.A.Y.', async () => {
+    it('passes poised rate (1.00x) and pitch (1.01) to Speech.speak for Aria.', async () => {
       await textToSpeechService.speak('Right away. Maintenance ticket CMP-1049 has been assigned.', {
         rate: 1.00,
         pitch: 1.01,

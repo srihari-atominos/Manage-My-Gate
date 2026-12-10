@@ -224,7 +224,7 @@ export const AIThinkingIndicator: React.FC<AIThinkingIndicatorProps> = ({
       testID={testID}
       role="progressbar"
       accessibilityRole="progressbar"
-      accessibilityLabel={`Nahom AI is thinking, ${getStatusText()}`}
+      accessibilityLabel={`Nexa is thinking, ${getStatusText()}`}
       className="w-full items-start my-2 px-1"
     >
       <View className="flex-row items-start w-full max-w-full">

@@ -9,6 +9,7 @@ import {
   BUFFER_PRESETS,
   ADVANCE_DAYS_PRESETS,
 } from '../../../constants/amenityCatalogPresets';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 export interface ExclusiveHourlyConfigData {
   slotDurationMinutes: number | string;
@@ -32,7 +33,7 @@ export const ExclusiveHourlyConfigStep: React.FC<ExclusiveHourlyConfigStepProps>
   const currentAdvanceDays = parseInt(String(data.advanceBookingDays || 7), 10);
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"
@@ -152,7 +153,7 @@ export const ExclusiveHourlyConfigStep: React.FC<ExclusiveHourlyConfigStepProps>
           </Text>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

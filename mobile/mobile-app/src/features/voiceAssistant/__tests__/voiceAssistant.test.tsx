@@ -307,7 +307,7 @@ describe('NAHOM Real-Time AI Voice Assistant — Hardened Test Suite', () => {
   });
 
   describe('4. VoiceAssistantModal UI Component', () => {
-    it('renders mode switch pills (Chat / Live Voice) in unified assistant', async () => {
+    it('renders the full-page header and the live voice button in chat mode', async () => {
       const store = createMockStore({
         isModalOpen: true,
         mode: 'chat',
@@ -319,9 +319,9 @@ describe('NAHOM Real-Time AI Voice Assistant — Hardened Test Suite', () => {
         </Provider>
       );
 
-      expect(getByText('Chat')).toBeTruthy();
-      expect(getByText('Live Voice')).toBeTruthy();
-      expect(getByLabelText('Activate live voice mode')).toBeTruthy();
+      expect(getByText('Nexa')).toBeTruthy();
+      expect(getByLabelText('Start live voice')).toBeTruthy();
+      expect(getByLabelText('Close assistant')).toBeTruthy();
     });
 
     it('renders guidance text when listening', async () => {
@@ -387,7 +387,7 @@ describe('NAHOM Real-Time AI Voice Assistant — Hardened Test Suite', () => {
 
       expect(getByText('Check Amenities')).toBeTruthy();
       expect(getByText('My Bookings')).toBeTruthy();
-      expect(getByPlaceholderText('Type a message or command...')).toBeTruthy();
+      expect(getByPlaceholderText('Message Nexa')).toBeTruthy();
     });
 
     it('hides amenity suggestion chips when role permissions do not include amenities (0/12 in Role Builder)', async () => {
@@ -562,7 +562,7 @@ describe('NAHOM Real-Time AI Voice Assistant — Hardened Test Suite', () => {
         </Provider>
       );
 
-      const input = getByPlaceholderText('Type a message or command...');
+      const input = getByPlaceholderText('Message Nexa');
       expect(input.props.editable).toBe(false);
       const stopBtn = getByLabelText('Stop response');
       expect(stopBtn).toBeTruthy();

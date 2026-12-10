@@ -220,13 +220,13 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
         </View>
       </Pressable>
 
-      {/* 2. Admin Action Controls Row */}
+      {/* 2. Admin Action Controls Row: buttons size to their label (flex-auto) so "Deactivate" isn't cut short */}
       <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-3 border-t border-border/40">
         <Button
           variant="edit"
           size="sm"
           onPress={() => onEdit(item)}
-          className="flex-1 flex-row items-center justify-center gap-2"
+          className="flex-auto flex-row items-center justify-center gap-1.5 px-3"
           accessibilityLabel={`Edit ${item.name}`}
         >
           <Edit2 size={14} className="text-success" />
@@ -237,7 +237,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant={isActive ? 'warning' : 'info'}
           size="sm"
           onPress={() => onToggleStatus(item)}
-          className="flex-1 flex-row items-center justify-center gap-2"
+          className="flex-auto flex-row items-center justify-center gap-1.5 px-3"
           accessibilityLabel={isActive ? `Deactivate ${item.name}` : `Activate ${item.name}`}
         >
           <Power size={14} className={isActive ? 'text-warning' : 'text-info'} />
@@ -248,7 +248,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           variant="destructive-outline"
           size="sm"
           onPress={() => onDelete(item)}
-          className="flex-1 flex-row items-center justify-center gap-2"
+          className="flex-auto flex-row items-center justify-center gap-1.5 px-3"
           accessibilityLabel={`Delete ${item.name}`}
         >
           <Trash2 size={14} className="text-danger" />

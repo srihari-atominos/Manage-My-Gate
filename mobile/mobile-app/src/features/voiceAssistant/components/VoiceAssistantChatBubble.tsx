@@ -76,7 +76,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
   const handleReportResponse = () => {
     Alert.alert(
       'Report AI Response',
-      'Help improve Nahom AI by flagging objectionable, inaccurate, or inappropriate responses.',
+      'Help improve Nexa by flagging objectionable, inaccurate, or inappropriate responses.',
       [
         {
           text: 'Inaccurate Information',

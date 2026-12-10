@@ -53,6 +53,7 @@ import {
   FileText,
 } from 'lucide-react-native';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
+import { SpinIcon } from '@/components/ui/SpinIcon';
 
 export default function StaffManagementScreen() {
   const router = useRouter();
@@ -383,7 +384,7 @@ export default function StaffManagementScreen() {
           disabled={isCurrentLoading}
           accessibilityLabel="Refresh current view"
         >
-          <Icon as={RotateCw} size={18} className={`text-foreground ${isCurrentLoading ? 'animate-spin' : ''}`} />
+          <SpinIcon as={RotateCw} spinning={!!isCurrentLoading} size={18} className="text-foreground" />
         </Button>
       }
     >

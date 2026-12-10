@@ -4,6 +4,7 @@ import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { ArrowLeft, X, Wrench } from 'lucide-react-native';
 import { getArchetypeMeta } from '../../utils/amenityPresentation';
+import { FlowTypePill } from '@/components/ui/FlowTypePill';
 
 export interface MaintenanceFlowHeaderProps {
   category?: string;
@@ -41,17 +42,9 @@ export const MaintenanceFlowHeader: React.FC<MaintenanceFlowHeaderProps> = ({
             >
               <ArrowLeft size={18} className="text-foreground" />
             </TouchableOpacity>
-          ) : (
-            <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center">
-              <Wrench size={18} className="text-primary" />
-            </View>
-          )}
+          ) : null}
 
-          <View className="bg-secondary px-3 py-1 rounded-full">
-            <Text className="text-xs font-bold text-secondary-foreground">
-              {archetypeMeta.label || category}
-            </Text>
-          </View>
+          <FlowTypePill icon={Wrench} label={archetypeMeta.label || category} />
         </View>
 
         <TouchableOpacity
@@ -66,14 +59,9 @@ export const MaintenanceFlowHeader: React.FC<MaintenanceFlowHeaderProps> = ({
       </View>
 
       <View className="mt-1">
-        <Text variant="h3" className="text-lg sm:text-xl font-bold text-foreground tracking-tight" numberOfLines={1}>
+        <Text variant="h3" className="text-xl font-extrabold tracking-tight text-foreground" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityRole="header">
           {stepTitle}
         </Text>
-        {stepSubtitle ? (
-          <Text variant="muted" className="text-xs text-muted-foreground mt-1 font-medium" numberOfLines={2}>
-            {stepSubtitle}
-          </Text>
-        ) : null}
       </View>
     </View>
   );

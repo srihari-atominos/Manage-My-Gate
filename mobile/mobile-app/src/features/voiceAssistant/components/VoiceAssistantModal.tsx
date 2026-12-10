@@ -1,12 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, ScrollView, TextInput, Platform, Pressable } from 'react-native';
+import { View, ScrollView, TextInput, Platform, Pressable, Modal, KeyboardAvoidingView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/src/store/store';
 import { checkIsAdmin } from '@/src/utils/rbac';
 import { Text } from '@/components/ui/text';
-import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/common/Chip';
 import { useKeyboard } from '@/components/layout/useKeyboard';
 import { useTheme } from '@/lib/theme';
 import {
@@ -16,19 +15,24 @@ import {
   Sparkles,
   Compass,
   RefreshCw,
-  Send,
   Square,
   MessageSquare,
-  Trash2,
+  SquarePen,
+  ChevronDown,
+  ArrowUp,
+  AudioLines,
   Volume2,
   VolumeX,
 } from 'lucide-react-native';
 import { useVoiceAssistant } from '../hooks/useVoiceAssistant';
-import { VoiceStateBadge } from './VoiceStateBadge';
 import { VoiceWaveform } from './VoiceWaveform';
 import { VoiceAssistantChatBubble } from './VoiceAssistantChatBubble';
 import { VoicePersonalitySelectorSheet } from './VoicePersonalitySelectorSheet';
 import { AIThinkingIndicator } from './AIThinkingIndicator';
+import { DictationBar } from './DictationBar';
+import { speechRecognitionService } from '../services/speechRecognitionService';
+import * as Haptics from 'expo-haptics';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 const VoiceAssistantModalContent: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth?.user);
@@ -73,6 +77,7 @@ const VoiceAssistantModalContent: React.FC = () => {
 
   const { keyboardShown } = useKeyboard();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [inputText, setInputText] = useState('');
   const [isVoiceSelectorOpen, setIsVoiceSelectorOpen] = useState(false);
   const scrollViewRef = useRef<any>(null);
@@ -120,6 +125,65 @@ const VoiceAssistantModalContent: React.FC = () => {
     await sendTextMessage(textToSend);
   };
 
+  // ── Dictation: the composer mic records speech and turns it into text in the box ──
+  const [isDictating, setIsDictating] = useState(false);
+  const [dictationText, setDictationText] = useState('');
+  const [dictationLevel, setDictationLevel] = useState(0);
+  const dictationBaseRef = useRef('');
+  const dictationTextRef = useRef('');
+  const dictationActiveRef = useRef(false);
+
+  const finishDictation = (commit: boolean) => {
+    if (!dictationActiveRef.current) return;
+    dictationActiveRef.current = false;
+    if (commit) {
+      speechRecognitionService.stopListening().catch(() => {});
+      const spoken = dictationTextRef.current.trim();
+      if (spoken) {
+        const base = dictationBaseRef.current.trim();
+        setInputText(base ? `${base} ${spoken}` : spoken);
+      }
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    } else {
+      speechRecognitionService.cancelListening().catch(() => {});
+    }
+    setIsDictating(false);
+    setDictationText('');
+    setDictationLevel(0);
+    dictationTextRef.current = '';
+  };
+
+  const startDictation = async () => {
+    if (dictationActiveRef.current || isGeneratingText) return;
+    dictationBaseRef.current = inputText;
+    dictationTextRef.current = '';
+    dictationActiveRef.current = true;
+    setDictationText('');
+    setIsDictating(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    const started = await speechRecognitionService.startListening(
+      {
+        onResult: ({ transcript }) => {
+          dictationTextRef.current = transcript || '';
+          setDictationText(transcript || '');
+        },
+        onVolume: (level) => setDictationLevel(level),
+        onError: (err) => {
+          // A pause or user cancel is not an error; keep whatever was heard.
+          const msg = String(err?.message || '');
+          finishDictation(!/denied|not-allowed/i.test(msg));
+        },
+        onEnd: () => finishDictation(true),
+      },
+      { lang: currentVoice?.language || 'en-IN', continuous: true }
+    );
+    if (!started) finishDictation(false);
+  };
+
+  useEffect(() => () => {
+    if (dictationActiveRef.current) speechRecognitionService.cancelListening().catch(() => {});
+  }, []);
+
   const handleQuickPrompt = (prompt: string) => {
     sendTextMessage(prompt);
   };
@@ -141,25 +205,25 @@ const VoiceAssistantModalContent: React.FC = () => {
       case 'permission_denied':
         return 'Microphone permission was denied. Please allow microphone access in device settings to use the voice assistant.';
       case 'connecting':
-        return 'Establishing secure connection with NAHOM AI...';
+        return 'Connecting to Nexa...';
       case 'listening':
         return 'Listening... speak naturally. You can interrupt anytime.';
       case 'transcribing':
         return 'Transcribing speech...';
       case 'processing':
-        return 'NAHOM is processing your request...';
+        return 'Nexa is processing your request...';
       case 'awaiting_confirmation':
         return 'Proposal prepared. Please review and tap Confirm or Cancel.';
       case 'thinking':
         return 'Processing your request...';
       case 'speaking':
-        return 'NAHOM is speaking... (tap Stop to interrupt)';
+        return 'Nexa is speaking... (tap Stop to interrupt)';
       case 'muted':
         return 'Microphone is currently muted. Tap Unmute to speak.';
       case 'error':
         return errorMessage || 'An unexpected connection error occurred.';
       default:
-        if (isGeneratingText) return 'NAHOM is generating a response...';
+        if (isGeneratingText) return 'Nexa is generating a response...';
         return 'Ask anything about your community, amenities, bookings, or notices.';
     }
   };
@@ -179,311 +243,169 @@ const VoiceAssistantModalContent: React.FC = () => {
     status === 'speaking' ||
     status === 'muted';
 
+  const suggestions: { title: string; detail: string; prompt: string }[] = [
+    ...(canViewExpenses ? [{ title: 'Community Expenses', detail: 'for this month', prompt: "What is my current month's community expense?" }] : []),
+    ...(canViewInvoices && !canViewExpenses ? [{ title: 'My Dues', detail: 'outstanding maintenance', prompt: 'How much maintenance is outstanding for my apartment?' }] : []),
+    ...(canDiscoverAmenities ? [{ title: 'Check Amenities', detail: 'what can I book today', prompt: 'Check Amenities' }] : []),
+    ...(canBookAmenities ? [{ title: 'My Bookings', detail: 'upcoming reservations', prompt: 'My Bookings' }] : []),
+    ...(canViewInvoices ? [{ title: 'My Invoices', detail: 'charges and dues', prompt: 'What are my maintenance charges and dues?' }] : []),
+    ...(canViewVisitors ? [{ title: 'Visitor Passes', detail: 'active and upcoming', prompt: 'Visitor Passes' }] : []),
+    ...(canViewHelpdesk ? [{ title: 'Helpdesk', detail: 'my open tickets', prompt: 'Open Helpdesk Tickets' }] : []),
+  ];
+
+  const isBusy = isGeneratingText || status === 'speaking' || status === 'processing';
+  const hasText = inputText.trim().length > 0;
+  // A fresh chat holds nothing or only the canned greeting; show the centred heading instead.
+  const isEmptyChat = !isVoiceMode && (messages.length === 0 || (messages.length === 1 && messages[0]?.id === 'welcome_assistant'));
+  // "Hi, Harish!" from the canned greeting, shown above the heading on a fresh chat.
+  const greetingText = messages[0]?.id === 'welcome_assistant' ? String(messages[0]?.text || '') : '';
+  const greetingLine = greetingText.includes('!') ? greetingText.slice(0, greetingText.indexOf('!') + 1) : '';
+  const greetingUnit = (greetingText.match(/help you for (.+?) today\?/) || [])[1] || '';
+  const isListening = status === 'listening' || status === 'transcribing';
+
   return (
     <>
-    <BottomSheet
+    <Modal
       visible={isModalOpen}
-      onClose={handleClose}
-      title="NAHOM AI"
-      snapPoints={['100%']}
+      onRequestClose={handleClose}
+      // No native animation: a quick Reanimated fade below shows Nexa almost instantly.
+      animationType="none"
+      transparent
+      presentationStyle="overFullScreen"
+      statusBarTranslucent
       testID="voice-assistant-modal"
-      scrollable={false}
-      footer={
-        <View className="w-full">
-          {/* Unified Input Dock: Stable layout with permanent Mic button, Text input, and Action button */}
-          <View className={`w-full px-0.5 ${keyboardShown ? 'pb-0.5' : 'pb-1'}`}>
-            <View className="flex-row items-center gap-2 bg-secondary/50 p-1.5 rounded-2xl border border-border/80 shadow-2xs">
-              {/* Mic / Mode Button — ALWAYS rendered at fixed size so the input bar layout never jumps */}
-              <Pressable
-                onPress={handleMicButtonPress}
-                className={`w-10 h-10 rounded-xl items-center justify-center border shadow-2xs shrink-0 ${
-                  isVoiceMode
-                    ? isMuted
-                      ? 'bg-rose-500/10 border-rose-500/30'
-                      : status === 'listening' || status === 'transcribing'
-                      ? 'bg-emerald-500/10 border-emerald-500/30'
-                      : 'bg-primary/10 border-primary/30'
-                    : 'bg-secondary/80 border-border/60 active:bg-secondary'
-                }`}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isVoiceMode
-                    ? isMuted
-                      ? 'Unmute microphone'
-                      : 'Mute microphone'
-                    : 'Start voice input'
-                }
-              >
-                {isVoiceMode ? (
-                  isMuted ? (
-                    <MicOff size={18} className="text-rose-500" />
-                  ) : (
-                    <Mic
-                      size={18}
-                      className={
-                        status === 'listening' || status === 'transcribing'
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-primary'
-                      }
-                    />
-                  )
-                ) : (
-                  <Mic size={18} className="text-muted-foreground" />
-                )}
-              </Pressable>
-
-              {/* Text Input for Typing to AI */}
-              <TextInput
-                value={inputText}
-                onChangeText={setInputText}
-                onSubmitEditing={handleSendText}
-                onFocus={() => {
-                  if (status === 'listening' || status === 'transcribing') {
-                    cancelListening();
-                  }
-                  setTimeout(() => {
-                    scrollViewRef.current?.scrollToEnd({ animated: true });
-                  }, 120);
-                }}
-                placeholder="Type a message or command..."
-                placeholderTextColor="#94a3b8"
-                style={{ minHeight: 40, maxHeight: 100 }}
-                className="flex-1 min-w-0 px-3 py-2 text-sm text-foreground"
-                returnKeyType="send"
-                blurOnSubmit={false}
-                autoCapitalize="sentences"
-                autoCorrect={true}
-                keyboardType="default"
-                editable={!isGeneratingText}
-              />
-
-              {/* Stop Generation or Send CTA Button */}
-              {isGeneratingText || status === 'speaking' || status === 'processing' ? (
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  onPress={interruptAssistant}
-                  className="rounded-xl h-11 w-11 items-center justify-center shadow-2xs shrink-0"
-                  accessibilityLabel="Stop response"
-                >
-                  <Square size={14} color="white" />
-                </Button>
-              ) : (
-                <Button
-                  variant="default"
-                  size="icon"
-                  onPress={handleSendText}
-                  disabled={!inputText.trim() || isGeneratingText}
-                  className="rounded-xl h-11 w-11 items-center justify-center shadow-2xs shrink-0"
-                  accessibilityLabel="Send message"
-                >
-                  <Send size={16} color="white" />
-                </Button>
-              )}
-            </View>
-          </View>
-
-          {/* Voice Mode Active Controls Row: End Voice Session / Switch to Text */}
-          {isVoiceMode && !keyboardShown && (
-            <View className="w-full mt-2 flex-row items-center justify-between px-1">
-              <Pressable
-                onPress={switchToChatMode}
-                className="flex-row items-center gap-1.5 py-1 px-2 rounded-lg"
-                accessibilityRole="button"
-                accessibilityLabel="Switch to text mode"
-              >
-                <MessageSquare size={13} className="text-muted-foreground" />
-                <Text className="text-xs text-muted-foreground font-medium">Switch to Text</Text>
-              </Pressable>
-
-              <Button
-                variant="destructive"
-                size="sm"
-                onPress={handleClose}
-                className="rounded-xl px-4 h-9 flex-row items-center"
-                accessibilityLabel="End voice assistant session"
-              >
-                <PhoneOff size={14} className="text-white me-1.5" />
-                <Text className="text-white text-xs font-semibold">End Call</Text>
-              </Button>
-            </View>
-          )}
-
-          {/* Apple Guideline 1.2 & Generative AI Compliance Disclaimer */}
-          {!keyboardShown && (
-            <View className="w-full items-center pt-1.5 pb-0.5">
-              <Text className="text-[10px] text-muted-foreground/80 text-center">
-                Nahom AI can make mistakes. Verify critical actions and maintenance details.
-              </Text>
-            </View>
-          )}
-        </View>
-      }
     >
-      <View style={{ flex: 1, minHeight: 0 }} className="flex-col w-full justify-between overflow-hidden">
-        {/* Top Header Row: Mode Switcher & Status Badge */}
-        <View className="flex-shrink-0 w-full">
-        <View className="mb-3 w-full flex-row flex-wrap items-center justify-between gap-2">
-          {/* Segmented Mode Selector: Chat vs Live Voice */}
-          <View className="flex-row items-center rounded-full bg-muted p-1">
-            <Pressable
-              onPress={switchToChatMode}
-              hitSlop={{ top: 6, bottom: 6 }}
-              className={`min-h-[32px] flex-row items-center gap-2 rounded-full px-3 ${
-                !isVoiceMode ? 'bg-card shadow-xs' : ''
-              } active:opacity-70`}
-              accessibilityState={{ selected: !isVoiceMode }}
-              accessibilityRole="button"
-              accessibilityLabel="Switch to text chat mode"
-            >
-              <MessageSquare size={14} color={!isVoiceMode ? colors.foreground : colors.mutedForeground} />
-              <Text className={`text-xs font-semibold ${!isVoiceMode ? 'text-foreground' : 'text-muted-foreground'}`}>Chat</Text>
-            </Pressable>
+      <Animated.View entering={FadeIn.duration(140)} style={{ flex: 1, backgroundColor: colors.background }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1, backgroundColor: colors.background }}
+      >
+        {/* Header: close · title · actions (one compact row) */}
+        <View
+          className="flex-row items-center gap-2 border-b border-border/40 px-3 pb-2"
+          style={{ paddingTop: Math.max(insets.top, 12) + 4 }}
+        >
+          <Pressable
+            onPress={handleClose}
+            hitSlop={6}
+            className="h-10 w-10 items-center justify-center rounded-full active:bg-muted"
+            accessibilityRole="button"
+            accessibilityLabel="Close assistant"
+          >
+            <ChevronDown size={24} color={colors.foreground} strokeWidth={2.25} />
+          </Pressable>
 
-            <Pressable
-              onPress={switchToVoiceMode}
-              hitSlop={{ top: 6, bottom: 6 }}
-              className={`min-h-[32px] flex-row items-center gap-2 rounded-full px-3 ${
-                isVoiceMode ? 'bg-card shadow-xs' : ''
-              } active:opacity-70`}
-              accessibilityState={{ selected: isVoiceMode }}
-              accessibilityRole="button"
-              accessibilityLabel="Activate live voice mode"
-            >
-              <Mic size={14} color={isVoiceMode ? colors.foreground : colors.mutedForeground} />
-              <Text className={`text-xs font-semibold ${isVoiceMode ? 'text-foreground' : 'text-muted-foreground'}`}>Live Voice</Text>
-            </Pressable>
-          </View>
-
-          {/* Right Header Area: Voice Speaker Toggle, Clear Chat & Status Indicator */}
-          <View className="ms-auto shrink-0 flex-row items-center gap-2">
-            <Pressable
-              onPress={() => setIsVoiceSelectorOpen(true)}
-              hitSlop={4}
-              className="size-9 items-center justify-center rounded-full bg-muted active:opacity-80"
-              accessibilityRole="button"
-              accessibilityLabel={`Select voice personality (current: ${currentVoice.shortName})`}
-              testID="voice-personality-button"
-            >
-              <Sparkles size={16} color={colors.primaryInk} />
-            </Pressable>
-
-            <Pressable
-              onPress={toggleTts}
-              hitSlop={4}
-              className={`size-9 items-center justify-center rounded-full active:opacity-80 ${
-                isTtsEnabled ? 'bg-primary/10' : 'bg-muted'
-              }`}
-              accessibilityRole="button"
-              accessibilityLabel={isTtsEnabled ? 'Mute voice audio output' : 'Enable voice audio output'}
-              testID="toggle-tts-button"
-            >
-              {isTtsEnabled ? (
-                <Volume2 size={16} color={colors.primaryInk} />
-              ) : (
-                <VolumeX size={16} color={colors.mutedForeground} />
-              )}
-            </Pressable>
-
-            {messages.length > 0 && (
-              <Pressable
-                onPress={clearChat}
-                hitSlop={4}
-              className="size-9 items-center justify-center rounded-full bg-muted active:opacity-80"
-                accessibilityRole="button"
-                accessibilityLabel="Clear chat conversation"
-                testID="clear-chat-button"
-              >
-                <Trash2 size={16} color={colors.mutedForeground} />
-              </Pressable>
-            )}
-
+          {/* Title is centred on the whole bar, independent of the buttons on each side. */}
+          <View pointerEvents="none" className="absolute bottom-2 left-0 right-0 flex-row items-center justify-center gap-1.5" style={{ height: 40 }}>
+            <Text accessibilityRole="header" numberOfLines={1} className="text-lg font-extrabold tracking-tight text-foreground">
+              Nexa
+            </Text>
             {isVoiceMode ? (
-              <VoiceStateBadge status={status} testID="voice-status-badge" />
-            ) : isGeneratingText ? (
+              // Compact status dot; the helper line under the waveform spells the state out.
               <View
-                className="h-[26px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3"
-              >
-                <View
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    isGeneratingText ? 'bg-primary' : 'bg-success'
-                  }`}
-                />
-                <Text
-                  className={`text-2xs font-semibold ${
-                    isGeneratingText ? 'text-primary-ink' : 'text-success'
-                  }`}
-                >
-                  {isGeneratingText ? 'Thinking...' : 'Ready'}
-                </Text>
-              </View>
+                testID="voice-status-badge"
+                accessibilityLabel={`Voice status: ${status}`}
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: isListening ? colors.success : status === 'error' || status === 'permission_denied' ? colors.danger : colors.primary }}
+              />
+            ) : isGeneratingText ? (
+              <View className="h-2 w-2 rounded-full bg-primary" />
             ) : null}
           </View>
+
+          <View className="flex-1" />
+
+          <Pressable
+            onPress={() => setIsVoiceSelectorOpen(true)}
+            hitSlop={4}
+            className="h-10 w-10 items-center justify-center rounded-full active:bg-muted"
+            accessibilityRole="button"
+            accessibilityLabel={`Select voice personality (current: ${currentVoice.shortName})`}
+            testID="voice-personality-button"
+          >
+            <Sparkles size={20} color={colors.foreground} />
+          </Pressable>
+          <Pressable
+            onPress={toggleTts}
+            hitSlop={4}
+            className="h-10 w-10 items-center justify-center rounded-full active:bg-muted"
+            accessibilityRole="button"
+            accessibilityLabel={isTtsEnabled ? 'Mute voice audio output' : 'Enable voice audio output'}
+            testID="toggle-tts-button"
+          >
+            {isTtsEnabled ? <Volume2 size={20} color={colors.foreground} /> : <VolumeX size={20} color={colors.mutedForeground} />}
+          </Pressable>
+          <Pressable
+            onPress={clearChat}
+            disabled={messages.length === 0}
+            hitSlop={4}
+            className="h-10 w-10 items-center justify-center rounded-full active:bg-muted"
+            style={{ opacity: messages.length === 0 ? 0.4 : 1 }}
+            accessibilityRole="button"
+            accessibilityLabel="New chat"
+            testID="clear-chat-button"
+          >
+            <SquarePen size={20} color={colors.foreground} />
+          </Pressable>
         </View>
 
-        {/* Central Audio Waveform Bar (Active in Voice Mode when keyboard is closed) */}
-        {isConnectedVoice && !keyboardShown && (
-          <View className="my-1 w-full items-center justify-center rounded-3xl bg-navy py-3">
-            <VoiceWaveform status={status} barCount={9} testID="voice-waveform" />
+        {/* Voice-mode status: waveform, helper text, navigation + transcript feedback */}
+        {(isConnectedVoice && !keyboardShown) || (!keyboardShown && isVoiceMode) || Boolean(lastNavigatedScreen) || Boolean(transcriptSnippet) ? (
+          <View className="px-4 pt-3">
+            {isConnectedVoice && !keyboardShown && (
+              <View className="mb-2 w-full items-center justify-center rounded-3xl bg-navy py-3">
+                <VoiceWaveform status={status} barCount={9} testID="voice-waveform" />
+              </View>
+            )}
+            {!keyboardShown && isVoiceMode && (
+              <Text testID="voice-status-helper-text" className="mb-2 text-center text-xs font-medium text-muted-foreground">
+                {renderStatusHelperText()}
+              </Text>
+            )}
+            {Boolean(lastNavigatedScreen) && (
+              <View className="mb-2 flex-row items-center justify-center gap-2 self-center rounded-full bg-primary/10 px-3 py-2">
+                <Compass size={14} color={colors.primary} />
+                <Text className="text-xs font-semibold text-primary-ink">{lastNavigatedScreen}</Text>
+              </View>
+            )}
+            {Boolean(transcriptSnippet) && (
+              <View className="mb-2 rounded-xl bg-muted px-3 py-2">
+                <Text className="text-center text-xs italic text-foreground">{transcriptSnippet}</Text>
+              </View>
+            )}
           </View>
-        )}
+        ) : null}
 
-        {/* Dynamic Status Guidance Text (Shown in voice mode or when conversation is in initial state) */}
-        {!keyboardShown && isVoiceMode && (
-          <View className="my-2 items-center px-4">
-            <Text
-              testID="voice-status-helper-text"
-              className="text-center text-xs font-medium text-muted-foreground"
-            >
-              {renderStatusHelperText()}
-            </Text>
-          </View>
-        )}
-
-        {/* Navigation Feedback Banner */}
-        {Boolean(lastNavigatedScreen) && (
-          <View className="my-1 flex-row items-center justify-center gap-2 self-center rounded-full bg-primary/10 px-3 py-2">
-            <Compass size={14} color={colors.primary} />
-            <Text className="text-xs font-semibold text-primary-ink">
-              {lastNavigatedScreen}
-            </Text>
-          </View>
-        )}
-
-        {/* Live Transcript Snippet */}
-        {Boolean(transcriptSnippet) && (
-          <View className="my-1 rounded-xl bg-muted px-3 py-2">
-            <Text className="text-center text-xs italic text-foreground">
-              {transcriptSnippet}
-            </Text>
-          </View>
-        )}
-        </View>
-
-        {/* Conversational Stream: User & Assistant Chat Bubbles */}
+        {/* Conversation */}
         <ScrollView
           ref={scrollViewRef}
-          style={{ flex: 1, minHeight: 0 }}
-          showsVerticalScrollIndicator={true}
+          style={{ flex: 1 }}
+          showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          className="w-full my-0.5"
-          contentContainerClassName="pt-1 pb-6 px-0.5 flex-grow justify-start"
+          keyboardDismissMode="interactive"
+          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}
         >
-          {messages.length <= 1 && !isVoiceMode && (
-            <View className="items-center px-6 pb-4 pt-10" testID="ai-welcome">
-              <View className="mb-4 h-14 w-14 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
-                <Sparkles size={26} color={colors.primary} />
+          {isEmptyChat && (
+            <View className="flex-1 items-center justify-center px-6 py-10" testID="ai-welcome">
+              <View className="mb-4 h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+                <Sparkles size={24} color={colors.primary} />
               </View>
-              <Text className="text-center text-2xl font-bold tracking-tight text-foreground">
+              {greetingLine ? (
+                <Text className="mb-1 text-center text-base font-semibold text-muted-foreground">{greetingLine}</Text>
+              ) : null}
+              <Text className="text-center text-2xl font-extrabold tracking-tight text-foreground">
                 How can I help you today?
               </Text>
-              <Text className="mt-1 text-center text-sm text-muted-foreground">
-                Ask about your community, bookings, dues, visitors or notices.
-              </Text>
+              {greetingUnit ? (
+                <View className="mt-3 rounded-full bg-muted px-3 py-1.5">
+                  <Text className="text-xs font-semibold text-muted-foreground">{greetingUnit}</Text>
+                </View>
+              ) : null}
             </View>
           )}
 
-          {messages.map((msg) => (
+          {/* On a fresh chat the centred heading replaces the greeting message. */}
+          {(isEmptyChat ? [] : messages).map((msg) => (
             <VoiceAssistantChatBubble
               key={msg.id}
               message={msg}
@@ -499,256 +421,181 @@ const VoiceAssistantModalContent: React.FC = () => {
             />
           ))}
 
-          {/* Modern Animated AI Thinking Indicator */}
           {(status === 'thinking' || status === 'processing' || status === 'transcribing' || isGeneratingText) && (
-            <AIThinkingIndicator
-              status={status}
-              isGeneratingText={isGeneratingText}
-              testID="ai-thinking-indicator"
-            />
+            <AIThinkingIndicator status={status} isGeneratingText={isGeneratingText} testID="ai-thinking-indicator" />
           )}
         </ScrollView>
 
-        {/* Bottom Section: Permissions/Error CTAs + Quick Chips + Pinned Input Dock */}
-        <View className="flex-shrink-0 w-full">
-          {/* Error / Permission Denied Recovery Actions */}
-        {isVoiceMode && status === 'permission_denied' && (
-          <View className="mt-2 w-full gap-2">
-            <Button
-              variant="default"
-              onPress={retryPermission}
-              className="w-full"
-              leftIcon={Mic}
-              accessibilityLabel="Grant microphone permission"
-            >
-              Grant Microphone Access
-            </Button>
-            <Button
-              variant="outline"
-              onPress={switchToChatMode}
-              className="w-full"
-              accessibilityLabel="Switch to text chat"
-            >
-              Continue in Text Chat
-            </Button>
-          </View>
-        )}
-
-        {isVoiceMode && status === 'error' && (
-          <View className="mt-2 w-full gap-2">
-            <Button
-              variant="default"
-              onPress={startSession}
-              className="w-full"
-              leftIcon={RefreshCw}
-              accessibilityLabel="Retry voice connection"
-            >
-              Retry Voice Connection
-            </Button>
-            <Button
-              variant="outline"
-              onPress={switchToChatMode}
-              className="w-full"
-              accessibilityLabel="Switch to text chat"
-            >
-              Switch to Text Chat
-            </Button>
-          </View>
-        )}
-
-        {/* Quick Suggestion Chips (shown before custom interaction or after welcome message) */}
-        {messages.length <= 1 && !keyboardShown && (
-        <View className="w-full mt-1 mb-2">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            contentContainerClassName="flex-row items-center gap-2 px-0.5"
-          >
-            {canViewExpenses && (
-              <Chip
-                label="Community Expenses"
-                onPress={() => handleQuickPrompt("What is my current month's community expense?")}
-              />
-            )}
-            {canViewInvoices && !canViewExpenses && (
-              <Chip
-                label="My Dues"
-                onPress={() => handleQuickPrompt("How much maintenance is outstanding for my apartment?")}
-              />
-            )}
-            {canDiscoverAmenities && (
-              <Chip
-                label="Check Amenities"
-                onPress={() => handleQuickPrompt('Check Amenities')}
-              />
-            )}
-            {canBookAmenities && (
-              <Chip
-                label="My Bookings"
-                onPress={() => handleQuickPrompt('My Bookings')}
-              />
-            )}
-            {canViewInvoices && (
-              <Chip
-                label="My Invoices"
-                onPress={() => handleQuickPrompt('What are my maintenance charges and dues?')}
-              />
-            )}
-            {canViewVisitors && (
-              <Chip
-                label="Visitor Passes"
-                onPress={() => handleQuickPrompt('Visitor Passes')}
-              />
-            )}
-            {canViewHelpdesk && (
-              <Chip
-                label="Helpdesk"
-                onPress={() => handleQuickPrompt('Open Helpdesk Tickets')}
-              />
-            )}
-          </ScrollView>
-        </View>
-        )}
-
-        {/* Unified Input Dock: Stable layout with permanent Mic button, Text input, and Action button */}
-        <View className={`w-full px-0.5 pt-1 ${keyboardShown ? 'pb-1' : 'pb-3'}`}>
-          <View className="flex-row items-end gap-2 rounded-[28px] bg-muted p-1.5">
-            {/* Mic / Mode Button — ALWAYS rendered at fixed size so the input bar layout never jumps */}
-            <Pressable
-              accessibilityState={{ selected: status === 'listening' || status === 'transcribing' }}
-              onPress={handleMicButtonPress}
-              className={`h-11 w-11 items-center justify-center rounded-full active:opacity-80 ${
-                isVoiceMode
-                  ? isMuted
-                    ? 'bg-danger-soft'
-                    : status === 'listening' || status === 'transcribing'
-                    ? 'bg-primary'
-                    : 'bg-primary/10'
-                  : 'bg-card'
-              }`}
-              accessibilityRole="button"
-              accessibilityLabel={
-                isVoiceMode
-                  ? isMuted
-                    ? 'Unmute microphone'
-                    : 'Mute microphone'
-                  : 'Start voice input'
-              }
-            >
-              {isVoiceMode ? (
-                isMuted ? (
-                  <MicOff size={20} color={colors.danger} />
-                ) : (
-                  <Mic
-                    size={20}
-                    color={
-                      status === 'listening' || status === 'transcribing'
-                        ? colors.onPrimary
-                        : colors.primary
-                    }
-                  />
-                )
-              ) : (
-                <Mic size={20} color={colors.mutedForeground} />
-              )}
-            </Pressable>
-
-            {/* Text Input for Typing to AI */}
-            <TextInput
-              accessibilityLabel={"Type a message or command..."}
-              value={inputText}
-              onChangeText={setInputText}
-              onSubmitEditing={handleSendText}
-              onFocus={() => {
-                if (status === 'listening' || status === 'transcribing') {
-                  cancelListening();
-                }
-              }}
-              placeholder="Type a message or command..."
-              placeholderTextColor={colors.subtle}
-              className="min-w-0 flex-1 px-2 py-2 text-base text-foreground"
-              returnKeyType="send"
-              blurOnSubmit={false}
-              autoCapitalize="sentences"
-              autoCorrect={true}
-              keyboardType="default"
-              editable={!isGeneratingText}
-            />
-
-            {/* Stop Generation or Send CTA Button */}
-            {isGeneratingText || status === 'speaking' || status === 'processing' ? (
-              <Button
-                variant="destructive"
-                size="icon"
-                onPress={interruptAssistant}
-                className="h-11 w-11 items-center justify-center rounded-full"
-                accessibilityLabel="Stop response"
-              >
-                <Square size={14} color={colors.onDestructive} />
+        {/* Bottom: recovery actions, suggestion cards, composer */}
+        <View style={{ paddingBottom: keyboardShown ? 8 : Math.max(insets.bottom, 12) }}>
+          {isVoiceMode && status === 'permission_denied' && (
+            <View className="w-full gap-2 px-4 pb-2">
+              <Button variant="default" onPress={retryPermission} className="w-full" leftIcon={Mic} accessibilityLabel="Grant microphone permission">
+                Grant Microphone Access
               </Button>
-            ) : (
-              <Button
-                variant="default"
-                size="icon"
-                onPress={handleSendText}
-                disabled={!inputText.trim() || isGeneratingText}
-                className="h-11 w-11 items-center justify-center rounded-full"
-                accessibilityLabel="Send message"
-              >
-                <Send size={18} color={colors.onPrimary} />
+              <Button variant="outline" onPress={switchToChatMode} className="w-full" accessibilityLabel="Switch to text chat">
+                Continue in Text Chat
               </Button>
-            )}
-          </View>
-
-          {/* Voice Mode Active Controls Row: End Voice Session / Switch to Text */}
-          {isVoiceMode && !keyboardShown && (
-            <View className="mt-3 w-full flex-row items-center justify-between">
-              <Pressable
-                onPress={switchToChatMode}
-                className="min-h-touch flex-row items-center gap-2 rounded-full px-3 active:opacity-80"
-                accessibilityRole="button"
-                accessibilityLabel="Switch to text mode"
-              >
-                <MessageSquare size={16} color={colors.mutedForeground} />
-                <Text className="text-xs font-semibold text-muted-foreground">Switch to Text</Text>
-              </Pressable>
-
-              <Button
-                variant="destructive"
-                size="sm"
-                onPress={handleClose}
-                leftIcon={PhoneOff}
-                accessibilityLabel="End voice assistant session"
-              >
-                End Call
+            </View>
+          )}
+          {isVoiceMode && status === 'error' && (
+            <View className="w-full gap-2 px-4 pb-2">
+              <Button variant="default" onPress={startSession} className="w-full" leftIcon={RefreshCw} accessibilityLabel="Retry voice connection">
+                Retry Voice Connection
+              </Button>
+              <Button variant="outline" onPress={switchToChatMode} className="w-full" accessibilityLabel="Switch to text chat">
+                Switch to Text Chat
               </Button>
             </View>
           )}
 
-          {/* Apple Guideline 1.2 & Generative AI Compliance Disclaimer */}
-          <View className="w-full items-center pb-0.5 pt-2">
-            <Text className="text-center text-2xs font-medium text-muted-foreground">
-              Nahom AI can make mistakes. Verify critical actions and maintenance details.
-            </Text>
+          {/* Suggestion cards (empty chat only) */}
+          {messages.length <= 1 && !keyboardShown && suggestions.length > 0 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingBottom: 10 }}
+            >
+              {suggestions.map((s) => (
+                <Pressable
+                  key={s.title}
+                  onPress={() => handleQuickPrompt(s.prompt)}
+                  className="rounded-2xl border border-border/60 bg-card px-4 py-3 active:bg-muted"
+                  style={{ minWidth: 150 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${s.title}, ${s.detail}`}
+                >
+                  <Text numberOfLines={1} className="text-sm font-bold text-foreground">{s.title}</Text>
+                  <Text numberOfLines={1} className="text-xs font-medium text-muted-foreground">{s.detail}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
+
+          {/* Composer */}
+          <View className="px-3">
+            {isDictating ? (
+              <DictationBar
+                level={dictationLevel}
+                transcript={dictationText}
+                onCancel={() => finishDictation(false)}
+                onDone={() => finishDictation(true)}
+              />
+            ) : (
+            <View className="flex-row items-end gap-1 rounded-[26px] border border-border/60 bg-muted px-1.5 py-1.5">
+              <Pressable
+                onPress={isVoiceMode ? handleMicButtonPress : startDictation}
+                accessibilityState={{ selected: isListening }}
+                className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
+                style={isVoiceMode ? { backgroundColor: isMuted ? colors.dangerSoft : isListening ? colors.primary : 'transparent' } : undefined}
+                accessibilityRole="button"
+                accessibilityLabel={isVoiceMode ? (isMuted ? 'Unmute microphone' : 'Mute microphone') : 'Dictate message'}
+              >
+                {isVoiceMode && isMuted ? (
+                  <MicOff size={20} color={colors.danger} />
+                ) : (
+                  <Mic size={20} color={isVoiceMode && isListening ? colors.onPrimary : colors.foreground} />
+                )}
+              </Pressable>
+
+              <TextInput
+                accessibilityLabel="Message Nexa"
+                value={inputText}
+                onChangeText={setInputText}
+                onSubmitEditing={handleSendText}
+                onFocus={() => {
+                  if (isListening) cancelListening();
+                }}
+                placeholder="Message Nexa"
+                placeholderTextColor={colors.subtle}
+                multiline
+                style={{ minHeight: 40, maxHeight: 120, paddingTop: 10, paddingBottom: 10 }}
+                className="min-w-0 flex-1 px-1 text-base text-foreground"
+                returnKeyType="send"
+                submitBehavior="submit"
+                autoCapitalize="sentences"
+                autoCorrect
+                editable={!isGeneratingText}
+              />
+
+              {isBusy ? (
+                <Pressable
+                  onPress={interruptAssistant}
+                  className="h-10 w-10 items-center justify-center rounded-full active:opacity-80"
+                  style={{ backgroundColor: colors.foreground }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Stop response"
+                >
+                  <Square size={14} color={colors.background} fill={colors.background} />
+                </Pressable>
+              ) : hasText ? (
+                <Pressable
+                  onPress={handleSendText}
+                  className="h-10 w-10 items-center justify-center rounded-full active:opacity-80"
+                  style={{ backgroundColor: colors.foreground }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Send message"
+                >
+                  <ArrowUp size={20} color={colors.background} strokeWidth={2.75} />
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={isVoiceMode ? switchToChatMode : switchToVoiceMode}
+                  className="h-10 w-10 items-center justify-center rounded-full active:opacity-80"
+                  style={{ backgroundColor: isVoiceMode ? colors.primary : colors.foreground }}
+                  accessibilityRole="button"
+                  accessibilityLabel={isVoiceMode ? 'Switch to text mode' : 'Start live voice'}
+                >
+                  <AudioLines size={20} color={isVoiceMode ? colors.onPrimary : colors.background} />
+                </Pressable>
+              )}
+            </View>
+            )}
+
+            {isVoiceMode && !keyboardShown && (
+              <View className="mt-2 w-full flex-row items-center justify-between">
+                <Pressable
+                  onPress={switchToChatMode}
+                  className="min-h-touch flex-row items-center gap-2 rounded-full px-3 active:opacity-80"
+                  accessibilityRole="button"
+                  accessibilityLabel="Switch to text mode"
+                >
+                  <MessageSquare size={16} color={colors.mutedForeground} />
+                  <Text className="text-xs font-semibold text-muted-foreground">Switch to Text</Text>
+                </Pressable>
+                <Button variant="destructive" size="sm" onPress={handleClose} leftIcon={PhoneOff} accessibilityLabel="End voice assistant session">
+                  End Call
+                </Button>
+              </View>
+            )}
+
+            {!keyboardShown && (
+              <Text className="pt-2 text-center text-2xs font-medium text-muted-foreground">
+                Nexa can make mistakes. Verify critical actions and maintenance details.
+              </Text>
+            )}
           </View>
         </View>
-        </View>
-      </View>
-    </BottomSheet>
+      </KeyboardAvoidingView>
+      </Animated.View>
 
-    <VoicePersonalitySelectorSheet
-      visible={isVoiceSelectorOpen}
-      onClose={() => setIsVoiceSelectorOpen(false)}
-      selectedVoiceId={selectedVoiceId}
-      onSelectVoice={(id) => {
-        changeVoice(id);
-      }}
-      onPreviewVoice={(id) => {
-        previewVoice(id);
-      }}
-      presets={voicePresets}
-    />
+      {/* Inside the full-screen modal so it opens on top of the chat, not behind it. */}
+      <VoicePersonalitySelectorSheet
+        visible={isVoiceSelectorOpen}
+        onClose={() => setIsVoiceSelectorOpen(false)}
+        selectedVoiceId={selectedVoiceId}
+        onSelectVoice={(id) => {
+          changeVoice(id);
+        }}
+        onPreviewVoice={(id) => {
+          previewVoice(id);
+        }}
+        presets={voicePresets}
+      />
+    </Modal>
+
+
     </>
   );
 };

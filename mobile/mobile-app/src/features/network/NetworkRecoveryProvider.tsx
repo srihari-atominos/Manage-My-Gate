@@ -165,7 +165,7 @@ function GlobalNetworkBanner() {
           paddingLeft: 10,
           paddingRight: offline ? 6 : 14,
           borderRadius: 999,
-          backgroundColor: 'rgba(16, 29, 53, 0.94)',
+          backgroundColor: '#101D35',
           borderWidth: 1,
           borderColor: 'rgba(255, 255, 255, 0.10)',
           shadowColor: '#000',

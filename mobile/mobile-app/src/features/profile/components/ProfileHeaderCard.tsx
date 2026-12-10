@@ -74,30 +74,30 @@ export const ProfileHeaderCard = ({
   const details = (
     <>
       <Text
-        className="text-2xl font-bold tracking-tight text-foreground"
+        className="text-xl font-extrabold tracking-tight text-foreground"
         accessibilityRole="header"
         numberOfLines={1}
       >
         {name}
       </Text>
-      <View className="flex-row flex-wrap gap-x-4 gap-y-2">
+      <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
         {unitName ? (
           <TouchableOpacity
             onPress={onUnitPress}
             disabled={!onUnitPress}
             activeOpacity={0.7}
             hitSlop={10}
-            className="flex-row items-center gap-2 min-h-[44px]"
+            className="flex-row items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1"
             accessibilityRole={onUnitPress ? 'button' : 'none'}
             accessibilityLabel={onUnitPress ? t('switch_unit', 'Switch villa unit') : unitName}
           >
-            <Building2 size={16} color={colors.mutedForeground} />
-            <Text className="text-sm font-medium text-muted-foreground">{unitName}</Text>
+            <Building2 size={13} color={colors.primary} />
+            <Text className="text-xs font-bold text-primary-ink">{unitName}</Text>
           </TouchableOpacity>
         ) : null}
-        <View className="flex-row items-center gap-2">
-          <Home size={16} color={colors.mutedForeground} />
-          <Text className="text-sm font-medium text-muted-foreground">{tRole(roleName, roleName)}</Text>
+        <View className="flex-row items-center gap-1.5">
+          <Home size={13} color={colors.mutedForeground} />
+          <Text className="text-xs font-semibold text-muted-foreground">{tRole(roleName, roleName)}</Text>
         </View>
       </View>
     </>
@@ -106,7 +106,7 @@ export const ProfileHeaderCard = ({
   // No uploaded banner: a compact identity card, with no empty banner area.
   if (!resolvedBannerUrl && !onBannerPress) {
     return (
-      <View className={cn('flex-row items-center gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm', className)}>
+      <View className={cn('flex-row items-center gap-3.5 rounded-3xl bg-card border border-border/40 px-4 py-3.5', className)}>
         <TouchableOpacity
           onPress={onAvatarPress}
           disabled={!onAvatarPress || isAvatarLoading}
@@ -114,9 +114,9 @@ export const ProfileHeaderCard = ({
           accessibilityRole={onAvatarPress ? 'button' : 'none'}
           accessibilityLabel={t('change_profile_photo', 'Change profile photo')}
         >
-          {avatar(76)}
+          {avatar(64)}
         </TouchableOpacity>
-        <View className="min-w-0 flex-1 gap-2">{details}</View>
+        <View className="min-w-0 flex-1 gap-1.5">{details}</View>
       </View>
     );
   }

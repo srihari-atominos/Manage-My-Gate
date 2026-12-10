@@ -28,6 +28,7 @@ import expenseService from '../services/expenseService';
 import { createOperationId } from '@/src/utils/idempotency';
 import ReceiptCameraCaptureModal, { ReceiptCaptureFile } from '../components/ReceiptCameraCaptureModal';
 import { inferReceiptDetailsFromFilename } from '../utils/receiptOcrMapping';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 const types = [
   { label: 'Purchase', value: 'PURCHASE' },
@@ -499,7 +500,7 @@ export default function RecordExpenseScreen() {
         </ResponsiveContainer>
       </View>
 
-      <ScrollView
+      <KeyboardAwareScrollView
         ref={scrollViewRef}
         className="flex-1"
         contentContainerClassName="pb-28 pt-4"
@@ -931,7 +932,7 @@ export default function RecordExpenseScreen() {
           </>
         )}
         </ResponsiveContainer>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {/* Live Camera Modal */}
       <ReceiptCameraCaptureModal

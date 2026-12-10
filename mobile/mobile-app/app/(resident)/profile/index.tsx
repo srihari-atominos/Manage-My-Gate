@@ -9,9 +9,10 @@ import { ListCard } from '@/components/ui/ListCard';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
-import { EnterView, useTheme } from '@/lib/theme';
+import { EnterView, useTheme, brand } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { SubmitStatusButton } from '@/components/ui/SubmitStatusButton';
 import { TextInput } from '@/components/forms/TextInput';
 import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
 import { SuccessToast } from '@/components/feedback/SuccessToast';
@@ -53,6 +54,7 @@ import {
 } from '@/src/features/profile/data/profileSuggestions';
 import { reverseGeocodeCoords } from '@/src/features/profile/data/locationData';
 import { AppLoader } from '@/components/ui/AppLoader';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 /** Suggestion chips: ink when selected, hairline card otherwise (design system chip recipe). */
 const CHIP_BASE = 'min-h-9 flex-row items-center justify-center rounded-full px-4 active:opacity-80';
@@ -114,6 +116,7 @@ export default function ProfileScreen() {
 
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileSuccess, setProfileSuccess] = useState<string | null>(null);
+  const [profileSaveDone, setProfileSaveDone] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string; phone?: string }>({});
   const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; phone?: boolean }>({});
 
@@ -524,6 +527,7 @@ export default function ProfileScreen() {
             : t('profile_updated', 'Profile updated successfully!')
         );
         setSelectedAvatarFile(null);
+        setProfileSaveDone(true);
         if (emailToUpdate) {
           
           setPendingNewEmail('');
@@ -533,8 +537,9 @@ export default function ProfileScreen() {
         // Strictly move to main dashboard after a short delay to show success toast
         setTimeout(() => {
           setProfileSuccess(null);
+          setProfileSaveDone(false);
           router.replace('/(resident)/dashboard' as any);
-        }, 800);
+        }, 1100);
         
         return true;
       } else {
@@ -683,9 +688,9 @@ export default function ProfileScreen() {
       showBackButton={true}
       onBackPress={handleBack}
     >
-      <ScrollView
+      <KeyboardAwareScrollView
         className="flex-1"
-        contentContainerClassName="pt-4 pb-36"
+        contentContainerClassName="pt-2 pb-36"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -714,39 +719,39 @@ export default function ProfileScreen() {
           </EnterView>
 
           {/* Section: Organisation, Role & Villa Switching */}
-          <EnterView index={1} className="overflow-hidden rounded-3xl bg-card border border-border/60 shadow-sm">
-            <Text accessibilityRole="header" className="px-4 pb-1 pt-4 text-lg font-bold tracking-tight text-foreground">
+          <EnterView index={1} className="overflow-hidden rounded-3xl bg-card border border-border/40">
+            <Text accessibilityRole="header" className="px-4 pb-0.5 pt-3.5 text-base font-extrabold tracking-tight text-foreground">
               {t('workspace_context', 'Organisation, Role & Villa')}
             </Text>
 
             <View>
               {/* Current Organisation */}
-              <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
-                <View className="h-11 w-11 items-center justify-center rounded-full bg-info-soft">
-                  <Icon as={Building2} size={20} className="text-info" />
+              <View className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5">
+                <View className="h-9 w-9 items-center justify-center rounded-xl bg-info-soft">
+                  <Icon as={Building2} size={17} className="text-info" />
                 </View>
                 <View className="min-w-0 flex-1">
                   <Text className="text-2xs font-medium text-muted-foreground">
                     {t('current_organisation', 'Current Organisation')}
                   </Text>
-                  <Text className="mt-0.5 text-base font-semibold text-foreground" numberOfLines={1}>
+                  <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
                     {dynamicCommunity}
                   </Text>
                 </View>
               </View>
 
-              <View className="ms-[72px] h-px bg-border" />
+              <View className="ms-[64px] h-px bg-border/50" />
 
               {/* Current Role */}
-              <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
-                <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
-                  <Icon as={ShieldCheck} size={20} className="text-primary" />
+              <View className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5">
+                <View className="h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+                  <Icon as={ShieldCheck} size={17} className="text-primary" />
                 </View>
                 <View className="min-w-0 flex-1">
                   <Text className="text-2xs font-medium text-muted-foreground">
                     {t('current_role', 'Current Role')}
                   </Text>
-                  <Text className="mt-0.5 text-base font-semibold text-foreground" numberOfLines={1}>
+                  <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
                     {tRole(dynamicRole, dynamicRole)}
                   </Text>
                 </View>
@@ -755,21 +760,21 @@ export default function ProfileScreen() {
               {/* Current Property Unit (Resident roles only) */}
               {isResidentRole ? (
                 <>
-                  <View className="ms-[72px] h-px bg-border" />
+                  <View className="ms-[64px] h-px bg-border/50" />
                   <Pressable
                     onPress={() => setVillaModalOpen(true)}
-                    className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
+                    className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                     accessibilityRole="button"
                     accessibilityLabel={t('switch_unit', 'Switch Villa Unit')}
                   >
-                    <View className="h-11 w-11 items-center justify-center rounded-full bg-success-soft">
-                      <Icon as={Home} size={20} className="text-success" />
+                    <View className="h-9 w-9 items-center justify-center rounded-xl bg-success-soft">
+                      <Icon as={Home} size={17} className="text-success" />
                     </View>
                     <View className="min-w-0 flex-1">
                       <Text className="text-2xs font-medium text-muted-foreground">
                         {t('current_unit', 'Current Property Unit')}
                       </Text>
-                      <Text className="mt-0.5 text-base font-semibold text-foreground" numberOfLines={1}>
+                      <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
                         {dynamicUnit ? `Unit ${dynamicUnit}` : t('no_unit_assigned', 'No Unit Assigned')}
                       </Text>
                     </View>
@@ -788,16 +793,16 @@ export default function ProfileScreen() {
               {/* Current Assignment (Security / Facility roles only) */}
               {(isSecurity || isFacility) && dynamicAssignment ? (
                 <>
-                  <View className="ms-[72px] h-px bg-border" />
-                  <View className="min-h-[60px] flex-row items-center gap-3 px-4 py-3">
-                    <View className="h-11 w-11 items-center justify-center rounded-full bg-info-soft">
-                      <Icon as={MapPin} size={20} className="text-info" />
+                  <View className="ms-[64px] h-px bg-border/50" />
+                  <View className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5">
+                    <View className="h-9 w-9 items-center justify-center rounded-xl bg-info-soft">
+                      <Icon as={MapPin} size={17} className="text-info" />
                     </View>
                     <View className="min-w-0 flex-1">
                       <Text className="text-2xs font-medium text-muted-foreground">
                         {t('current_assignment', 'Current Assignment')}
                       </Text>
-                      <Text className="mt-0.5 text-base font-semibold text-foreground" numberOfLines={1}>
+                      <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
                         {dynamicAssignment}
                       </Text>
                     </View>
@@ -807,7 +812,7 @@ export default function ProfileScreen() {
 
               {/* Action Buttons (Rendered if multiple switchable options exist) */}
               {(hasMultipleOrgs || hasMultipleRoles || (isResidentRole && hasMultipleUnits) || hasMultipleAssignments) && (
-                <View className="gap-3 border-t border-border/60 p-4">
+                <View className="gap-2 border-t border-border/50 p-3">
                   {hasMultipleOrgs && (
                     <Button
                       variant="secondary"
@@ -861,12 +866,12 @@ export default function ProfileScreen() {
           </EnterView>
 
           {/* Section: Personal Details & Edit Form */}
-          <EnterView index={2} className="gap-4 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
-            <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
+          <EnterView index={2} className="gap-3 rounded-3xl bg-card border border-border/40 p-4">
+            <Text accessibilityRole="header" className="text-base font-extrabold tracking-tight text-foreground">
               {t('personal_details', 'Personal Details')}
             </Text>
 
-            <View className="gap-4">
+            <View className="gap-3">
               <TextInput
                 label={t('full_name', 'Full Name')}
                 required
@@ -910,7 +915,7 @@ export default function ProfileScreen() {
               />
 
               {/* Directory Privacy Toggle */}
-              <View className="gap-2 rounded-xl bg-muted p-4">
+              <View className="gap-1.5 rounded-2xl bg-muted px-3.5 py-3">
                 <View className="flex-row items-center gap-2">
                   <Icon as={ShieldCheck} size={16} className="shrink-0 text-primary" />
                   <Text className="text-micro font-bold uppercase tracking-widest text-muted-foreground">
@@ -1095,23 +1100,24 @@ export default function ProfileScreen() {
                 </ScrollView>
               </View>
 
-              {profileSuccess && <SuccessToast message={profileSuccess} />}
+              {profileSuccess && !profileSaveDone && <SuccessToast message={profileSuccess} />}
 
-              <Button
-                variant="default"
-                size="lg"
-                loading={profileSaving}
-                disabled={profileSaving}
-                leftIcon={Save}
+              <SubmitStatusButton
+                status={profileSaveDone ? 'success' : profileSaving ? 'loading' : 'idle'}
+                label={t('save_profile_changes', 'Save Profile Changes')}
+                loadingLabel={t('saving_profile', 'Saving…')}
+                successLabel={t('profile_saved', 'Profile Saved')}
                 onPress={handleSaveProfile}
-                className="mt-2"
-              >
-                {t('save_profile_changes', 'Save Profile Changes')}
-              </Button>
+                disabled={profileSaving || profileSaveDone}
+                color={brand.orange}
+                textColor={brand.navy}
+                icon={Save}
+                className="mt-1"
+              />
             </View>
           </EnterView>
         </ResponsiveContainer>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {/* Photo Picker Options Bottom Sheet Modal */}
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
@@ -1133,9 +1139,9 @@ export default function ProfileScreen() {
                 <Pressable
                   onPress={handleTakePhoto}
                   accessibilityRole="button"
-                  className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
+                  className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
+                  <View className="h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
                     <Icon as={Camera} size={20} className="text-primary" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -1148,15 +1154,15 @@ export default function ProfileScreen() {
                   </View>
                 </Pressable>
 
-                <View className="ms-[72px] h-px bg-border" />
+                <View className="ms-[64px] h-px bg-border/50" />
 
                 {/* Option 2: Gallery */}
                 <Pressable
                   onPress={handleChooseFromGallery}
                   accessibilityRole="button"
-                  className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
+                  className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-full bg-info-soft">
+                  <View className="h-9 w-9 items-center justify-center rounded-xl bg-info-soft">
                     <Icon as={ImageIcon} size={20} className="text-info" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -1169,15 +1175,15 @@ export default function ProfileScreen() {
                   </View>
                 </Pressable>
 
-                <View className="ms-[72px] h-px bg-border" />
+                <View className="ms-[64px] h-px bg-border/50" />
 
                 {/* Option 3: Upload from device */}
                 <Pressable
                   onPress={handlePickDocument}
                   accessibilityRole="button"
-                  className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-muted"
+                  className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                 >
-                  <View className="h-11 w-11 items-center justify-center rounded-full bg-success-soft">
+                  <View className="h-9 w-9 items-center justify-center rounded-xl bg-success-soft">
                     <Icon as={FileUp} size={20} className="text-success" />
                   </View>
                   <View className="min-w-0 flex-1">
@@ -1190,13 +1196,13 @@ export default function ProfileScreen() {
                   </View>
                 </Pressable>
 
-                <View className="ms-[72px] h-px bg-border" />
+                <View className="ms-[64px] h-px bg-border/50" />
 
                 {/* Option 4: Remove photo (Restore Default) */}
                 <Pressable
                   onPress={handleRemovePhoto}
                   accessibilityRole="button"
-                  className="min-h-[60px] flex-row items-center gap-3 px-4 py-3 active:bg-danger-soft"
+                  className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-danger-soft"
                 >
                   <View className="h-11 w-11 items-center justify-center rounded-full bg-danger-soft">
                     <Icon as={Trash2} size={20} className="text-danger" />

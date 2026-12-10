@@ -5,15 +5,13 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import {
-  X,
   Search,
+  ChevronLeft,
   ChevronRight,
   RotateCcw,
   Layers,
 } from 'lucide-react-native';
 import { SectionHeader } from '@/components/common/SectionHeader';
-import ActionTile from '@/components/dashboard/ActionTile';
-import { PremiumIconTile } from '@/components/ui/PremiumIconTile';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -28,7 +26,9 @@ import { useColorScheme } from 'nativewind';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Icon } from '@/components/ui/icon';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
-import { PressableScale } from '@/lib/theme/motion';
+import { PressableScale, enter } from '@/lib/theme/motion';
+import Animated from 'react-native-reanimated';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { EnterView } from '@/lib/theme/motion';
 import { useTheme } from '@/lib/theme/useTheme';
@@ -58,6 +58,46 @@ const DEFAULT_CATEGORY_META = {
 };
 
 
+/** One feature in the compact All Features grid: tinted icon circle + two-line label. */
+const CompactFeatureTile = React.memo(function CompactFeatureTile({
+  iconName,
+  label,
+  color,
+  onPress,
+}: {
+  iconName: string;
+  label: string;
+  color: string;
+  onPress: () => void;
+}) {
+  return (
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.9}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className="items-center gap-1.5 px-1">
+      <View
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: `${color}1A`,
+        }}>
+        <FeatureIcon iconName={iconName} color={color} fill={`${color}26`} size={22} strokeWidth={1.9} />
+      </View>
+      <Text
+        skipTranslate
+        numberOfLines={2}
+        className="text-center text-[11px] font-semibold leading-[14px] text-foreground">
+        {label}
+      </Text>
+    </PressableScale>
+  );
+});
+
 export default function AllFeaturesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -65,8 +105,8 @@ export default function AllFeaturesScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const { isTablet, fullWidthStyle } = useTabletLayout();
   const tileGrid = getTileGrid((isTablet ? windowWidth : Math.min(windowWidth, 768)) - 32);
-  // Flat feature grid: three across on phones (labels stay whole words), six on tablets.
-  const flatColumns = isTablet ? 6 : 3;
+  // Compact feature grid: four across on phones, eight on tablets.
+  const flatColumns = isTablet ? 8 : 4;
   const flatTileWidth = `${100 / flatColumns}%` as const;
   const params = useLocalSearchParams<{ category?: string }>();
   const { t, tCategoryName, tFeatureName, tFeatureSubtitle, translateText } = useTranslation();
@@ -205,20 +245,12 @@ export default function AllFeaturesScreen() {
       showBackButton={true}
       onBackPress={handleBackPress}
     >
-      {/* Floating glass header: search bar plus an X that goes back. It sits over the list, so tiles blur through it as they scroll. */}
+      {/* Floating glass header: back button on the left, search filling the rest of the row.
+          It sits over the list, so tiles blur through it as they scroll. */}
       <View
         pointerEvents="box-none"
         className="absolute left-0 right-0 top-0 z-20 flex-row items-center gap-3 px-4"
         style={{ paddingTop: Math.max(insets.top, 12) + 4 }}>
-        <View className="min-w-0 flex-1">
-          <SearchFilterBar
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder={t('search_all_features', 'Search all features...')}
-            className="px-0 py-0"
-            appearance="glass"
-          />
-        </View>
         <PressableScale
           // Goes back on touch-down, like the bottom bar, so it feels instant.
           onPressIn={() => {
@@ -235,11 +267,20 @@ export default function AllFeaturesScreen() {
           scaleTo={0.88}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel={t('close', 'Close')}>
+          accessibilityLabel={t('go_back', 'Go back')}>
           <GlassSurface radius={22} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <X size={20} color={colors.foreground} strokeWidth={2.25} />
+            <ChevronLeft size={22} color={colors.foreground} strokeWidth={2.25} />
           </GlassSurface>
         </PressableScale>
+        <View className="min-w-0 flex-1">
+          <SearchFilterBar
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder={t('search_all_features', 'Search all features...')}
+            className="px-0 py-0"
+            appearance="glass"
+          />
+        </View>
       </View>
 
       <ScrollView
@@ -249,7 +290,7 @@ export default function AllFeaturesScreen() {
         keyboardDismissMode="on-drag"
         {...scrollHandlerProps}
         contentContainerStyle={{
-          paddingTop: Math.max(insets.top, 12) + 4 + 44 + 8,
+          paddingTop: Math.max(insets.top, 12) + 4 + 44 + 16,
           paddingBottom: Math.max(insets.bottom + 95, 130),
         }}
       >
@@ -259,7 +300,7 @@ export default function AllFeaturesScreen() {
             <ScrollView 
               horizontal 
               showsHorizontalScrollIndicator={false} 
-              className="mb-1 -mt-1"
+              className="mb-2"
               contentContainerStyle={{ paddingRight: 20 }}
             >
               <TouchableOpacity
@@ -390,22 +431,26 @@ export default function AllFeaturesScreen() {
                       ) : null}
                     </View>
 
-                    <View className="flex-row flex-wrap justify-start" style={{ rowGap: 2 }}>
-                      {displayedItems.map((item) => {
+                    {/* Compact card: small tinted icons in the category colour, pop-in + press-scale */}
+                    <View
+                      className="flex-row flex-wrap rounded-3xl border border-border/50 bg-card px-1.5 py-3"
+                      style={{ rowGap: 12 }}>
+                      {displayedItems.map((item, itemIndex) => {
                         const meta = FEATURES_BY_ID.get(item.id);
                         const iconName = meta?.iconName || item.iconName;
+                        const label = tFeatureName(item.id, meta?.name || item.name);
                         return (
-                          <View key={item.id} style={{ width: flatTileWidth }}>
-                            <ActionTile
-                              containerClassName="w-full"
-                              bareIcon
-                              icon={<PremiumIconTile iconName={iconName} />}
-                              label={tFeatureName(item.id, meta?.name || item.name)}
-                              subtitle={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
-                              metaValue={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
+                          <Animated.View
+                            key={item.id}
+                            entering={enter.pop(Math.min(itemIndex, 10))}
+                            style={{ width: flatTileWidth }}>
+                            <CompactFeatureTile
+                              iconName={iconName}
+                              label={label}
+                              color={currentMeta.color}
                               onPress={() => handleTileClick(item.id)}
                             />
-                          </View>
+                          </Animated.View>
                         );
                       })}
                     </View>

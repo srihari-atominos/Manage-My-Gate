@@ -39,6 +39,7 @@
     "@reduxjs/toolkit": "^2.12.0",
     "@rn-primitives/portal": "~1.4.0",
     "@rn-primitives/slot": "^1.5.2",
+    "@shopify/flash-list": "~2.3.2",
     "@types/qrcode": "^1.5.6",
     "@types/semver": "^7.5.8",
     "axios": "^1.18.1",
@@ -145,5 +146,10 @@
       "/node_modules/",
       "<rootDir>/e2e/"
     ]
+  },
+  "reanimated": {
+    "staticFeatureFlags": {
+      "IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
+    }
   }
 }

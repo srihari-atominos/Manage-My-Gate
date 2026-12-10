@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Pressable } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
 import { Moon, Sun, Smartphone } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
@@ -15,6 +17,19 @@ export interface ThemeToggleSwitchProps {
   t?: (key: string, fallback?: string) => string;
 }
 
+const SEGMENT = 36;
+const PAD = 3;
+
+const OPTIONS: Array<{ mode: ThemeMode; labelKey: string; fallback: string; icon: any }> = [
+  { mode: 'light', labelKey: 'light', fallback: 'Light', icon: Sun },
+  { mode: 'system', labelKey: 'auto', fallback: 'Auto', icon: Smartphone },
+  { mode: 'dark', labelKey: 'dark', fallback: 'Dark', icon: Moon },
+];
+
+/**
+ * Compact single-row theme control: label on the left, an icon-only
+ * segmented pill (sun / auto / moon) with a sliding thumb on the right.
+ */
 export const ThemeToggleSwitch = ({
   themeMode,
   onSelectMode,
@@ -25,6 +40,15 @@ export const ThemeToggleSwitch = ({
   const { t: hookT } = useTranslation();
   const t = customT || hookT;
 
+  const activeIndex = Math.max(0, OPTIONS.findIndex((o) => o.mode === themeMode));
+  const thumbX = useSharedValue(activeIndex * SEGMENT);
+
+  useEffect(() => {
+    thumbX.value = withSpring(activeIndex * SEGMENT, { damping: 18, stiffness: 260, mass: 0.6 });
+  }, [activeIndex, thumbX]);
+
+  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: thumbX.value }] }));
+
   const activeLabel =
     themeMode === 'system'
       ? t('system_default', 'Phone Default')
@@ -32,65 +56,63 @@ export const ThemeToggleSwitch = ({
       ? t('dark_mode', 'Dark Mode')
       : t('light_mode', 'Light Mode');
 
-  const OPTIONS: Array<{ mode: ThemeMode; labelKey: string; fallback: string; icon: any }> = [
-    { mode: 'light', labelKey: 'light', fallback: 'Light', icon: Sun },
-    { mode: 'system', labelKey: 'auto', fallback: 'Auto', icon: Smartphone },
-    { mode: 'dark', labelKey: 'dark', fallback: 'Dark', icon: Moon },
-  ];
+  const ActiveIcon = OPTIONS[activeIndex].icon;
 
   return (
-    <View className={cn('p-4 gap-3', className)}>
-      <View className="flex-row items-center gap-3">
-        <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-          {themeMode === 'system' ? (
-            <Icon as={Smartphone} size={18} className="text-primary" />
-          ) : themeMode === 'dark' ? (
-            <Icon as={Moon} size={18} className="text-primary" />
-          ) : (
-            <Icon as={Sun} size={18} className="text-primary" />
-          )}
-        </View>
-        <View className="flex-1 min-w-0">
-          <Text className="text-sm font-bold text-foreground">
-            {t('theme_mode', 'Theme Mode')}
-          </Text>
-          <Text className="mt-0.5 text-xs font-medium text-muted-foreground">
-            {activeLabel}
-          </Text>
-        </View>
+    <View className={cn('min-h-14 flex-row items-center gap-3 px-4 py-2.5', className)}>
+      <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+        <Icon as={ActiveIcon} size={17} className="text-primary" />
+      </View>
+      <View className="flex-1 min-w-0">
+        <Text className="text-sm font-bold text-foreground" numberOfLines={1}>
+          {t('theme_mode', 'Theme Mode')}
+        </Text>
+        <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
+          {activeLabel}
+        </Text>
       </View>
 
-      {/* 3-Way Segmented Selector */}
-      <View className="flex-row rounded-full bg-muted p-1" accessibilityRole="radiogroup">
+      <View
+        className="shrink-0 flex-row rounded-full bg-muted"
+        style={{ padding: PAD }}
+        accessibilityRole="radiogroup"
+      >
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            {
+              position: 'absolute',
+              top: PAD,
+              left: PAD,
+              width: SEGMENT,
+              height: SEGMENT - 6,
+              borderRadius: 999,
+              backgroundColor: colors.primary,
+            },
+            thumbStyle,
+          ]}
+        />
         {OPTIONS.map((opt) => {
           const isSelected = themeMode === opt.mode;
           return (
             <Pressable
               key={opt.mode}
-              onPress={() => onSelectMode(opt.mode)}
-              className={cn(
-                'min-h-9 flex-1 flex-row items-center justify-center gap-2 rounded-full px-1',
-                isSelected ? 'bg-primary' : 'bg-transparent active:opacity-70'
-              )}
-              hitSlop={{ top: 4, bottom: 4 }}
+              onPress={() => {
+                if (!isSelected) void Haptics.selectionAsync().catch(() => undefined);
+                onSelectMode(opt.mode);
+              }}
+              style={{ width: SEGMENT, height: SEGMENT - 6 }}
+              className="items-center justify-center rounded-full active:opacity-70"
+              hitSlop={{ top: 8, bottom: 8 }}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={t(opt.labelKey, opt.fallback)}
             >
               <Icon
                 as={opt.icon}
-                size={16}
+                size={15}
                 color={isSelected ? colors.onPrimary : colors.mutedForeground}
               />
-              <Text
-                numberOfLines={1}
-                className={cn(
-                  'text-xs',
-                  isSelected ? 'font-bold text-primary-foreground' : 'font-semibold text-muted-foreground'
-                )}
-              >
-                {t(opt.labelKey, opt.fallback)}
-              </Text>
             </Pressable>
           );
         })}

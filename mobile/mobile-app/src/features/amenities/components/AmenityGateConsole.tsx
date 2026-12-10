@@ -28,6 +28,7 @@ import { SecurityLog } from '../services/securityLogApi';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { useSecurityScanner } from '../hooks/useSecurityScanner';
 import { useSecurityLogs } from '../hooks/useSecurityLogs';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
 const AMENITY_TABS = [
   { key: 'CONSOLE', label: 'Console' },
@@ -217,7 +218,7 @@ export function AmenityGateConsole() {
             />
           </View>
         ) : (
-          <ScrollView
+          <KeyboardAwareScrollView
             className="flex-1"
             contentContainerClassName="px-4 gap-4 pb-28 pt-2"
             showsVerticalScrollIndicator={false}
@@ -295,7 +296,7 @@ export function AmenityGateConsole() {
                 />
               )}
             </View>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         )}
       </View>
 
