@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect, DropdownOption } from '@/components/forms/DropdownSelect';
 import { Icon } from '@/components/ui/icon';
-import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
+import { KeyboardAwareScrollView, KeyboardLiftContext } from '@/components/layout/KeyboardAwareScrollView';
 import { X, Landmark } from 'lucide-react-native';
 import billingService from '../services/billingService';
 import { parseBackendError, validateNumber } from '@/src/utils/validation';
@@ -160,6 +160,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
 
   return (
     <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={visible} transparent statusBarTranslucent={false} animationType="slide" onRequestClose={handleModalClose}>
+      <KeyboardLiftContext.Provider value>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -301,6 +302,7 @@ export const CreateAssessmentModal: React.FC<CreateAssessmentModalProps> = ({
           </View>
         </View>
       </KeyboardAvoidingView>
+      </KeyboardLiftContext.Provider>
     </Modal>
   );
 };

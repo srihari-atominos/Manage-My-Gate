@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
-import { Shield, Phone, Home, MoreVertical, Edit2 } from 'lucide-react-native';
+import { Shield, Phone, Home, MoreVertical } from 'lucide-react-native';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { useTranslation, i18n } from '@/src/utils/i18n';
 import { UserData, AssignedUnit } from '../services/userService';
 import { UserOverflowMenu } from './UserOverflowMenu';
-import { Button } from '@/components/common/Button';
 
 export interface UserCardProps {
   user: UserData;
@@ -191,25 +191,8 @@ export const UserCard: React.FC<UserCardProps> = ({
 
         {/* Inline Action Buttons */}
         <View className="mt-4 flex-row items-center gap-2 border-t border-border/60 pt-3">
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={Edit2}
-            onPress={() => onViewDetails?.(user)}
-            className="flex-1"
-          >
-            Edit Profile
-          </Button>
-
-          <Button
-            variant="secondary"
-            size="sm"
-            leftIcon={Shield}
-            onPress={() => onManageRoles(user)}
-            className="flex-1"
-          >
-            Permissions
-          </Button>
+          <ActionButton label="Edit Profile" intent="primary" fill onPress={() => onViewDetails?.(user)} />
+          <ActionButton label="Permissions" intent="neutral" fill onPress={() => onManageRoles(user)} />
         </View>
       </View>
 

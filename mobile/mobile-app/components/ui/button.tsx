@@ -3,7 +3,8 @@ import { Text, TextClassContext } from './text';
 import { cn } from '../../lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Platform, Pressable } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
+import { usePressScale } from '../../lib/theme/motion';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { motion } from '../../lib/theme/tokens';
 
@@ -155,7 +156,10 @@ const buttonTextVariants = cva(
   }
 );
 
-const PRESSED_STYLE = { transform: [{ scale: motion.pressScale }] } as const;
+// Buttons spring back after a press so every tap feels acknowledged.
+const isDisabledFor = (disabled?: boolean | null, a?: boolean, b?: boolean) => Boolean(disabled || a || b);
+const BUTTON_PRESS_SCALE = 0.95;
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /** Variants whose loader must contrast with a solid fill. */
 const LOADER_TONE: Record<string, 'onPrimary' | 'inverse'> = {
@@ -224,6 +228,8 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
   ) => {
     const reduceMotion = useReducedMotion();
     const [pressed, setPressed] = React.useState(false);
+    const pressScale = usePressScale(BUTTON_PRESS_SCALE);
+    const animatePress = !isDisabledFor(disabled, loadingProp, isLoading) && variant !== 'link' && !reduceMotion;
     const loading = loadingProp || isLoading || false;
     const isDisabled = disabled || loading;
     const iconSize = size === 'sm' ? 16 : size === 'lg' ? 20 : 18;
@@ -235,8 +241,8 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
 
     return (
       <TextClassContext.Provider value={cn(buttonTextVariants({ variant: variant as any, size }), textClassName)}>
-        <Pressable
-          ref={ref}
+        <AnimatedPressable
+          ref={ref as any}
           disabled={isDisabled}
           className={cn(
             isDisabled && 'opacity-50',
@@ -248,17 +254,19 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
           {...props}
           onPressIn={(e) => {
             setPressed(true);
+            if (animatePress) pressScale.onPressIn();
             props.onPressIn?.(e);
           }}
           onPressOut={(e) => {
             setPressed(false);
+            pressScale.onPressOut();
             props.onPressOut?.(e);
           }}
           // Plain object styles (not a style function) so NativeWind className interop keeps working.
           style={[
             typeof props.style === 'function' ? props.style({ pressed } as any) : props.style,
-            // Immediate, transform-only press feedback; no effect when disabled/loading/link.
-            pressed && !isDisabled && !reduceMotion && variant !== 'link' ? PRESSED_STYLE : null,
+            // Spring press feedback (usePressScale honours Reduce Motion); none when disabled/loading/link.
+            animatePress ? pressScale.animatedStyle : null,
           ] as any}
           role={"button"}
           accessibilityRole={"button"}
@@ -346,7 +354,7 @@ const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>
               )}
             </>
           )}
-        </Pressable>
+        </AnimatedPressable>
       </TextClassContext.Provider>
     );
   }

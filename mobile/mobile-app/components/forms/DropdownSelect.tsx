@@ -1,3 +1,4 @@
+import { splitRequiredLabel } from './requiredLabel';
 import React, { useState } from 'react';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import {
@@ -92,10 +93,10 @@ export const DropdownSelect = ({
     >
       {Boolean(label) && (
         <Text className="mb-2 font-sans text-xs font-semibold text-foreground">
-          {translateText(label || '')}
-          {required && !label?.includes('*') && (
+          {splitRequiredLabel(translateText(label || ''), required).text}
+          {splitRequiredLabel(label, required).isRequired ? (
             <Text className="font-semibold text-danger"> *</Text>
-          )}
+          ) : null}
         </Text>
       )}
 

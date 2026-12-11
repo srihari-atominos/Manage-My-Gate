@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
+  KeyboardAvoidingView,
   Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   View,
@@ -907,11 +909,16 @@ export default function ExpenseDetailsScreen() {
 
       {/* Modal: Outcome Feedback */}
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={Boolean(attempt)} transparent animationType="fade" onRequestClose={() => { /* the UPI outcome must be answered; Back does not dismiss it */ }}>
-        <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          className="flex-1 justify-end"
+          style={{ backgroundColor: colors.overlay }}
+        >
           <View
-            className="w-full self-center bg-popover px-5 pt-5 rounded-t-3xl gap-4 shadow-2xl"
+            className="w-full self-center bg-popover px-5 pt-5 rounded-t-3xl shadow-2xl max-h-[88%]"
             style={{ maxWidth: 640, paddingBottom: Math.max(insets.bottom, 20) }}
           >
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerClassName="gap-4">
             <View className="gap-1">
               <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
                 Verify UPI Payment Outcome
@@ -955,8 +962,9 @@ export default function ExpenseDetailsScreen() {
                 Status Unknown (Verify Later)
               </Button>
             </View>
+            </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Modern Standardized Mark Expense Paid Sheet */}

@@ -1,7 +1,8 @@
-import React, { useRef, useState } from 'react';
-import { View, Modal, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Pressable, useWindowDimensions } from 'react-native';
+import React, { useState } from 'react';
+import { View, Modal, TouchableOpacity, KeyboardAvoidingView, Platform, Pressable, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { Button } from '@/components/ui/button';
 import { ShieldAlert, X } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
@@ -39,15 +40,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
   const [reason, setReason] = useState('');
   const [photo, setPhoto] = useState<VisitorPhotoFile | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const formScrollRef = useRef<any>(null);
 
-  // Keep the active field above the keyboard while the action bar remains
-  // reachable. This is especially important for the lower ID and reason fields.
-  const revealFocusedField = () => {
-    requestAnimationFrame(() => {
-      setTimeout(() => formScrollRef.current?.scrollToEnd({ animated: true }), 100);
-    });
-  };
 
   const handleSubmit = async () => {
     if (!visitorName.trim()) {
@@ -116,14 +109,13 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
               </TouchableOpacity>
             </View>
 
-            <ScrollView
-              ref={formScrollRef}
-              style={{ maxHeight: Math.max(300, Math.min(480, windowHeight * 0.56)) }}
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
+            {/* The modal already sits above the keyboard; this only scrolls the focused field into view. */}
+            <KeyboardAwareScrollView
+              style={{ flexGrow: 0, flexShrink: 1, maxHeight: Math.max(300, Math.min(480, windowHeight * 0.56)) }}
+              extraScrollHeight={16}
               keyboardDismissMode="on-drag"
-              automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
-              contentContainerStyle={{ paddingBottom: 12 }}
+              automaticallyAdjustKeyboardInsets={false}
+              contentContainerStyle={{ paddingBottom: 12, flexGrow: 0 }}
             >
               {error && (
                 <View accessibilityRole="alert" className="mb-3 rounded-xl border border-danger/20 bg-danger-soft p-3">
@@ -138,7 +130,6 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                   required
                   value={visitorName}
                   onChangeText={setVisitorName}
-                  onFocus={revealFocusedField}
                   placeholder={t('eg_alexander_wright', 'e.g. John Doe')}
                 />
 
@@ -146,7 +137,6 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                   label={`${t('phone_number', 'Phone Number')} *`}
                   value={phone}
                   onChangeText={setPhone}
-                  onFocus={revealFocusedField}
                   testID="blacklist-phone"
                   rightElement={
                     <ContactPickerButton
@@ -162,7 +152,6 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                   label={t('national_id_govt_id', 'National ID / Govt ID')}
                   value={idProofNumber}
                   onChangeText={setIdProofNumber}
-                  onFocus={revealFocusedField}
                   placeholder={t('eg_aadhaar_dl_number', 'e.g. AADHAAR / DL Number')}
                 />
 
@@ -173,14 +162,13 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                   required
                   value={reason}
                   onChangeText={setReason}
-                  onFocus={revealFocusedField}
                   placeholder={t('describe_reason_for_restricting_entry', 'Describe reason for restricting entry...')}
                   multiline
                   numberOfLines={3}
                   inputClassName="min-h-[70px]"
                 />
               </View>
-            </ScrollView>
+            </KeyboardAwareScrollView>
 
             {/* Actions */}
             <View className="flex-row gap-3">

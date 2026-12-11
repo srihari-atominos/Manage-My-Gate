@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { View } from 'react-native';
+import { View, Alert, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -38,7 +38,8 @@ export default function ActiveBoardScreen() {
   const router = useRouter();
   const { openNoticeId } = useLocalSearchParams();
   const { t, language } = useTranslation();
-  const { selectCurrentPoll } = usePolls();
+  const { selectCurrentPoll, castVote } = usePolls();
+  const [votingPollId, setVotingPollId] = useState(null);
   const { isTablet, gutter } = useResponsive();
 
   // Real-time socket sync

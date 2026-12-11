@@ -1,11 +1,7 @@
-import React, { useCallback, useState } from 'react';
-import {
-  useVoiceAssistant,
-  AiDataConsentModal,
-  hasAiConsent,
-  grantAiConsent,
-} from '@/src/features/voiceAssistant';
-import { peekAiConsent } from '@/src/features/voiceAssistant/utils/aiConsent';
+import { useCallback } from 'react';
+import { useDispatch, useStore } from 'react-redux';
+import { addMessage, openModal, setMode } from '@/src/features/voiceAssistant/store/voiceAssistantSlice';
+import { buildWelcomeMessage } from '@/src/features/voiceAssistant/utils/welcomeMessage';
 
 /** Residents and admins can use the AI assistant (same rule as the header button). */
 export function canUseAiAssistant(user: any): boolean {
@@ -16,40 +12,21 @@ export function canUseAiAssistant(user: any): boolean {
 }
 
 /**
- * Opens the AI assistant. Guideline 5.1.2(i): the data-sharing consent is asked once before
- * the first session. Render `consentModal` once in the screen that calls `launch`.
+ * Opens the AI assistant straight away with plain store updates. It deliberately does not use
+ * useVoiceAssistant: that hook subscribes to the whole assistant state, which would re-render the
+ * tab bar on every message. The one-time data-sharing consent (Guideline 5.1.2(i)) is shown inside
+ * the assistant before anything can be sent.
  */
 export function useAiAssistantLauncher() {
-  const { startSession } = useVoiceAssistant();
-  const [consentVisible, setConsentVisible] = useState(false);
-
-  // Warm the consent cache so the first tap/swipe opens instantly.
-  React.useEffect(() => {
-    void hasAiConsent();
-  }, []);
-
-  const launch = useCallback(async () => {
-    // Known consent: open straight away without waiting on storage.
-    if (peekAiConsent() === true || (await hasAiConsent())) {
-      void startSession();
-    } else {
-      setConsentVisible(true);
+  const dispatch = useDispatch();
+  const store = useStore<any>();
+  const launch = useCallback(() => {
+    const state = store.getState();
+    if (!state.voiceAssistant?.messages?.length) {
+      dispatch(addMessage(buildWelcomeMessage(state.auth?.user)));
     }
-  }, [startSession]);
-
-  const agree = useCallback(async () => {
-    await grantAiConsent();
-    setConsentVisible(false);
-    void startSession();
-  }, [startSession]);
-
-  const consentModal = (
-    <AiDataConsentModal
-      visible={consentVisible}
-      onAgree={agree}
-      onDecline={() => setConsentVisible(false)}
-    />
-  );
-
-  return { launch, consentModal };
+    dispatch(setMode('chat'));
+    dispatch(openModal());
+  }, [dispatch, store]);
+  return { launch };
 }

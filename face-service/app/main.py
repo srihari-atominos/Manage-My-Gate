@@ -4,7 +4,7 @@ import time
 from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
@@ -64,6 +64,7 @@ async def health():
         "status": "ok",
         "modelsLoaded": True,
         "modelVersion": face_engine.MODEL_VERSION,
+        "livenessAvailable": face_engine.liveness_available,
     }
 
 
@@ -71,6 +72,7 @@ async def health():
 async def embed_face(
     request: Request,
     photo: UploadFile = File(...),
+    liveness: Optional[str] = Form(default=None),
     x_request_id: Optional[str] = Header(default=None, alias="X-Request-ID"),
 ):
     start = time.perf_counter()
@@ -86,7 +88,8 @@ async def embed_face(
 
     try:
         # CPU-bound: run off the event loop so /health and queued requests keep being served.
-        result = await run_in_threadpool(face_engine.extract_embedding, raw_bytes)
+        check_liveness = str(liveness or "").lower() in ("1", "true", "yes")
+        result = await run_in_threadpool(face_engine.extract_embedding, raw_bytes, check_liveness)
     except FaceProcessingError as exc:
         elapsed_ms = round((time.perf_counter() - start) * 1000, 1)
         logger.info("reqId=%s embed rejected code=%s elapsedMs=%s", req_id, exc.code, elapsed_ms)
@@ -115,4 +118,6 @@ async def embed_face(
         "bbox": result.bbox,
         "modelVersion": result.model_version,
         "processingMs": elapsed_ms,
+        "yaw": result.yaw,
+        "liveness": {"checked": result.liveness_checked, "score": result.liveness_score},
     }

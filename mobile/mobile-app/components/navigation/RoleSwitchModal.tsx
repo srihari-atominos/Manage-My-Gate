@@ -222,7 +222,7 @@ export const RoleSwitchModal: React.FC<RoleSwitchModalProps> = ({ visible, onClo
                 ) : roles.length === 0 ? (
                   <View className="items-center justify-center py-6">
                     <Text className="text-center text-xs font-medium text-muted-foreground">
-                      {t('no_roles_found', 'No roles assigned to this account in the current organisation.')}
+                      {t('no_roles_found', 'No roles assigned to this account in the current community.')}
                     </Text>
                   </View>
                 ) : (
@@ -233,7 +233,7 @@ export const RoleSwitchModal: React.FC<RoleSwitchModalProps> = ({ visible, onClo
 
                     let scopeSubtitle = tRole(roleName, `${roleName} Role`);
                     if (item.scopeType === 'ORGANISATION') {
-                      scopeSubtitle = t('org_level_access', 'Organisation-level access');
+                      scopeSubtitle = t('org_level_access', 'Community-level access');
                     } else if (item.scopeType === 'VILLA') {
                       if (item.units && item.units.length > 0) {
                         scopeSubtitle = item.units.map((u: any) => u.villaNumber ? `${t('villa', 'Villa')} ${u.villaNumber}` : u.block).filter(Boolean).join(', ') || t('unit_level_access', 'Property Unit access');

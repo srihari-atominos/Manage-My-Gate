@@ -61,16 +61,7 @@ export default function VillaManagementScreen() {
 
   // Speed Dial Actions for DraggableSpeedDial
   const speedDialActions: SpeedDialAction[] = [
-    {
-      id: 'create_unit',
-      label: t('create_unit', 'Create Unit'),
-      icon: <Plus size={22} className="text-primary" />,
-      accessibilityLabel: t('create_unit', 'Create Unit'),
-      onPress: () => {
-        setEditingVilla(null);
-        setFormModalVisible(true);
-      },
-    },
+    // The primary add action lives in the header button; the menu holds the bulk tools.
     {
       id: 'bulk_upload',
       label: t('bulk_upload', 'Bulk Upload'),

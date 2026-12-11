@@ -1,6 +1,8 @@
 import { SubmitStatusButton, type SubmitStatus } from '@/components/ui/SubmitStatusButton';
+import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { brand, sizes } from '@/lib/theme/tokens';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
+import { PressableScale } from '@/lib/theme/motion';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, ScrollView, TouchableOpacity, Linking, Alert } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -20,7 +22,7 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { useTranslation } from '@/src/utils/i18n';
 import Animated from 'react-native-reanimated';
 import { EnterView, enter, useResponsive, useTheme } from '@/lib/theme';
-import { Sparkles, Send, Trash2, ThumbsUp, Phone, Clock, Flag, ShieldAlert, UserX } from 'lucide-react-native';
+import { Sparkles, ThumbsUp, Phone, Clock, Flag, ShieldAlert, UserX } from 'lucide-react-native';
 
 export function AllNotesScreen() {
   const [currentTab, setCurrentTab] = useState<'feed' | 'compose'>('feed');
@@ -79,7 +81,7 @@ export function AllNotesScreen() {
       await onPublish();
       // Show the tick for a moment before leaving the composer.
       setPublishStatus('success');
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      await new Promise((resolve) => setTimeout(resolve, 1300));
       setCurrentTab('feed');
     } finally {
       setPublishStatus('idle');
@@ -90,6 +92,19 @@ export function AllNotesScreen() {
     await onDelete();
     setCurrentTab('feed');
   };
+  // Deleting a note can't be undone, so ask first.
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = React.useState(false);
+  const [deleting, setDeleting] = React.useState(false);
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await handleDeleteNote();
+    } finally {
+      setDeleting(false);
+      setConfirmDeleteOpen(false);
+    }
+  };
+
 
   const handleInterested = (targetMember: any, noteId: string) => {
     setInterestedNoteIds((current) => new Set(current).add(noteId));
@@ -213,9 +228,16 @@ export function AllNotesScreen() {
                       </Text>
                     </View>
                   </View>
-                  <Text className="text-base font-bold leading-snug text-foreground">
-                    {myActiveNote.emoji ? `${myActiveNote.emoji} ` : ''}{myActiveNote.text}
-                  </Text>
+                  <View className="flex-row items-start gap-1.5">
+                    {myActiveNote.emoji ? (
+                      <View className="mt-0.5">
+                        <NoteIcon name={myActiveNote.emoji} color={colors.primary} />
+                      </View>
+                    ) : null}
+                    <Text className="min-w-0 flex-1 text-base font-bold leading-snug text-foreground">
+                      {myActiveNote.text}
+                    </Text>
+                  </View>
                 </View>
               ) : (
                 <View className="flex-row items-center gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
@@ -247,14 +269,15 @@ export function AllNotesScreen() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 pe-4" className="flex-row">
                   {localizedPresetOptions.map((preset, index) => (
                     <Animated.View key={preset.id} entering={enter.pop(Math.min(index, 8))}>
-                      <TouchableOpacity
+                      <PressableScale
                         onPress={() => onSelectPreset(preset.id, preset.defaultText)}
+                        scaleTo={0.94}
                         accessibilityRole="button"
-                        className="min-h-touch flex-row items-center gap-2 rounded-full bg-muted px-4 active:bg-primary/10"
+                        accessibilityLabel={preset.label}
+                        className="min-h-touch items-center justify-center rounded-full bg-muted px-4 active:bg-primary/10"
                       >
-                        <Text className="text-base">{preset.emoji}</Text>
                         <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
-                      </TouchableOpacity>
+                      </PressableScale>
                     </Animated.View>
                   ))}
                 </ScrollView>
@@ -298,11 +321,10 @@ export function AllNotesScreen() {
             <EnterView index={4} className="flex-row gap-3 pt-1">
               {myActiveNote ? (
                 <Button
-                  variant="destructive-outline"
+                  variant="destructive"
                   size="lg"
-                  onPress={handleDeleteNote}
+                  onPress={() => setConfirmDeleteOpen(true)}
                   disabled={loading}
-                  leftIcon={Trash2}
                   className="min-w-0 flex-1"
                   textClassName="text-xs font-bold"
                 >
@@ -312,12 +334,11 @@ export function AllNotesScreen() {
 
               <SubmitStatusButton
                 status={publishStatus}
-                label={myActiveNote ? t('update_note_btn', 'Update Note') : t('publish_note_24h_btn', 'Publish Note (24h)')}
+                label={myActiveNote ? t('update_note_btn', 'Update Note') : t('publish_note_24h_btn', 'Publish Note')}
                 loadingLabel={t('publishing', 'Publishing…')}
                 successLabel={t('published', 'Published')}
                 onPress={handlePublishNote}
                 disabled={loading || charCount === 0 || isOverLimit}
-                icon={Send}
                 color={brand.orange}
                 textColor={brand.navy}
                 className="min-w-0 flex-1"
@@ -377,7 +398,7 @@ export function AllNotesScreen() {
                             <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                           </View>
                           <Text className="mt-0.5 text-xs font-medium text-muted-foreground" numberOfLines={1}>
-                            {authorUnit}{phoneNum ? ` • 📞 ${phoneNum}` : ''}
+                            {authorUnit}{phoneNum ? ` • ${phoneNum}` : ''}
                           </Text>
                         </View>
                       </View>
@@ -406,9 +427,16 @@ export function AllNotesScreen() {
 
                     {/* Note Content Bubble */}
                     <View className="rounded-2xl bg-muted p-4">
-                      <Text className="text-sm font-medium leading-relaxed text-foreground">
-                        {note.emoji ? `${note.emoji} ` : ''}{note.text}
-                      </Text>
+                      <View className="flex-row items-start gap-1.5">
+                        {note.emoji ? (
+                          <View className="mt-0.5">
+                            <NoteIcon name={note.emoji} color={colors.primary} />
+                          </View>
+                        ) : null}
+                        <Text className="min-w-0 flex-1 text-sm font-medium leading-relaxed text-foreground">
+                          {note.text}
+                        </Text>
+                      </View>
                     </View>
 
                     {/* Action Row */}
@@ -469,7 +497,6 @@ export function AllNotesScreen() {
                   variant="default"
                   size="default"
                   onPress={() => setCurrentTab('compose')}
-                  leftIcon={Sparkles}
                   className="mt-3 px-6"
                   textClassName="text-xs font-bold"
                 >
@@ -500,6 +527,17 @@ export function AllNotesScreen() {
           onReportSubmitted={handleReportSubmitted}
         />
       )}
+      <ConfirmationModal
+        visible={confirmDeleteOpen}
+        title={t('delete_note_confirm_title', 'Delete your note?')}
+        message={t('delete_note_confirm_msg', 'Your note will be removed from the community feed. This cannot be undone.')}
+        confirmLabel={t('delete', 'Delete')}
+        cancelLabel={t('cancel', 'Cancel')}
+        variant="danger"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
+      />
     </ScreenShell>
   );
 }

@@ -316,6 +316,16 @@ export const i18n = {
    * Matches raw text in ANY language via pre-computed reverse index and renders the active target language.
    */
   translateText: (rawText?: string): string => {
+    const out = i18n.translateTextRaw(rawText);
+    // Keys like 'guard' hold a "Guard:" label prefix; a plain "Guard" chip or button
+    // must not pick up a colon the source text never had.
+    if (typeof rawText === 'string' && out !== rawText && !/[:：]\s*$/.test(rawText) && /[:：]\s*$/.test(out)) {
+      return out.replace(/\s*[:：]\s*$/, '');
+    }
+    return out;
+  },
+
+  translateTextRaw: (rawText?: string): string => {
     if (!rawText || typeof rawText !== 'string') {
       return rawText || '';
     }
@@ -414,11 +424,9 @@ export const i18n = {
       reverseLookupMap.get(cleanLower) ||
       reverseLookupMap.get(cleanLower.replace(/[.?]+$/, ''));
     if (resolvedKey) {
-      if (dict[resolvedKey]) {
-        return dict[resolvedKey];
-      }
-      if (TRANSLATIONS.en?.[resolvedKey]) {
-        return TRANSLATIONS.en[resolvedKey];
+      const found = dict[resolvedKey] || TRANSLATIONS.en?.[resolvedKey];
+      if (found) {
+        return found;
       }
     }
 

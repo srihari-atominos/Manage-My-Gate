@@ -60,7 +60,6 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
       contentContainerClassName="p-4 pb-44 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       showsVerticalScrollIndicator={false}
     >
       <View className="gap-1">
@@ -75,6 +74,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
       <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Guest Full Name"
+          required
           placeholder="e.g. Ananya Roy"
           leftIcon={<User size={18} className="text-muted-foreground" />}
           value={name}

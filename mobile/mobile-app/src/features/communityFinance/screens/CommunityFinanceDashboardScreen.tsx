@@ -178,7 +178,10 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
-                onRefresh={refreshDashboard}
+                onRefresh={() => {
+                  void refreshDashboard();
+                  void reloadToday();
+                }}
                 tintColor={colors.primary}
               />
             }>
@@ -192,6 +195,20 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
                 />
               </View>
             )}
+
+            {/* 0. Plain-language summary of what needs attention */}
+            <EnterView index={0}>
+              <TodayCard
+                today={today}
+                loading={todayLoading}
+                error={todayError}
+                onRetry={reloadToday}
+                onOpenOverdue={() => router.push('/(resident)/admin/billing/overdue-homes' as any)}
+                onOpenTracker={() => router.push('/(resident)/admin/billing/collection-tracker' as any)}
+                onOpenBills={() => router.push('/(resident)/admin/billing/expenses' as any)}
+                onOpenVerify={() => router.push('/(resident)/admin/billing' as any)}
+              />
+            </EnterView>
 
             {/* 1. Date Range Filter Toolbar (Pill Tabs) */}
             <EnterView index={0}>

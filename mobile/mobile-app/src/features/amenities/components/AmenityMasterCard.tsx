@@ -1,8 +1,8 @@
 import React from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { View, Image, Pressable } from 'react-native';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { AmenityFacility } from '../types/amenityDomain.types';
 import {
@@ -13,9 +13,6 @@ import {
 import {
   Users,
   Clock,
-  Edit2,
-  Power,
-  Trash2,
   Building2,
   MapPin,
   Sparkles,
@@ -150,7 +147,7 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
           {/* Bottom-Right Price Tag Pill on Image */}
           <View className="absolute bottom-3 right-3 z-10">
             <View className="bg-card px-3 py-2 rounded-xl border border-border/70 shadow-sm flex-row items-center gap-1">
-              <Text className="text-2xs font-semibold text-muted-foreground">{t('fee', 'Fee')}:</Text>
+              <Text className="text-2xs font-semibold text-muted-foreground">{t('fee', 'Fee').replace(/:+$/, '')}:</Text>
               <Text className="text-xs font-extrabold text-primary-ink">
                 {pricingInfo.displayRate}
               </Text>
@@ -186,7 +183,9 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
             <View className="flex-row items-center gap-2 bg-secondary/80 px-3 py-1 rounded-lg">
               <Users size={12} className="text-muted-foreground" />
               <Text className="text-2xs font-semibold text-foreground">
-                {t('cap', 'Cap')}: {capacity} ({t('max', 'Max')}: {maxHeadcount})
+                {archetypeMeta.archetype === 'ROOM_RESOURCE' && Array.isArray((item as any).subRooms) && (item as any).subRooms.length > 0
+                  ? `${(item as any).subRooms.length} ${(item as any).subRooms.length === 1 ? 'Room' : 'Rooms'} (${(item as any).subRooms.reduce((s: number, r: any) => s + (Number(r?.capacity) || 0), 0)} seats)`
+                  : `${t('cap', 'Cap').replace(/[:\s]+$/, '')}: ${capacity} (${t('max', 'Max').replace(/[:\s]+$/, '')}: ${maxHeadcount})`}
               </Text>
             </View>
 
@@ -222,38 +221,27 @@ export const AmenityMasterCard: React.FC<AmenityMasterCardProps> = ({
 
       {/* 2. Admin Action Controls Row: buttons size to their label (flex-auto) so "Deactivate" isn't cut short */}
       <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-4 pt-3 border-t border-border/40">
-        <Button
-          variant="edit"
-          size="sm"
+        <ActionButton
+          label={t('edit', 'Edit')}
+          intent="primary"
+          className="flex-auto"
           onPress={() => onEdit(item)}
-          className="flex-auto flex-row items-center justify-center gap-1.5 px-3"
           accessibilityLabel={`Edit ${item.name}`}
-        >
-          <Edit2 size={14} className="text-success" />
-          <Text>{t('edit', 'Edit')}</Text>
-        </Button>
-
-        <Button
-          variant={isActive ? 'warning' : 'info'}
-          size="sm"
+        />
+        <ActionButton
+          label={isActive ? t('deactivate', 'Deactivate') : t('activate', 'Activate')}
+          intent={isActive ? 'neutral' : 'success'}
+          className="flex-auto"
           onPress={() => onToggleStatus(item)}
-          className="flex-auto flex-row items-center justify-center gap-1.5 px-3"
           accessibilityLabel={isActive ? `Deactivate ${item.name}` : `Activate ${item.name}`}
-        >
-          <Power size={14} className={isActive ? 'text-warning' : 'text-info'} />
-          <Text>{isActive ? t('deactivate', 'Deactivate') : t('activate', 'Activate')}</Text>
-        </Button>
-
-        <Button
-          variant="destructive-outline"
-          size="sm"
+        />
+        <ActionButton
+          label={t('delete', 'Delete')}
+          intent="danger"
+          className="flex-auto"
           onPress={() => onDelete(item)}
-          className="flex-auto flex-row items-center justify-center gap-1.5 px-3"
           accessibilityLabel={`Delete ${item.name}`}
-        >
-          <Trash2 size={14} className="text-danger" />
-          <Text>{t('delete', 'Delete')}</Text>
-        </Button>
+        />
       </View>
     </View>
   );

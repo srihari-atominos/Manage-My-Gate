@@ -156,6 +156,11 @@ module.exports = {
         'control-sm': '40px',
         control: '48px',
         'control-lg': '54px',
+        '0.2': '0.05rem',
+        '4.5': '1.125rem',
+        '7.5': '1.875rem',
+        '9.5': '2.375rem',
+        '18': '4.5rem',
       },
       transitionDuration: {
         instant: '90ms',

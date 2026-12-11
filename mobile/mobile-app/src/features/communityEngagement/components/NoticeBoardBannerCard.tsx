@@ -37,6 +37,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
         onPress={handlePress}
         disabled={!onExplorePress}
         accessibilityRole="button"
+        accessibilityLabel={t('banner_notices_title', 'Notice Board & Polls')}
         style={{ width: cardWidth, alignSelf: 'center' }}
       >
         <View
@@ -63,7 +64,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
             accessibilityLabel="Resident Notices Feed"
           >
             <Megaphone size={16} color={colors.danger} />
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Notices</Text>
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>{t('notices', 'Notices')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/community-engagement' as any)}
@@ -72,7 +73,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
             accessibilityLabel="Live Polls & Votes"
           >
             <Vote size={16} color={colors.primary} />
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Polls</Text>
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>{t('polls', 'Polls')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/community-engagement/create' as any)}
@@ -81,7 +82,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
             accessibilityLabel="Publish Broadcast"
           >
             <PlusCircle size={16} color={colors.success} />
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Broadcast</Text>
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>{t('broadcast', 'Broadcast')}</Text>
           </TouchableOpacity>
         </View>
       )}

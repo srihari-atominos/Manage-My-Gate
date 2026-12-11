@@ -89,6 +89,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
       <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Staff / Worker Name"
+          required
           placeholder="e.g. Sunita Devi, Ramesh Plumber"
           leftIcon={<User size={18} className="text-muted-foreground" />}
           value={data.staffName}

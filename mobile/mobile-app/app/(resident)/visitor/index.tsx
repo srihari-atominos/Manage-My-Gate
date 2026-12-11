@@ -202,6 +202,8 @@ export default function VisitorDashboardScreen() {
                 icon={ShieldCheck}
                 title={t('no_recent_visitor_activity', 'No Active Visitor Passes')}
                 description={t('no_recent_visitor_sub', 'Create a new pass to pre-approve visitor entry at the gate.')}
+                actionLabel={t('create_visitor_pass', 'Create a pass')}
+                onAction={() => setInviteSheetOpen(true)}
               />
             ) : (
               <View className={isTablet ? 'flex-row flex-wrap gap-3' : 'gap-3'}>

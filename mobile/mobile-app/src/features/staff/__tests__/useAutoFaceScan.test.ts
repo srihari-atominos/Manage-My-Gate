@@ -2,6 +2,7 @@ import { renderHook, act } from '@testing-library/react-native';
 import {
   useAutoFaceScan,
   AUTO_SCAN_INTERVAL_MS,
+  CHALLENGE_SCAN_INTERVAL_MS,
   MAX_AUTO_SCAN_ATTEMPTS,
 } from '../hooks/useAutoFaceScan';
 
@@ -366,5 +367,83 @@ describe('useAutoFaceScan', () => {
     await tick();
 
     expect(captureFrame).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the head-turn prompt, scans faster, and releases only the confirmed match', async () => {
+    const captureFrame = jest.fn().mockResolvedValue(mockPhoto);
+    const challenge = { token: 'FCHAL:x', direction: 'LEFT' };
+    const probeIdentify = jest
+      .fn()
+      .mockResolvedValueOnce({ ok: true, result: { matched: false, reason: 'LIVENESS_CHALLENGE', challenge } })
+      .mockResolvedValueOnce({ ok: true, result: { matched: false, reason: 'TURN_MORE', challenge } })
+      .mockResolvedValueOnce({ ok: true, result: { matched: false, reason: 'TURN_MORE', challenge } })
+      .mockResolvedValueOnce({
+        ok: true,
+        result: { matched: true, livenessPassed: true, kind: 'STAFF', technician: { _id: 't1', name: 'Ramesh' } },
+      });
+    const onResult = jest.fn();
+    const getChallengePrompt = (res: any) =>
+      res.reason === 'LIVENESS_CHALLENGE' || res.reason === 'TURN_MORE' ? `Turn ${res.challenge.direction}` : null;
+
+    const { result } = await renderHook(() =>
+      useAutoFaceScan({
+        visible: true,
+        cameraReady: true,
+        hasResult: false,
+        isBusy: false,
+        captureFrame,
+        probeIdentify,
+        onResult,
+        onFatalError: jest.fn(),
+        getChallengePrompt,
+        t,
+      })
+    );
+
+    await act(async () => {
+      jest.advanceTimersByTime(AUTO_SCAN_INTERVAL_MS);
+    });
+    expect(result.current.guidanceMessage).toBe('Turn LEFT');
+    expect(onResult).not.toHaveBeenCalled();
+
+    // Follow-up frames come at the faster challenge pace, and TURN_MORE never ends the scan.
+    for (let i = 0; i < 3; i += 1) {
+      await act(async () => {
+        jest.advanceTimersByTime(CHALLENGE_SCAN_INTERVAL_MS);
+      });
+    }
+    expect(probeIdentify).toHaveBeenCalledTimes(4);
+    expect(onResult).toHaveBeenCalledTimes(1);
+    expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ matched: true, livenessPassed: true }));
+  });
+
+  it('turns a spoof rejection into a calm hint and keeps scanning', async () => {
+    const captureFrame = jest.fn().mockResolvedValue(mockPhoto);
+    const probeIdentify = jest.fn().mockResolvedValue({
+      ok: false,
+      statusCode: 400,
+      errorCode: 'SPOOF_DETECTED',
+      message: 'This looks like a photo or a screen.',
+    });
+    const onFatalError = jest.fn();
+    const { result } = await renderHook(() =>
+      useAutoFaceScan({
+        visible: true,
+        cameraReady: true,
+        hasResult: false,
+        isBusy: false,
+        captureFrame,
+        probeIdentify,
+        onResult: jest.fn(),
+        onFatalError,
+        t,
+      })
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(AUTO_SCAN_INTERVAL_MS);
+    });
+    expect(result.current.guidanceMessage).toBe('Real face only. Photos and screens are not accepted');
+    expect(result.current.autoScanEnabled).toBe(true);
+    expect(onFatalError).not.toHaveBeenCalled();
   });
 });

@@ -54,6 +54,7 @@ const WavingHand: React.FC = () => {
       3, // wave a few times, then rest: an endless loop keeps the UI thread busy on every tab
       false
     );
+    return () => cancelAnimation(rotation);
   }, [rotation, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTheme } from '@/lib/theme';
-import { View, ScrollView, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/common/Button';
@@ -79,7 +79,7 @@ export const EditConnectionModal: React.FC<EditConnectionModalProps> = ({
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Edit Connection">
-      <ScrollView className="max-h-[520px]" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <View>
         <View className="gap-4 pb-6">
           {(error || validationError) && (
             <View className="bg-destructive/10 p-3 rounded-xl border border-destructive/20 mb-1">
@@ -138,7 +138,7 @@ export const EditConnectionModal: React.FC<EditConnectionModalProps> = ({
             </Button>
           </View>
         </View>
-      </ScrollView>
+      </View>
     </BottomSheet>
   );
 };

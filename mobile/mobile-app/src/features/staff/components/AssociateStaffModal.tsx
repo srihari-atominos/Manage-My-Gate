@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
@@ -178,11 +178,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
       onClose={onClose}
       title="Associate Staff to Unit"
     >
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerClassName="p-4 pb-8"
-        keyboardShouldPersistTaps="handled"
-      >
+      <View className="p-4 pb-8">
         <ResponsiveContainer size="form" noGutter>
         {serverError && (
           <View
@@ -329,7 +325,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
         {conflictWarning ? (
           <View accessibilityRole="alert" className="mb-4 rounded-xl border border-warning/20 bg-warning-soft p-3">
             <Text className="text-xs font-bold text-warning">
-              ⚠️ Schedule Conflict Detected
+              Schedule Conflict Detected
             </Text>
             <Text className="mt-1 text-xs font-medium text-foreground">
               {conflictWarning}
@@ -371,7 +367,7 @@ export const AssociateStaffModal: React.FC<AssociateStaffModalProps> = ({
           </Button>
         </View>
         </ResponsiveContainer>
-      </ScrollView>
+      </View>
     </BottomSheet>
   );
 };

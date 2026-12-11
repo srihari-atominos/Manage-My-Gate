@@ -187,7 +187,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
         {checkedRoles.length === 0 && (
           <View className="mt-1 flex-row items-center justify-between gap-3">
             <Text accessibilityRole="alert" className="min-w-0 flex-1 text-xs font-semibold text-danger">
-              ⚠️ Please select at least one resident role.
+              Please select at least one resident role.
             </Text>
             <TouchableOpacity
               className="min-h-[44px] justify-center"
@@ -383,7 +383,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
 
           {/* List Rows */}
           <View className="max-h-64 overflow-hidden rounded-xl bg-muted">
-            <ScrollView nestedScrollEnabled showsVerticalScrollIndicator>
+            <ScrollView nestedScrollEnabled showsVerticalScrollIndicator keyboardShouldPersistTaps="handled">
               {scopeRows.length === 0 ? (
                 <View className="items-center p-4">
                   <Text className="text-xs font-medium text-muted-foreground">

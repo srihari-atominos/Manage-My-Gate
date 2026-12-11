@@ -23,10 +23,10 @@ import { PressableScale } from '../../lib/theme/motion';
 import { Icon } from './icon';
 import { Skeleton } from './Skeleton';
 import { ProgressLoader } from '../feedback/ProgressLoader';
-import { KeyboardAwareScrollView } from '../layout/KeyboardAwareScrollView';
+import { KeyboardAwareScrollView, KeyboardLiftContext } from '../layout/KeyboardAwareScrollView';
 import { cn } from '../../lib/utils';
 import { lazyComponent } from '../../src/utils/lazyComponent';
-import { BottomNavigationBar } from '../navigation/BottomNavigationBar';
+import { useBottomNavClaim } from '../navigation/GlobalBottomNav';
 import { useBottomNavScroll, YOUTUBE_PHYSICS } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
 import { AppBackground } from './AppBackground';
@@ -168,6 +168,9 @@ export function ScreenShell({
     !isAuthScreen &&
     !isSubFlowOrCreationScreen;
 
+  // The bar itself is shared and lives at the app root; this screen only says whether it wants it.
+  useBottomNavClaim(shouldShowBottomNav);
+
   const [showGlobalNavModal, setShowGlobalNavModal] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [showVillaModal, setShowVillaModal] = useState(false);
@@ -280,7 +283,7 @@ export function ScreenShell({
           >
             <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
               {/* Main Action & Title Row: Back button, Icon, Title and Action slot perfectly aligned */}
-              <View className="flex-row items-center justify-between gap-2 min-h-[44px]">
+              <View className="h-11 flex-row items-center justify-between gap-2">
                 <View className="flex-row items-center flex-1 min-w-0 me-1">
                   {showBackButton && (
                     <PressableScale
@@ -329,8 +332,9 @@ export function ScreenShell({
                 {(headerRight || showGlobalNavButton) ? (
                   <View className="flex-row items-center gap-2 shrink-0">
                     {headerRight ? (
+                      // Fixed height: a taller action (e.g. "My Bookings") must not push the title down.
                       <View
-                        className="flex-row items-center rounded-full p-0.5"
+                        className="h-11 flex-row items-center overflow-hidden rounded-full px-0.5"
                         style={{
                           backgroundColor: isDark ? 'rgba(255,138,36,0.14)' : 'rgba(255,138,36,0.10)',
                           borderWidth: 1,
@@ -439,6 +443,7 @@ Time: ${new Date().toISOString()}`
           </View>
         </KeyboardAwareScrollView>
       ) : (
+        <KeyboardLiftContext.Provider value>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={0}
@@ -448,6 +453,7 @@ Time: ${new Date().toISOString()}`
             {children}
           </View>
         </KeyboardAvoidingView>
+        </KeyboardLiftContext.Provider>
       )}
 
       </Animated.View>
@@ -478,8 +484,6 @@ Time: ${new Date().toISOString()}`
         />
       )}
 
-      {/* Down Bar Navigation */}
-      {shouldShowBottomNav && <BottomNavigationBar />}
     </View>
   );
 }

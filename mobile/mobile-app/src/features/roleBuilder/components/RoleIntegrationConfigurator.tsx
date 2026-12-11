@@ -1,7 +1,7 @@
 import React from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { View, TouchableOpacity, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Button } from '../../../../components/ui/button';
 import { Icon } from '../../../../components/ui/icon';
 import { Plug } from 'lucide-react-native';
 import {
@@ -175,12 +175,8 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
 
       {/* Action Bar */}
       <View className="flex-row items-center justify-end gap-2">
-        <Button variant="outline" size="sm" onPress={onClose}>
-          Cancel
-        </Button>
-        <Button variant="default" size="sm" onPress={handleApply}>
-          Apply
-        </Button>
+        <ActionButton label="Cancel" intent="neutral" onPress={onClose} />
+        <ActionButton label="Apply" intent="primary" onPress={handleApply} />
       </View>
     </View>
   );

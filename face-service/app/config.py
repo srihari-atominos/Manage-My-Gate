@@ -29,6 +29,15 @@ class Settings:
         str(DEFAULT_MODELS_DIR / "face_recognition_sface_2021dec.onnx"),
     )
 
+    # Passive liveness (anti-spoofing) model: MiniFASNetV2, 80x80 input, crop scale 2.7.
+    antispoof_model_path: str = os.getenv(
+        "ANTISPOOF_MODEL_PATH",
+        str(DEFAULT_MODELS_DIR / "minifasnet_v2.onnx"),
+    )
+    antispoof_crop_scale: float = float(os.getenv("ANTISPOOF_CROP_SCALE", "2.7"))
+    # Minimum "real face" probability for a frame to count as a live person.
+    liveness_threshold: float = float(os.getenv("LIVENESS_THRESHOLD", "0.75"))
+
     # Image & quality thresholds
     max_image_bytes: int = int(os.getenv("MAX_IMAGE_BYTES", str(2 * 1024 * 1024)))
     max_image_dim: int = int(os.getenv("MAX_IMAGE_DIM", "1600"))

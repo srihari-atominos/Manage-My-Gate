@@ -23,7 +23,6 @@ import { StaffAttendanceFilterSheet } from '../components/StaffAttendanceFilterS
 import { StaffMember, staffService } from '../services/staffService';
 import {
   ShieldAlert,
-  RotateCw,
   CalendarClock,
   FileDown,
   Filter,
@@ -31,7 +30,6 @@ import {
   FileText,
 } from 'lucide-react-native';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
-import { SpinIcon } from '@/components/ui/SpinIcon';
 
 export const StaffAttendanceScreen: React.FC = () => {
   const router = useRouter();
@@ -231,18 +229,6 @@ export const StaffAttendanceScreen: React.FC = () => {
     <ScreenShell
       title="Staff Attendance"
       subtitle="Gate Attendance & Reports"
-      headerRight={
-        <Button
-          size="icon"
-          variant="ghost"
-          className="rounded-full"
-          onPress={handleRefresh}
-          disabled={isAttendanceLoading}
-          accessibilityLabel="Refresh attendance"
-        >
-          <SpinIcon as={RotateCw} spinning={!!isAttendanceLoading} size={18} className="text-foreground" />
-        </Button>
-      }
     >
       {/* Attendance Summary Metrics */}
       <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">

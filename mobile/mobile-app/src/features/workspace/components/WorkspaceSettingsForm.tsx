@@ -1,9 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Alert } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { Button } from '@/components/common/Button';
+import { SubmitStatusButton, type SubmitStatus } from '@/components/ui/SubmitStatusButton';
+import { SuccessToast } from '@/components/feedback/SuccessToast';
+import { brand } from '@/lib/theme';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Text } from '@/components/ui/text';
@@ -71,13 +73,22 @@ export const WorkspaceSettingsForm = () => {
     }
   }, [settings, reset]);
 
+  const [saveStatus, setSaveStatus] = useState<SubmitStatus>('idle');
+  const [savedToast, setSavedToast] = useState<string | null>(null);
+
   const onSubmit = async (data: WorkspaceFormValues) => {
+    setSaveStatus('loading');
+    setSavedToast(null);
     try {
       await saveWorkspaceDetails('current', data).unwrap();
       if (data.countryCode) setDefaultPhoneCountry(data.countryCode);
-      Alert.alert('Success', 'Workspace settings updated successfully');
+      // Button morphs into a green tick, then settles back; the toast confirms the save.
+      setSaveStatus('success');
+      setSavedToast('Saved successfully');
+      setTimeout(() => setSaveStatus('idle'), 1600);
     } catch (err: any) {
-      Alert.alert('Error', err || 'Failed to save settings');
+      setSaveStatus('idle');
+      Alert.alert('Error', typeof err === 'string' ? err : 'Failed to save settings');
     }
   };
 
@@ -192,14 +203,18 @@ export const WorkspaceSettingsForm = () => {
         )}
       />
 
-      <View className="mt-4">
-        <Button
+      <View className="mt-4 gap-3">
+        {savedToast ? <SuccessToast message={savedToast} onDismiss={() => setSavedToast(null)} /> : null}
+        <SubmitStatusButton
+          status={saveStatus}
+          label="Save Changes"
+          loadingLabel="Saving…"
+          successLabel="Saved"
           onPress={() => handleSubmit(onSubmit)()}
-          loading={saving}
           disabled={loading || saving}
-        >
-          Save Changes
-        </Button>
+          color={brand.orange}
+          textColor={brand.navy}
+        />
       </View>
     </View>
   );

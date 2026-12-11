@@ -1,4 +1,3 @@
-import { ComplaintProgressBar } from './ComplaintProgressBar';
 import React, { useState } from 'react';
 import { View, ScrollView, Image, TouchableOpacity, Modal, Alert, Linking } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -14,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cn } from '@/lib/utils';
 import { AssignTechnicianSheet } from './AssignTechnicianSheet';
 import { PriorityTag } from './PriorityTag';
+import { ComplaintProgressBar } from './ComplaintProgressBar';
 import { useComplaints } from '../hooks/useComplaints';
 import { Complaint } from '../types';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
@@ -375,6 +375,8 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
               <PriorityTag priority={complaint.priority} />
             </View>
 
+            <ComplaintProgressBar complaint={complaint} />
+
             <View>
               <Text
                 accessibilityRole="header"
@@ -409,7 +411,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
 
               {complaint.residentMobile ? (
                 <Text className="mt-0.5 text-2xs font-medium text-muted-foreground text-start">
-                  📞 {complaint.residentMobile}
+                  {complaint.residentMobile}
                 </Text>
               ) : null}
             </View>
@@ -496,7 +498,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                   Photo Evidence ({complaint.attachments.length})
                 </Text>
               </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row py-1">
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row py-1" keyboardShouldPersistTaps="handled">
                 {complaint.attachments.map((imgUrl, idx) => (
                   <TouchableOpacity
                     key={idx}
@@ -730,7 +732,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                       className="min-h-touch items-center justify-center"
                     >
                       <Text className="text-center text-xs font-bold text-warning">
-                        ★ Rate the service (optional)
+                        Rate the service (optional)
                       </Text>
                     </TouchableOpacity>
                   )}

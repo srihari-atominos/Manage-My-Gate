@@ -10,6 +10,12 @@ import visitorLogService from '../visitorLog/visitorLog.service.js';
 import { assertValidPhoto } from '../../utils/staffPhoto.utils.js';
 import { signVisitorFaceToken } from '../../utils/visitorFaceToken.utils.js';
 import { readSimilaritySetting } from '../../utils/faceThreshold.utils.js';
+import {
+  issueLivenessChallenge,
+  verifyLivenessChallenge,
+  headTurnSatisfied,
+  livenessConfig,
+} from '../../utils/faceLivenessChallenge.utils.js';
 import HttpError from '../../utils/httpError.utils.js';
 import logger from '../../utils/logger.utils.js';
 
@@ -205,7 +211,7 @@ class VisitorFaceProfileService {
       };
     }
 
-    const probe = await faceServiceClient.extractEmbedding(file.buffer, file.originalname, requestId);
+    const probe = await faceServiceClient.extractEmbedding(file.buffer, file.originalname, requestId, { liveness: true }); // live gate photo: reject photos and screens
     const vectors = profile.encryptedEmbeddings.map((enc) => decryptEmbedding(enc));
     const blacklistWarning = await blacklistService.findFaceWarning(orgId, probe.embedding);
 
@@ -364,11 +370,58 @@ class VisitorFaceProfileService {
    * Unified Gate Face Scan: extracts one embedding and matches against both
    * active Visitor Passes and active Staff profiles in parallel.
    */
-  async gateIdentifyFace({ orgId, file, guardId, requestId = '' }) {
+  /**
+   * Gate face scan with two liveness layers:
+   * 1. Every frame goes through the face service's anti-spoofing model (rejects photos and screens).
+   * 2. The first match is not returned. The person is asked to turn their head to a random side, and
+   *    only a later frame that shows the turn and still matches the same person releases the result.
+   */
+  async gateIdentifyFace({ orgId, file, guardId, requestId = '', challengeToken = '' }) {
     if (!orgId) throw new HttpError(400, 'Organization ID is required.');
     assertValidPhoto(file);
 
-    const probe = await faceServiceClient.extractEmbedding(file.buffer, file.originalname, requestId);
+    const probe = await faceServiceClient.extractEmbedding(file.buffer, file.originalname, requestId, {
+      liveness: true,
+    });
+    if (!probe?.liveness?.checked) {
+      logger.warn('[GateFace] Anti-spoofing model not loaded; gate scan ran without the photo check', { requestId });
+    }
+
+    const result = await this._identifyProbe({ orgId, probe, guardId, requestId });
+    if (!result.matched || !livenessConfig().enabled) return result;
+
+    const kind = result.kind === 'STAFF' ? 'STAFF' : 'VISITOR';
+    const targetId = String(kind === 'STAFF' ? result.technician?._id : result.passSummary?._id);
+
+    if (!challengeToken) {
+      const challenge = issueLivenessChallenge({ orgId, guardId, kind, targetId, baseYaw: probe.yaw });
+      return {
+        matched: false,
+        ambiguous: false,
+        reason: 'LIVENESS_CHALLENGE',
+        challenge,
+        blacklistWarning: result.blacklistWarning,
+      };
+    }
+
+    const pending = verifyLivenessChallenge(challengeToken, { orgId, guardId });
+    if (pending.kind !== kind || pending.targetId !== targetId) {
+      // A different face showed up mid-check: start over.
+      return { matched: false, ambiguous: false, reason: 'LIVENESS_RETRY', blacklistWarning: result.blacklistWarning };
+    }
+    if (!headTurnSatisfied({ direction: pending.direction, baseYaw: pending.baseYaw, yaw: probe.yaw })) {
+      return {
+        matched: false,
+        ambiguous: false,
+        reason: 'TURN_MORE',
+        challenge: { token: String(challengeToken), direction: pending.direction },
+        blacklistWarning: result.blacklistWarning,
+      };
+    }
+    return { ...result, livenessPassed: true };
+  }
+
+  async _identifyProbe({ orgId, probe, guardId, requestId }) {
     const blacklistWarning = await blacklistService.findFaceWarning(orgId, probe.embedding);
     const withWarning = (res) => ({ ...res, blacklistWarning });
     const [visitorRes, staffRes] = await Promise.all([

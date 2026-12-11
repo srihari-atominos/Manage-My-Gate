@@ -126,8 +126,9 @@ export function AdminComplaintManagementScreen() {
 
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: 132 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}
+          keyboardShouldPersistTaps="handled"
         >
           {/* CANONICAL SEARCH FILTER BAR WITH FILTER DRAWER TRIGGER */}
           <EnterView index={0} className="px-4 tablet:px-6 pt-3 pb-1">

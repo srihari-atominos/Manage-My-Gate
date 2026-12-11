@@ -1,10 +1,9 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { ActionButton } from '@/components/ui/ActionButton';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import {
-  Trash2,
   Lock,
-  Edit2,
   Mail,
   Smartphone,
   Bot,
@@ -15,7 +14,8 @@ import {
   MessageSquare,
   Send,
   Mic,
-  Plug, ChevronRight
+  Plug,
+  ChevronRight,
 } from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { StatusVariant } from '@/components/ui/StatusBadge';
@@ -97,28 +97,10 @@ export const ConnectionCard: React.FC<ConnectionCardProps> = ({
         {/* Action Button Row */}
         <View className="flex-row items-center gap-2">
           {onEdit && (
-            <TouchableOpacity
-              onPress={() => onEdit(connection)}
-              activeOpacity={0.7}
-              hitSlop={6}
-              className="h-9 w-9 items-center justify-center rounded-full bg-muted"
-              accessibilityRole="button"
-              accessibilityLabel="Edit Connection Label"
-            >
-              <Icon as={Edit2} size={16} className="text-foreground" />
-            </TouchableOpacity>
+            <ActionButton label="Edit" intent="primary" onPress={() => onEdit(connection)} accessibilityLabel="Edit connection label" />
           )}
 
-          <TouchableOpacity
-            onPress={() => onDisconnect(connection)}
-            activeOpacity={0.7}
-            hitSlop={6}
-            className="h-9 w-9 items-center justify-center rounded-full bg-danger-soft"
-            accessibilityRole="button"
-            accessibilityLabel="Disconnect Integration"
-          >
-            <Icon as={Trash2} size={16} className="text-danger" />
-          </TouchableOpacity>
+          <ActionButton label="Disconnect" intent="danger" onPress={() => onDisconnect(connection)} accessibilityLabel="Disconnect integration" />
         </View>
       </View>
     </ListCard>

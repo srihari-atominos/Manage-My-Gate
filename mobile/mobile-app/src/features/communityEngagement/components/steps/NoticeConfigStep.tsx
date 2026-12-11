@@ -70,7 +70,6 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
       <ResponsiveContainer size="form" className="gap-5 py-4">

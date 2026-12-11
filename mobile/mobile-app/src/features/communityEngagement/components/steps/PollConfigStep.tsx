@@ -69,11 +69,11 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
 
   return (
     <KeyboardAwareScrollView
+      extraScrollHeight={80}
       className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
       <ResponsiveContainer size="form" className="gap-5 py-4">

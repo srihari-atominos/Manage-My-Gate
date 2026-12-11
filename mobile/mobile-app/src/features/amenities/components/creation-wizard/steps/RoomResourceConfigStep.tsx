@@ -140,6 +140,16 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
                 </Text>
               </View>
 
+              <View className="w-20">
+                <TextInput
+                  placeholder="Seats"
+                  keyboardType="numeric"
+                  value={room.capacity > 0 ? String(room.capacity) : ''}
+                  onChangeText={(text) => handleUpdateRoomCapacity(room.id, text)}
+                  accessibilityLabel={`Seats for ${room.name}`}
+                />
+              </View>
+
               {subRooms.length > 1 && (
                 <TouchableOpacity
                   onPress={() => handleRemoveRoom(room.id)}
@@ -187,7 +197,7 @@ export const RoomResourceConfigStep: React.FC<RoomResourceConfigStepProps> = ({
           <Button
             variant="outline"
             onPress={handleAddRoom}
-            disabled={!newRoomName.trim()}
+            disabled={!canAddRoom}
             className="flex-row items-center justify-center gap-2"
           >
             <Plus size={16} className="text-foreground" />

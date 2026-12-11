@@ -16,8 +16,8 @@ export const GuardQRScannerModal: React.FC<GuardQRScannerModalProps> = ({
   visible,
   onClose,
   onScanCode,
-  title = 'Guard Gate QR Scanner',
-  instruction = 'Align Visitor QR Code inside Frame',
+  title = 'Scan Visitor Pass',
+  instruction = 'Hold the pass inside the frame',
   ...props
 }) => {
   return (

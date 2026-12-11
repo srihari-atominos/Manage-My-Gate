@@ -5,6 +5,7 @@ import { CommunityNote } from '../types/communityNoteTypes';
 import { formatExpirationCountdown } from '../hooks/useCommunityNote';
 import { MessageSquareCode } from 'lucide-react-native';
 import { useTheme } from '@/lib/theme';
+import { NoteIcon } from './NoteIcon';
 
 export interface DirectoryPulseNoteProps {
   note: CommunityNote;
@@ -35,9 +36,16 @@ export const DirectoryPulseNote = ({
           </Text>
         )}
       </View>
-      <Text className="text-sm font-semibold leading-snug text-foreground">
-        {note.emoji ? `${note.emoji} ` : ''}{note.text}
-      </Text>
+      <View className="flex-row items-start gap-1.5">
+        {note.emoji ? (
+          <View className="mt-0.5">
+            <NoteIcon name={note.emoji} color={colors.primary} />
+          </View>
+        ) : null}
+        <Text className="min-w-0 flex-1 text-sm font-semibold leading-snug text-foreground">
+          {note.text}
+        </Text>
+      </View>
     </View>
   );
 };

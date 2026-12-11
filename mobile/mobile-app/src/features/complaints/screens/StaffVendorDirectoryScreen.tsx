@@ -207,8 +207,9 @@ export function StaffVendorDirectoryScreen() {
 
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 60 }}
+          contentContainerStyle={{ paddingBottom: 132 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}
+          keyboardShouldPersistTaps="handled"
         >
           {/* TOP SEARCH BAR & CANONICAL TYPE FILTER PILLS */}
           <EnterView index={0} className="px-4 tablet:px-6 pt-3 pb-1">
@@ -233,6 +234,7 @@ export function StaffVendorDirectoryScreen() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
               contentContainerClassName="gap-2 px-4 tablet:px-6 py-1"
             >
               {departmentTabs.map((dept, index) => {

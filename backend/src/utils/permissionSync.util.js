@@ -75,14 +75,19 @@ export const syncPermissions = async () => {
       }
     }
 
-    // 5. Map all system permissions to Platform Super Admin role (only if it has no permissions, preserving custom edits)
+    // 5. Platform Super Admin always holds every system permission, including
+    //    permissions added in later releases, so the role builder shows all ON.
     const existingPerms = await rolePermissionService.getPermissionsByRoleId(superAdminRole._id, superAdminRole.orgId);
-    if (existingPerms.length === 0) {
-      const permissionIds = upsertedPermissions.map((p) => p._id.toString());
-      await rolePermissionService.updateRolePermissions(superAdminRole._id.toString(), permissionIds);
-      logger.info('Mapped all system permissions to the "Platform Super Admin" role (first time setup or failsafe).');
+    const allPermissionIds = upsertedPermissions.map((p) => p._id.toString());
+    const heldIds = new Set(
+      (existingPerms || []).map((p) => String(p?.permissionId?._id || p?.permissionId || p?._id || p))
+    );
+    const missing = allPermissionIds.filter((id) => !heldIds.has(id));
+    if (missing.length > 0) {
+      await rolePermissionService.updateRolePermissions(superAdminRole._id.toString(), allPermissionIds);
+      logger.info(`Granted ${missing.length} missing permission(s) to the "Platform Super Admin" role (all permissions ON).`);
     } else {
-      logger.info('Platform Super Admin role already has custom permissions. Skipping auto-sync to preserve user edits.');
+      logger.info('Platform Super Admin role already holds every system permission.');
     }
 
     // 6. Bootstrap default Super Admin user using env credentials
@@ -213,6 +218,27 @@ export const syncPermissions = async () => {
           await RolePermissionModel.create({ roleId: role._id, permissionId: sp._id });
           rolePermissionService.cache.delete(role._id.toString());
           logger.info(`Backfilled "${sp.name}" to Community Admin role (${role._id}).`);
+        }
+      }
+    }
+
+    // 6.5b Self-healing: every community gets the default "Family Member" role.
+    // Communities created before it was added to the defaults never received it.
+    // Its baseline permissions are seeded by step 6.5c below.
+    const communityOrgIds = await RoleModel.distinct('orgId', { name: 'Resident Owner', orgId: { $ne: null } });
+    for (const orgId of communityOrgIds) {
+      const hasFamily = await RoleModel.exists({ orgId, name: 'Family Member' });
+      if (!hasFamily) {
+        try {
+          await roleService.createRole({
+            name: 'Family Member',
+            description: 'Family member of a resident.',
+            orgId,
+            isTenantRole: true,
+          });
+          logger.info(`Self-healed missing default "Family Member" role for community ${orgId}.`);
+        } catch (err) {
+          logger.warn(`Could not create default "Family Member" role for community ${orgId}: ${err.message}`);
         }
       }
     }

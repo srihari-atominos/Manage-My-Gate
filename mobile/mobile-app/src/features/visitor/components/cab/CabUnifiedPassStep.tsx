@@ -10,9 +10,8 @@ import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScroll
 import { MOCK_CAB_PROVIDERS, MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { CabVehicleData } from './CabVehicleStep';
 import { CabScheduleData, TimeSlotWindow } from './CabScheduleStep';
-import { Car, Bike, Check, Clock, Calendar, ShieldCheck, Zap } from 'lucide-react-native';
+import { Car, Bike, Check, Calendar, Zap } from 'lucide-react-native';
 import { DatePicker } from '@/components/common/DatePicker';
-import { TimePicker } from '@/components/common/TimePicker';
 import { toLocalDateKey } from '../../utils/localDate';
 import { useTranslation } from '@/src/utils/i18n';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
@@ -29,31 +28,6 @@ export interface CabUnifiedPassStepProps {
   scheduleData: CabScheduleData;
   onScheduleChange: (data: CabScheduleData) => void;
 }
-
-const CAB_ARRIVAL_PRESETS = [
-  { id: 'IMMEDIATE', label: 'Arriving Now', subtitle: 'Next 15 mins' },
-  { id: 'FULL_DAY', label: 'Full Day', subtitle: 'All-day pass' },
-  { id: 'CUSTOM', label: 'Custom Timing', subtitle: 'Pick date & hours' },
-];
-
-const formatTimeToAmPm = (d: Date): string => {
-  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-};
-
-const parseTimeToDate = (timeStr?: string, baseDateKey?: string): Date => {
-  const d = baseDateKey ? new Date(baseDateKey + 'T00:00:00') : new Date();
-  if (!timeStr) return d;
-  const match = timeStr.match(/(\d+):(\d+)\s*(AM|PM)?/i);
-  if (match) {
-    let hours = parseInt(match[1], 10);
-    const minutes = parseInt(match[2], 10);
-    const ampm = match[3]?.toUpperCase();
-    if (ampm === 'PM' && hours < 12) hours += 12;
-    if (ampm === 'AM' && hours === 12) hours = 0;
-    d.setHours(hours, minutes, 0, 0);
-  }
-  return d;
-};
 
 export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
   selectedProvider,
@@ -176,6 +150,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
           <View className="mt-1">
             <TextInput
               label={t('custom_provider_name', 'Specify Taxi / Transport Service')}
+              required
               value={customProviderName}
               onChangeText={onCustomProviderChange}
               placeholder="e.g. City Taxi, FastTrack, Airport Shuttle"
@@ -263,7 +238,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
       <View className="bg-card border border-border/60 rounded-2xl p-4 gap-3. shadow-xs5 shadow-xs">
         <View className="flex-row items-center justify-between mb-1">
           <Text className="text-sm font-bold text-foreground">
-            {t('arrival_window', '3. Arrival Timing')}
+            {t('visit_date_label', '3. Visit Date')}
           </Text>
           {/* Usage Type Switcher */}
           <View className="flex-row bg-muted rounded-xl p-0.5 border border-border">
@@ -302,75 +277,85 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
           </View>
         </View>
 
-        {usageType === 'ONE_TIME' ? (
-          <View className="gap-2">
-            <View className="flex-row flex-wrap gap-2 justify-between">
-              {CAB_ARRIVAL_PRESETS.map((preset) => {
-                const isSelected = arrivalWindow === preset.id;
-                return (
-                  <PressableScale
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isSelected }}
-                    key={preset.id}
-                    onPress={() => onScheduleChange({ ...scheduleData, arrivalWindow: preset.id as any })}
-                    className={`w-[31.5%] min-h-[70px] py-3 px-1 rounded-xl border items-center justify-center gap-1 ${
-                      isSelected
-                        ? 'bg-primary/10 border-primary'
-                        : 'bg-muted/20 border-border active:bg-muted/40'
-                    }`}
-                  >
-                    <Clock size={15} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
-                    <Text
-                      numberOfLines={2}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.85}
-                      className={`text-2xs font-semibold text-center leading-tight ${
-                        isSelected ? 'text-primary-ink font-bold' : 'text-foreground'
+        {usageType === 'ONE_TIME' ? (() => {
+          const todayKey = toLocalDateKey(new Date());
+          const tomorrowKey = toLocalDateKey(new Date(Date.now() + 86400000));
+          const activeDate = scheduleData.customVisitDate || todayKey;
+          const activePreset =
+            arrivalWindow === 'CUSTOM' && activeDate !== todayKey && activeDate !== tomorrowKey
+              ? 'PICK_DATE'
+              : activeDate === tomorrowKey
+              ? 'TOMORROW'
+              : arrivalWindow === 'CUSTOM'
+              ? 'PICK_DATE'
+              : 'TODAY';
+
+          return (
+            <View className="gap-3">
+              <View className="flex-row flex-wrap gap-2">
+                {[
+                  { id: 'TODAY', label: t('today', 'Today'), subtitle: t('valid_all_day', 'Valid all day'), dateKey: todayKey, win: 'FULL_DAY' },
+                  { id: 'TOMORROW', label: t('tomorrow', 'Tomorrow'), subtitle: t('valid_all_day', 'Valid all day'), dateKey: tomorrowKey, win: 'FULL_DAY' },
+                  { id: 'PICK_DATE', label: t('pick_date', 'Pick Date'), subtitle: t('calendar', 'Calendar'), dateKey: activeDate, win: 'CUSTOM' },
+                ].map((preset) => {
+                  const isSelected = activePreset === preset.id;
+                  return (
+                    <PressableScale
+                      accessibilityRole="button"
+                      key={preset.id}
+                      onPress={() =>
+                        onScheduleChange({
+                          ...scheduleData,
+                          arrivalWindow: preset.win as any,
+                          customVisitDate: preset.dateKey,
+                        })
+                      }
+                      className={`flex-1 min-w-[92px] min-h-[68px] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
+                        isSelected
+                          ? 'bg-primary/10 border-primary'
+                          : 'bg-muted/20 border-border active:bg-muted/40'
                       }`}
                     >
-                      {preset.label}
-                    </Text>
-                    <Text
-                      numberOfLines={1}
-                      variant="muted"
-                      className="text-2xs text-center"
-                    >
-                      {preset.subtitle}
-                    </Text>
-                  </PressableScale>
-                );
-              })}
-            </View>
-
-            {arrivalWindow === 'CUSTOM' ? (
-              <View className="mt-3 p-4 bg-muted/40 border border-border rounded-xl gap-3">
-                <Text className="text-xs font-semibold text-foreground">Custom Arrival Window</Text>
-                <DatePicker
-                  label="Visit Date"
-                  value={scheduleData.customVisitDate ? new Date(scheduleData.customVisitDate + 'T00:00:00') : new Date()}
-                  onChange={(date) => onScheduleChange({ ...scheduleData, customVisitDate: toLocalDateKey(date) })}
-                  minDate={new Date()}
-                />
-                <View className="flex-row gap-2">
-                  <View className="flex-1">
-                    <TimePicker
-                      label="Start Time"
-                      value={parseTimeToDate(scheduleData.customStartTime || '02:00 PM', scheduleData.customVisitDate)}
-                      onChange={(time) => onScheduleChange({ ...scheduleData, customStartTime: formatTimeToAmPm(time) })}
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <TimePicker
-                      label="End Time"
-                      value={parseTimeToDate(scheduleData.customEndTime || '06:00 PM', scheduleData.customVisitDate)}
-                      onChange={(time) => onScheduleChange({ ...scheduleData, customEndTime: formatTimeToAmPm(time) })}
-                    />
-                  </View>
-                </View>
+                      <Calendar size={15} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.85}
+                        className={`text-xs font-semibold text-center ${
+                          isSelected ? 'text-primary font-bold' : 'text-foreground'
+                        }`}
+                      >
+                        {preset.label}
+                      </Text>
+                      <Text
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.8}
+                        variant="muted"
+                        className="text-[10px] text-center"
+                      >
+                        {preset.subtitle}
+                      </Text>
+                    </PressableScale>
+                  );
+                })}
               </View>
-            ) : null}
-          </View>
-        ) : (
+
+              <DatePicker
+                label={t('selected_visit_date', 'Selected Visit Date')}
+                value={activeDate ? new Date(activeDate + 'T00:00:00') : new Date()}
+                onChange={(date) =>
+                  onScheduleChange({
+                    ...scheduleData,
+                    arrivalWindow: 'CUSTOM',
+                    customVisitDate: toLocalDateKey(date),
+                  })
+                }
+                minDate={new Date()}
+              />
+            </View>
+          );
+        })() : (
           /* Recurring Cab Commute */
           <View className="gap-3">
             <Text className="text-xs font-medium text-muted-foreground">
@@ -404,9 +389,9 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
             </View>
 
             <View className="p-3 bg-muted/30 border border-border rounded-xl flex-row items-center gap-2">
-              <Zap size={16} className="text-warning shrink-0" />
-              <Text className="text-2xs text-muted-foreground flex-1">
-                Cab pass will stay pre-approved during typical office commute hours (7:30 AM - 9:00 AM & 6:00 PM - 8:30 PM).
+              <Zap size={16} className="text-amber-500 shrink-0" />
+              <Text className="text-[11px] text-muted-foreground flex-1">
+                Cab pass stays valid all day on your selected commute days.
               </Text>
             </View>
           </View>

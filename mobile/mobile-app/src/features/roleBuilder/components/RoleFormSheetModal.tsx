@@ -138,6 +138,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
         {/* Role Name */}
           <TextInput
             label="Role Name"
+            required
             placeholder="e.g. Branch Manager"
             defaultValue={role?.name || ''}
             error={errors.name?.message}

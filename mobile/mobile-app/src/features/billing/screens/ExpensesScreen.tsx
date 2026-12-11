@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { Alert, ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSelector } from 'react-redux';
 import { useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
-import { Receipt, RotateCcw, Plus, CreditCard, ChevronRight, FileDown, FileSpreadsheet, FileText, X, CheckCircle2 } from 'lucide-react-native';
+import { Receipt, RotateCcw, ChevronRight, FileDown, FileSpreadsheet, FileText, X, CheckCircle2 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useTheme } from '@/lib/theme/useTheme';
 import Animated from 'react-native-reanimated';
@@ -352,32 +353,21 @@ export default function ExpensesScreen() {
 
         {/* Action Buttons Row */}
         <View className="flex-row gap-3">
-          <View className="min-w-0 flex-1">
-            <Button
-              leftIcon={Plus}
-              onPress={() =>
-                router.push('/(resident)/admin/billing/expenses/record' as any)
-              }
-              className="w-full shadow-xs px-3"
-              textClassName="text-xs font-bold leading-tight"
-            >
-              Record Expense
-            </Button>
-          </View>
+          <ActionButton
+            label="Record Expense"
+            intent="primary"
+            size="md"
+            fill
+            onPress={() => router.push('/(resident)/admin/billing/expenses/record' as any)}
+          />
           {canPayOnline ? (
-            <View className="min-w-0 flex-1">
-              <Button
-                variant="outline"
-                leftIcon={CreditCard}
-                onPress={() =>
-                  router.push('/(resident)/admin/billing/expenses/pay-online' as any)
-                }
-                className="w-full px-3"
-                textClassName="text-xs font-bold leading-tight"
-              >
-                Pay Online
-              </Button>
-            </View>
+            <ActionButton
+              label="Pay Online"
+              intent="neutral"
+              size="md"
+              fill
+              onPress={() => router.push('/(resident)/admin/billing/expenses/pay-online' as any)}
+            />
           ) : null}
         </View>
 
@@ -546,14 +536,11 @@ export default function ExpensesScreen() {
             description={
               totalActiveFilterCount > 0
                 ? 'Try adjusting your filters or search query to find expense records.'
-                : 'No community expenses recorded for this period. Tap Record Expense to track a new expense.'
+                : 'No community expenses recorded for this period. Use Record Expense above to track a new expense.'
             }
-            actionLabel={totalActiveFilterCount > 0 ? 'Reset All Filters' : 'Record Expense'}
-            onAction={
-              totalActiveFilterCount > 0
-                ? clearFilters
-                : () => router.push('/(resident)/admin/billing/expenses/record' as any)
-            }
+            // Recording an expense lives in the action row above; only offer a reset here.
+            actionLabel={totalActiveFilterCount > 0 ? 'Reset All Filters' : undefined}
+            onAction={totalActiveFilterCount > 0 ? clearFilters : undefined}
           />
         }
         renderItem={({ item, index }: any) => {

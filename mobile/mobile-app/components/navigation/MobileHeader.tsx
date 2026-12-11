@@ -3,11 +3,9 @@ import { View, Image, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { Bell, Home, Building2, ChevronDown, Sun, Moon, User } from 'lucide-react-native';
-import { VoiceAssistantModal } from '@/src/features/voiceAssistant';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
 import storage from '../../src/utils/storage';
-import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import { useSelector } from 'react-redux';
 import { useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -41,7 +39,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
   onNotificationPress,
   transparent,
 }) => {
-  const { user } = useAuth();
+  const user = useSelector((state: any) => state.auth?.user ?? null);
   const router = useRouter();
   const { t, translateText, language } = useTranslation();
   
@@ -229,11 +227,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
   // Small phones: drop the leading pill icons so unit and community names keep their room.
   const { isCompact } = useResponsive();
   const pillClass = cn(
-    'min-h-touch flex-row items-center gap-2 rounded-full bg-card shadow-sm',
+    'min-h-touch flex-row items-center gap-2 rounded-full border border-foreground bg-card shadow-sm',
     isCompact ? 'px-3' : 'px-3'
   );
   const iconButtonClass =
-    'size-10 items-center justify-center rounded-full bg-card shadow-sm';
+    'size-10 items-center justify-center rounded-full border border-foreground bg-card shadow-sm';
 
   const villaPillContent = (
     <>
@@ -434,8 +432,6 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
           onClose={() => setNotifModalVisible(false)}
         />
       )}
-      {/* Real-Time AI Voice Assistant Modal */}
-      <VoiceAssistantModal />
     </>
   );
 });

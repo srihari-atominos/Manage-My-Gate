@@ -53,6 +53,7 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
         {/* Full Name */}
         <Input
           label="Visitor Full Name"
+          required
           placeholder="e.g. Ramesh Chandra"
           leftIcon={<User size={18} className="text-muted-foreground" />}
           value={data.visitorName}

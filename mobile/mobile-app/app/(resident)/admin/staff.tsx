@@ -43,7 +43,6 @@ import {
   Users,
   ShieldAlert,
   Plus,
-  RotateCw,
   CalendarClock,
   Home,
   UserCheck,
@@ -53,7 +52,6 @@ import {
   FileText,
 } from 'lucide-react-native';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
-import { SpinIcon } from '@/components/ui/SpinIcon';
 
 export default function StaffManagementScreen() {
   const router = useRouter();
@@ -375,18 +373,6 @@ export default function StaffManagementScreen() {
     <ScreenShell
       title="Staff Management"
       subtitle={getSubtitle()}
-      headerRight={
-        <Button
-          size="icon"
-          variant="ghost"
-          className="rounded-full"
-          onPress={handleRefresh}
-          disabled={isCurrentLoading}
-          accessibilityLabel="Refresh current view"
-        >
-          <SpinIcon as={RotateCw} spinning={!!isCurrentLoading} size={18} className="text-foreground" />
-        </Button>
-      }
     >
       {/* Top Segmented Tab Switcher (4 Unified Hub Tabs) */}
       <View className="mx-4 mb-2 mt-2">

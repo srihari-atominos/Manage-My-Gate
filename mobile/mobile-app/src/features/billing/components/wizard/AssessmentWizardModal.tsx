@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { View, ScrollView, Alert, Platform, StatusBar, BackHandler, KeyboardAvoidingView } from 'react-native';
+import type { SubmitStatus } from '@/components/ui/SubmitStatusButton';
+import { View, ScrollView, Platform, StatusBar, BackHandler, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
 import { Text } from '@/components/ui/text';
@@ -41,6 +42,7 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const [createStatus, setCreateStatus] = useState<SubmitStatus>('idle');
   const insets = useSafeAreaInsets();
   const { colorScheme } = useColorScheme();
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -251,14 +253,12 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
     if (currentStepIndex === 4) {
       const success = await submitAssessmentRule();
       if (success) {
+        // Let the Create button play its "Created" tick before the sheet closes.
+        setCreateStatus('success');
+        await new Promise((resolve) => setTimeout(resolve, 1300));
+        setCreateStatus('idle');
         handleModalClose();
         onSuccess();
-        if (Platform.OS !== 'web') {
-          Alert.alert(
-            'Assessment Rule Created!',
-            `Successfully created maintenance assessment rule '${name.trim()}'.`
-          );
-        }
       }
       return;
     }
@@ -486,6 +486,7 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
             isFirstStep={isFirstStep}
             isLastStep={isLastStep}
             loading={isSubmitting}
+            createStatus={createStatus}
           />
       </KeyboardAvoidingView>
     </View>

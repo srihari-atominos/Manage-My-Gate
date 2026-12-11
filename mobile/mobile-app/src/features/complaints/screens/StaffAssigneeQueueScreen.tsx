@@ -303,8 +303,9 @@ export function StaffAssigneeQueueScreen() {
 
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 60 }}
+          contentContainerStyle={{ paddingBottom: 132 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}
+          keyboardShouldPersistTaps="handled"
         >
           {/* ALLOCATED WORK NOTIFICATION BANNER (MATCHES WEB Assignee.jsx) */}
           {metrics.pending > 0 && (

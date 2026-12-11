@@ -55,6 +55,10 @@ export interface GateFaceIdentifyResponse {
   message?: string;
   confidence?: number;
   faceVerificationToken?: string;
+  /** Head-turn step: present when reason is LIVENESS_CHALLENGE or TURN_MORE. */
+  challenge?: { token: string; direction: 'LEFT' | 'RIGHT'; expiresInSec?: number };
+  /** True once the photo check and the head-turn step have both passed. */
+  livenessPassed?: boolean;
   passSummary?: {
     _id: string;
     code?: string;
@@ -125,8 +129,8 @@ export const visitorFaceService = {
     return res?.data?.data || res?.data || res;
   },
 
-  gateIdentify: async (photo: VisitorFacePhoto): Promise<GateFaceIdentifyResponse> => {
-    const formData = await buildVisitorFaceFormData(photo);
+  gateIdentify: async (photo: VisitorFacePhoto, challengeToken?: string | null): Promise<GateFaceIdentifyResponse> => {
+    const formData = await buildVisitorFaceFormData(photo, challengeToken ? { challengeToken } : undefined);
     const res: any = await apiClient.post(`${VISITOR_FACE_BASE_URL}/gate-identify`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

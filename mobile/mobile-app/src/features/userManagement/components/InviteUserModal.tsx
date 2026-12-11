@@ -616,6 +616,7 @@ export const InviteUserModal: React.FC<InviteUserModalProps> = ({
                   <View>
                     <TextInput
                       label={t('full_name', 'Full Name')}
+                      required
                       placeholder={t('full_name_placeholder', 'Enter full name (optional)')}
                       value={name}
                       onChangeText={(val) => {

@@ -6,6 +6,7 @@
 
 import Animated from 'react-native-reanimated';
 import { EnterView, enter } from '@/lib/theme';
+import { MyWaitlistCard } from '@/src/features/amenities/components/MyWaitlistCard';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import { Redirect } from 'expo-router';
@@ -135,6 +136,7 @@ export default function MyBookingsScreen() {
 
   const renderHeader = () => (
     <EnterView index={0} className="mb-3 gap-3">
+      <MyWaitlistCard />
       {/* Real-Time Keyword Search Bar & Moveable Slide Status Filter */}
       <SearchFilterBar
         searchValue={searchQuery}

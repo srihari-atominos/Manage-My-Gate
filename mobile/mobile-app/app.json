@@ -163,7 +163,7 @@
           "bhim",
           "itms-apps"
         ],
-        "UIRequiresFullScreen": true,
+        "UIRequiresFullScreen": false,
         "UISupportedInterfaceOrientations": [
           "UIInterfaceOrientationPortrait",
           "UIInterfaceOrientationPortraitUpsideDown"

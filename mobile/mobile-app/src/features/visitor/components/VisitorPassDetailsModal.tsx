@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { VisitorGateTimeline } from './shared/VisitorGateTimeline';
 import { View, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
@@ -382,6 +383,8 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
             />
           ) : null}
         </View>
+
+        <VisitorGateTimeline passId={passIdVal} active={visible} />
 
         {/* Visitor Face Enrollment (Optional, auto-expires after visit) */}
         {(pass.status === 'ACTIVE' || pass.status === 'PENDING') && passIdVal ? (

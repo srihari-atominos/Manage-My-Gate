@@ -718,10 +718,22 @@ export default function ProfileScreen() {
             />
           </EnterView>
 
-          {/* Section: Organisation, Role & Villa Switching */}
+          {/* Quick Access: SOS Emergency */}
+          <EnterView index={1}>
+            <ListCard
+              title={t('sos_screen_title', 'SOS Emergency')}
+              subtitle={t('sos_profile_subtitle', 'Trigger alert & configure neighbor contacts')}
+              leftIcon="ShieldAlert"
+              status={{ label: t('sos_badge', 'SOS'), variant: 'danger' }}
+              showChevron
+              onPress={() => router.push('/(resident)/sos')}
+            />
+          </EnterView>
+
+          {/* Section: Community, Role & Villa Switching */}
           <EnterView index={1} className="overflow-hidden rounded-3xl bg-card border border-border/40">
             <Text accessibilityRole="header" className="px-4 pb-0.5 pt-3.5 text-base font-extrabold tracking-tight text-foreground">
-              {t('workspace_context', 'Organisation, Role & Villa')}
+              {t('workspace_context', 'Community, Role & Villa')}
             </Text>
 
             <View>
@@ -732,7 +744,7 @@ export default function ProfileScreen() {
                 </View>
                 <View className="min-w-0 flex-1">
                   <Text className="text-2xs font-medium text-muted-foreground">
-                    {t('current_organisation', 'Current Organisation')}
+                    {t('current_organisation', 'Current Community')}
                   </Text>
                   <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
                     {dynamicCommunity}
@@ -757,15 +769,15 @@ export default function ProfileScreen() {
                 </View>
               </View>
 
-              {/* Current Property Unit (Resident roles only) */}
-              {isResidentRole ? (
+              {/* Current Property Unit (Resident or any user associated with a unit) */}
+              {(isResidentRole || Boolean(dynamicUnit) || ((user as any)?.assignedUnits?.length ?? 0) > 0) ? (
                 <>
                   <View className="ms-[64px] h-px bg-border/50" />
                   <Pressable
-                    onPress={() => setVillaModalOpen(true)}
+                    onPress={() => setMyUnitDetailsOpen(true)}
                     className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                     accessibilityRole="button"
-                    accessibilityLabel={t('switch_unit', 'Switch Villa Unit')}
+                    accessibilityLabel={t('unit_details_and_members', 'Unit Details & Members')}
                   >
                     <View className="h-9 w-9 items-center justify-center rounded-xl bg-success-soft">
                       <Icon as={Home} size={17} className="text-success" />
@@ -775,16 +787,36 @@ export default function ProfileScreen() {
                         {t('current_unit', 'Current Property Unit')}
                       </Text>
                       <Text className="mt-0.5 text-sm font-bold text-foreground" numberOfLines={1}>
-                        {dynamicUnit ? `Unit ${dynamicUnit}` : t('no_unit_assigned', 'No Unit Assigned')}
+                        {dynamicUnit
+                          ? String(dynamicUnit).trim().toLowerCase().startsWith('unit')
+                            ? dynamicUnit
+                            : `${t('unit_label', 'Unit')} ${dynamicUnit}`
+                          : t('no_unit_assigned', 'No Unit Assigned')}
                       </Text>
                     </View>
 
-                    {/* Explicit Switch Unit trigger */}
-                    <View className="flex-row items-center gap-0.5">
-                      <Text className="text-xs font-bold text-primary-ink">
-                        {t('switch', 'Switch')}
-                      </Text>
-                      <Icon as={ChevronRight} size={16} className="text-primary-ink" />
+                    <View className="flex-row items-center gap-2">
+                      {hasMultipleUnits ? (
+                        <Pressable
+                          onPress={(e) => {
+                            e?.stopPropagation?.();
+                            setVillaModalOpen(true);
+                          }}
+                          hitSlop={6}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('switch_unit', 'Switch Villa Unit')}
+                        >
+                          <Text className="text-xs font-bold text-primary-ink">
+                            {t('switch', 'Switch')}
+                          </Text>
+                        </Pressable>
+                      ) : null}
+                      <View className="flex-row items-center gap-0.5">
+                        <Text className="text-xs font-bold text-primary-ink">
+                          {t('view_unit', 'Details')}
+                        </Text>
+                        <Icon as={ChevronRight} size={16} className="text-primary-ink" />
+                      </View>
                     </View>
                   </Pressable>
                 </>
@@ -821,7 +853,7 @@ export default function ProfileScreen() {
                       leftIcon={Building2}
                       onPress={() => setOrgModalOpen(true)}
                     >
-                      {t('switch_organisation', 'Switch Organisation')}
+                      {t('switch_organisation', 'Switch Community')}
                     </Button>
                   )}
 

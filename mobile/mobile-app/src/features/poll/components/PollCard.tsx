@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
+import { ThumbsUp, Heart, Award } from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
@@ -130,22 +131,25 @@ export function PollCard({
         <View className="flex-row flex-wrap items-center gap-2">
           {helpfulCount > 0 && (
             <View className="flex-row items-center rounded-full bg-muted px-2 py-1">
-              <Text className="text-2xs font-semibold text-foreground">
-                👍 {helpfulCount}
+              <ThumbsUp size={11} color="#2563eb" />
+              <Text className="ms-1 text-2xs font-semibold text-foreground">
+                {helpfulCount}
               </Text>
             </View>
           )}
           {importantCount > 0 && (
             <View className="flex-row items-center rounded-full bg-muted px-2 py-1">
-              <Text className="text-2xs font-semibold text-foreground">
-                ❤️ {importantCount}
+              <Heart size={11} color="#e11d48" />
+              <Text className="ms-1 text-2xs font-semibold text-foreground">
+                {importantCount}
               </Text>
             </View>
           )}
           {thanksCount > 0 && (
             <View className="flex-row items-center rounded-full bg-muted px-2 py-1">
-              <Text className="text-2xs font-semibold text-foreground">
-                🙏 {thanksCount}
+              <Award size={11} color="#d97706" />
+              <Text className="ms-1 text-2xs font-semibold text-foreground">
+                {thanksCount}
               </Text>
             </View>
           )}

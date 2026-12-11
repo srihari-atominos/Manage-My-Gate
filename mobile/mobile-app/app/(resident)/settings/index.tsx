@@ -1,4 +1,5 @@
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
+import { PressableScale } from '@/lib/theme/motion';
 import React, { useState } from 'react';
 import { View, ScrollView, Modal, Pressable, Alert, Platform, BackHandler, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +31,7 @@ import { useTranslation, LANGUAGE_OPTIONS } from '@/src/utils/i18n';
 import { VillaSwitchModal } from '@/components/navigation/VillaSwitchModal';
 import { OrgSwitchModal } from '@/components/navigation/OrgSwitchModal';
 import { RoleSwitchModal } from '@/components/navigation/RoleSwitchModal';
-import { BottomNavigationBar } from '@/components/navigation/BottomNavigationBar';
+import { useBottomNavClaim } from '@/components/navigation/GlobalBottomNav';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import {
   Bell,
@@ -57,6 +58,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { scrollHandlerProps } = useBottomNavScroll();
+  useBottomNavClaim(true);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -342,15 +344,16 @@ export default function SettingsScreen() {
             </Text>
           </View>
 
-          <Pressable
-            onPress={handleOpenSupport}
-            className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-70"
-            hitSlop={12}
+          <PressableScale
+            onPress={() => router.navigate('/(resident)/settings/features-guide' as any)}
+            scaleTo={0.92}
+            className="h-10 items-center justify-center rounded-full border border-foreground bg-muted px-4"
+            hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={t('support_help', 'Help & Support')}
+            accessibilityLabel={t('features_guide_a11y', 'Guide: what each feature does')}
           >
-            <Icon as={HelpCircle} size={18} className="text-foreground" />
-          </Pressable>
+            <Text className="text-sm font-bold text-foreground">{t('features_guide', 'Guide')}</Text>
+          </PressableScale>
         </View>
       </View>
 
@@ -416,8 +419,21 @@ export default function SettingsScreen() {
                 icon={Bell}
                 value={preferences.gateAlerts}
                 onValueChange={(val) => updatePreference('gateAlerts', val)}
-                isLastItem={true}
+                isLastItem={!canUseSos || Platform.OS === 'web'}
               />
+              {canUseSos && Platform.OS !== 'web' ? (
+                <SettingToggleRow
+                  label={t('shake_to_sos', 'Shake to SOS')}
+                  description={t('shake_to_sos_desc', 'Shake your phone hard to open the SOS countdown. You can cancel before it sends.')}
+                  icon={Siren}
+                  value={shakeSosEnabled}
+                  onValueChange={(val) => {
+                    setShakeSosEnabledState(val);
+                    setShakeSosEnabled(val);
+                  }}
+                  isLastItem={true}
+                />
+              ) : null}
             </View>
           </SettingsCard>
         </EnterView>
@@ -607,7 +623,6 @@ export default function SettingsScreen() {
         onDecline={() => setAiConsentModalVisible(false)}
       />
 
-      <BottomNavigationBar />
     </View>
   );
 }

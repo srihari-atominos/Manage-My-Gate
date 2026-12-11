@@ -5,16 +5,20 @@ import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme/useTheme';
 import { useTranslation } from '../../src/utils/i18n';
 import { Text } from './text';
+import { splitRequiredLabel } from '../forms/requiredLabel';
 
 export interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
   isPassword?: boolean;
   leftIcon?: React.ReactNode;
+  /** Marks the field mandatory: a red asterisk after the label. */
+  required?: boolean;
 }
 
 export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, InputProps>(
-  ({ label, error, isPassword = false, leftIcon, className = '', onFocus, onBlur, ...props }, ref) => {
+  ({ label, error, isPassword = false, leftIcon, required, className = '', onFocus, onBlur, ...props }, ref) => {
+    const requiredLabel = splitRequiredLabel(label, required);
     const [secureTextEntry, setSecureTextEntry] = React.useState(isPassword);
     const [isFocused, setIsFocused] = React.useState(false);
     const { colors } = useTheme();
@@ -24,7 +28,8 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
       <View className="w-full gap-2">
         {Boolean(label) && (
           <Text className="text-xs font-semibold text-foreground">
-            {label}
+            {requiredLabel.text}
+            {requiredLabel.isRequired ? <Text className="text-xs font-semibold text-danger"> *</Text> : null}
           </Text>
         )}
 
@@ -55,6 +60,7 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
               onBlur?.(e);
             }}
             {...props}
+            secureTextEntry={isPassword ? secureTextEntry : props.secureTextEntry}
             placeholder={props.placeholder ? translateText(props.placeholder) : undefined}
           />
 

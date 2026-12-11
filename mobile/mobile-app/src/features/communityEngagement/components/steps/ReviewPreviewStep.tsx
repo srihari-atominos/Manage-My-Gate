@@ -55,7 +55,6 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
       <ResponsiveContainer size="form" className="gap-5 py-4">

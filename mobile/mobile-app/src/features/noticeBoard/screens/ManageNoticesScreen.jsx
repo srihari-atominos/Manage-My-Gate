@@ -313,7 +313,7 @@ function ManageNoticesContent() {
         canCreate ? (
           <Button
             size="sm"
-            onPress={() => router.navigate('/(resident)/notices/create')}
+            onPress={() => router.push('/(resident)/notices/create')}
             className="rounded-full px-3"
             accessibilityRole="button"
             accessibilityLabel="Create New Community Notice"

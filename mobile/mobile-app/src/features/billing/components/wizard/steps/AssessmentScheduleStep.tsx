@@ -205,7 +205,7 @@ Installment Plan
                 </View>
               ) : (
                 <Text accessibilityRole="alert" className="mt-1 text-xs font-semibold text-danger">
-                  ⚠️ Please select at least one day of the week.
+                  Please select at least one day of the week.
                 </Text>
               )}
             </View>

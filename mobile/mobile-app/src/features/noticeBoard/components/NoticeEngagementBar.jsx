@@ -4,14 +4,14 @@ import { MessageSquare, ThumbsUp, Heart, Award } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/lib/theme';
 
-// The emoji carries each reaction's identity; the selected state uses one shared tone.
+// The icon carries each reaction's identity; the selected state uses one shared tone.
 const ACTIVE_BG = 'bg-secondary border-primary/40';
 const ACTIVE_TEXT = 'text-foreground';
 
 export const NOTICE_REACTIONS = [
-  { type: 'HELPFUL', emoji: '👍', label: 'Helpful', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
-  { type: 'IMPORTANT', emoji: '❤️', label: 'Important', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
-  { type: 'THANKS', emoji: '🙏', label: 'Thanks', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
+  { type: 'HELPFUL', Icon: ThumbsUp, color: '#2563eb', label: 'Helpful', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
+  { type: 'IMPORTANT', Icon: Heart, color: '#e11d48', label: 'Important', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
+  { type: 'THANKS', Icon: Award, color: '#d97706', label: 'Thanks', activeBg: ACTIVE_BG, activeText: ACTIVE_TEXT },
 ];
 
 /**
@@ -119,7 +119,9 @@ export function NoticeEngagementBar({
                 accessibilityState={{ selected: isActive, disabled: loading }}
                 accessibilityLabel={`${item.label} reaction, count ${count}`}
               >
-                <Text className="text-sm me-2">{item.emoji}</Text>
+                <View className="me-2">
+                  <ReactionIcon size={16} color={item.color} />
+                </View>
                 <Text
                   className={`text-xs font-semibold ${
                     isActive ? item.activeText : 'text-foreground'

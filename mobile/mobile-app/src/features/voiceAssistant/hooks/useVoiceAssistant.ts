@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { buildWelcomeMessage } from '../utils/welcomeMessage';
 import { useRouter } from '@/src/utils/safeRouter';
 import { AppState, AppStateStatus, Platform } from 'react-native';
 
@@ -764,17 +765,7 @@ export const useVoiceAssistant = () => {
       dispatch(openModal());
 
       if (messages.length === 0) {
-        const firstName = currentUser?.name ? `, ${currentUser.name.trim().split(' ')[0]}` : '';
-        const unitNo = currentUser?.unitNumber || currentUser?.unit || currentUser?.villaNumber || '';
-        const unitSuffix = unitNo ? ` for Unit ${unitNo}` : '';
-        dispatch(
-          addMessage({
-            id: 'welcome_assistant',
-            sender: 'assistant',
-            text: `Hi${firstName}! I'm Nexa, your NAHOM assistant. How can I help you${unitSuffix} today? You can speak or type to check expenses, unpaid invoices, amenities, bookings, complaints, visitors, or notices.`,
-            timestamp: Date.now(),
-          })
-        );
+        dispatch(addMessage(buildWelcomeMessage(currentUser)));
       }
 
       if (targetMode === 'voice') {

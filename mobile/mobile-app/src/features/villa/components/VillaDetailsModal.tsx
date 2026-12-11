@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { View, TouchableOpacity, ActivityIndicator, ScrollView } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
@@ -8,7 +9,7 @@ import { Button } from '@/components/common/Button';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Icon } from '@/components/ui/icon';
-import { UserCheck, Mail, UserPlus, Shield, Check, Edit2, Trash2 } from 'lucide-react-native';
+import { UserCheck, Mail, UserPlus, Check } from 'lucide-react-native';
 import { Villa } from '../store/villaSlice';
 import useVilla from '../hooks/useVilla';
 import { fetchUsers, inviteUser, UserData } from '@/src/features/userManagement/services/userService';
@@ -264,27 +265,19 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
           {/* Action Buttons */}
           <View className="flex-row items-center gap-2">
             {onEdit && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1"
+              <ActionButton
+                label="Edit Unit"
+                intent="primary"
+                size="md"
+                fill
                 onPress={() => {
                   onClose();
                   onEdit(villa);
                 }}
-              >
-                <Text className="text-xs font-bold text-foreground">Edit Unit</Text>
-              </Button>
+              />
             )}
             {onDelete && (
-              <Button
-                variant="destructive"
-                size="sm"
-                className="flex-1"
-                onPress={() => setShowDeleteUnitConfirm(true)}
-              >
-                <Text className="text-xs font-bold text-destructive-foreground">Delete Unit</Text>
-              </Button>
+              <ActionButton label="Delete Unit" intent="danger" size="md" fill onPress={() => setShowDeleteUnitConfirm(true)} />
             )}
           </View>
 
@@ -340,20 +333,17 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                       </View>
 
                       {canManageUnits && (
-                        <TouchableOpacity
+                        <ActionButton
+                          label="Remove"
+                          intent="danger"
+                          accessibilityLabel="Remove resident"
                           onPress={() =>
                             setResidentToDelete({
                               id: resId,
                               nameOrEmail: resEmail || `Resident #${idx + 1}`,
                             })
                           }
-                          hitSlop={6}
-                          className="h-9 w-9 items-center justify-center rounded-lg bg-danger-soft active:opacity-75"
-                          accessibilityRole="button"
-                          accessibilityLabel="Delete resident"
-                        >
-                          <Icon as={Trash2} size={16} className="text-danger" />
-                        </TouchableOpacity>
+                        />
                       )}
                     </View>
 
@@ -371,49 +361,24 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                             onValueChange={setEditResidencyTypeVal}
                           />
                         </View>
-                        <Button
-                          variant="default"
-                          size="sm"
-                          onPress={() => handleSaveResidencyType(resId)}
-                        >
-                          Save
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onPress={() => setEditingUserId(null)}
-                        >
-                          Cancel
-                        </Button>
+                        <ActionButton label="Save" intent="primary" onPress={() => handleSaveResidencyType(resId)} />
+                        <ActionButton label="Cancel" intent="neutral" onPress={() => setEditingUserId(null)} />
                       </View>
                     ) : (
-                      <View className="flex-row items-center gap-3 pt-2 border-t border-border">
-                        <TouchableOpacity
-                          accessibilityRole="button"
+                      <View className="flex-row items-center gap-2 pt-2 border-t border-border">
+                        <ActionButton
+                          label="Edit Type"
+                          intent="primary"
                           onPress={() => {
                             setEditingUserId(resId);
                             setEditResidencyTypeVal(res.residencyType || 'Tenant');
                           }}
-                          hitSlop={12}
-                          className="flex-row items-center gap-1 active:opacity-75 min-h-[44px]"
-                        >
-                          <Icon as={Edit2} size={12} className="text-primary" />
-                          <Text className="text-xs font-semibold text-primary-ink">Edit Type</Text>
-                        </TouchableOpacity>
-
-                        <Text variant="muted" className="text-xs">|</Text>
-
-                        <TouchableOpacity
-                          accessibilityRole="button"
+                        />
+                        <ActionButton
+                          label={isPrimary ? 'Unset Primary' : 'Set Primary'}
+                          intent={isPrimary ? 'neutral' : 'success'}
                           onPress={() => handleTogglePrimary(resId, isPrimary)}
-                          hitSlop={12}
-                          className="flex-row items-center gap-1 active:opacity-75 min-h-[44px]"
-                        >
-                          <Icon as={Shield} size={12} className={isPrimary ? 'text-warning' : 'text-primary'} />
-                          <Text className={`text-xs font-semibold ${isPrimary ? 'text-warning' : 'text-primary-ink'}`}>
-                            {isPrimary ? 'Unset Primary' : 'Set Primary'}
-                          </Text>
-                        </TouchableOpacity>
+                        />
                       </View>
                     ))}
                   </View>

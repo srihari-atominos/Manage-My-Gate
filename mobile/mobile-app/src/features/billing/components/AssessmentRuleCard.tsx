@@ -128,7 +128,7 @@ export const AssessmentRuleCard: React.FC<AssessmentRuleCardProps> = ({
           {isCurrentPeriodBilled ? (
             <View className="flex-row items-center justify-between gap-3">
               <Text className="min-w-0 flex-1 text-xs font-bold text-success" numberOfLines={1}>
-                ✅ Billed for {currentPeriod}
+                Billed for {currentPeriod}
               </Text>
               <Text className="text-2xs font-semibold text-success">
                 {rule.lastRunStats?.created !== undefined ? `${rule.lastRunStats.created} Invoices` : 'Completed'}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { Heart, Pin, Globe, Archive, Edit, Trash2, ChevronRight, Users } from 'lucide-react-native';
+import { Heart, ThumbsUp, Award, Pin, Globe, Archive, Edit, Trash2, ChevronRight, Users } from 'lucide-react-native';
 import { ListCard } from '@/components/ui/ListCard';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -311,22 +311,25 @@ export function NoticeCard({
               </Text>
               {helpfulCount > 0 && (
                 <View className={reactionChipClass}>
-                  <Text className="text-2xs font-semibold text-foreground">
-                    👍 {helpfulCount}
+                  <ThumbsUp size={11} color="#2563eb" />
+                  <Text className="ms-1 text-2xs font-semibold text-foreground">
+                    {helpfulCount}
                   </Text>
                 </View>
               )}
               {importantCount > 0 && (
                 <View className={reactionChipClass}>
-                  <Text className="text-2xs font-semibold text-foreground">
-                    ❤️ {importantCount}
+                  <Heart size={11} color="#e11d48" />
+                  <Text className="ms-1 text-2xs font-semibold text-foreground">
+                    {importantCount}
                   </Text>
                 </View>
               )}
               {thanksCount > 0 && (
                 <View className={reactionChipClass}>
-                  <Text className="text-2xs font-semibold text-foreground">
-                    🙏 {thanksCount}
+                  <Award size={11} color="#d97706" />
+                  <Text className="ms-1 text-2xs font-semibold text-foreground">
+                    {thanksCount}
                   </Text>
                 </View>
               )}

@@ -376,7 +376,7 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
       // Form inputs
       expect(screen.getByDisplayValue('Routine Cleaning & Servicing')).toBeTruthy();
       expect(screen.getByText('Cleaning & Sanitization')).toBeTruthy();
-      expect(screen.getByText('Continue to Schedule')).toBeTruthy();
+      expect(screen.getByText('Next')).toBeTruthy();
     });
 
     it('advances through steps to Review and does not render Complete Facility Closure', async () => {
@@ -393,7 +393,7 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
       );
 
       // Step 1 -> Step 2
-      const nextBtn = screen.getByText('Continue to Schedule');
+      const nextBtn = screen.getByText('Next');
       await act(async () => {
         fireEvent.press(nextBtn);
       });
@@ -403,7 +403,7 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
 
       // Step 2 -> Step 3
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Review'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       expect(screen.getByText('Step 3 of 3: Review & Confirm')).toBeTruthy();
@@ -417,9 +417,9 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
       expect(screen.getByText('Auto-Cancel Conflicting Bookings')).toBeTruthy();
 
       // Submit
-      const confirmBtn = screen.getByText('Confirm & Schedule Upkeep');
+      // Final step is slide-to-confirm; activate it the way a screen reader does.
       await act(async () => {
-        fireEvent.press(confirmBtn);
+        fireEvent(screen.getByLabelText('Confirm & Schedule Upkeep'), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
       });
 
       expect(handleSubmit).toHaveBeenCalledTimes(1);
@@ -460,7 +460,7 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
 
       // Step 1 -> Step 2
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Schedule'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       // Enable Recurring Switch
@@ -477,7 +477,7 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
 
       // Step 2 -> Step 3
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Review'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       // Review step reflects Ongoing status
@@ -485,7 +485,7 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
 
       // Submit
       await act(async () => {
-        fireEvent.press(screen.getByText('Confirm & Schedule Upkeep'));
+        fireEvent(screen.getByLabelText('Confirm & Schedule Upkeep'), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
       });
 
       expect(handleSubmit).toHaveBeenCalledTimes(1);
@@ -556,11 +556,11 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
       );
 
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Schedule'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Review'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       expect(screen.getByText('Maintenance start time cannot be in the past')).toBeTruthy();
@@ -588,11 +588,11 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
       );
 
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Schedule'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Review'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       expect(screen.getByText('End time must be later than start time')).toBeTruthy();
@@ -613,15 +613,15 @@ describe('NAHOM — Maintenance Facility List UX Refactor Tests', () => {
       );
 
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Schedule'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       await act(async () => {
-        fireEvent.press(screen.getByText('Continue to Review'));
+        fireEvent.press(screen.getByText('Next'));
       });
 
       await act(async () => {
-        fireEvent.press(screen.getByText('Confirm & Schedule Upkeep'));
+        fireEvent(screen.getByLabelText('Confirm & Schedule Upkeep'), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
       });
 
       expect(handleSubmit).toHaveBeenCalledTimes(1);

@@ -1,3 +1,4 @@
+import { splitRequiredLabel } from './requiredLabel';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
@@ -185,10 +186,10 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       {Boolean(label) && (
         <View className="mb-2 flex-row items-center justify-between gap-2">
           <Text className={cn('min-w-0 flex-1 text-xs font-semibold text-foreground', labelClassName)}>
-            {label}
-            {required && !label?.includes('*') && (
+            {splitRequiredLabel(label, required).text}
+            {splitRequiredLabel(label, required).isRequired ? (
               <Text className="text-xs font-semibold text-danger"> *</Text>
-            )}
+            ) : null}
           </Text>
           {showCount && currentLength > 0 && (
             <View className="flex-row items-center gap-1">

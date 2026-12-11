@@ -1,5 +1,7 @@
-import React, { useEffect } from 'react';
-import { View, Switch, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, TouchableOpacity } from 'react-native';
+import { AnimatedSwitch } from '@/components/ui/AnimatedSwitch';
+import { PressableScale } from '@/lib/theme/motion';
 import { Text } from '@/components/ui/text';
 import { useWorkspace } from '../hooks/useWorkspace';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
@@ -7,7 +9,7 @@ import FeatureIcon from '@/components/ui/FeatureIcon';
 import { WorkspaceModule } from '../store/workspaceSlice';
 import { ALL_AVAILABLE_FEATURES } from '../../dashboard/dashboardCatalog';
 import { LoadingState } from '@/components/ds/LoadingState';
-import { brand, useTheme } from '@/lib/theme';
+import { useTheme } from '@/lib/theme';
 
 export const WorkspaceModulesForm = () => {
   const { loadWorkspaceModules, toggleModuleStatus, allModules, loading, saving, error, clearError } = useWorkspace();
@@ -20,12 +22,25 @@ export const WorkspaceModulesForm = () => {
     }
   }, [isAuthenticated, loadWorkspaceModules]);
 
-  const handleToggle = (module: WorkspaceModule, enabled: boolean) => {
+  // Which row is being saved, so only that switch shows the busy pulse.
+  const [pendingId, setPendingId] = useState<string | null>(null);
+
+  const handleToggle = async (module: WorkspaceModule, enabled: boolean) => {
     const targetId = module._id || module.moduleKey;
     if (targetId && !saving) {
-      toggleModuleStatus('current', targetId, enabled);
+      setPendingId(targetId);
+      try {
+        await toggleModuleStatus('current', targetId, enabled);
+      } finally {
+        setPendingId(null);
+      }
     }
   };
+
+  const visibleModules = [...allModules]
+    .filter(m => !['villas', 'users', 'roles', 'integrations', 'financial_suit', 'financials'].includes(m.moduleKey))
+    .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+  const activeCount = visibleModules.filter((m) => m.enabled).length;
 
   if (loading && allModules.length === 0) {
     return <LoadingState variant="spinner" label="Loading modules..." className="min-h-[200px]" />;
@@ -33,11 +48,20 @@ export const WorkspaceModulesForm = () => {
 
   return (
     <View className="gap-4 pb-8">
-      <View className="px-1">
-        <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">Active Modules</Text>
-        <Text className="mt-1 text-xs font-medium text-muted-foreground">
-          Enable or disable high-level features for your community workspace.
-        </Text>
+      <View className="flex-row items-end justify-between gap-3 px-1">
+        <View className="min-w-0 flex-1">
+          <Text className="text-lg font-bold tracking-tight text-foreground" accessibilityRole="header">Active Modules</Text>
+          <Text className="mt-1 text-xs font-medium text-muted-foreground">
+            Enable or disable high-level features for your community workspace.
+          </Text>
+        </View>
+        {visibleModules.length > 0 ? (
+          <View className="rounded-full bg-primary/10 px-3 py-1">
+            <Text className="text-2xs font-bold text-primary">
+              {activeCount} of {visibleModules.length} on
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       {error ? (
@@ -60,10 +84,7 @@ export const WorkspaceModulesForm = () => {
           </View>
         )}
 
-        {[...allModules]
-          .filter(m => !['villas', 'users', 'roles', 'integrations', 'financial_suit', 'financials'].includes(m.moduleKey))
-          .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
-          .map((module, index) => {
+        {visibleModules.map((module, index) => {
           // Map to catalog item for rich colors & icons
           const key = module.moduleKey;
           const catalogItem = ALL_AVAILABLE_FEATURES.find(
@@ -85,19 +106,20 @@ export const WorkspaceModulesForm = () => {
           const colorBg = catalogItem?.colorBg || 'bg-info-soft';
           
           return (
-            <TouchableOpacity
-              activeOpacity={0.8}
+            <PressableScale
+              scaleTo={0.98}
               onPress={() => handleToggle(module, !module.enabled)}
-              key={module._id || module.moduleKey} 
+              key={module._id || module.moduleKey}
+              disabled={saving}
               accessibilityRole="switch"
-              accessibilityState={{ checked: !!module.enabled, disabled: saving }}
+              accessibilityState={{ checked: !!module.enabled, disabled: saving, busy: pendingId === (module._id || module.moduleKey) }}
               accessibilityLabel={module.moduleName}
               className={`min-h-[64px] flex-row items-center justify-between px-4 py-3 ${
                 index > 0 ? 'border-t border-border/60' : ''
               }`}
             >
               <View className="min-w-0 flex-1 flex-row items-center gap-3 pe-3">
-                <View className={`h-11 w-11 shrink-0 items-center justify-center rounded-full ${colorBg}`}>
+                <View className={`h-11 w-11 shrink-0 items-center justify-center rounded-full ${colorBg}`} style={{ opacity: module.enabled ? 1 : 0.45 }}>
                   <FeatureIcon iconName={iconName} size={20} color={colorIcon} />
                 </View>
                 <View className="min-w-0 flex-1">
@@ -110,17 +132,12 @@ export const WorkspaceModulesForm = () => {
                 </View>
               </View>
               
-              <View style={{ pointerEvents: 'none' }}>
-                <Switch
-                  accessible={false}
-                  importantForAccessibility="no-hide-descendants"
-                  trackColor={{ false: colors.input, true: colors.primary }}
-                  thumbColor={brand.white}
-                  ios_backgroundColor={colors.input}
-                  value={module.enabled}
-                />
-              </View>
-            </TouchableOpacity>
+              <AnimatedSwitch
+                value={!!module.enabled}
+                busy={pendingId === (module._id || module.moduleKey)}
+                disabled={saving && pendingId !== (module._id || module.moduleKey)}
+              />
+            </PressableScale>
           );
         })}
       </View>

@@ -31,6 +31,8 @@ import { VoicePersonalitySelectorSheet } from './VoicePersonalitySelectorSheet';
 import { AIThinkingIndicator } from './AIThinkingIndicator';
 import { DictationBar } from './DictationBar';
 import { speechRecognitionService } from '../services/speechRecognitionService';
+import { AiDataConsentModal } from './AiDataConsentModal';
+import { grantAiConsent, hasAiConsent, peekAiConsent } from '../utils/aiConsent';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -54,16 +56,16 @@ const VoiceAssistantModalContent: React.FC = () => {
     handleClose,
     toggleMute,
     toggleTts,
-    handleMicButtonPress,
-    retryPermission,
+    handleMicButtonPress: rawHandleMicButtonPress,
+    retryPermission: rawRetryPermission,
     startSession,
-    sendTextMessage,
+    sendTextMessage: rawSendTextMessage,
     editUserPrompt,
     confirmAction,
     cancelAction,
     clearChat,
     interruptAssistant,
-    switchToVoiceMode,
+    switchToVoiceMode: rawSwitchToVoiceMode,
     switchToChatMode,
     navigateToFeature,
     startListening,
@@ -74,6 +76,35 @@ const VoiceAssistantModalContent: React.FC = () => {
     changeVoice,
     previewVoice,
   } = useVoiceAssistant();
+
+  // One-time data-sharing consent, shown over the assistant once it is on screen. Asking here
+  // (not before opening) keeps the first open instant and covers every way in.
+  const [consentVisible, setConsentVisible] = useState(false);
+  const checkConsent = () => {
+    if (peekAiConsent() === true) return;
+    void hasAiConsent().then((granted) => {
+      if (!granted) setConsentVisible(true);
+    });
+  };
+  const agreeConsent = () => {
+    setConsentVisible(false);
+    void grantAiConsent();
+  };
+  const declineConsent = () => {
+    setConsentVisible(false);
+    handleClose();
+  };
+  // Nothing reaches the AI service before consent, even in the moment before the sheet appears.
+  const requireConsent = () => {
+    if (peekAiConsent() === true) return true;
+    setConsentVisible(true);
+    return false;
+  };
+  const sendTextMessage: typeof rawSendTextMessage = (...args) =>
+    requireConsent() ? rawSendTextMessage(...args) : Promise.resolve(undefined as any);
+  const handleMicButtonPress = () => (requireConsent() ? rawHandleMicButtonPress() : undefined);
+  const switchToVoiceMode = () => (requireConsent() ? rawSwitchToVoiceMode() : undefined);
+  const retryPermission = () => (requireConsent() ? rawRetryPermission() : undefined);
 
   const { keyboardShown } = useKeyboard();
   const { colors } = useTheme();
@@ -184,6 +215,12 @@ const VoiceAssistantModalContent: React.FC = () => {
     if (dictationActiveRef.current) speechRecognitionService.cancelListening().catch(() => {});
   }, []);
 
+  // The assistant stays mounted between opens, so stop any dictation when it is closed.
+  useEffect(() => {
+    if (!isModalOpen && dictationActiveRef.current) finishDictation(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isModalOpen]);
+
   const handleQuickPrompt = (prompt: string) => {
     sendTextMessage(prompt);
   };
@@ -274,6 +311,7 @@ const VoiceAssistantModalContent: React.FC = () => {
       presentationStyle="overFullScreen"
       statusBarTranslucent
       testID="voice-assistant-modal"
+      onShow={checkConsent}
     >
       <Animated.View entering={FadeIn.duration(140)} style={{ flex: 1, backgroundColor: colors.background }}>
       <KeyboardAvoidingView
@@ -593,6 +631,7 @@ const VoiceAssistantModalContent: React.FC = () => {
         }}
         presets={voicePresets}
       />
+      <AiDataConsentModal visible={consentVisible} onAgree={agreeConsent} onDecline={declineConsent} />
     </Modal>
 
 
@@ -602,7 +641,20 @@ const VoiceAssistantModalContent: React.FC = () => {
 
 export const VoiceAssistantModal: React.FC = () => {
   const isModalOpen = useSelector((state: RootState) => Boolean(state.voiceAssistant?.isModalOpen));
-  if (!isModalOpen) return null;
+  const signedIn = useSelector((state: RootState) => Boolean(state.auth?.user));
+  // Build the assistant once the app is idle after sign-in and keep it, so a tap only has to show it.
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    if (!signedIn) return;
+    const ric = (globalThis as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => number);
+    if (ric) {
+      const id = ric(() => setWarm(true), { timeout: 2000 });
+      return () => (globalThis as any).cancelIdleCallback?.(id);
+    }
+    const id = setTimeout(() => setWarm(true), 1200);
+    return () => clearTimeout(id);
+  }, [signedIn]);
+  if (!isModalOpen && (!warm || !signedIn)) return null;
   return <VoiceAssistantModalContent />;
 };
 

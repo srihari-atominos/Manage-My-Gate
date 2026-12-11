@@ -1,3 +1,4 @@
+import { splitRequiredLabel } from './requiredLabel';
 import React, { forwardRef, isValidElement, useState } from 'react';
 import {
   TextInput as RNTextInput,
@@ -154,6 +155,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
 
     const translatedPlaceholder = props.placeholder ? translateText(props.placeholder) : undefined;
     const translatedLabel = label ? translateText(label) : undefined;
+    const requiredLabel = splitRequiredLabel(translatedLabel, required);
     const hasFontFamily = Boolean(
       inputClassName &&
         (inputClassName.includes('font-sans') ||
@@ -173,10 +175,10 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
               adjustsFontSizeToFit
               minimumFontScale={0.75}
             >
-              {translatedLabel}
-              {required && !label?.includes('*') && (
+              {requiredLabel.text}
+              {requiredLabel.isRequired ? (
                 <Text className="font-semibold text-danger"> *</Text>
-              )}
+              ) : null}
             </Text>
             {effectiveStatus === 'valid' && !error && (
               <View className="flex-row items-center gap-1">

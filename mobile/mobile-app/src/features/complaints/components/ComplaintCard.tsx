@@ -12,6 +12,7 @@ import { PressableScale } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { PriorityTag } from './PriorityTag';
 import { getComplaintCategoryVisual } from './ComplaintTypeSheet';
+import { ComplaintProgressBar } from './ComplaintProgressBar';
 
 interface ComplaintCardProps {
   complaint: Complaint;
@@ -163,6 +164,8 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
           ) : null}
         </View>
       ) : null}
+
+      <ComplaintProgressBar complaint={complaint} compact />
 
       {/* 4. Action needed notice */}
       {isPendingConfirmation ? (

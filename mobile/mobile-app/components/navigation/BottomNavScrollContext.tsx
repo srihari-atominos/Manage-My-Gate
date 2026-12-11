@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { usePathname } from 'expo-router';
 import Animated, {
   useSharedValue,
   withTiming,
@@ -207,7 +208,9 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
       else if (delta < 0) {
         downAccum.current = 0;
         upAccum.current += delta;
-        if (upAccum.current < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD && isCompactRef.current) {
+        // Ignore the bounce-back at the bottom edge so the bar doesn't pop back on overscroll.
+        const isAtBottomEdge = hasMetrics && currentY + layoutHeight >= contentHeight - 8;
+        if (!isAtBottomEdge && upAccum.current < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD && isCompactRef.current) {
           upAccum.current = 0;
           setIsCompact(false);
         }
@@ -215,6 +218,18 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
     },
     [setIsCompact, headerTranslateY, bottomNavTranslateY, scrollY]
   );
+
+  // A new screen always starts with the header and bottom bar showing. Without this, a bar hidden
+  // by scrolling one page stayed hidden on the next, and short pages could not scroll to bring it back.
+  const pathname = usePathname();
+  useEffect(() => {
+    lastScrollY.current = 0;
+    downAccum.current = 0;
+    upAccum.current = 0;
+    headerTranslateY.value = withTiming(0, { duration: 160 });
+    bottomNavTranslateY.value = withTiming(0, { duration: 160 });
+    if (isCompactRef.current) setIsCompact(false);
+  }, [pathname, setIsCompact, headerTranslateY, bottomNavTranslateY]);
 
   const scrollHandlerProps = {
     onScroll: handleScroll,

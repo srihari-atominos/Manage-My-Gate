@@ -321,7 +321,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   }));
 
   const { user } = useAuth();
-  const { launch: launchAi, consentModal } = useAiAssistantLauncher();
+  const { launch: launchAi } = useAiAssistantLauncher();
   const canShowAi = canUseAiAssistant(user);
 
   // Filter directory by RBAC
@@ -536,7 +536,6 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
             )}
           </View>
         </Animated.View>
-        {consentModal}
       </>
     );
   }
@@ -684,7 +683,6 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
           )}
         </View>
       </Animated.View>
-      {consentModal}
     </>
   );
 };

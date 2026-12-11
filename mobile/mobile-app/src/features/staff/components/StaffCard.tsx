@@ -1,12 +1,12 @@
 import React from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { View } from 'react-native';
 import { StatusBadge, type StatusVariant } from '@/components/ui/StatusBadge';
 import { staffCategoryLabel, staffCategoryOf } from '../staffCategories';
-import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { StaffMember } from '../services/staffService';
-import { Phone, Mail, Edit3, Trash2, Eye } from 'lucide-react-native';
+import { Phone, Mail } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { StaffAvatar } from './StaffAvatar';
 import { getDepartmentLabel } from '../services/staffService';
@@ -109,39 +109,31 @@ export const StaffCard: React.FC<StaffCardProps> = ({
       </View>
 
       {/* Action Buttons Row */}
-      <View className="mt-3 flex-row flex-wrap items-center justify-end gap-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          leftIcon={Eye}
+      <View className="mt-3 flex-row items-center gap-2">
+        <ActionButton
+          label={t('staff_card_view', 'View')}
+          intent="neutral"
+          fill
           onPress={() => onPress(member)}
           accessibilityLabel={`View details for ${member.name}`}
-        >
-          {t('staff_card_view', 'View')}
-        </Button>
-
+        />
         {canManage && onEdit ? (
-          <Button
-            size="sm"
-            variant="outline"
-            leftIcon={Edit3}
+          <ActionButton
+            label={t('staff_card_edit', 'Edit')}
+            intent="primary"
+            fill
             onPress={() => onEdit(member)}
             accessibilityLabel={`Edit ${member.name}`}
-          >
-            {t('staff_card_edit', 'Edit')}
-          </Button>
+          />
         ) : null}
-
         {canManage && onDelete ? (
-          <Button
-            size="sm"
-            variant="destructive-outline"
-            leftIcon={Trash2}
+          <ActionButton
+            label={t('staff_card_delete', 'Delete')}
+            intent="danger"
+            fill
             onPress={() => onDelete(member)}
             accessibilityLabel={`Delete ${member.name}`}
-          >
-            {t('staff_card_delete', 'Delete')}
-          </Button>
+          />
         ) : null}
       </View>
     </View>

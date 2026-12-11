@@ -529,7 +529,9 @@ export default function PayOnlineExpenseScreen() {
                 <View className="flex-1">
                   <Text className="text-xs font-semibold text-foreground">Open External Payment Platform</Text>
                   <Text className="text-xs font-medium text-muted-foreground mt-0.5">
-                    Tapping &quot;Ready to Pay&quot; opens your external payment app directly. Then on the next page, upload your screenshot or take a live photo to auto-extract the payment details via OCR!
+                    {payApps.length > 0
+                      ? 'Tap your payment app. After paying, upload the screenshot or take a photo and the details are filled in for you.'
+                      : 'Tapping "Ready to Pay" opens your external payment app directly. Then on the next page, upload your screenshot or take a live photo to auto-extract the payment details via OCR!'}
                   </Text>
                   {payApps.length > 0 && (
                     <View className="flex-row flex-wrap mt-3">
@@ -558,8 +560,21 @@ export default function PayOnlineExpenseScreen() {
               </View>
 
               <View className="gap-3 pt-2">
-                <Button size="lg" loading={busy} onPress={handleReadyToPay} rightIcon={ArrowRight} className="w-full">
-                  Ready to Pay
+                <Button
+                  size="lg"
+                  loading={busy}
+                  onPress={
+                    payApps.length > 0
+                      ? () => {
+                          if (!form.name.trim()) setErrors({ name: 'Please enter an expense name.' });
+                          else setPage('receipt');
+                        }
+                      : handleReadyToPay
+                  }
+                  rightIcon={ArrowRight}
+                  className="w-full"
+                >
+                  {payApps.length > 0 ? 'Already paid? Add receipt' : 'Ready to Pay'}
                 </Button>
                 <Button variant="outline" onPress={() => router.back()} className="w-full">
                   Cancel

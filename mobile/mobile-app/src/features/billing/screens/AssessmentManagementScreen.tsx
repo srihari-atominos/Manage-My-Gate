@@ -609,7 +609,7 @@ export function AssessmentManagementScreen() {
             {/* Assessment Rule Details */}
             <View className="gap-2 rounded-xl bg-muted p-3">
               <Text className="text-xs font-bold text-foreground">
-                📊 Rule: {selectedAssessment?.name}
+                Rule: {selectedAssessment?.name}
               </Text>
               <Text className="text-xs font-medium text-muted-foreground">
                 This action will calculate and generate maintenance invoices for all targeted

@@ -77,6 +77,8 @@ import { ForceUpdateGate } from '@/components/feedback/ForceUpdateGate';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { NetworkRecoveryProvider } from '@/src/features/network/NetworkRecoveryProvider';
 import { BottomNavScrollProvider } from '@/components/navigation/BottomNavScrollContext';
+import { GlobalBottomNav, GlobalBottomNavProvider } from '@/components/navigation/GlobalBottomNav';
+import { VoiceAssistantModal } from '@/src/features/voiceAssistant';
 import { installLocalizedAlertTranslation } from '@/src/utils/alertUtils';
 import { configureCrashReporter, installGlobalCrashHandler, reportCrash } from '@/src/services/crashReporter';
 import { getApiBaseUrl } from '@/src/services/apiClient';
@@ -347,6 +349,10 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
         }}
       >
         <Stack screenOptions={{ headerShown: false, freezeOnBlur: true }} />
+        {/* One shared bottom bar for every screen that asks for it. */}
+        <GlobalBottomNav />
+        {/* One AI assistant for the whole app, so the AI button opens it instantly from any page. */}
+        <VoiceAssistantModal />
       </View>
       <AuthRouteGuard />
       <ForceUpdateGate />
@@ -474,7 +480,9 @@ export default function RootLayout() {
               <NetworkRecoveryProvider>
                 <BottomSheetModalProvider>
                   <BottomNavScrollProvider>
-                    <RootNavigationContent colorScheme={colorScheme} />
+                    <GlobalBottomNavProvider>
+                      <RootNavigationContent colorScheme={colorScheme} />
+                    </GlobalBottomNavProvider>
                   </BottomNavScrollProvider>
                 </BottomSheetModalProvider>
               </NetworkRecoveryProvider>

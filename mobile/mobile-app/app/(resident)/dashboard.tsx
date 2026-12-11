@@ -10,7 +10,7 @@ import HeroBanner from '@/components/dashboard/HeroBanner';
 import QuickActionsGrid from '@/components/dashboard/QuickActionsGrid';
 import CustomiseSheetModal from '@/components/dashboard/CustomiseSheetModal';
 import DashboardBackground from '@/components/dashboard/DashboardBackground';
-import BottomNavigationBar from '@/components/navigation/BottomNavigationBar';
+import { useBottomNavClaim } from '@/components/navigation/GlobalBottomNav';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
@@ -26,6 +26,7 @@ export default function DashboardScreen() {
   const [customiseOpen, setCustomiseOpen] = React.useState(false);
   const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
+  useBottomNavClaim(true);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [headerHeight, setHeaderHeight] = React.useState(0);
@@ -223,8 +224,6 @@ export default function DashboardScreen() {
         )}
       </ScrollView>
 
-      {/* Bottom navigation (minimises on scroll) */}
-      <BottomNavigationBar />
 
       {/* Customise Dashboard Slide-Up Sheet Modal */}
       <CustomiseSheetModal

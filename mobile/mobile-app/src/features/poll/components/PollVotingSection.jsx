@@ -120,7 +120,8 @@ export function PollVotingSection({
                 'min-h-touch flex-row items-center gap-3 rounded-xl border px-4 py-3',
                 isSelected
                   ? 'border-primary bg-primary/10'
-                  : 'border-border bg-card'
+                  : 'border-border bg-card',
+                submitting && 'opacity-60'
               )}
             >
               {/* Radio or Checkbox icon */}

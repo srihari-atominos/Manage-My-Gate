@@ -322,6 +322,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
 
           {/* Paginated Transactions FlatList */}
           <FlatList<NormalizedTransaction>
+            keyboardShouldPersistTaps="handled"
             {...scrollHandlerProps}
             data={transactions}
             keyExtractor={(item) => item.id}

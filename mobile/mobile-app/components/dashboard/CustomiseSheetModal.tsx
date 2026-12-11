@@ -216,6 +216,7 @@ export const CustomiseSheetModal: React.FC<CustomiseSheetModalProps> = ({
               contentContainerStyle={{ paddingBottom: 16 }}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
             >
               <CustomiseAvailableZone
                 features={availableFeaturesForUser}

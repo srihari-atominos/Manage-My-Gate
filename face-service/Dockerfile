@@ -18,7 +18,10 @@ RUN mkdir -p /app/models \
     && curl -fSL --retry 3 -o /app/models/face_detection_yunet_2023mar.onnx \
        https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx \
     && curl -fSL --retry 3 -o /app/models/face_recognition_sface_2021dec.onnx \
-       https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx
+       https://github.com/opencv/opencv_zoo/raw/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx \
+    && curl -fSL --retry 3 -o /app/models/minifasnet_v2.onnx \
+       https://github.com/yakhyo/face-anti-spoofing/releases/download/weights/MiniFASNetV2.onnx \
+    && echo "b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907  /app/models/minifasnet_v2.onnx" | sha256sum -c -
 
 COPY app/ ./app
 

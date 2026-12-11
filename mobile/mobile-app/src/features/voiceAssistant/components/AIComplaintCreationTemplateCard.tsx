@@ -226,7 +226,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
           ) : null}
           {attachments.length > 0 && (
             <Text className="text-2xs font-semibold text-primary-ink">
-              ✓ {attachments.length} photo{attachments.length > 1 ? 's' : ''} attached
+              {attachments.length} photo{attachments.length > 1 ? 's' : ''} attached
             </Text>
           )}
         </View>

@@ -10,6 +10,14 @@ import {
 } from 'react-native';
 import { useKeyboard } from './useKeyboard';
 
+/**
+ * True inside a container that already lifts its content above the keyboard (a
+ * KeyboardAvoidingView). A scroll view there must not add the iOS keyboard inset as well:
+ * iOS measures that inset before the container shrinks, so the keyboard space was reserved
+ * twice and forms could be scrolled far past their last field.
+ */
+export const KeyboardLiftContext = React.createContext(false);
+
 export interface KeyboardAwareScrollViewProps extends ScrollViewProps {
   children: React.ReactNode;
   extraScrollHeight?: number;
@@ -36,6 +44,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
     },
     ref
   ) => {
+    const liftedByParent = React.useContext(KeyboardLiftContext);
     const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
     const scrollYRef = useRef<number>(0);
     const keyboardShownRef = useRef<boolean>(false);
@@ -45,7 +54,11 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
     const touchStartRef = useRef<{ x: number; y: number } | null>(null);
     const { height: windowHeight } = useWindowDimensions();
     const { keyboardHeight } = useKeyboard();
-    const [needsKeyboardPadding, setNeedsKeyboardPadding] = React.useState(false);
+    // Android only: how far the keyboard actually covers this scroll view. iOS uses
+    // automaticallyAdjustKeyboardInsets, which already reserves exactly that space; adding padding
+    // on top of it left a keyboard-sized gap at the bottom and let forms scroll far past their end.
+    const [keyboardOverlap, setKeyboardOverlap] = React.useState(0);
+    const needsKeyboardPadding = keyboardOverlap > 0;
 
     useImperativeHandle(ref, () => scrollViewRef.current as React.ComponentRef<typeof ScrollView>);
 
@@ -62,8 +75,9 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
         const scrollBottom = scrollYOnScreen + scrollHeightOnScreen;
         const keyboardTop = kbHeight > 0 ? windowHeight - kbHeight : scrollBottom;
 
-        if (kbHeight > 0 && scrollBottom > keyboardTop + 16) {
-          setNeedsKeyboardPadding(true);
+        if (Platform.OS !== 'ios' && !liftedByParent && kbHeight > 0 && scrollBottom > keyboardTop + 16) {
+          const overlap = Math.round(scrollBottom - keyboardTop);
+          setKeyboardOverlap((prev) => (Math.abs(prev - overlap) > 4 ? overlap : prev));
         }
 
         const effectiveScrollBottom = Math.min(scrollBottom, keyboardTop);
@@ -86,7 +100,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
           }
         });
       });
-    }, [enableAutoScroll, extraScrollHeight, keyboardHeight, windowHeight]);
+    }, [enableAutoScroll, extraScrollHeight, keyboardHeight, liftedByParent, windowHeight]);
 
     useEffect(() => {
       if (needsKeyboardPadding && keyboardShownRef.current) {
@@ -111,7 +125,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
       const hideSubscription = Keyboard.addListener(hideEvent, () => {
         keyboardShownRef.current = false;
         activeKeyboardHeightRef.current = 0;
-        setNeedsKeyboardPadding(false);
+        setKeyboardOverlap(0);
         if (enableResetScrollToCoords) {
           scrollViewRef.current?.scrollTo({ y: 0, animated: true });
         }
@@ -132,7 +146,6 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
     };
 
     const { onScrollBeginDrag: _ownDrag, ...scrollProps } = props;
-    const activeKbHeight = activeKeyboardHeightRef.current || keyboardHeight;
     const flattenedContentStyle = StyleSheet.flatten(contentContainerStyle) as any;
     const basePaddingBottom = typeof flattenedContentStyle?.paddingBottom === 'number' ? flattenedContentStyle.paddingBottom : 0;
 
@@ -157,15 +170,8 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
           props.onScrollBeginDrag?.(e);
         }}
         onTouchEndCapture={(e) => {
-          // Only a tap re-reveals the focused field. Doing it after a swipe snapped the form back
-          // and made it impossible to scroll while the keyboard was open.
-          const start = touchStartRef.current;
-          const n = e?.nativeEvent;
-          const swiped = Boolean(start && n && (Math.abs(n.pageY - start.y) > 8 || Math.abs(n.pageX - start.x) > 8));
-          if (keyboardShownRef.current && !swiped) {
-            if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-            scrollTimerRef.current = setTimeout(() => scrollToFocusedInput(), 120);
-          }
+          // Taps elsewhere (chips, buttons) no longer snap the form back to the focused field;
+          // only focusing a field (below) brings it into view.
           onTouchEndCapture?.(e);
         }}
         onFocusCapture={(e: any) => {
@@ -180,7 +186,7 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
         keyboardShouldPersistTaps={keyboardShouldPersistTaps}
         keyboardDismissMode={keyboardDismissMode}
         showsVerticalScrollIndicator={showsVerticalScrollIndicator}
-        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+        automaticallyAdjustKeyboardInsets={Platform.OS === 'ios' && !liftedByParent}
         decelerationRate="normal"
         scrollEventThrottle={16}
         alwaysBounceVertical={false}
@@ -189,8 +195,8 @@ export const KeyboardAwareScrollView = forwardRef<React.ComponentRef<typeof Scro
         contentContainerStyle={[
           { flexGrow: 1 },
           contentContainerStyle,
-          needsKeyboardPadding && activeKbHeight > 0
-            ? { paddingBottom: Math.max(basePaddingBottom, activeKbHeight + 40) }
+          needsKeyboardPadding
+            ? { paddingBottom: basePaddingBottom + keyboardOverlap + 16 }
             : undefined,
         ]}
         {...scrollProps}

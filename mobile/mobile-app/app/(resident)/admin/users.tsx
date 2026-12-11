@@ -92,13 +92,7 @@ export default function UserManagementScreen() {
   // Local UI State
   // Speed Dial Actions for DraggableSpeedDial
   const speedDialActions: SpeedDialAction[] = [
-    {
-      id: 'invite_user',
-      label: t('invite_user', 'Invite User'),
-      icon: <Icon as={UserPlus} size={22} className="text-primary" />,
-      accessibilityLabel: t('invite_user', 'Invite User'),
-      onPress: () => setShowInviteModal(true),
-    },
+    // The primary add action lives in the header button; the menu holds the bulk tools.
     {
       id: 'bulk_create',
       label: t('bulk_invite', 'Bulk Invite'),
@@ -252,6 +246,7 @@ export default function UserManagementScreen() {
         ) : (
           <FlatList
             key={`users-${listColumns}`}
+            {...scrollHandlerProps}
             style={{ flex: 1 }}
             data={users}
             numColumns={listColumns}

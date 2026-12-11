@@ -114,6 +114,8 @@ export const isPermissionSelected = (
   rawSelectedOverride?: Set<string>
 ) => {
   if (!perm || !selectedIds || selectedIds.length === 0) return false;
+  // Wildcard grant (e.g. Super Admin): every permission is ON.
+  if (selectedIds.includes('*')) return true;
   const permValue = String(perm?.name || perm?.code || perm?._id || perm);
 
   if (permValue.endsWith(':full_access')) {

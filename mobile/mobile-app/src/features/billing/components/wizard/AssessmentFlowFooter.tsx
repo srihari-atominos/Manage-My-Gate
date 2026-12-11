@@ -2,6 +2,8 @@ import React from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
+import { SubmitStatusButton, type SubmitStatus } from '@/components/ui/SubmitStatusButton';
+import { brand } from '@/lib/theme';
 
 interface AssessmentFlowFooterProps {
   onBack: () => void;
@@ -9,6 +11,8 @@ interface AssessmentFlowFooterProps {
   isFirstStep: boolean;
   isLastStep: boolean;
   loading?: boolean;
+  /** Drives the final Create button: spinner while saving, green tick once created. */
+  createStatus?: SubmitStatus;
 }
 
 export const AssessmentFlowFooter: React.FC<AssessmentFlowFooterProps> = ({
@@ -17,6 +21,7 @@ export const AssessmentFlowFooter: React.FC<AssessmentFlowFooterProps> = ({
   isFirstStep,
   isLastStep,
   loading = false,
+  createStatus = 'idle',
 }) => {
   const insets = useSafeAreaInsets();
 
@@ -40,18 +45,31 @@ export const AssessmentFlowFooter: React.FC<AssessmentFlowFooterProps> = ({
         </Button>
       )}
 
-      <Button
-        variant="default"
-        size="lg"
-        className="flex-1"
-        onPress={onNext}
-        loading={loading}
-        disabled={loading}
-        accessibilityRole="button"
-        accessibilityLabel={isLastStep ? 'Create & Activate Assessment Rule' : 'Continue to next step'}
-      >
-        {isLastStep ? 'Create & Activate Rule' : 'Continue'}
-      </Button>
+      {isLastStep ? (
+        <SubmitStatusButton
+          status={createStatus !== 'idle' ? createStatus : loading ? 'loading' : 'idle'}
+          label="Create"
+          loadingLabel="Creating…"
+          successLabel="Created"
+          onPress={onNext}
+          color={brand.orange}
+          textColor={brand.navy}
+          className="flex-1"
+        />
+      ) : (
+        <Button
+          variant="default"
+          size="lg"
+          className="flex-1"
+          onPress={onNext}
+          loading={loading}
+          disabled={loading}
+          accessibilityRole="button"
+          accessibilityLabel="Next step"
+        >
+          Next
+        </Button>
+      )}
       </View>
     </View>
   );

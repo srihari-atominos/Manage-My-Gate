@@ -138,9 +138,11 @@ const ConfirmationModal = React.forwardRef<React.ComponentRef<typeof View>, Conf
             </Text>
 
             {/* Message */}
-            <Text className="mt-2 text-center text-sm font-medium text-muted-foreground">
-              {translateText(message)}
-            </Text>
+            <ScrollView className="mt-2 shrink grow-0" showsVerticalScrollIndicator={false}>
+              <Text className="text-center text-sm font-medium text-muted-foreground">
+                {translateText(message)}
+              </Text>
+            </ScrollView>
 
             {/* Action buttons */}
             <View className="mt-6 flex-row justify-end gap-3">

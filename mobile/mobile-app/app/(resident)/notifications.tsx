@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Building2,
   Check,
+  Mail,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
@@ -591,6 +592,26 @@ export default function NotificationsScreen() {
                   disabled={selectedIds.size === 0}
                 >
                   {t('mark_read', 'Read')}
+                </Button>
+
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  leftIcon={Mail}
+                  onPress={() => {
+                    if (selectedIds.size === 0) return;
+                    const ids = Array.from(selectedIds);
+                    ids.forEach(id => markAsUnread(id));
+                    showToast(
+                      t('notifications_marked_unread', '{count} marked as unread.', { count: ids.length }),
+                      'neutral'
+                    );
+                    setIsSelectionMode(false);
+                    setSelectedIds(new Set());
+                  }}
+                  disabled={selectedIds.size === 0}
+                >
+                  {t('mark_unread', 'Unread')}
                 </Button>
 
                 <Button
