@@ -513,7 +513,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
     >
       <View className="flex-1 bg-black">
         <View className="flex-row items-center justify-between px-4 pb-3 z-10" style={{ paddingTop: Math.max(insets.top + 8, 24) }}>
-          <View className="w-[88px] items-start">
+          <View className="w-[5.5rem] items-start">
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
@@ -530,7 +530,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
             {t('staff_face_scan_title', 'Staff Face Scan')}
           </Text>
           {showCameraControls ? (
-            <View className="w-[88px] flex-row items-center justify-end gap-2">
+            <View className="w-[5.5rem] flex-row items-center justify-end gap-2">
               <Pressable
                 onPress={() => setTorchOn((prev) => !prev)}
                 accessibilityRole="button"
@@ -557,7 +557,7 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
               </Pressable>
             </View>
           ) : (
-            <View className="w-[88px]" />
+            <View className="w-[5.5rem]" />
           )}
         </View>
 
@@ -611,12 +611,12 @@ export const StaffFaceScanModal: React.FC<StaffFaceScanModalProps> = ({
                   disabled={!cameraReady || capturing || identifying}
                   accessibilityRole="button"
                   accessibilityLabel={t('scan_face', 'Scan Face')}
-                  className="h-[72px] w-[72px] rounded-full border-4 border-white items-center justify-center"
+                  className="h-[4.5rem] w-[4.5rem] rounded-full border-4 border-white items-center justify-center"
                 >
                   {capturing || identifying ? (
                     <ActivityIndicator color="#ffffff" />
                   ) : (
-                    <View className="h-[56px] w-[56px] rounded-full bg-white" />
+                    <View className="h-[3.5rem] w-[3.5rem] rounded-full bg-white" />
                   )}
                 </Pressable>
               </View>

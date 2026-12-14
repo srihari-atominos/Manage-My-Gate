@@ -680,7 +680,7 @@ export function InvoiceDetailsScreen() {
             <Button
               variant="default"
               size="lg"
-              className="w-full max-w-[520px] self-center"
+              className="w-full max-w-[520px] native:tablet:max-w-full self-center"
               rightIcon={ChevronRight}
               onPress={() => setShowCheckout(true)}
               accessibilityRole="button"

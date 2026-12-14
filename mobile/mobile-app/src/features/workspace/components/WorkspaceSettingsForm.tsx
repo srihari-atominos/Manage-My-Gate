@@ -94,7 +94,7 @@ export const WorkspaceSettingsForm = () => {
 
   if (loading && !settings) {
     return (
-      <View className="min-h-[200px] items-center justify-center p-4">
+      <View className="min-h-[12.5rem] items-center justify-center p-4">
         <Text className="text-sm font-medium text-muted-foreground">Loading workspace settings...</Text>
       </View>
     );

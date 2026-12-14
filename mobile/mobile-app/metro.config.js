@@ -156,9 +156,65 @@ function handleProxy(req, res) {
   return true;
 }
 
+// Socket.io switches from HTTP to a WebSocket, which the middleware below never sees.
+function forwardUpgrade(targetUrl, req, socket, head, onFallback) {
+  const target = new URL(targetUrl);
+  const isHttps = target.protocol === 'https:';
+  const proxyReq = (isHttps ? https : http).request({
+    hostname: target.hostname,
+    port: target.port || (isHttps ? 443 : 80),
+    method: req.method,
+    path: req.url,
+    headers: { ...req.headers, host: target.host, origin: target.origin },
+  });
+  const fail = () => (onFallback ? onFallback() : socket.destroy());
+
+  proxyReq.on('upgrade', (proxyRes, proxySocket, proxyHead) => {
+    const headerLines = [];
+    for (let i = 0; i < proxyRes.rawHeaders.length; i += 2) {
+      headerLines.push(`${proxyRes.rawHeaders[i]}: ${proxyRes.rawHeaders[i + 1]}`);
+    }
+    socket.write(`HTTP/1.1 101 Switching Protocols\r\n${headerLines.join('\r\n')}\r\n\r\n`);
+    if (proxyHead.length) socket.write(proxyHead);
+    if (head.length) proxySocket.write(head);
+    proxySocket.on('error', () => socket.destroy());
+    socket.on('error', () => proxySocket.destroy());
+    proxySocket.pipe(socket).pipe(proxySocket);
+  });
+  // Any normal reply means this server refused the upgrade (for example, an unknown session id).
+  proxyReq.on('response', (proxyRes) => {
+    proxyRes.resume();
+    fail();
+  });
+  proxyReq.on('error', fail);
+  proxyReq.end();
+}
+
+// Metro closes every upgrade it does not recognise, so socket.io requests must be taken first.
+const proxiedServers = new WeakSet();
+function proxySocketUpgrades(server) {
+  if (!server || proxiedServers.has(server)) return;
+  proxiedServers.add(server);
+  const metroListeners = server.listeners('upgrade');
+  server.removeAllListeners('upgrade');
+  server.on('upgrade', (req, socket, head) => {
+    if (req.url && req.url.startsWith('/socket.io/')) {
+      socket.on('error', () => socket.destroy());
+      forwardUpgrade(LOCAL_BACKEND_URL, req, socket, head, () =>
+        forwardUpgrade(TARGET_BACKEND_URL, req, socket, head)
+      );
+      return;
+    }
+    metroListeners.forEach((listener) => listener.call(server, req, socket, head));
+  });
+}
+
 config.server = {
   enhanceMiddleware: (middleware) => {
     return (req, res, next) => {
+      // The HTTP server is only reachable from a request; socket.io always starts with one.
+      proxySocketUpgrades(req.socket.server);
+
       res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
       res.setHeader('Cross-Origin-Embedder-Policy', 'unsafe-none');
 
@@ -185,4 +241,5 @@ config.transformer = {
   },
 };
 
-module.exports = withNativeWind(config, { input: './global.css', inlineRem: 16 });
+// rem is resolved at runtime (src/utils/uiScale.ts) so iPad can use a larger unit.
+module.exports = withNativeWind(config, { input: './global.css', inlineRem: false });

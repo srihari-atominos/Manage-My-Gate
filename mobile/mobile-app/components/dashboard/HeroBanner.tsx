@@ -96,7 +96,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     roleRoutes: [
       {
         id: 'visitor_gate_console',
-        permission: 'visitor:guard',
+        permission: 'visitor:gate_console',
         route: '/(resident)/visitor/gate-console',
       },
       { id: 'visitor_admin_dashboard', permission: 'visitor:admin', route: '/(resident)/visitor' },
@@ -384,7 +384,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
   // Uses high-definition 1600x732 assets (2.185:1 ratio).
   const CARD_WIDTH = Math.max(
     0,
-    Math.min(availableWidth ?? windowWidth - gutter * 2, isTablet ? 720 : 560)
+    Math.min(availableWidth ?? windowWidth - gutter * 2, isTablet ? Number.POSITIVE_INFINITY : 560)
   );
   // One page = card + trailing gap, so slides are separated while swiping.
   const BANNER_WIDTH = CARD_WIDTH + SLIDE_GAP;

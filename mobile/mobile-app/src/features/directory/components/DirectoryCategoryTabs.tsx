@@ -43,7 +43,7 @@ export const DirectoryCategoryTabs = ({
               hitSlop={{ top: 4, bottom: 4 }}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
-              className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-4 ${
+              className={`min-h-[2.25rem] flex-row items-center justify-center rounded-full border px-4 ${
                 isActive
                   ? 'border-primary bg-primary'
                   : 'border-transparent bg-card shadow-xs active:bg-muted'

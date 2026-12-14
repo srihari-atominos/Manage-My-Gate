@@ -385,7 +385,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('directory')}
               className={cn(
-                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
+                'min-h-[2.75rem] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'directory' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -408,7 +408,7 @@ export default function StaffManagementScreen() {
                 loadAttendance();
               }}
               className={cn(
-                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
+                'min-h-[2.75rem] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'attendance' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -431,7 +431,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('allocations')}
               className={cn(
-                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
+                'min-h-[2.75rem] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'allocations' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -451,7 +451,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('portal')}
               className={cn(
-                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
+                'min-h-[2.75rem] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'portal' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"

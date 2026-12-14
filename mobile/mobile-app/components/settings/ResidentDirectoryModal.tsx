@@ -357,7 +357,7 @@ export const ResidentDirectoryModal = ({
                           hitSlop={{ top: 4, bottom: 4 }}
                           accessibilityRole="button"
                           accessibilityState={{ selected: messageText === chip }}
-                          className={`min-h-[36px] justify-center rounded-full border px-4 ${
+                          className={`min-h-[2.25rem] justify-center rounded-full border px-4 ${
                             messageText === chip
                               ? 'border-primary bg-primary'
                               : 'border-border bg-card active:bg-muted'

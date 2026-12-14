@@ -128,7 +128,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
           </Text>
           <PressableScale
             onPress={() => setDatePickerOpen(true)}
-            className="flex-row items-center gap-2 bg-primary/10 border border-primary/25 px-3 py-2 rounded-xl active:bg-primary/20 min-h-[44px]"
+            className="flex-row items-center gap-2 bg-primary/10 border border-primary/25 px-3 py-2 rounded-xl active:bg-primary/20 min-h-[2.75rem]"
             accessibilityRole="button"
             accessibilityLabel={t('select_event_date', 'Select event date')}
           >
@@ -172,7 +172,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                           visitDate: preset.dateKey,
                         })
                       }
-                      className={`flex-1 min-w-[92px] min-h-[68px] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
+                      className={`flex-1 min-w-[5.75rem] min-h-[4.25rem] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
                           : 'bg-muted/20 border-border active:bg-muted/40'
@@ -194,7 +194,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                         adjustsFontSizeToFit
                         minimumFontScale={0.8}
                         variant="muted"
-                        className="text-[10px] text-center"
+                        className="text-[0.625rem] text-center"
                       >
                         {preset.desc}
                       </Text>
@@ -288,7 +288,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
                     accessibilityRole="button"
                     accessibilityLabel={`Remove guest ${g.name}`}
                     onPress={() => onRemoveGuest(g.id)}
-                    className="p-1 min-h-[44px] min-w-[44px] justify-center items-center"
+                    className="p-1 min-h-[2.75rem] min-w-[2.75rem] justify-center items-center"
                   >
                     <Trash2 size={14} className="text-destructive" />
                   </PressableScale>

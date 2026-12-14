@@ -43,7 +43,7 @@ export const WorkspaceModulesForm = () => {
   const activeCount = visibleModules.filter((m) => m.enabled).length;
 
   if (loading && allModules.length === 0) {
-    return <LoadingState variant="spinner" label="Loading modules..." className="min-h-[200px]" />;
+    return <LoadingState variant="spinner" label="Loading modules..." className="min-h-[12.5rem]" />;
   }
 
   return (
@@ -114,7 +114,7 @@ export const WorkspaceModulesForm = () => {
               accessibilityRole="switch"
               accessibilityState={{ checked: !!module.enabled, disabled: saving, busy: pendingId === (module._id || module.moduleKey) }}
               accessibilityLabel={module.moduleName}
-              className={`min-h-[64px] flex-row items-center justify-between px-4 py-3 ${
+              className={`min-h-[4rem] flex-row items-center justify-between px-4 py-3 ${
                 index > 0 ? 'border-t border-border/60' : ''
               }`}
             >

@@ -322,7 +322,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                   setIsCustomCategory(false);
                   setCategory(cat);
                 }}
-                className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                   isSelected
                     ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
@@ -349,7 +349,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               setIsCustomCategory(true);
               setCategory('Custom');
             }}
-            className={`min-h-[44px] justify-center rounded-full border px-4 ${
+            className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
               isCustomCategory
                 ? 'bg-primary border-primary'
                 : 'bg-card border-border active:bg-muted'
@@ -422,7 +422,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                   setIsCustomCapacity(false);
                   setCapacity(cnt);
                 }}
-                className={`min-h-[44px] flex-1 items-center justify-center rounded-full border px-1 ${
+                className={`min-h-[2.75rem] flex-1 items-center justify-center rounded-full border px-1 ${
                   isSelected
                     ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
@@ -446,7 +446,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             accessibilityState={{ selected: !!(isCustomCapacity) }}
             disabled={disabled || isSubmitting}
             onPress={() => setIsCustomCapacity(true)}
-            className={`min-h-[44px] flex-1 items-center justify-center rounded-full border px-1 ${
+            className={`min-h-[2.75rem] flex-1 items-center justify-center rounded-full border px-1 ${
               isCustomCapacity
                 ? 'bg-primary border-primary'
                 : 'bg-card border-border active:bg-muted'
@@ -528,7 +528,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                   setIsCustomSlot(false);
                   setSlotDuration(dur);
                 }}
-                className={`min-h-[44px] flex-1 items-center justify-center rounded-full border px-1 ${
+                className={`min-h-[2.75rem] flex-1 items-center justify-center rounded-full border px-1 ${
                   !isCustomSlot && slotDuration === dur ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
                 }`}
               >
@@ -546,7 +546,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               accessibilityState={{ selected: !!(isCustomSlot) }}
               accessibilityRole="button"
               onPress={() => setIsCustomSlot(true)}
-              className={`min-h-[44px] flex-1 items-center justify-center rounded-full border px-1 ${
+              className={`min-h-[2.75rem] flex-1 items-center justify-center rounded-full border px-1 ${
                 isCustomSlot ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
               }`}
             >
@@ -600,7 +600,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
                   setIsCustomBuffer(false);
                   setBufferTime(buf);
                 }}
-                className={`min-h-[44px] flex-1 items-center justify-center rounded-full border px-1 ${
+                className={`min-h-[2.75rem] flex-1 items-center justify-center rounded-full border px-1 ${
                   isSelected
                     ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
@@ -621,7 +621,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             accessibilityRole="button"
             disabled={disabled || isSubmitting}
             onPress={() => setIsCustomBuffer(true)}
-            className={`min-h-[44px] flex-1 items-center justify-center rounded-full border px-1 ${
+            className={`min-h-[2.75rem] flex-1 items-center justify-center rounded-full border px-1 ${
               isCustomBuffer ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
             }`}
           >
@@ -663,7 +663,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               accessibilityRole="button"
               disabled={disabled || isSubmitting}
               onPress={() => setIsPaid(false)}
-              className={`min-h-[44px] justify-center rounded-full border px-4 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                 !isPaid ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
               }`}
             >
@@ -680,7 +680,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
               accessibilityRole="button"
               disabled={disabled || isSubmitting}
               onPress={() => setIsPaid(true)}
-              className={`min-h-[44px] justify-center rounded-full border px-4 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                 isPaid ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
               }`}
             >
@@ -725,7 +725,7 @@ export const AIAmenityCreationTemplateCard: React.FC<AIAmenityCreationTemplateCa
             numberOfLines={2}
             placeholder="Add facility guidelines or description..."
             placeholderTextColor={colors.subtle}
-            className="text-sm text-foreground min-h-[56px] py-3"
+            className="text-sm text-foreground min-h-[3.5rem] py-3"
           />
         </View>
       </View>

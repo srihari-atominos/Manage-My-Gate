@@ -88,7 +88,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
           </Text>
           <PressableScale
             onPress={() => setEndDatePickerOpen(true)}
-            className="flex-row items-center gap-2 bg-primary/10 border border-primary/25 px-3 py-2 rounded-xl active:bg-primary/20 min-h-[44px]"
+            className="flex-row items-center gap-2 bg-primary/10 border border-primary/25 px-3 py-2 rounded-xl active:bg-primary/20 min-h-[2.75rem]"
             accessibilityRole="button"
             accessibilityLabel={t('select_end_date', 'Select validity end date')}
           >
@@ -121,7 +121,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                   onPress={() => (p.days ? setDurationDays(p.days) : setEndDatePickerOpen(true))}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
-                  className={`w-[31%] flex-grow min-h-[68px] py-2.5 px-1.5 rounded-xl border items-center justify-center gap-1 ${
+                  className={`w-[31%] flex-grow min-h-[4.25rem] py-2.5 px-1.5 rounded-xl border items-center justify-center gap-1 ${
                     isSelected
                       ? 'bg-primary/10 border-primary'
                       : 'border-border bg-muted/20 active:bg-primary/10 active:border-primary'
@@ -142,7 +142,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                     adjustsFontSizeToFit
                     minimumFontScale={0.8}
                     variant={isSelected ? undefined : 'muted'}
-                    className={`text-[10px] text-center leading-tight ${
+                    className={`text-[0.625rem] text-center leading-tight ${
                       isSelected ? 'text-primary/80 font-medium' : ''
                     }`}
                   >
@@ -165,7 +165,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
           <PressableScale
             accessibilityRole="button"
             onPress={toggleAllDays}
-            className="flex-row items-center gap-1 px-3 py-1 bg-primary/10 rounded-lg min-h-[44px]"
+            className="flex-row items-center gap-1 px-3 py-1 bg-primary/10 rounded-lg min-h-[2.75rem]"
           >
             <CheckCheck size={12} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
@@ -183,7 +183,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
                 accessibilityState={{ selected: isSelected }}
                 key={day.id}
                 onPress={() => toggleWeekday(day.id)}
-                className={`flex-1 min-h-[44px] items-center justify-center rounded-xl border ${
+                className={`flex-1 min-h-[2.75rem] items-center justify-center rounded-xl border ${
                   isSelected
                     ? 'bg-primary border-primary'
                     : 'bg-muted/30 border-border'
@@ -205,14 +205,14 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
           <PressableScale
             accessibilityRole="button"
             onPress={() => onWeekdaysChange(['MON', 'TUE', 'WED', 'THU', 'FRI'])}
-            className="flex-1 py-2 px-2 bg-muted/40 rounded-lg items-center border border-border min-h-[44px] justify-center"
+            className="flex-1 py-2 px-2 bg-muted/40 rounded-lg items-center border border-border min-h-[2.75rem] justify-center"
           >
             <Text className="text-2xs font-medium text-muted-foreground">Mon – Fri (Weekdays)</Text>
           </PressableScale>
           <PressableScale
             accessibilityRole="button"
             onPress={() => onWeekdaysChange(['SAT', 'SUN'])}
-            className="flex-1 py-2 px-2 bg-muted/40 rounded-lg items-center border border-border min-h-[44px] justify-center"
+            className="flex-1 py-2 px-2 bg-muted/40 rounded-lg items-center border border-border min-h-[2.75rem] justify-center"
           >
             <Text className="text-2xs font-medium text-muted-foreground">Sat – Sun (Weekends)</Text>
           </PressableScale>

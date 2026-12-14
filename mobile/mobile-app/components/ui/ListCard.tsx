@@ -169,7 +169,7 @@ const ListCard = React.forwardRef<React.ComponentRef<typeof View>, ListCardProps
 
         {/* Middle Details */}
         <View className="min-w-0 flex-1 shrink justify-center">
-          <Text className={cn('shrink text-[15px] font-bold tracking-tight', backgroundImage ? 'text-white' : 'text-foreground')} numberOfLines={titleLines}>
+          <Text className={cn('shrink text-[0.9375rem] font-bold tracking-tight', backgroundImage ? 'text-white' : 'text-foreground')} numberOfLines={titleLines}>
             {translateText(title)}
           </Text>
           {subtitle ? (

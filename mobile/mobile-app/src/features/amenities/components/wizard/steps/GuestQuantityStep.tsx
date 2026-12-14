@@ -149,7 +149,7 @@ export function GuestQuantityStep({
 
               <TouchableOpacity
                 onPress={() => handleRemoveGuestRow(idx)}
-                className="p-2 rounded-lg bg-destructive/10 text-destructive min-h-[44px] min-w-[44px] justify-center items-center"
+                className="p-2 rounded-lg bg-destructive/10 text-destructive min-h-[2.75rem] min-w-[2.75rem] justify-center items-center"
                 accessibilityRole="button"
                 accessibilityLabel={`Remove guest ${g.name}`}
               >

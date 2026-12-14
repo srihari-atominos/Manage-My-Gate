@@ -102,7 +102,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-card border-border/60'
-                } min-h-[44px]`}
+                } min-h-[2.75rem]`}
               >
                 <IconComponent size={14} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                 <Text

@@ -480,7 +480,7 @@ export function OfflineSettleSheet({
                   onChangeText={setPayerNotes}
                   multiline
                   numberOfLines={3}
-                  inputClassName="min-h-[70px] text-start"
+                  inputClassName="min-h-[4.375rem] text-start"
                 />
               </View>
 

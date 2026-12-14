@@ -263,7 +263,7 @@ export function PersonalExpenseDashboardScreen() {
         refreshControl={
           <RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />
         }>
-        <View className="w-full max-w-[720px] self-center">
+        <View className="w-full max-w-[720px] native:tablet:max-w-full self-center">
         <MonthSelector period={period} setPeriod={setPeriod} />
 
         {error && <ErrorBanner message={error} onRetry={load} className="mb-4" />}
@@ -370,7 +370,7 @@ export function PersonalExpenseDashboardScreen() {
                 <Pressable
                   onPress={() => router.push('/(resident)/expense-manager/reports' as any)}
                   accessibilityRole="button"
-                  className="min-h-[44px] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
+                  className="min-h-[2.75rem] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
                   <Text className="font-bold text-xs text-primary-ink">All Reports</Text>
                   <ChevronRight size={14} className="text-primary" />
                 </Pressable>
@@ -475,7 +475,7 @@ export function PersonalExpenseDashboardScreen() {
                 <Pressable
                   onPress={() => router.push('/(resident)/expense-manager/transactions' as any)}
                   accessibilityRole="button"
-                  className="min-h-[44px] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
+                  className="min-h-[2.75rem] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
                   <Text className="font-bold text-xs text-primary-ink">View All</Text>
                   <ChevronRight size={14} className="text-primary" />
                 </Pressable>
@@ -868,12 +868,12 @@ function TransactionForm({
                       {receipt.name}
                     </Text>
                     <View className="flex-row gap-3">
-                      <Pressable accessibilityRole="button" className="min-h-[44px] justify-center active:opacity-70" onPress={chooseReceipt} hitSlop={8}>
+                      <Pressable accessibilityRole="button" className="min-h-[2.75rem] justify-center active:opacity-70" onPress={chooseReceipt} hitSlop={8}>
                         <Text className="text-xs font-bold text-primary-ink">Replace</Text>
                       </Pressable>
                       <Pressable
                         accessibilityRole="button"
-                        className="min-h-[44px] justify-center active:opacity-70"
+                        className="min-h-[2.75rem] justify-center active:opacity-70"
                         onPress={() => {
                           setReceipt(null);
                           setReview(null);
@@ -1098,7 +1098,7 @@ function TransactionForm({
                     accessibilityState={{ selected: form.categoryId === cat.id }}
                     key={cat.id}
                     onPress={() => setForm((c) => ({ ...c, categoryId: cat.id }))}
-                    className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+                    className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                       form.categoryId === cat.id
                         ? 'border-primary bg-primary'
                         : 'border-transparent bg-muted'
@@ -1121,7 +1121,7 @@ function TransactionForm({
                     accessibilityState={{ selected: form.paymentMethod === method }}
                     key={method}
                     onPress={() => setForm((c) => ({ ...c, paymentMethod: method }))}
-                    className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+                    className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                       form.paymentMethod === method
                         ? 'border-primary bg-primary'
                         : 'border-transparent bg-muted'
@@ -1275,7 +1275,7 @@ export function TransactionHistoryScreen() {
               accessibilityState={{ selected: type === val }}
               key={val || 'all'}
               onPress={() => setType(val)}
-              className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                 type === val ? 'border-primary bg-primary' : 'border-transparent bg-card'
               }`}>
               <Text
@@ -1299,7 +1299,7 @@ export function TransactionHistoryScreen() {
             accessibilityState={{ selected: !categoryId }}
             accessibilityRole="button"
             onPress={() => setCategoryId(undefined)}
-            className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+            className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
               !categoryId ? 'border-primary bg-primary shadow-xs' : 'border-transparent bg-card'
             }`}>
             <Text
@@ -1317,7 +1317,7 @@ export function TransactionHistoryScreen() {
                 accessibilityState={{ selected: categoryId === c.id }}
                 key={c.id}
                 onPress={() => setCategoryId(c.id)}
-                className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+                className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                   categoryId === c.id
                     ? 'border-primary bg-primary shadow-xs'
                     : 'border-transparent bg-card'
@@ -1716,7 +1716,7 @@ export function BudgetsScreen() {
               accessibilityState={{ selected: !categoryId }}
               accessibilityRole="button"
               onPress={() => setCategoryId(null)}
-              className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                 !categoryId ? 'border-primary bg-primary' : 'border-transparent bg-card'
               }`}>
               <Text
@@ -1732,7 +1732,7 @@ export function BudgetsScreen() {
                 accessibilityState={{ selected: categoryId === c.id }}
                 key={c.id}
                 onPress={() => setCategoryId(c.id)}
-                className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+                className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                   categoryId === c.id
                     ? 'border-primary bg-primary'
                     : 'border-transparent bg-card'

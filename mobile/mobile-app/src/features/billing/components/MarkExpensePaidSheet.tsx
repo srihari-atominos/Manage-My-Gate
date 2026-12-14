@@ -237,7 +237,7 @@ export const MarkExpensePaidSheet: React.FC<MarkExpensePaidSheetProps> = ({
                 onPress={handlePayInFull}
                 accessibilityRole="button"
                 accessibilityLabel="Set amount to full balance"
-                className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 active:opacity-75 min-h-[44px] justify-center"
+                className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 active:opacity-75 min-h-[2.75rem] justify-center"
               >
                 <Text className="text-2xs font-bold text-primary-ink">Pay Full ({formatINR(outstanding)})</Text>
               </Pressable>

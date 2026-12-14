@@ -3,6 +3,7 @@ import { cn } from '../../lib/utils';
 import type { LucideIcon, LucideProps } from 'lucide-react-native';
 import { cssInterop } from 'nativewind';
 import * as React from 'react';
+import { uiScale } from '../../src/utils/uiScale';
 
 type IconProps = LucideProps & {
   as: LucideIcon;
@@ -54,7 +55,7 @@ function Icon({ as: IconComponent, className, size = 14, ...props }: IconProps) 
     <IconImpl
       as={IconComponent}
       className={cn('text-foreground', className, textClass)}
-      size={size}
+      size={Number(size) * uiScale}
       {...props}
     />
   );

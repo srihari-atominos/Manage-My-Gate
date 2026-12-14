@@ -145,7 +145,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
                   onPress={() => updateField('startTime', pill)}
                   className={`px-3 py-2 rounded-lg border text-xs ${
                     data.startTime === pill ? 'bg-primary border-primary' : 'bg-background border-border'
-                  } min-h-[44px] justify-center`}
+                  } min-h-[2.75rem] justify-center`}
                 >
                   <Text className={`text-xs font-semibold ${data.startTime === pill ? 'text-primary-foreground' : 'text-foreground'}`}>
                     {pill}
@@ -173,7 +173,7 @@ export const GroupScheduleStep: React.FC<GroupScheduleStepProps> = ({
                   onPress={() => updateField('endTime', pill)}
                   className={`px-3 py-2 rounded-lg border text-xs ${
                     data.endTime === pill ? 'bg-primary border-primary' : 'bg-background border-border'
-                  } min-h-[44px] justify-center`}
+                  } min-h-[2.75rem] justify-center`}
                 >
                   <Text className={`text-xs font-semibold ${data.endTime === pill ? 'text-primary-foreground' : 'text-foreground'}`}>
                     {pill}

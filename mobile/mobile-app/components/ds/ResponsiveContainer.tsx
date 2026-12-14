@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { View, type ViewProps } from 'react-native';
+import { Platform, View, type ViewProps } from 'react-native';
 import { cn } from '../../lib/utils';
 import { useResponsive } from '../../lib/theme/responsive';
 import { contentWidth } from '../../lib/theme/tokens';
@@ -20,8 +20,7 @@ export interface ResponsiveContainerProps extends ViewProps {
 /**
  * Width + gutter wrapper for screen content.
  * Phones: full width with a 16pt gutter (12pt on small phones).
- * Tablets: 24pt gutter, and `reading` / `form` content is centred at a
- * comfortable max width instead of stretching edge to edge.
+ * Tablets: 24pt gutter, and content fills the display at every size.
  */
 export function ResponsiveContainer({
   size = 'full',
@@ -31,9 +30,12 @@ export function ResponsiveContainer({
   children,
   ...props
 }: ResponsiveContainerProps) {
-  const { gutter } = useResponsive();
-  const maxWidth =
-    size === 'form' ? contentWidth.form : size === 'reading' ? contentWidth.reading : undefined;
+  const { gutter, isTablet } = useResponsive();
+  // Tablets fill the display; the caps only matter for wide web windows.
+  const fill = isTablet && Platform.OS !== 'web';
+  const maxWidth = fill
+    ? undefined
+    : size === 'form' ? contentWidth.form : size === 'reading' ? contentWidth.reading : undefined;
 
   return (
     <View

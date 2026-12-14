@@ -112,7 +112,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                 accessibilityState={{ selected: isSelected }}
                 key={partner.id}
                 onPress={() => onSelectPartner(partner.id)}
-                className={`min-h-[44px] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
+                className={`min-h-[2.75rem] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -187,7 +187,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                     deliveryAction: action.id as any,
                   })
                 }
-                className={`flex-1 min-w-[140px] min-h-[64px] p-3 rounded-xl border gap-1 justify-center ${
+                className={`flex-1 min-w-[8.75rem] min-h-[4rem] p-3 rounded-xl border gap-1 justify-center ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -279,7 +279,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                           customVisitDate: preset.dateKey,
                         })
                       }
-                      className={`flex-1 min-w-[92px] min-h-[68px] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
+                      className={`flex-1 min-w-[5.75rem] min-h-[4.25rem] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
                           : 'bg-muted/20 border-border active:bg-muted/40'
@@ -304,7 +304,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
                         adjustsFontSizeToFit
                         minimumFontScale={0.8}
                         variant="muted"
-                        className="text-[10px] text-center"
+                        className="text-[0.625rem] text-center"
                       >
                         {preset.subtitle}
                       </Text>

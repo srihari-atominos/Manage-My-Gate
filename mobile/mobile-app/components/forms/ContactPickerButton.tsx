@@ -73,7 +73,7 @@ export const ContactPickerButton: React.FC<ContactPickerButtonProps> = ({ onPick
               <TouchableOpacity
                 key={option.phone}
                 onPress={() => pending && finish(pending, option)}
-                className="mb-1 min-h-[52px] flex-row items-center gap-3 rounded-xl px-3 py-2 active:bg-muted"
+                className="mb-1 min-h-[3.25rem] flex-row items-center gap-3 rounded-xl px-3 py-2 active:bg-muted"
                 accessibilityRole="button"
               >
                 <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">

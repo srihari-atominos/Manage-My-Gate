@@ -33,7 +33,6 @@ export function AllNotesScreen() {
   const { isTablet, gutter } = useResponsive();
   const columnStyle = {
     width: '100%' as const,
-    maxWidth: isTablet ? 720 + gutter * 2 : undefined,
     alignSelf: 'center' as const,
     paddingHorizontal: gutter,
   };
@@ -291,7 +290,7 @@ export function AllNotesScreen() {
                   placeholder={t('custom_note_placeholder', 'Type your 24-hour note (max 80 chars)...')}
                   multiline
                   numberOfLines={3}
-                  className="min-h-[100px] rounded-2xl border-input bg-card p-4 text-sm text-foreground"
+                  className="min-h-[6.25rem] rounded-2xl border-input bg-card p-4 text-sm text-foreground"
                 />
                 <View className="flex-row justify-end px-1">
                   <Text className={`text-2xs font-semibold ${isOverLimit ? 'text-danger' : 'text-muted-foreground'}`}>

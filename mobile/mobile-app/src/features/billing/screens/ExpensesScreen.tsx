@@ -402,7 +402,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear search ${search}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Search: "{search}"</Text>
                 <X size={13} className="text-primary-ink" />
@@ -414,7 +414,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear category ${category}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Category: {category}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -426,7 +426,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear type ${readable(expenseType)}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Type: {readable(expenseType)}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -443,7 +443,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Clear custom date filter"
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">{startDate} to {endDate}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -640,7 +640,7 @@ export default function ExpensesScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={`Mark expense ${item.name} as paid`}
                       hitSlop={8}
-                      className="min-h-[36px] flex-row items-center gap-2 px-3 rounded-full bg-success-soft active:opacity-75"
+                      className="min-h-[2.25rem] flex-row items-center gap-2 px-3 rounded-full bg-success-soft active:opacity-75"
                     >
                       <CheckCircle2 size={14} className="text-success" />
                       <Text className="text-xs font-bold text-success">
@@ -653,7 +653,7 @@ export default function ExpensesScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="View Details"
                     hitSlop={10}
-                    className="min-h-[36px] flex-row items-center gap-0.5 active:opacity-70"
+                    className="min-h-[2.25rem] flex-row items-center gap-0.5 active:opacity-70"
                   >
                     <Text className="text-xs font-semibold text-primary-ink">Details</Text>
                     <ChevronRight size={14} className="text-primary-ink" />

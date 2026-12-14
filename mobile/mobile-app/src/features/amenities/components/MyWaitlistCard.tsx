@@ -84,10 +84,10 @@ export function MyWaitlistCard() {
               <Text numberOfLines={1} className="text-xs font-bold text-foreground">
                 {entry.facilityName}
               </Text>
-              <Text numberOfLines={1} variant="muted" className="text-[11px]">
+              <Text numberOfLines={1} variant="muted" className="text-[0.6875rem]">
                 {entry.windowLabel}
               </Text>
-              <Text className={`text-[11px] font-semibold ${offered ? 'text-emerald-600' : 'text-muted-foreground'}`}>
+              <Text className={`text-[0.6875rem] font-semibold ${offered ? 'text-emerald-600' : 'text-muted-foreground'}`}>
                 {offered
                   ? t('amenity_waitlist_offer', 'Free now! Held for you for {n} min', { n: minsLeft ?? 15 })
                   : entry.position

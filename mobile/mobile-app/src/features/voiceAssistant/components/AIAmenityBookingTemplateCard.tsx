@@ -167,7 +167,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
   const rate = template.ratePerHour !== undefined ? template.ratePerHour : 0;
   const priceDisplay = template.pricingDisplay || (rate === 0 ? 'Free' : `₹${rate}/hourly`);
 
-  const chipBase = 'min-h-[36px] justify-center rounded-full border px-4';
+  const chipBase = 'min-h-[2.25rem] justify-center rounded-full border px-4';
   const chipIdle = 'bg-card border-border active:bg-muted';
   const chipSelected = 'bg-primary border-primary';
   const sectionLabel = 'text-2xs font-bold uppercase tracking-wider text-foreground';
@@ -236,7 +236,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 onPress={() => handleDatePresetPress(preset)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected, disabled }}
-                className={`${chipBase} ${isSelected ? chipSelected : chipIdle} min-h-[44px] justify-center active:opacity-70`}
+                className={`${chipBase} ${isSelected ? chipSelected : chipIdle} min-h-[2.75rem] justify-center active:opacity-70`}
               >
                 <Text skipTranslate
                   className={`text-xs font-semibold ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`}
@@ -335,7 +335,7 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
                 accessibilityState={{ selected: isSelected, disabled: disabled || isExceeded }}
                 className={`${chipBase} ${
                   isSelected ? chipSelected : isExceeded ? 'opacity-40 bg-muted border-border' : chipIdle
-                } min-h-[44px] justify-center active:opacity-70`}
+                } min-h-[2.75rem] justify-center active:opacity-70`}
               >
                 <Text skipTranslate
                   className={`text-xs font-semibold ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`}

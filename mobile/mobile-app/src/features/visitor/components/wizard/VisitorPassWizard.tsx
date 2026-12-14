@@ -15,7 +15,6 @@ import { GeneratedPassView, GeneratedPassData } from '../shared/GeneratedPassVie
 import { PassTypeKey } from '../../mocks/visitorMocks';
 import { mapFormToApiPayloadStrategy, PassPayloadContext } from '../../utils/mapFormToApiPayloadStrategy';
 import { AdminPassSetupStep, AdminPassSetupData } from '../admin/AdminPassSetupStep';
-import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { AlertCircle, ScanFace } from 'lucide-react-native';
 import { VisitorPhotoCapture, type VisitorPhotoFile } from '../guard/VisitorPhotoCapture';
 import visitorFaceService from '../../services/visitorFaceService';
@@ -112,7 +111,6 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   const [faceSheetOpen, setFaceSheetOpen] = useState(false);
   const [generatedPass, setGeneratedPass] = useState<GeneratedPassData | null>(null);
   const isAdmin = roleContext.role === 'ADMIN';
-  const { formMaxWidth } = useTabletLayout();
   const { height: windowHeight } = useWindowDimensions();
   const { keyboardShown, keyboardHeight } = useKeyboard();
   const [wizardHeight, setWizardHeight] = useState<number | null>(null);
@@ -402,7 +400,6 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       {/* Step Views (1-page for Cab & Delivery, 2-page for Guest, Group, Service) */}
       <View
         className="flex-1"
-        style={formMaxWidth ? { maxWidth: formMaxWidth, width: '100%', alignSelf: 'center' } : undefined}
       >
         {selectedPassType === 'CAB' && (
           <CabUnifiedPassStep

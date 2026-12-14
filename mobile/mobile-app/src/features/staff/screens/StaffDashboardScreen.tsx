@@ -112,7 +112,7 @@ export const StaffDashboardScreen: React.FC<StaffDashboardScreenProps> = ({
     <View className="flex-1">
       <ScrollView
         className="flex-1"
-        contentContainerClassName="w-full max-w-[720px] self-center p-4 gap-4 pb-32"
+        contentContainerClassName="w-full max-w-[720px] native:tablet:max-w-full self-center p-4 gap-4 pb-32"
         refreshControl={
           <RefreshControl
             refreshing={isLoading}

@@ -381,7 +381,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             activeOpacity={0.7}
             className={`flex-1 flex-row items-center justify-center py-3 rounded-xl gap-2 ${
               !watch('isRecurring') ? 'bg-primary shadow-xs' : 'bg-transparent'
-            } min-h-[44px]`}
+            } min-h-[2.75rem]`}
           >
             <Calendar size={15} className={!watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
             <Text
@@ -400,7 +400,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
             activeOpacity={0.7}
             className={`flex-1 flex-row items-center justify-center py-3 rounded-xl gap-2 ${
               watch('isRecurring') ? 'bg-primary shadow-xs' : 'bg-transparent'
-            } min-h-[44px]`}
+            } min-h-[2.75rem]`}
           >
             <Repeat size={15} className={watch('isRecurring') ? 'text-primary-foreground' : 'text-muted-foreground'} />
             <Text
@@ -461,7 +461,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                   activeOpacity={0.7}
                   className={`px-3 py-2 rounded-xl border ${
                     isSelected ? 'bg-primary border-primary' : 'bg-muted/40 border-border'
-                  } min-h-[44px] justify-center`}
+                  } min-h-[2.75rem] justify-center`}
                 >
                   <Text
                     className={`text-xs font-medium ${
@@ -534,7 +534,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                       isSelected
                         ? 'bg-primary border-primary'
                         : 'bg-secondary/60 border-border/60'
-                    } min-h-[44px]`}
+                    } min-h-[2.75rem]`}
                   >
                     <Text
                       className={`text-xs font-bold ${
@@ -581,7 +581,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                           isSelected
                             ? 'bg-primary border-primary'
                             : 'bg-background border-border'
-                        } min-h-[44px]`}
+                        } min-h-[2.75rem]`}
                       >
                         <Text
                           className={`text-xs font-bold ${
@@ -624,7 +624,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                           isSelected
                             ? 'bg-primary border-primary'
                             : 'bg-background border-border'
-                        } min-h-[44px]`}
+                        } min-h-[2.75rem]`}
                       >
                         <Text
                           className={`text-xs font-bold ${
@@ -645,7 +645,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                       customDayMode || ![1, 15, 28].includes(Number(watch('dayOfMonth')))
                         ? 'bg-primary border-primary'
                         : 'bg-background border-border'
-                    } min-h-[44px]`}
+                    } min-h-[2.75rem]`}
                   >
                     <Text
                       className={`text-xs font-bold ${
@@ -673,11 +673,11 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                           (Number(watch('dayOfMonth')) || 1) <= 1
                             ? 'bg-muted border-border/50 opacity-40'
                             : 'bg-card border-border active:bg-muted'
-                        } min-h-[44px] min-w-[44px]`}
+                        } min-h-[2.75rem] min-w-[2.75rem]`}
                       >
                         <Minus size={13} className="text-foreground" />
                       </TouchableOpacity>
-                      <View className="min-w-[55px] items-center justify-center px-2 py-1 bg-background rounded-lg border border-border">
+                      <View className="min-w-[3.4375rem] items-center justify-center px-2 py-1 bg-background rounded-lg border border-border">
                         <Text className="text-xs font-bold text-foreground">
                           {watch('dayOfMonth') || 1}{getOrdinalSuffix(Number(watch('dayOfMonth') || 1))}
                         </Text>
@@ -688,7 +688,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                         onPress={() => setValue('dayOfMonth', Math.min(31, (Number(watch('dayOfMonth')) || 1) + 1), { shouldDirty: true })}
                         disabled={(Number(watch('dayOfMonth')) || 1) >= 31}
                         activeOpacity={0.7}
-                        className="w-11 h-11 rounded-lg border border-border bg-card items-center justify-center active:bg-muted min-h-[44px] min-w-[44px]"
+                        className="w-11 h-11 rounded-lg border border-border bg-card items-center justify-center active:bg-muted min-h-[2.75rem] min-w-[2.75rem]"
                       >
                         <Plus size={13} className="text-foreground" />
                       </TouchableOpacity>
@@ -766,7 +766,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                 accessibilityRole="button"
                 onPress={handleAddWindow}
                 activeOpacity={0.7}
-                className="flex-row items-center gap-1 px-3 py-2 bg-primary/10 rounded-xl border border-primary/20 min-h-[44px]"
+                className="flex-row items-center gap-1 px-3 py-2 bg-primary/10 rounded-xl border border-primary/20 min-h-[2.75rem]"
               >
                 <Plus size={13} className="text-primary" />
                 <Text className="text-xs font-bold text-primary-ink">+ Add Date Window</Text>
@@ -787,7 +787,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                       accessibilityRole="button"
                       onPress={() => handleRemoveWindow(w.id)}
                       activeOpacity={0.7}
-                      className="flex-row items-center gap-1 min-h-[44px]"
+                      className="flex-row items-center gap-1 min-h-[2.75rem]"
                     >
                       <Text className="text-xs font-semibold text-destructive">Remove</Text>
                     </TouchableOpacity>
@@ -857,7 +857,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                         activeOpacity={0.7}
                         className={`px-2 py-0.5 rounded-lg border ${
                           isActive ? 'bg-primary/15 border-primary' : 'bg-muted/40 border-border'
-                        } min-h-[44px] justify-center`}
+                        } min-h-[2.75rem] justify-center`}
                       >
                         <Text
                           className={`text-2xs font-medium ${
@@ -928,7 +928,7 @@ export const MaintenanceModal: React.FC<MaintenanceModalProps> = ({
                   activeOpacity={0.7}
                   className={`px-3 py-1 rounded-lg border ${
                     isActive ? 'bg-primary/15 border-primary' : 'bg-muted/40 border-border'
-                  } min-h-[44px] justify-center`}
+                  } min-h-[2.75rem] justify-center`}
                 >
                   <Text
                     className={`text-2xs font-medium ${

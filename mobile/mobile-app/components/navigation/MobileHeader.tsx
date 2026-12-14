@@ -323,7 +323,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(({
               <Icon as={Bell} size={20} className="text-foreground" />
             </View>
             {liveUnreadCount > 0 ? (
-              <View className="absolute -right-1 -top-1 z-20 h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-primary px-1">
+              <View className="absolute -right-1 -top-1 z-20 h-5 min-w-[1.25rem] items-center justify-center rounded-full border-2 border-background bg-primary px-1">
                 <Text
                   className="text-center text-micro font-bold text-primary-foreground"
                   style={{ includeFontPadding: false, textAlignVertical: 'center', lineHeight: Platform.OS === 'android' ? 12 : undefined }}

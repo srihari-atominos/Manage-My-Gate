@@ -118,7 +118,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                 accessibilityState={{ selected: isSelected }}
                 key={provider.id}
                 onPress={() => onSelectProvider(provider.id)}
-                className={`min-h-[44px] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
+                className={`min-h-[2.75rem] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -181,7 +181,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                 accessibilityState={{ selected: isSelected }}
                 key={type.id}
                 onPress={() => onVehicleChange({ ...vehicleData, vehicleType: type.id as any })}
-                className={`flex-1 min-h-[46px] py-2 px-2 tablet:px-2 rounded-xl border items-center justify-center flex-row gap-1 tablet:gap-2 ${
+                className={`flex-1 min-h-[2.875rem] py-2 px-2 tablet:px-2 rounded-xl border items-center justify-center flex-row gap-1 tablet:gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'
@@ -248,7 +248,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
               onPress={() => onScheduleChange({ ...scheduleData, usageType: 'ONE_TIME' })}
               className={`px-3 py-2 rounded-lg ${
                 usageType === 'ONE_TIME' ? 'bg-background shadow-xs' : ''
-              } min-h-[44px] justify-center`}
+              } min-h-[2.75rem] justify-center`}
             >
               <Text
                 className={`text-2xs font-bold ${
@@ -264,7 +264,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
               onPress={() => onScheduleChange({ ...scheduleData, usageType: 'MULTI_USE' })}
               className={`px-3 py-2 rounded-lg ${
                 usageType === 'MULTI_USE' ? 'bg-background shadow-xs' : ''
-              } min-h-[44px] justify-center`}
+              } min-h-[2.75rem] justify-center`}
             >
               <Text
                 className={`text-2xs font-bold ${
@@ -310,7 +310,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                           customVisitDate: preset.dateKey,
                         })
                       }
-                      className={`flex-1 min-w-[92px] min-h-[68px] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
+                      className={`flex-1 min-w-[5.75rem] min-h-[4.25rem] py-2.5 px-2 rounded-xl border items-center justify-center gap-1 ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
                           : 'bg-muted/20 border-border active:bg-muted/40'
@@ -332,7 +332,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                         adjustsFontSizeToFit
                         minimumFontScale={0.8}
                         variant="muted"
-                        className="text-[10px] text-center"
+                        className="text-[0.625rem] text-center"
                       >
                         {preset.subtitle}
                       </Text>
@@ -370,7 +370,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
                     accessibilityState={{ selected: isSelected }}
                     key={day.id}
                     onPress={() => toggleWeekday(day.id)}
-                    className={`flex-1 min-h-[44px] items-center justify-center rounded-xl border ${
+                    className={`flex-1 min-h-[2.75rem] items-center justify-center rounded-xl border ${
                       isSelected
                         ? 'bg-primary border-primary'
                         : 'bg-muted/30 border-border'
@@ -390,7 +390,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
 
             <View className="p-3 bg-muted/30 border border-border rounded-xl flex-row items-center gap-2">
               <Zap size={16} className="text-amber-500 shrink-0" />
-              <Text className="text-[11px] text-muted-foreground flex-1">
+              <Text className="text-[0.6875rem] text-muted-foreground flex-1">
                 Cab pass stays valid all day on your selected commute days.
               </Text>
             </View>

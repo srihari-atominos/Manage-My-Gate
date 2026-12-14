@@ -551,7 +551,7 @@ export default function PayOnlineExpenseScreen() {
                               <Text className="text-lg font-bold text-primary">{app.label.charAt(0)}</Text>
                             )}
                           </View>
-                          <Text numberOfLines={1} className="text-[11px] text-foreground">{app.label}</Text>
+                          <Text numberOfLines={1} className="text-[0.6875rem] text-foreground">{app.label}</Text>
                         </Pressable>
                       ))}
                     </View>

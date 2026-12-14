@@ -138,11 +138,11 @@ export function ReceiptCameraCaptureModal({
               onPress={capture}
               disabled={!cameraReady || capturing}
               style={{ opacity: !cameraReady || capturing ? 0.5 : 1 }}
-              className="h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white active:opacity-70"
+              className="h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border-4 border-white active:opacity-70"
               accessibilityRole="button"
               accessibilityLabel="Capture receipt photo"
             >
-              {capturing ? <ActivityIndicator color="#ffffff" /> : <View className="h-[56px] w-[56px] rounded-full bg-white" />}
+              {capturing ? <ActivityIndicator color="#ffffff" /> : <View className="h-[3.5rem] w-[3.5rem] rounded-full bg-white" />}
             </Pressable>
           ) : null}
         </View>

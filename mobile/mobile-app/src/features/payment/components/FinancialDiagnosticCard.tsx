@@ -150,7 +150,7 @@ export function FinancialDiagnosticCard({
         <View className="pt-1">
           <TouchableOpacity
             onPress={() => setTimelineExpanded(!timelineExpanded)}
-            className="flex-row items-center justify-between py-2 min-h-[44px]"
+            className="flex-row items-center justify-between py-2 min-h-[2.75rem]"
             accessibilityRole="button"
             accessibilityLabel={timelineExpanded ? 'Hide operation timeline' : 'Show operation timeline'}
           >

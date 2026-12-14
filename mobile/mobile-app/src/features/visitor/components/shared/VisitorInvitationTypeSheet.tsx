@@ -117,7 +117,7 @@ export const VisitorInvitationTypeSheet: React.FC<VisitorInvitationTypeSheetProp
                 onClose();
               }}
               accessibilityRole="button"
-              className="min-h-[76px] flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs active:bg-muted/40"
+              className="min-h-[4.75rem] flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs active:bg-muted/40"
             >
               <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
                 <IconComp size={20} className="text-primary" />

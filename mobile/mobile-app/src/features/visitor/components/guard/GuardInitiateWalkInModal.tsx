@@ -113,7 +113,7 @@ export const GuardInitiateWalkInModal: React.FC<GuardInitiateWalkInModalProps> =
               onPress={() => setVillaSheetOpen(true)}
               activeOpacity={0.8}
               accessibilityRole="button"
-              className="min-h-[52px] bg-card border border-input rounded-xl px-4 py-3 flex-row items-center justify-between"
+              className="min-h-[3.25rem] bg-card border border-input rounded-xl px-4 py-3 flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-3 flex-1 min-w-0 me-2">
                 <Building2 size={18} className="text-primary shrink-0" />

@@ -532,7 +532,7 @@ export default function RecordExpenseScreen() {
                         onPress={() => setReplacingReceipt((value) => !value)}
                         hitSlop={12}
                         accessibilityRole="button"
-                        className="active:opacity-70 min-h-[44px] justify-center"
+                        className="active:opacity-70 min-h-[2.75rem] justify-center"
                       >
                         <Text className="text-xs font-bold text-primary-ink">Replace</Text>
                       </Pressable>
@@ -545,7 +545,7 @@ export default function RecordExpenseScreen() {
                         }}
                         hitSlop={12}
                         accessibilityRole="button"
-                        className="active:opacity-70 min-h-[44px] justify-center"
+                        className="active:opacity-70 min-h-[2.75rem] justify-center"
                       >
                         <Text className="text-xs font-bold text-danger">Remove</Text>
                       </Pressable>

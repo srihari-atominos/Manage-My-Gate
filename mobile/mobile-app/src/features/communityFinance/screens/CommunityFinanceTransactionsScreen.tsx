@@ -236,7 +236,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                       isActive
                         ? 'bg-primary border-primary shadow-sm'
                         : 'bg-card border-border/60'
-                    } min-h-[44px]`}
+                    } min-h-[2.75rem]`}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: isActive }}>
                     <Text
@@ -285,7 +285,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
                   accessibilityRole="button"
                   onPress={clearFilters}
                   activeOpacity={0.7}
-                  className="flex-row items-center px-2 py-0.5 rounded-full bg-danger-soft border border-danger/20 ms-0.5 min-h-[44px]">
+                  className="flex-row items-center px-2 py-0.5 rounded-full bg-danger-soft border border-danger/20 ms-0.5 min-h-[2.75rem]">
                   <Icon as={RotateCcw} size={10} className="text-danger me-1" />
                   <Text className="text-2xs font-bold text-danger">
                     Reset
@@ -298,7 +298,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
             <TouchableOpacity
               onPress={() => setShowExportSheet(true)}
               disabled={isExporting}
-              className="min-h-[44px] px-4 rounded-full bg-card shadow-xs flex-row items-center justify-center gap-2 active:opacity-80"
+              className="min-h-[2.75rem] px-4 rounded-full bg-card shadow-xs flex-row items-center justify-center gap-2 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel="Export Transaction Records">
               {isExporting ? (

@@ -111,7 +111,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                       'px-4 py-2 rounded-xl border',
                       isSelected
                         ? 'border-primary bg-primary/10'
-                        : 'border-border bg-card active:bg-muted/40', 'min-h-[44px] justify-center')}
+                        : 'border-border bg-card active:bg-muted/40', 'min-h-[2.75rem] justify-center')}
                     accessibilityRole="button"
                     accessibilityLabel={`Category ${cat.label}`}
                   >
@@ -150,7 +150,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                       'flex-1 py-3 rounded-xl border items-center justify-center',
                       isSelected
                         ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                        : cn('border-border bg-card', p.color), 'min-h-[44px]')}
+                        : cn('border-border bg-card', p.color), 'min-h-[2.75rem]')}
                     accessibilityRole="button"
                     accessibilityLabel={`Priority ${p.label}`}
                   >

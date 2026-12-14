@@ -282,7 +282,7 @@ export function LocationPickerModal({
               accessibilityState={{ selected: step === 'country' }}
               accessibilityRole="button"
               onPress={() => setStep('country')}
-              className={`px-3 py-1 rounded-lg ${step === 'country' ? 'bg-secondary' : 'bg-transparent'} min-h-[44px] justify-center active:opacity-70`}
+              className={`px-3 py-1 rounded-lg ${step === 'country' ? 'bg-secondary' : 'bg-transparent'} min-h-[2.75rem] justify-center active:opacity-70`}
             >
               <Text className={`text-xs font-semibold ${step === 'country' ? 'text-primary-ink' : 'text-muted-foreground'}`}>
                 1. {selectedCountry ? selectedCountry.name : t('country', 'Country')}
@@ -296,7 +296,7 @@ export function LocationPickerModal({
               accessibilityRole="button"
               disabled={!selectedCountry}
               onPress={() => setStep('state')}
-              className={`px-3 py-1 rounded-lg ${step === 'state' ? 'bg-secondary' : 'bg-transparent'} min-h-[44px] justify-center active:opacity-70`}
+              className={`px-3 py-1 rounded-lg ${step === 'state' ? 'bg-secondary' : 'bg-transparent'} min-h-[2.75rem] justify-center active:opacity-70`}
             >
               <Text className={`text-xs font-semibold ${step === 'state' ? 'text-primary-ink' : selectedCountry ? 'text-foreground' : 'text-muted-foreground'}`}>
                 2. {selectedState ? selectedState.name : t('state', 'State')}
@@ -319,7 +319,7 @@ export function LocationPickerModal({
               onPress={handleDetectCurrentLocation}
               disabled={isDetectingLocation}
               accessibilityRole="button"
-              className="min-h-[52px] flex-row items-center justify-between rounded-2xl bg-secondary p-3 active:opacity-80"
+              className="min-h-[3.25rem] flex-row items-center justify-between rounded-2xl bg-secondary p-3 active:opacity-80"
             >
               <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                 <View className="size-10 items-center justify-center rounded-xl bg-card">
@@ -419,7 +419,7 @@ export function LocationPickerModal({
                       key={`${item.formatted}-${idx}`}
                       onPress={() => handleSelectQuickLocation(item.formatted)}
                       accessibilityRole="button"
-                      className="min-h-[52px] flex-row items-center justify-between rounded-xl border border-border/60 bg-card p-3 active:bg-secondary"
+                      className="min-h-[3.25rem] flex-row items-center justify-between rounded-xl border border-border/60 bg-card p-3 active:bg-secondary"
                     >
                       <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
                         <MapPin size={15} className="text-primary shrink-0" />
@@ -453,7 +453,7 @@ export function LocationPickerModal({
                       key={c.code}
                       onPress={() => handleSelectCountry(c)}
                       accessibilityRole="button"
-                      className={`min-h-[52px] flex-row items-center justify-between p-3 rounded-xl border ${
+                      className={`min-h-[3.25rem] flex-row items-center justify-between p-3 rounded-xl border ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
                           : 'bg-card border-border/60 active:bg-secondary'
@@ -501,7 +501,7 @@ export function LocationPickerModal({
                       key={s.name}
                       onPress={() => handleSelectState(s)}
                       accessibilityRole="button"
-                      className={`min-h-[52px] flex-row items-center justify-between p-3 rounded-xl border ${
+                      className={`min-h-[3.25rem] flex-row items-center justify-between p-3 rounded-xl border ${
                         isSelected
                           ? 'bg-primary/10 border-primary'
                           : 'bg-card border-border/60 active:bg-secondary'
@@ -566,7 +566,7 @@ export function LocationPickerModal({
                         key={city}
                         onPress={() => handleSelectCity(city)}
                         accessibilityRole="button"
-                      className={`min-h-[52px] flex-row items-center justify-between p-3 rounded-xl border ${
+                      className={`min-h-[3.25rem] flex-row items-center justify-between p-3 rounded-xl border ${
                           isSelected
                             ? 'bg-primary/10 border-primary'
                             : 'bg-card border-border/60 active:bg-secondary'

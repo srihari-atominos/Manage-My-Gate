@@ -270,7 +270,7 @@ export const VisitorLogDetailsModal: React.FC<VisitorLogDetailsModalProps> = ({
                 <Button
                   variant="outline"
                   onPress={handleCopyCode}
-                  className="flex-1 min-w-[120px] h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
+                  className="flex-1 min-w-[7.5rem] h-10 px-2 rounded-xl border-border bg-card active:bg-muted flex-row items-center justify-center gap-1"
                 >
                   {copied ? (
                     <>

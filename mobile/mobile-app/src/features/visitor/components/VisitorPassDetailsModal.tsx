@@ -410,7 +410,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
                 />
               )}
             </View>
-            <Text className="text-[11px] text-muted-foreground">
+            <Text className="text-[0.6875rem] text-muted-foreground">
               Only matches this specific pass at the gate and automatically deletes after the pass expires.
             </Text>
 

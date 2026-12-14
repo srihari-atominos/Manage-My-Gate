@@ -293,7 +293,7 @@ export const SearchFilterBar = React.forwardRef<React.ComponentRef<typeof View>,
                 className={hasActiveFilter ? 'text-primary-foreground' : 'text-foreground'}
               />
               {hasActiveFilter && (
-                <View className="absolute -right-1 -top-1 h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-navy px-1">
+                <View className="absolute -right-1 -top-1 h-5 min-w-[1.25rem] items-center justify-center rounded-full border-2 border-background bg-navy px-1">
                   <Text className="text-center text-micro font-bold text-navy-foreground">
                     {effectiveFilterCount > 99 ? '99+' : effectiveFilterCount}
                   </Text>

@@ -9,6 +9,7 @@ import { premiumScreenTransition } from '@/src/utils/screenTransitions';
 const SCREEN_FEATURE: Record<string, { id: string; permission: string }> = {
   blacklist: { id: 'visitor_blacklist', permission: 'visitor:blocklist' },
   'community-passes': { id: 'visitor_community_passes', permission: 'visitor:community_passes' },
+  'create-pass': { id: 'visitor_community_passes', permission: 'visitor:community_passes' },
 };
 const CONSOLE_FEATURE = { id: 'visitor_admin_dashboard', permission: 'visitor:admin_console' };
 
@@ -16,8 +17,11 @@ export default function VisitorAdminLayout() {
   const authUser = useSelector(selectAuthUser);
   const segments = useSegments() as string[];
   const screen = segments[segments.indexOf('admin') + 1] || 'index';
-  const feature = SCREEN_FEATURE[screen] || CONSOLE_FEATURE;
-  const hasAccess = isFeatureAllowedForUser(feature, authUser);
+  // The walk-in console is opened from several places, so any of their switches lets it through.
+  const features = screen === 'walk-in-console'
+    ? [CONSOLE_FEATURE, SCREEN_FEATURE['community-passes'], { id: 'visitor_gate_console', permission: 'visitor:gate_console' }]
+    : [SCREEN_FEATURE[screen] || CONSOLE_FEATURE];
+  const hasAccess = features.some((feature) => isFeatureAllowedForUser(feature, authUser));
   if (authUser && !hasAccess) {
     return <Redirect href="/(resident)/dashboard" />;
   }

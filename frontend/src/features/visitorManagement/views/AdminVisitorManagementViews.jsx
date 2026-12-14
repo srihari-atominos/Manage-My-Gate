@@ -13,6 +13,7 @@ import {
   getAllowedVisitorPassFlags,
   getAllowedWebInviteMethods,
 } from '../utils/visitorPassPermissions.js'
+import { getAllowedAdminVisitorTabs } from '../utils/visitorAdminTabs.js'
 import '../styles/_visitorManagement.scss'
 
 export const AdminVisitorManagementViews = () => {
@@ -56,13 +57,10 @@ export const AdminVisitorManagementViews = () => {
 
   const currentUser = useSelector((state) => state.auth?.user)
   const liveUser = useLiveVisitorConfig(currentUser)
-  const passFlags = useMemo(
-    () => getAllowedVisitorPassFlags(liveUser, 'communityPass'),
-    [liveUser]
-  )
+  const passFlags = useMemo(() => getAllowedVisitorPassFlags(liveUser, 'communityPass'), [liveUser])
   const availableInviteMethods = useMemo(
     () => getAllowedWebInviteMethods(liveUser, 'communityPass'),
-    [liveUser]
+    [liveUser],
   )
 
   useEffect(() => {
@@ -73,6 +71,15 @@ export const AdminVisitorManagementViews = () => {
       setInviteMethod(availableInviteMethods[0].id)
     }
   }, [availableInviteMethods, inviteMethod, setInviteMethod])
+
+  // Never leave a hidden tab open (the default tab, a URL, or a role edited while the page is up).
+  const allowedTabs = useMemo(() => getAllowedAdminVisitorTabs(currentUser), [currentUser])
+  useEffect(() => {
+    if (allowedTabs.length > 0 && !allowedTabs.includes(activeTab)) {
+      setActiveTab(allowedTabs[0])
+    }
+  }, [allowedTabs, activeTab, setActiveTab])
+  const shownTab = allowedTabs.includes(activeTab) ? activeTab : null
 
   const todayDateString = new Date().toDateString()
 
@@ -110,7 +117,7 @@ export const AdminVisitorManagementViews = () => {
             passData={generatedPass}
           />
 
-          {activeTab === 'overview' && (
+          {shownTab === 'overview' && (
             <>
               {/* Statistics Counters Grid */}
               <div
@@ -247,7 +254,7 @@ export const AdminVisitorManagementViews = () => {
             </>
           )}
 
-          {activeTab === 'create' && (
+          {shownTab === 'create' && (
             <>
               {/* Small Filter Section */}
               <div style={{ marginBottom: '24px' }}>
@@ -342,7 +349,7 @@ export const AdminVisitorManagementViews = () => {
             </>
           )}
 
-          {activeTab === 'walkin' && (
+          {shownTab === 'walkin' && (
             <WalkInApprovalList
               walkins={walkins}
               setWalkins={setWalkins}
@@ -352,9 +359,9 @@ export const AdminVisitorManagementViews = () => {
             />
           )}
 
-          {activeTab === 'logs' && <VisitorLogsTable logs={logs} />}
+          {shownTab === 'logs' && <VisitorLogsTable logs={logs} />}
 
-          {activeTab === 'blacklist' && (
+          {shownTab === 'blacklist' && (
             <BlacklistSettings blacklist={blacklist} setBlacklist={setBlacklist} />
           )}
         </div>

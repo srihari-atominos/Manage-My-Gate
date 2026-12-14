@@ -35,7 +35,6 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
   const { isTablet, gutter } = useResponsive();
   const columnStyle = {
     width: '100%' as const,
-    maxWidth: isTablet ? 720 + gutter * 2 : undefined,
     alignSelf: 'center' as const,
     paddingHorizontal: gutter,
   };

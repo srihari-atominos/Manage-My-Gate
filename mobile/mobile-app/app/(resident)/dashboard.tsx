@@ -8,6 +8,7 @@ import MobileHeader from '@/components/navigation/MobileHeader';
 import RoleBasedGreeting from '@/components/dashboard/RoleBasedGreeting';
 import HeroBanner from '@/components/dashboard/HeroBanner';
 import QuickActionsGrid from '@/components/dashboard/QuickActionsGrid';
+import CommunityUpdates from '@/components/dashboard/CommunityUpdates';
 import CustomiseSheetModal from '@/components/dashboard/CustomiseSheetModal';
 import DashboardBackground from '@/components/dashboard/DashboardBackground';
 import { useBottomNavClaim } from '@/components/navigation/GlobalBottomNav';
@@ -197,6 +198,7 @@ export default function DashboardScreen() {
         }}
       >
         {isSplitLayout ? (
+          <View className="w-full gap-section">
           <View className="w-full flex-row items-start" style={{ gap: splitGap }}>
             <View className="min-w-0 flex-1 gap-section">
               <EnterView index={0}>{greeting}</EnterView>
@@ -207,6 +209,8 @@ export default function DashboardScreen() {
             <EnterView index={2} className="min-w-0 flex-1">
               {quickActions}
             </EnterView>
+          </View>
+            <EnterView index={3}><CommunityUpdates /></EnterView>
           </View>
         ) : (
           <View className="w-full gap-section">
@@ -220,6 +224,8 @@ export default function DashboardScreen() {
 
             {/* Quick actions */}
             <EnterView index={2}>{quickActions}</EnterView>
+
+            {isTablet ? <EnterView index={3}><CommunityUpdates /></EnterView> : null}
           </View>
         )}
       </ScrollView>

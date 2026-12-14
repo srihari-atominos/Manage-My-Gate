@@ -42,7 +42,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
         onPress={onPress}
         disabled={disabled || !onPress}
         className={cn(
-          'min-h-[52px] flex-row items-center px-4 py-2.5',
+          'min-h-[3.25rem] flex-row items-center px-4 py-2.5',
           isDestructive ? 'active:bg-danger-soft' : 'active:bg-muted',
           disabled && 'opacity-60',
           className

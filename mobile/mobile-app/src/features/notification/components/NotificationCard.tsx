@@ -127,14 +127,14 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
         <View className="flex-1 min-w-0 pe-2 justify-center">
           <View className="flex-row items-center justify-between gap-2">
             <Text
-              className={`flex-1 min-w-0 text-[13px] tracking-tight ${
+              className={`flex-1 min-w-0 text-[0.8125rem] tracking-tight ${
                 isUnread ? 'text-foreground font-black' : 'text-foreground/90 font-bold'
               }`}
               numberOfLines={2}
             >
               {notification.title || t('system_notification', 'System Notification')}
             </Text>
-            <Text className="text-[10px] text-muted-foreground font-medium shrink-0">
+            <Text className="text-[0.625rem] text-muted-foreground font-medium shrink-0">
               {formattedTime}
             </Text>
           </View>
@@ -151,7 +151,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
             </View>
           ) : null}
 
-          <Text className="text-[12px] text-muted-foreground mt-1 leading-[17px]" numberOfLines={3}>
+          <Text className="text-[0.75rem] text-muted-foreground mt-1 leading-[1.0625rem]" numberOfLines={3}>
             {notification.body || ''}
           </Text>
 
@@ -192,7 +192,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                 onPress={onPress}
                 className="flex-row items-center gap-1 py-1 self-start"
               >
-                <Text className="text-[11px] font-bold text-primary">
+                <Text className="text-[0.6875rem] font-bold text-primary">
                   {t('view_details', 'View details')}
                 </Text>
                 <ChevronRight size={12} color="#FF6A00" />
@@ -200,7 +200,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
             </View>
           ) : notification.actionUrl ? (
             <View className="flex-row items-center gap-1 mt-2.5">
-              <Text className="text-[11px] font-bold text-primary">
+              <Text className="text-[0.6875rem] font-bold text-primary">
                 {t('view_details', 'View details')}
               </Text>
               <ChevronRight size={12} color="#FF6A00" />

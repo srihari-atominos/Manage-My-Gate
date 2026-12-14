@@ -69,7 +69,7 @@ export const RoleIntegrationConfigurator: React.FC<RoleIntegrationConfiguratorPr
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
                 hitSlop={{ top: 4, bottom: 4 }}
-                className={`min-h-[36px] flex-row items-center gap-2 rounded-full border px-4 ${
+                className={`min-h-[2.25rem] flex-row items-center gap-2 rounded-full border px-4 ${
                   isSelected
                     ? 'border-primary bg-primary'
                     : 'border-border bg-card'

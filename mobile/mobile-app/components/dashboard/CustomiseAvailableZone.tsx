@@ -56,7 +56,7 @@ const AvailableFeatureCard: React.FC<AvailableFeatureCardProps> = React.memo(({
             ) : null}
           </View>
           <Text
-            className="mt-2 min-h-[32px] w-full px-0.5 text-center text-xs font-semibold leading-4 text-foreground"
+            className="mt-2 min-h-[2rem] w-full px-0.5 text-center text-xs font-semibold leading-4 text-foreground"
             numberOfLines={2}
           >
             {tFeatureName(feature.id, meta?.name || feature.name)}

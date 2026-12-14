@@ -35,7 +35,7 @@ export const Input = React.forwardRef<React.ComponentRef<typeof TextInput>, Inpu
 
         <View
           className={cn(
-            'relative min-h-[52px] flex-row items-center rounded-2xl border border-input bg-card px-4',
+            'relative min-h-[3.25rem] flex-row items-center rounded-2xl border border-input bg-card px-4',
             props.editable === false && 'bg-muted',
             isFocused && !error && 'border-[1.5px] border-primary',
             Boolean(error) && 'border-[1.5px] border-danger'

@@ -90,7 +90,7 @@ export const CustomiseDeckZone: React.FC<CustomiseDeckZoneProps> = ({
                 </TouchableOpacity>
 
                 <Text
-                  className="mt-2 min-h-[32px] px-0.5 text-center text-2xs font-semibold text-foreground"
+                  className="mt-2 min-h-[2rem] px-0.5 text-center text-2xs font-semibold text-foreground"
                   numberOfLines={2}
                 >
                   {tFeatureName(item.id, meta?.name || item.name)}

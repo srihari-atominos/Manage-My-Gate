@@ -324,7 +324,7 @@ export default function SettingsScreen() {
         style={{ paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 20) }}
         className="bg-background"
       >
-        <View className="min-h-[48px] flex-row items-center gap-3 px-4 pb-3">
+        <View className="min-h-[3rem] flex-row items-center gap-3 px-4 pb-3">
           <Pressable
             onPress={() => {
               if (router.canGoBack()) router.back();
@@ -553,7 +553,7 @@ export default function SettingsScreen() {
                       }}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      className={`min-h-[52px] flex-row items-center justify-between rounded-xl border px-4 py-3 ${
+                      className={`min-h-[3.25rem] flex-row items-center justify-between rounded-xl border px-4 py-3 ${
                         isSelected
                           ? 'border-primary bg-primary/10'
                           : 'border-border bg-card active:bg-muted'

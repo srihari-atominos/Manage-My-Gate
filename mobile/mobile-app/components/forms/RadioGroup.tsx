@@ -49,7 +49,7 @@ export const RadioGroup = ({
           >
             <View
               className={cn(
-                'h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] bg-card',
+                'h-[1.375rem] w-[1.375rem] items-center justify-center rounded-full border-[1.5px] bg-card',
                 isSelected ? 'border-primary' : 'border-input'
               )}
             >

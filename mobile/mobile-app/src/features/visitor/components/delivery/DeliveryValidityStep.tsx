@@ -118,7 +118,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
           onPress={() => onChange({ ...data, usageType: 'ONE_TIME' })}
           className={`flex-1 py-3 rounded-xl items-center justify-center ${
             usageType === 'ONE_TIME' ? 'bg-card border border-border/60 shadow-xs' : ''
-          } min-h-[44px]`}
+          } min-h-[2.75rem]`}
         >
           <Text
             className={`text-xs font-bold ${
@@ -135,7 +135,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
           onPress={() => onChange({ ...data, usageType: 'MULTI_USE' })}
           className={`flex-1 py-3 rounded-xl items-center justify-center ${
             usageType === 'MULTI_USE' ? 'bg-card border border-border/60 shadow-xs' : ''
-          } min-h-[44px]`}
+          } min-h-[2.75rem]`}
         >
           <Text
             className={`text-xs font-bold ${
@@ -263,7 +263,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
                     isSelected
                       ? 'bg-primary border-primary shadow-xs'
                       : 'bg-card border-border'
-                  } min-h-[44px]`}
+                  } min-h-[2.75rem]`}
                 >
                   <Text
                     className={`text-xs font-bold ${

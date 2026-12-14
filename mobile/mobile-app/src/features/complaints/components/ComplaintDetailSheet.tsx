@@ -695,7 +695,7 @@ export const ComplaintDetailSheet: React.FC<ComplaintDetailSheetProps> = ({
                           <Image
                             accessible accessibilityLabel="Complaint photo"
                             source={{ uri: getImageUrl(url) }}
-                            className="h-[72px] w-[72px] rounded-lg bg-muted"
+                            className="h-[4.5rem] w-[4.5rem] rounded-lg bg-muted"
                             resizeMode="cover"
                           />
                         </TouchableOpacity>

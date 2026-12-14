@@ -366,7 +366,6 @@ export default function PollDashboardScreen() {
             alignSelf: 'center',
             paddingHorizontal: gutter,
             paddingBottom: sizes.bottomNavClearance,
-            maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined,
           }}
           pagination={{
             currentPage: currentPagination.currentPage,

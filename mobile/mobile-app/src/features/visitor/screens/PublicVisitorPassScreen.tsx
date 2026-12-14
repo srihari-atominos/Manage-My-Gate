@@ -326,7 +326,7 @@ export function PublicVisitorPassScreen() {
                   accessibilityRole="button"
                   onPress={handleCopyCode}
                   activeOpacity={0.7}
-                  className="flex-row items-center gap-2 bg-card px-3 py-2 rounded-full border border-border mt-1 min-h-[44px]"
+                  className="flex-row items-center gap-2 bg-card px-3 py-2 rounded-full border border-border mt-1 min-h-[2.75rem]"
                 >
                   <Icon
                     as={copied ? Check : Copy}

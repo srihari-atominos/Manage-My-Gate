@@ -101,7 +101,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
                     entryMode: mode.id as any,
                   })
                 }
-                className={`flex-1 min-h-[58px] p-3 rounded-xl border gap-1 ${
+                className={`flex-1 min-h-[3.625rem] p-3 rounded-xl border gap-1 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'

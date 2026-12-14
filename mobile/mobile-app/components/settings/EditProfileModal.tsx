@@ -284,7 +284,7 @@ export const EditProfileModal = ({
                   <Camera size={14} className="text-primary-foreground" />
                 </View>
               </Pressable>
-              <Pressable onPress={handleChangePhoto} hitSlop={10} accessibilityRole="button" className="mt-2 active:opacity-70 min-h-[44px] justify-center">
+              <Pressable onPress={handleChangePhoto} hitSlop={10} accessibilityRole="button" className="mt-2 active:opacity-70 min-h-[2.75rem] justify-center">
                 <Text className="text-xs font-bold text-primary-ink">
                   {translate('change_photo', 'Change Photo')}
                 </Text>
@@ -379,7 +379,7 @@ export const EditProfileModal = ({
                           hitSlop={{ top: 4, bottom: 4 }}
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: isSelected }}
-                          className={`min-h-[36px] flex-row items-center gap-2 rounded-full border px-4 ${
+                          className={`min-h-[2.25rem] flex-row items-center gap-2 rounded-full border px-4 ${
                             isSelected
                               ? 'border-primary bg-primary'
                               : 'border-border bg-card active:bg-muted'

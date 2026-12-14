@@ -48,7 +48,7 @@ export const AIDeselectableChip: React.FC<AIDeselectableChipProps> = ({
       accessibilityState={{ selected, disabled }}
       accessibilityLabel={`${label}${badge ? ` (${badge})` : ''}${selected ? ', selected' : ''}`}
       hitSlop={{ top: 4, bottom: 4 }}
-      className={`min-h-[36px] flex-row items-center justify-center rounded-full border px-4 py-2 active:opacity-80 ${
+      className={`min-h-[2.25rem] flex-row items-center justify-center rounded-full border px-4 py-2 active:opacity-80 ${
         selected
           ? 'border-primary bg-primary'
           : 'border-border bg-card active:bg-muted'

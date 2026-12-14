@@ -75,7 +75,7 @@ const dateRangePickerVariants = cva('w-full flex-col', {
 });
 
 const dateTriggerVariants = cva(
-  'min-h-[52px] flex-1 flex-row items-center rounded-2xl border border-input bg-card px-4 py-3 active:bg-muted',
+  'min-h-[3.25rem] flex-1 flex-row items-center rounded-2xl border border-input bg-card px-4 py-3 active:bg-muted',
   {
     variants: {
       hasValue: {
@@ -441,7 +441,7 @@ export const DateRangePicker = React.forwardRef<React.ComponentRef<typeof View>,
                               : isTodayDate
                               ? 'border border-primary/50 bg-primary/10'
                               : 'active:bg-muted',
-                            disabled && 'opacity-30', 'min-h-[44px]')}
+                            disabled && 'opacity-30', 'min-h-[2.75rem]')}
                           accessibilityRole="button"
                           accessibilityState={{ selected: isSelected, disabled }}
                         >

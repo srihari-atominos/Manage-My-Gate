@@ -271,6 +271,7 @@ export default function AdminAmenityCalendarScreen() {
         <PaginatedList<{ date: string; formattedDate: string; bookings: AmenityBooking[] }>
           data={groupedReservationsByDate}
           renderItem={renderDateGroup}
+              numColumns={1}
           pagination={
             pagination || {
               currentPage: 1,

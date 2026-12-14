@@ -64,7 +64,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
     }`;
 
   return (
-    <View className="w-full max-w-[520px] self-center gap-4">
+    <View className="w-full max-w-[520px] native:tablet:max-w-full self-center gap-4">
       {/* Header Info Banner */}
       <View className="flex-row items-center gap-3 rounded-xl border border-primary/20 bg-primary/10 p-4">
         <ShieldCheck size={22} className="shrink-0 text-primary" />
@@ -164,7 +164,7 @@ export const AdminPassSetupStep: React.FC<AdminPassSetupStepProps> = ({
               variant="outline"
               size="default"
               onPress={() => setVillaSheetOpen(true)}
-              className="h-auto min-h-[64px] flex-row items-center justify-between px-4 py-3"
+              className="h-auto min-h-[4rem] flex-row items-center justify-between px-4 py-3"
             >
               <View className="flex-1 min-w-0 flex-row items-center gap-3">
                 <Home size={18} className="shrink-0 text-primary" />

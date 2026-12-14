@@ -162,7 +162,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
                       entryMode: mode.id as any,
                     })
                   }
-                  className={`flex-1 min-h-[52px] px-2.5 py-2 rounded-xl border flex-row items-center justify-center gap-2 ${
+                  className={`flex-1 min-h-[3.25rem] px-2.5 py-2 rounded-xl border flex-row items-center justify-center gap-2 ${
                     isSelected ? 'bg-primary/10 border-primary' : 'bg-muted/30 border-border'
                   }`}
                 >

@@ -102,7 +102,7 @@ export const DropdownSelect = ({
 
       <Pressable
         className={cn(
-          'min-h-[52px] flex-row items-center justify-between gap-2 rounded-2xl border border-input bg-card px-4 py-3 active:bg-muted',
+          'min-h-[3.25rem] flex-row items-center justify-between gap-2 rounded-2xl border border-input bg-card px-4 py-3 active:bg-muted',
           (modalVisible || isOpen) && !error && 'border-[1.5px] border-primary',
           Boolean(error) && 'border-[1.5px] border-danger'
         )}
@@ -215,7 +215,7 @@ export const DropdownSelect = ({
 
               {/* In-modal search bar when options > 5 */}
               {(searchable || options.length > 5) && (
-                <View className="mb-3 min-h-[48px] flex-row items-center gap-3 rounded-full bg-muted px-4">
+                <View className="mb-3 min-h-[3rem] flex-row items-center gap-3 rounded-full bg-muted px-4">
                   <Search size={20} color={colors.mutedForeground} />
                   <RNTextInput
                     accessibilityLabel={t('search_options', 'Search options...')}
@@ -253,7 +253,7 @@ export const DropdownSelect = ({
                   return (
                     <Pressable
                       className={cn(
-                        'mb-1 min-h-[48px] flex-row items-center justify-between rounded-2xl px-4 py-3 active:bg-muted',
+                        'mb-1 min-h-[3rem] flex-row items-center justify-between rounded-2xl px-4 py-3 active:bg-muted',
                         isSelected && 'bg-primary/10'
                       )}
                       accessibilityRole="button"

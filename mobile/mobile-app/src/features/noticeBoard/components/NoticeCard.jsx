@@ -172,7 +172,7 @@ export function NoticeCard({
         {/* Notice Description Snippet */}
         {notice?.description ? (
           <TouchableOpacity
-            className="min-h-[44px] justify-center"
+            className="min-h-[2.75rem] justify-center"
             activeOpacity={0.7}
             onPress={() => onPress?.(notice)}
             accessibilityRole="button"

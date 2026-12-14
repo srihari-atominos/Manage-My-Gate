@@ -71,7 +71,7 @@ export function WalletTopUpModal({
                   'flex-1 py-3 rounded-xl border items-center justify-center active:opacity-80',
                   isSelected
                     ? 'border-primary bg-primary'
-                    : 'border-border bg-card', 'min-h-[44px]')}
+                    : 'border-border bg-card', 'min-h-[2.75rem]')}
               >
                 <Text
                   className={cn(

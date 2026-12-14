@@ -405,7 +405,7 @@ export const IncomeExpenseChart: React.FC<IncomeExpenseChartProps> = ({
                   accessibilityState={{ selected: isSelected }}
                   accessibilityLabel={`${point.label}: Collections ${formatINR(rawIncome)}, Expenses ${formatINR(rawExpense)}`}
                   style={{ minWidth: itemMinWidth }}
-                  className="items-center px-1 active:opacity-80 min-h-[44px] justify-center">
+                  className="items-center px-1 active:opacity-80 min-h-[2.75rem] justify-center">
                   {/* Paired columns */}
                   <View
                     style={{ height: CHART_HEIGHT }}

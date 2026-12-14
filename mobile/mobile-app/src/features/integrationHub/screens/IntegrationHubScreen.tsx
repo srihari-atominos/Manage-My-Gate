@@ -144,7 +144,7 @@ export const IntegrationHubScreen: React.FC = () => {
           onPress={openBankModal}
           activeOpacity={0.8}
           hitSlop={6}
-          className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-secondary px-4"
+          className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-secondary px-4"
           accessibilityRole="button"
           accessibilityLabel="Banking Vault"
         >

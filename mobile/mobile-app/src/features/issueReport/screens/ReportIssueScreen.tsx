@@ -168,7 +168,7 @@ export const ReportIssueScreen: React.FC = () => {
                 ? `${description.length} / ${ISSUE_REPORT_CONSTRAINTS.DESCRIPTION_MAX_LENGTH}`
                 : t('description_helper', 'Minimum 10 characters')
             }
-            inputClassName="min-h-[110px] text-top"
+            inputClassName="min-h-[6.875rem] text-top"
             editable={!isSubmitting}
           />
         </EnterView>

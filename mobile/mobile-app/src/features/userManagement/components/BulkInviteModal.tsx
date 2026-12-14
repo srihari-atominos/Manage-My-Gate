@@ -471,7 +471,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                   onPress={() => setActiveTab('upload')}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: activeTab === 'upload' }}
-                  className={cn('min-h-[44px] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'upload' && 'bg-card shadow-xs', 'active:opacity-70')}
+                  className={cn('min-h-[2.75rem] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'upload' && 'bg-card shadow-xs', 'active:opacity-70')}
                 >
                   <Text numberOfLines={1} className={cn('text-xs', activeTab === 'upload' ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground')}>
                     Upload File
@@ -482,7 +482,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                   onPress={() => setActiveTab('manual')}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: activeTab === 'manual' }}
-                  className={cn('min-h-[44px] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'manual' && 'bg-card shadow-xs', 'active:opacity-70')}
+                  className={cn('min-h-[2.75rem] flex-1 items-center justify-center rounded-lg px-2', activeTab === 'manual' && 'bg-card shadow-xs', 'active:opacity-70')}
                 >
                   <Text numberOfLines={1} className={cn('text-xs', activeTab === 'manual' ? 'font-bold text-foreground' : 'font-semibold text-muted-foreground')}>
                     Manual Entries ({rows.length})
@@ -528,7 +528,7 @@ export const BulkInviteModal: React.FC<BulkInviteModalProps> = ({
                         {selectedFileName ? 'CSV Loaded! Check Entries tab to review.' : 'Supports .csv, .txt files formatted with columns'}
                       </Text>
 
-                      <View className="min-h-[40px] flex-row items-center gap-2 rounded-xl bg-primary px-4 shadow-xs">
+                      <View className="min-h-[2.5rem] flex-row items-center gap-2 rounded-xl bg-primary px-4 shadow-xs">
                         <Icon as={Upload} size={16} className="text-primary-foreground" />
                         <Text className="text-xs font-bold text-primary-foreground">
                           {selectedFileName ? 'Choose Different File' : 'Browse CSV File'}

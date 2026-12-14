@@ -106,7 +106,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
             {options.length < 10 && (
               <TouchableOpacity
                 onPress={handleAddOption}
-                className="flex-row items-center gap-1 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 min-h-[44px]"
+                className="flex-row items-center gap-1 px-3 py-2 rounded-xl bg-primary/10 border border-primary/20 min-h-[2.75rem]"
                 accessibilityRole="button"
                 accessibilityLabel="Add option"
               >
@@ -135,7 +135,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                 {options.length > 2 && (
                   <TouchableOpacity
                     onPress={() => handleRemoveOption(idx)}
-                    className="w-11 h-11 rounded-xl bg-danger-soft items-center justify-center ms-1 min-h-[44px] min-w-[44px]"
+                    className="w-11 h-11 rounded-xl bg-danger-soft items-center justify-center ms-1 min-h-[2.75rem] min-w-[2.75rem]"
                     accessibilityRole="button"
                     accessibilityLabel={`Remove option ${idx + 1}`}
                   >
@@ -319,7 +319,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                     'px-4 py-3 rounded-xl border bg-card',
                     isSelected
                       ? 'border-primary shadow-xs'
-                      : 'border-border', 'min-h-[44px] justify-center')}
+                      : 'border-border', 'min-h-[2.75rem] justify-center')}
                   accessibilityRole="button"
                 >
                   {isSelected && (
@@ -362,7 +362,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
                     'flex-1 py-3 rounded-xl border items-center justify-center',
                     isSelected
                       ? 'border-primary bg-primary shadow-xs'
-                      : 'border-border bg-card', 'min-h-[44px]')}
+                      : 'border-border bg-card', 'min-h-[2.75rem]')}
                   accessibilityRole="button"
                 >
                   <Text

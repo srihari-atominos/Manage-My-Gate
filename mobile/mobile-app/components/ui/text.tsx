@@ -95,7 +95,7 @@ const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
 const TextClassContext = React.createContext<string | undefined>(undefined);
 
 /**
- * Matches an explicit font-size utility (text-xs, text-2xl, text-[15px] ...).
+ * Matches an explicit font-size utility (text-xs, text-2xl, text-[0.9375rem] ...).
  * The default variant carries a responsive size (`phone-md:text-base`), and a
  * breakpoint class always beats a plain class. Without this check a screen's
  * own `text-2xl` or `text-xs` was silently replaced by 17px on phones >= 390pt,

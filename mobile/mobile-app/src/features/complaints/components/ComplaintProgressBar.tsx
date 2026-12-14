@@ -81,7 +81,7 @@ export const ComplaintProgressBar: React.FC<Props> = ({ complaint, compact = fal
         {STAGES.map((label, i) => (
           <Text
             key={label}
-            className={`text-[9px] ${i === stage ? 'font-bold text-foreground' : 'text-muted-foreground'}`}
+            className={`text-[0.5625rem] ${i === stage ? 'font-bold text-foreground' : 'text-muted-foreground'}`}
           >
             {label}
           </Text>

@@ -650,6 +650,7 @@ export default function NotificationsScreen() {
           <PaginatedList<NotificationItemData>
             data={filteredItems}
             renderItem={(item, index) => renderNotificationCard(item, index)}
+              numColumns={1}
             pagination={{
               currentPage: pagination.currentPage,
               totalPages: pagination.totalPages,
@@ -721,7 +722,6 @@ export default function NotificationsScreen() {
               paddingBottom: sizes.bottomNavClearance,
               paddingTop: 4,
               width: '100%',
-              maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined,
               alignSelf: 'center',
             }}
             emptyIcon="Bell"

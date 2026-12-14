@@ -206,7 +206,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                     activeOpacity={0.7}
                     className={`px-3 py-1 rounded-lg border ${
                       isActive ? 'bg-primary/15 border-primary' : 'bg-muted/40 border-border'
-                    } min-h-[44px] justify-center`}
+                    } min-h-[2.75rem] justify-center`}
                   >
                     <Text
                       className={`text-xs font-medium ${
@@ -247,7 +247,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                     activeOpacity={0.7}
                     className={`flex-1 py-2 rounded-xl border items-center justify-center ${
                       isSelected ? 'bg-primary/10 border-primary' : 'bg-muted/40 border-border'
-                    } min-h-[44px]`}
+                    } min-h-[2.75rem]`}
                   >
                     <Text
                       className={`text-xs font-semibold ${
@@ -278,7 +278,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                       activeOpacity={0.7}
                       className={`flex-1 py-2 rounded-xl border items-center justify-center ${
                         isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
-                      } min-h-[44px]`}
+                      } min-h-[2.75rem]`}
                     >
                       <Text
                         className={`text-xs font-bold ${
@@ -335,7 +335,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                 activeOpacity={0.7}
                 className={`flex-1 py-3 px-2 rounded-xl border items-center justify-center ${
                   isOngoing ? 'bg-primary/10 border-primary' : 'bg-muted/40 border-border'
-                } min-h-[44px]`}
+                } min-h-[2.75rem]`}
               >
                 <Text
                   className={`text-xs font-semibold ${
@@ -352,7 +352,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                 activeOpacity={0.7}
                 className={`flex-1 py-3 px-2 rounded-xl border items-center justify-center ${
                   !isOngoing ? 'bg-primary/10 border-primary' : 'bg-muted/40 border-border'
-                } min-h-[44px]`}
+                } min-h-[2.75rem]`}
               >
                 <Text
                   className={`text-xs font-semibold ${
@@ -386,7 +386,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
                         activeOpacity={0.7}
                         className={`px-3 py-2 rounded-lg border ${
                           isSelected ? 'bg-primary/15 border-primary' : 'bg-card border-border/60'
-                        } min-h-[44px] justify-center`}
+                        } min-h-[2.75rem] justify-center`}
                       >
                         <Text
                           className={`text-xs font-medium ${

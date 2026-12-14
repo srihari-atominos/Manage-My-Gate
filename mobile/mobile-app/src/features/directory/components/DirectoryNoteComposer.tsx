@@ -186,7 +186,7 @@ export const DirectoryNoteComposer = ({
                 placeholder={t('custom_note_placeholder', 'Type your note (max 80 chars)...')}
                 multiline
                 numberOfLines={3}
-                className="min-h-[80px] rounded-2xl border-input bg-card p-3 text-sm text-foreground"
+                className="min-h-[5rem] rounded-2xl border-input bg-card p-3 text-sm text-foreground"
               />
               <View className="flex-row justify-end px-1">
                 <Text

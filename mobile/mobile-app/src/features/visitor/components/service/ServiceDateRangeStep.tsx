@@ -84,7 +84,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
               accessibilityRole="button"
               key={preset.label}
               onPress={() => applyDurationPreset(preset.months)}
-              className="flex-1 py-2 bg-primary/10 border border-primary/20 rounded-xl items-center justify-center min-h-[44px]"
+              className="flex-1 py-2 bg-primary/10 border border-primary/20 rounded-xl items-center justify-center min-h-[2.75rem]"
             >
               <Text className="text-xs font-bold text-primary-ink">{preset.label}</Text>
             </PressableScale>

@@ -191,7 +191,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel={t('close', 'Close')}
-            className="h-11 w-11 rounded-full bg-white/20 items-center justify-center active:bg-white/30 min-h-[44px] min-w-[44px]"
+            className="h-11 w-11 rounded-full bg-white/20 items-center justify-center active:bg-white/30 min-h-[2.75rem] min-w-[2.75rem]"
           >
             <X size={20} color="#ffffff" />
           </Pressable>
@@ -209,7 +209,7 @@ export const VisitorCameraCaptureModal: React.FC<VisitorCameraCaptureModalProps>
               }}
               accessibilityRole="button"
               accessibilityLabel={t('switch_camera', 'Switch camera')}
-              className="h-11 w-11 rounded-full bg-white/20 items-center justify-center active:bg-white/30 min-h-[44px] min-w-[44px]"
+              className="h-11 w-11 rounded-full bg-white/20 items-center justify-center active:bg-white/30 min-h-[2.75rem] min-w-[2.75rem]"
             >
               <SwitchCamera size={20} color="#ffffff" />
             </Pressable>

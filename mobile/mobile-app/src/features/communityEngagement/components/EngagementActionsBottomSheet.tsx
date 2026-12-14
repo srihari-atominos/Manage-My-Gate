@@ -77,7 +77,7 @@ const ActionRow = ({
       accessibilityRole="button"
       accessibilityLabel={label}
       className={cn(
-        'min-h-[56px] flex-row items-center gap-3 rounded-xl p-3 active:opacity-80',
+        'min-h-[3.5rem] flex-row items-center gap-3 rounded-xl p-3 active:opacity-80',
         tone === 'success' ? 'bg-success-soft' : tone === 'danger' ? 'bg-danger-soft' : 'bg-muted'
       )}
     >

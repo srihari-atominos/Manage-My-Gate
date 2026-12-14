@@ -162,7 +162,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
                   onPress={() => onChange({ ...data, idProofType: type })}
                   className={`px-3 py-2 rounded-xl border ${
                     isSelected ? 'bg-primary border-primary' : 'bg-background border-border'
-                  } min-h-[44px] justify-center`}
+                  } min-h-[2.75rem] justify-center`}
                 >
                   <Text
                     className={`text-xs font-bold ${

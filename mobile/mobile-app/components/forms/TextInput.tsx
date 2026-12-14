@@ -194,7 +194,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
         <View
           style={wrapperStyle}
           className={cn(
-            'min-h-[52px] flex-row rounded-2xl border border-input bg-card px-4',
+            'min-h-[3.25rem] flex-row rounded-2xl border border-input bg-card px-4',
             props.multiline ? 'items-start py-3' : 'items-center',
             props.editable === false && 'bg-muted',
             isFocused && !error && 'border-[1.5px] border-primary',
@@ -215,7 +215,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
             className={cn(
               'min-w-0 flex-1 self-stretch text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none',
               !hasFontFamily && 'font-medium',
-              props.multiline ? 'min-h-[88px] py-0' : 'min-h-[44px] py-2',
+              props.multiline ? 'min-h-[5.5rem] py-0' : 'min-h-[2.75rem] py-2',
               inputClassName
             )}
             {...props}
@@ -252,7 +252,7 @@ export const TextInput = forwardRef<React.ComponentRef<typeof RNTextInput>, Text
                 if (props.onChangeText) props.onChangeText('');
               }}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="me-1 h-11 w-11 items-center justify-center rounded-full bg-muted min-h-[44px] min-w-[44px]"
+              className="me-1 h-11 w-11 items-center justify-center rounded-full bg-muted min-h-[2.75rem] min-w-[2.75rem]"
               accessibilityRole="button"
               accessibilityLabel="Clear input"
             >

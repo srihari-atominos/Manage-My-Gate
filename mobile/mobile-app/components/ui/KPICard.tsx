@@ -63,7 +63,7 @@ const iconTone = (variant: KPIVariant, colors: ThemePalette): string => {
 
 const kpiCardVariants = cva(
   cn(
-    'min-h-[124px] w-[150px] justify-between rounded-3xl bg-card border border-border/40 p-4',
+    'min-h-[7.75rem] w-[9.375rem] justify-between rounded-3xl bg-card border border-border/40 p-4',
     Platform.select({
       web: 'cursor-pointer select-none transition-all duration-200',
     })
@@ -162,7 +162,7 @@ const KPICard = React.forwardRef<React.ComponentRef<typeof View>, KPICardProps>(
         </View>
 
         {/* Middle & Bottom Info Container */}
-        <View className="min-h-[58px] justify-end">
+        <View className="min-h-[3.625rem] justify-end">
           <Text
             className="text-2xl font-extrabold tracking-tight text-foreground"
             numberOfLines={1}

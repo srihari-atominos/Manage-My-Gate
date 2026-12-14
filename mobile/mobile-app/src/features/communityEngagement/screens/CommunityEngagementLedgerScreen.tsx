@@ -43,7 +43,7 @@ export function CommunityEngagementLedgerScreen() {
   const params = useLocalSearchParams<{ tab?: string; status?: string; priority?: string }>();
   const { isTablet } = useResponsive();
   // Tablets: keep the feed and its controls in one centred column instead of stretching.
-  const feedWidthStyle = isTablet ? { maxWidth: contentWidth.reading + 32 } : undefined;
+  const feedWidthStyle = undefined;
 
   // Row 4: Perspective mode state ('ALL' | 'NOTICES' | 'POLLS')
   const [perspectiveMode, setPerspectiveMode] = useState<EngagementPerspectiveMode>(

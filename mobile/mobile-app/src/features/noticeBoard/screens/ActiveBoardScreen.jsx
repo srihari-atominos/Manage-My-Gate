@@ -523,7 +523,7 @@ export default function ActiveBoardScreen() {
                   {item.label}
                 </Text>
                 <View
-                  className={`min-w-[20px] items-center justify-center rounded-full px-2 py-0.5 ${
+                  className={`min-w-[1.25rem] items-center justify-center rounded-full px-2 py-0.5 ${
                     isSelected ? 'bg-primary-foreground/10' : 'bg-muted'
                   }`}
                 >
@@ -598,7 +598,7 @@ export default function ActiveBoardScreen() {
           {isLoadingInitial ? (
             <View
               className="w-full self-center py-4"
-              style={{ paddingHorizontal: gutter, maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined }}
+              style={{ paddingHorizontal: gutter }}
             >
               <NoticeBoardLoadingSkeleton />
             </View>
@@ -607,6 +607,7 @@ export default function ActiveBoardScreen() {
               data={filteredFeedItems}
               extraData={language}
               renderItem={renderFeedItem}
+              numColumns={1}
               keyExtractor={(item) =>
                 item.itemType === 'POLL'
                   ? `poll-${item._id || item.id}-${language}`
@@ -656,7 +657,6 @@ export default function ActiveBoardScreen() {
               contentContainerStyle={{
                 paddingHorizontal: gutter,
                 paddingBottom: sizes.bottomNavClearance,
-                maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined,
               }}
             />
           )}

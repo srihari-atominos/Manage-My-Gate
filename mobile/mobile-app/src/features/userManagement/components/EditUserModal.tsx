@@ -96,7 +96,7 @@ export function EditUserModal({ visible, user, onClose, onSave }: EditUserModalP
               {/* Readonly Email */}
               <View className="mb-5">
                 <Text className="mb-2 text-micro font-bold uppercase tracking-widest text-muted-foreground">{t('email_label', 'Email Address')}</Text>
-                <View className="min-h-[52px] flex-row items-center gap-3 rounded-xl bg-muted px-4">
+                <View className="min-h-[3.25rem] flex-row items-center gap-3 rounded-xl bg-muted px-4">
                   <Icon as={Mail} size={16} className="text-muted-foreground" />
                   <Text className="min-w-0 flex-1 text-sm font-medium text-muted-foreground" numberOfLines={1}>{user.email}</Text>
                 </View>

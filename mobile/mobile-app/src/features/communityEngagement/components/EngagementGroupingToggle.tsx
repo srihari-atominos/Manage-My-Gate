@@ -80,7 +80,7 @@ export const EngagementGroupingToggle: React.FC<EngagementGroupingToggleProps> =
                 </Text>
                 <View
                   className={cn(
-                    'min-w-[20px] items-center justify-center rounded-full px-2 py-0.5',
+                    'min-w-[1.25rem] items-center justify-center rounded-full px-2 py-0.5',
                     isSelected ? 'bg-primary-foreground/10' : 'bg-muted'
                   )}
                 >

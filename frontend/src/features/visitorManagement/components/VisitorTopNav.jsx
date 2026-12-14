@@ -11,6 +11,7 @@ import {
   cilPeople,
   cilSettings,
 } from '@coreui/icons'
+import { getAllowedAdminVisitorTabs } from '../utils/visitorAdminTabs.js'
 
 export const VisitorTopNav = ({ activeTab, onTabChange }) => {
   const location = useLocation()
@@ -36,6 +37,8 @@ export const VisitorTopNav = ({ activeTab, onTabChange }) => {
       { name: 'Visitor Logs', to: '#', id: 'logs', icon: cilList },
       { name: 'Blacklist Settings', to: '#', id: 'blacklist', icon: cilSettings },
     ]
+    const allowed = getAllowedAdminVisitorTabs(user)
+    navItems = navItems.filter((item) => allowed.includes(item.id))
   } else if (context === 'Guard') {
     navItems = [
       { name: 'Invite visitor', to: '#', id: 'invite', icon: cilPeople },

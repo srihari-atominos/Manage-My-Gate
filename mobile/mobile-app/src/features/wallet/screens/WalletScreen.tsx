@@ -236,7 +236,7 @@ export function WalletScreen() {
           </View>
         ) : null}
 
-        <View className="flex-1 w-full max-w-[768px] self-center">
+        <View className="flex-1 w-full max-w-[768px] native:tablet:max-w-full self-center">
           <PaginatedList<any>
             data={history}
             renderItem={(tx: any) => (

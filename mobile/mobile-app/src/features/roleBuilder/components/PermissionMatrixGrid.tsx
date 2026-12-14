@@ -593,7 +593,7 @@ const PermissionMatrixGrid = ({
                 activeOpacity={0.7}
                 accessibilityRole="button"
                 hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                className="min-h-[32px] justify-center rounded-full bg-secondary px-3">
+                className="min-h-[2rem] justify-center rounded-full bg-secondary px-3">
                 <Text skipTranslate className="text-2xs font-bold text-secondary-foreground">
                   {isAllGroupSelected ? 'Deselect All' : 'Select All'}
                 </Text>
@@ -620,7 +620,7 @@ const PermissionMatrixGrid = ({
                     key={permValue}
                     onPress={() => onTogglePermission(permValue, !isChecked)}
                     activeOpacity={0.7}
-                    className={`min-h-[52px] flex-row items-center px-4 py-3 ${
+                    className={`min-h-[3.25rem] flex-row items-center px-4 py-3 ${
                       idx > 0 ? 'border-t border-border/60' : ''
                     } ${isChecked ? 'bg-secondary' : ''}`}>
                     <View className="me-3">

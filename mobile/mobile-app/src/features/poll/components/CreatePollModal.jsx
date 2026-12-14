@@ -187,7 +187,7 @@ export function CreatePollModal({
               <TouchableOpacity
                 onPress={handleAddOption}
                 hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
-                className="shrink-0 flex-row items-center gap-1 min-h-[44px]"
+                className="shrink-0 flex-row items-center gap-1 min-h-[2.75rem]"
                 accessibilityRole="button"
                 accessibilityLabel="Add Option"
               >

@@ -394,7 +394,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                   accessibilityRole="button"
                   accessibilityState={{ selected: activeTab === 1 }}
                   onPress={() => setActiveTab(1)}
-                  className={`min-h-[44px] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-2 ${
+                  className={`min-h-[2.75rem] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-2 ${
                     activeTab === 1 ? 'bg-card shadow-xs' : ''
                   }`}
                 >
@@ -408,7 +408,7 @@ export const VillaDetailsModal: React.FC<VillaDetailsModalProps> = ({
                   accessibilityRole="button"
                   accessibilityState={{ selected: activeTab === 2 }}
                   onPress={() => setActiveTab(2)}
-                  className={`min-h-[44px] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-2 ${
+                  className={`min-h-[2.75rem] flex-1 py-2 items-center rounded-lg flex-row justify-center gap-2 ${
                     activeTab === 2 ? 'bg-card shadow-xs' : ''
                   }`}
                 >

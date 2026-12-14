@@ -114,7 +114,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
           </Text>
           {displayRoles.length > 0 && (
             <TouchableOpacity
-              className="min-h-[44px] justify-center"
+              className="min-h-[2.75rem] justify-center"
               onPress={() => {
                 const allRoleIds = displayRoles.map((r) => String(r._id || r.id));
                 const allChecked = allRoleIds.every((id) => checkedRoles.includes(id));
@@ -190,7 +190,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
               Please select at least one resident role.
             </Text>
             <TouchableOpacity
-              className="min-h-[44px] justify-center"
+              className="min-h-[2.75rem] justify-center"
               onPress={() => {
                 if (onSelectAllRoles) {
                   onSelectAllRoles();
@@ -354,7 +354,7 @@ export const AssessmentTargetScopeStep: React.FC<AssessmentTargetScopeStepProps>
             </Text>
             {scopeRows.length > 0 && (
               <TouchableOpacity
-                className="min-h-[44px] justify-center"
+                className="min-h-[2.75rem] justify-center"
                 onPress={() =>
                   allSelected
                     ? onDeselectAll(scopeRows.map((r) => r._id))

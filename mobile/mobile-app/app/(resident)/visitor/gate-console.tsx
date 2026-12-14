@@ -1,4 +1,5 @@
 import { isGateOfflineNow, useOfflineGate } from '@/src/features/visitor/offline/useOfflineGate';
+import { countPendingWalkIns } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { BottomSheet } from "@/components/ui/BottomSheet";
@@ -685,7 +686,7 @@ export default function GateConsoleScreen() {
     }
   };
 
-  const pendingCount = walkIns?.pendingList?.length || 0;
+  const pendingCount = countPendingWalkIns(walkIns?.pendingList);
 
   return (
     <ScreenShell
@@ -769,7 +770,7 @@ export default function GateConsoleScreen() {
                 onPress={() => setQrScannerOpen(true)}
                 accessibilityRole="button"
                 accessibilityLabel={t('open_qr_scanner', 'Open QR Scanner')}
-                className="min-h-[176px] flex-1 justify-between overflow-hidden rounded-3xl bg-navy p-4"
+                className="min-h-[11rem] flex-1 justify-between overflow-hidden rounded-3xl bg-navy p-4"
               >
                 <View className="items-end">
                   <ScanTileArt kind="qr" ink="rgba(255,255,255,0.92)" accent={brand.orange} size={84} />
@@ -784,7 +785,7 @@ export default function GateConsoleScreen() {
                 onPress={() => setFaceScannerOpen(true)}
                 accessibilityRole="button"
                 accessibilityLabel={t('gate_face_scan', 'Face Scan')}
-                className="min-h-[176px] flex-1 justify-between overflow-hidden rounded-3xl bg-primary p-4"
+                className="min-h-[11rem] flex-1 justify-between overflow-hidden rounded-3xl bg-primary p-4"
               >
                 <View className="items-end">
                   <ScanTileArt kind="face" ink={brand.navy} accent={brand.white} size={84} />
@@ -817,7 +818,7 @@ export default function GateConsoleScreen() {
                   variant="default"
                   onPress={() => handleVerifyPass()}
                   disabled={loading || !passCode.trim()}
-                  className="h-[52px] px-5"
+                  className="h-[3.25rem] px-5"
                   accessibilityLabel={t('search_pass_code', 'Verify pass code')}
                 >
                   {t('verify', 'Verify')}

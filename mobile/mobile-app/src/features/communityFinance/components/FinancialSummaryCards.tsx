@@ -26,7 +26,7 @@ interface FinancialSummaryCardsProps {
   onOpenSimulator?: () => void;
 }
 
-const TILE_CLASS = 'min-h-[124px] rounded-2xl bg-card border border-border/60 p-4 shadow-xs';
+const TILE_CLASS = 'min-h-[7.75rem] rounded-2xl bg-card border border-border/60 p-4 shadow-xs';
 
 /** Metric tile; tappable (with press feedback) when `onPress` is provided. */
 const SummaryTile: React.FC<{
@@ -111,7 +111,7 @@ const Tile: React.FC<{
     <Text numberOfLines={1} adjustsFontSizeToFit className="mt-0.5 text-xl font-bold text-foreground">
       {value}
     </Text>
-    {hint ? <Text className={`mt-0.5 text-[11px] ${hintClass || 'text-muted-foreground'}`}>{hint}</Text> : null}
+    {hint ? <Text className={`mt-0.5 text-[0.6875rem] ${hintClass || 'text-muted-foreground'}`}>{hint}</Text> : null}
   </Pressable>
 );
 

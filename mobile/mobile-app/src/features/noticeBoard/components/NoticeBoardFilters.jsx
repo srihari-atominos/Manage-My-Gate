@@ -171,7 +171,7 @@ export const NoticeBoardFilters = ({
       {/* Structured Dropdown Filter Row */}
       <View className="flex-row items-center gap-2">
         {/* Priority Filter */}
-        <View className="flex-1 min-w-[90px]">
+        <View className="flex-1 min-w-[5.625rem]">
           <DropdownSelect
             options={[
               { label: t('all_priorities', 'All Priorities'), value: '' },
@@ -186,7 +186,7 @@ export const NoticeBoardFilters = ({
 
         {/* Notice Type (Resident) OR Status (Admin) */}
         {showNoticeTypeFilter ? (
-          <View className="flex-1 min-w-[90px]">
+          <View className="flex-1 min-w-[5.625rem]">
             <DropdownSelect
               options={[
                 { label: t('all_notices', 'All Notices'), value: 'All' },
@@ -200,7 +200,7 @@ export const NoticeBoardFilters = ({
             />
           </View>
         ) : !hideStatusFilter ? (
-          <View className="flex-1 min-w-[90px]">
+          <View className="flex-1 min-w-[5.625rem]">
             <DropdownSelect
               options={[
                 { label: t('all_statuses', 'All Statuses'), value: '' },
@@ -215,7 +215,7 @@ export const NoticeBoardFilters = ({
         ) : null}
 
         {/* Sort By Filter */}
-        <View className="flex-1 min-w-[90px]">
+        <View className="flex-1 min-w-[5.625rem]">
           <DropdownSelect
             options={SORT_OPTIONS.map(opt => ({ ...opt, label: translateText(opt.label) }))}
             value={activeSortOption}

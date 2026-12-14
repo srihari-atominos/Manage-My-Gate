@@ -113,7 +113,7 @@ const buttonTextVariants = cva(
   cn(
     // Buttons are touch targets, not text blocks. Center labels by default so
     // wrapped labels remain visually balanced with their icon and surface.
-    'text-foreground text-center leading-tight text-[16px] font-bold tracking-tight font-sans',
+    'text-foreground text-center leading-tight text-[1rem] font-bold tracking-tight font-sans',
     Platform.select({ web: 'pointer-events-none transition-colors' })
   ),
   {
@@ -144,8 +144,8 @@ const buttonTextVariants = cva(
       },
       size: {
         default: '',
-        sm: 'text-[14px]',
-        lg: 'text-[17px]',
+        sm: 'text-[0.875rem]',
+        lg: 'text-[1.0625rem]',
         icon: '',
       },
     },

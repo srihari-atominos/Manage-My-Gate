@@ -41,6 +41,7 @@ import { useAiAssistantLauncher, canUseAiAssistant } from '@/components/ai/useAi
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
 import { useTranslation } from '../../src/utils/i18n';
+import { uiScale } from '../../src/utils/uiScale';
 
 export type MainTabKey = 'dashboard' | 'view_all' | 'ai' | 'directory' | 'settings';
 
@@ -75,10 +76,14 @@ const AI_TAB: TabItem = {
 };
 
 /** iOS dock geometry: every tab is 68 wide x 44 high; both glass pills are 52 high (44 + 4 padding each side). */
-const TAB_W = 68;
-const TAB_H = 44;
-const PILL_H = 52;
+// iPad gets a wider, taller dock (bigger touch targets); uiScale is 1 elsewhere.
+const isPadDock = uiScale > 1;
+const TAB_W = isPadDock ? 104 : 68;
+const TAB_H = isPadDock ? 60 : 44;
 const PILL_PAD = 4;
+const PILL_H = TAB_H + PILL_PAD * 2;
+const DOCK_ICON = isPadDock ? 26 : 20;
+const DOCK_LABEL = isPadDock ? 13 : 10;
 
 /** Soft glowing white line just inside the dark outer edge of a glass pill. */
 const GlassEdge = ({ isDark }: { isDark: boolean }) => (
@@ -223,14 +228,14 @@ const TabButton = React.memo(function TabButton({
     >
       <Animated.View style={[animatedStyle, { alignItems: 'center', gap: 1 }]}>
         <IconComponent
-          size={20}
+          size={DOCK_ICON}
           color={iconColor}
           strokeWidth={isActive ? 2 : 1.6}
           fill={isActive ? `${colors.primary}33` : 'none'}
         />
         <Text
           style={{
-            fontSize: 10,
+            fontSize: DOCK_LABEL,
             fontWeight: isActive ? '700' : '500',
             color: isActive ? colors.primary : colors.mutedForeground,
             textAlign: 'center',

@@ -167,7 +167,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
               accessibilityRole="button"
               onPress={() => onAddWindow(amenity._id)}
               activeOpacity={0.7}
-              className="flex-row items-center gap-1 px-3 py-1 rounded-lg bg-primary/10 border border-primary/20 min-h-[44px]"
+              className="flex-row items-center gap-1 px-3 py-1 rounded-lg bg-primary/10 border border-primary/20 min-h-[2.75rem]"
               accessibilityLabel="Add maintenance window"
             >
               <Plus size={13} className="text-primary" />

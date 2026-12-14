@@ -113,7 +113,7 @@ export function SlotAvailabilityGrid({
                 isAvailable ? `Available with capacity ${availableCount}` : 'Booked or unavailable'
               }`}
               className={cn(
-                'w-[48.5%] min-h-[96px] flex-col justify-between rounded-xl border p-3 active:opacity-80',
+                'w-[48.5%] min-h-[6rem] flex-col justify-between rounded-xl border p-3 active:opacity-80',
                 isSelected
                   ? 'border-primary bg-primary'
                   : isAvailable

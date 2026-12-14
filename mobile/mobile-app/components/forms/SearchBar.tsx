@@ -53,7 +53,7 @@ export const SearchBar = ({
     <View className={cn('w-full', className)}>
       <View
         className={cn(
-          'min-h-[48px] flex-row items-center gap-3 rounded-full border border-transparent bg-card px-4 shadow-xs',
+          'min-h-[3rem] flex-row items-center gap-3 rounded-full border border-transparent bg-card px-4 shadow-xs',
           isFocused && 'border-primary',
           containerClassName
         )}
@@ -68,7 +68,7 @@ export const SearchBar = ({
           placeholderTextColor={colors.subtle}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          className="min-h-[44px] min-w-0 flex-1 self-stretch py-2 text-sm font-medium text-foreground"
+          className="min-h-[2.75rem] min-w-0 flex-1 self-stretch py-2 text-sm font-medium text-foreground"
           style={{ outlineStyle: 'none', includeFontPadding: false, textAlignVertical: 'center' } as any}
           returnKeyType="search"
           numberOfLines={1}

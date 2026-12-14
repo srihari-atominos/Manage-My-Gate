@@ -67,7 +67,7 @@ export function FinancialRecoveryBanner({
 
         <TouchableOpacity
           onPress={() => setIsExpanded(!isExpanded)}
-          className="p-2 min-h-[44px] min-w-[44px] items-center justify-center"
+          className="p-2 min-h-[2.75rem] min-w-[2.75rem] items-center justify-center"
           accessibilityRole="button"
           accessibilityLabel={isExpanded ? 'Collapse pending operations' : 'Expand pending operations'}
         >

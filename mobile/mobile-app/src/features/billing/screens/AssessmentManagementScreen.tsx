@@ -633,7 +633,7 @@ export function AssessmentManagementScreen() {
                     }
                     activeOpacity={0.7}
                     hitSlop={{ top: 6, bottom: 6 }}
-                    className="min-h-[36px] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
+                    className="min-h-[2.25rem] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
                     accessibilityRole="button"
                     accessibilityLabel="Previous billing period">
                     <Icon as={ChevronLeft} size={14} className="text-foreground" />
@@ -648,7 +648,7 @@ export function AssessmentManagementScreen() {
                     }
                     activeOpacity={0.7}
                     hitSlop={{ top: 6, bottom: 6 }}
-                    className="min-h-[36px] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
+                    className="min-h-[2.25rem] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
                     accessibilityRole="button"
                     accessibilityLabel="Next billing period">
                     <Text className="text-xs font-semibold text-foreground">Next</Text>

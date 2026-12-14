@@ -36,7 +36,7 @@ export const SettingToggleRow = ({
   return (
     <View
       className={cn(
-        'min-h-[52px] flex-row items-center justify-between py-2',
+        'min-h-[3.25rem] flex-row items-center justify-between py-2',
         !isLastItem && 'border-b border-border',
         disabled && 'opacity-50',
         className

@@ -180,7 +180,7 @@ Installment Plan
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: isSelected }}
                       accessibilityLabel={d.fullLabel}
-                      className={`min-h-touch min-w-[42px] flex-1 items-center justify-center rounded-xl border ${
+                      className={`min-h-touch min-w-[2.625rem] flex-1 items-center justify-center rounded-xl border ${
                         isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
                       }`}
                     >

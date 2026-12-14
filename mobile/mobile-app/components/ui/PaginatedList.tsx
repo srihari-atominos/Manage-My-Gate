@@ -8,13 +8,14 @@ import { CloudOff, Inbox, type LucideIcon } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
 import { useIsNetworkBannerVisible, useReconnectEffect } from '../../src/features/network/NetworkRecoveryProvider';
 import * as React from 'react';
-import { RefreshControl, View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { RefreshControl, View, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
 import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flash-list';
 import { cssInterop } from 'nativewind';
 
 import { useBottomNavScroll } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 
 export interface PaginatedListProps<T> {
   data: T[];
@@ -38,6 +39,8 @@ export interface PaginatedListProps<T> {
   onScroll?: (event: any) => void;
   extraData?: any;
   paginationSummary?: boolean;
+  /** Cells per row. Defaults to 1 on phones, 2 on tablets and 3 on wide tablets. */
+  numColumns?: number;
 }
 
 /**
@@ -52,9 +55,12 @@ type RecyclingListProps = FlashListProps<any> & {
 
 function RecyclingList({ contentContainerStyle, listRef, ...rest }: RecyclingListProps) {
   const { containerStyle, rowGap } = React.useMemo(() => {
-    const flat = (StyleSheet.flatten(contentContainerStyle as StyleProp<ViewStyle>) || {}) as ViewStyle;
+    // On web, class names arrive as `$$css` objects that must stay separate from plain style values:
+    // flattening both into one object makes react-native-web read the numbers as class names.
+    const plain = [contentContainerStyle as any].flat(Infinity).filter((s) => s && !s.$$css);
+    const flat = (StyleSheet.flatten(plain as StyleProp<ViewStyle>) || {}) as ViewStyle;
     const gap = Number(flat.rowGap ?? flat.gap ?? 0) || 0;
-    return { containerStyle: flat, rowGap: gap };
+    return { containerStyle: Platform.OS === 'web' ? contentContainerStyle : flat, rowGap: gap };
   }, [contentContainerStyle]);
 
   const Separator = React.useMemo(
@@ -103,9 +109,14 @@ export function PaginatedList<T>({
   onScroll: onScrollProp,
   extraData: extraDataProp,
   paginationSummary = false,
+  numColumns: requestedColumns,
 }: PaginatedListProps<T>) {
   const { language } = useTranslation();
   const { colors } = useTheme();
+  const { isTablet, width } = useResponsive();
+  const numColumns = requestedColumns ?? (!isTablet ? 1 : width >= 1200 ? 3 : 2);
+  // Grid cells and the header share this inset so their edges stay aligned.
+  const cellPadding = numColumns > 1 ? 6 : 0;
   const { handleScroll, registerScrollRef } = useBottomNavScroll();
   const listRef = React.useRef<FlashListRef<T>>(null);
 
@@ -255,8 +266,10 @@ export function PaginatedList<T>({
 
   const renderItem = React.useCallback(
     ({ item, index }: { item: T; index: number }) =>
-      renderItemProp(item, index) as React.ReactElement | null,
-    [renderItemProp],
+      (cellPadding
+        ? <View style={{ paddingHorizontal: cellPadding }}>{renderItemProp(item, index)}</View>
+        : renderItemProp(item, index)) as React.ReactElement | null,
+    [renderItemProp, cellPadding],
   );
 
   return (
@@ -264,6 +277,9 @@ export function PaginatedList<T>({
       listRef={listRef}
       style={{ flex: 1 }}
       data={data}
+      numColumns={numColumns}
+      // FlashList cannot change column count in place (rotation, window resize).
+      key={numColumns}
       extraData={extraDataProp !== undefined ? extraDataProp : language}
       // FlashList recycles row views instead of mounting new ones, which keeps
       // long lists smooth and lets screens open without rendering every row.
@@ -284,7 +300,11 @@ export function PaginatedList<T>({
       showsVerticalScrollIndicator={false}
       nestedScrollEnabled={true}
       refreshControl={refreshControl}
-      ListHeaderComponent={ListHeaderComponent as React.ReactElement | undefined}
+      ListHeaderComponent={
+        (cellPadding && ListHeaderComponent
+          ? <View style={{ paddingHorizontal: cellPadding }}>{ListHeaderComponent}</View>
+          : ListHeaderComponent) as React.ReactElement | undefined
+      }
       ListFooterComponent={renderFooter}
       ListEmptyComponent={
         (ListEmptyComponent !== undefined

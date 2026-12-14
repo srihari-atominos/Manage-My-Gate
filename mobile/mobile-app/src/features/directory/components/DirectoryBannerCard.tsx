@@ -5,6 +5,7 @@ import { useRouter } from '@/src/utils/safeRouter';
 import { ContactRound, MessageSquare } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { useTheme } from '@/lib/theme';
+import { useResponsive } from '@/lib/theme/responsive';
 
 interface DirectoryBannerCardProps {
   showQuickPills?: boolean;
@@ -21,7 +22,8 @@ export const DirectoryBannerCard: React.FC<DirectoryBannerCardProps> = ({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
-  const cardWidth = Math.min(windowWidth - 32, 560);
+  const { isTablet } = useResponsive();
+  const cardWidth = isTablet ? windowWidth - 64 : Math.min(windowWidth - 32, 560);
   const cardHeight = Math.round((cardWidth - 8) * (732 / 1600));
 
   const handlePress = () => {

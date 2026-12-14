@@ -141,7 +141,7 @@ export function ActionGrid({
                     {item.badge ? (
                       <View
                         className={cn(
-                          'absolute -end-1.5 -top-1 z-10 min-w-[20px] items-center rounded-full border-2 border-card px-2 py-0.5',
+                          'absolute -end-1.5 -top-1 z-10 min-w-[1.25rem] items-center rounded-full border-2 border-card px-2 py-0.5',
                           item.badgeColor || 'bg-primary'
                         )}
                       >

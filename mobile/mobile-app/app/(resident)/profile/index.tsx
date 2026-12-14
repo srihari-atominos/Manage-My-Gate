@@ -738,7 +738,7 @@ export default function ProfileScreen() {
 
             <View>
               {/* Current Organisation */}
-              <View className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5">
+              <View className="min-h-[3.25rem] flex-row items-center gap-3 px-4 py-2.5">
                 <View className="h-9 w-9 items-center justify-center rounded-xl bg-info-soft">
                   <Icon as={Building2} size={17} className="text-info" />
                 </View>
@@ -755,7 +755,7 @@ export default function ProfileScreen() {
               <View className="ms-[64px] h-px bg-border/50" />
 
               {/* Current Role */}
-              <View className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5">
+              <View className="min-h-[3.25rem] flex-row items-center gap-3 px-4 py-2.5">
                 <View className="h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
                   <Icon as={ShieldCheck} size={17} className="text-primary" />
                 </View>
@@ -775,7 +775,7 @@ export default function ProfileScreen() {
                   <View className="ms-[64px] h-px bg-border/50" />
                   <Pressable
                     onPress={() => setMyUnitDetailsOpen(true)}
-                    className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
+                    className="min-h-[3.25rem] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                     accessibilityRole="button"
                     accessibilityLabel={t('unit_details_and_members', 'Unit Details & Members')}
                   >
@@ -826,7 +826,7 @@ export default function ProfileScreen() {
               {(isSecurity || isFacility) && dynamicAssignment ? (
                 <>
                   <View className="ms-[64px] h-px bg-border/50" />
-                  <View className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5">
+                  <View className="min-h-[3.25rem] flex-row items-center gap-3 px-4 py-2.5">
                     <View className="h-9 w-9 items-center justify-center rounded-xl bg-info-soft">
                       <Icon as={MapPin} size={17} className="text-info" />
                     </View>
@@ -1054,7 +1054,7 @@ export default function ProfileScreen() {
                     onPress={() => setShowLocationModal(true)}
                     hitSlop={CHIP_HIT_SLOP}
                     accessibilityRole="button"
-                    className="min-h-[44px] flex-row items-center gap-1 rounded-lg bg-secondary px-3 active:opacity-80"
+                    className="min-h-[2.75rem] flex-row items-center gap-1 rounded-lg bg-secondary px-3 active:opacity-80"
                   >
                     <Icon as={LocateFixed} size={12} className="text-primary-ink" />
                     <Text className="text-xs font-bold text-primary-ink">
@@ -1171,7 +1171,7 @@ export default function ProfileScreen() {
                 <Pressable
                   onPress={handleTakePhoto}
                   accessibilityRole="button"
-                  className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
+                  className="min-h-[3.25rem] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                 >
                   <View className="h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
                     <Icon as={Camera} size={20} className="text-primary" />
@@ -1192,7 +1192,7 @@ export default function ProfileScreen() {
                 <Pressable
                   onPress={handleChooseFromGallery}
                   accessibilityRole="button"
-                  className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
+                  className="min-h-[3.25rem] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                 >
                   <View className="h-9 w-9 items-center justify-center rounded-xl bg-info-soft">
                     <Icon as={ImageIcon} size={20} className="text-info" />
@@ -1213,7 +1213,7 @@ export default function ProfileScreen() {
                 <Pressable
                   onPress={handlePickDocument}
                   accessibilityRole="button"
-                  className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
+                  className="min-h-[3.25rem] flex-row items-center gap-3 px-4 py-2.5 active:bg-muted"
                 >
                   <View className="h-9 w-9 items-center justify-center rounded-xl bg-success-soft">
                     <Icon as={FileUp} size={20} className="text-success" />
@@ -1234,7 +1234,7 @@ export default function ProfileScreen() {
                 <Pressable
                   onPress={handleRemovePhoto}
                   accessibilityRole="button"
-                  className="min-h-[52px] flex-row items-center gap-3 px-4 py-2.5 active:bg-danger-soft"
+                  className="min-h-[3.25rem] flex-row items-center gap-3 px-4 py-2.5 active:bg-danger-soft"
                 >
                   <View className="h-11 w-11 items-center justify-center rounded-full bg-danger-soft">
                     <Icon as={Trash2} size={20} className="text-danger" />

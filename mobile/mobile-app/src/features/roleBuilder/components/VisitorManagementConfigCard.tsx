@@ -107,8 +107,13 @@ export const VisitorManagementConfigCard: React.FC<VisitorManagementConfigCardPr
     }
     onTogglePermission(item.perm, on);
     const nextOn = VISITOR_FEATURE_SWITCHES.filter((f) => (f.perm === item.perm ? on : currentlyOn.includes(f)));
-    onTogglePermission('visitor:admin', nextOn.some((f) => f.parent === 'visitor:admin'));
-    onTogglePermission('visitor:guard', nextOn.some((f) => f.parent === 'visitor:guard'));
+    // Gate operators can already read gate logs, so logs next to the Gate Console must not add admin.
+    const gateOn = nextOn.some((f) => f.parent === 'visitor:guard');
+    onTogglePermission(
+      'visitor:admin',
+      nextOn.some((f) => f.parent === 'visitor:admin' && !(gateOn && f.perm === 'visitor:security_logs'))
+    );
+    onTogglePermission('visitor:guard', gateOn);
   };
 
   const handleTogglePassScope = (scopeKey: 'residentPass' | 'communityPass', permCode: string, checked: boolean) => {

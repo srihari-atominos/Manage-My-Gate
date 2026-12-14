@@ -165,7 +165,7 @@ export const AdminBlacklistModal: React.FC<AdminBlacklistModalProps> = ({
                   placeholder={t('describe_reason_for_restricting_entry', 'Describe reason for restricting entry...')}
                   multiline
                   numberOfLines={3}
-                  inputClassName="min-h-[70px]"
+                  inputClassName="min-h-[4.375rem]"
                 />
               </View>
             </KeyboardAwareScrollView>

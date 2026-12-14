@@ -237,7 +237,7 @@ export function OptionRow({
     >
       <View
         className={cn(
-          'min-h-[60px] flex-row items-center gap-3 px-4 py-3',
+          'min-h-[3.75rem] flex-row items-center gap-3 px-4 py-3',
           selected && 'bg-secondary',
           divider && 'border-b border-border/60'
         )}

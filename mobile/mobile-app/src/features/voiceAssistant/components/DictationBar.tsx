@@ -65,7 +65,7 @@ export function DictationBar({ level, transcript, onCancel, onDone }: DictationB
 
   return (
     <View>
-      <View className="min-h-[40px] justify-end px-3 pb-2">
+      <View className="min-h-[2.5rem] justify-end px-3 pb-2">
         <Text
           numberOfLines={3}
           className={`text-base ${transcript ? 'text-foreground' : 'text-muted-foreground'}`}

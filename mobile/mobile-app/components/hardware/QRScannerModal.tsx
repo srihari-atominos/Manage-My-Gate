@@ -336,7 +336,7 @@ export const QRScannerModal: React.FC<QRScannerModalProps> = ({
                         }}
                         accessibilityRole="tab"
                         accessibilityState={{ selected: on }}
-                        className="h-9 min-w-[104px] items-center justify-center rounded-full px-4"
+                        className="h-9 min-w-[6.5rem] items-center justify-center rounded-full px-4"
                         style={on ? { backgroundColor: brand.white } : undefined}
                       >
                         <Text className="text-xs font-bold" style={{ color: on ? brand.navy : 'rgba(255,255,255,0.8)' }}>

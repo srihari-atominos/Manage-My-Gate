@@ -470,7 +470,7 @@ export default function CreateEditNoticeScreen() {
                             onPress={() => onChange(option.value)}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
+                            className={`min-h-[2.25rem] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -515,7 +515,7 @@ export default function CreateEditNoticeScreen() {
                             }}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
+                            className={`min-h-[2.25rem] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -582,7 +582,7 @@ export default function CreateEditNoticeScreen() {
                               onPress={() => onChange(tab.value)}
                               activeOpacity={0.8}
                               hitSlop={{ top: 4, bottom: 4 }}
-                              className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${
+                              className={`min-h-[2.25rem] flex-row items-center rounded-full border px-4 ${
                                 isSelected
                                   ? 'bg-primary border-primary'
                                   : 'bg-card border-border'
@@ -718,7 +718,7 @@ export default function CreateEditNoticeScreen() {
                             onPress={() => onChange(option.value)}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
+                            className={`min-h-[2.25rem] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >

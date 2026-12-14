@@ -22,6 +22,9 @@ import { useAdminVisitor } from '@/src/features/visitor/hooks/useAdminVisitor';
 import { mapBackendPassToHistoryItem } from '@/src/features/visitor/utils/mapBackendPassToHistoryItem';
 import { ShieldCheck, Plus } from 'lucide-react-native';
 import i18n, { useTranslation } from '@/src/utils/i18n';
+import { useSelector } from 'react-redux';
+import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
+import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
 export default function AdminVisitorDashboardScreen() {
   const router = useRouter();
@@ -39,6 +42,12 @@ export default function AdminVisitorDashboardScreen() {
   } = useAdminVisitor();
 
   const isLoading = status === 'loading' && !refreshing && communityPasses.length === 0;
+
+  const authUser = useSelector(selectAuthUser);
+  const canPasses = isFeatureAllowedForUser({ id: 'visitor_community_passes', permission: 'visitor:community_passes' }, authUser);
+  const canBlocklist = isFeatureAllowedForUser({ id: 'visitor_blacklist', permission: 'visitor:blocklist' }, authUser);
+  const canLogs = isFeatureAllowedForUser({ id: 'visitor_admin_logs', permission: 'visitor:security_logs' }, authUser);
+  const hiddenActions = [!canPasses && 'passes', !canBlocklist && 'blacklist', !canLogs && 'logs'].filter(Boolean);
 
   const loadData = useCallback(async () => {
     await Promise.all([loadCommunityPasses({ page: 1, limit: 10 }), loadAnalytics()]);
@@ -72,7 +81,7 @@ export default function AdminVisitorDashboardScreen() {
     onPressIn: () => router.prefetch(route as any),
   });
 
-  const adminVisitorActions: VisitorIconAction[] = [
+  const allVisitorActions: VisitorIconAction[] = [
     {
       id: 'passes',
       label: actionLabel('passes', 'All Passes'),
@@ -102,6 +111,7 @@ export default function AdminVisitorDashboardScreen() {
       ...openRoute('/(resident)/visitor/admin-logs'),
     },
   ];
+  const adminVisitorActions = allVisitorActions.filter((action) => !hiddenActions.includes(action.id));
 
   return (
     <ScreenShell
@@ -112,7 +122,7 @@ export default function AdminVisitorDashboardScreen() {
       loading={isLoading}
       error={error}
       onRetry={loadData}
-      headerRight={
+      headerRight={canPasses ? (
         <HeaderActionButton
           onPress={() => router.push('/(resident)/visitor/admin/create-pass' as any)}
           icon={Plus}
@@ -121,7 +131,7 @@ export default function AdminVisitorDashboardScreen() {
           accessibilityLabel={t('create_pass', 'Create Pass')}
           testID="admin-create-pass-button"
         />
-      }
+      ) : undefined}
     >
       <ScrollView
         className="flex-1 bg-background"
@@ -148,7 +158,7 @@ export default function AdminVisitorDashboardScreen() {
           <EnterView index={2}>
             <VisitorPanel
               title={translateText('Recent Activity')}
-              action={
+              action={canPasses ? (
                 <Button
                   variant="link"
                   size="sm"
@@ -156,7 +166,7 @@ export default function AdminVisitorDashboardScreen() {
                 >
                   {translateText('View All')}
                 </Button>
-              }
+              ) : undefined}
             >
               {communityPasses.length === 0 ? (
                 <EmptyState

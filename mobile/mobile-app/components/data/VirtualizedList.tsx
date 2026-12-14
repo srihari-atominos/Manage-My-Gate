@@ -20,7 +20,7 @@ export const VirtualizedList = <T extends any>({
   ...props
 }: VirtualizedListProps<T>) => {
   const EmptyComponent = () => (
-    <View className="flex-1 items-center justify-center p-8 min-h-[200px]">
+    <View className="flex-1 items-center justify-center p-8 min-h-[12.5rem]">
       <Text skipTranslate className="text-center text-sm font-medium text-muted-foreground">
         {emptyMessage}
       </Text>
@@ -29,7 +29,7 @@ export const VirtualizedList = <T extends any>({
 
   if (loading && data.length === 0) {
     return (
-      <View className={cn('flex-1 items-center justify-center min-h-[200px]', className)}>
+      <View className={cn('flex-1 items-center justify-center min-h-[12.5rem]', className)}>
         <ProgressLoader size="large" />
       </View>
     );

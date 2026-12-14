@@ -26,7 +26,7 @@ export const LanguageSelector = ({
       <Pressable
         onPress={onPress}
         className={cn(
-          'min-h-[52px] flex-row items-center justify-between px-4 py-2.5 active:bg-muted',
+          'min-h-[3.25rem] flex-row items-center justify-between px-4 py-2.5 active:bg-muted',
           className
         )}
         accessibilityRole="button"

@@ -146,7 +146,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                 {translateText(title)}
               </Text>
               {totalActiveCount > 0 && (
-                <View className="min-w-[22px] items-center rounded-full bg-primary px-2 py-0.5">
+                <View className="min-w-[1.375rem] items-center rounded-full bg-primary px-2 py-0.5">
                   <Text className="text-2xs font-bold text-primary-foreground">
                     {totalActiveCount}
                   </Text>
@@ -192,7 +192,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                       onPress={() => handleCategoryPress(category.id)}
                       activeOpacity={0.75}
                       className={cn(
-                        'relative min-h-[52px] flex-row items-center justify-between border-s-[3px] px-3 py-3',
+                        'relative min-h-[3.25rem] flex-row items-center justify-between border-s-[3px] px-3 py-3',
                         isSelected ? 'border-s-primary bg-primary/10' : 'border-s-transparent bg-transparent'
                       )}
                       accessibilityRole="button"
@@ -220,7 +220,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                       </View>
 
                       {count > 0 && (
-                        <View className="h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1">
+                        <View className="h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-primary px-1">
                           <Text className="text-micro font-bold text-primary-foreground">
                             {count}
                           </Text>
@@ -292,7 +292,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory.onOptionToggle?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'min-h-[52px] flex-row items-center justify-between rounded-2xl border p-3',
+                            'min-h-[3.25rem] flex-row items-center justify-between rounded-2xl border p-3',
                             isChecked ? 'border-primary/40 bg-primary/10' : 'border-transparent bg-muted'
                           )}
                           accessibilityRole="switch"
@@ -333,7 +333,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory.onOptionSelect?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'min-h-[48px] flex-row items-center justify-between rounded-2xl border p-3',
+                            'min-h-[3rem] flex-row items-center justify-between rounded-2xl border p-3',
                             isSelected ? 'border-primary bg-primary/10' : 'border-transparent bg-muted active:opacity-80'
                           )}
                           accessibilityRole="radio"
@@ -398,7 +398,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
                           onPress={() => currentCategory?.onOptionToggle?.(opt.id)}
                           activeOpacity={0.7}
                           className={cn(
-                            'min-h-[48px] flex-row items-center justify-between rounded-2xl border p-3',
+                            'min-h-[3rem] flex-row items-center justify-between rounded-2xl border p-3',
                             isChecked ? 'border-primary bg-primary/10' : 'border-transparent bg-muted active:opacity-80'
                           )}
                           accessibilityRole="checkbox"
@@ -477,7 +477,7 @@ export const GlobalFilterPanel: React.FC<GlobalFilterPanelProps> = ({
             {/* Apply Action Button */}
             <Button
               variant="default"
-              className="min-w-[128px] flex-row items-center justify-center gap-2 px-4"
+              className="min-w-[8rem] flex-row items-center justify-center gap-2 px-4"
               onPress={onApply}
               accessibilityRole="button"
               accessibilityLabel="Apply filters"

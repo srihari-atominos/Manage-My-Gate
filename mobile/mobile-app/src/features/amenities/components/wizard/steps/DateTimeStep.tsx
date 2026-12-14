@@ -149,7 +149,7 @@ export function DateTimeStep({
                     accessibilityState={{ selected: isSelected }}
                     accessibilityLabel={`${t('amenity_booking_select_window', 'Select')} ${slot.label}`}
                     className={cn(
-                      'w-[48.5%] min-h-[64px] items-center justify-center gap-1 rounded-xl border p-3',
+                      'w-[48.5%] min-h-[4rem] items-center justify-center gap-1 rounded-xl border p-3',
                       isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
                     )}
                   >

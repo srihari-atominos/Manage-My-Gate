@@ -16,7 +16,7 @@ describe('shared TextInput', () => {
 
     const input = getByLabelText(/detailed description/i);
     expect(input.props.maxFontSizeMultiplier).toBe(DEFAULT_MAX_FONT_SIZE_MULTIPLIER);
-    expect(input.props.className).toContain('min-h-[88px]');
+    expect(input.props.className).toContain('min-h-[5.5rem]');
     expect(getByText(/please provide enough detail/i)).toBeTruthy();
   });
 

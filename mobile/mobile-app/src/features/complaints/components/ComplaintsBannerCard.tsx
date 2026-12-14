@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/icon';
 import { useRouter } from '@/src/utils/safeRouter';
 import { PlusCircle, ListTodo, Wrench } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useResponsive } from '@/lib/theme/responsive';
 
 interface ComplaintsBannerCardProps {
   showQuickPills?: boolean;
@@ -20,7 +21,8 @@ export const ComplaintsBannerCard: React.FC<ComplaintsBannerCardProps> = ({
   const router = useRouter();
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
-  const cardWidth = Math.min(windowWidth - 32, 560);
+  const { isTablet } = useResponsive();
+  const cardWidth = isTablet ? windowWidth - 64 : Math.min(windowWidth - 32, 560);
   const cardHeight = Math.round((cardWidth - 8) * (732 / 1600));
 
   const handlePress = () => {

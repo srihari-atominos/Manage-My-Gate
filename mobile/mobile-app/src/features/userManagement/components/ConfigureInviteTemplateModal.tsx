@@ -297,7 +297,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                       onPress={handleInsertPlaceholder}
                       hitSlop={6}
                       accessibilityRole="button"
-                      className="min-h-[32px] flex-row items-center gap-1 rounded-lg bg-primary/10 px-3 active:opacity-80"
+                      className="min-h-[2rem] flex-row items-center gap-1 rounded-lg bg-primary/10 px-3 active:opacity-80"
                     >
                       <Icon as={Plus} size={14} className="text-primary-ink" />
                       <Text className="text-2xs font-bold text-primary-ink">Insert {'{{invite_link}}'}</Text>
@@ -311,7 +311,7 @@ export const ConfigureInviteTemplateModal: React.FC<ConfigureInviteTemplateModal
                     onChangeText={setBody}
                     multiline
                     numberOfLines={8}
-                    className="font-mono text-xs min-h-[140px]"
+                    className="font-mono text-xs min-h-[8.75rem]"
                   />
 
                   <View className="mt-2 flex-row items-center justify-between gap-2 rounded-xl bg-muted px-3 py-3">

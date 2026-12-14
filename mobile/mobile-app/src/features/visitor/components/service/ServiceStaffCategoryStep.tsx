@@ -147,7 +147,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
                 accessibilityState={{ selected: isSelected }}
                 key={type.id}
                 onPress={() => onSelectCategory(type.id)}
-                className={`min-h-[44px] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
+                className={`min-h-[2.75rem] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'

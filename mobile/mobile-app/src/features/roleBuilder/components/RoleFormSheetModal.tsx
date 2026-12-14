@@ -126,7 +126,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
                   onPress={() => applyPreset(preset)}
                   accessibilityRole="button"
                   hitSlop={{ top: 4, bottom: 4 }}
-                  className="min-h-[36px] justify-center rounded-full bg-secondary px-4 active:opacity-70"
+                  className="min-h-[2.25rem] justify-center rounded-full bg-secondary px-4 active:opacity-70"
                 >
                   <Text className="text-xs font-semibold text-secondary-foreground">{preset.name}</Text>
                 </TouchableOpacity>
@@ -172,7 +172,7 @@ export const RoleFormSheetModal: React.FC<RoleFormSheetModalProps> = ({
                     onPress={() => handleSelectScope(option.value)}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: isSelected }}
-                    className={`min-h-[52px] flex-row items-center justify-between rounded-xl border p-3 cursor-pointer ${
+                    className={`min-h-[3.25rem] flex-row items-center justify-between rounded-xl border p-3 cursor-pointer ${
                       isSelected ? option.selectedCardClass : 'border-transparent bg-muted active:opacity-80'
                     }`}
                   >
