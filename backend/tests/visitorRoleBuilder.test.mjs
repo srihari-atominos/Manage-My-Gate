@@ -4,8 +4,9 @@ import {
   canCreateResidentPass,
   isGateOperator,
   isVisitorManager,
+  hasVisitorFeature,
 } from '../src/features/visitorPass/visitorPass.policy.js';
-import roleService from '../src/features/role/role.services.js';
+import roleService, { dropImpliedVisitorAdmin } from '../src/features/role/role.services.js';
 
 test('a custom role is not a gate operator just because its name contains "guard" or "security"', () => {
   const auditor = { id: 'u1', role: 'Security Auditor', permissions: ['directory:read'] };
@@ -57,4 +58,27 @@ test('new per-screen visitor permissions are seeded and granted by the default r
   }
   const text = JSON.stringify(defaults);
   assert.ok(text.includes('visitor:gate_console') && text.includes('visitor:blocklist'));
+});
+
+test('each visitor switch controls its own manager action', () => {
+  const desk = { role: 'Desk', permissions: ['visitor:admin', 'visitor:admin_console'] };
+  assert.equal(hasVisitorFeature(desk, 'visitor:blocklist'), false);
+  assert.equal(hasVisitorFeature(desk, 'visitor:community_passes'), false);
+  const blocker = { role: 'Desk', permissions: ['visitor:admin', 'visitor:blocklist'] };
+  assert.equal(hasVisitorFeature(blocker, 'visitor:blocklist'), true);
+  assert.equal(hasVisitorFeature(blocker, 'visitor:community_passes'), false);
+});
+
+test('roles saved before the switches keep their manager access, and guards gain none', () => {
+  assert.equal(hasVisitorFeature({ role: 'Desk', permissions: ['visitor:admin'] }, 'visitor:blocklist'), true);
+  assert.equal(hasVisitorFeature({ role: 'Guard', permissions: ['visitor:guard'] }, 'visitor:blocklist'), false);
+});
+
+test('gate console plus gate logs does not make a guard a visitor admin', () => {
+  const named = (...names) => names.map((name) => ({ name }));
+  const kept = (list) => dropImpliedVisitorAdmin(list).map((p) => p.name);
+  const guard = named('visitor:guard', 'visitor:admin', 'visitor:gate_console', 'visitor:security_logs');
+  assert.ok(!kept(guard).includes('visitor:admin'));
+  assert.ok(kept([...guard, ...named('visitor:blocklist')]).includes('visitor:admin'));
+  assert.ok(kept(named('visitor:admin')).includes('visitor:admin'));
 });

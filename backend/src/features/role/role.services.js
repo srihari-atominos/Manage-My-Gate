@@ -55,6 +55,33 @@ export const matchPermissions = (allPermissions, requested) => {
   return catalog.filter((p) => matchedSet.has(p));
 };
 
+const PASS_TYPE_PERMISSIONS = ['visitor.guest_pass', 'visitor.group_visit', 'visitor.cab_auto', 'visitor.delivery', 'visitor.service_staff'];
+const PASS_SCOPE_PERMISSIONS = ['visitor.resident', 'visitor.community_passes', 'visitor.admin'];
+
+/**
+ * Pass types only mean something while a pass scope is on. The server lets a pass-type permission
+ * create resident passes, so leaving them behind would keep access after "Resident Pass" is turned off.
+ */
+export const dropOrphanedPassTypes = (permissions) => {
+  const names = permissions.map((p) => normalizePermission(p.name));
+  if (names.some((name) => PASS_SCOPE_PERMISSIONS.includes(name))) return permissions;
+  return permissions.filter((p, i) => !PASS_TYPE_PERMISSIONS.includes(names[i]));
+};
+
+/**
+ * A gate operator can already read gate logs, but app versions in the field add `visitor:admin` when
+ * "Gate Security Logs" is ticked next to the Gate Console, which makes a guard a full visitor admin.
+ */
+export const dropImpliedVisitorAdmin = (permissions) => {
+  const names = permissions.map((p) => normalizePermission(p.name));
+  const has = (name) => names.includes(name);
+  const impliedOnly = has('visitor.gate_console') && has('visitor.security_logs') &&
+    !['visitor.admin_console', 'visitor.community_passes', 'visitor.blocklist'].some(has);
+  return impliedOnly ? permissions.filter((p, i) => names[i] !== 'visitor.admin') : permissions;
+};
+
+const cleanVisitorPermissions = (permissions) => dropOrphanedPassTypes(dropImpliedVisitorAdmin(permissions));
+
 export class RoleService {
   /**
    * Who may touch a role. `actor` is { orgId, isPlatform, permissions } of the caller; when it is not
@@ -232,7 +259,7 @@ export class RoleService {
         const rolePermissionService = (await import('../rolePermission/rolePermission.services.js')).default;
 
         const allPermissions = await permissionService.getAllPermissions();
-        const matchedPermissions = matchPermissions(allPermissions, permissions);
+        const matchedPermissions = cleanVisitorPermissions(matchPermissions(allPermissions, permissions));
         this.assertTenantPermissionsAllowed(effectiveIsTenantRole, matchedPermissions);
         await this.assertCanGrant(matchedPermissions, actor);
         const permissionIds = matchedPermissions.map((p) => p._id);
@@ -311,7 +338,7 @@ export class RoleService {
           permissionService.getAllPermissions(),
           rolePermissionService.getPermissionsByRoleId(id, currentRole.orgId || orgId),
         ]);
-        const matchedPermissions = matchPermissions(allPermissions, permissions);
+        const matchedPermissions = cleanVisitorPermissions(matchPermissions(allPermissions, permissions));
         // Only permissions the role does not already have count as newly granted.
         const currentIds = new Set(currentPerms.map((p) => String(p._id)));
         const becameTenant = Boolean(updatedRole?.isTenantRole) && !currentRole.isTenantRole;

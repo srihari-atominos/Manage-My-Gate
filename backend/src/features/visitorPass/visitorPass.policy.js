@@ -32,6 +32,26 @@ export const isVisitorManager = (actor) => {
   );
 };
 
+const VISITOR_FEATURE_SWITCHES = [
+  'visitor:admin_console', 'visitor:community_passes', 'visitor:blocklist', 'visitor:security_logs', 'visitor:gate_console',
+];
+
+/**
+ * Whether a manager action is allowed by its own Role Builder switch. Roles saved before the switches
+ * existed hold none of them and keep what their visitor manager grant always covered.
+ */
+export const hasVisitorFeature = (actor, feature) => {
+  if (actor?.isPlatform || hasPermission(actor, '*')) return true;
+  if (VISITOR_FEATURE_SWITCHES.some((name) => hasPermission(actor, name))) return hasPermission(actor, feature);
+  return isVisitorManager(actor);
+};
+
+export const assertVisitorFeature = (actor, feature) => {
+  if (!hasVisitorFeature(actor, feature)) {
+    throw new HttpError(403, 'Forbidden. This visitor feature is turned off for your role.');
+  }
+};
+
 /**
  * Role names are a fallback for old sessions that carry no permission list at all. Once a role has
  * permissions, the Role Builder is the only authority: matching on the name let a custom role such as
