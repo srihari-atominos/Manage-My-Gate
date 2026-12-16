@@ -8,6 +8,7 @@ import { SCHEDULE_PRESETS, DAYS_NAMES } from '../../../constants/amenityCatalogP
 import { cn } from '@/lib/utils';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface OperatingScheduleData {
   openTime: string;
   closeTime: string;
@@ -54,7 +55,7 @@ export const OperatingScheduleStep: React.FC<OperatingScheduleStepProps> = ({
   const setWeekdays = () => onChange({ ...data, openDays: [1, 2, 3, 4, 5] });
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"

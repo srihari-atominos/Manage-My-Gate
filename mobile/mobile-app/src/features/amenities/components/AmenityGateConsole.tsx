@@ -8,7 +8,6 @@ import { View, ScrollView, RefreshControl } from 'react-native';
 import {
   QrCode,
   ScanLine,
-  Search,
 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { TabBar } from '@/components/ui/TabBar';
@@ -30,6 +29,7 @@ import { useSecurityScanner } from '../hooks/useSecurityScanner';
 import { useSecurityLogs } from '../hooks/useSecurityLogs';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const AMENITY_TABS = [
   { key: 'CONSOLE', label: 'Console' },
   { key: 'LOGS', label: 'Amenity Security Logs' },
@@ -218,7 +218,7 @@ export function AmenityGateConsole() {
             />
           </View>
         ) : (
-          <KeyboardAwareScrollView
+          <KeyboardAwareScrollView {...screenScrollProps}
             className="flex-1"
             contentContainerClassName="px-4 gap-4 pb-28 pt-2"
             showsVerticalScrollIndicator={false}
@@ -247,14 +247,14 @@ export function AmenityGateConsole() {
                   />
                 </View>
                 <Button
-                  size="sm"
+                  variant="default"
                   onPress={() => handleVerifyPass()}
                   disabled={checkingIn || !passCode.trim()}
                   loading={checkingIn}
-                  className="w-12 items-center justify-center p-0"
-                  accessibilityLabel="Search Pass Code"
+                  className="h-[3.25rem] px-5"
+                  accessibilityLabel="Verify pass code"
                 >
-                  <Search size={18} className="text-primary-foreground" />
+                  Verify
                 </Button>
               </View>
 

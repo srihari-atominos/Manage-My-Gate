@@ -14,6 +14,7 @@ import { generateFacilityCode } from '../../../services/amenityManagementService
 import { prepareImageForUpload } from '@/src/utils/imageUpload';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface BasicFacilityInfoData {
   name: string;
   code: string;
@@ -120,7 +121,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"

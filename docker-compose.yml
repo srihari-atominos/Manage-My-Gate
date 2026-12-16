@@ -91,6 +91,8 @@ services:
       - HOST=0.0.0.0
       - MONGODB_URI=${MONGODB_URI}
       - JWT_SECRET=${JWT_SECRET}
+      # Signs face-scan verification tokens; production refuses to issue them without it (same as docker-compose.prod.yml).
+      - FACE_TOKEN_SECRET=${FACE_TOKEN_SECRET:-${JWT_SECRET}}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
       - SESSION_SECRET=${SESSION_SECRET}
       - ENCRYPTION_KEY=${ENCRYPTION_KEY}

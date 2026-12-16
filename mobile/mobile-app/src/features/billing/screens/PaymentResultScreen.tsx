@@ -20,6 +20,7 @@ import { InvoiceStatus, Invoice } from '../types';
 import { generateInvoiceHtml, exportInvoiceHtmlDocument } from '../utils/invoicePdfUtility';
 import { useTranslation } from '@/src/utils/i18n';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export function PaymentResultScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -215,7 +216,7 @@ export function PaymentResultScreen() {
     >
       <View className="flex-1 bg-background justify-between">
         {/* Scrollable Receipt Body with pb-32 Bottom Clearance */}
-        <ScrollView className="flex-1" contentContainerClassName="p-4 gap-4 pb-8 w-full max-w-[752px] native:tablet:max-w-full self-center">
+        <ScrollView {...screenScrollProps} className="flex-1" contentContainerClassName="p-4 gap-4 pb-8 w-full max-w-[752px] native:tablet:max-w-full self-center">
           {/* Domain Hero Outcome Card */}
           <EnterView index={0} variant="pop">
           <PaymentResultHeroCard

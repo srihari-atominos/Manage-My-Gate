@@ -21,6 +21,7 @@ import { StaffBannerCard } from '../components/StaffBannerCard';
 import { UsersRound, Search, Plus, Home } from 'lucide-react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface ResidentStaffScreenProps {
   embeddedMode?: boolean;
 }
@@ -199,7 +200,7 @@ export const ResidentStaffScreen: React.FC<ResidentStaffScreenProps> = ({ embedd
         </View>
 
         {/* Main Content Area */}
-        <KeyboardAwareScrollView
+        <KeyboardAwareScrollView {...screenScrollProps}
           showsVerticalScrollIndicator={false}
           contentContainerClassName="p-4 pb-32"
           refreshControl={

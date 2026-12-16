@@ -1,6 +1,6 @@
 import { isGateOfflineNow, useOfflineGate } from '@/src/features/visitor/offline/useOfflineGate';
 import { countPendingWalkIns } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
@@ -20,6 +20,7 @@ import { ScanResultSheet, ScanResultData } from '@/components/hardware/ScanResul
 import { VisitorPassDetailsModal } from '@/src/features/visitor/components/VisitorPassDetailsModal';
 import { GuardInitiateWalkInModal } from '@/src/features/visitor/components/guard/GuardInitiateWalkInModal';
 import { GuardQRScannerModal } from '@/src/features/visitor/components/guard/GuardQRScannerModal';
+import type { ScanVerdict } from '@/components/hardware/QRScannerModal';
 import { StaffFaceScanModal } from '@/src/features/staff/components/StaffFaceScanModal';
 import { VisitorFaceVerifyModal } from '@/src/features/visitor/components/guard/VisitorFaceVerifyModal';
 import { GateFaceScanModal } from '@/src/features/visitor/components/guard/GateFaceScanModal';
@@ -44,6 +45,7 @@ import { parseAndValidateAppBarcode } from '@/src/utils/appBarcodeProtocol';
 import { useTranslation } from '@/src/utils/i18n';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function GateConsoleScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -105,6 +107,35 @@ export default function GateConsoleScreen() {
   const [walkInLoading, setWalkInLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [insideCount, setInsideCount] = useState<number>(0);
+  // A scan from the camera is answered on the scanner itself: a wrong code stays there with its
+  // reason, and a correct one opens the result sheet once the scanner has closed.
+  const qrOpenRef = useRef(false);
+  const sheetAfterScannerRef = useRef(false);
+  const openQrScanner = () => {
+    qrOpenRef.current = true;
+    sheetAfterScannerRef.current = false;
+    setQrScannerOpen(true);
+  };
+  const closeQrScanner = () => {
+    qrOpenRef.current = false;
+    setQrScannerOpen(false);
+    if (sheetAfterScannerRef.current) {
+      sheetAfterScannerRef.current = false;
+      // Let the full-screen scanner finish closing before the sheet slides up.
+      setTimeout(() => setScanResultSheetOpen(true), 350);
+    }
+  };
+  /** True while this scan came from the camera scanner and that scanner is still open. */
+  const answerInScanner = (fromScanner: boolean) => fromScanner && qrOpenRef.current;
+  const openResultSheet = (fromScanner: boolean) => {
+    if (answerInScanner(fromScanner)) sheetAfterScannerRef.current = true;
+    else setScanResultSheetOpen(true);
+  };
+  /** A wrong code: told on the scanner when it came from there, otherwise shown on the console. */
+  const refuse = (fromScanner: boolean, title: string, message: string, showOnConsole: () => void): ScanVerdict => {
+    if (!answerInScanner(fromScanner)) showOnConsole();
+    return { ok: false, title, message };
+  };
 
 
   const fetchGateMetrics = useCallback(async () => {
@@ -163,28 +194,27 @@ export default function GateConsoleScreen() {
   const isStaffResult = scanResult?.passType === 'STAFF';
 
   /** Shows the result of checking a code against the saved pass list (offline gate mode). */
-  const showOfflineResult = async (cleanCode: string, raw: string) => {
+  const showOfflineResult = async (cleanCode: string, raw: string, fromScanner = false): Promise<ScanVerdict> => {
     const found = await offlineGate.lookupOffline(cleanCode);
     setLoading(false);
     // Probe the server in the background: if it answers, the gate leaves offline mode by itself.
     void offlineGate.refresh();
     if (found.kind === 'no_list') {
-      setStatusMessage(
-        'No connection and no recent pass list on this phone. Call the resident or the office to confirm this visitor.'
-      );
-      return;
+      const msg =
+        'No connection and no recent pass list on this phone. Call the resident or the office to confirm this visitor.';
+      return refuse(fromScanner, 'No connection', msg, () => setStatusMessage(msg));
     }
     const savedTime = new Date(found.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     if (found.kind === 'not_found') {
-      setStatusMessage(`Offline: no pass "${raw}" in the list saved at ${savedTime}. Call the resident to confirm.`);
-      return;
+      const msg = `Offline: no pass "${raw}" in the list saved at ${savedTime}. Call the resident to confirm.`;
+      return refuse(fromScanner, 'Pass not found', msg, () => setStatusMessage(msg));
     }
     const { pass, failure } = found;
     setIsInsideAction(false);
     setActiveLogId(null);
     setGroupCheckoutLogId(null);
     setGroupAdmitAllowed(true);
-    setScanResult({
+    const offlineResult: ScanResultData = {
       success: false,
       status: failure ? 'REJECTED' : 'PENDING',
       statusLabel: failure ? 'OFFLINE · NOT VALID' : 'VERIFIED OFFLINE',
@@ -197,13 +227,26 @@ export default function GateConsoleScreen() {
       bookingReference: pass.codes[0] || cleanCode,
       validityWindow: `${new Date(pass.validity.startDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })} - ${new Date(pass.validity.endDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`,
       metadata: { passId: pass.passId, code: pass.codes[0] || cleanCode, offline: '1' },
-    });
-    setScanResultSheetOpen(true);
+    };
+    if (failure) {
+      return refuse(fromScanner, 'Pass not valid (offline check)', failure, () => {
+        setScanResult(offlineResult);
+        setScanResultSheetOpen(true);
+      });
+    }
+    setScanResult(offlineResult);
+    openResultSheet(fromScanner);
+    return { ok: true };
   };
 
-  const handleVerifyPass = async (codeToVerify?: string) => {
+  const handleVerifyPass = async (codeToVerify?: string, fromScanner = false): Promise<ScanVerdict> => {
+    const unreadable = (): ScanVerdict => ({
+      ok: false,
+      title: 'Code not recognised',
+      message: 'This code could not be read as a pass. Try again or type the code.',
+    });
     const raw = (codeToVerify || passCode).trim();
-    if (!raw) return;
+    if (!raw) return unreadable();
     let code = raw;
     let barcodeMeta: any = null;
     const validation = parseAndValidateAppBarcode(raw);
@@ -212,7 +255,7 @@ export default function GateConsoleScreen() {
       barcodeMeta = validation;
     }
     const cleanCode = extractCodeFromRaw(code);
-    if (!cleanCode) return;
+    if (!cleanCode) return unreadable();
 
     // Group-pass sheet state must not leak into staff or non-group results.
     setGroupCheckoutLogId(null);
@@ -280,9 +323,9 @@ export default function GateConsoleScreen() {
           ],
         };
         setScanResult(result);
-        setScanResultSheetOpen(true);
+        openResultSheet(fromScanner);
         setLoading(false);
-        return;
+        return { ok: true };
       } catch (staffErr: any) {
         setLoading(false);
         const errMsg = staffErr?.response?.data?.message || staffErr?.message || 'Staff attendance check failed.';
@@ -294,9 +337,10 @@ export default function GateConsoleScreen() {
           passType: 'STAFF',
           bookingReference: cleanCode,
         };
-        setScanResult(result);
-        setScanResultSheetOpen(true);
-        return;
+        return refuse(fromScanner, 'Staff Verification Denied', errMsg, () => {
+          setScanResult(result);
+          setScanResultSheetOpen(true);
+        });
       }
     }
 
@@ -305,8 +349,7 @@ export default function GateConsoleScreen() {
 
     // No connection to the server: skip the online lookups (each would wait for a timeout).
     if (isGateOfflineNow()) {
-      await showOfflineResult(cleanCode, raw);
-      return;
+      return showOfflineResult(cleanCode, raw, fromScanner);
     }
 
     let passData: any = null;
@@ -360,8 +403,7 @@ export default function GateConsoleScreen() {
 
     // The connection dropped during the lookups: fall back to the saved list.
     if (!(passData && (passData._id || passData.visitorName || passData.visitorDetails)) && isGateOfflineNow()) {
-      await showOfflineResult(cleanCode, raw);
-      return;
+      return showOfflineResult(cleanCode, raw, fromScanner);
     }
 
     setLoading(false);
@@ -481,11 +523,20 @@ export default function GateConsoleScreen() {
         },
       };
 
+      if (status === 'REJECTED' || status === 'EXPIRED' || status === 'REVOKED') {
+        const refusedTitle =
+          status === 'REVOKED' ? 'Pass Revoked' : status === 'EXPIRED' ? 'Pass Expired' : 'Entry Not Allowed';
+        return refuse(fromScanner, refusedTitle, result.message || 'Pass is not eligible for entry.', () => {
+          setScanResult(result);
+          setScanResultSheetOpen(true);
+        });
+      }
       setScanResult(result);
-      setScanResultSheetOpen(true);
-    } else {
-      setStatusMessage(`No active pass found matching "${raw}".`);
+      openResultSheet(fromScanner);
+      return { ok: true };
     }
+    const notFoundMsg = `No active pass found matching "${raw}".`;
+    return refuse(fromScanner, 'Pass not found', notFoundMsg, () => setStatusMessage(notFoundMsg));
   };
 
   const handleStaffAttendanceAction = async (action: 'ENTRY' | 'EXIT') => {
@@ -749,7 +800,7 @@ export default function GateConsoleScreen() {
         ) : activeTab === 'DIRECTORY' ? (
           <GuardVillaDirectoryView />
         ) : (
-          <ScrollView
+          <ScrollView {...screenScrollProps}
             className="flex-1"
             contentContainerClassName="px-4 gap-4 pb-28 pt-2"
             showsVerticalScrollIndicator={false}
@@ -767,7 +818,7 @@ export default function GateConsoleScreen() {
             <EnterView index={1} className="flex-row gap-3">
               <PressableScale
                 scaleTo={0.96}
-                onPress={() => setQrScannerOpen(true)}
+                onPress={openQrScanner}
                 accessibilityRole="button"
                 accessibilityLabel={t('open_qr_scanner', 'Open QR Scanner')}
                 className="min-h-[11rem] flex-1 justify-between overflow-hidden rounded-3xl bg-navy p-4"
@@ -897,10 +948,10 @@ export default function GateConsoleScreen() {
       {/* Camera QR Scanner Modal */}
       <GuardQRScannerModal
         visible={qrScannerOpen}
-        onClose={() => setQrScannerOpen(false)}
-        onScanCode={(code) => {
+        onClose={closeQrScanner}
+        onVerifyCode={(code) => {
           setPassCode(code);
-          handleVerifyPass(code);
+          return handleVerifyPass(code, true);
         }}
       />
 
@@ -925,7 +976,7 @@ export default function GateConsoleScreen() {
         onStaffAttendanceRecorded={() => loadData()}
         onFallbackToQr={() => {
           setFaceScannerOpen(false);
-          setQrScannerOpen(true);
+          openQrScanner();
         }}
       />
 

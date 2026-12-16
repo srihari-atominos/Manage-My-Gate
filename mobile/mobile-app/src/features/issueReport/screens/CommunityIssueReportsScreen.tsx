@@ -15,6 +15,7 @@ import { CommunityIssueReportCard } from '../components/CommunityIssueReportCard
 import { CommunityIssueReportDetailSheet } from '../components/CommunityIssueReportDetailSheet';
 import { IssueReportItem } from '../types/issueReport.types';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export function CommunityIssueReportsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -115,7 +116,7 @@ export function CommunityIssueReportsScreen() {
           </View>
         ) : null}
 
-        <ScrollView
+        <ScrollView {...screenScrollProps}
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 120 }}
           refreshControl={

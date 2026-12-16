@@ -12,6 +12,7 @@ import { toLocalDateKey } from '../../utils/localDate';
 import { Calendar, CheckCheck } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ServiceScheduleWindowStepProps {
   dateRange: ServiceDateRangeData;
   onDateRangeChange: (data: ServiceDateRangeData) => void;
@@ -72,7 +73,7 @@ export const ServiceScheduleWindowStep: React.FC<ServiceScheduleWindowStepProps>
   };
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-52 gap-4" contentContainerStyle={formContentStyle}

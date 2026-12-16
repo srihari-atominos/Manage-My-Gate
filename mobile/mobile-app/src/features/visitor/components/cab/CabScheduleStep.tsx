@@ -11,6 +11,7 @@ import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { toLocalDateKey } from '../../utils/localDate';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface TimeSlotWindow {
   startTime: string; // e.g. "07:30 AM" or "07:30"
   endTime: string;   // e.g. "09:00 AM" or "09:00"
@@ -105,7 +106,7 @@ export const CabScheduleStep: React.FC<CabScheduleStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerClassName="gap-4" contentContainerStyle={formContentStyle}>
+    <KeyboardAwareScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="gap-4" contentContainerStyle={formContentStyle}>
       {/* Usage Type Segmented Toggle */}
       <View className="flex-row bg-muted/30 p-1 rounded-2xl border border-border">
         <PressableScale

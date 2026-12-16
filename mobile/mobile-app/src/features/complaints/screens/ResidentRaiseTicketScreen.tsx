@@ -39,6 +39,7 @@ import { getNetworkStatus } from '@/src/services/networkStatus';
 import * as Crypto from 'expo-crypto';
 import { useTranslation } from '@/src/utils/i18n';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface PhotoAttachment {
   uri: string;
   name: string;
@@ -643,7 +644,7 @@ export function ResidentRaiseTicketScreen() {
         </View>
 
         {/* MAIN FORM SCROLL AREA */}
-        <KeyboardAwareScrollView
+        <KeyboardAwareScrollView {...screenScrollProps}
           extraScrollHeight={56}
           className="flex-1 px-4 tablet:px-6 py-2"
           keyboardShouldPersistTaps="handled"

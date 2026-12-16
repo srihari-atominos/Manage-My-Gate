@@ -9,6 +9,7 @@ import { GuestDetailsData } from './GuestDetailsStep';
 import { GuestScheduleData } from './GuestScheduleStep';
 import { GuestPassOptionsData } from './GuestPassOptionsStep';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GuestPassReviewStepProps {
   details: GuestDetailsData;
   schedule: GuestScheduleData;
@@ -22,7 +23,7 @@ export const GuestPassReviewStep: React.FC<GuestPassReviewStepProps> = ({
 }) => {
   const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
+    <ScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Review Guest Pass Details

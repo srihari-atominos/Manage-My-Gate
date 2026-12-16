@@ -47,6 +47,8 @@ import { ServiceTimeWindowData } from '../service/ServiceTimeWindowStep';
 import { toLocalDateKey } from '../../utils/localDate';
 import { validatePhone } from '@/src/utils/validation';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 /**
  * Streamlined 1-page & 2-page step definitions per pass type.
  * Eliminates redundant review screens while preserving 100% data fidelity.
@@ -94,6 +96,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   adminScope: controlledAdminScope,
   onAdminScopeChange,
 }) => {
+  const insets = useSafeAreaInsets();
   const { user: sessionUser } = useAuth();
   const user = useLiveVisitorConfig(sessionUser);
   const passScope: VisitorPassScope = roleContext.role === 'ADMIN' ? 'communityPass' : 'residentPass';
@@ -372,14 +375,17 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       style={androidKeyboardPadding > 0 ? { paddingBottom: androidKeyboardPadding } : undefined}
       className="flex-1 bg-background"
     >
-      <VisitorPassFlowHeader
-        passType={selectedPassType}
-        stepTitle={steps[currentStepIndex]?.title || ''}
-        onBack={handleBack}
-        onCancel={onClose}
-      />
+      {/* Header + steps slide away while the form scrolls down, back on scroll up. */}
+      <CollapsibleHeader collapsedHeight={Math.max(insets.top, 12)}>
+        <VisitorPassFlowHeader
+          passType={selectedPassType}
+          stepTitle={steps[currentStepIndex]?.title || ''}
+          onBack={handleBack}
+          onCancel={onClose}
+        />
 
-      <VisitorPassStepIndicator steps={steps} currentStepIndex={currentStepIndex} />
+        <VisitorPassStepIndicator steps={steps} currentStepIndex={currentStepIndex} />
+      </CollapsibleHeader>
 
       {renderExtraStepHeader ? renderExtraStepHeader() : null}
 

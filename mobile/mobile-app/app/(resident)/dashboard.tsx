@@ -21,6 +21,7 @@ import { useResponsive } from '@/lib/theme/responsive';
 import { sizes } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/useTheme';
 
+import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 export default function DashboardScreen() {
   const { width: windowWidth, gutter, isTablet, isLandscape } = useResponsive();
   const router = useRouter();
@@ -174,12 +175,13 @@ export default function DashboardScreen() {
       {/* Calm canvas shared with the rest of the app */}
       <DashboardBackground />
 
-      {/* Fixed top header — always pinned, never scrolls away */}
-      <View
+      {/* Top header: slides away while scrolling down, back on scroll up. The status-bar strip stays. */}
+      <CollapsibleHeader
+        collapsedHeight={Math.max(insets.top, 16) + 4}
         onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 30, backgroundColor: colors.background }}>
         <MobileHeader transparent />
-      </View>
+      </CollapsibleHeader>
 
       {/* Main dashboard content */}
       <ScrollView

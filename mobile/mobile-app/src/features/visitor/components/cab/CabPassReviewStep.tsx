@@ -9,6 +9,7 @@ import { CabVehicleData } from './CabVehicleStep';
 import { CabScheduleData } from './CabScheduleStep';
 import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface CabPassReviewStepProps {
   provider: string;
   vehicle: CabVehicleData;
@@ -39,7 +40,7 @@ export const CabPassReviewStep: React.FC<CabPassReviewStepProps> = ({
       : provider.toUpperCase();
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4 pb-10" contentContainerStyle={formContentStyle}>
+    <ScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4 pb-10" contentContainerStyle={formContentStyle}>
       <View className="gap-1 mb-2">
         <Text variant="large" className="font-bold text-foreground">
           Review Cab Pre-Approval

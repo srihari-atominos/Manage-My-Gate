@@ -44,6 +44,7 @@ import { useTheme } from '@/lib/theme/useTheme';
 import { EnterView } from '@/lib/theme/motion';
 import { useResponsive } from '@/lib/theme/responsive';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 function extractPeriodFromTitle(title?: string, billingCycle?: string): string | null {
   if (!title) return null;
   const t = title.toLowerCase();
@@ -448,7 +449,7 @@ export function AssessmentManagementScreen() {
             </View>
 
             {/* ── SCROLLABLE CARDS AREA ────────────────────────────────────────── */}
-            <ScrollView
+            <ScrollView {...screenScrollProps}
               className="flex-1 bg-background"
               contentContainerStyle={{
                 paddingTop: 12,

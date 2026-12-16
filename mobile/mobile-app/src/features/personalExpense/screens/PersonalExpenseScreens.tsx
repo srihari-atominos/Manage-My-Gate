@@ -62,6 +62,7 @@ import {
 } from '../personalExpense.utils';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const PAYMENT_METHODS = ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'WALLET', 'OTHER'] as const;
 const CATEGORY_COLORS = ['#C2410C', '#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
 
@@ -256,7 +257,7 @@ export function PersonalExpenseDashboardScreen() {
           accessibilityLabel="Manage Categories"
         />
       }>
-      <KeyboardAwareScrollView
+      <KeyboardAwareScrollView {...screenScrollProps}
         className="px-4"
         contentContainerStyle={{ paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
@@ -837,7 +838,7 @@ function TransactionForm({
         </View>
       </View>
 
-      <KeyboardAwareScrollView
+      <KeyboardAwareScrollView {...screenScrollProps}
         className="flex-1 px-4"
         contentContainerStyle={{ paddingBottom: 80, gap: 16, paddingTop: 12 }}
         keyboardShouldPersistTaps="handled">
@@ -1256,7 +1257,7 @@ export function TransactionHistoryScreen() {
 
   return (
     <ScreenShell title="Transactions" subtitle="Full financial ledger" showBackButton>
-      <KeyboardAwareScrollView className="px-4" contentContainerStyle={{ paddingBottom: 100 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 100 }}>
         {error && <ErrorBanner message={error} onRetry={() => load(true)} className="mb-3" />}
 
         <TextInput
@@ -1418,7 +1419,7 @@ export function TransactionDetailsScreen() {
 
   return (
     <ScreenShell title="Transaction Details" showBackButton>
-      <KeyboardAwareScrollView className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
         {error && <ErrorBanner message={error} onRetry={load} className="mb-3" />}
 
         {item ? (
@@ -1551,7 +1552,7 @@ export function CategoriesScreen() {
 
   return (
     <ScreenShell title="Categories" subtitle="Manage expense and income tags" showBackButton>
-      <KeyboardAwareScrollView className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
         {error && <ErrorBanner message={error} onDismiss={() => setError(null)} className="mb-3" />}
 
         <Card className="rounded-3xl shadow-sm mb-4 p-4">
@@ -1693,7 +1694,7 @@ export function BudgetsScreen() {
 
   return (
     <ScreenShell title="Monthly Budgets" subtitle="Target limits per category" showBackButton>
-      <KeyboardAwareScrollView className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
         <MonthSelector period={period} setPeriod={setPeriod} />
 
         {error && <ErrorBanner message={error} onRetry={load} className="mb-3" />}
@@ -1840,7 +1841,7 @@ export function ReportsScreen() {
 
   return (
     <ScreenShell title="Monthly Report" subtitle="Financial synthesis & totals" showBackButton>
-      <KeyboardAwareScrollView className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
         <MonthSelector period={period} setPeriod={setPeriod} />
 
         {error && <ErrorBanner message={error} onRetry={load} className="mb-3" />}

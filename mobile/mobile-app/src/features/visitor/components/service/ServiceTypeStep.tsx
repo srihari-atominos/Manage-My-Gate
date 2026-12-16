@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { MOCK_SERVICE_TYPES } from '../../mocks/visitorMocks';
 import { Wrench, Check } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ServiceTypeStepProps {
   selectedService: string;
   onSelectService: (serviceId: string) => void;
@@ -17,7 +18,7 @@ export const ServiceTypeStep: React.FC<ServiceTypeStepProps> = ({
 }) => {
   const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
+    <ScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Select Service Category

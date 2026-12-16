@@ -8,9 +8,9 @@ import {
   CheckCircle2,
   QrCode,
   RefreshCcw,
-  ScanFace,
   SwitchCamera,
   X,
+  XCircle,
   Zap,
   ZapOff,
 } from 'lucide-react-native';
@@ -18,7 +18,6 @@ import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DetailRow } from '@/components/ui/DetailRow';
-import { EmptyState } from '@/components/feedback/EmptyState';
 import { StaffAvatar } from '@/src/features/staff/components/StaffAvatar';
 import staffService, { getDepartmentLabel, resolveStaffPhotoUrl, type StaffPhotoFile } from '@/src/features/staff/services/staffService';
 import { useAutoFaceScan } from '@/src/features/staff/hooks/useAutoFaceScan';
@@ -70,8 +69,9 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<GateFaceIdentifyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
   const [staffDoneMsg, setStaffDoneMsg] = useState<string | null>(null);
+  // A refused admit / check-out / clock-in. Shown over the live camera, like a face that didn't match.
+  const [rejection, setRejection] = useState<{ title: string; message: string } | null>(null);
 
   const captureProcessedFrame = useCallback(
     async () => {
@@ -133,10 +133,14 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
       if (challengeRef.current && (err?.response?.status === 410 || err?.response?.status === 400 || err?.response?.status === 403)) {
         challengeRef.current = null;
       }
-      const message = data?.message || data?.error || err?.message || 'Face scan failed';
+      // Server faults carry internal wording ("Internal server error"); the guard gets a plain next step.
+      const message =
+        (err?.response?.status ?? 0) >= 500
+          ? t('face_server_problem', 'Face check is having a problem right now. Try again or use QR Scan.')
+          : data?.message || data?.error || err?.message || 'Face scan failed';
       return { ok: false, errorCode, statusCode: err?.response?.status, message };
     }
-  }, []);
+  }, [t]);
 
   const {
     autoScanEnabled,
@@ -148,7 +152,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
   } = useAutoFaceScan({
     visible: visible && Boolean(permission?.granted),
     cameraReady,
-    hasResult: Boolean(result || staffDoneMsg),
+    hasResult: Boolean(result || staffDoneMsg || rejection),
     isBusy: submitting,
     captureFrame: captureProbeFrame,
     probeIdentify: probeGateIdentify,
@@ -184,8 +188,8 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
     autoActedRef.current = null;
     setResult(null);
     setError(null);
-    setActionError(null);
     setStaffDoneMsg(null);
+    setRejection(null);
     setSubmitting(false);
     resetAutoScan();
   }, [resetAutoScan]);
@@ -200,15 +204,21 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
   }, [visible, defaultFacing, resetState]);
 
   // A result view unmounts the camera; the next preview must report ready again before we capture.
-  const hasResultView = Boolean(result || staffDoneMsg);
+  // A face that didn't match stays on the camera screen, so it doesn't count here.
+  const hasResultView = Boolean(result?.matched || staffDoneMsg);
   useEffect(() => {
     if (hasResultView) setCameraReady(false);
   }, [hasResultView]);
 
+  // Back to the camera screen with the reason on it, instead of a separate result page.
+  const showRejection = (title: string, message: string) => {
+    setResult(null);
+    setRejection({ title, message });
+  };
+
   const handleAdmitVisitor = async () => {
     if (!result?.matched || result.kind !== 'VISITOR' || !result.passSummary?._id || submitting) return;
     setSubmitting(true);
-    setActionError(null);
     try {
       await onAdmitVisitor({
         passId: result.passSummary._id,
@@ -217,7 +227,10 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
       });
       setStaffDoneMsg(`${result.passSummary.visitorName || t('visitor', 'Visitor')} — ${t('admitted', 'Admitted')}`);
     } catch (err: any) {
-      setActionError(err?.response?.data?.message || err?.message || t('admit_failed', 'Could not admit visitor.'));
+      showRejection(
+        t('entry_refused', 'Entry Refused'),
+        err?.response?.data?.message || err?.message || t('admit_failed', 'Could not admit visitor.')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -226,12 +239,14 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
   const handleCheckoutVisitor = async () => {
     if (!result?.matched || result.kind !== 'VISITOR' || !result.activeLogId || submitting) return;
     setSubmitting(true);
-    setActionError(null);
     try {
       await onCheckoutVisitor(result.activeLogId);
       setStaffDoneMsg(`${result.passSummary?.visitorName || t('visitor', 'Visitor')} — ${t('checked_out', 'Checked Out')}`);
     } catch (err: any) {
-      setActionError(err?.response?.data?.message || err?.message || t('checkout_failed', 'Could not check out visitor.'));
+      showRejection(
+        t('checkout_refused', 'Check-Out Failed'),
+        err?.response?.data?.message || err?.message || t('checkout_failed', 'Could not check out visitor.')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -240,7 +255,6 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
   const handleConfirmStaff = async () => {
     if (!result?.matched || result.kind !== 'STAFF' || !result.faceVerificationToken || submitting) return;
     setSubmitting(true);
-    setActionError(null);
     try {
       const action = result.openSession ? 'EXIT' : result.openSession === null ? 'ENTRY' : 'AUTO';
       const token = result.faceVerificationToken;
@@ -259,7 +273,10 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
       setStaffDoneMsg(`${result.technician?.name || 'Staff'} — ${verb}`);
       onStaffAttendanceRecorded?.();
     } catch (err: any) {
-      setActionError(err?.response?.data?.message || err?.message || t('attendance_record_failed', 'Failed to record attendance.'));
+      showRejection(
+        t('attendance_refused', 'Attendance Not Recorded'),
+        err?.response?.data?.message || err?.message || t('attendance_record_failed', 'Failed to record attendance.')
+      );
     } finally {
       setSubmitting(false);
     }
@@ -283,6 +300,29 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // Wrong person (no match, pass not usable) or a refused action: shown on the scanner screen.
+  const refusal: { title: string; message: string } | null = rejection
+    ? rejection
+    : result && !result.matched
+      ? {
+          title:
+            result.reason === 'PASS_NOT_USABLE'
+              ? t('visitor_pass_not_usable_title', 'Visitor Pass Cannot Be Used')
+              : result.ambiguous
+                ? t('face_ambiguous_title', 'Multiple Possible Matches')
+                : t('face_no_match_title', 'Face Not Recognized'),
+          message:
+            result.reason === 'PASS_NOT_USABLE' && result.message
+              ? result.message
+              : result.ambiguous
+                ? t('gate_face_ambiguous_desc', 'This face is close to more than one person. Verify with the QR pass.')
+                : t(
+                    'gate_face_no_match_desc',
+                    'No active Visitor Pass or Staff profile matched this face. Try again in better light or use QR Scan.'
+                  ),
+        }
+      : null;
 
   const renderBody = () => {
     if (staffDoneMsg) {
@@ -332,7 +372,6 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
               ) : null}
             </View>
           </View>
-          {actionError ? <Text className="text-xs text-destructive text-center mb-3">{actionError}</Text> : null}
           <View className="flex-row gap-3">
             <Button variant="outline" className="flex-1" disabled={submitting} onPress={resetState}>
               <RefreshCcw size={15} className="text-foreground me-1.5" />
@@ -373,7 +412,6 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
               <StatusBadge label={`${pct}% Match`} variant="success" size="sm" />
             </View>
           </View>
-          {actionError ? <Text className="text-xs text-destructive text-center mb-3">{actionError}</Text> : null}
           <View className="flex-row gap-3">
             <Button variant="outline" className="flex-1" disabled={submitting} onPress={resetState}>
               <RefreshCcw size={15} className="text-foreground me-1.5" />
@@ -387,53 +425,6 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
             </Button>
           </View>
         </ScrollView>
-      );
-    }
-
-    if (result && !result.matched) {
-      return (
-        <View className="flex-1 bg-background px-6 justify-center">
-          <EmptyState
-            icon={ScanFace}
-            title={
-              result.reason === 'PASS_NOT_USABLE'
-                ? t('visitor_pass_not_usable_title', 'Visitor Pass Cannot Be Used')
-                : result.ambiguous
-                  ? t('face_ambiguous_title', 'Multiple Possible Matches')
-                  : t('face_no_match_title', 'Face Not Recognized')
-            }
-            description={
-              result.reason === 'PASS_NOT_USABLE' && result.message
-                ? result.message
-                : result.ambiguous
-                  ? t('gate_face_ambiguous_desc', 'This face is close to more than one person. Verify with the QR pass.')
-                  : t(
-                      'gate_face_no_match_desc',
-                      'No active Visitor Pass or Staff profile matched this face. Try again in better light or use QR Scan.'
-                    )
-            }
-          />
-          <View className="flex-row gap-3 mt-4">
-            <Button variant="outline" className="flex-1" onPress={resetState}>
-              <Text className="text-sm font-semibold text-foreground">{t('try_again', 'Try Again')}</Text>
-            </Button>
-            {onFallbackToQr ? (
-              <Button
-                variant="default"
-                className="flex-1"
-                onPress={() => {
-                  onClose();
-                  onFallbackToQr();
-                }}
-              >
-                <QrCode size={15} className="text-primary-foreground me-1.5" />
-                <Text className="text-sm font-semibold text-primary-foreground">
-                  {t('use_qr_instead', 'Use QR Scan')}
-                </Text>
-              </Button>
-            ) : null}
-          </View>
-        </View>
       );
     }
 
@@ -459,8 +450,9 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
       );
     }
 
-    const frameGuidance: FaceGuidance =
-      guidanceState === 'scanning' || guidanceState === 'matched'
+    const frameGuidance: FaceGuidance = refusal
+      ? 'error'
+      : guidanceState === 'scanning' || guidanceState === 'matched'
         ? 'scanning'
         : guidanceState === 'hint' || guidanceState === 'error'
           ? 'hint'
@@ -475,12 +467,16 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
           enableTorch={torchOn}
           onCameraReady={() => setCameraReady(true)}
         />
-        <FaceScanFrame guidance={frameGuidance} message={guidanceMessage} probing={isProbing} />
+        <FaceScanFrame
+          guidance={frameGuidance}
+          message={refusal ? refusal.title : guidanceMessage}
+          probing={refusal ? false : isProbing}
+        />
       </View>
     );
   };
 
-  const showCameraControls = !result && !staffDoneMsg && permission?.granted;
+  const showCameraControls = !result?.matched && !staffDoneMsg && permission?.granted;
 
   // While the camera is live it fills the screen and the controls float over it.
   const cameraMode = Boolean(showCameraControls);
@@ -547,7 +543,46 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
         ) : null}
         <View className="flex-1">{cameraMode ? null : renderBody()}</View>
 
-        {!result && !staffDoneMsg ? (
+        {refusal && cameraMode ? (
+          <View className="px-4" style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}>
+            <View
+              accessibilityRole="alert"
+              className="gap-3 overflow-hidden rounded-3xl border border-red-400/50 p-4"
+            >
+              <BlurView intensity={50} tint="dark" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
+              <View className="flex-row items-start gap-3">
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-red-500/20">
+                  <XCircle size={22} color="#F87171" />
+                </View>
+                <View className="min-w-0 flex-1">
+                  <Text className="text-base font-bold text-white">{refusal.title}</Text>
+                  <Text className="mt-0.5 text-xs font-medium text-white/75">{refusal.message}</Text>
+                </View>
+              </View>
+              <View className="flex-row gap-3">
+                <Button variant="default" className="flex-1" onPress={resetState}>
+                  <RefreshCcw size={15} className="text-primary-foreground me-1.5" />
+                  <Text className="text-sm font-semibold text-primary-foreground">{t('try_again', 'Try Again')}</Text>
+                </Button>
+                {onFallbackToQr ? (
+                  <Button
+                    variant="outline"
+                    className="flex-1 border-white/30 bg-transparent"
+                    onPress={() => {
+                      onClose();
+                      onFallbackToQr();
+                    }}
+                  >
+                    <QrCode size={15} color="#ffffff" style={{ marginEnd: 6 }} />
+                    <Text className="text-sm font-semibold text-white">{t('use_qr_instead', 'Use QR Scan')}</Text>
+                  </Button>
+                ) : null}
+              </View>
+            </View>
+          </View>
+        ) : null}
+
+        {!result && !staffDoneMsg && !rejection ? (
           <View
             className={`items-center gap-4 px-6 pt-4 ${cameraMode ? '' : 'bg-black'}`}
             style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}

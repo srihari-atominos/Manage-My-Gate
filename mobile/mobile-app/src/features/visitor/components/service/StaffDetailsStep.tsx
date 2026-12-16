@@ -9,6 +9,7 @@ import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface StaffDetailsData {
   staffName: string;
   phone: string;
@@ -71,7 +72,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
     : undefined;
 
   return (
-    <KeyboardAwareScrollView extraScrollHeight={70}
+    <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"

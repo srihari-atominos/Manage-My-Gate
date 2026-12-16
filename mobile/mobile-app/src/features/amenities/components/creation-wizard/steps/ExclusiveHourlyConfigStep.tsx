@@ -11,6 +11,7 @@ import {
 } from '../../../constants/amenityCatalogPresets';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ExclusiveHourlyConfigData {
   slotDurationMinutes: number | string;
   bufferTimeMinutes: number | string;
@@ -33,7 +34,7 @@ export const ExclusiveHourlyConfigStep: React.FC<ExclusiveHourlyConfigStepProps>
   const currentAdvanceDays = parseInt(String(data.advanceBookingDays || 7), 10);
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"

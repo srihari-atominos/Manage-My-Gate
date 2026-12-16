@@ -9,6 +9,7 @@ import { billingService } from '../../billing/services/billingService';
 import { formatINR } from '../utils/financeFormatters';
 import { type GridCell, type GridCellStatus } from '../types';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const CELL: Record<Exclude<GridCellStatus, null>, { bg: string; fg: string; mark: string; label: string }> = {
   PAID: { bg: 'bg-emerald-100', fg: 'text-emerald-800', mark: '✓', label: 'Paid' },
   PARTIAL: { bg: 'bg-amber-100', fg: 'text-amber-800', mark: '◐', label: 'Part paid' },
@@ -69,7 +70,7 @@ export const CollectionTrackerScreen: React.FC = () => {
 
   return (
     <ScreenShell title="Collection tracker" subtitle="Last 6 months" iconName="Grid3x3" domainName="Financial Operations" showBackButton loading={loading && !data}>
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
         contentContainerClassName="px-4 pt-3"
         contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}

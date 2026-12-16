@@ -17,6 +17,7 @@ import { Users, Calendar, Sparkles, UserPlus, Trash2, User } from 'lucide-react-
 import { useTranslation } from '@/src/utils/i18n';
 import { validatePhone } from '@/src/utils/validation';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GroupEventScheduleStepProps {
   data: GroupVisitDetailsData;
   onChange: (data: GroupVisitDetailsData) => void;
@@ -62,7 +63,7 @@ export const GroupEventScheduleStep: React.FC<GroupEventScheduleStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-52 gap-4" contentContainerStyle={formContentStyle}

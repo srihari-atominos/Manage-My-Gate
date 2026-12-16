@@ -36,6 +36,7 @@ import { useTheme } from '@/lib/theme/useTheme';
 import { brand } from '@/lib/theme/tokens';
 import { uiScale } from '@/src/utils/uiScale';
 
+import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 const isPad = uiScale > 1;
 
 
@@ -255,10 +256,11 @@ export default function AllFeaturesScreen() {
     >
       {/* Floating glass header: back button on the left, search filling the rest of the row.
           It sits over the list, so tiles blur through it as they scroll. */}
-      <View
-        pointerEvents="box-none"
-        className="absolute left-0 right-0 top-0 z-20 flex-row items-center gap-3 px-4"
+      <CollapsibleHeader
+        collapsedHeight={Math.max(insets.top, 12) + 4}
+        className="absolute left-0 right-0 top-0 z-20 px-4"
         style={{ paddingTop: Math.max(insets.top, 12) + 4 }}>
+      <View pointerEvents="box-none" className="flex-row items-center gap-3">
         <PressableScale
           // Goes back on touch-down, like the bottom bar, so it feels instant.
           onPressIn={() => {
@@ -290,6 +292,7 @@ export default function AllFeaturesScreen() {
           />
         </View>
       </View>
+      </CollapsibleHeader>
 
       <ScrollView
         className="flex-1 px-4"

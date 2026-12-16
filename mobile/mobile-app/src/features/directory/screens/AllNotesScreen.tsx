@@ -24,6 +24,7 @@ import Animated from 'react-native-reanimated';
 import { EnterView, enter, useResponsive, useTheme } from '@/lib/theme';
 import { Sparkles, ThumbsUp, Phone, Clock, Flag, ShieldAlert, UserX } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export function AllNotesScreen() {
   const [currentTab, setCurrentTab] = useState<'feed' | 'compose'>('feed');
   const { t, tRole } = useTranslation();
@@ -205,7 +206,7 @@ export function AllNotesScreen() {
         </EnterView>
 
         {currentTab === 'compose' ? (
-          <KeyboardAwareScrollView
+          <KeyboardAwareScrollView {...screenScrollProps}
             className="flex-1"
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -346,7 +347,7 @@ export function AllNotesScreen() {
           </KeyboardAwareScrollView>
         ) : (
           /* All Notes Feed */
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3" contentContainerStyle={{ paddingBottom: sizes.bottomNavClearance + 16 }}>
+          <ScrollView {...screenScrollProps} className="flex-1" showsVerticalScrollIndicator={false} contentContainerClassName="gap-3" contentContainerStyle={{ paddingBottom: sizes.bottomNavClearance + 16 }}>
             {visibleNotes.length > 0 ? (
               visibleNotes.map((note, noteIndex) => {
                 const authorName = note.userName || t('logged_in_resident', 'Community Resident');

@@ -14,6 +14,7 @@ import {
 } from '../../../constants/amenityCatalogPresets';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface EventSpaceConfigData {
   maxCapacity: number | string;
   requiresApproval: boolean;
@@ -49,7 +50,7 @@ export const EventSpaceConfigStep: React.FC<EventSpaceConfigStepProps> = ({
   const currentAdvanceDays = parseInt(String(data.advanceBookingDays || 30), 10);
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"

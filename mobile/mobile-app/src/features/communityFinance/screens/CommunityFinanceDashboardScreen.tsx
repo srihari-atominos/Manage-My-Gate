@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
-import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
+import { useBottomNavScroll, screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { Button } from '@/components/ui/button';
@@ -167,7 +167,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ScrollView
+          <ScrollView {...screenScrollProps}
             className="flex-1 bg-background"
             contentContainerClassName="w-full max-w-[1100px] self-center pt-2"
             contentContainerStyle={{

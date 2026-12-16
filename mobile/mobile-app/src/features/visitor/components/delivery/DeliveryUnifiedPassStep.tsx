@@ -16,6 +16,7 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { resolveProviderOptions, getAllowedDeliveryDropOffs } from '../../utils/configuredProviders';
 import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface DeliveryUnifiedPassStepProps {
   selectedPartner: string;
   onSelectPartner: (providerId: string) => void;
@@ -69,7 +70,7 @@ export const DeliveryUnifiedPassStep: React.FC<DeliveryUnifiedPassStepProps> = (
   }, [allowedDropOffs, deliveryAction]);
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-52 gap-4" contentContainerStyle={formContentStyle}

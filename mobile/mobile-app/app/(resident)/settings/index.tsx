@@ -52,6 +52,7 @@ import { getImageUrl } from '@/src/utils/imageUrl';
 import { brand, EnterView, useTheme } from '@/lib/theme';
 import { StatusBar } from 'expo-status-bar';
 
+import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 export default function SettingsScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
@@ -320,7 +321,8 @@ export default function SettingsScreen() {
       {/* Light status-bar content only while this screen is focused; it stays mounted underneath others. */}
       {isFocused ? <StatusBar style={isDark ? 'light' : 'dark'} /> : null}
       {/* 1. Header: Back (left), Title (center), Help (right) */}
-      <View
+      <CollapsibleHeader
+        collapsedHeight={Math.max(insets.top, Platform.OS === 'android' ? 28 : 20)}
         style={{ paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 20) }}
         className="bg-background"
       >
@@ -355,7 +357,7 @@ export default function SettingsScreen() {
             <Text className="text-sm font-bold text-foreground">{t('features_guide', 'Guide')}</Text>
           </PressableScale>
         </View>
-      </View>
+      </CollapsibleHeader>
 
       <ScrollView
         className="flex-1 bg-background"

@@ -7,6 +7,7 @@ import { Amenity } from '../../../store/amenitySlice';
 import { Wrench, Sparkles, ShieldAlert, CheckCircle, Hammer, Building2 } from 'lucide-react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface MaintenanceScopeStepProps {
   amenities: Amenity[];
   selectedAmenityId: string;
@@ -54,7 +55,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
   }));
 
   return (
-    <KeyboardAwareScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView {...screenScrollProps} className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Facility Selection */}
       <View className="gap-2">
         <Text className="text-xs font-bold text-foreground">

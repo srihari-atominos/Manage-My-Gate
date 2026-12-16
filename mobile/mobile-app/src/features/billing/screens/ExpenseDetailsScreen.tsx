@@ -45,6 +45,7 @@ import {
 } from '../services/upiService';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const methods = [
   { label: 'UPI', value: 'UPI' },
   { label: 'Cash', value: 'CASH' },
@@ -400,7 +401,7 @@ export default function ExpenseDetailsScreen() {
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
       {expense ? (
-        <KeyboardAwareScrollView
+        <KeyboardAwareScrollView {...screenScrollProps}
           className="flex-1"
           contentContainerClassName="pb-24 pt-2"
           showsVerticalScrollIndicator={false}

@@ -17,6 +17,7 @@ import { ComplaintDetailSheet } from '../components/ComplaintDetailSheet';
 import { ResidentFeedbackSheet } from '../components/ResidentFeedbackSheet';
 import { Complaint } from '../types';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export function AdminComplaintManagementScreen() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -124,7 +125,7 @@ export function AdminComplaintManagementScreen() {
           </View>
         ) : null}
 
-        <ScrollView
+        <ScrollView {...screenScrollProps}
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 132 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}

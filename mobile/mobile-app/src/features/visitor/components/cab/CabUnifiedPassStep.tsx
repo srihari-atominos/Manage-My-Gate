@@ -18,6 +18,7 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { resolveProviderOptions } from '../../utils/configuredProviders';
 import { useLiveVisitorConfig } from '../../hooks/useLiveVisitorConfig';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface CabUnifiedPassStepProps {
   selectedProvider: string;
   onSelectProvider: (providerId: string) => void;
@@ -74,7 +75,7 @@ export const CabUnifiedPassStep: React.FC<CabUnifiedPassStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-52 gap-4" contentContainerStyle={formContentStyle}

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface NoticeConfigStepProps {
   allowComments: boolean;
   allowReactions: boolean;
@@ -65,7 +66,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
   );
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"

@@ -20,6 +20,7 @@ import {
   AlertCircle,
 } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface AudienceStepProps {
   contentType: EngagementContentType;
   targetType: AudienceTargetType;
@@ -121,7 +122,7 @@ export const AudienceStep: React.FC<AudienceStepProps> = ({
   }, []);
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"

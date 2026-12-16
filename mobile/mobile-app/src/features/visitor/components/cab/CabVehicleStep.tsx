@@ -9,6 +9,7 @@ import { Car, Bike } from 'lucide-react-native';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface CabVehicleData {
   vehicleNo: string;
   vehicleType: 'CAB' | 'AUTO' | 'BIKE';
@@ -28,7 +29,7 @@ export const CabVehicleStep: React.FC<CabVehicleStepProps> = ({
 }) => {
   const formContentStyle = useFormContentStyle();
   return (
-    <KeyboardAwareScrollView extraScrollHeight={70} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle} keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={70} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle} keyboardShouldPersistTaps="handled">
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Vehicle Registration Details

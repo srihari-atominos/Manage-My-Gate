@@ -13,13 +13,14 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 
-export type FaceGuidance = 'idle' | 'hint' | 'scanning';
+export type FaceGuidance = 'idle' | 'hint' | 'scanning' | 'error';
 
 const MASK = 'rgba(4, 8, 18, 0.7)';
 const TONE: Record<FaceGuidance, string> = {
   idle: '#FFFFFF',
   hint: '#FBBF24',
   scanning: '#34D399',
+  error: '#F87171',
 };
 
 function capsulePath(x: number, y: number, w: number, h: number, r: number) {

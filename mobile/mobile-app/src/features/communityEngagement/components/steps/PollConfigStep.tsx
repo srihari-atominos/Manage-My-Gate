@@ -22,6 +22,7 @@ import {
   AlertCircle,
 } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface PollConfigStepProps {
   options: string[];
   choiceType: PollChoiceType;
@@ -68,7 +69,7 @@ export const PollConfigStep: React.FC<PollConfigStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={80}
       className="flex-1"
       showsVerticalScrollIndicator={false}

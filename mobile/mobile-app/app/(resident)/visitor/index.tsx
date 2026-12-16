@@ -28,6 +28,7 @@ import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { ShieldCheck, Plus } from 'lucide-react-native';
 import { useResponsive, EnterView, enter, sizes } from '@/lib/theme';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function VisitorDashboardScreen() {
   const router = useRouter();
   const [inviteSheetOpen, setInviteSheetOpen] = useState(false);
@@ -160,7 +161,7 @@ export default function VisitorDashboardScreen() {
         />
       }
     >
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
         contentContainerClassName="py-4 gap-4"
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: sizes.bottomNavClearance + 32 }}

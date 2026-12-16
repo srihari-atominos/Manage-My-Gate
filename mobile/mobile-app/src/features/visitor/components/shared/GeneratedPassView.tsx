@@ -14,6 +14,7 @@ import { PassTypeKey } from '../../mocks/visitorMocks';
 import { encodeAppBarcode, buildVisitorPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { shareQrImage } from '@/src/utils/qrPngGenerator';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GeneratedPassData {
   id: string;
   passType: PassTypeKey;
@@ -130,7 +131,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
   };
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-12"
       contentContainerStyle={contentStyle}

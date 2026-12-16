@@ -21,6 +21,7 @@ import { TaskActionModal } from '../components/TaskActionModals';
 import { selectAuthUser } from '../../auth/store/authSelectors';
 import { Complaint } from '../types';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export function StaffAssigneeQueueScreen() {
   const { colors } = useTheme();
   const routeParams = useLocalSearchParams<{ ticketId?: string }>();
@@ -301,7 +302,7 @@ export function StaffAssigneeQueueScreen() {
           </View>
         ) : null}
 
-        <ScrollView
+        <ScrollView {...screenScrollProps}
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 132 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}

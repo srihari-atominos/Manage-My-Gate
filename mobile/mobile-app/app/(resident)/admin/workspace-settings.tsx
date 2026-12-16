@@ -8,6 +8,7 @@ import { WorkspaceSettingsForm } from '@/src/features/workspace/components/Works
 import { useTranslation } from '@/src/utils/i18n';
 import { EnterView } from '@/lib/theme';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function WorkspaceSettingsScreen() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('modules');
@@ -30,7 +31,7 @@ export default function WorkspaceSettingsScreen() {
           variant="underline"
         />
       </View>
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"

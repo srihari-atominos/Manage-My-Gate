@@ -7,6 +7,7 @@ import { Text } from '@/components/ui/text';
 import { Input } from '@/components/ui/input';
 import { Car, ShieldAlert, ShieldCheck, Check, CreditCard } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GuestPassOptionsData {
   entryMode: 'SINGLE' | 'MULTIPLE';
   vehicleNo: string;
@@ -67,7 +68,7 @@ export const GuestPassOptionsStep: React.FC<GuestPassOptionsStepProps> = ({
     : undefined;
 
   return (
-    <KeyboardAwareScrollView extraScrollHeight={70} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle} keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={70} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle} keyboardShouldPersistTaps="handled">
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Pass Entry Options

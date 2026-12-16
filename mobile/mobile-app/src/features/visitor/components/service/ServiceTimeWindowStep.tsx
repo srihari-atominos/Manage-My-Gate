@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/text';
 import { TimePicker } from '@/components/common/TimePicker';
 import { Clock, Sun, Sunset, Moon } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const formatTimeToAmPm = (d: Date): string => {
   return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 };
@@ -57,7 +58,7 @@ export const ServiceTimeWindowStep: React.FC<ServiceTimeWindowStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"

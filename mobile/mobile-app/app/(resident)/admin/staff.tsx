@@ -54,6 +54,7 @@ import {
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function StaffManagementScreen() {
   const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
@@ -742,7 +743,7 @@ export default function StaffManagementScreen() {
           </View>
 
           {/* Attendance Sessions List */}
-          <ScrollView
+          <ScrollView {...screenScrollProps}
             className="flex-1 px-4 pt-2"
             contentContainerStyle={{ flexGrow: 1, paddingBottom: 140 }}
             refreshControl={

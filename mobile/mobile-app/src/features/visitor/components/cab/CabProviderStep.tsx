@@ -9,6 +9,7 @@ import { Car, Check } from 'lucide-react-native';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface CabProviderStepProps {
   selectedProvider: string;
   onSelectProvider: (providerId: string) => void;
@@ -37,7 +38,7 @@ export const CabProviderStep: React.FC<CabProviderStepProps> = ({
     });
   }, [configuredProviders]);
   return (
-    <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
+    <KeyboardAwareScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Select Cab / Auto Provider

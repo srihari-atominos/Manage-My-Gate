@@ -17,6 +17,7 @@ import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { EnterView, PressableScale, enter, useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const DEFAULT_DIRECTORY: TechnicianData[] = [
   {
     _id: 'tech_1',
@@ -205,7 +206,7 @@ export function StaffVendorDirectoryScreen() {
           </View>
         ) : null}
 
-        <ScrollView
+        <ScrollView {...screenScrollProps}
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 132 }}
           refreshControl={<RefreshControl refreshing={isLoading} onRefresh={loadData} tintColor={colors.primary} />}

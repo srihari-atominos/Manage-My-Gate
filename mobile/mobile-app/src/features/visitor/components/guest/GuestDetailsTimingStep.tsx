@@ -24,6 +24,7 @@ import {
 import { useTranslation } from '@/src/utils/i18n';
 import { TimePicker } from '@/components/common/TimePicker';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GuestDetailsTimingStepProps {
   details: GuestDetailsData;
   onDetailsChange: (data: GuestDetailsData) => void;
@@ -50,7 +51,7 @@ export const GuestDetailsTimingStep: React.FC<GuestDetailsTimingStepProps> = ({
   const entryMode = options?.entryMode || 'SINGLE';
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-52 gap-4" contentContainerStyle={formContentStyle}

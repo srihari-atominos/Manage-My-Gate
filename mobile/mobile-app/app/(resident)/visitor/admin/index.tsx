@@ -26,6 +26,7 @@ import { useSelector } from 'react-redux';
 import { selectAuthUser } from '@/src/features/auth/store/authSelectors';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function AdminVisitorDashboardScreen() {
   const router = useRouter();
   const { t, translateText } = useTranslation();
@@ -133,7 +134,7 @@ export default function AdminVisitorDashboardScreen() {
         />
       ) : undefined}
     >
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
         contentContainerClassName="py-4 pb-28"
         showsVerticalScrollIndicator={false}

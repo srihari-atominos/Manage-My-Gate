@@ -11,6 +11,7 @@ import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { validatePhone } from '@/src/utils/validation';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GroupGuestItem {
   id: string;
   name: string;
@@ -55,7 +56,7 @@ export const AddGroupGuestsStep: React.FC<AddGroupGuestsStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView extraScrollHeight={70}
+    <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-44 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"

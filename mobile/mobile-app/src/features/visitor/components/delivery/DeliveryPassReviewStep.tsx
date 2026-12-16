@@ -9,6 +9,7 @@ import { DeliveryDetailsData } from './DeliveryDetailsStep';
 import { DeliveryValidityData } from './DeliveryValidityStep';
 import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface DeliveryPassReviewStepProps {
   partner: string;
   details: DeliveryDetailsData;
@@ -39,7 +40,7 @@ export const DeliveryPassReviewStep: React.FC<DeliveryPassReviewStepProps> = ({
     : 'Full Day (06:00 AM - 09:00 PM)';
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
+    <ScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Review Delivery Pass

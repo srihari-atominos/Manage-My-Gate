@@ -10,6 +10,7 @@ import { communityFinanceService } from '../services/communityFinanceService';
 import { type MonthlyReportSettings, type MonthlyReportAdmin } from '../types';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 
 const Section: React.FC<{ title: string; hint?: string; children: React.ReactNode }> = ({ title, hint, children }) => (
@@ -140,7 +141,7 @@ export const MonthlyReportSettingsScreen: React.FC = () => {
 
   return (
     <ScreenShell title="Monthly report" subtitle="Emailed on the 1st of each month" iconName="Mail" domainName="Financial Operations" showBackButton loading={loading && !settings}>
-      <KeyboardAwareScrollView className="flex-1 bg-background" contentContainerClassName="px-4 pt-3" contentContainerStyle={{ paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="px-4 pt-3" contentContainerStyle={{ paddingBottom: insets.bottom + 120 }} keyboardShouldPersistTaps="handled">
         {loadError ? (
           <Pressable onPress={load} className="py-10" accessibilityRole="button">
             <Text className="text-center text-sm text-destructive">{loadError}</Text>

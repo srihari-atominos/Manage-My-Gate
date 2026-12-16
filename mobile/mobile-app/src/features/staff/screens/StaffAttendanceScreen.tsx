@@ -31,6 +31,7 @@ import {
 } from 'lucide-react-native';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export const StaffAttendanceScreen: React.FC = () => {
   const router = useRouter();
   const { colors } = useTheme();
@@ -315,7 +316,7 @@ export const StaffAttendanceScreen: React.FC = () => {
       </View>
 
       {/* Main Attendance Record List */}
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1"
         contentContainerClassName="p-4 pt-1 pb-24"
         refreshControl={

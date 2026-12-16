@@ -7,6 +7,7 @@ import { DetailRow } from '@/components/ui/DetailRow';
 import { GroupVisitDetailsData } from './GroupVisitDetailsStep';
 import { GroupGuestItem } from './AddGroupGuestsStep';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GroupPassReviewStepProps {
   details: GroupVisitDetailsData;
   guests: GroupGuestItem[];
@@ -18,7 +19,7 @@ export const GroupPassReviewStep: React.FC<GroupPassReviewStepProps> = ({
 }) => {
   const formContentStyle = useFormContentStyle();
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
+    <ScrollView {...screenScrollProps} className="flex-1 bg-background" contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}>
       <View className="gap-1">
         <Text variant="large" className="font-bold text-foreground">
           Review Group Visit Pass

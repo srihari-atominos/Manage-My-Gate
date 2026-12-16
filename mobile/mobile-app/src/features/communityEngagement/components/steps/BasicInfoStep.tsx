@@ -12,6 +12,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Tag, AlertCircle, FileText, HelpCircle } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface BasicInfoStepProps {
   contentType: EngagementContentType;
   title: string;
@@ -50,7 +51,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
   const isNotice = contentType === 'NOTICE';
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={80}
       className="flex-1"
       showsVerticalScrollIndicator={false}

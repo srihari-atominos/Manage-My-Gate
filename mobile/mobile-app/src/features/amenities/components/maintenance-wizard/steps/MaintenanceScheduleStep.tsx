@@ -7,6 +7,7 @@ import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
 import { Calendar, Clock, Repeat } from 'lucide-react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface MaintenanceScheduleStepProps {
   isRecurring: boolean;
   onToggleRecurring: (val: boolean) => void;
@@ -121,7 +122,7 @@ export const MaintenanceScheduleStep: React.FC<MaintenanceScheduleStepProps> = (
   }, [startDate, todayStr]);
 
   return (
-    <KeyboardAwareScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView {...screenScrollProps} className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Recurring Series Switch */}
       <ToggleSwitch
         label="Recurring Maintenance Series"

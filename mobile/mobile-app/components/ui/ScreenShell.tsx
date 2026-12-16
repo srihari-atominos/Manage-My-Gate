@@ -33,7 +33,7 @@ import { AppBackground } from './AppBackground';
 import { useTabletLayout } from '../../src/hooks/useTabletLayout';
 import { enter } from '../../lib/theme/motion';
 import { useTheme } from '../../lib/theme/useTheme';
-import { useSharedValue, useAnimatedStyle, withTiming, interpolate } from 'react-native-reanimated';
+import { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 /** Focus state that also works when the shell is rendered outside a navigator (tests, previews). */
 function useSafeIsFocused(): boolean {
@@ -82,7 +82,7 @@ export interface ScreenShellProps {
   showBottomNav?: boolean;       // Render bottom navigation bar
   hideBottomNav?: boolean;       // Explicitly hide bottom navigation bar
   hideHeader?: boolean;          // Explicitly hide top navigation bar (for wizard flows with custom headers)
-  collapsibleHeader?: boolean;   // Kept for API compatibility; the navy header band stays fixed
+  collapsibleHeader?: boolean;   // Hide the header title row while scrolling down, show it on scroll up (default: true)
   lightHeader?: boolean;         // White header band with dark ink instead of the navy band (default: true)
   showIconWithBackButton?: boolean; // Show icon badge even when back button is active (default: false)
   showGlobalNavButton?: boolean; // Force show compass navigation button even with headerRight (default: false)
@@ -124,20 +124,6 @@ export function ScreenShell({
   const { isCompact, setIsCompact, scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
   const scrollableRef = React.useRef<any>(null);
   const headerHeightSV = useSharedValue(0);
-  // YouTube-style: scrolling down tucks the title band away (the status-bar strip stays), scrolling up
-  // brings it back. `bandHeight` is the band's natural height, measured while it is fully shown.
-  const bandHeight = useSharedValue(0);
-  const bandHidden = useSharedValue(0);
-  React.useEffect(() => {
-    bandHidden.value = withTiming(isCompact ? 1 : 0, { duration: isCompact ? 180 : 160 });
-  }, [isCompact, bandHidden]);
-  const bandStyle = useAnimatedStyle(() => {
-    if (bandHeight.value <= 0) return {};
-    return {
-      height: interpolate(bandHidden.value, [0, 1], [bandHeight.value, SHEET_OVERLAP]),
-      opacity: interpolate(bandHidden.value, [0, 0.7], [1, 0], 'clamp'),
-    };
-  });
   const topInsetExpanded = Math.max(insets.top, 12);
   const topInsetCollapsed = insets.top;
 
@@ -261,6 +247,26 @@ export function ScreenShell({
 
   const showHeader = !hideHeader;
   const isFocused = useSafeIsFocused();
+
+  // Scroll down hides the title row (same signal that tucks the bottom bar away); scroll up shows it.
+  // The status-bar inset stays, so content never slides under the clock.
+  const canCollapseHeader = showHeader && collapsibleHeader;
+  const headerCollapse = useSharedValue(0);
+  const titleBlockHeight = useSharedValue(0);
+  React.useEffect(() => {
+    headerCollapse.value = withTiming(canCollapseHeader && isCompact ? 1 : 0, {
+      duration: isCompact ? 200 : 180,
+      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+    });
+  }, [canCollapseHeader, isCompact, headerCollapse]);
+  const titleBlockStyle = useAnimatedStyle(() => {
+    if (titleBlockHeight.value <= 0) return {};
+    return {
+      height: titleBlockHeight.value * (1 - headerCollapse.value),
+      opacity: 1 - headerCollapse.value,
+    };
+  });
+  const sheetOffsetStyle = useAnimatedStyle(() => ({ marginTop: -SHEET_OVERLAP * (1 - headerCollapse.value) }));
   const ink = lightHeader ? 'text-foreground' : 'text-navy-foreground';
 
   return (
@@ -290,14 +296,15 @@ export function ScreenShell({
             </Svg>
           </View> : null}
 
-          <Animated.View style={[{ overflow: 'hidden' }, bandStyle]}>
+          <Animated.View style={[{ overflow: 'hidden' }, titleBlockStyle]}>
           <Animated.View
             entering={enter.fade(0)}
             className="px-screen tablet:px-6 pt-1"
             style={{ paddingBottom: SHEET_OVERLAP + 14 }}
             onLayout={(e) => {
-              const h = e.nativeEvent.layout.height;
-              if (h > 0 && bandHidden.value === 0) bandHeight.value = h;
+              // Only the fully shown size is the real height; ignore in-between sizes while it animates.
+              if (headerCollapse.value > 0) return;
+              titleBlockHeight.value = e.nativeEvent.layout.height;
             }}
           >
             <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
@@ -389,7 +396,7 @@ export function ScreenShell({
       <Animated.View
         entering={showHeader ? enter.rise(1) : undefined}
         className={cn('flex-1 min-h-0 bg-background', showHeader && 'z-30 overflow-hidden rounded-t-3xl')}
-        style={[{ flex: 1, minHeight: 0 }, showHeader ? { marginTop: -SHEET_OVERLAP } : undefined]}
+        style={[{ flex: 1, minHeight: 0 }, showHeader ? sheetOffsetStyle : undefined]}
       >
       {/* Calm canvas wash shared with the rest of the app */}
       <AppBackground />

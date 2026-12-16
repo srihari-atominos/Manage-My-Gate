@@ -11,6 +11,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import type { PaymentCollectionMode } from '../../../utils/mapAmenityCreationPayloadStrategy';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface PricingAndPolicyData {
   pricingType: AmenityPricingType;
   baseRate: number | string;
@@ -64,7 +65,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"

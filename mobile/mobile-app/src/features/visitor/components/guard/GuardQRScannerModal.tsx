@@ -4,7 +4,7 @@ import { QRScannerModal, QRScannerModalProps } from '@/components/hardware/QRSca
 export interface GuardQRScannerModalProps extends Partial<QRScannerModalProps> {
   visible: boolean;
   onClose: () => void;
-  onScanCode: (code: string) => void;
+  onScanCode?: (code: string) => void;
   title?: string;
   instruction?: string;
 }

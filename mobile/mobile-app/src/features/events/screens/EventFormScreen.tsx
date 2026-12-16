@@ -12,6 +12,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { successHaptic } from '@/lib/feedback';
 import { eventService } from '../services/eventService';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const combine = (day: Date, time: Date) => {
   const d = new Date(day);
   d.setHours(time.getHours(), time.getMinutes(), 0, 0);
@@ -93,7 +94,7 @@ export default function EventFormScreen({ eventId }: { eventId?: string }) {
       iconName="CalendarPlus"
     >
       {/* Keyboard-aware so the focused field (e.g. Seats, low on the form) scrolls above the keyboard */}
-      <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, paddingBottom: 140 }} keyboardShouldPersistTaps="handled" className="flex-1">
+      <KeyboardAwareScrollView {...screenScrollProps} contentContainerStyle={{ padding: 16, paddingBottom: 140 }} keyboardShouldPersistTaps="handled" className="flex-1">
         <View className="gap-4">
           <Input label={t('event_title', 'Title')} value={title} onChangeText={setTitle} placeholder="e.g. Diwali get-together" maxLength={150} />
           <Input label={t('event_location', 'Where')} value={location} onChangeText={setLocation} placeholder="e.g. Clubhouse lawn" maxLength={200} />

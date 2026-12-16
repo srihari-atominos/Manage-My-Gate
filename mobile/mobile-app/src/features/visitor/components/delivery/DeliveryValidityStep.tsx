@@ -11,6 +11,7 @@ import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { toLocalDateKey } from '../../utils/localDate';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface TimeSlotWindow {
   startTime: string; // e.g. "07:00 AM"
   endTime: string;   // e.g. "09:00 AM"
@@ -104,7 +105,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"

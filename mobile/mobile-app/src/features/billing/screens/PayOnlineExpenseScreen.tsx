@@ -56,6 +56,7 @@ import {
 } from '../utils/receiptOcrMapping';
 import ReceiptCameraCaptureModal, { ReceiptCaptureFile } from '../components/ReceiptCameraCaptureModal';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 type Page = 'details' | 'receipt';
 
 const typeOptions = [
@@ -489,7 +490,7 @@ export default function PayOnlineExpenseScreen() {
       </View>
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+        <ScrollView {...screenScrollProps}
           className="flex-1"
           contentContainerClassName="pb-32 pt-4"
           keyboardShouldPersistTaps="handled"

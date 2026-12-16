@@ -17,6 +17,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { AmenityCreationFormState } from '../../../utils/mapAmenityCreationPayloadStrategy';
 import { ARCHETYPE_CATALOG_OPTIONS, DAYS_NAMES } from '../../../constants/amenityCatalogPresets';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface AmenityCreationReviewStepProps {
   form: AmenityCreationFormState;
   isEditing?: boolean;
@@ -70,7 +71,7 @@ export const AmenityCreationReviewStep: React.FC<AmenityCreationReviewStepProps>
     .join(', ');
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       showsVerticalScrollIndicator={false}

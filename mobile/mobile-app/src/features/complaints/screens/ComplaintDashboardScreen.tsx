@@ -35,6 +35,7 @@ import {
   MessageSquare,
 } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const showAlert = (title: string, message: string) => {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     window.alert(`${title}: ${message}`);
@@ -350,7 +351,7 @@ export function ComplaintDashboardScreen() {
         />
       }
     >
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
         contentContainerClassName="p-4 tablet:px-6 pb-36 gap-4"
         showsVerticalScrollIndicator={false}
