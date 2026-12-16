@@ -12,13 +12,19 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 const at = (y: number) => ({ nativeEvent: { contentOffset: { y } } });
 
 describe('bottom bar hides on a long scroll down and returns on scroll up', () => {
-  beforeEach(() => setGlobalBottomNavCompact(false));
+  beforeEach(() => {
+    jest.useFakeTimers();
+    setGlobalBottomNavCompact(false);
+  });
+  afterEach(() => jest.useRealTimers());
 
   const setup = () => renderHook(() => useBottomNavScroll(), { wrapper });
+  // Events arrive over time; the bar ignores the scroll events its own animation causes for 280ms.
   const scrollTo = async (r: ReturnType<typeof setup>, ys: number[]) => {
     for (const y of ys) {
       await act(async () => {
         r.result.current.handleScroll(at(y));
+        jest.advanceTimersByTime(300);
       });
     }
   };

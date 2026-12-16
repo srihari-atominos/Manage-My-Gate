@@ -229,7 +229,9 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
     headerTranslateY.value = withTiming(0, { duration: 160 });
     bottomNavTranslateY.value = withTiming(0, { duration: 160 });
     if (isCompactRef.current) setIsCompact(false);
-  }, [pathname, setIsCompact, headerTranslateY, bottomNavTranslateY]);
+    // Only a new route should reset the bars; re-running on any other change would un-hide them mid-scroll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   const scrollHandlerProps = {
     onScroll: handleScroll,

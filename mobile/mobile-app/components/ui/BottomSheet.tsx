@@ -73,7 +73,7 @@ function BottomSheet({
     Platform.OS !== 'android' || containerHeight === null || containerHeight + insets.top >= screenHeight - 8;
   const bottomInset = reachesScreenBottom ? insets.bottom : 0;
 
-  // On Android with statusBarTranslucent={false}, the <Modal> dialog resizes to end at the top of the keyboard.
+  // On Android with statusBarTranslucent={false}, the modal dialog resizes to end at the top of the keyboard.
   // On iOS, KeyboardAvoidingView behavior="padding" handles the keyboard offset.
   // On Web, we apply visualViewport keyboardHeight as paddingBottom.
   const topSafeMargin = Math.max(insets.top, Platform.OS === 'android' ? 8 : 44);
@@ -100,7 +100,7 @@ function BottomSheet({
   const webKeyboardPadding =
     Platform.OS === 'web' && keyboardShown && keyboardHeight > 0 ? keyboardHeight : 0;
 
-  // On Android edge-to-edge (SDK 58 / Android 15+), <Modal> may not shrink when the keyboard opens.
+  // On Android edge-to-edge (SDK 58 / Android 15+), the modal may not shrink when the keyboard opens.
   const androidUnresized =
     Platform.OS === 'android' &&
     keyboardShown &&

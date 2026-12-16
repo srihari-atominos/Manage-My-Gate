@@ -343,6 +343,7 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
       <View
         style={{
           flex: 1,
+          minHeight: 0,
           width: '100%',
           maxWidth: isAuthRoute ? undefined : tabletContentMaxWidth,
           alignSelf: 'center',
@@ -473,8 +474,8 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className={colorScheme === 'dark' ? 'dark flex-1 bg-background' : 'flex-1 bg-background'}>
+      <GestureHandlerRootView style={{ flex: 1, minHeight: 0 }}>
+        <View className={colorScheme === 'dark' ? 'dark flex-1 min-h-0 bg-background' : 'flex-1 min-h-0 bg-background'}>
           <Provider store={store}>
             <I18nProvider>
               <NetworkRecoveryProvider>

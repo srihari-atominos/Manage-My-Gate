@@ -20,10 +20,12 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { enter, EnterView, useResponsive, useTheme } from '@/lib/theme';
 import Animated from 'react-native-reanimated';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 const STATUS_FILTERS = ['ALL', 'PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED'];
 
 export default function InvitationsScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
@@ -274,6 +276,7 @@ export default function InvitationsScreen() {
           />
         ) : (
           <FlatList
+          {...scrollHandlerProps}
             key={`invitations-${listColumns}`}
             data={invitations}
             keyExtractor={(item) => item._id}

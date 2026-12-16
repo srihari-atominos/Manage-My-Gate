@@ -303,6 +303,7 @@ const VoiceAssistantModalContent: React.FC = () => {
   return (
     <>
     <Modal
+      supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}
       visible={isModalOpen}
       onRequestClose={handleClose}
       // No native animation: a quick Reanimated fade below shows Nexa almost instantly.

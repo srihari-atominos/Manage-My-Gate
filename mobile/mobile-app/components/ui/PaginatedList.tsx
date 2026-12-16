@@ -72,7 +72,7 @@ function RecyclingList({ contentContainerStyle, listRef, ...rest }: RecyclingLis
     <FlashList
       ref={listRef}
       {...rest}
-      contentContainerStyle={containerStyle}
+      contentContainerStyle={contentContainerStyle}
       ItemSeparatorComponent={Separator}
     />
   );
@@ -275,7 +275,7 @@ export function PaginatedList<T>({
   return (
     <RecyclingList
       listRef={listRef}
-      style={{ flex: 1 }}
+      style={{ flex: 1, minHeight: 0 }}
       data={data}
       numColumns={numColumns}
       // FlashList cannot change column count in place (rotation, window resize).

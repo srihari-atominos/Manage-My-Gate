@@ -33,7 +33,7 @@ import { AppBackground } from './AppBackground';
 import { useTabletLayout } from '../../src/hooks/useTabletLayout';
 import { enter } from '../../lib/theme/motion';
 import { useTheme } from '../../lib/theme/useTheme';
-import { useSharedValue } from 'react-native-reanimated';
+import { useSharedValue, useAnimatedStyle, withTiming, interpolate } from 'react-native-reanimated';
 
 /** Focus state that also works when the shell is rendered outside a navigator (tests, previews). */
 function useSafeIsFocused(): boolean {
@@ -124,6 +124,20 @@ export function ScreenShell({
   const { isCompact, setIsCompact, scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
   const scrollableRef = React.useRef<any>(null);
   const headerHeightSV = useSharedValue(0);
+  // YouTube-style: scrolling down tucks the title band away (the status-bar strip stays), scrolling up
+  // brings it back. `bandHeight` is the band's natural height, measured while it is fully shown.
+  const bandHeight = useSharedValue(0);
+  const bandHidden = useSharedValue(0);
+  React.useEffect(() => {
+    bandHidden.value = withTiming(isCompact ? 1 : 0, { duration: isCompact ? 180 : 160 });
+  }, [isCompact, bandHidden]);
+  const bandStyle = useAnimatedStyle(() => {
+    if (bandHeight.value <= 0) return {};
+    return {
+      height: interpolate(bandHidden.value, [0, 1], [bandHeight.value, SHEET_OVERLAP]),
+      opacity: interpolate(bandHidden.value, [0, 0.7], [1, 0], 'clamp'),
+    };
+  });
   const topInsetExpanded = Math.max(insets.top, 12);
   const topInsetCollapsed = insets.top;
 
@@ -250,7 +264,7 @@ export function ScreenShell({
   const ink = lightHeader ? 'text-foreground' : 'text-navy-foreground';
 
   return (
-    <View className={cn('flex-1 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
+    <View className={cn('flex-1 min-h-0 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
       {/* The header is a navy band, so status-bar content is light while this screen is focused.
           Screens kept mounted underneath must not hold the status bar style. */}
       {showHeader && isFocused ? <StatusBar style={lightHeader && !isDark ? 'dark' : 'light'} /> : null}
@@ -276,10 +290,15 @@ export function ScreenShell({
             </Svg>
           </View> : null}
 
+          <Animated.View style={[{ overflow: 'hidden' }, bandStyle]}>
           <Animated.View
             entering={enter.fade(0)}
             className="px-screen tablet:px-6 pt-1"
             style={{ paddingBottom: SHEET_OVERLAP + 14 }}
+            onLayout={(e) => {
+              const h = e.nativeEvent.layout.height;
+              if (h > 0 && bandHidden.value === 0) bandHeight.value = h;
+            }}
           >
             <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
               {/* Main Action & Title Row: Back button, Icon, Title and Action slot perfectly aligned */}
@@ -362,14 +381,15 @@ export function ScreenShell({
               </View>
             </View>
           </Animated.View>
+          </Animated.View>
         </View>
       )}
 
       {/* Content sheet: the canvas rises over the header band with rounded top corners. */}
       <Animated.View
         entering={showHeader ? enter.rise(1) : undefined}
-        className={cn('flex-1 bg-background', showHeader && 'z-30 overflow-hidden rounded-t-3xl')}
-        style={showHeader ? { marginTop: -SHEET_OVERLAP } : undefined}
+        className={cn('flex-1 min-h-0 bg-background', showHeader && 'z-30 overflow-hidden rounded-t-3xl')}
+        style={[{ flex: 1, minHeight: 0 }, showHeader ? { marginTop: -SHEET_OVERLAP } : undefined]}
       >
       {/* Calm canvas wash shared with the rest of the app */}
       <AppBackground />
@@ -424,7 +444,8 @@ Time: ${new Date().toISOString()}`
         <KeyboardAwareScrollView 
           ref={scrollableRef}
           extraScrollHeight={48}
-          className="flex-1 bg-transparent"
+          className="flex-1 min-h-0 bg-transparent"
+          style={{ flex: 1, minHeight: 0 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -447,9 +468,10 @@ Time: ${new Date().toISOString()}`
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={0}
-          className="flex-1 bg-transparent"
+          className="flex-1 min-h-0 bg-transparent"
+          style={{ flex: 1, minHeight: 0 }}
         >
-          <View className="flex-1 bg-transparent max-w-4xl mx-auto w-full" style={fullWidthStyle}>
+          <View className="flex-1 min-h-0 bg-transparent max-w-4xl mx-auto w-full" style={fullWidthStyle}>
             {children}
           </View>
         </KeyboardAvoidingView>

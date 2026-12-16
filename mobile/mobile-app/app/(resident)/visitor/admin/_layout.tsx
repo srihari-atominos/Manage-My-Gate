@@ -17,10 +17,12 @@ export default function VisitorAdminLayout() {
   const authUser = useSelector(selectAuthUser);
   const segments = useSegments() as string[];
   const screen = segments[segments.indexOf('admin') + 1] || 'index';
-  // The walk-in console is opened from several places, so any of their switches lets it through.
+  // The walk-in console and pass creation are opened from several places, so any of their switches lets them through.
   const features = screen === 'walk-in-console'
     ? [CONSOLE_FEATURE, SCREEN_FEATURE['community-passes'], { id: 'visitor_gate_console', permission: 'visitor:gate_console' }]
-    : [SCREEN_FEATURE[screen] || CONSOLE_FEATURE];
+    : screen === 'create-pass'
+      ? [CONSOLE_FEATURE, SCREEN_FEATURE['community-passes']]
+      : [SCREEN_FEATURE[screen] || CONSOLE_FEATURE];
   const hasAccess = features.some((feature) => isFeatureAllowedForUser(feature, authUser));
   if (authUser && !hasAccess) {
     return <Redirect href="/(resident)/dashboard" />;

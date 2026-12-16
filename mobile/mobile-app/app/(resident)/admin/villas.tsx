@@ -20,8 +20,10 @@ import { Villa } from '@/src/features/villa/store/villaSlice';
 import { useTranslation } from '@/src/utils/i18n';
 import { enter, EnterView, sizes, useResponsive, useTheme } from '@/lib/theme';
 import Animated from 'react-native-reanimated';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 export default function VillaManagementScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const { t } = useTranslation();
   const { colors } = useTheme();
   const responsive = useResponsive();
@@ -210,6 +212,7 @@ export default function VillaManagementScreen() {
           />
         ) : (
           <FlatList
+          {...scrollHandlerProps}
             key={`villas-${listColumns}`}
             style={{ flex: 1 }}
             data={villas}

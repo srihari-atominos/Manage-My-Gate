@@ -168,7 +168,7 @@ export default function DashboardScreen() {
   );
 
   return (
-    <View className="flex-1 bg-background relative">
+    <View className="flex-1 min-h-0 bg-background relative">
       <Stack.Screen options={{ headerShown: false }} />
 
       {/* Calm canvas shared with the rest of the app */}
@@ -186,7 +186,7 @@ export default function DashboardScreen() {
         ref={scrollViewRef}
         onScroll={scrollHandlerProps.onScroll}
         scrollEventThrottle={16}
-        className="flex-1"
+        className="flex-1 min-h-0"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"

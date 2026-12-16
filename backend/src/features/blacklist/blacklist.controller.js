@@ -49,7 +49,7 @@ export class BlacklistController {
    */
   async getByOrgPaginated(req, res, next) {
     try {
-      assertVisitorPermission(['gate', 'manager'], req.user);
+      assertVisitorPermission(['gate', 'blocklist'], req.user);
       const orgId = req.tenant?.isPlatform && req.params.orgId ? req.params.orgId : req.tenant?.orgId;
       const page = parseInt(req.query.page, 10) || 1;
       const limit = parseInt(req.query.limit, 10) || 10;
@@ -67,7 +67,7 @@ export class BlacklistController {
    */
   async checkMatch(req, res, next) {
     try {
-      assertVisitorPermission(['gate', 'manager'], req.user);
+      assertVisitorPermission(['gate', 'blocklist'], req.user);
       const orgId = req.tenant?.isPlatform && req.params.orgId ? req.params.orgId : req.tenant?.orgId;
       const { name, phone, idProofNumber, plate } = req.query;
       

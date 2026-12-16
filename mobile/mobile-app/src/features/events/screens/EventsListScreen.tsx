@@ -10,8 +10,10 @@ import { useTranslation } from '@/src/utils/i18n';
 import { eventService, type CommunityEvent } from '../services/eventService';
 import { EventCard } from '../components/EventCard';
 import { canManageEvents } from '../utils/permissions';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 export default function EventsListScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const { t } = useTranslation();
   const router = useRouter();
   const user = useSelector((s: any) => s.auth?.user);
@@ -62,6 +64,7 @@ export default function EventsListScreen() {
       }
     >
       <FlatList
+          {...scrollHandlerProps}
         data={events}
         keyExtractor={(e) => e.id}
         renderItem={({ item }) => (

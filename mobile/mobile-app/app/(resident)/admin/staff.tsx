@@ -52,8 +52,10 @@ import {
   FileText,
 } from 'lucide-react-native';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 export default function StaffManagementScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -521,6 +523,7 @@ export default function StaffManagementScreen() {
 
           {/* Main Staff Registry List */}
           <FlatList
+          {...scrollHandlerProps}
             className="flex-1 px-4 pt-2"
             contentContainerStyle={{ flexGrow: 1, paddingBottom: 140 }}
             key={`staff-hub-directory-${listColumns}`}

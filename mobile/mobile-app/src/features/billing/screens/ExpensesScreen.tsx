@@ -28,6 +28,7 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { useAppSocket } from '../../../hooks/useAppSocket';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 const periodDisplayNames: Record<string, string> = {
   ALL_TIME: 'All Time',
@@ -43,6 +44,7 @@ const formatCurrency = (value: number | string | null | undefined) =>
 const readable = (value: unknown) => String(value || '').replace(/_/g, ' ');
 
 export default function ExpensesScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { colors } = useTheme();
   const { isTablet } = useResponsive();
@@ -519,6 +521,7 @@ export default function ExpensesScreen() {
       showBackButton
     >
       <FlatList
+          {...scrollHandlerProps}
         data={data}
         keyExtractor={(item: any) => String(item._id)}
         className="flex-1"
