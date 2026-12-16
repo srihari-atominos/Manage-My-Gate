@@ -4,6 +4,7 @@ import {
   AUTO_SCAN_INTERVAL_MS,
   CHALLENGE_SCAN_INTERVAL_MS,
   MAX_AUTO_SCAN_ATTEMPTS,
+  SPOOF_MESSAGE_AFTER,
 } from '../hooks/useAutoFaceScan';
 
 const t = (_key: string, fallback: string) => fallback;
@@ -442,6 +443,13 @@ describe('useAutoFaceScan', () => {
     await act(async () => {
       jest.advanceTimersByTime(AUTO_SCAN_INTERVAL_MS);
     });
+    // A single photo-looking frame is not announced: a live face can look like one for a moment.
+    expect(result.current.guidanceMessage).toBe('Checking again — hold still...');
+    for (let i = 1; i < SPOOF_MESSAGE_AFTER; i += 1) {
+      await act(async () => {
+        jest.advanceTimersByTime(CHALLENGE_SCAN_INTERVAL_MS);
+      });
+    }
     expect(result.current.guidanceMessage).toBe('Real face only. Photos and screens are not accepted');
     expect(result.current.autoScanEnabled).toBe(true);
     expect(onFatalError).not.toHaveBeenCalled();

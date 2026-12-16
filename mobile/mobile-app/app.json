@@ -19,9 +19,7 @@
       "enabled": true,
       "url": "https://u.expo.dev/94a573d9-5e93-4827-8fbd-605e0ef3a50a"
     },
-    "runtimeVersion": {
-      "policy": "appVersion"
-    },
+    "runtimeVersion": "1.0.13",
     "ios": {
       "deploymentTarget": "16.4",
       "supportsTablet": true,

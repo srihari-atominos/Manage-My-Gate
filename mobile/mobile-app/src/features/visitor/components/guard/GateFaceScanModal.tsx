@@ -40,8 +40,23 @@ interface GateFaceScanModalProps {
   onFallbackToQr?: () => void;
 }
 
-const PROBE_DIMENSION = 480;
-const PROBE_QUALITY = 0.65;
+// Larger than a bare match needs: the photo/screen check studies a small crop around the face,
+// and a tiny frame makes real faces look flat and get refused.
+const PROBE_DIMENSION = 640;
+const PROBE_QUALITY = 0.75;
+// Frames are shrunk to PROBE_DIMENSION anyway; a full-resolution photo only adds capture and resize
+// time. Android picks the closest size it has. iOS has no equivalent 4:3 preset, so it keeps its default.
+const CAPTURE_SIZE = Platform.OS === 'android' ? '1920x1440' : undefined;
+// Bad frames that say nothing about who is there: the head-turn step survives them. A photo or
+// screen (SPOOF_DETECTED) is deliberately not here, so it always starts the check over.
+const RETRYABLE_FRAME_CODES = new Set([
+  'NO_FACE_DETECTED',
+  'FACE_TOO_SMALL',
+  'POSE_NOT_FRONTAL',
+  'BLURRY_IMAGE',
+  'TOO_DARK',
+  'TOO_BRIGHT',
+]);
 
 /**
  * Unified Gate Face Scan modal. It scans live camera frames on its own and checks them against
@@ -77,7 +92,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
     async () => {
       if (!cameraRef.current || !cameraReady) return null;
       // No skipProcessing: on Android it returns the unrotated sensor dimensions (or -1).
-      const pic = await cameraRef.current.takePictureAsync({ quality: 0.6, shutterSound: false, animateShutter: false });
+      const pic = await cameraRef.current.takePictureAsync({ quality: 0.7, shutterSound: false, animateShutter: false });
       if (!pic?.uri) throw new Error('No image captured');
       return prepareImageForUpload(
         {
@@ -128,9 +143,12 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
       return { ok: true, result: res as any };
     } catch (err: any) {
       const data = err?.response?.data;
-      const errorCode = data?.code || data?.errorCode || '';
-      // An expired or rejected step starts over with a fresh one.
-      if (challengeRef.current && (err?.response?.status === 410 || err?.response?.status === 400 || err?.response?.status === 403)) {
+      let errorCode = data?.code || data?.errorCode || '';
+      if (challengeRef.current && RETRYABLE_FRAME_CODES.has(errorCode)) {
+        // "Look straight" would contradict the turn they were just asked to make.
+        if (errorCode === 'POSE_NOT_FRONTAL') errorCode = 'TURNED_TOO_FAR';
+      } else if ([400, 403, 410].includes(err?.response?.status)) {
+        // An expired or rejected step, or a photo / screen, starts over with a fresh one.
         challengeRef.current = null;
       }
       // Server faults carry internal wording ("Internal server error"); the guard gets a plain next step.
@@ -464,6 +482,7 @@ export const GateFaceScanModal: React.FC<GateFaceScanModalProps> = ({
           ref={cameraRef}
           style={{ flex: 1 }}
           facing={facing}
+          pictureSize={CAPTURE_SIZE}
           enableTorch={torchOn}
           onCameraReady={() => setCameraReady(true)}
         />

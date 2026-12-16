@@ -30,22 +30,29 @@ const ARCHETYPE_FILTER_OPTIONS: SortOption[] = [
 import { useTranslation } from '@/src/utils/i18n';
 
 export default function DiscoverAmenitiesScreen() {
-  const router = useRouter();
+  // Access check only. Every other hook lives in DiscoverAmenitiesScreenContent, so a permission change while the
+  // screen is open swaps components instead of changing the hook order (which crashes React).
   const { user } = useAuth();
-  const { t, language } = useTranslation();
-
-  // Guard: Users without discover/resident amenity permissions are redirected
   const hasDiscoverAccess =
     isFeatureAllowedForUser({ id: 'amenities_discover', permission: 'amenities:discover' }, user) ||
     isFeatureAllowedForUser({ id: 'amenities_dashboard', permission: 'amenities:dashboard' }, user) ||
     isFeatureAllowedForUser({ id: 'amenities_master', permission: 'amenities:amenities' }, user);
-
   if (user && !hasDiscoverAccess) {
     if (isFeatureAllowedForUser({ id: 'amenities_scanner', permission: 'amenities:scanner' }, user)) {
       return <Redirect href="/(resident)/amenities/scanner" />;
     }
     return <Redirect href="/(resident)/dashboard" />;
   }
+  return <DiscoverAmenitiesScreenContent />;
+}
+
+function DiscoverAmenitiesScreenContent() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const { t, language } = useTranslation();
+
+  // Guard: Users without discover/resident amenity permissions are redirected
+
 
   const {
     facilities,

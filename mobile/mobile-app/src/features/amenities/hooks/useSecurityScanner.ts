@@ -21,6 +21,7 @@ import {
 import { formatAmenityAmount, formatUtcToLocalDisplay } from '../utils/amenityStateHelpers';
 import type { ReturnInspection } from '../components/ReturnInspectionSheet';
 
+import type { ScanVerdict } from '@/components/hardware/QRScannerModal';
 export type ScanMode = 'CHECK_IN' | 'CHECK_OUT';
 
 /** What the guard can do next with the scanned pass. */
@@ -106,6 +107,47 @@ export function extractRawPassToken(rawInput: string): string | null {
 const detailsOf = (error: AmenityErrorDetails | null): Record<string, any> =>
   error && error.details && typeof error.details === 'object' && !Array.isArray(error.details) ? (error.details as any) : {};
 
+/** A pass the guard can still act on: balance to collect, or a guest inside to check out. */
+const isActionableError = (err: AmenityErrorDetails): boolean => {
+  const code = err.code || detailsOf(err).code;
+  const d = detailsOf(err);
+  if (err.statusCode === 402 && code === 'BALANCE_DUE' && d.reservationId) return true;
+  if (err.statusCode === 409 && code === 'ALREADY_CHECKED_IN' && d.canCheckOut) return true;
+  return false;
+};
+
+/** Title and reason for a refused pass (shown on the scanner and on the result sheet). */
+const describeRefusal = (err: AmenityErrorDetails): { title: string; message: string } => {
+  const code = err.statusCode;
+  let title = 'Verification Refused';
+  let message = err.message || 'Pass verification failed.';
+
+  if (code === 409) {
+    title = 'Security Alert: Pass Replay Detected';
+    message = err.message || 'This pass has already been used for entry.';
+  } else if (code === 403) {
+    if (
+      err.code === 'PASS_REVOKED' ||
+      err.reason === 'EMERGENCY_MAINTENANCE' ||
+      err.message?.toLowerCase().includes('emergency') ||
+      err.message?.toLowerCase().includes('evacuat')
+    ) {
+      title = 'EMERGENCY EVACUATION — ACCESS REVOKED';
+      message = 'Facility is closed under emergency maintenance. Turnstile entry is strictly barred.';
+    } else {
+      title = 'Access Denied';
+      message = err.message || 'Pass is revoked or outside its validity window.';
+    }
+  } else if (code === 404) {
+    title = 'Pass Not Recognized';
+    message = err.message || 'Invalid pass. This QR code is not recognized for this community.';
+  } else if (code === 400) {
+    title = 'Check-In Rejected';
+    message = err.message || 'Pass validation failed.';
+  }
+  return { title, message };
+};
+
 export function useSecurityScanner(options: UseSecurityScannerOptions = {}) {
   const { gateId } = options;
   const dispatch = useDispatch<AppDispatch>();
@@ -186,6 +228,38 @@ export function useSecurityScanner(options: UseSecurityScannerOptions = {}) {
     },
     [dispatch, v2PassActionLoading, gateId, loadRecentScans]
   );
+
+  /**
+   * Checks a code read by the camera scanner while the scanner stays open. A refused pass is answered
+   * on the scanner; an accepted one (or one needing a guard action) opens the sheet via openResultSheet.
+   */
+  const verifyScannedPass = useCallback(
+    async (data: string): Promise<ScanVerdict> => {
+      if (!data) return { ok: false, title: 'No code read', message: 'Hold the pass inside the frame and try again.' };
+      setIsScanning(false);
+      setCollected(null);
+      const rawToken = extractRawPassToken(data);
+      if (!rawToken) {
+        const message = 'Invalid QR/pass format. Please scan a valid amenity access pass.';
+        // Kept in state too, in case the scanner was closed before this answer arrived.
+        setLocalScanError(message);
+        return { ok: false, title: 'Invalid Pass Format', message };
+      }
+      setLocalScanError(null);
+      lastTokenRef.current = rawToken;
+      const action: any = await dispatch(checkInPassThunk({ rawToken, gateId }));
+      loadRecentScans();
+      if (checkInPassThunk.rejected.match(action)) {
+        const err = action.payload as AmenityErrorDetails | undefined;
+        if (err && isActionableError(err)) return { ok: true };
+        return { ok: false, ...describeRefusal(err || ({ message: 'Pass verification failed.' } as AmenityErrorDetails)) };
+      }
+      return { ok: true };
+    },
+    [dispatch, gateId, loadRecentScans]
+  );
+
+  const openResultSheet = useCallback(() => setIsResultModalOpen(true), []);
 
   const errorCode = v2PassError?.code || detailsOf(v2PassError).code;
   const errorDetails = detailsOf(v2PassError);
@@ -347,33 +421,7 @@ export function useSecurityScanner(options: UseSecurityScannerOptions = {}) {
         };
       }
 
-      let title = 'Verification Refused';
-      let message = v2PassError.message || 'Pass verification failed.';
-
-      if (code === 409) {
-        title = 'Security Alert: Pass Replay Detected';
-        message = v2PassError.message || 'This pass has already been used for entry.';
-      } else if (code === 403) {
-        if (
-          v2PassError.code === 'PASS_REVOKED' ||
-          v2PassError.reason === 'EMERGENCY_MAINTENANCE' ||
-          v2PassError.message?.toLowerCase().includes('emergency') ||
-          v2PassError.message?.toLowerCase().includes('evacuat')
-        ) {
-          title = 'EMERGENCY EVACUATION — ACCESS REVOKED';
-          message = 'Facility is closed under emergency maintenance. Turnstile entry is strictly barred.';
-        } else {
-          title = 'Access Denied';
-          message = v2PassError.message || 'Pass is revoked or outside its validity window.';
-        }
-      } else if (code === 404) {
-        title = 'Pass Not Recognized';
-        message = v2PassError.message || 'Invalid pass. This QR code is not recognized for this community.';
-      } else if (code === 400) {
-        title = 'Check-In Rejected';
-        message = v2PassError.message || 'Pass validation failed.';
-      }
-
+      const { title, message } = describeRefusal(v2PassError);
       return { success: false, status: 'REJECTED', title, message, passType: 'AMENITY PASS' };
     }
 
@@ -432,6 +480,8 @@ export function useSecurityScanner(options: UseSecurityScannerOptions = {}) {
     checkingIn,
     recentScans,
     scanResult,
+    verifyScannedPass,
+    openResultSheet,
     nextAction,
     primaryActionLabel,
     runPrimaryAction,

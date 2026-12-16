@@ -47,10 +47,11 @@ cssInterop(IconImpl, {
  * @param {...LucideProps} ...props - Additional Lucide icon props passed to the "as" icon.
  */
 function Icon({ as: IconComponent, className, size = 14, ...props }: IconProps) {
+  // Read context before any early return so the hook order never changes between renders.
+  const textClass = React.useContext(TextClassContext);
   if (!IconComponent || (typeof IconComponent !== 'function' && typeof IconComponent !== 'object')) {
     return null;
   }
-  const textClass = React.useContext(TextClassContext);
   return (
     <IconImpl
       as={IconComponent}

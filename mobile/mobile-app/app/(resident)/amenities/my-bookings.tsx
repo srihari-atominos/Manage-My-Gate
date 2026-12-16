@@ -30,22 +30,29 @@ import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { useTranslation } from '@/src/utils/i18n';
 
 export default function MyBookingsScreen() {
-  const router = useRouter();
+  // Access check only. Every other hook lives in MyBookingsScreenContent, so a permission change while the
+  // screen is open swaps components instead of changing the hook order (which crashes React).
   const { user } = useAuth();
-  const { t, language } = useTranslation();
-
-  // Guard: Users without resident booking permissions are redirected
   const hasBookingsAccess =
     isFeatureAllowedForUser({ id: 'amenities_my_booking', permission: 'amenities:my_booking' }, user) ||
     isFeatureAllowedForUser({ id: 'amenities_dashboard', permission: 'amenities:dashboard' }, user) ||
     isFeatureAllowedForUser({ id: 'amenities_master', permission: 'amenities:amenities' }, user);
-
   if (user && !hasBookingsAccess) {
     if (isFeatureAllowedForUser({ id: 'amenities_scanner', permission: 'amenities:scanner' }, user)) {
       return <Redirect href="/(resident)/amenities/scanner" />;
     }
     return <Redirect href="/(resident)/dashboard" />;
   }
+  return <MyBookingsScreenContent />;
+}
+
+function MyBookingsScreenContent() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const { t, language } = useTranslation();
+
+  // Guard: Users without resident booking permissions are redirected
+
 
   const {
     reservations,

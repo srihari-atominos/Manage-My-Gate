@@ -29,7 +29,6 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
   onChangeDetails,
 }) => {
   const { colors } = useTheme();
-  if (!options || options.length === 0) return null;
 
   const mode = interactiveConfig?.mode || 'single';
   const allowDeselect = interactiveConfig?.allowDeselect !== false;
@@ -38,10 +37,13 @@ export const AIInteractiveOptions: React.FC<AIInteractiveOptionsProps> = ({
   const title = interactiveConfig?.title || (mode === 'multiple' ? 'Select all that apply:' : 'Select an Option:');
 
   // Local selection state for multi-select
-  const initialSelected = options
+  const initialSelected = (options || [])
     .filter((o) => o.selected)
     .map((o) => o.value || o.id || o.label);
   const [selectedValues, setSelectedValues] = useState<string[]>(initialSelected);
+
+  // After the hook: returning earlier would change the hook order when options arrive.
+  if (!options || options.length === 0) return null;
 
   // Check if options have rich descriptions (render as cards instead of chips)
   const hasRichDescriptions = options.some((o) => Boolean(o.description));

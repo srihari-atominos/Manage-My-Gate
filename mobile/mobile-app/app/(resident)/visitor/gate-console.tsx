@@ -47,6 +47,17 @@ import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
 import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function GateConsoleScreen() {
+  // Access check only. Every other hook lives in GateConsoleScreenContent, so a permission change while the
+  // screen is open swaps components instead of changing the hook order (which crashes React).
+  const authUser = useSelector(selectAuthUser);
+  const hasGateAccess = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:gate_console' }, authUser);
+  if (authUser && !hasGateAccess) {
+    return <Redirect href="/(resident)/dashboard" />;
+  }
+  return <GateConsoleScreenContent />;
+}
+
+function GateConsoleScreenContent() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const GATE_TABS = [
@@ -57,10 +68,6 @@ export default function GateConsoleScreen() {
   ];
   const activeOrgId = useSelector(selectActiveOrgId);
   const authUser = useSelector(selectAuthUser);
-  const hasGateAccess = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:gate_console' }, authUser);
-  if (authUser && !hasGateAccess) {
-    return <Redirect href="/(resident)/dashboard" />;
-  }
   const {
     passes,
     fetchPasses,

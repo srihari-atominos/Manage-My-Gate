@@ -23,16 +23,17 @@ export function PollVotingSection({
 }) {
   const { t, translateText } = useTranslation();
   const { colors } = useTheme();
+  // Selected options state. Hooks run before the early return: a poll closing live would otherwise
+  // change the hook order and crash React.
+  const [selectedIndices, setSelectedIndices] = useState(poll?.votedOptions?.length ? poll.votedOptions : (poll?.votedOptionIndex != null ? [poll.votedOptionIndex] : []));
+  const [unitNumber, setUnitNumber] = useState(userUnit || '');
+  const [validationError, setValidationError] = useState('');
+
   if (!poll || poll.status !== 'Active') return null;
 
   const isMultiple = poll.choiceType === 'MULTIPLE_CHOICE';
   const maxChoices = poll.maxChoices || (isMultiple ? poll.options.length : 1);
   const isPerUnit = poll.votingMode === 'ONE_PER_UNIT';
-
-  // Selected options state
-  const [selectedIndices, setSelectedIndices] = useState(poll.votedOptions?.length ? poll.votedOptions : (poll.votedOptionIndex != null ? [poll.votedOptionIndex] : []));
-  const [unitNumber, setUnitNumber] = useState(userUnit || '');
-  const [validationError, setValidationError] = useState('');
 
   const handleToggleOption = (index) => {
     if (submitting) return;
