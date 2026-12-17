@@ -8,3 +8,7 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 .DS_Store
+
+# Local-only env (points at the local Docker backend); never upload to EAS builds
+.env
+.env.local
