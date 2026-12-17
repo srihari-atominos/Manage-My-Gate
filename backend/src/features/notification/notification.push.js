@@ -101,9 +101,10 @@ export const resolveNotificationType = (payload) => {
  *
  * @param {string|string[]} recipientUserIds - Single user ID or array of user IDs
  * @param {object} notificationPayload - { title, body, actionUrl, type, sound, data }
+ * @param {{ deviceFilter?: (device: object) => boolean }} [options] - keeps only the devices it returns true for
  * @returns {Promise<{ sent: number, failed: number }>}
  */
-export const dispatchPushNotification = async (recipientUserIds, notificationPayload) => {
+export const dispatchPushNotification = async (recipientUserIds, notificationPayload, options = {}) => {
   try {
     const userIds = Array.isArray(recipientUserIds) ? recipientUserIds : [recipientUserIds];
     if (userIds.length === 0) {
@@ -130,7 +131,8 @@ export const dispatchPushNotification = async (recipientUserIds, notificationPay
     }
 
     // 2. Fetch active device tokens from DeviceToken feature service
-    const deviceRecords = await deviceTokenService.getActiveTokensByUserIds(eligibleUserIds);
+    const allDeviceRecords = await deviceTokenService.getActiveTokensByUserIds(eligibleUserIds);
+    const deviceRecords = options.deviceFilter ? (allDeviceRecords || []).filter(options.deviceFilter) : allDeviceRecords;
     if (!deviceRecords || deviceRecords.length === 0) {
       logger.info(`[Push Notification] No active device tokens found for recipients: [${eligibleUserIds.join(', ')}]`);
       return { sent: 0, failed: 0 };

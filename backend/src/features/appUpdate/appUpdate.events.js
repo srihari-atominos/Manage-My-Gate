@@ -2,6 +2,7 @@ import EventEmitter from 'events';
 import logger from '../../utils/logger.utils.js';
 import deviceTokenService from '../deviceToken/deviceToken.services.js';
 import { dispatchPushNotification } from '../notification/notification.push.js';
+import { needsUpdate } from './appUpdate.utils.js';
 
 class AppUpdateEventEmitter extends EventEmitter {}
 
@@ -23,8 +24,10 @@ appUpdateEvents.on(APP_UPDATE_EVENT_NAMES.RELEASE_ANNOUNCED, async (payload) => 
 
     logger.info(`[AppUpdate Events] Initiating push notification dispatch for release v${release.version} (build ${release.versionCode})`, { correlationId });
 
-    // Find active Android device tokens registered on the platform
-    const tokens = await deviceTokenService.getAllActiveTokensByPlatform(release.platform || 'android');
+    // Find active device tokens on the release's platform that are still on an older version
+    const platform = release.platform || 'android';
+    const allTokens = await deviceTokenService.getAllActiveTokensByPlatform(platform);
+    const tokens = (allTokens || []).filter((token) => needsUpdate(token, release));
     if (!tokens || tokens.length === 0) {
       logger.info('[AppUpdate Events] No active device tokens found for announcement', { correlationId });
       return;
@@ -55,7 +58,10 @@ appUpdateEvents.on(APP_UPDATE_EVENT_NAMES.RELEASE_ANNOUNCED, async (payload) => 
       },
     };
 
-    const result = await dispatchPushNotification(recipientUserIds, pushPayload);
+    // A user's other devices (another platform, or already updated) must not get this notification.
+    const result = await dispatchPushNotification(recipientUserIds, pushPayload, {
+      deviceFilter: (device) => device.platform === platform && needsUpdate(device, release),
+    });
     logger.info(`[AppUpdate Events] Release announcement push dispatched. Sent: ${result.sent}, Failed: ${result.failed}`, { correlationId });
   } catch (error) {
     logger.error(`[AppUpdate Events] Failed to dispatch announcement push notifications: ${error.message}`, { error, stack: error.stack });
