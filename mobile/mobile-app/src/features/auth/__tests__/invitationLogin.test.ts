@@ -89,9 +89,9 @@ describe('OTP sign-in with invitations', () => {
 
 describe('landing routes', () => {
   it('sends members and community admins to the dashboard', () => {
-    expect(resolveHomeRoute({ orgId: 'o1', landing: 'member' })).toBe('/(resident)');
-    expect(resolveHomeRoute({ orgId: 'o1', landing: 'community_admin' })).toBe('/(resident)');
-    expect(resolveHomeRoute({ orgId: 'p', landing: 'platform' })).toBe('/(resident)');
+    expect(resolveHomeRoute({ orgId: 'o1', landing: 'member' })).toBe('/(resident)/dashboard');
+    expect(resolveHomeRoute({ orgId: 'o1', landing: 'community_admin' })).toBe('/(resident)/dashboard');
+    expect(resolveHomeRoute({ orgId: 'p', landing: 'platform' })).toBe('/(resident)/dashboard');
   });
 
   it('routes people without a community', () => {
