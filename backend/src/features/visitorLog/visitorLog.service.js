@@ -13,6 +13,7 @@ import { withSingleUseFaceNonce } from '../../utils/faceNonce.utils.js';
 import {
   assertVisitorPermission,
   assertWalkInResolutionAccess,
+  canViewSecurityLogs,
   getActorId,
   isGateOperator,
   isVisitorManager,
@@ -346,8 +347,8 @@ export class VisitorLogService {
    * @returns {Promise<Object[]>}
    */
   async getActiveLogsInside(orgId, actor, session = null) {
-    assertVisitorPermission(['resident', 'gate', 'manager'], actor);
-    const residentId = isGateOperator(actor) || isVisitorManager(actor) ? null : getActorId(actor);
+    assertVisitorPermission(['resident', 'gate', 'manager', 'security_logs'], actor);
+    const residentId = canViewSecurityLogs(actor) ? null : getActorId(actor);
     return visitorLogRepository.findActiveLogsInside(orgId, residentId, session);
   }
 
@@ -376,7 +377,7 @@ export class VisitorLogService {
    * @returns {Promise<Object[]>}
    */
   async getWalkInBoard(orgId, actor, since) {
-    assertVisitorPermission(['gate', 'manager'], actor);
+    assertVisitorPermission(['gate', 'manager', 'security_logs'], actor);
     return await visitorLogRepository.findPendingApprovals({
       orgId,
       entryType: 'WALK_IN',
@@ -385,7 +386,7 @@ export class VisitorLogService {
   }
 
   async getPendingApprovals(orgId, actor) {
-    assertVisitorPermission(['resident', 'gate', 'manager'], actor);
+    assertVisitorPermission(['resident', 'gate', 'manager', 'security_logs'], actor);
     const isMongoId = mongoose.isValidObjectId(orgId);
     const orgQuery = isMongoId
       ? { $or: [{ orgId: new mongoose.Types.ObjectId(orgId) }, { orgId: String(orgId) }] }
@@ -396,7 +397,7 @@ export class VisitorLogService {
       logStatus: 'PENDING'
     };
 
-    if (!isGateOperator(actor) && !isVisitorManager(actor)) {
+    if (!canViewSecurityLogs(actor)) {
       const residentId = getActorId(actor);
       if (residentId) {
         const isResMongoId = mongoose.isValidObjectId(residentId);
@@ -426,9 +427,9 @@ export class VisitorLogService {
    * @returns {Promise<{ data: Object[], totalRecords: number }>}
    */
   async getHistoryLogs(orgId, skip, limit, filters = {}, actor, session = null) {
-    assertVisitorPermission(['resident', 'gate', 'manager'], actor);
+    assertVisitorPermission(['resident', 'gate', 'manager', 'security_logs'], actor);
     const scopedFilters = { ...filters };
-    if (!isGateOperator(actor) && !isVisitorManager(actor)) {
+    if (!canViewSecurityLogs(actor)) {
       scopedFilters.residentId = getActorId(actor);
     }
     return visitorLogRepository.findHistoryLogsByOrg(orgId, skip, limit, scopedFilters, session);
@@ -439,10 +440,10 @@ export class VisitorLogService {
    * (requested -> approved -> checked in -> checked out). Residents only see their own passes.
    */
   async getPassTimeline(orgId, passId, actor) {
-    assertVisitorPermission(['resident', 'gate', 'manager'], actor);
+    assertVisitorPermission(['resident', 'gate', 'manager', 'security_logs'], actor);
     if (!mongoose.Types.ObjectId.isValid(passId)) throw new HttpError(400, 'Invalid pass id.');
     const filter = { orgId, passId };
-    if (!isGateOperator(actor) && !isVisitorManager(actor)) {
+    if (!canViewSecurityLogs(actor)) {
       filter.residentId = getActorId(actor);
     }
     const logs = await VisitorLog.find(filter)

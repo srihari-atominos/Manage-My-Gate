@@ -26,7 +26,7 @@ const tabItemVariants = cva(
   {
     variants: {
       variant: {
-        pill: 'min-h-[40px] rounded-full py-2',
+        pill: 'min-h-[2.5rem] rounded-full py-2',
         underline: '-mb-px min-h-touch border-b-2 py-3',
       },
       isActive: {
@@ -132,9 +132,9 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
               onPress={() => onTabChange(tab.key)}
               className={cn(
                 tabItemVariants({ variant, isActive }),
-                isScrollable && variant === 'pill' && 'min-w-[56px] flex-none shrink-0 px-4 py-2',
+                isScrollable && variant === 'pill' && 'min-w-[3.5rem] flex-none shrink-0 px-4 py-2',
                 Platform.select({ web: isScrollable ? 'whitespace-nowrap shrink-0' : undefined }),
-                isStatusTab && variant === 'pill' && isActive && `border ${statusStyle?.containerClass} shadow-none`, 'min-h-[44px] justify-center', 'active:opacity-70')}
+                isStatusTab && variant === 'pill' && isActive && `border ${statusStyle?.containerClass} shadow-none`, 'min-h-[2.75rem] justify-center', 'active:opacity-70')}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={tab.label}
@@ -169,7 +169,7 @@ export const TabBar = React.forwardRef<React.ComponentRef<typeof View>, TabBarPr
               </Text>
 
               {hasBadge && (
-                <View className="ms-2 h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1">
+                <View className="ms-2 h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-destructive px-1">
                   <Text className="text-center text-micro font-bold text-destructive-foreground">
                     {tab.badge! > 99 ? '99+' : tab.badge}
                   </Text>

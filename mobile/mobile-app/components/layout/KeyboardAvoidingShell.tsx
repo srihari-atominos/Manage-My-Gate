@@ -9,7 +9,7 @@ import {
   Keyboard,
 } from 'react-native';
 import { cn } from '../../lib/utils';
-import { KeyboardAwareScrollView } from './KeyboardAwareScrollView';
+import { KeyboardAwareScrollView, KeyboardLiftContext } from './KeyboardAwareScrollView';
 
 export interface KeyboardAvoidingShellProps extends KeyboardAvoidingViewProps {
   children: React.ReactNode;
@@ -56,6 +56,7 @@ export const KeyboardAvoidingShell = ({
   }
 
   return (
+    <KeyboardLiftContext.Provider value>
     <KeyboardAvoidingView
       behavior={activeBehavior}
       keyboardVerticalOffset={props.keyboardVerticalOffset ?? 0}
@@ -74,6 +75,7 @@ export const KeyboardAvoidingShell = ({
         </Pressable>
       )}
     </KeyboardAvoidingView>
+    </KeyboardLiftContext.Provider>
   );
 };
 

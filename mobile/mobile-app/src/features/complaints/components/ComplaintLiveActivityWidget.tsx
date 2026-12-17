@@ -97,7 +97,7 @@ export function ComplaintLiveActivityWidget({ complaints = [], maintenanceNotice
           onPress={() => router.navigate('/(resident)/complaints/my-tickets' as any)}
           hitSlop={12}
           accessibilityRole="button"
-          className="flex-row items-center gap-1 active:opacity-70 min-h-[44px]"
+          className="flex-row items-center gap-1 active:opacity-70 min-h-[2.75rem]"
         >
           <Text className="text-xs font-bold text-primary-ink">View All</Text>
           <Icon as={ArrowRight} size={14} className="text-primary-ink" />

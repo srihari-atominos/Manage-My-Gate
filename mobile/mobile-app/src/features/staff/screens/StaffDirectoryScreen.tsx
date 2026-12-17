@@ -29,7 +29,7 @@ import { StaffDetailModal } from '../components/StaffDetailModal';
 import { StaffFilterSheet } from '../components/StaffFilterSheet';
 import { StaffBannerCard } from '../components/StaffBannerCard';
 import { StaffMember, CreateStaffPayload, UpdateStaffPayload } from '../services/staffService';
-import { ShieldAlert, RotateCw, Plus } from 'lucide-react-native';
+import { ShieldAlert, Plus } from 'lucide-react-native';
 
 export const StaffDirectoryScreen: React.FC = () => {
   const { scrollHandlerProps } = useBottomNavScroll();
@@ -189,16 +189,6 @@ export const StaffDirectoryScreen: React.FC = () => {
               {t('staff_dir_add', 'Add Staff')}
             </Button>
           )}
-          <Button
-            size="icon"
-            variant="ghost"
-            className="rounded-full"
-            onPress={handleRefresh}
-            disabled={isLoading}
-            accessibilityLabel="Refresh directory"
-          >
-            <Icon as={RotateCw} size={18} className={`text-foreground ${isLoading ? 'animate-spin' : ''}`} />
-          </Button>
         </View>
       }
     >

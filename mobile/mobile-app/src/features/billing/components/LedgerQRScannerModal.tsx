@@ -27,6 +27,8 @@ export const LedgerQRScannerModal: React.FC<LedgerQRScannerModalProps> = ({
       onScanCode={onScanCode}
       title={title}
       instruction={instruction}
+      // Cheques and printed invoices may carry a barcode instead of a QR code.
+      barcodeTypes={['qr', 'code128', 'code39']}
       {...props}
     />
   );

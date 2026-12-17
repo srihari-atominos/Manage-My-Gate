@@ -4,6 +4,7 @@ import { Text } from '@/components/ui/text';
 import { useRouter } from '@/src/utils/safeRouter';
 import { Wallet, CreditCard, History } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
+import { useResponsive } from '@/lib/theme/responsive';
 
 interface FinancialSuiteBannerCardProps {
   showQuickPills?: boolean;
@@ -20,7 +21,8 @@ export const FinancialSuiteBannerCard: React.FC<FinancialSuiteBannerCardProps> =
   const { t } = useTranslation();
   const { width: windowWidth } = useWindowDimensions();
   // Banner width fits phone screens (windowWidth - 32). Uses high-definition 1600x732 assets (2.185:1 ratio).
-  const cardWidth = Math.min(windowWidth - 32, 560);
+  const { isTablet } = useResponsive();
+  const cardWidth = isTablet ? windowWidth - 64 : Math.min(windowWidth - 32, 560);
   const cardHeight = Math.round((cardWidth - 8) * (732 / 1600));
 
   const handlePress = () => {

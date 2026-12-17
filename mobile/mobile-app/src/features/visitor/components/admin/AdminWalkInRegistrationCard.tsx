@@ -91,7 +91,7 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
   const activeError = localError || formError;
 
   return (
-    <View className={`w-full max-w-[520px] self-center gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}>
+    <View className={`w-full max-w-[520px] native:tablet:max-w-full self-center gap-4 rounded-2xl border border-border/60 bg-card p-4 shadow-xs ${className}`}>
       {/* Card Header */}
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
@@ -124,7 +124,7 @@ export const AdminWalkInRegistrationCard: React.FC<AdminWalkInRegistrationCardPr
         <Button
           variant="outline"
           onPress={onOpenVillaPicker}
-          className="h-auto min-h-[56px] flex-row items-center justify-between px-4 py-3"
+          className="h-auto min-h-[3.5rem] flex-row items-center justify-between px-4 py-3"
           accessibilityLabel="Select Target Villa and Resident"
         >
           <View className="me-2 flex-1 min-w-0 flex-row items-center gap-3">

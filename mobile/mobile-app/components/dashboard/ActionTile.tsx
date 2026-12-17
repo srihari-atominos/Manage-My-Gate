@@ -122,7 +122,7 @@ export const ActionTile: React.FC<ActionTileProps> = ({
           </View>
           )}
 
-          <View className="mt-1 min-h-[32px] w-full items-center justify-start">
+          <View className="mt-1 min-h-[2rem] w-full items-center justify-start">
             <Text
               numberOfLines={2}
               adjustsFontSizeToFit

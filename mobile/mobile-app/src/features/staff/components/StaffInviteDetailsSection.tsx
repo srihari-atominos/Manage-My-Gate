@@ -68,7 +68,7 @@ export const StaffInviteDetailsSection: React.FC<StaffInviteDetailsSectionProps>
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 hitSlop={4}
-                className={`min-h-[36px] justify-center rounded-full border px-4 active:opacity-80 ${
+                className={`min-h-[2.25rem] justify-center rounded-full border px-4 active:opacity-80 ${
                   selected ? 'border-foreground bg-foreground' : 'border-border bg-card'
                 }`}
               >

@@ -57,7 +57,7 @@ export const Checkbox = ({
           boxStyle,
         ]}
         className={cn(
-          'mt-0.5 h-[22px] w-[22px] items-center justify-center rounded-md border-[1.5px]',
+          'mt-0.5 h-[1.375rem] w-[1.375rem] items-center justify-center rounded-md border-[1.5px]',
           checked
             ? !checkedColor && 'border-primary bg-primary'
             : !uncheckedBorderColor && 'border-input bg-card'
@@ -70,7 +70,7 @@ export const Checkbox = ({
           {Boolean(label) && (
             <Text
               style={labelStyle}
-              className={cn('text-[15px] font-medium font-sans text-foreground', labelClassName)}
+              className={cn('text-[0.9375rem] font-medium font-sans text-foreground', labelClassName)}
             >
               {label}
             </Text>

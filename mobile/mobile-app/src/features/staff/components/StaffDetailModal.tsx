@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { View, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DetailRow } from '@/components/ui/DetailRow';
@@ -28,7 +29,6 @@ import {
   Clock,
   LogIn,
   LogOut,
-  Edit3,
   Building,
   CheckCircle2,
   History,
@@ -878,21 +878,18 @@ export const StaffDetailModal: React.FC<StaffDetailModalProps> = ({
 
         {/* Action Row */}
         <View className="mt-1 flex-row gap-3">
-          <Button variant="outline" className="flex-1" onPress={onClose}>
-            Close
-          </Button>
+          <ActionButton label="Close" intent="neutral" size="md" fill onPress={onClose} />
           {canManage && onEdit ? (
-            <Button
-              variant="default"
-              className="flex-1"
-              leftIcon={Edit3}
+            <ActionButton
+              label="Edit Profile"
+              intent="primary"
+              size="md"
+              fill
               onPress={() => {
                 onClose();
                 onEdit();
               }}
-            >
-              Edit Profile
-            </Button>
+            />
           ) : null}
         </View>
       </ScrollView>

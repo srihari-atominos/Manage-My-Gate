@@ -20,7 +20,7 @@ export interface DetailRowProps {
 }
 
 const detailRowVariants = cva(
-  'min-h-[44px] flex-row items-center py-3',
+  'min-h-[2.75rem] flex-row items-center py-3',
   {
     variants: {
       isLast: {

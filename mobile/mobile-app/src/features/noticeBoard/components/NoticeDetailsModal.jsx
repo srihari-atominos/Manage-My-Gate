@@ -123,7 +123,7 @@ export function NoticeDetailsModal({
                 variant={isPinned ? 'default' : 'outline'}
                 size="sm"
                 onPress={() => onPinToggle?.(notice._id, isPinned)}
-                className="min-w-[88px] flex-1 gap-1 px-2"
+                className="min-w-[5.5rem] flex-1 gap-1 px-2"
                 accessibilityLabel="Toggle Pin"
               >
                 <Pin size={16} color={isPinned ? colors.onPrimary : colors.foreground} />
@@ -138,7 +138,7 @@ export function NoticeDetailsModal({
                 variant="outline"
                 size="sm"
                 onPress={() => onStatusChange?.(notice._id, 'Published')}
-                className="min-w-[88px] flex-1 gap-1 px-2"
+                className="min-w-[5.5rem] flex-1 gap-1 px-2"
                 accessibilityLabel="Publish Notice"
               >
                 <Globe size={16} color={colors.foreground} />
@@ -151,7 +151,7 @@ export function NoticeDetailsModal({
                 variant="outline"
                 size="sm"
                 onPress={() => onStatusChange?.(notice._id, 'Archived')}
-                className="min-w-[88px] flex-1 gap-1 px-2"
+                className="min-w-[5.5rem] flex-1 gap-1 px-2"
                 accessibilityLabel="Archive Notice"
               >
                 <Archive size={16} color={colors.foreground} />
@@ -170,7 +170,7 @@ export function NoticeDetailsModal({
                     params: { id: notice._id },
                   });
                 }}
-                className="min-w-[88px] flex-1 gap-1 px-2"
+                className="min-w-[5.5rem] flex-1 gap-1 px-2"
                 accessibilityLabel="Edit Notice"
               >
                 <Edit size={16} color={colors.foreground} />
@@ -183,7 +183,7 @@ export function NoticeDetailsModal({
                 variant="destructive"
                 size="sm"
                 onPress={() => setDeleteConfirmOpen(true)}
-                className="min-w-[88px] flex-1 gap-1 px-2"
+                className="min-w-[5.5rem] flex-1 gap-1 px-2"
                 accessibilityLabel="Delete Notice"
               >
                 <Trash2 size={16} color={colors.onDestructive} />

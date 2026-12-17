@@ -14,7 +14,7 @@
 | **Option A (Phone OTP)** | **Phone:** `9999999999` (Country: India `+91 9999999999`) <br> **OTP Code:** `1234` *(4-digit OTP)* |
 | **Option B (Community Admin Email)** | **Email:** `naveenpv5886@gmail.com` <br> **Password:** `123456` *(or `1234`)* <br> **Community:** Nexus Community (Role: Community Admin) |
 | **Option C (Resident Email)** | **Email:** `naveen@atominosconsulting.com` <br> **Password:** `123456` *(or `1234`)* |
-| **iOS Build Number** | The build you attach to this version (`app.json` is at `28`; the next upload with new fixes needs a higher number) |
+| **iOS Build Number** | The build you attach to this version. `app.json` is at version `1.0.12` (build `31`), but the native `ios/Nahom/Info.plist` still says `1.0.8` (build `30`) — align both and use a number higher than the last upload. |
 | **Backend Environment** | `https://nahom.e3esg.com` |
 | **Notes / Instructions** | *See the "Review Notes for Apple Review Team" section below.* |
 
@@ -79,16 +79,27 @@ STEP-BY-STEP REVIEW WALKTHROUGH:
 
 4. REAL-WORLD SERVICES & BILLING (Guideline 3.1.3(e) Compliance):
    - Navigate to "Billing" -> "Community Maintenance Wallet".
+   - Online top-up is offered only when the community has set up its payment account. If it has not, "Add Money" is shown disabled with a short notice asking the resident to contact their community management; nothing in the app is broken or hidden behind payment.
    - In accordance with App Store Review Guideline 3.1.3(e) (Goods and Services Outside of the App), all payments within Nahom (such as maintenance assessments, utility dues, clubhouse rental deposits, and society maintenance wallet recharges) are strictly for physical property services consumed in the real world outside of the app. The app sells NO digital goods, digital tokens, or virtual unlocking of features.
 
-5. AI VOICE ASSISTANT:
-   - Tap the sparkle (AI Assistant) icon in the header. On first use a consent sheet discloses that requests are sent to Google Gemini (a third-party AI service) and asks for explicit permission ("Agree & Continue" / "Not Now"). The rest of the app works without it.
-   - Say: "How do I book the tennis court?" or "Show my maintenance bills".
-   - The assistant transcribes in real-time via iOS speech recognition and responds with community recommendations.
+5. AI ASSISTANT ("NEXA"):
+   - Tap "AI" in the bottom navigation bar (or swipe the bar to it). On first use a consent sheet discloses that requests are sent to Google Gemini (a third-party AI service) and asks for explicit permission ("Agree & Continue" / "Not Now"). The rest of the app works without it. Consent can be withdrawn any time in Settings -> AI Assistant data sharing.
+   - Type a question, tap the microphone to dictate it, or tap the waveform button for a live voice conversation. Try: "How do I book the tennis court?" or "Show my maintenance bills".
+   - Speech is transcribed by iOS speech recognition only while the microphone is active. The voice list (sparkle icon in the Nexa header) offers generic voices such as "Atlas" and "Aria".
 
 6. ACCOUNT DELETION (Guideline 5.1.1(v) Compliance):
-   - Tap "Account" -> scroll down to the red "Delete Account" button.
+   - Tap "Settings" in the bottom navigation bar -> scroll to "Account Management" -> red "Delete Account".
    - Confirming permanently purges the user's profile, device tokens, and session data from our backend servers via DELETE /api/v1/users/me.
+
+7. PERMISSIONS (Guideline 5.1.1):
+   Every permission is requested only at the moment a feature needs it, and the app keeps working if it is declined.
+   - Camera: scanning a visitor QR pass, or taking a photo for a complaint, receipt or profile picture.
+   - Photo library: choosing a photo to attach.
+   - Microphone & speech recognition: only while dictating to, or talking with, Nexa.
+   - Location (while in use only): only when tapping "Current Location" in Profile to suggest a city. No background location.
+   - Contacts: only when picking a contact to fill a visitor's or staff member's name and phone; contacts are never uploaded.
+   - Calendar: only when adding a community event to the calendar.
+   - Motion: only when "Shake for SOS" is turned on.
 
 If you have any questions or require additional test configurations during your review, please do not hesitate to contact us at:
 Support Email: support@nahom.com
@@ -96,6 +107,28 @@ Website: https://nahom.e3esg.com
 
 Thank you for your assistance.
 ```
+
+---
+
+## 2a. App Privacy Labels (App Store Connect → App Privacy)
+
+These match `NSPrivacyCollectedDataTypes` in `ios/Nahom/PrivacyInfo.xcprivacy` and `app.json`. Tracking: **No** for everything; no third-party advertising or analytics SDKs are included.
+
+| Data type | Collected for | Linked to user | Notes |
+|---|---|---|---|
+| Name | App Functionality | Yes | Resident / staff profile |
+| Email Address | App Functionality | Yes | Sign-in with OTP, account |
+| Phone Number | App Functionality | Yes | Sign-in with OTP, visitor and staff contact |
+| User ID | App Functionality | Yes | Account identifier |
+| Photos or Videos | App Functionality | Yes | Profile photo, complaint and notice attachments |
+| Other User Content | App Functionality | Yes | Complaints, notes, visitor entries |
+| Customer Support | App Functionality | Yes | Report-an-issue / help requests |
+| Purchase History | App Functionality | Yes | Wallet top-ups and dues payments (processed by Razorpay; card data is never stored by Nahom) |
+| Audio Data | App Functionality | No | Nexa voice: streamed for live transcription and replies, not stored |
+| Precise Location | App Functionality | No | Only while in use, only when the user taps "use my location" on Profile to fill in hometown |
+| Crash Data | App Functionality | No | Client error reports sent to the Nahom backend |
+
+Not collected: Contacts (a picked contact only fills a form field on the device), Health, Financial Info (card numbers), Browsing/Search History, Device ID for tracking, Advertising Data.
 
 ---
 

@@ -150,7 +150,7 @@ export const SocialAuthButton = ({
               ? 'flex-row items-center justify-center gap-2 px-3'
               : isGoogle
               ? 'flex-row items-center justify-center gap-2 px-3'
-              : `h-[48px] rounded-2xl flex-row items-center justify-center gap-3 backdrop-blur-md active:bg-white/30 ${
+              : `h-[3rem] rounded-2xl flex-row items-center justify-center gap-3 backdrop-blur-md active:bg-white/30 ${
                   isGlass
                     ? 'bg-white/20 dark:bg-white/15 border border-white/35'
                     : 'bg-white/75 dark:bg-[#1C1917]/75 border border-white/80 dark:border-white/20'

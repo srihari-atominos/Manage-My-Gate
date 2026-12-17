@@ -51,7 +51,7 @@ export const SettingsPlanBanner: React.FC<SettingsPlanBannerProps> = ({
           {onActionPress ? (
             <Pressable
               onPress={onActionPress}
-              className="mt-3 flex-row items-center gap-1 self-start active:opacity-75 min-h-[44px]"
+              className="mt-3 flex-row items-center gap-1 self-start active:opacity-75 min-h-[2.75rem]"
               hitSlop={12}
               accessibilityRole="button"
             >

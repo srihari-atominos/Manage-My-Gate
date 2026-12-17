@@ -14,6 +14,7 @@ import { PassTypeKey } from '../../mocks/visitorMocks';
 import { encodeAppBarcode, buildVisitorPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { shareQrImage } from '@/src/utils/qrPngGenerator';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GeneratedPassData {
   id: string;
   passType: PassTypeKey;
@@ -130,7 +131,7 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
   };
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-12"
       contentContainerStyle={contentStyle}
@@ -180,6 +181,19 @@ export const GeneratedPassView: React.FC<GeneratedPassViewProps> = ({
         <VisitorPassCode code={passData.code} />
       </EnterView>
 
+        {passData.faceEnrolled ? (
+          <View className="flex-row items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <StatusBadge label="Face Enrolled for Gate Verification" variant="success" size="sm" dot />
+          </View>
+        ) : passData.faceEnrollError ? (
+          <View className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
+            <Text className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+              Pass created, but visitor face was not saved: {passData.faceEnrollError} You can upload the face photo again from Pass Details.
+            </Text>
+          </View>
+        ) : null}
+
+        {/* Pass Details breakdown */}
       {/* Pass Details breakdown */}
       <EnterView index={2} className="gap-4">
         <DetailSection title="Pass Details" iconName="FileText">

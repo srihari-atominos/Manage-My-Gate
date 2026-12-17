@@ -17,6 +17,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const parseRevenue = (val: any, fallback: number): number => {
   if (val === undefined || val === null) return fallback;
   if (typeof val === 'number') return val;
@@ -150,7 +151,7 @@ export default function AmenityExecutiveDashboardScreen() {
         </Button>
       }
     >
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
         showsVerticalScrollIndicator={false}
         contentContainerClassName="gap-6 pb-28 pt-4"

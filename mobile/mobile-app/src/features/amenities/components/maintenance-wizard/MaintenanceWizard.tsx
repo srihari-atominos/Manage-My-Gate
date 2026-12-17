@@ -369,9 +369,7 @@ export const MaintenanceWizard: React.FC<MaintenanceWizardProps> = ({
               ? initialData
                 ? 'Save Changes'
                 : 'Confirm & Schedule Upkeep'
-              : currentStepIndex === 0
-              ? 'Continue to Schedule'
-              : 'Continue to Review'
+              : 'Next'
           }
         />
       </View>

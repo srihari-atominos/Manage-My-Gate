@@ -26,19 +26,20 @@ module.exports = {
       },
       fontSize: {
         // Micro scale tokens for compact badges, timestamps, and secondary tags
-        micro: ['10px', { lineHeight: '14px' }],
-        caption: ['11.5px', { lineHeight: '15px' }],
+        micro: ['0.625rem', { lineHeight: '0.875rem' }],
+        caption: ['0.71875rem', { lineHeight: '0.9375rem' }],
+        // Sizes are in rem (16 = 1rem) so iPad can scale them: see src/utils/uiScale.ts.
         // Readable mobile scale: standard text is intentionally 8-12% larger
         // than the browser defaults while retaining space for touch controls.
-        '2xs': ['12px', { lineHeight: '16px' }],
-        xs: ['13.5px', { lineHeight: '18px' }],
-        sm: ['15.5px', { lineHeight: '21px' }],
-        base: ['17px', { lineHeight: '23px' }],
-        lg: ['19px', { lineHeight: '25px' }],
-        xl: ['21.5px', { lineHeight: '27px' }],
-        '2xl': ['25px', { lineHeight: '30px' }],
-        '3xl': ['29px', { lineHeight: '35px' }],
-        '4xl': ['34px', { lineHeight: '40px' }],
+        '2xs': ['0.75rem', { lineHeight: '1rem' }],
+        xs: ['0.84375rem', { lineHeight: '1.125rem' }],
+        sm: ['0.96875rem', { lineHeight: '1.3125rem' }],
+        base: ['1.0625rem', { lineHeight: '1.4375rem' }],
+        lg: ['1.1875rem', { lineHeight: '1.5625rem' }],
+        xl: ['1.34375rem', { lineHeight: '1.6875rem' }],
+        '2xl': ['1.5625rem', { lineHeight: '1.875rem' }],
+        '3xl': ['1.8125rem', { lineHeight: '2.1875rem' }],
+        '4xl': ['2.125rem', { lineHeight: '2.5rem' }],
       },
       fontFamily: {
         sans: ['HankenGrotesk_400Regular', 'sans-serif'],
@@ -150,12 +151,17 @@ module.exports = {
       },
       // Layout rhythm tokens: px-screen, gap-section, min-h-touch, h-control…
       spacing: {
-        screen: '16px',
-        section: '24px',
-        touch: '44px',
-        'control-sm': '40px',
-        control: '48px',
-        'control-lg': '54px',
+        screen: '1rem',
+        section: '1.5rem',
+        touch: '2.75rem',
+        'control-sm': '2.5rem',
+        control: '3rem',
+        'control-lg': '3.375rem',
+        '0.2': '0.05rem',
+        '4.5': '1.125rem',
+        '7.5': '1.875rem',
+        '9.5': '2.375rem',
+        '18': '4.5rem',
       },
       transitionDuration: {
         instant: '90ms',

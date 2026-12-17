@@ -6,6 +6,11 @@ import { PremiumIconTile } from '../ui/PremiumIconTile';
 import { cn } from '../../lib/utils';
 import { PressableScale, enter } from '../../lib/theme/motion';
 import { useTheme } from '../../lib/theme/useTheme';
+import { uiScale } from '../../src/utils/uiScale';
+
+/** iPad: each quick action is its own large card with a bigger icon. */
+const isPad = uiScale > 1;
+const PAD_ICON_TILE = 72;
 
 export interface QuickActionCardProps {
   iconName: string;
@@ -74,14 +79,21 @@ export const QuickActionCard: React.FC<QuickActionCardProps> = ({
         scaleTo={0.9}
         accessibilityRole="button"
         accessibilityLabel={subtitle ? `${label} ${subtitle}` : label}>
-        <View className="w-full items-center gap-1 px-0.5 py-2">
-          <PremiumIconTile iconName={iconName} color={color} />
-          <View className="min-h-[32px] w-full items-center justify-start">
+        <View
+          className={cn(
+            'w-full items-center gap-1 px-0.5 py-2',
+            isPad && 'gap-3 rounded-3xl border border-border/60 bg-card px-3 py-5 shadow-xs'
+          )}>
+          <PremiumIconTile iconName={iconName} color={color} size={isPad ? PAD_ICON_TILE : undefined} />
+          <View className={cn('min-h-[2rem] w-full items-center justify-start', isPad && 'min-h-[3rem]')}>
             <Text
               numberOfLines={2}
               adjustsFontSizeToFit
               minimumFontScale={0.85}
-              className="w-full text-center text-xs font-semibold leading-4 text-foreground">
+              className={cn(
+                'w-full text-center text-xs font-semibold leading-4 text-foreground',
+                isPad && 'text-sm leading-5'
+              )}>
               {label}
             </Text>
           </View>

@@ -23,7 +23,6 @@ import { StaffAttendanceFilterSheet } from '../components/StaffAttendanceFilterS
 import { StaffMember, staffService } from '../services/staffService';
 import {
   ShieldAlert,
-  RotateCw,
   CalendarClock,
   FileDown,
   Filter,
@@ -32,6 +31,7 @@ import {
 } from 'lucide-react-native';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export const StaffAttendanceScreen: React.FC = () => {
   const router = useRouter();
   const { colors } = useTheme();
@@ -230,18 +230,6 @@ export const StaffAttendanceScreen: React.FC = () => {
     <ScreenShell
       title="Staff Attendance"
       subtitle="Gate Attendance & Reports"
-      headerRight={
-        <Button
-          size="icon"
-          variant="ghost"
-          className="rounded-full"
-          onPress={handleRefresh}
-          disabled={isAttendanceLoading}
-          accessibilityLabel="Refresh attendance"
-        >
-          <Icon as={RotateCw} size={18} className={`text-foreground ${isAttendanceLoading ? 'animate-spin' : ''}`} />
-        </Button>
-      }
     >
       {/* Attendance Summary Metrics */}
       <EnterView index={0} className="flex-row items-stretch gap-2 px-4 py-2">
@@ -328,7 +316,7 @@ export const StaffAttendanceScreen: React.FC = () => {
       </View>
 
       {/* Main Attendance Record List */}
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1"
         contentContainerClassName="p-4 pt-1 pb-24"
         refreshControl={

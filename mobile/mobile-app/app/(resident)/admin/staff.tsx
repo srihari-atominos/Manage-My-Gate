@@ -43,7 +43,6 @@ import {
   Users,
   ShieldAlert,
   Plus,
-  RotateCw,
   CalendarClock,
   Home,
   UserCheck,
@@ -53,8 +52,11 @@ import {
   FileText,
 } from 'lucide-react-native';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function StaffManagementScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -374,18 +376,6 @@ export default function StaffManagementScreen() {
     <ScreenShell
       title="Staff Management"
       subtitle={getSubtitle()}
-      headerRight={
-        <Button
-          size="icon"
-          variant="ghost"
-          className="rounded-full"
-          onPress={handleRefresh}
-          disabled={isCurrentLoading}
-          accessibilityLabel="Refresh current view"
-        >
-          <Icon as={RotateCw} size={18} className={`text-foreground ${isCurrentLoading ? 'animate-spin' : ''}`} />
-        </Button>
-      }
     >
       {/* Top Segmented Tab Switcher (4 Unified Hub Tabs) */}
       <View className="mx-4 mb-2 mt-2">
@@ -398,7 +388,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('directory')}
               className={cn(
-                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
+                'min-h-[2.75rem] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'directory' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -421,7 +411,7 @@ export default function StaffManagementScreen() {
                 loadAttendance();
               }}
               className={cn(
-                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
+                'min-h-[2.75rem] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'attendance' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -444,7 +434,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('allocations')}
               className={cn(
-                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
+                'min-h-[2.75rem] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'allocations' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -464,7 +454,7 @@ export default function StaffManagementScreen() {
             <Pressable
               onPress={() => setActiveTab('portal')}
               className={cn(
-                'min-h-[44px] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
+                'min-h-[2.75rem] flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80',
                 activeTab === 'portal' ? 'bg-primary' : 'bg-card'
               )}
               accessibilityRole="tab"
@@ -534,6 +524,7 @@ export default function StaffManagementScreen() {
 
           {/* Main Staff Registry List */}
           <FlatList
+          {...scrollHandlerProps}
             className="flex-1 px-4 pt-2"
             contentContainerStyle={{ flexGrow: 1, paddingBottom: 140 }}
             key={`staff-hub-directory-${listColumns}`}
@@ -752,7 +743,7 @@ export default function StaffManagementScreen() {
           </View>
 
           {/* Attendance Sessions List */}
-          <ScrollView
+          <ScrollView {...screenScrollProps}
             className="flex-1 px-4 pt-2"
             contentContainerStyle={{ flexGrow: 1, paddingBottom: 140 }}
             refreshControl={

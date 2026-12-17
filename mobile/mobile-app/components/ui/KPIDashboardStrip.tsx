@@ -28,9 +28,9 @@ export function KPIDashboardStrip({
   const effectiveLayout = React.useMemo(() => {
     if (layout !== 'auto') return layout;
     if (cards.length === 4) return 'grid2x2';
-    if (cards.length === 2) return 'row';
+    if (cards.length === 2 || (isTablet && cards.length <= 6)) return 'row';
     return 'carousel';
-  }, [layout, cards.length]);
+  }, [layout, cards.length, isTablet]);
 
   const count = skeletonCount || (effectiveLayout === 'grid2x2' ? 4 : effectiveLayout === 'row' ? 2 : Math.max(cards.length, 3));
 
@@ -51,7 +51,7 @@ export function KPIDashboardStrip({
             <View key={row[0]} className="flex-row gap-3">
               {row.map((cell) => (
                 <View key={cell} className="min-w-0 flex-1">
-                  <Skeleton variant="kpi" className="h-[124px] w-full rounded-2xl" />
+                  <Skeleton variant="kpi" className="h-[7.75rem] w-full rounded-2xl" />
                 </View>
               ))}
             </View>
@@ -65,7 +65,7 @@ export function KPIDashboardStrip({
         <View className={cn('flex-row gap-3', className)}>
           {Array.from({ length: count }).map((_, idx) => (
             <View key={idx} className="min-w-0 flex-1">
-              <Skeleton variant="kpi" className="h-[124px] w-full rounded-2xl" />
+              <Skeleton variant="kpi" className="h-[7.75rem] w-full rounded-2xl" />
             </View>
           ))}
         </View>
@@ -81,8 +81,8 @@ export function KPIDashboardStrip({
         contentContainerClassName={cn('flex-row gap-3', contentContainerClassName)}
       >
         {Array.from({ length: count }).map((_, idx) => (
-          <View key={idx} className="w-[150px]">
-            <Skeleton variant="kpi" className="h-[124px] w-full rounded-2xl" />
+          <View key={idx} className="w-[9.375rem]">
+            <Skeleton variant="kpi" className="h-[7.75rem] w-full rounded-2xl" />
           </View>
         ))}
       </ScrollView>
@@ -125,11 +125,13 @@ export function KPIDashboardStrip({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      className={cn('w-full', className)}
-      contentContainerClassName={cn('flex-row gap-3', contentContainerClassName)}
+      // Pad the scroll content so the cards' soft shadows aren't clipped, and pull the
+      // ScrollView out by the same amount so the layout doesn't move.
+      className={cn('-mx-1 -my-3 w-full', className)}
+      contentContainerClassName={cn('flex-row gap-3 px-1 py-3', contentContainerClassName)}
     >
       {cards.map((card, idx) => (
-        <View key={card.title || idx} className="w-[150px]">
+        <View key={card.title || idx} className="w-[9.375rem]">
           <KPICard {...card} className={cn('w-full', card.className)} />
         </View>
       ))}

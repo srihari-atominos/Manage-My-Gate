@@ -319,7 +319,7 @@ export function RaiseTicketForm() {
                   onChangeText={onChange}
                   multiline
                   numberOfLines={4}
-                  className="min-h-[100px] text-start"
+                  className="min-h-[6.25rem] text-start"
                   status={status}
                   helperText={helperText}
                   error={errors.description?.message}

@@ -33,7 +33,8 @@ export const Chip = ({
       accessibilityState={{ selected }}
       hitSlop={{ top: 4, bottom: 4 }}
       className={cn(
-        'min-h-9 flex-row items-center justify-center px-4 py-2 active:opacity-80',
+        // gap-2 spaces the icon from the label: a margin class on the raw lucide icon isn't applied on native
+        'min-h-9 flex-row items-center justify-center gap-2 px-4 py-2 active:opacity-80',
         shape === 'box' ? 'rounded-xl' : 'rounded-full',
         selected ? 'bg-primary' : 'bg-card shadow-xs active:bg-muted',
         className
@@ -44,7 +45,7 @@ export const Chip = ({
         <Icon
           size={14}
           className={cn(
-            'me-2 shrink-0',
+            'shrink-0',
             selected ? 'text-primary-foreground' : 'text-muted-foreground'
           )}
         />
@@ -61,7 +62,7 @@ export const Chip = ({
       {onRemove && (
         <Pressable
           onPress={onRemove}
-          className="ms-2 p-0.5 active:opacity-60"
+          className="p-0.5 active:opacity-60"
           hitSlop={14}
           accessibilityRole="button"
           accessibilityLabel="Remove"

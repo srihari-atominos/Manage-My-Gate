@@ -15,7 +15,7 @@ import { X } from 'lucide-react-native';
 import { cva } from 'class-variance-authority';
 
 import { SheetGrabHandle } from './SheetGrabHandle';
-import { KeyboardAwareScrollView } from '../layout/KeyboardAwareScrollView';
+import { KeyboardAwareScrollView, KeyboardLiftContext } from '../layout/KeyboardAwareScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboard } from '../layout/useKeyboard';
 import { useTheme } from '../../lib/theme/useTheme';
@@ -66,7 +66,14 @@ function BottomSheet({
 
   const activeHeight = Platform.OS === 'android' && containerHeight ? containerHeight : windowHeight;
 
-  // On Android with statusBarTranslucent={false}, the <Modal> dialog resizes to end at the top of the keyboard.
+  // Android: when the modal window already ends above the navigation bar, adding the bottom
+  // inset again leaves an empty strip under the content. Only pad when the sheet reaches the
+  // bottom edge of the screen (edge-to-edge), which the measured height tells us.
+  const reachesScreenBottom =
+    Platform.OS !== 'android' || containerHeight === null || containerHeight + insets.top >= screenHeight - 8;
+  const bottomInset = reachesScreenBottom ? insets.bottom : 0;
+
+  // On Android with statusBarTranslucent={false}, the modal dialog resizes to end at the top of the keyboard.
   // On iOS, KeyboardAvoidingView behavior="padding" handles the keyboard offset.
   // On Web, we apply visualViewport keyboardHeight as paddingBottom.
   const topSafeMargin = Math.max(insets.top, Platform.OS === 'android' ? 8 : 44);
@@ -93,7 +100,7 @@ function BottomSheet({
   const webKeyboardPadding =
     Platform.OS === 'web' && keyboardShown && keyboardHeight > 0 ? keyboardHeight : 0;
 
-  // On Android edge-to-edge (SDK 58 / Android 15+), <Modal> may not shrink when the keyboard opens.
+  // On Android edge-to-edge (SDK 58 / Android 15+), the modal may not shrink when the keyboard opens.
   const androidUnresized =
     Platform.OS === 'android' &&
     keyboardShown &&
@@ -138,6 +145,7 @@ function BottomSheet({
       onRequestClose={handleClose}
       testID={testID || 'bottom-sheet-modal'}
     >
+      <KeyboardLiftContext.Provider value>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         onLayout={(e) => {
@@ -209,7 +217,7 @@ function BottomSheet({
               style={hasFixedSnap ? { flex: 1 } : { flexGrow: 0, flexShrink: 1 }}
               extraScrollHeight={48}
               contentContainerStyle={[
-                { paddingHorizontal: 16, paddingTop: 16, paddingBottom: Math.max(insets.bottom + 24, 48), flexGrow: 1 },
+                { paddingHorizontal: 16, paddingTop: 16, paddingBottom: bottomInset + 24, flexGrow: 1 },
                 contentContainerStyle,
               ]}
               showsVerticalScrollIndicator={true}
@@ -218,7 +226,9 @@ function BottomSheet({
               nestedScrollEnabled={true}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-              automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+              // The sheet already rides above the keyboard (KeyboardAvoidingView), so a keyboard
+              // inset here would reserve the same space twice.
+              automaticallyAdjustKeyboardInsets={false}
             >
               {children}
             </KeyboardAwareScrollView>
@@ -233,13 +243,14 @@ function BottomSheet({
           {footer && (
             <View
               className="border-t border-border bg-popover px-4 pt-3"
-              style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+              style={{ paddingBottom: Math.max(bottomInset, 16) }}
             >
               {footer}
             </View>
           )}
         </View>
       </KeyboardAvoidingView>
+      </KeyboardLiftContext.Provider>
     </Modal>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { countPendingWalkIns } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useRouter } from '@/src/utils/safeRouter';
@@ -87,7 +88,7 @@ export default function AdminCommunityPassesScreen() {
     }
   }, [pagination, fetchPassesList]);
 
-  const pendingWalkInCount = walkIns?.pendingList?.length || 0;
+  const pendingWalkInCount = countPendingWalkIns(walkIns?.pendingList);
 
   const renderHeader = () => (
     <EnterView index={0} className="gap-3 mb-1">

@@ -129,20 +129,20 @@ export const StaffPhotoPicker: React.FC<StaffPhotoPickerProps> = ({
         </Text>
 
         <View className="mt-2 flex-row flex-wrap items-center justify-center gap-x-5 gap-y-1">
-          <Pressable onPress={openCamera} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[32px] flex-row items-center gap-1 active:opacity-70">
+          <Pressable onPress={openCamera} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[2rem] flex-row items-center gap-1 active:opacity-70">
             <Icon as={Camera} size={14} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
               {previewUri ? t('retake_photo', 'Retake') : t('take_photo', 'Take photo')}
             </Text>
           </Pressable>
-          <Pressable onPress={chooseExisting} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[32px] flex-row items-center gap-1 active:opacity-70">
+          <Pressable onPress={chooseExisting} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[2rem] flex-row items-center gap-1 active:opacity-70">
             <Icon as={ImageIcon} size={14} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
               {Platform.OS === 'web' ? t('upload_file', 'Upload') : t('choose_from_gallery', 'Gallery')}
             </Text>
           </Pressable>
           {photo ? (
-            <Pressable onPress={() => onChange(null)} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[32px] flex-row items-center gap-1 active:opacity-70">
+            <Pressable onPress={() => onChange(null)} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[2rem] flex-row items-center gap-1 active:opacity-70">
               <Icon as={Trash2} size={14} className="text-danger" />
               <Text className="text-xs font-bold text-danger">{t('remove', 'Remove')}</Text>
             </Pressable>
@@ -182,20 +182,20 @@ export const StaffPhotoPicker: React.FC<StaffPhotoPickerProps> = ({
           {t('staff_photo_hint', 'Helps the gate guard recognise this person. JPEG, PNG or WebP, up to 2 MB.')}
         </Text>
         <View className="mt-2 flex-row flex-wrap items-center gap-x-4 gap-y-1">
-          <Pressable onPress={openCamera} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[32px] flex-row items-center gap-1 active:opacity-70">
+          <Pressable onPress={openCamera} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[2rem] flex-row items-center gap-1 active:opacity-70">
             <Icon as={Camera} size={14} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
               {previewUri ? t('retake_photo', 'Retake') : t('take_photo', 'Take photo')}
             </Text>
           </Pressable>
-          <Pressable onPress={chooseExisting} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[32px] flex-row items-center gap-1 active:opacity-70">
+          <Pressable onPress={chooseExisting} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[2rem] flex-row items-center gap-1 active:opacity-70">
             <Icon as={ImageIcon} size={14} className="text-primary" />
             <Text className="text-xs font-bold text-primary-ink">
               {Platform.OS === 'web' ? t('upload_file', 'Upload file') : t('choose_from_gallery', 'Gallery')}
             </Text>
           </Pressable>
           {photo ? (
-            <Pressable onPress={() => onChange(null)} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[32px] flex-row items-center gap-1 active:opacity-70">
+            <Pressable onPress={() => onChange(null)} disabled={disabled} accessibilityRole="button" hitSlop={12} className="min-h-[2rem] flex-row items-center gap-1 active:opacity-70">
               <Icon as={Trash2} size={14} className="text-danger" />
               <Text className="text-xs font-bold text-danger">{t('remove', 'Remove')}</Text>
             </Pressable>

@@ -10,7 +10,7 @@ import { FeatureItem } from '../../src/features/dashboard/dashboardService';
 import { ALL_AVAILABLE_FEATURES } from '../../src/features/dashboard/dashboardCatalog';
 import { isFeatureAllowedForUser, getDefaultQuickActionsForUser } from '../../src/utils/rbac';
 import { useTranslation } from '../../src/utils/i18n';
-import { useAuth } from '../../src/features/auth/hooks/useAuth';
+import { useSelector } from 'react-redux';
 
 interface QuickActionsGridProps {
   activeFeatureIds?: string[];
@@ -30,7 +30,7 @@ export const QuickActionsGrid: React.FC<QuickActionsGridProps> = ({
   onTilePress,
   columns = DEFAULT_COLUMNS,
 }) => {
-  const { user } = useAuth();
+  const user = useSelector((state: any) => state.auth?.user ?? null);
   const { t, tFeatureName, tFeatureSubtitle, translateText, language } = useTranslation();
 
   // Permitted features for the user's role (up to 7 cards, plus View More).

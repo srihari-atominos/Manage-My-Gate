@@ -138,7 +138,11 @@ export function CommunityEngagementDashboardScreen() {
         <ResponsiveContainer size="reading" className="gap-4 pt-4">
           {/* Notice Board & Polls High-Resolution Feature Banner */}
           <EnterView index={0}>
-            <NoticeBoardBannerCard showQuickPills={false} className="mb-0" />
+            <NoticeBoardBannerCard
+              showQuickPills={false}
+              className="mb-0"
+              onExplorePress={() => router.navigate('/(resident)/notices/active-board' as any)}
+            />
           </EnterView>
 
           {/* 1. 4 KPI Metrics Grid (2x2) */}

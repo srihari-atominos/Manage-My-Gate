@@ -1,5 +1,6 @@
 import { KPICard, type KPICardProps } from './KPICard';
 import { Skeleton } from './Skeleton';
+import { useResponsive } from '../../lib/theme/responsive';
 import { cn } from '../../lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
@@ -39,13 +40,17 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
     {
       cards = [],
       loading = false,
-      layout = 'scroll',
+      layout: requestedLayout = 'scroll',
       className,
       contentContainerClassName,
       skeletonCount = 3,
     },
     ref
   ) => {
+    const { isTablet } = useResponsive();
+    // Tablets have room to share the full row between the cards.
+    const layout = isTablet && Platform.OS !== 'web' ? 'grid' : requestedLayout;
+
     if (loading) {
       if (layout === 'grid') {
         return (
@@ -53,8 +58,8 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
             className={cn('w-full flex-row flex-wrap gap-3 px-4', className)}
           >
             {Array.from({ length: skeletonCount }).map((_, index) => (
-              <View key={index} className="min-w-[140px] flex-1">
-                <Skeleton variant="kpi" className="h-[124px] w-full rounded-2xl" />
+              <View key={index} className="min-w-[8.75rem] flex-1">
+                <Skeleton variant="kpi" className="h-[7.75rem] w-full rounded-2xl" />
               </View>
             ))}
           </View>
@@ -78,7 +83,7 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
           className={cn(kpiRowVariants({ layout }), className)}
         >
           {Array.from({ length: skeletonCount }).map((_, index) => (
-            <Skeleton key={index} variant="kpi" className="h-[124px] w-[150px] rounded-2xl" />
+            <Skeleton key={index} variant="kpi" className="h-[7.75rem] w-[9.375rem] rounded-2xl" />
           ))}
         </ScrollView>
       );
@@ -90,7 +95,7 @@ const KPIRow = React.forwardRef<React.ComponentRef<typeof ScrollView>, KPIRowPro
           className={cn('w-full flex-row flex-wrap gap-3 px-4', className)}
         >
           {cards.map((card, index) => (
-            <View key={index} className="min-w-[140px] flex-1">
+            <View key={index} className="min-w-[8.75rem] flex-1">
               <KPICard
                 key={index}
                 variant={card.variant || 'default'}

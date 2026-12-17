@@ -20,8 +20,8 @@ export const DEFAULT_VOICE_ID = 'jarvis_male';
 export const VOICE_PRESETS: VoicePreset[] = [
   {
     id: 'jarvis_male',
-    name: 'J.A.R.V.I.S. (British Male)',
-    shortName: 'J.A.R.V.I.S.',
+    name: 'Atlas (British Male)',
+    shortName: 'Atlas',
     gender: 'male',
     tone: 'Sophisticated & Deliberate',
     description: 'Polished British baritone, deliberate pacing, unflappable and composed.',
@@ -35,8 +35,8 @@ export const VOICE_PRESETS: VoicePreset[] = [
   },
   {
     id: 'friday_female',
-    name: 'F.R.I.D.A.Y. (British Female)',
-    shortName: 'F.R.I.D.A.Y.',
+    name: 'Aria (British Female)',
+    shortName: 'Aria',
     gender: 'female',
     tone: 'Poised & Crisp',
     description: 'Articulate British female, measured delivery, precise and attentive.',

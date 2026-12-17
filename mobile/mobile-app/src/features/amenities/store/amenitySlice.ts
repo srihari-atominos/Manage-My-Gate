@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import amenityApi, { FetchAmenitiesParams } from '../services/amenityService';
+import amenityManagementService from '../services/amenityManagementService';
+import { deleteMaintenanceTask } from '../services/amenityService';
 
 export interface AmenitySlot {
   _id?: string;
@@ -358,7 +360,6 @@ export const scheduleMaintenanceThunk = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      const amenityManagementService = (await import('../services/amenityManagementService')).default;
       const response = await amenityManagementService.scheduleMaintenance({
         facilityId: payload.facilityId,
         resourceId: payload.resourceId,
@@ -382,7 +383,6 @@ export const fetchMaintenanceListThunk = createAsyncThunk(
   'amenities/fetchMaintenanceList',
   async (params: { facilityId?: string; status?: string; page?: number; limit?: number } | void, { rejectWithValue }) => {
     try {
-      const amenityManagementService = (await import('../services/amenityManagementService')).default;
       const response = await amenityManagementService.listMaintenanceBlocks(params || {});
       const resData: any = response?.data || response;
       const list = resData?.records || resData?.docs || (Array.isArray(resData) ? resData : []);
@@ -400,7 +400,6 @@ export const cancelMaintenanceTaskThunk = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      const amenityManagementService = (await import('../services/amenityManagementService')).default;
       const response = await amenityManagementService.updateMaintenanceStatus(blockId, 'CANCELLED');
       return { blockId, response: response?.data || response };
     } catch (error: any) {
@@ -418,7 +417,6 @@ export const deleteMaintenanceTaskThunk = createAsyncThunk(
     const id = payload.blockId || payload.maintenanceId;
     if (!id) return rejectWithValue('Missing blockId');
     try {
-      const amenityManagementService = (await import('../services/amenityManagementService')).default;
       try {
         const response = await amenityManagementService.deleteMaintenanceBlock(id);
         return { blockId: id, maintenanceId: id, response: response?.data || response };
@@ -429,8 +427,7 @@ export const deleteMaintenanceTaskThunk = createAsyncThunk(
     } catch (v2Error: any) {
       if (payload.amenityId && payload.maintenanceId) {
         try {
-          const amenityService = await import('../services/amenityService');
-          const response = await amenityService.deleteMaintenanceTask(payload.amenityId, payload.maintenanceId);
+          const response = await deleteMaintenanceTask(payload.amenityId, payload.maintenanceId);
           return { blockId: id, maintenanceId: id, response: response?.data || response };
         } catch (v1Error: any) {
           return rejectWithValue(v1Error?.response?.data?.message || v1Error.message || 'Failed to cancel maintenance task');

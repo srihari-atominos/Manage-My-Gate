@@ -16,7 +16,7 @@ import { PortalHost } from '@rn-primitives/portal';
 import { Stack, useSegments, useGlobalSearchParams, useRootNavigationState, usePathname } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { StatusBar } from 'expo-status-bar';
-import { useColorScheme } from 'nativewind';
+import { useColorScheme, colorScheme as nwColorScheme } from 'nativewind';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { store } from '@/src/store/store';
 import { View, I18nManager, Linking, Platform } from 'react-native';
@@ -77,6 +77,8 @@ import { ForceUpdateGate } from '@/components/feedback/ForceUpdateGate';
 import { AppLoader } from '@/components/ui/AppLoader';
 import { NetworkRecoveryProvider } from '@/src/features/network/NetworkRecoveryProvider';
 import { BottomNavScrollProvider } from '@/components/navigation/BottomNavScrollContext';
+import { GlobalBottomNav, GlobalBottomNavProvider } from '@/components/navigation/GlobalBottomNav';
+import { VoiceAssistantModal } from '@/src/features/voiceAssistant';
 import { installLocalizedAlertTranslation } from '@/src/utils/alertUtils';
 import { configureCrashReporter, installGlobalCrashHandler, reportCrash } from '@/src/services/crashReporter';
 import { getApiBaseUrl } from '@/src/services/apiClient';
@@ -87,6 +89,12 @@ import { brand, palette } from '@/lib/theme/tokens';
 installLocalizedAlertTranslation();
 configureCrashReporter(getApiBaseUrl);
 installGlobalCrashHandler();
+
+// Default theme is light (white): start light before the saved preference loads,
+// so a phone in system dark mode does not flash the dark theme first.
+try {
+  nwColorScheme.set('light');
+} catch {}
 
 // Prevent splash screen from auto-hiding before asset loading is complete
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -335,12 +343,17 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
       <View
         style={{
           flex: 1,
+          minHeight: 0,
           width: '100%',
           maxWidth: isAuthRoute ? undefined : tabletContentMaxWidth,
           alignSelf: 'center',
         }}
       >
         <Stack screenOptions={{ headerShown: false, freezeOnBlur: true }} />
+        {/* One shared bottom bar for every screen that asks for it. */}
+        <GlobalBottomNav />
+        {/* One AI assistant for the whole app, so the AI button opens it instantly from any page. */}
+        <VoiceAssistantModal />
       </View>
       <AuthRouteGuard />
       <ForceUpdateGate />
@@ -461,14 +474,16 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className={colorScheme === 'dark' ? 'dark flex-1 bg-background' : 'flex-1 bg-background'}>
+      <GestureHandlerRootView style={{ flex: 1, minHeight: 0 }}>
+        <View className={colorScheme === 'dark' ? 'dark flex-1 min-h-0 bg-background' : 'flex-1 min-h-0 bg-background'}>
           <Provider store={store}>
             <I18nProvider>
               <NetworkRecoveryProvider>
                 <BottomSheetModalProvider>
                   <BottomNavScrollProvider>
-                    <RootNavigationContent colorScheme={colorScheme} />
+                    <GlobalBottomNavProvider>
+                      <RootNavigationContent colorScheme={colorScheme} />
+                    </GlobalBottomNavProvider>
                   </BottomNavScrollProvider>
                 </BottomSheetModalProvider>
               </NetworkRecoveryProvider>

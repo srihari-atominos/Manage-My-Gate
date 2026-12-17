@@ -48,7 +48,7 @@ export function WaitlistSection({ fullSlots, joined, busyStartUtc, message, onJo
                 <Text numberOfLines={1} className="text-xs font-bold text-foreground">
                   {slot.label}
                 </Text>
-                <Text variant="muted" className="text-[11px]">
+                <Text variant="muted" className="text-[0.6875rem]">
                   {entry
                     ? entry.position
                       ? t('amenity_waitlist_position', "You're #{n} in line", { n: entry.position })

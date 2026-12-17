@@ -273,7 +273,7 @@ export const AttachmentPicker = React.forwardRef<React.ComponentRef<typeof View>
           <Pressable
             onPress={handleAddPress}
             className={cn(
-              'min-h-[52px] flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-input bg-card p-3 active:bg-muted',
+              'min-h-[3.25rem] flex-row items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-input bg-card p-3 active:bg-muted',
               Platform.select({ web: 'cursor-pointer select-none transition-colors' })
             )}
             accessibilityRole="button"

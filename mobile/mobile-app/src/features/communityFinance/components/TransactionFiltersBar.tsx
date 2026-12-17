@@ -94,7 +94,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
     Boolean(filters.search && filters.search.trim().length > 0);
 
   const chipClass = (isSelected: boolean) =>
-    `min-h-[36px] items-center justify-center rounded-full border px-4 active:opacity-80 ${
+    `min-h-[2.25rem] items-center justify-center rounded-full border px-4 active:opacity-80 ${
       isSelected ? 'border-primary bg-primary' : 'border-border bg-card'
     }`;
   const chipTextClass = (isSelected: boolean) =>
@@ -111,7 +111,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
             accessibilityLabel={"Search description, voucher, reference..."}
             value={localSearch}
             onChangeText={handleSearchChange}
-            placeholder="Search description, voucher, reference..."
+            placeholder="Try: plumber, April, above 5000"
             placeholderTextColor={colors.subtle}
             className="flex-1 py-0 font-sans text-sm text-foreground"
             autoCorrect={false}
@@ -131,10 +131,10 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
         </View>
         {smartChips.length > 0 && (
           <View className="mt-2 flex-row flex-wrap items-center gap-1.5" accessibilityLabel="How your search was understood">
-            <Text className="text-[10px] text-muted-foreground">Showing:</Text>
+            <Text className="text-[0.625rem] text-muted-foreground">Showing:</Text>
             {smartChips.map((chip) => (
               <View key={chip} className="rounded-full bg-primary/10 px-2.5 py-1">
-                <Text className="text-[10px] font-semibold text-primary">{chip}</Text>
+                <Text className="text-[0.625rem] font-semibold text-primary">{chip}</Text>
               </View>
             ))}
           </View>
@@ -198,7 +198,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`Filter by period ${period}`}
-              className={`${chipClass(isSelected)} min-h-[44px] justify-center active:opacity-70`}>
+              className={`${chipClass(isSelected)} min-h-[2.75rem] justify-center active:opacity-70`}>
               <Text className={chipTextClass(isSelected)}>{period}</Text>
             </Pressable>
           );
@@ -223,7 +223,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`Filter by domain ${d.label}`}
-              className={`${chipClass(isSelected)} min-h-[44px] justify-center active:opacity-70`}>
+              className={`${chipClass(isSelected)} min-h-[2.75rem] justify-center active:opacity-70`}>
               <Text className={chipTextClass(isSelected)}>{d.label}</Text>
             </Pressable>
           );
@@ -242,7 +242,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`Filter by status ${s.label}`}
-              className={`${chipClass(isSelected)} min-h-[44px] justify-center active:opacity-70`}>
+              className={`${chipClass(isSelected)} min-h-[2.75rem] justify-center active:opacity-70`}>
               <Text className={chipTextClass(isSelected)}>{s.label}</Text>
             </Pressable>
           );
@@ -256,7 +256,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
               onPress={onClearFilters}
               hitSlop={chipHitSlop}
               accessibilityRole="button"
-              className="min-h-[36px] flex-row items-center rounded-full bg-danger-soft px-4 active:opacity-80">
+              className="min-h-[2.25rem] flex-row items-center rounded-full bg-danger-soft px-4 active:opacity-80">
               <Icon as={RotateCcw} size={14} className="me-1 text-danger" />
               <Text className="text-xs font-bold text-danger">Reset</Text>
             </Pressable>

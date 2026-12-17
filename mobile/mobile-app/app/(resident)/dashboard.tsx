@@ -8,9 +8,10 @@ import MobileHeader from '@/components/navigation/MobileHeader';
 import RoleBasedGreeting from '@/components/dashboard/RoleBasedGreeting';
 import HeroBanner from '@/components/dashboard/HeroBanner';
 import QuickActionsGrid from '@/components/dashboard/QuickActionsGrid';
+import CommunityUpdates from '@/components/dashboard/CommunityUpdates';
 import CustomiseSheetModal from '@/components/dashboard/CustomiseSheetModal';
 import DashboardBackground from '@/components/dashboard/DashboardBackground';
-import BottomNavigationBar from '@/components/navigation/BottomNavigationBar';
+import { useBottomNavClaim } from '@/components/navigation/GlobalBottomNav';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import { ALL_AVAILABLE_FEATURES } from '@/src/features/dashboard/dashboardCatalog';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
@@ -20,12 +21,14 @@ import { useResponsive } from '@/lib/theme/responsive';
 import { sizes } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/useTheme';
 
+import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 export default function DashboardScreen() {
   const { width: windowWidth, gutter, isTablet, isLandscape } = useResponsive();
   const router = useRouter();
   const [customiseOpen, setCustomiseOpen] = React.useState(false);
   const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
+  useBottomNavClaim(true);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [headerHeight, setHeaderHeight] = React.useState(0);
@@ -166,25 +169,26 @@ export default function DashboardScreen() {
   );
 
   return (
-    <View className="flex-1 bg-background relative">
+    <View className="flex-1 min-h-0 bg-background relative">
       <Stack.Screen options={{ headerShown: false }} />
 
       {/* Calm canvas shared with the rest of the app */}
       <DashboardBackground />
 
-      {/* Fixed top header — always pinned, never scrolls away */}
-      <View
+      {/* Top header: slides away while scrolling down, back on scroll up. The status-bar strip stays. */}
+      <CollapsibleHeader
+        collapsedHeight={Math.max(insets.top, 16) + 4}
         onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 30, backgroundColor: colors.background }}>
         <MobileHeader transparent />
-      </View>
+      </CollapsibleHeader>
 
       {/* Main dashboard content */}
       <ScrollView
         ref={scrollViewRef}
         onScroll={scrollHandlerProps.onScroll}
         scrollEventThrottle={16}
-        className="flex-1"
+        className="flex-1 min-h-0"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -196,6 +200,7 @@ export default function DashboardScreen() {
         }}
       >
         {isSplitLayout ? (
+          <View className="w-full gap-section">
           <View className="w-full flex-row items-start" style={{ gap: splitGap }}>
             <View className="min-w-0 flex-1 gap-section">
               <EnterView index={0}>{greeting}</EnterView>
@@ -206,6 +211,8 @@ export default function DashboardScreen() {
             <EnterView index={2} className="min-w-0 flex-1">
               {quickActions}
             </EnterView>
+          </View>
+            <EnterView index={3}><CommunityUpdates /></EnterView>
           </View>
         ) : (
           <View className="w-full gap-section">
@@ -219,12 +226,12 @@ export default function DashboardScreen() {
 
             {/* Quick actions */}
             <EnterView index={2}>{quickActions}</EnterView>
+
+            {isTablet ? <EnterView index={3}><CommunityUpdates /></EnterView> : null}
           </View>
         )}
       </ScrollView>
 
-      {/* Bottom navigation (minimises on scroll) */}
-      <BottomNavigationBar />
 
       {/* Customise Dashboard Slide-Up Sheet Modal */}
       <CustomiseSheetModal

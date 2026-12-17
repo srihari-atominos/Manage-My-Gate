@@ -157,7 +157,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
                 disabled={disabled || loading}
                 activeOpacity={0.7}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 px-3 rounded-lg bg-card border border-border/60"
+                className="min-h-[2.25rem] flex-row items-center gap-2 px-3 rounded-lg bg-card border border-border/60"
                 accessibilityRole="button"
                 accessibilityLabel="Retake Photo"
               >
@@ -170,7 +170,7 @@ export const VisitorPhotoCapture: React.FC<VisitorPhotoCaptureProps> = ({
                 disabled={disabled || loading}
                 activeOpacity={0.7}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 px-3 rounded-lg bg-danger-soft border border-danger/20"
+                className="min-h-[2.25rem] flex-row items-center gap-2 px-3 rounded-lg bg-danger-soft border border-danger/20"
                 accessibilityRole="button"
                 accessibilityLabel="Remove Photo"
               >

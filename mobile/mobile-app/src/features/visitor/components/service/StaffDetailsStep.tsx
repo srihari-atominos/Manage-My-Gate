@@ -9,6 +9,7 @@ import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface StaffDetailsData {
   staffName: string;
   phone: string;
@@ -71,7 +72,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
     : undefined;
 
   return (
-    <KeyboardAwareScrollView extraScrollHeight={70}
+    <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -89,6 +90,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
       <View className="bg-card border border-border/60 rounded-2xl p-4 gap-4 shadow-xs">
         <Input
           label="Staff / Worker Name"
+          required
           placeholder="e.g. Sunita Devi, Ramesh Plumber"
           leftIcon={<User size={18} className="text-muted-foreground" />}
           value={data.staffName}
@@ -161,7 +163,7 @@ export const StaffDetailsStep: React.FC<StaffDetailsStepProps> = ({
                   onPress={() => onChange({ ...data, idProofType: type })}
                   className={`px-3 py-2 rounded-xl border ${
                     isSelected ? 'bg-primary border-primary' : 'bg-background border-border'
-                  } min-h-[44px] justify-center`}
+                  } min-h-[2.75rem] justify-center`}
                 >
                   <Text
                     className={`text-xs font-bold ${

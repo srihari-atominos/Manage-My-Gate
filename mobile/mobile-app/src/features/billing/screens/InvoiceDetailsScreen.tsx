@@ -51,6 +51,7 @@ import { generateInvoiceHtml, exportInvoiceHtmlDocument } from '../utils/invoice
 import { getImageUrl } from '@/src/utils/imageUrl';
 import { useTranslation } from '@/src/utils/i18n';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const getMethodMeta = (method?: string) => {
   const m = (method || 'BANK_TRANSFER').toUpperCase();
   switch (m) {
@@ -386,7 +387,7 @@ export function InvoiceDetailsScreen() {
             <SkeletonLoader count={3} />
           </View>
         ) : (
-          <ScrollView
+          <ScrollView {...screenScrollProps}
             className="flex-1 pt-2"
             contentContainerStyle={{
               paddingBottom: !isPaid && !isCancelled && !isPendingVerification && remainingDue > 0 ? 96 + Math.max(insets.bottom, 16) : 40,
@@ -680,7 +681,7 @@ export function InvoiceDetailsScreen() {
             <Button
               variant="default"
               size="lg"
-              className="w-full max-w-[520px] self-center"
+              className="w-full max-w-[520px] native:tablet:max-w-full self-center"
               rightIcon={ChevronRight}
               onPress={() => setShowCheckout(true)}
               accessibilityRole="button"

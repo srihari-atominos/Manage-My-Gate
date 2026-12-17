@@ -43,8 +43,8 @@ describe('ScreenShell Component', () => {
     jest.clearAllMocks();
   });
 
-  it('renders unified Title and Subtitle with responsive alignment', async () => {
-    const { getByText } = await render(
+  it('renders a compact single-line bold title and keeps the subtitle for screen readers only', async () => {
+    const { getByText, queryByText, getByLabelText } = await render(
       <ScreenShell
         title="Notifications"
         subtitle="All alerts and logs"
@@ -57,12 +57,13 @@ describe('ScreenShell Component', () => {
     );
 
     const titleEl = getByText('Notifications');
-    const subtitleEl = getByText('All alerts and logs');
-
-    expect(titleEl).toBeTruthy();
-    expect(subtitleEl).toBeTruthy();
     expect(titleEl.props.className).toContain('text-xl');
-    expect(subtitleEl.props.className).toContain('text-muted-foreground');
+    expect(titleEl.props.className).toContain('font-extrabold');
+    expect(titleEl.props.numberOfLines).toBe(1);
+    // Headers show only the feature name; the description is not displayed…
+    expect(queryByText('All alerts and logs')).toBeNull();
+    // …but is still announced with the title.
+    expect(getByLabelText(/All alerts and logs/)).toBeTruthy();
   });
 
   it('renders back button and triggers navigation on press', async () => {

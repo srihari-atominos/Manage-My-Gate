@@ -1,4 +1,5 @@
 import { openSupportMail, useSupportEmail } from '@/src/services/supportContact';
+import { PressableScale } from '@/lib/theme/motion';
 import React, { useState } from 'react';
 import { View, ScrollView, Modal, Pressable, Alert, Platform, BackHandler, Switch } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +31,7 @@ import { useTranslation, LANGUAGE_OPTIONS } from '@/src/utils/i18n';
 import { VillaSwitchModal } from '@/components/navigation/VillaSwitchModal';
 import { OrgSwitchModal } from '@/components/navigation/OrgSwitchModal';
 import { RoleSwitchModal } from '@/components/navigation/RoleSwitchModal';
-import { BottomNavigationBar } from '@/components/navigation/BottomNavigationBar';
+import { useBottomNavClaim } from '@/components/navigation/GlobalBottomNav';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 import {
   Bell,
@@ -51,12 +52,14 @@ import { getImageUrl } from '@/src/utils/imageUrl';
 import { brand, EnterView, useTheme } from '@/lib/theme';
 import { StatusBar } from 'expo-status-bar';
 
+import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 export default function SettingsScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const { scrollHandlerProps } = useBottomNavScroll();
+  useBottomNavClaim(true);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -318,17 +321,18 @@ export default function SettingsScreen() {
       {/* Light status-bar content only while this screen is focused; it stays mounted underneath others. */}
       {isFocused ? <StatusBar style={isDark ? 'light' : 'dark'} /> : null}
       {/* 1. Header: Back (left), Title (center), Help (right) */}
-      <View
+      <CollapsibleHeader
+        collapsedHeight={Math.max(insets.top, Platform.OS === 'android' ? 28 : 20)}
         style={{ paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 20) }}
         className="bg-background"
       >
-        <View className="min-h-[48px] flex-row items-center justify-between px-4 pb-4">
+        <View className="min-h-[3rem] flex-row items-center gap-3 px-4 pb-3">
           <Pressable
             onPress={() => {
               if (router.canGoBack()) router.back();
               else router.replace('/(resident)/dashboard' as any);
             }}
-            className="h-11 w-11 items-center justify-center rounded-full bg-muted active:bg-muted"
+            className="h-10 w-10 items-center justify-center rounded-full bg-muted active:opacity-70"
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel={t('back', 'Back')}
@@ -336,27 +340,28 @@ export default function SettingsScreen() {
             <Icon as={ChevronLeft} size={20} className="text-foreground" />
           </Pressable>
 
-          <View className="flex-1 min-w-0 items-center">
-            <Text accessibilityRole="header" numberOfLines={1} className="text-xl font-bold tracking-tight text-foreground">
+          <View className="flex-1 min-w-0">
+            <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} className="text-xl font-extrabold tracking-tight text-foreground">
               {t('settings', 'Settings')}
             </Text>
           </View>
 
-          <Pressable
-            onPress={handleOpenSupport}
-            className="h-11 w-11 items-center justify-center rounded-full bg-muted active:bg-muted"
-            hitSlop={12}
+          <PressableScale
+            onPress={() => router.navigate('/(resident)/settings/features-guide' as any)}
+            scaleTo={0.92}
+            className="h-10 items-center justify-center rounded-full border border-foreground bg-muted px-4"
+            hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={t('support_help', 'Help & Support')}
+            accessibilityLabel={t('features_guide_a11y', 'Guide: what each feature does')}
           >
-            <Icon as={HelpCircle} size={20} className="text-foreground" />
-          </Pressable>
+            <Text className="text-sm font-bold text-foreground">{t('features_guide', 'Guide')}</Text>
+          </PressableScale>
         </View>
-      </View>
+      </CollapsibleHeader>
 
       <ScrollView
         className="flex-1 bg-background"
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: Math.max(insets.bottom, 16) + 80 }}
+        contentContainerStyle={{ paddingTop: 0, paddingBottom: Math.max(insets.bottom, 16) + 80 }}
         showsVerticalScrollIndicator={false}
         {...scrollHandlerProps}
       >
@@ -398,13 +403,13 @@ export default function SettingsScreen() {
 
         <EnterView index={3}>
           {/* Group A: General Settings & Preferences */}
-          <SettingsCard title={t('general_settings_group', 'General Settings & Preferences')}>
+          <SettingsCard title={t('preferences', 'Preferences')}>
             <ThemeToggleSwitch
               themeMode={themeMode}
               onSelectMode={setThemeMode}
               t={t}
             />
-            <View className="mx-4 h-px bg-border" />
+            <View className="ms-[64px] h-px bg-border/50" />
             <LanguageSelector
               currentLanguage={currentLanguageLabel}
               onPress={() => setLanguageModalOpen(true)}
@@ -416,8 +421,21 @@ export default function SettingsScreen() {
                 icon={Bell}
                 value={preferences.gateAlerts}
                 onValueChange={(val) => updatePreference('gateAlerts', val)}
-                isLastItem={true}
+                isLastItem={!canUseSos || Platform.OS === 'web'}
               />
+              {canUseSos && Platform.OS !== 'web' ? (
+                <SettingToggleRow
+                  label={t('shake_to_sos', 'Shake to SOS')}
+                  description={t('shake_to_sos_desc', 'Shake your phone hard to open the SOS countdown. You can cancel before it sends.')}
+                  icon={Siren}
+                  value={shakeSosEnabled}
+                  onValueChange={(val) => {
+                    setShakeSosEnabledState(val);
+                    setShakeSosEnabled(val);
+                  }}
+                  isLastItem={true}
+                />
+              ) : null}
             </View>
           </SettingsCard>
         </EnterView>
@@ -537,7 +555,7 @@ export default function SettingsScreen() {
                       }}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
-                      className={`min-h-[52px] flex-row items-center justify-between rounded-xl border px-4 py-3 ${
+                      className={`min-h-[3.25rem] flex-row items-center justify-between rounded-xl border px-4 py-3 ${
                         isSelected
                           ? 'border-primary bg-primary/10'
                           : 'border-border bg-card active:bg-muted'
@@ -607,7 +625,6 @@ export default function SettingsScreen() {
         onDecline={() => setAiConsentModalVisible(false)}
       />
 
-      <BottomNavigationBar />
     </View>
   );
 }

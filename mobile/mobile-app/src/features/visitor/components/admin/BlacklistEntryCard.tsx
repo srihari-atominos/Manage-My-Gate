@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { formatRelativeTime } from '@/components/ui/ListCard';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -7,6 +7,7 @@ import { IconButton } from '@/components/common/IconButton';
 import { ShieldAlert, Trash2 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { useTheme } from '@/lib/theme';
+import { getImageUrl } from '@/src/utils/imageUrl';
 
 export interface BlacklistEntry {
   _id: string;
@@ -42,9 +43,18 @@ export function BlacklistEntryCard({
   return (
     <View className="gap-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       <View className="flex-row items-center gap-3">
-        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-soft">
-          <ShieldAlert size={20} color={colors.danger} />
-        </View>
+        {entry.photoUrl ? (
+          <Image
+            source={{ uri: getImageUrl(entry.photoUrl) }}
+            className="h-11 w-11 shrink-0 rounded-full bg-muted"
+            resizeMode="cover"
+            accessibilityLabel={entry.visitorName}
+          />
+        ) : (
+          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-soft">
+            <ShieldAlert size={20} color={colors.danger} />
+          </View>
+        )}
         <View className="min-w-0 flex-1">
           <Text numberOfLines={1} className="text-sm font-bold text-foreground">
             {translateText(entry.visitorName)}

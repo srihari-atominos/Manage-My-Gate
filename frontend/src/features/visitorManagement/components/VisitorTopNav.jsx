@@ -2,6 +2,7 @@ import React from 'react'
 import { useSelector } from 'react-redux'
 import { Gauge, QrCode, ScrollText, Settings, ShieldCheck, Users } from 'lucide-react'
 import FeatureTabs from '../../../components/common/FeatureTabs'
+import { getAllowedAdminVisitorTabs } from '../utils/visitorAdminTabs.js'
 
 export const VisitorTopNav = ({ activeTab, onTabChange }) => {
   const user = useSelector((state) => state.auth.user)
@@ -23,6 +24,8 @@ export const VisitorTopNav = ({ activeTab, onTabChange }) => {
       { name: 'Visitor Logs', id: 'logs', icon: ScrollText },
       { name: 'Blacklist Settings', id: 'blacklist', icon: Settings },
     ]
+    const allowed = getAllowedAdminVisitorTabs(user)
+    navItems = navItems.filter((item) => allowed.includes(item.id))
   } else if (context === 'Guard') {
     navItems = [
       { name: 'Invite visitor', id: 'invite', icon: Users },

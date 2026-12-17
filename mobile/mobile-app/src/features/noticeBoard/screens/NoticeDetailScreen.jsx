@@ -186,7 +186,7 @@ function NoticeDetailContent() {
 
   return (
     <View className="flex-1 bg-background">
-      <ScrollContainer contentContainerStyle={{ paddingBottom: 125 }}>
+      <ScrollContainer contentContainerStyle={{ paddingBottom: 190 }}>
         <ResponsiveContainer size="reading" className="py-4">
           {/* 1. Header Badges: Priority, Pinned, Category, Status */}
           <EnterView index={0}>

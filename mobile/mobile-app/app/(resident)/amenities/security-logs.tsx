@@ -18,20 +18,27 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
 export default function AmenitySecurityLogsScreen() {
+  // Access check only. Every other hook lives in AmenitySecurityLogsScreenContent, so a permission change while the
+  // screen is open swaps components instead of changing the hook order (which crashes React).
   const { user } = useAuth();
-
-  // Guard: Users without security guard / log permissions are redirected
   const hasLogsAccess =
     isFeatureAllowedForUser({ id: 'amenities_security_logs', permission: 'amenities:security_logs' }, user) ||
     isFeatureAllowedForUser({ id: 'amenities_dashboard', permission: 'amenities:dashboard' }, user) ||
     isFeatureAllowedForUser({ id: 'amenities_master', permission: 'amenities:amenities' }, user);
-
   if (user && !hasLogsAccess) {
     if (isFeatureAllowedForUser({ id: 'amenities_discover', permission: 'amenities:discover' }, user)) {
       return <Redirect href="/(resident)/amenities/discover" />;
     }
     return <Redirect href="/(resident)/dashboard" />;
   }
+  return <AmenitySecurityLogsScreenContent />;
+}
+
+function AmenitySecurityLogsScreenContent() {
+  const { user } = useAuth();
+
+  // Guard: Users without security guard / log permissions are redirected
+
   const {
     logs,
     dashboard,

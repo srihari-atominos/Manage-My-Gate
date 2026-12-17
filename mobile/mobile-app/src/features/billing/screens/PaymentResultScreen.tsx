@@ -20,6 +20,7 @@ import { InvoiceStatus, Invoice } from '../types';
 import { generateInvoiceHtml, exportInvoiceHtmlDocument } from '../utils/invoicePdfUtility';
 import { useTranslation } from '@/src/utils/i18n';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export function PaymentResultScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -215,7 +216,7 @@ export function PaymentResultScreen() {
     >
       <View className="flex-1 bg-background justify-between">
         {/* Scrollable Receipt Body with pb-32 Bottom Clearance */}
-        <ScrollView className="flex-1" contentContainerClassName="p-4 gap-4 pb-8 w-full max-w-[752px] self-center">
+        <ScrollView {...screenScrollProps} className="flex-1" contentContainerClassName="p-4 gap-4 pb-8 w-full max-w-[752px] native:tablet:max-w-full self-center">
           {/* Domain Hero Outcome Card */}
           <EnterView index={0} variant="pop">
           <PaymentResultHeroCard
@@ -253,7 +254,7 @@ export function PaymentResultScreen() {
         </ScrollView>
 
         {/* Sticky Bottom Completion CTAs */}
-        <View className="border-t border-border bg-card"><View className="gap-3 px-4 pt-3 pb-6 w-full max-w-[552px] self-center">
+        <View className="border-t border-border bg-card"><View className="gap-3 px-4 pt-3 pb-6 w-full max-w-[552px] native:tablet:max-w-full self-center">
           {isChecking ? (
             <Button
               variant="default"

@@ -66,7 +66,7 @@ export function useCommunityEngagementDashboard() {
 
       if (activePollsRes.status === 'fulfilled' && activePollsRes.value?.data) {
         const pollsData = activePollsRes.value.data?.data || activePollsRes.value.data;
-        activePolls = pollsData?.pagination?.total ?? (Array.isArray(pollsData?.polls) ? pollsData.polls.length : 0);
+        activePolls = pollsData?.totalCount ?? pollsData?.pagination?.total ?? (Array.isArray(pollsData?.polls) ? pollsData.polls.length : 0);
       }
 
       setKpis({

@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { View, ScrollView, Switch, Platform } from 'react-native';
+import { View, Switch, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { brand, useTheme } from '@/lib/theme';
@@ -15,7 +15,9 @@ import {
   AlertCircle,
   Calendar,
 } from 'lucide-react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface NoticeConfigStepProps {
   allowComments: boolean;
   allowReactions: boolean;
@@ -64,12 +66,11 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
   );
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
       <ResponsiveContainer size="form" className="gap-5 py-4">
@@ -236,7 +237,7 @@ export const NoticeConfigStep: React.FC<NoticeConfigStepProps> = ({
           />
         </View>
       </ResponsiveContainer>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

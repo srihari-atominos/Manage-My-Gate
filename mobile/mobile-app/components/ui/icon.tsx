@@ -3,6 +3,7 @@ import { cn } from '../../lib/utils';
 import type { LucideIcon, LucideProps } from 'lucide-react-native';
 import { cssInterop } from 'nativewind';
 import * as React from 'react';
+import { uiScale } from '../../src/utils/uiScale';
 
 type IconProps = LucideProps & {
   as: LucideIcon;
@@ -46,15 +47,16 @@ cssInterop(IconImpl, {
  * @param {...LucideProps} ...props - Additional Lucide icon props passed to the "as" icon.
  */
 function Icon({ as: IconComponent, className, size = 14, ...props }: IconProps) {
+  // Read context before any early return so the hook order never changes between renders.
+  const textClass = React.useContext(TextClassContext);
   if (!IconComponent || (typeof IconComponent !== 'function' && typeof IconComponent !== 'object')) {
     return null;
   }
-  const textClass = React.useContext(TextClassContext);
   return (
     <IconImpl
       as={IconComponent}
       className={cn('text-foreground', className, textClass)}
-      size={size}
+      size={Number(size) * uiScale}
       {...props}
     />
   );

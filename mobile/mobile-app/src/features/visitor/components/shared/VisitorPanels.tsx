@@ -115,14 +115,14 @@ export function VisitorStatTile({ label, value, iconName, tone = 'primary', capt
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value}`}
         testID={testID}
-        className="min-h-[124px] rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
+        className="min-h-[7.75rem] rounded-2xl bg-card border border-border/60 p-4 shadow-xs"
       >
         {body}
       </PressableScale>
     );
   }
   return (
-    <View testID={testID} className="min-h-[124px] rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
+    <View testID={testID} className="min-h-[7.75rem] rounded-2xl bg-card border border-border/60 p-4 shadow-xs">
       {body}
     </View>
   );
@@ -176,7 +176,7 @@ function VisitorIconTile({ item }: { item: VisitorIconAction }) {
       <View className={cn('h-14 w-14 items-center justify-center rounded-full', TONE_BG[tone])}>
         <IconComp size={24} color={color} />
         {item.badge ? (
-          <View className="absolute -end-1 -top-1 min-w-[20px] items-center rounded-full bg-destructive px-2 py-0.5">
+          <View className="absolute -end-1 -top-1 min-w-[1.25rem] items-center rounded-full bg-destructive px-2 py-0.5">
             <Text className="text-micro font-bold text-destructive-foreground">{item.badge}</Text>
           </View>
         ) : null}

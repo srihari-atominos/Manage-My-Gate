@@ -33,6 +33,7 @@ import {
 import apiClient from '@/src/services/apiClient';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface PublicVisitorPassData {
   _id?: string;
   code?: string;
@@ -269,7 +270,7 @@ export function PublicVisitorPassScreen() {
             <SkeletonLoader count={3} />
           </View>
         ) : passData ? (
-          <KeyboardAwareScrollView extraScrollHeight={70}
+          <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={70}
             className="flex-1 px-4 pt-2"
             contentContainerClassName="gap-4 pb-28"
             refreshControl={
@@ -326,7 +327,7 @@ export function PublicVisitorPassScreen() {
                   accessibilityRole="button"
                   onPress={handleCopyCode}
                   activeOpacity={0.7}
-                  className="flex-row items-center gap-2 bg-card px-3 py-2 rounded-full border border-border mt-1 min-h-[44px]"
+                  className="flex-row items-center gap-2 bg-card px-3 py-2 rounded-full border border-border mt-1 min-h-[2.75rem]"
                 >
                   <Icon
                     as={copied ? Check : Copy}

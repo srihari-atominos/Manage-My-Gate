@@ -24,6 +24,7 @@ import {
 } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ServiceStaffCategoryStepProps {
   staffData: StaffDetailsData;
   onStaffChange: (data: StaffDetailsData) => void;
@@ -55,7 +56,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
   const { t } = useTranslation();
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-48 gap-4" contentContainerStyle={formContentStyle}
@@ -147,7 +148,7 @@ export const ServiceStaffCategoryStep: React.FC<ServiceStaffCategoryStepProps> =
                 accessibilityState={{ selected: isSelected }}
                 key={type.id}
                 onPress={() => onSelectCategory(type.id)}
-                className={`min-h-[44px] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
+                className={`min-h-[2.75rem] px-4 py-2 rounded-xl border flex-row items-center gap-2 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'

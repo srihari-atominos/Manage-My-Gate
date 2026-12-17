@@ -130,8 +130,18 @@ export const VillaFormModal: React.FC<VillaFormModalProps> = ({
   const isEditing = Boolean(editingVilla);
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={isEditing ? 'Edit Unit Details' : 'Create New Unit'}>
-      <View className="gap-4 py-2 pb-6">
+    <BottomSheet
+      visible={visible}
+      onClose={onClose}
+      title={isEditing ? 'Edit Unit Details' : 'Create New Unit'}
+      // Pinned below the form so it stays visible above the keyboard.
+      footer={
+        <Button variant="default" onPress={handleSubmit} loading={loading} disabled={loading} className="w-full">
+          {isEditing ? 'Save Changes' : 'Create Unit'}
+        </Button>
+      }
+    >
+      <View className="gap-3.5 py-2 pb-6">
         {generalError && (
           <View accessibilityRole="alert" className="mb-2 rounded-xl border border-danger/20 bg-danger-soft p-3">
             <Text className="text-xs font-semibold text-danger">{generalError}</Text>

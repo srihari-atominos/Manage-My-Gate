@@ -32,6 +32,7 @@ import { WaitlistSection } from './WaitlistSection';
 import { WalletTopUpModal } from '../WalletTopUpModal';
 import { RazorpayCheckoutModal } from '../../../billing/components/RazorpayCheckoutModal';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface AmenityBookingWizardProps {
   facility: AmenityFacility;
   /** Day to start on (YYYY-MM-DD); defaults to today. */
@@ -118,7 +119,7 @@ export function AmenityBookingWizard({ facility, initialDate, initialSlot, initi
       )}
 
       {/* Main Scrollable Step Canvas */}
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 px-4 pt-3"
         contentContainerStyle={{ paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"

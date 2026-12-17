@@ -338,7 +338,7 @@ export function ResidentMyDuesScreen() {
                           onPress={() => handleViewInvoiceDetails(invoiceId)}
                           accessibilityRole="button"
                           accessibilityLabel={`View Liability Details for invoice ${invNo}`}
-                          className="active:opacity-75 min-h-[44px] justify-center"
+                          className="active:opacity-75 min-h-[2.75rem] justify-center"
                         >
                           <Text className="text-2xs font-medium text-muted-foreground">{t('remaining_liability', 'Remaining Liability')}</Text>
                           <Text className="text-lg font-bold tracking-tight text-foreground mt-0.5">

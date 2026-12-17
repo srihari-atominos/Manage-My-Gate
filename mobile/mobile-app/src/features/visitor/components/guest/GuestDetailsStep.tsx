@@ -8,6 +8,7 @@ import { PhoneInput } from '@/components/forms/PhoneInput';
 import { ContactPickerButton } from '@/components/forms/ContactPickerButton';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GuestDetailsData {
   visitorName: string;
   phone: string;
@@ -34,7 +35,7 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
   };
 
   return (
-    <KeyboardAwareScrollView extraScrollHeight={70}
+    <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -53,6 +54,7 @@ export const GuestDetailsStep: React.FC<GuestDetailsStepProps> = ({
         {/* Full Name */}
         <Input
           label="Visitor Full Name"
+          required
           placeholder="e.g. Ramesh Chandra"
           leftIcon={<User size={18} className="text-muted-foreground" />}
           value={data.visitorName}

@@ -10,13 +10,17 @@ class FaceServiceClient {
     return (process.env.FACE_SERVICE_URL || 'http://face-service:8000').replace(/\/+$/, '');
   }
 
-  async extractEmbedding(imageBuffer, filename = 'face.jpg', requestId = '') {
+  /**
+   * @param {{ liveness?: boolean }} [options] liveness: also run the anti-spoofing check (gate scans).
+   */
+  async extractEmbedding(imageBuffer, filename = 'face.jpg', requestId = '', options = {}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
 
     try {
       const form = new FormData();
       form.append('photo', new Blob([imageBuffer], { type: 'image/jpeg' }), filename);
+      if (options.liveness) form.append('liveness', '1');
 
       const headers = {};
       if (process.env.FACE_SERVICE_SECRET) {

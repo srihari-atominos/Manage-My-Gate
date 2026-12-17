@@ -44,7 +44,7 @@ export const DatePicker = ({
         accessibilityRole="button"
         accessibilityLabel={label ? `${label}, ${displayValue}` : displayValue}
         className={cn(
-          'min-h-[52px] flex-row items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 active:bg-muted',
+          'min-h-[3.25rem] flex-row items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 active:bg-muted',
           Boolean(error) && 'border-danger'
         )}
         onPress={() => setModalVisible(true)}

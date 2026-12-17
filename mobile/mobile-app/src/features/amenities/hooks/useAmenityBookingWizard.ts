@@ -242,7 +242,8 @@ export function useAmenityBookingWizard(
         });
         const slots: ApiDailySlot[] = (res?.data as any)?.slots || (res as any)?.slots || [];
         setAvailableDailySlots(slots);
-        const initialSlot = options.initialSlot;
+        setFullDailySlots(((res?.data as any)?.fullSlots || (res as any)?.fullSlots || []) as ApiDailySlot[]);
+        const initialSlot = options.initialSlot?.trim();
         const matchingSlot = initialSlot
           ? slots.find(
               (s) =>

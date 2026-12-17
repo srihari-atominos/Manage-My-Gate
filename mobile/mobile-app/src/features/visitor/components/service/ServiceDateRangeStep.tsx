@@ -7,6 +7,7 @@ import { DatePicker } from '@/components/common/DatePicker';
 import { Calendar, AlertCircle } from 'lucide-react-native';
 import { toLocalDateKey } from '../../utils/localDate';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ServiceDateRangeData {
   startDate: string;
   endDate: string;
@@ -51,7 +52,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -84,7 +85,7 @@ export const ServiceDateRangeStep: React.FC<ServiceDateRangeStepProps> = ({
               accessibilityRole="button"
               key={preset.label}
               onPress={() => applyDurationPreset(preset.months)}
-              className="flex-1 py-2 bg-primary/10 border border-primary/20 rounded-xl items-center justify-center min-h-[44px]"
+              className="flex-1 py-2 bg-primary/10 border border-primary/20 rounded-xl items-center justify-center min-h-[2.75rem]"
             >
               <Text className="text-xs font-bold text-primary-ink">{preset.label}</Text>
             </PressableScale>

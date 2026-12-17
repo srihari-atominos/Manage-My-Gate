@@ -1,3 +1,4 @@
+import { splitRequiredLabel } from './requiredLabel';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   View,
@@ -185,10 +186,10 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       {Boolean(label) && (
         <View className="mb-2 flex-row items-center justify-between gap-2">
           <Text className={cn('min-w-0 flex-1 text-xs font-semibold text-foreground', labelClassName)}>
-            {label}
-            {required && !label?.includes('*') && (
+            {splitRequiredLabel(label, required).text}
+            {splitRequiredLabel(label, required).isRequired ? (
               <Text className="text-xs font-semibold text-danger"> *</Text>
-            )}
+            ) : null}
           </Text>
           {showCount && currentLength > 0 && (
             <View className="flex-row items-center gap-1">
@@ -212,7 +213,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
       <View
         style={wrapperStyle}
         className={cn(
-          'min-h-[52px] flex-row items-center rounded-2xl border px-4',
+          'min-h-[3.25rem] flex-row items-center rounded-2xl border px-4',
           isNavy
             ? 'border-white/20 bg-navy'
             : isGlass
@@ -264,7 +265,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
             <RNTextInput
               editable={editable}
               className={cn(
-                'min-h-[44px] min-w-0 flex-1 self-stretch py-3 text-sm outline-none focus:outline-none focus-visible:outline-none',
+                'min-h-[2.75rem] min-w-0 flex-1 self-stretch py-3 text-sm outline-none focus:outline-none focus-visible:outline-none',
                 isNavy ? 'text-navy-foreground' : 'text-foreground',
                 !hasFontFamily && 'font-medium',
                 !editable && 'opacity-80',
@@ -377,7 +378,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
             </TouchableOpacity>
           </View>
 
-          <View className="mx-5 mb-3 min-h-[48px] flex-row items-center gap-3 rounded-full bg-muted px-4">
+          <View className="mx-5 mb-3 min-h-[3rem] flex-row items-center gap-3 rounded-full bg-muted px-4">
             <Search size={20} color={colors.mutedForeground} />
             <RNTextInput
               accessibilityLabel={translateText('Search country or code...')}
@@ -404,7 +405,7 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
                 <TouchableOpacity
                   onPress={() => handleCountrySelect(item)}
                   className={cn(
-                    'mb-1 min-h-[56px] flex-row items-center justify-between rounded-2xl px-4 py-3',
+                    'mb-1 min-h-[3.5rem] flex-row items-center justify-between rounded-2xl px-4 py-3',
                     isSelected ? 'bg-primary/10' : ''
                   )}
                   accessibilityRole="button"

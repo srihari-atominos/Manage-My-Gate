@@ -23,11 +23,9 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
 export default function AdminAmenityCalendarScreen() {
-  const router = useRouter();
+  // Access check only. Every other hook lives in AdminAmenityCalendarScreenContent, so a permission change while the
+  // screen is open swaps components instead of changing the hook order (which crashes React).
   const { user } = useAuth();
-  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-
-  // Guard: Non-admin users or users without amenity permissions are redirected
   if (user && !isFeatureAllowedForUser({ id: 'amenities_admin_calendar', permission: 'amenities:admin_calander' }, user)) {
     if (isFeatureAllowedForUser({ id: 'amenities_discover', permission: 'amenities:discover' }, user)) {
       return <Redirect href="/(resident)/amenities/discover" />;
@@ -37,6 +35,15 @@ export default function AdminAmenityCalendarScreen() {
     }
     return <Redirect href="/(resident)/dashboard" />;
   }
+  return <AdminAmenityCalendarScreenContent />;
+}
+
+function AdminAmenityCalendarScreenContent() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+
+  // Guard: Non-admin users or users without amenity permissions are redirected
 
   const {
     adminBookings,
@@ -271,6 +278,7 @@ export default function AdminAmenityCalendarScreen() {
         <PaginatedList<{ date: string; formattedDate: string; bookings: AmenityBooking[] }>
           data={groupedReservationsByDate}
           renderItem={renderDateGroup}
+              numColumns={1}
           pagination={
             pagination || {
               currentPage: 1,

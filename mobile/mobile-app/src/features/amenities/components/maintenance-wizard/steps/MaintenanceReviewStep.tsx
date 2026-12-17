@@ -5,6 +5,7 @@ import { ToggleSwitch } from '@/components/forms/ToggleSwitch';
 import { Amenity } from '../../../store/amenitySlice';
 import { Building2, Calendar, Clock, Wrench, Users, ShieldAlert, CheckCircle2 } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface MaintenanceReviewStepProps {
   facility?: Amenity;
   title: string;
@@ -58,7 +59,7 @@ export const MaintenanceReviewStep: React.FC<MaintenanceReviewStepProps> = ({
       : 'Weekly';
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
+    <ScrollView {...screenScrollProps} className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Review Summary Card */}
       <View className="rounded-3xl bg-card border border-border/60 p-4 shadow-sm gap-4">
         <View className="flex-row items-center gap-2 pb-2 border-b border-border/50">

@@ -470,7 +470,7 @@ export default function CreateEditNoticeScreen() {
                             onPress={() => onChange(option.value)}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
+                            className={`min-h-[2.25rem] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -515,7 +515,7 @@ export default function CreateEditNoticeScreen() {
                             }}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
+                            className={`min-h-[2.25rem] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >
@@ -582,7 +582,7 @@ export default function CreateEditNoticeScreen() {
                               onPress={() => onChange(tab.value)}
                               activeOpacity={0.8}
                               hitSlop={{ top: 4, bottom: 4 }}
-                              className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${
+                              className={`min-h-[2.25rem] flex-row items-center rounded-full border px-4 ${
                                 isSelected
                                   ? 'bg-primary border-primary'
                                   : 'bg-card border-border'
@@ -671,11 +671,11 @@ export default function CreateEditNoticeScreen() {
             {/* Helpful description banner */}
             <View className="rounded-xl bg-primary/10 p-3">
               <Text className="text-xs font-medium text-foreground">
-                {watchTargetType === 'ALL' && '📢 Broadcast to all community residents, owners, staff, and guards.'}
-                {watchTargetType === 'STAFF_ONLY' && '🛡️ Only staff, technicians, and security guards will see this notice.'}
-                {watchTargetType === 'OWNERS_ONLY' && '🏠 Only villa & property owners will see this notice.'}
-                {watchTargetType === 'SPECIFIC_RESIDENT' && '👤 Confidential notice visible only to the selected member and admins.'}
-                {watchTargetType === 'SPECIFIC_ROLE' && '🎯 Targeted notice visible only to members assigned to the chosen role.'}
+                {watchTargetType === 'ALL' && 'Broadcast to all community residents, owners, staff, and guards.'}
+                {watchTargetType === 'STAFF_ONLY' && 'Only staff, technicians, and security guards will see this notice.'}
+                {watchTargetType === 'OWNERS_ONLY' && 'Only villa & property owners will see this notice.'}
+                {watchTargetType === 'SPECIFIC_RESIDENT' && 'Confidential notice visible only to the selected member and admins.'}
+                {watchTargetType === 'SPECIFIC_ROLE' && 'Targeted notice visible only to members assigned to the chosen role.'}
               </Text>
             </View>
           </View>
@@ -718,7 +718,7 @@ export default function CreateEditNoticeScreen() {
                             onPress={() => onChange(option.value)}
                             activeOpacity={0.8}
                             hitSlop={{ top: 4, bottom: 4 }}
-                            className={`min-h-[36px] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
+                            className={`min-h-[2.25rem] flex-row items-center rounded-full border px-4 ${statusStyle.containerClass}`}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isSelected }}
                           >

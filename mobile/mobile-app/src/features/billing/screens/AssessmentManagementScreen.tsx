@@ -44,6 +44,7 @@ import { useTheme } from '@/lib/theme/useTheme';
 import { EnterView } from '@/lib/theme/motion';
 import { useResponsive } from '@/lib/theme/responsive';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 function extractPeriodFromTitle(title?: string, billingCycle?: string): string | null {
   if (!title) return null;
   const t = title.toLowerCase();
@@ -448,7 +449,7 @@ export function AssessmentManagementScreen() {
             </View>
 
             {/* ── SCROLLABLE CARDS AREA ────────────────────────────────────────── */}
-            <ScrollView
+            <ScrollView {...screenScrollProps}
               className="flex-1 bg-background"
               contentContainerStyle={{
                 paddingTop: 12,
@@ -609,7 +610,7 @@ export function AssessmentManagementScreen() {
             {/* Assessment Rule Details */}
             <View className="gap-2 rounded-xl bg-muted p-3">
               <Text className="text-xs font-bold text-foreground">
-                📊 Rule: {selectedAssessment?.name}
+                Rule: {selectedAssessment?.name}
               </Text>
               <Text className="text-xs font-medium text-muted-foreground">
                 This action will calculate and generate maintenance invoices for all targeted
@@ -633,7 +634,7 @@ export function AssessmentManagementScreen() {
                     }
                     activeOpacity={0.7}
                     hitSlop={{ top: 6, bottom: 6 }}
-                    className="min-h-[36px] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
+                    className="min-h-[2.25rem] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
                     accessibilityRole="button"
                     accessibilityLabel="Previous billing period">
                     <Icon as={ChevronLeft} size={14} className="text-foreground" />
@@ -648,7 +649,7 @@ export function AssessmentManagementScreen() {
                     }
                     activeOpacity={0.7}
                     hitSlop={{ top: 6, bottom: 6 }}
-                    className="min-h-[36px] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
+                    className="min-h-[2.25rem] flex-row items-center gap-1 rounded-full border border-border bg-card px-3 active:bg-muted"
                     accessibilityRole="button"
                     accessibilityLabel="Next billing period">
                     <Text className="text-xs font-semibold text-foreground">Next</Text>

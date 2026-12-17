@@ -28,6 +28,7 @@ import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { ShieldCheck, Plus } from 'lucide-react-native';
 import { useResponsive, EnterView, enter, sizes } from '@/lib/theme';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function VisitorDashboardScreen() {
   const router = useRouter();
   const [inviteSheetOpen, setInviteSheetOpen] = useState(false);
@@ -160,7 +161,7 @@ export default function VisitorDashboardScreen() {
         />
       }
     >
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
         contentContainerClassName="py-4 gap-4"
         contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: sizes.bottomNavClearance + 32 }}
@@ -202,6 +203,8 @@ export default function VisitorDashboardScreen() {
                 icon={ShieldCheck}
                 title={t('no_recent_visitor_activity', 'No Active Visitor Passes')}
                 description={t('no_recent_visitor_sub', 'Create a new pass to pre-approve visitor entry at the gate.')}
+                actionLabel={t('create_visitor_pass', 'Create a pass')}
+                onAction={() => setInviteSheetOpen(true)}
               />
             ) : (
               <View className={isTablet ? 'flex-row flex-wrap gap-3' : 'gap-3'}>

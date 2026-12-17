@@ -23,17 +23,17 @@ import { PressableScale } from '../../lib/theme/motion';
 import { Icon } from './icon';
 import { Skeleton } from './Skeleton';
 import { ProgressLoader } from '../feedback/ProgressLoader';
-import { KeyboardAwareScrollView } from '../layout/KeyboardAwareScrollView';
+import { KeyboardAwareScrollView, KeyboardLiftContext } from '../layout/KeyboardAwareScrollView';
 import { cn } from '../../lib/utils';
 import { lazyComponent } from '../../src/utils/lazyComponent';
-import { BottomNavigationBar } from '../navigation/BottomNavigationBar';
+import { useBottomNavClaim } from '../navigation/GlobalBottomNav';
 import { useBottomNavScroll, YOUTUBE_PHYSICS } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
 import { AppBackground } from './AppBackground';
 import { useTabletLayout } from '../../src/hooks/useTabletLayout';
 import { enter } from '../../lib/theme/motion';
 import { useTheme } from '../../lib/theme/useTheme';
-import { useSharedValue } from 'react-native-reanimated';
+import { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 /** Focus state that also works when the shell is rendered outside a navigator (tests, previews). */
 function useSafeIsFocused(): boolean {
@@ -82,7 +82,7 @@ export interface ScreenShellProps {
   showBottomNav?: boolean;       // Render bottom navigation bar
   hideBottomNav?: boolean;       // Explicitly hide bottom navigation bar
   hideHeader?: boolean;          // Explicitly hide top navigation bar (for wizard flows with custom headers)
-  collapsibleHeader?: boolean;   // Kept for API compatibility; the navy header band stays fixed
+  collapsibleHeader?: boolean;   // Hide the header title row while scrolling down, show it on scroll up (default: true)
   lightHeader?: boolean;         // White header band with dark ink instead of the navy band (default: true)
   showIconWithBackButton?: boolean; // Show icon badge even when back button is active (default: false)
   showGlobalNavButton?: boolean; // Force show compass navigation button even with headerRight (default: false)
@@ -168,6 +168,9 @@ export function ScreenShell({
     !isAuthScreen &&
     !isSubFlowOrCreationScreen;
 
+  // The bar itself is shared and lives at the app root; this screen only says whether it wants it.
+  useBottomNavClaim(shouldShowBottomNav);
+
   const [showGlobalNavModal, setShowGlobalNavModal] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [showVillaModal, setShowVillaModal] = useState(false);
@@ -244,11 +247,30 @@ export function ScreenShell({
 
   const showHeader = !hideHeader;
   const isFocused = useSafeIsFocused();
+
+  // Scroll down hides the title row (same signal that tucks the bottom bar away); scroll up shows it.
+  // The status-bar inset stays, so content never slides under the clock.
+  const canCollapseHeader = showHeader && collapsibleHeader;
+  const headerCollapse = useSharedValue(0);
+  const titleBlockHeight = useSharedValue(0);
+  React.useEffect(() => {
+    headerCollapse.value = withTiming(canCollapseHeader && isCompact ? 1 : 0, {
+      duration: isCompact ? 200 : 180,
+      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+    });
+  }, [canCollapseHeader, isCompact, headerCollapse]);
+  const titleBlockStyle = useAnimatedStyle(() => {
+    if (titleBlockHeight.value <= 0) return {};
+    return {
+      height: titleBlockHeight.value * (1 - headerCollapse.value),
+      opacity: 1 - headerCollapse.value,
+    };
+  });
+  const sheetOffsetStyle = useAnimatedStyle(() => ({ marginTop: -SHEET_OVERLAP * (1 - headerCollapse.value) }));
   const ink = lightHeader ? 'text-foreground' : 'text-navy-foreground';
-  const subInk = lightHeader ? 'text-muted-foreground' : 'text-navy-foreground/70';
 
   return (
-    <View className={cn('flex-1 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
+    <View className={cn('flex-1 min-h-0 relative', showHeader && !lightHeader ? 'bg-navy' : 'bg-background', className)}>
       {/* The header is a navy band, so status-bar content is light while this screen is focused.
           Screens kept mounted underneath must not hold the status bar style. */}
       {showHeader && isFocused ? <StatusBar style={lightHeader && !isDark ? 'dark' : 'light'} /> : null}
@@ -274,14 +296,20 @@ export function ScreenShell({
             </Svg>
           </View> : null}
 
+          <Animated.View style={[{ overflow: 'hidden' }, titleBlockStyle]}>
           <Animated.View
             entering={enter.fade(0)}
             className="px-screen tablet:px-6 pt-1"
             style={{ paddingBottom: SHEET_OVERLAP + 14 }}
+            onLayout={(e) => {
+              // Only the fully shown size is the real height; ignore in-between sizes while it animates.
+              if (headerCollapse.value > 0) return;
+              titleBlockHeight.value = e.nativeEvent.layout.height;
+            }}
           >
             <View className="max-w-4xl mx-auto w-full gap-1" style={fullWidthStyle}>
               {/* Main Action & Title Row: Back button, Icon, Title and Action slot perfectly aligned */}
-              <View className="flex-row items-center justify-between gap-2 min-h-[44px]">
+              <View className="h-11 flex-row items-center justify-between gap-2">
                 <View className="flex-row items-center flex-1 min-w-0 me-1">
                   {showBackButton && (
                     <PressableScale
@@ -310,23 +338,18 @@ export function ScreenShell({
                     onPress={handleHeaderPress}
                     className="flex-1 justify-center active:opacity-80 min-w-0"
                     accessibilityHint="Double tap header title to switch active Role or Villa Unit"
+                    accessibilityLabel={subtitle ? `${translateText(title)}. ${translateText(subtitle)}` : translateText(title)}
                   >
+                    {/* Compact one-line title; long names shrink to fit instead of wrapping. */}
                     <Text
-                      numberOfLines={headerRight ? 2 : 1}
+                      numberOfLines={1}
                       adjustsFontSizeToFit
-                      minimumFontScale={0.75}
-                      className={cn(ink, 'text-xl tablet:text-2xl font-bold tracking-tight leading-tight')}
+                      minimumFontScale={0.7}
+                      className={cn(ink, 'text-xl tablet:text-2xl font-extrabold tracking-tight')}
                     >
                       {translateText(title)}
                     </Text>
-                    {subtitle ? (
-                      <Text
-                        numberOfLines={1}
-                        className={cn('text-xs tablet:text-sm font-medium leading-snug mt-0.5', subInk)}
-                      >
-                        {translateText(subtitle)}
-                      </Text>
-                    ) : null}
+                    {/* Headers show only the feature name; `subtitle` is kept for accessibility. */}
                   </Pressable>
                 </View>
 
@@ -335,8 +358,9 @@ export function ScreenShell({
                 {(headerRight || showGlobalNavButton) ? (
                   <View className="flex-row items-center gap-2 shrink-0">
                     {headerRight ? (
+                      // Fixed height: a taller action (e.g. "My Bookings") must not push the title down.
                       <View
-                        className="flex-row items-center rounded-full p-0.5"
+                        className="h-11 flex-row items-center overflow-hidden rounded-full px-0.5"
                         style={{
                           backgroundColor: isDark ? 'rgba(255,138,36,0.14)' : 'rgba(255,138,36,0.10)',
                           borderWidth: 1,
@@ -364,14 +388,15 @@ export function ScreenShell({
               </View>
             </View>
           </Animated.View>
+          </Animated.View>
         </View>
       )}
 
       {/* Content sheet: the canvas rises over the header band with rounded top corners. */}
       <Animated.View
         entering={showHeader ? enter.rise(1) : undefined}
-        className={cn('flex-1 bg-background', showHeader && 'z-30 overflow-hidden rounded-t-3xl')}
-        style={showHeader ? { marginTop: -SHEET_OVERLAP } : undefined}
+        className={cn('flex-1 min-h-0 bg-background', showHeader && 'z-30 overflow-hidden rounded-t-3xl')}
+        style={[{ flex: 1, minHeight: 0 }, showHeader ? sheetOffsetStyle : undefined]}
       >
       {/* Calm canvas wash shared with the rest of the app */}
       <AppBackground />
@@ -426,7 +451,8 @@ Time: ${new Date().toISOString()}`
         <KeyboardAwareScrollView 
           ref={scrollableRef}
           extraScrollHeight={48}
-          className="flex-1 bg-transparent"
+          className="flex-1 min-h-0 bg-transparent"
+          style={{ flex: 1, minHeight: 0 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -445,15 +471,18 @@ Time: ${new Date().toISOString()}`
           </View>
         </KeyboardAwareScrollView>
       ) : (
+        <KeyboardLiftContext.Provider value>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={0}
-          className="flex-1 bg-transparent"
+          className="flex-1 min-h-0 bg-transparent"
+          style={{ flex: 1, minHeight: 0 }}
         >
-          <View className="flex-1 bg-transparent max-w-4xl mx-auto w-full" style={fullWidthStyle}>
+          <View className="flex-1 min-h-0 bg-transparent max-w-4xl mx-auto w-full" style={fullWidthStyle}>
             {children}
           </View>
         </KeyboardAvoidingView>
+        </KeyboardLiftContext.Provider>
       )}
 
       </Animated.View>
@@ -484,8 +513,6 @@ Time: ${new Date().toISOString()}`
         />
       )}
 
-      {/* Down Bar Navigation */}
-      {shouldShowBottomNav && <BottomNavigationBar />}
     </View>
   );
 }

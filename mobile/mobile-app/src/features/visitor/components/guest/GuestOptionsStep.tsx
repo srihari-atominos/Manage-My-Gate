@@ -11,6 +11,7 @@ import { GuestPassOptionsData } from './GuestPassOptionsStep';
 import { Car, ShieldCheck, Repeat, User, Calendar, MessageSquare, Check } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GuestOptionsStepProps {
   details: GuestDetailsData;
   schedule: GuestScheduleData;
@@ -29,7 +30,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
   const entryMode = options.entryMode || 'SINGLE';
 
   return (
-    <KeyboardAwareScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       extraScrollHeight={Platform.OS === 'ios' ? 70 : 80}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 pb-48 gap-4" contentContainerStyle={formContentStyle}
@@ -101,7 +102,7 @@ export const GuestOptionsStep: React.FC<GuestOptionsStepProps> = ({
                     entryMode: mode.id as any,
                   })
                 }
-                className={`flex-1 min-h-[58px] p-3 rounded-xl border gap-1 ${
+                className={`flex-1 min-h-[3.625rem] p-3 rounded-xl border gap-1 ${
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-muted/30 border-border'

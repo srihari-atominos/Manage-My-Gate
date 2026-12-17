@@ -66,7 +66,7 @@ export function ScheduleDateNavigator({
       {/* Previous Date Chevron Button */}
       <Pressable
         onPress={() => handleStep(-1)}
-        className="p-2 rounded-full bg-muted/60 active:bg-muted min-h-[44px] min-w-[44px] justify-center items-center"
+        className="p-2 rounded-full bg-muted/60 active:bg-muted min-h-[2.75rem] min-w-[2.75rem] justify-center items-center"
         accessibilityRole="button"
         accessibilityLabel="Previous date"
       >
@@ -76,7 +76,7 @@ export function ScheduleDateNavigator({
       {/* Date Picker Trigger Pill */}
       <Pressable
         onPress={() => setIsPickerOpen(true)}
-        className="flex-row items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20 active:bg-primary/20 min-h-[44px]"
+        className="flex-row items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20 active:bg-primary/20 min-h-[2.75rem]"
         accessibilityRole="button"
         accessibilityLabel={`Selected date: ${formattedDisplay}. Tap to choose another date.`}
       >
@@ -98,7 +98,7 @@ export function ScheduleDateNavigator({
 
         <Pressable
           onPress={() => handleStep(1)}
-          className="p-2 rounded-full bg-muted/60 active:bg-muted min-h-[44px] min-w-[44px] justify-center items-center"
+          className="p-2 rounded-full bg-muted/60 active:bg-muted min-h-[2.75rem] min-w-[2.75rem] justify-center items-center"
           accessibilityRole="button"
           accessibilityLabel="Next date"
         >

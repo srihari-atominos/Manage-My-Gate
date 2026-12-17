@@ -1,9 +1,9 @@
 import React from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Home, User, Edit2, Search } from 'lucide-react-native';
+import { Home, User } from 'lucide-react-native';
 import { Icon } from '@/components/ui/icon';
-import { Button } from '@/components/ui/button';
 import { StatusBadge, StatusVariant } from '@/components/ui/StatusBadge';
 import { Villa } from '../store/villaSlice';
 import { useTranslation } from '@/src/utils/i18n';
@@ -61,6 +61,7 @@ export const VillaCard: React.FC<VillaCardProps> = ({
     ? rawUnit
     : `${t('unit_label', 'Unit')} ${rawUnit}`;
   const primaryResName = villa.primaryResident?.name || villa.primaryResident?.email;
+  const memberCount = Array.isArray(villa.residents) ? villa.residents.length : 0;
 
   return (
     <View className={`mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs ${className}`}>
@@ -87,6 +88,14 @@ export const VillaCard: React.FC<VillaCardProps> = ({
                 </Text>
               </View>
             </View>
+            {memberCount > 0 ? (
+              <View className="mt-1.5 flex-row items-center gap-1">
+                <Icon as={User} size={12} className="shrink-0 text-muted-foreground" />
+                <Text className="text-2xs font-semibold text-muted-foreground">
+                  {t('members', 'Members')}: {memberCount}
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
 
@@ -124,26 +133,10 @@ export const VillaCard: React.FC<VillaCardProps> = ({
 
       {/* Actions */}
       <View className="mt-3 flex-row items-center gap-2 border-t border-border/60 pt-3">
-        <Button
-          variant="secondary"
-          size="sm"
-          leftIcon={Search}
-          onPress={() => onPress(villa)}
-          className="flex-1"
-        >
-          {t('view_details', 'View Details')}
-        </Button>
+        <ActionButton label={t('view_details', 'View Details')} intent="neutral" fill onPress={() => onPress(villa)} />
 
         {onEdit ? (
-          <Button
-            variant="default"
-            size="sm"
-            leftIcon={Edit2}
-            onPress={() => onEdit(villa)}
-            className="flex-1"
-          >
-            {t('edit_unit', 'Edit Unit')}
-          </Button>
+          <ActionButton label={t('edit_unit', 'Edit Unit')} intent="primary" fill onPress={() => onEdit(villa)} />
         ) : null}
       </View>
     </View>

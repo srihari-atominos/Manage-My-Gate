@@ -1,11 +1,13 @@
 import React from 'react';
-import { View, TouchableOpacity, ScrollView } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Amenity } from '../../../store/amenitySlice';
 import { Wrench, Sparkles, ShieldAlert, CheckCircle, Hammer, Building2 } from 'lucide-react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface MaintenanceScopeStepProps {
   amenities: Amenity[];
   selectedAmenityId: string;
@@ -53,7 +55,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
   }));
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView {...screenScrollProps} className="flex-1" contentContainerClassName="gap-4 pb-6" keyboardShouldPersistTaps="handled">
       {/* Facility Selection */}
       <View className="gap-2">
         <Text className="text-xs font-bold text-foreground">
@@ -101,7 +103,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
                   isSelected
                     ? 'bg-primary/10 border-primary'
                     : 'bg-card border-border/60'
-                } min-h-[44px]`}
+                } min-h-[2.75rem]`}
               >
                 <IconComponent size={14} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                 <Text
@@ -150,7 +152,7 @@ export const MaintenanceScopeStep: React.FC<MaintenanceScopeStepProps> = ({
         numberOfLines={3}
         style={{ minHeight: 80 }}
       />
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

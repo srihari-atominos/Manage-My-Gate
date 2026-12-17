@@ -50,10 +50,6 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
   error = null,
   onRetry,
 }) => {
-  if (!amenity) return null;
-
-  const archetypeMeta = getArchetypeMeta(amenity.category || amenity.type);
-
   // In-sheet confirmation state for cancelling a maintenance window
   const [taskToCancel, setTaskToCancel] = React.useState<MaintenanceTask | null>(null);
 
@@ -65,6 +61,11 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
       return s !== 'CANCELLED' && s !== 'COMPLETED';
     });
   }, [activeTasks]);
+
+  // After the hooks: returning earlier would change the hook order when `amenity` arrives.
+  if (!amenity) return null;
+
+  const archetypeMeta = getArchetypeMeta(amenity.category || amenity.type);
 
   const hasMaintenance = taskList.length > 0;
   const isProgress = taskList.some(
@@ -167,7 +168,7 @@ export const FacilityMaintenanceDetailSheet: React.FC<FacilityMaintenanceDetailS
               accessibilityRole="button"
               onPress={() => onAddWindow(amenity._id)}
               activeOpacity={0.7}
-              className="flex-row items-center gap-1 px-3 py-1 rounded-lg bg-primary/10 border border-primary/20 min-h-[44px]"
+              className="flex-row items-center gap-1 px-3 py-1 rounded-lg bg-primary/10 border border-primary/20 min-h-[2.75rem]"
               accessibilityLabel="Add maintenance window"
             >
               <Plus size={13} className="text-primary" />

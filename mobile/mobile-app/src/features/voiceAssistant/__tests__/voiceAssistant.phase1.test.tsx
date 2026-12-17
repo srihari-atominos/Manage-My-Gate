@@ -351,12 +351,12 @@ describe('NAHOM Voice Agent — Phase 1 Lifecycle & Reliability Tests', () => {
         </Provider>
       );
 
-      const input = screen.getByPlaceholderText('Type a message or command...');
+      const input = screen.getByPlaceholderText('Message Nexa');
       expect(input).toBeTruthy();
 
       fireEvent.changeText(input, 'What are my dues?');
       await waitFor(() => {
-        const updatedInput = screen.getByPlaceholderText('Type a message or command...');
+        const updatedInput = screen.getByPlaceholderText('Message Nexa');
         expect(updatedInput.props.value).toBe('What are my dues?');
       });
     });

@@ -5,6 +5,7 @@ import { useRouter } from '@/src/utils/safeRouter';
 import { Megaphone, Vote, PlusCircle } from 'lucide-react-native';
 import { useTranslation } from '@/src/utils/i18n';
 import { useTheme } from '@/lib/theme';
+import { useResponsive } from '@/lib/theme/responsive';
 
 interface NoticeBoardBannerCardProps {
   showQuickPills?: boolean;
@@ -21,7 +22,8 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
-  const cardWidth = Math.min(windowWidth - 32, 560);
+  const { isTablet } = useResponsive();
+  const cardWidth = isTablet ? windowWidth - 64 : Math.min(windowWidth - 32, 560);
   const cardHeight = Math.round((cardWidth - 8) * (732 / 1600));
 
   const handlePress = () => {
@@ -37,6 +39,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
         onPress={handlePress}
         disabled={!onExplorePress}
         accessibilityRole="button"
+        accessibilityLabel={t('banner_notices_title', 'Notice Board & Polls')}
         style={{ width: cardWidth, alignSelf: 'center' }}
       >
         <View
@@ -63,7 +66,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
             accessibilityLabel="Resident Notices Feed"
           >
             <Megaphone size={16} color={colors.danger} />
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Notices</Text>
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>{t('notices', 'Notices')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/community-engagement' as any)}
@@ -72,7 +75,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
             accessibilityLabel="Live Polls & Votes"
           >
             <Vote size={16} color={colors.primary} />
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Polls</Text>
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>{t('polls', 'Polls')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => router.push('/(resident)/community-engagement/create' as any)}
@@ -81,7 +84,7 @@ export const NoticeBoardBannerCard: React.FC<NoticeBoardBannerCardProps> = ({
             accessibilityLabel="Publish Broadcast"
           >
             <PlusCircle size={16} color={colors.success} />
-            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>Broadcast</Text>
+            <Text className="text-xs font-bold text-foreground" numberOfLines={1}>{t('broadcast', 'Broadcast')}</Text>
           </TouchableOpacity>
         </View>
       )}

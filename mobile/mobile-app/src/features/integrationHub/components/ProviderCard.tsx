@@ -1,12 +1,12 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Plug, Check, Mail, Zap, Smartphone, MessageSquare, Send, Flame, CreditCard, Landmark, Bot, Mic } from 'lucide-react-native';
+import { Plug, Mail, Zap, Smartphone, MessageSquare, Send, Flame, CreditCard, Landmark, Bot, Mic, type LucideIcon } from 'lucide-react-native';
 import { ProviderCatalogItem } from '../services/integrationHubApi';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { PressableScale } from '@/lib/theme';
 
-const PROVIDER_ICON_MAP: Record<string, React.ComponentType<any>> = {
+const PROVIDER_ICON_MAP: Record<string, LucideIcon> = {
   smtp: Mail,
   mail: Mail,
   resend: Zap,
@@ -73,7 +73,15 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
           provider.id
         )}`}
       >
-        <Text className="text-2xl">{provider.icon || '🔌'}</Text>
+        <Icon
+          as={
+            PROVIDER_ICON_MAP[String(provider.id || '').toLowerCase()] ||
+            PROVIDER_ICON_MAP[String(provider.icon || '').toLowerCase()] ||
+            Plug
+          }
+          size={24}
+          className="text-foreground"
+        />
       </View>
 
       <Text className="text-center text-sm font-bold text-foreground" numberOfLines={1}>
@@ -105,19 +113,9 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
         }`}
       >
         {isMapped ? (
-          <>
-            <Icon as={Check} size={14} className="text-secondary-foreground" />
-            <Text className="text-xs font-bold text-secondary-foreground">
-              Configured
-            </Text>
-          </>
+          <Text className="text-xs font-bold text-secondary-foreground">Configured</Text>
         ) : (
-          <>
-            <Icon as={Plug} size={14} className="text-primary-foreground" />
-            <Text className="text-xs font-bold text-primary-foreground">
-              Connect
-            </Text>
-          </>
+          <Text className="text-xs font-bold text-primary-foreground">Connect</Text>
         )}
       </View>
     </PressableScale>

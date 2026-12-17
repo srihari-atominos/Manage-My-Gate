@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { Alert, ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSelector } from 'react-redux';
 import { useFocusEffect, useLocalSearchParams, usePathname } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
-import { Receipt, RotateCcw, Plus, CreditCard, ChevronRight, FileDown, FileSpreadsheet, FileText, X, CheckCircle2 } from 'lucide-react-native';
+import { Receipt, RotateCcw, ChevronRight, FileDown, FileSpreadsheet, FileText, X, CheckCircle2 } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useTheme } from '@/lib/theme/useTheme';
 import Animated from 'react-native-reanimated';
@@ -27,6 +28,7 @@ import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 import { useAppSocket } from '../../../hooks/useAppSocket';
 import { downloadCSVFile, downloadExcelFile, downloadPDFFile } from '@/src/utils/downloadHelper';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 const periodDisplayNames: Record<string, string> = {
   ALL_TIME: 'All Time',
@@ -42,6 +44,7 @@ const formatCurrency = (value: number | string | null | undefined) =>
 const readable = (value: unknown) => String(value || '').replace(/_/g, ' ');
 
 export default function ExpensesScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const router = useRouter();
   const { colors } = useTheme();
   const { isTablet } = useResponsive();
@@ -352,32 +355,21 @@ export default function ExpensesScreen() {
 
         {/* Action Buttons Row */}
         <View className="flex-row gap-3">
-          <View className="min-w-0 flex-1">
-            <Button
-              leftIcon={Plus}
-              onPress={() =>
-                router.push('/(resident)/admin/billing/expenses/record' as any)
-              }
-              className="w-full shadow-xs px-3"
-              textClassName="text-xs font-bold leading-tight"
-            >
-              Record Expense
-            </Button>
-          </View>
+          <ActionButton
+            label="Record Expense"
+            intent="primary"
+            size="md"
+            fill
+            onPress={() => router.push('/(resident)/admin/billing/expenses/record' as any)}
+          />
           {canPayOnline ? (
-            <View className="min-w-0 flex-1">
-              <Button
-                variant="outline"
-                leftIcon={CreditCard}
-                onPress={() =>
-                  router.push('/(resident)/admin/billing/expenses/pay-online' as any)
-                }
-                className="w-full px-3"
-                textClassName="text-xs font-bold leading-tight"
-              >
-                Pay Online
-              </Button>
-            </View>
+            <ActionButton
+              label="Pay Online"
+              intent="neutral"
+              size="md"
+              fill
+              onPress={() => router.push('/(resident)/admin/billing/expenses/pay-online' as any)}
+            />
           ) : null}
         </View>
 
@@ -412,7 +404,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear search ${search}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Search: "{search}"</Text>
                 <X size={13} className="text-primary-ink" />
@@ -424,7 +416,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear category ${category}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Category: {category}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -436,7 +428,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Clear type ${readable(expenseType)}`}
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">Type: {readable(expenseType)}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -453,7 +445,7 @@ export default function ExpensesScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Clear custom date filter"
                 hitSlop={6}
-                className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
+                className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-3 active:opacity-75"
               >
                 <Text className="text-2xs font-semibold text-primary-ink">{startDate} to {endDate}</Text>
                 <X size={13} className="text-primary-ink" />
@@ -529,6 +521,7 @@ export default function ExpensesScreen() {
       showBackButton
     >
       <FlatList
+          {...scrollHandlerProps}
         data={data}
         keyExtractor={(item: any) => String(item._id)}
         className="flex-1"
@@ -546,14 +539,11 @@ export default function ExpensesScreen() {
             description={
               totalActiveFilterCount > 0
                 ? 'Try adjusting your filters or search query to find expense records.'
-                : 'No community expenses recorded for this period. Tap Record Expense to track a new expense.'
+                : 'No community expenses recorded for this period. Use Record Expense above to track a new expense.'
             }
-            actionLabel={totalActiveFilterCount > 0 ? 'Reset All Filters' : 'Record Expense'}
-            onAction={
-              totalActiveFilterCount > 0
-                ? clearFilters
-                : () => router.push('/(resident)/admin/billing/expenses/record' as any)
-            }
+            // Recording an expense lives in the action row above; only offer a reset here.
+            actionLabel={totalActiveFilterCount > 0 ? 'Reset All Filters' : undefined}
+            onAction={totalActiveFilterCount > 0 ? clearFilters : undefined}
           />
         }
         renderItem={({ item, index }: any) => {
@@ -653,7 +643,7 @@ export default function ExpensesScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={`Mark expense ${item.name} as paid`}
                       hitSlop={8}
-                      className="min-h-[36px] flex-row items-center gap-2 px-3 rounded-full bg-success-soft active:opacity-75"
+                      className="min-h-[2.25rem] flex-row items-center gap-2 px-3 rounded-full bg-success-soft active:opacity-75"
                     >
                       <CheckCircle2 size={14} className="text-success" />
                       <Text className="text-xs font-bold text-success">
@@ -666,7 +656,7 @@ export default function ExpensesScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="View Details"
                     hitSlop={10}
-                    className="min-h-[36px] flex-row items-center gap-0.5 active:opacity-70"
+                    className="min-h-[2.25rem] flex-row items-center gap-0.5 active:opacity-70"
                   >
                     <Text className="text-xs font-semibold text-primary-ink">Details</Text>
                     <ChevronRight size={14} className="text-primary-ink" />

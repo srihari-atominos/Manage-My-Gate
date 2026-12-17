@@ -11,6 +11,7 @@ import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { EnterView } from '@/lib/theme';
 import { useAdminVisitor } from '@/src/features/visitor/hooks/useAdminVisitor';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function AdminVisitorAnalyticsScreen() {
   const { analytics, status, error, loadAnalytics } = useAdminVisitor();
 
@@ -36,7 +37,7 @@ export default function AdminVisitorAnalyticsScreen() {
       error={error}
       onRetry={handleRefresh}
     >
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
         contentContainerClassName="py-4 pb-28"
         showsVerticalScrollIndicator={false}

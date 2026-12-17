@@ -1,7 +1,8 @@
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List
+import logging
+from typing import List, Optional
 
 import cv2
 import numpy as np
@@ -27,6 +28,11 @@ class FaceEmbeddingResult:
     blur_variance: float
     bbox: List[int]
     model_version: str
+    # Head turn, from landmarks: nose offset from the eye midpoint over eye distance.
+    # Positive = nose toward the right of the (unmirrored) image = the person turned to their left.
+    yaw: float = 0.0
+    liveness_checked: bool = False
+    liveness_score: Optional[float] = None
 
 
 class FaceEngine:
@@ -39,6 +45,7 @@ class FaceEngine:
         self._lock = threading.Lock()
         self._detector = None
         self._recognizer = None
+        self._antispoof = None
 
     def load(self) -> None:
         yunet_path = Path(self.cfg.yunet_model_path)
@@ -58,6 +65,50 @@ class FaceEngine:
             5000,
         )
         self._recognizer = cv2.FaceRecognizerSF.create(str(sface_path), "")
+
+        antispoof_path = Path(self.cfg.antispoof_model_path)
+        if antispoof_path.is_file():
+            self._antispoof = cv2.dnn.readNetFromONNX(str(antispoof_path))
+        elif self.cfg.node_env == "production":
+            # Without it a printed photo would be accepted at the gate.
+            raise FileNotFoundError(f"Anti-spoofing model file not found at {antispoof_path}")
+        else:
+            logging.getLogger(__name__).warning(
+                "Anti-spoofing model not found at %s; liveness checks are skipped (development only).",
+                antispoof_path,
+            )
+
+    @property
+    def liveness_available(self) -> bool:
+        return self._antispoof is not None
+
+    def _liveness_score(self, img: np.ndarray, x: int, y: int, fw: int, fh: int) -> float:
+        """Probability (0..1) that the face is a live person rather than a photo or a screen."""
+        src_h, src_w = img.shape[:2]
+        scale = min((src_h - 1) / max(fh, 1), (src_w - 1) / max(fw, 1), self.cfg.antispoof_crop_scale)
+        new_w, new_h = fw * scale, fh * scale
+        cx, cy = x + fw / 2.0, y + fh / 2.0
+        x1 = max(0, int(cx - new_w / 2))
+        y1 = max(0, int(cy - new_h / 2))
+        x2 = min(src_w - 1, int(cx + new_w / 2))
+        y2 = min(src_h - 1, int(cy + new_h / 2))
+        crop = img[y1 : y2 + 1, x1 : x2 + 1]
+        if crop.size == 0:
+            return 0.0
+        blob = cv2.resize(crop, (80, 80)).astype(np.float32).transpose(2, 0, 1)[np.newaxis, ...]
+        with self._lock:
+            self._antispoof.setInput(blob)
+            logits = np.array(self._antispoof.forward(), dtype=np.float64).flatten()
+        exp = np.exp(logits - np.max(logits))
+        probs = exp / exp.sum()
+        # Classes: 0 = printed photo, 1 = real face, 2 = screen replay.
+        return float(probs[1])
+
+    @staticmethod
+    def _yaw(face: np.ndarray) -> float:
+        re_x, le_x, nose_x = float(face[4]), float(face[6]), float(face[8])
+        eye_dist = max(1.0, abs(le_x - re_x))
+        return (nose_x - (re_x + le_x) / 2.0) / eye_dist
 
     @property
     def is_ready(self) -> bool:
@@ -140,7 +191,7 @@ class FaceEngine:
             )
         return mean_luma
 
-    def extract_embedding(self, image_bytes: bytes) -> FaceEmbeddingResult:
+    def extract_embedding(self, image_bytes: bytes, check_liveness: bool = False) -> FaceEmbeddingResult:
         if not self.is_ready:
             raise FaceProcessingError(503, "MODEL_NOT_READY", "Face recognition models are not loaded.")
 
@@ -203,6 +254,16 @@ class FaceEngine:
 
         self._check_frontal_landmarks(face)
 
+        liveness_score: Optional[float] = None
+        if check_liveness and self._antispoof is not None:
+            liveness_score = self._liveness_score(img, x, y, fw, fh)
+            if liveness_score < self.cfg.liveness_threshold:
+                raise FaceProcessingError(
+                    400,
+                    "SPOOF_DETECTED",
+                    "This looks like a photo or a screen. Please scan the person's real face.",
+                )
+
         # OpenCV DNN objects are not thread-safe, and requests run on a thread pool.
         with self._lock:
             aligned = self._recognizer.alignCrop(img, face)
@@ -232,6 +293,9 @@ class FaceEngine:
             blur_variance=round(blur_var, 2),
             bbox=[x1, y1, max(0, x2 - x1), max(0, y2 - y1)],
             model_version=self.MODEL_VERSION,
+            yaw=round(self._yaw(face), 4),
+            liveness_checked=liveness_score is not None,
+            liveness_score=round(liveness_score, 4) if liveness_score is not None else None,
         )
 
 

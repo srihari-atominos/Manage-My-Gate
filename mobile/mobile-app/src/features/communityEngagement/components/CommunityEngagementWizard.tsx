@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native';
+import { KeyboardLiftContext } from '@/components/layout/KeyboardAwareScrollView';
 import { useKeyboard } from '@/components/layout/useKeyboard';
 import { Text } from '@/components/ui/text';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
@@ -179,6 +180,7 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
   }
 
   return (
+    <KeyboardLiftContext.Provider value>
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={0}
@@ -310,6 +312,7 @@ export const CommunityEngagementWizard: React.FC<CommunityEngagementWizardProps>
         />
       </View>
     </KeyboardAvoidingView>
+    </KeyboardLiftContext.Provider>
   );
 };
 

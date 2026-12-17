@@ -9,6 +9,7 @@ import { DatePicker } from '@/components/common/DatePicker';
 import { TimePicker } from '@/components/common/TimePicker';
 import { toLocalDateKey } from '../../utils/localDate';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface GuestScheduleData {
   visitDate: string;
   timeSlot: string; // 'NOW' | 'FULL_DAY' | 'CUSTOM' | 'TODAY_EVENING' | 'TOMORROW'
@@ -68,7 +69,7 @@ export const GuestScheduleStep: React.FC<GuestScheduleStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"

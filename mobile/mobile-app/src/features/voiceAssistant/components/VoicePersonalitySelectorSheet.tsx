@@ -8,7 +8,6 @@ import {
   Play,
   Check,
   Volume2,
-  Bot,
 } from 'lucide-react-native';
 import {
   VoicePreset,
@@ -52,19 +51,18 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title="AI Voice Personalities"
+      title="Nexa Voices"
       testID="voice-personality-selector-sheet"
       scrollable={true}
     >
-      <View className="flex-1 w-full pb-6">
-        <View className="mb-3 px-1">
-          <Text className="text-xs font-medium leading-snug text-muted-foreground">
-            Select the voice persona, pacing, and tone used when NAHOM speaks updates and summaries.
-          </Text>
-        </View>
+      <View className="w-full pb-4">
+        <Text className="mb-2 px-1 text-xs font-medium text-muted-foreground">
+          {`${presets.length} voices available. Tap one to use it, or press play to hear it.`}
+        </Text>
 
-        <View className="gap-3">
-          {presets.map((preset) => {
+        {/* One compact row per voice: avatar · name + tone · play · selected tick */}
+        <View className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+          {presets.map((preset, index) => {
             const isSelected = preset.id === selectedVoiceId;
             const isPreviewing = previewingVoiceId === preset.id;
 
@@ -76,120 +74,73 @@ export const VoicePersonalitySelectorSheet: React.FC<VoicePersonalitySelectorShe
                 accessibilityLabel={`Select ${preset.name} voice`}
                 testID={`voice-preset-${preset.id}`}
                 accessibilityState={{ selected: isSelected }}
-                className={`rounded-2xl border p-4 ${
-                  isSelected
-                    ? 'border-primary bg-secondary'
-                    : 'border-border/60 bg-card active:bg-muted'
-                }`}
+                className={`flex-row items-center gap-3 px-3 py-2.5 active:bg-muted ${
+                  index > 0 ? 'border-t border-border/50' : ''
+                } ${isSelected ? 'bg-primary/10' : ''}`}
               >
-                {/* Top Row: Icon, Voice Name, Gender Badge & Selection Indicator */}
-                <View className="mb-2 flex-row items-center justify-between">
-                  <View className="me-2 min-w-0 flex-1 flex-row items-center gap-3">
-                    <View
-                      className={`h-11 w-11 items-center justify-center rounded-xl ${
-                        isSelected ? 'bg-navy' : 'bg-muted'
-                      }`}
-                    >
-                      <Bot
-                        size={20}
-                        color={isSelected ? colors.primary : colors.mutedForeground}
-                      />
-                    </View>
-                    <View className="min-w-0 flex-1">
-                      <View className="flex-row flex-wrap items-center gap-2">
-                        <Text
-                          className="text-sm font-bold text-foreground"
-                        >
-                          {preset.name}
-                        </Text>
-                        <View className="rounded-md bg-muted px-2 py-0.5">
-                          <Text className="text-2xs font-semibold capitalize text-muted-foreground">
-                            {preset.gender}
-                          </Text>
-                        </View>
-                      </View>
-                      <Text className="mt-0.5 text-2xs font-medium text-muted-foreground">
-                        {preset.tone} • {preset.rate}x pacing
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Active Selection Checkmark */}
-                  {isSelected && (
-                    <View className="size-6 rounded-full bg-primary items-center justify-center">
-                      <Check size={14} color={colors.onPrimary} strokeWidth={3} />
-                    </View>
-                  )}
+                <View
+                  className="h-10 w-10 items-center justify-center rounded-full"
+                  style={{ backgroundColor: isSelected ? colors.primary : colors.muted }}
+                >
+                  <Text
+                    className="text-sm font-extrabold"
+                    style={{ color: isSelected ? colors.onPrimary : colors.mutedForeground }}
+                  >
+                    {preset.name.charAt(0).toUpperCase()}
+                  </Text>
                 </View>
 
-                {/* Description */}
-                <Text className="mb-3 text-xs font-medium leading-snug text-muted-foreground">
-                  {preset.description}
-                </Text>
+                <View className="min-w-0 flex-1">
+                  <Text numberOfLines={1} className="text-sm font-bold text-foreground">
+                    {preset.name}
+                  </Text>
+                  <Text numberOfLines={1} className="text-2xs font-medium capitalize text-muted-foreground">
+                    {`${preset.gender} · ${preset.tone}`}
+                  </Text>
+                </View>
 
-                {/* Bottom Row: Audition Sample Audio Button & Selection Pill */}
-                <View className="flex-row items-center justify-between gap-2 border-t border-border pt-3">
-                  <Pressable
-                    onPress={(e) => {
-                      e.stopPropagation();
-                      handlePreview(preset);
-                    }}
-                    hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-9 flex-row items-center gap-2 rounded-full px-4 active:opacity-80 ${
-                      isPreviewing ? 'bg-primary/10' : 'bg-muted'
-                    }`}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Audition ${preset.name} sample audio`}
-                    testID={`voice-preview-btn-${preset.id}`}
-                  >
-                    {isPreviewing ? (
-                      <>
-                        <Volume2 size={14} color={colors.primary} />
-                        <Text className="text-xs font-semibold text-primary-ink">Playing...</Text>
-                      </>
-                    ) : (
-                      <>
-                        <Play size={12} color={colors.foreground} fill={colors.foreground} />
-                        <Text className="text-xs font-semibold text-foreground">Audition Voice</Text>
-                      </>
-                    )}
-                  </Pressable>
+                <Pressable
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    handlePreview(preset);
+                  }}
+                  hitSlop={6}
+                  className="h-9 w-9 items-center justify-center rounded-full active:opacity-80"
+                  style={{ backgroundColor: isPreviewing ? colors.primary : colors.muted }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Audition ${preset.name} sample audio`}
+                  testID={`voice-preview-btn-${preset.id}`}
+                >
+                  {isPreviewing ? (
+                    <Volume2 size={16} color={colors.onPrimary} />
+                  ) : (
+                    <Play size={14} color={colors.foreground} fill={colors.foreground} />
+                  )}
+                </Pressable>
 
-                  <Pressable
-                    accessibilityState={{ selected: !!isSelected }}
-                    onPress={() => handleSelect(preset)}
-                    hitSlop={{ top: 4, bottom: 4 }}
-                    className={`min-h-9 justify-center rounded-full px-4 active:opacity-80 ${
-                      isSelected ? 'bg-primary/10' : 'border border-border bg-card'
-                    }`}
-                    accessibilityRole="button"
-                    accessibilityLabel={isSelected ? 'Currently selected voice' : `Select ${preset.name}`}
-                  >
-                    <Text
-                      className={`text-xs font-semibold ${
-                        isSelected ? 'text-primary-ink' : 'text-foreground'
-                      }`}
-                    >
-                      {isSelected ? 'Active Voice' : 'Select'}
-                    </Text>
-                  </Pressable>
+                <View
+                  className="h-6 w-6 items-center justify-center rounded-full"
+                  style={
+                    isSelected
+                      ? { backgroundColor: colors.primary }
+                      : { borderWidth: 1.5, borderColor: colors.border }
+                  }
+                >
+                  {isSelected ? <Check size={14} color={colors.onPrimary} strokeWidth={3} /> : null}
                 </View>
               </Pressable>
             );
           })}
         </View>
 
-        {/* Footer Close Button */}
-        <View className="mt-5">
-          <Button
-            variant="default"
-            onPress={onClose}
-            className="w-full"
-            testID="voice-personality-close-button"
-          >
-            Apply & Done
-          </Button>
-        </View>
+        <Button
+          variant="default"
+          onPress={onClose}
+          className="mt-4 w-full"
+          testID="voice-personality-close-button"
+        >
+          Done
+        </Button>
       </View>
     </BottomSheet>
   );

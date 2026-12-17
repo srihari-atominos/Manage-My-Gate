@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Package, Hash, ShieldCheck, DoorOpen } from 'lucide-react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface DeliveryDetailsData {
   orderId: string;
   packageCount: string;
@@ -25,7 +26,7 @@ export const DeliveryDetailsStep: React.FC<DeliveryDetailsStepProps> = ({
 }) => {
   const formContentStyle = useFormContentStyle();
   return (
-    <KeyboardAwareScrollView extraScrollHeight={70}
+    <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={70}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"

@@ -23,16 +23,17 @@ export function PollVotingSection({
 }) {
   const { t, translateText } = useTranslation();
   const { colors } = useTheme();
+  // Selected options state. Hooks run before the early return: a poll closing live would otherwise
+  // change the hook order and crash React.
+  const [selectedIndices, setSelectedIndices] = useState(poll?.votedOptions?.length ? poll.votedOptions : (poll?.votedOptionIndex != null ? [poll.votedOptionIndex] : []));
+  const [unitNumber, setUnitNumber] = useState(userUnit || '');
+  const [validationError, setValidationError] = useState('');
+
   if (!poll || poll.status !== 'Active') return null;
 
   const isMultiple = poll.choiceType === 'MULTIPLE_CHOICE';
   const maxChoices = poll.maxChoices || (isMultiple ? poll.options.length : 1);
   const isPerUnit = poll.votingMode === 'ONE_PER_UNIT';
-
-  // Selected options state
-  const [selectedIndices, setSelectedIndices] = useState(poll.votedOptions?.length ? poll.votedOptions : (poll.votedOptionIndex != null ? [poll.votedOptionIndex] : []));
-  const [unitNumber, setUnitNumber] = useState(userUnit || '');
-  const [validationError, setValidationError] = useState('');
 
   const handleToggleOption = (index) => {
     if (submitting) return;
@@ -120,7 +121,8 @@ export function PollVotingSection({
                 'min-h-touch flex-row items-center gap-3 rounded-xl border px-4 py-3',
                 isSelected
                   ? 'border-primary bg-primary/10'
-                  : 'border-border bg-card'
+                  : 'border-border bg-card',
+                submitting && 'opacity-60'
               )}
             >
               {/* Radio or Checkbox icon */}

@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Building2,
   Check,
+  Mail,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useNotifications } from '@/src/features/notification/hooks/useNotifications';
@@ -595,6 +596,26 @@ export default function NotificationsScreen() {
 
                 <Button
                   size="sm"
+                  variant="secondary"
+                  leftIcon={Mail}
+                  onPress={() => {
+                    if (selectedIds.size === 0) return;
+                    const ids = Array.from(selectedIds);
+                    ids.forEach(id => markAsUnread(id));
+                    showToast(
+                      t('notifications_marked_unread', '{count} marked as unread.', { count: ids.length }),
+                      'neutral'
+                    );
+                    setIsSelectionMode(false);
+                    setSelectedIds(new Set());
+                  }}
+                  disabled={selectedIds.size === 0}
+                >
+                  {t('mark_unread', 'Unread')}
+                </Button>
+
+                <Button
+                  size="sm"
                   variant="destructive-outline"
                   leftIcon={Trash2}
                   onPress={async () => {
@@ -629,6 +650,7 @@ export default function NotificationsScreen() {
           <PaginatedList<NotificationItemData>
             data={filteredItems}
             renderItem={(item, index) => renderNotificationCard(item, index)}
+              numColumns={1}
             pagination={{
               currentPage: pagination.currentPage,
               totalPages: pagination.totalPages,
@@ -700,7 +722,6 @@ export default function NotificationsScreen() {
               paddingBottom: sizes.bottomNavClearance,
               paddingTop: 4,
               width: '100%',
-              maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined,
               alignSelf: 'center',
             }}
             emptyIcon="Bell"

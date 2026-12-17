@@ -242,7 +242,7 @@ class StaffFaceProfileService {
     if (!orgId) throw new HttpError(400, 'Organization ID is required.');
     assertValidPhoto(file);
 
-    const probe = await faceServiceClient.extractEmbedding(file.buffer, file.originalname, requestId);
+    const probe = await faceServiceClient.extractEmbedding(file.buffer, file.originalname, requestId, { liveness: true }); // live gate photo: reject photos and screens
     return this.identifyByEmbedding({ orgId, probeEmbedding: probe.embedding, guardId });
   }
 

@@ -69,6 +69,7 @@ class VisitorFaceProfileController {
         file: req.file,
         guardId,
         requestId: req.requestId || req.headers['x-request-id'] || '',
+        challengeToken: typeof req.body?.challengeToken === 'string' ? req.body.challengeToken.slice(0, 300) : '',
       });
       res.success(data, data.matched ? 'Gate face matched' : 'No matching visitor or staff face found');
     } catch (error) {

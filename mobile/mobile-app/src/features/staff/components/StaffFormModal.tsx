@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { TextInput } from '@/components/forms/TextInput';
 import { PhoneInput } from '@/components/forms/PhoneInput';
@@ -163,7 +163,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
       onClose={onClose}
       title={isEditing ? `Edit ${member?.name}` : 'Add Staff Member'}
     >
-      <ScrollView className="px-4 py-2" contentContainerStyle={{ paddingBottom: 40 }}>
+      <View className="px-4 py-2" style={{ paddingBottom: 40 }}>
         <ResponsiveContainer size="form" noGutter>
         {serverError ? (
           <View
@@ -335,7 +335,7 @@ export const StaffFormModal: React.FC<StaffFormModalProps> = ({
           </View>
         </View>
         </ResponsiveContainer>
-      </ScrollView>
+      </View>
     </BottomSheet>
   );
 };

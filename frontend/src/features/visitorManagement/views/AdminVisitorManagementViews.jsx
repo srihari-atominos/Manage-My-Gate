@@ -21,6 +21,7 @@ import {
   getAllowedVisitorPassFlags,
   getAllowedWebInviteMethods,
 } from '../utils/visitorPassPermissions.js'
+import { getAllowedAdminVisitorTabs } from '../utils/visitorAdminTabs.js'
 import '../styles/_visitorManagement.scss'
 
 const containerVariants = {
@@ -119,6 +120,15 @@ export const AdminVisitorManagementViews = () => {
       setInviteMethod(availableInviteMethods[0].id)
     }
   }, [availableInviteMethods, inviteMethod, setInviteMethod])
+
+  // Never leave a hidden tab open (the default tab, a URL, or a role edited while the page is up).
+  const allowedTabs = useMemo(() => getAllowedAdminVisitorTabs(currentUser), [currentUser])
+  useEffect(() => {
+    if (allowedTabs.length > 0 && !allowedTabs.includes(activeTab)) {
+      setActiveTab(allowedTabs[0])
+    }
+  }, [allowedTabs, activeTab, setActiveTab])
+  const shownTab = allowedTabs.includes(activeTab) ? activeTab : null
 
   const todayDateString = new Date().toDateString()
 
@@ -239,7 +249,7 @@ export const AdminVisitorManagementViews = () => {
           />
 
           {/* ── OVERVIEW TAB ────────────────────────────────────────── */}
-          {activeTab === 'overview' && (
+          {shownTab === 'overview' && (
             <motion.div variants={containerVariants} initial="hidden" animate="visible">
               {/* KPI Statistics Grid */}
               <motion.div
@@ -340,7 +350,7 @@ export const AdminVisitorManagementViews = () => {
           )}
 
           {/* ── CREATE TAB ────────────────────────────────────────── */}
-          {activeTab === 'create' && (
+          {shownTab === 'create' && (
             <motion.div variants={containerVariants} initial="hidden" animate="visible">
               {/* Invitation Method Selector */}
               <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
@@ -451,7 +461,7 @@ export const AdminVisitorManagementViews = () => {
           )}
 
           {/* ── WALKIN TAB ────────────────────────────────────────── */}
-          {activeTab === 'walkin' && (
+          {shownTab === 'walkin' && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -468,7 +478,7 @@ export const AdminVisitorManagementViews = () => {
           )}
 
           {/* ── LOGS TAB ────────────────────────────────────────── */}
-          {activeTab === 'logs' && (
+          {shownTab === 'logs' && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -479,7 +489,7 @@ export const AdminVisitorManagementViews = () => {
           )}
 
           {/* ── BLACKLIST TAB ────────────────────────────────────────── */}
-          {activeTab === 'blacklist' && (
+          {shownTab === 'blacklist' && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

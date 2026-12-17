@@ -1,3 +1,5 @@
+import { useKeyboard } from '@/components/layout/useKeyboard';
+import { SubmitStatusButton } from '@/components/ui/SubmitStatusButton';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
 import { View, ScrollView, Alert, Pressable, Platform, Image as RNImage, KeyboardAvoidingView, Keyboard } from 'react-native';
@@ -5,6 +7,7 @@ import Animated from 'react-native-reanimated';
 import { useLocalSearchParams } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SuccessToast } from '@/components/feedback/SuccessToast';
 import { useSelector } from 'react-redux';
 import * as ImagePicker from 'expo-image-picker';
 import { prepareImageForUpload } from '@/src/utils/imageUpload';
@@ -36,6 +39,7 @@ import { getNetworkStatus } from '@/src/services/networkStatus';
 import * as Crypto from 'expo-crypto';
 import { useTranslation } from '@/src/utils/i18n';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface PhotoAttachment {
   uri: string;
   name: string;
@@ -173,6 +177,10 @@ export function ResidentRaiseTicketScreen() {
 
   // Workflow State
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { keyboardShown } = useKeyboard();
+  const [submitSucceeded, setSubmitSucceeded] = useState(false);
+  // Confirmation toast shown on the receipt right after the ticket is sent (or saved offline).
+  const [submitToast, setSubmitToast] = useState<string | null>(null);
   const [showDuplicateWarning, setShowDuplicateWarning] = useState(false);
   const [submittedTicket, setSubmittedTicket] = useState<any>(null);
 
@@ -460,6 +468,7 @@ export function ResidentRaiseTicketScreen() {
         orgId: authUser?.orgId || authUser?.activeOrgId || null,
       });
       setSubmittedTicket({ complaintNumber: '', status: 'Queued', priority, queued: true });
+      setSubmitToast(t('ticket_saved_offline_toast', 'Ticket saved. It will be sent when you are back online.'));
       return true;
     };
 
@@ -478,6 +487,9 @@ export function ResidentRaiseTicketScreen() {
       const payload = buildPayload(photoUrls);
 
       const res = await createComplaint(payload);
+      // Let the button show its tick before the receipt replaces the form.
+      setSubmitSucceeded(true);
+      await new Promise((resolve) => setTimeout(resolve, 900));
       setSubmittedTicket(
         res || {
           complaintNumber: '',
@@ -485,6 +497,7 @@ export function ResidentRaiseTicketScreen() {
           priority: payload.priority,
         }
       );
+      setSubmitToast(t('ticket_submitted_toast', 'Ticket submitted successfully'));
       setShowDuplicateWarning(false);
     } catch (err: any) {
       // A similar open ticket already exists: ask before raising another one.
@@ -504,6 +517,8 @@ export function ResidentRaiseTicketScreen() {
 
   const resetForm = () => {
     setSubmittedTicket(null);
+    setSubmitSucceeded(false);
+    setSubmitToast(null);
     setShowDuplicateWarning(false);
     clientRequestIdRef.current = Crypto.randomUUID();
     setStep(1);
@@ -526,6 +541,11 @@ export function ResidentRaiseTicketScreen() {
 
     return (
       <ScreenShell title={t('ticket_submitted', 'Ticket Submitted')} subtitle={t('request_routed_maintenance', 'Request routed to maintenance')} iconName="CheckCircle2">
+        {submitToast ? (
+          <View pointerEvents="box-none" className="absolute inset-x-4 top-3 z-50">
+            <SuccessToast message={submitToast} onDismiss={() => setSubmitToast(null)} />
+          </View>
+        ) : null}
         <View className="flex-1 justify-center bg-background py-6">
           <ResponsiveContainer size="form" className="items-center">
             <Animated.View
@@ -543,7 +563,9 @@ export function ResidentRaiseTicketScreen() {
 
             <View className="mb-6 rounded-full bg-primary/10 px-4 py-2">
               <Text className="text-xs font-bold text-primary-ink">
-                {`${t('ticket_id', 'Ticket ID')}: #${submittedTicket.complaintNumber || 'TKT-10098'}`}
+                {submittedTicket.queued
+                  ? t('ticket_saved_offline', "Saved on your phone. It will be sent automatically when you're back online.")
+                  : `${t('ticket_id', 'Ticket ID')}: #${submittedTicket.complaintNumber || '—'}`}
               </Text>
             </View>
 
@@ -622,7 +644,7 @@ export function ResidentRaiseTicketScreen() {
         </View>
 
         {/* MAIN FORM SCROLL AREA */}
-        <KeyboardAwareScrollView
+        <KeyboardAwareScrollView {...screenScrollProps}
           extraScrollHeight={56}
           className="flex-1 px-4 tablet:px-6 py-2"
           keyboardShouldPersistTaps="handled"
@@ -897,7 +919,8 @@ export function ResidentRaiseTicketScreen() {
           </ResponsiveContainer>
         </KeyboardAwareScrollView>
 
-        {/* STICKY BOTTOM ACTION FOOTER */}
+        {/* STICKY BOTTOM ACTION FOOTER (hidden while typing so the form keeps its room) */}
+        {!keyboardShown ? (
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
@@ -919,18 +942,29 @@ export function ResidentRaiseTicketScreen() {
                 </Button>
               ) : null}
 
-              <Button
-                variant={step === 3 ? 'success' : 'default'}
-                size="lg"
-                loading={isSubmitting}
-                onPress={handleNextStep}
-                className="min-w-0 flex-1"
-              >
-                {step === 3 ? (isSubmitting ? 'Submitting...' : 'Submit Ticket →') : 'Continue →'}
-              </Button>
+              {step === 3 ? (
+                <SubmitStatusButton
+                  status={submitSucceeded ? 'success' : isSubmitting ? 'loading' : 'idle'}
+                  label={t('submit_ticket', 'Submit Ticket')}
+                  loadingLabel={t('submitting', 'Submitting…')}
+                  successLabel={t('submitted', 'Submitted')}
+                  onPress={handleNextStep}
+                  className="min-w-0 flex-1"
+                />
+              ) : (
+                <Button
+                  variant="default"
+                  size="lg"
+                  onPress={handleNextStep}
+                  className="min-w-0 flex-1"
+                >
+                  Continue →
+                </Button>
+              )}
             </ResponsiveContainer>
           </View>
         </KeyboardAvoidingView>
+        ) : null}
 
         {/* LIVE WEB CAMERA VIEWFINDER MODAL */}
         {showCameraModal && (

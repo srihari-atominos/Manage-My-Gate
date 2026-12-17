@@ -301,7 +301,7 @@ export function InvoiceActionsBottomSheet({
                           Linking.openURL(fullUrl);
                         }
                       }}
-                      className="min-h-[36px] flex-row items-center gap-1 rounded-full bg-primary/10 px-3 active:opacity-80"
+                      className="min-h-[2.25rem] flex-row items-center gap-1 rounded-full bg-primary/10 px-3 active:opacity-80"
                     >
                       <Icon as={isImageProof(invoice.paymentScreenshot) ? Eye : ExternalLink} size={14} className="text-primary-ink" />
                       <Text className="text-xs font-semibold text-primary-ink">

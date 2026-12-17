@@ -12,6 +12,7 @@ import { PressableScale } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { PriorityTag } from './PriorityTag';
 import { getComplaintCategoryVisual } from './ComplaintTypeSheet';
+import { ComplaintProgressBar } from './ComplaintProgressBar';
 
 interface ComplaintCardProps {
   complaint: Complaint;
@@ -164,6 +165,8 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
         </View>
       ) : null}
 
+      <ComplaintProgressBar complaint={complaint} compact />
+
       {/* 4. Action needed notice */}
       {isPendingConfirmation ? (
         <View className="mt-3 flex-row items-center gap-3 rounded-xl bg-warning-soft p-3">
@@ -190,7 +193,7 @@ export const ComplaintCard: React.FC<ComplaintCardProps> = ({
 
       {/* 5. Footer: assignee & actions */}
       <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-        <View className="min-w-[120px] flex-1 flex-row items-center gap-2">
+        <View className="min-w-[7.5rem] flex-1 flex-row items-center gap-2">
           <Icon as={UserCheck} size={14} className="shrink-0 text-muted-foreground" />
           <Text className="min-w-0 flex-1 text-start text-xs font-medium text-muted-foreground" numberOfLines={1}>
             {t('assigned', 'Assigned')}:{' '}

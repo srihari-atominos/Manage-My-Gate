@@ -226,7 +226,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
           ) : null}
           {attachments.length > 0 && (
             <Text className="text-2xs font-semibold text-primary-ink">
-              ✓ {attachments.length} photo{attachments.length > 1 ? 's' : ''} attached
+              {attachments.length} photo{attachments.length > 1 ? 's' : ''} attached
             </Text>
           )}
         </View>
@@ -316,7 +316,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
                   setIsCustomCategory(false);
                   setCategory(cat);
                 }}
-                className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                   isSelected
                     ? 'bg-primary border-primary'
                     : 'bg-card border-border active:bg-muted'
@@ -343,7 +343,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
               setIsCustomCategory(true);
               setCategory('Custom');
             }}
-            className={`min-h-[44px] justify-center rounded-full border px-4 ${
+            className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
               isCustomCategory
                 ? 'bg-primary border-primary'
                 : 'bg-card border-border active:bg-muted'
@@ -388,7 +388,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
                 key={p}
                 disabled={disabled || isSubmitting}
                 onPress={() => setPriority(p)}
-                className={`min-h-[44px] flex-1 items-center justify-center rounded-full border px-1 ${getPriorityStyle(p)} active:opacity-70`}
+                className={`min-h-[2.75rem] flex-1 items-center justify-center rounded-full border px-1 ${getPriorityStyle(p)} active:opacity-70`}
                 accessibilityRole="button"
                 accessibilityLabel={`Priority ${p}`}
               >
@@ -436,7 +436,7 @@ export const AIComplaintCreationTemplateCard: React.FC<AIComplaintCreationTempla
             numberOfLines={3}
             placeholder="Describe the problem, when it started, or special instructions..."
             placeholderTextColor={colors.subtle}
-            className="text-sm text-foreground min-h-[64px] py-3"
+            className="text-sm text-foreground min-h-[4rem] py-3"
             testID="complaint-description-input"
           />
         </View>

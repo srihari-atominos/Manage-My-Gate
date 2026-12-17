@@ -459,9 +459,15 @@ async getScopedTokenPayload(user, targetOrgId = null, targetRole = null, targetV
 
     let visitorContext = 'None';
     if (permissions && permissions.length > 0) {
-      if (permissions.includes('visitor:admin')) {
+      if (
+        permissions.includes('visitor:admin') ||
+        permissions.includes('visitor:admin_console') ||
+        permissions.includes('visitor:community_passes') ||
+        permissions.includes('visitor:blocklist') ||
+        permissions.includes('visitor:security_logs')
+      ) {
         visitorContext = 'Admin';
-      } else if (permissions.includes('visitor:guard')) {
+      } else if (permissions.includes('visitor:guard') || permissions.includes('visitor:gate_console')) {
         visitorContext = 'Guard';
       } else if (permissions.includes('visitor:resident')) {
         visitorContext = 'Resident';
@@ -693,9 +699,7 @@ emitInvitationAccepted(user._id, orgId);
       role: tokenPayload.role,
       roleId: tokenPayload.roleId,
       roles: tokenPayload.roles,
-      permissions: (Array.isArray(permissions) && permissions.includes('visitor:community_passes') && !permissions.includes('visitor:admin_console'))
-        ? [...permissions, 'visitor:admin_console']
-        : permissions,
+      permissions: Array.isArray(permissions) ? permissions : [],
       visitorConfig: tokenPayload.visitorConfig || null,
       orgId: tokenPayload.orgId,
       activeOrgId: tokenPayload.orgId,
@@ -1380,9 +1384,15 @@ emitInvitationAccepted(user._id, orgId);
 
     let visitorContext = 'None';
     if (permissions && permissions.length > 0) {
-      if (permissions.includes('visitor:admin')) {
+      if (
+        permissions.includes('visitor:admin') ||
+        permissions.includes('visitor:admin_console') ||
+        permissions.includes('visitor:community_passes') ||
+        permissions.includes('visitor:blocklist') ||
+        permissions.includes('visitor:security_logs')
+      ) {
         visitorContext = 'Admin';
-      } else if (permissions.includes('visitor:guard')) {
+      } else if (permissions.includes('visitor:guard') || permissions.includes('visitor:gate_console')) {
         visitorContext = 'Guard';
       } else if (permissions.includes('visitor:resident')) {
         visitorContext = 'Resident';
@@ -1458,9 +1468,7 @@ emitInvitationAccepted(user._id, orgId);
       roleId: tokenPayload.roleId,
       roleScope: tokenPayload.roleScope || 'GLOBAL',
       roles: tokenPayload.roles,
-      permissions: (Array.isArray(permissions) && permissions.includes('visitor:community_passes') && !permissions.includes('visitor:admin_console'))
-        ? [...permissions, 'visitor:admin_console']
-        : permissions,
+      permissions: Array.isArray(permissions) ? permissions : [],
       visitorConfig: tokenPayload.visitorConfig || null,
       orgId: tokenPayload.orgId,
       activeOrgId: tokenPayload.orgId,

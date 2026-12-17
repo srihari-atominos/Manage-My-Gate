@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { FeatureIcon } from './FeatureIcon';
 import { brand } from '../../lib/theme/tokens';
 import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
+import { uiScale } from '../../src/utils/uiScale';
 
 /**
  * The one feature icon used by the dashboard Quick Actions, All Features and
@@ -22,36 +24,39 @@ export interface PremiumIconTileProps {
   color?: string;
   /** Tile edge in points. Defaults to 48. */
   size?: number;
-  /** 'navy' = navy outline with an orange fill on a warm wash (All Features). Default 'mono' (white box, black glyph). */
+  /** 'navy' = navy outline with an orange fill on a warm wash (All Features). Default 'mono' (follows the theme: light box and dark glyph; reversed on tablets in dark mode). */
   variant?: 'mono' | 'orange' | 'navy';
 }
 
 export const PremiumIconTile: React.FC<PremiumIconTileProps> = ({ iconName, size, variant = 'mono' }) => {
   const { isDark } = useTheme();
-  const tile = size ?? FEATURE_ICON_TILE;
+  // Phones keep the light tile in both themes; only tablets flip it for dark mode.
+  const { isTablet } = useResponsive();
+  const flip = isDark && isTablet;
+  const tile = size ?? Math.round(FEATURE_ICON_TILE * uiScale);
   const glyph = Math.round(tile * (FEATURE_ICON_GLYPH / FEATURE_ICON_TILE));
   const mono = variant === 'mono';
   const navy = variant === 'navy';
-  // mono: white box, black glyph (same on light and dark screens). navy / orange kept for reuse.
-  const ink = mono ? '#0B0B0F' : navy ? (isDark ? '#E6ECFA' : brand.navySoft) : brand.iconInk;
-  const fill = mono ? 'rgba(11, 11, 15, 0.08)' : navy ? 'rgba(255, 138, 36, 0.9)' : 'rgba(232, 117, 34, 0.18)';
-  // mono box: white with a slight orange coating (warm tint, orange rim, soft orange glow)
+  // mono: white box with black glyph; tablets in dark mode get a dark box with white glyph. navy / orange kept for reuse.
+  const ink = mono ? (flip ? '#F5F7FB' : '#0B0B0F') : navy ? (isDark ? '#E6ECFA' : brand.navySoft) : brand.iconInk;
+  const fill = mono ? (flip ? 'rgba(245, 247, 251, 0.14)' : 'rgba(11, 11, 15, 0.08)') : navy ? 'rgba(255, 138, 36, 0.9)' : 'rgba(232, 117, 34, 0.18)';
+  // mono box: card surface with a slight orange coating (warm tint, orange rim, soft orange glow)
   const box = mono
-    ? (isDark ? '#FFF6EE' : '#FFFAF5')
+    ? (flip ? '#231F26' : '#FFFAF5')
     : isDark ? 'rgba(232, 117, 34, 0.16)' : brand.iconWash;
   return (
   <View
     style={{
       width: tile,
       height: tile,
-      borderRadius: FEATURE_ICON_RADIUS,
+      borderRadius: FEATURE_ICON_RADIUS * uiScale,
       backgroundColor: box,
       borderWidth: mono ? 1 : 0,
       borderColor: mono ? 'rgba(255, 138, 36, 0.5)' : 'rgba(11, 11, 15, 0.08)',
       alignItems: 'center',
       justifyContent: 'center',
       shadowColor: mono ? brand.orange : brand.iconInk,
-      shadowOpacity: mono ? (isDark ? 0.45 : 0.22) : isDark ? 0 : 0.1,
+      shadowOpacity: mono ? (flip ? 0.3 : isDark ? 0.45 : 0.22) : isDark ? 0 : 0.1,
       shadowRadius: 6,
       shadowOffset: { width: 0, height: 2 },
       elevation: 1,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { confirmPickerDisclosure } from '@/src/utils/pickerDisclosure';
-import { View, ScrollView, TouchableOpacity, Image, Alert, Platform } from 'react-native';
+import { View, TouchableOpacity, Image, Alert, Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
@@ -12,7 +12,9 @@ import * as ImagePicker from 'expo-image-picker';
 import { SECONDARY_CATEGORIES, STATUS_OPTIONS } from '../../../constants/amenityCatalogPresets';
 import { generateFacilityCode } from '../../../services/amenityManagementService';
 import { prepareImageForUpload } from '@/src/utils/imageUpload';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface BasicFacilityInfoData {
   name: string;
   code: string;
@@ -119,7 +121,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"
@@ -248,7 +250,7 @@ export const BasicFacilityInfoStep: React.FC<BasicFacilityInfoStepProps> = ({
           </TouchableOpacity>
         )}
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

@@ -293,7 +293,7 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
     <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" supportedOrientations={['portrait', 'landscape']} onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1 bg-black">
         <View className="flex-row items-center justify-between px-4 pb-3 z-10" style={{ paddingTop: Math.max(insets.top + 8, 24) }}>
-          <View className="w-[88px] items-start">
+          <View className="w-[5.5rem] items-start">
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
@@ -310,7 +310,7 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
             {t('verify_visitor_face', 'Verify Visitor Face')}
           </Text>
           {showControls ? (
-            <View className="w-[88px] flex-row items-center justify-end gap-2">
+            <View className="w-[5.5rem] flex-row items-center justify-end gap-2">
               <Pressable
                 onPress={() => setTorchOn((p) => !p)}
                 accessibilityRole="button"
@@ -336,7 +336,7 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
               </Pressable>
             </View>
           ) : (
-            <View className="w-[88px]" />
+            <View className="w-[5.5rem]" />
           )}
         </View>
 
@@ -376,12 +376,12 @@ export const VisitorFaceVerifyModal: React.FC<VisitorFaceVerifyModalProps> = ({
                     disabled={!cameraReady || capturing || verifying}
                     accessibilityRole="button"
                     accessibilityLabel={t('scan_face', 'Scan Face')}
-                    className="h-[72px] w-[72px] rounded-full border-4 border-white items-center justify-center"
+                    className="h-[4.5rem] w-[4.5rem] rounded-full border-4 border-white items-center justify-center"
                   >
                     {capturing || verifying ? (
                       <ActivityIndicator color="#ffffff" />
                     ) : (
-                      <View className="h-[56px] w-[56px] rounded-full bg-white" />
+                      <View className="h-[3.5rem] w-[3.5rem] rounded-full bg-white" />
                     )}
                   </Pressable>
                 ) : null}

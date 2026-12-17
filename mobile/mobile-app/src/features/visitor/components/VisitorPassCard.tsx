@@ -76,17 +76,19 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
   const initials = getInitials(visitorName);
 
   return (
-    <PressableScale
-      onPress={() => onPress(pass)}
-      accessibilityRole="button"
-      accessibilityLabel={translateText(visitorName)}
+    <View
       className={cn(
         'gap-3',
         flat ? 'rounded-2xl bg-muted p-4' : 'rounded-2xl bg-card border border-border/60 p-4 shadow-xs',
         className,
       )}
     >
-      <View className="flex-row items-center gap-3">
+      <PressableScale
+        onPress={() => onPress(pass)}
+        accessibilityRole="button"
+        accessibilityLabel={translateText(visitorName)}
+        className="flex-row items-center gap-3"
+      >
         <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
           <Text className="text-sm font-bold text-primary-ink">{initials}</Text>
         </View>
@@ -101,16 +103,13 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
         </View>
 
         <StatusBadge label={badgeLabel} variant={badgeVariant} size="sm" />
-      </View>
+      </PressableScale>
 
       <View className={cn('flex-row items-center justify-end border-t pt-3', flat ? 'border-border' : 'border-border/60')}>
         <Button
           variant="secondary"
           size="sm"
-          onPress={(e: any) => {
-            e?.stopPropagation?.();
-            onShowQR(pass);
-          }}
+          onPress={() => onShowQR(pass)}
           accessibilityLabel={t('pass_code', 'Pass Code')}
           className="px-4"
         >
@@ -118,7 +117,7 @@ export const VisitorPassCard: React.FC<VisitorPassCardProps> = ({
           <Text className="text-xs font-bold text-primary-ink">{t('pass_code', 'Pass Code')}</Text>
         </Button>
       </View>
-    </PressableScale>
+    </View>
   );
 };
 

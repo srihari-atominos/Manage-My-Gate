@@ -45,47 +45,48 @@ describe('AnimatedSplash (Orb Awakening)', () => {
     expect(getByText('COMMUNITY')).toBeTruthy();
   });
 
-  it('stays visible until both auth initialization and minimum 2.15s duration complete', async () => {
+  // Timers chain through state updates (entrance -> jump -> exit), so step in small acts.
+  const advance = async (ms: number) => {
+    for (let t = 0; t < ms; t += 50) {
+      await act(async () => {
+        jest.advanceTimersByTime(50);
+      });
+    }
+  };
+
+  it('plays the entrance, then the jump + splash once auth is ready, then unmounts', async () => {
     (useSelector as jest.Mock).mockImplementation((selector) =>
       selector({ auth: { isInitialized: true } })
     );
 
     const { queryByTestId } = await render(<AnimatedSplash />);
 
-    // Before MIN_VISIBLE_MS (2150ms), splash remains mounted even when auth is ready.
-    await act(async () => {
-      jest.advanceTimersByTime(1800);
-    });
+    // Entrance (380ms) + jump/splash (760ms) are still running at 1s.
+    await advance(1000);
     expect(queryByTestId('animated-splash')).toBeTruthy();
 
-    // Once 2150ms elapses with auth initialized, exit runs and unmounts.
-    await act(async () => {
-      jest.advanceTimersByTime(400);
-    });
+    // Jump finished and auth ready: exit runs and unmounts.
+    await advance(700);
     expect(queryByTestId('animated-splash')).toBeNull();
   });
 
-  it('waits for auth initialization after minimum time, then unmounts at 2.6s safety ceiling', async () => {
+  it('holds while auth is not ready, then exits at the 1.7s safety ceiling', async () => {
     (useSelector as jest.Mock).mockImplementation((selector) =>
       selector({ auth: { isInitialized: false } })
     );
 
     const { queryByTestId } = await render(<AnimatedSplash />);
 
-    // Past 2150ms, still waits while auth.isInitialized is false.
-    await act(async () => {
-      jest.advanceTimersByTime(2250);
-    });
+    // Auth not ready: the splash holds until the ceiling.
+    await advance(1650);
     expect(queryByTestId('animated-splash')).toBeTruthy();
 
-    // Remains blocked until 2600ms ceiling if auth still uninitialized.
-    await act(async () => {
-      jest.advanceTimersByTime(400);
-    });
+    // Ceiling reached: the splash exits.
+    await advance(1300);
     expect(queryByTestId('animated-splash')).toBeNull();
   });
 
-  it('dissolves cleanly when auth flips initialized after minimum duration', async () => {
+  it('holds the white screen after the jump until auth becomes ready, then dissolves', async () => {
     let isInitialized = false;
     (useSelector as jest.Mock).mockImplementation((selector) =>
       selector({ auth: { isInitialized } })
@@ -93,13 +94,12 @@ describe('AnimatedSplash (Orb Awakening)', () => {
 
     const { queryByTestId, rerender } = await render(<AnimatedSplash />);
 
-    await act(async () => {
-      jest.advanceTimersByTime(2200);
-    });
+    await advance(1200);
     expect(queryByTestId('animated-splash')).toBeTruthy();
 
     isInitialized = true;
     await rerender(<AnimatedSplash />);
+    await advance(300);
     expect(queryByTestId('animated-splash')).toBeNull();
   });
 

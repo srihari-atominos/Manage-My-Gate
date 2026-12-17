@@ -138,7 +138,7 @@ export function TimeSlotSelector({
               accessibilityRole="button"
               accessibilityState={{ selected: !!isSelected, disabled: !isAvailable }}
               className={cn(
-                'w-[48.5%] min-h-[78px] flex-col justify-between rounded-xl border p-3 active:opacity-80',
+                'w-[48.5%] min-h-[4.875rem] flex-col justify-between rounded-xl border p-3 active:opacity-80',
                 isSelected
                   ? 'border-primary bg-primary'
                   : isUnderMaintenance

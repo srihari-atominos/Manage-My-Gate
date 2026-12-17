@@ -14,7 +14,7 @@ import { EnterView, useResponsive } from '@/lib/theme';
 
 export function DirectoryScreen() {
   const { t } = useTranslation();
-  const { isTablet, gutter } = useResponsive();
+  const { gutter } = useResponsive();
 
   // Real-time Socket Event Listener for messaging
   useDirectorySocket();
@@ -89,9 +89,6 @@ export function DirectoryScreen() {
           contentContainerClassName="pt-3 pb-28"
           contentContainerStyle={{
             paddingHorizontal: gutter,
-            width: '100%',
-            maxWidth: isTablet ? 720 + gutter * 2 : undefined,
-            alignSelf: 'center',
           }}
         />
       </View>

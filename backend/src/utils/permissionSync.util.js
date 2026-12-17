@@ -25,6 +25,11 @@ export const syncPermissions = async () => {
     // Windows editors cannot prevent permission synchronization at startup.
     const features = JSON.parse(fileData.replace(/^\uFEFF/, ''));
 
+    // Permissions this release introduces. Only these are added to roles that already have permissions,
+    // so a restart or deploy never undoes what a community changed in the Role Builder.
+    const PermissionCatalog = (await import('../features/permission/permission.model.js')).default;
+    const knownNames = new Set((await PermissionCatalog.find({}, { name: 1 }).lean()).map((p) => p.name));
+
     // 2. Upsert permissions
     const upsertedPermissions = [];
     for (const item of features) {
@@ -75,14 +80,19 @@ export const syncPermissions = async () => {
       }
     }
 
-    // 5. Map all system permissions to Platform Super Admin role (only if it has no permissions, preserving custom edits)
+    // 5. Platform Super Admin always holds every system permission, including
+    //    permissions added in later releases, so the role builder shows all ON.
     const existingPerms = await rolePermissionService.getPermissionsByRoleId(superAdminRole._id, superAdminRole.orgId);
-    if (existingPerms.length === 0) {
-      const permissionIds = upsertedPermissions.map((p) => p._id.toString());
-      await rolePermissionService.updateRolePermissions(superAdminRole._id.toString(), permissionIds);
-      logger.info('Mapped all system permissions to the "Platform Super Admin" role (first time setup or failsafe).');
+    const allPermissionIds = upsertedPermissions.map((p) => p._id.toString());
+    const heldIds = new Set(
+      (existingPerms || []).map((p) => String(p?.permissionId?._id || p?.permissionId || p?._id || p))
+    );
+    const missing = allPermissionIds.filter((id) => !heldIds.has(id));
+    if (missing.length > 0) {
+      await rolePermissionService.updateRolePermissions(superAdminRole._id.toString(), allPermissionIds);
+      logger.info(`Granted ${missing.length} missing permission(s) to the "Platform Super Admin" role (all permissions ON).`);
     } else {
-      logger.info('Platform Super Admin role already has custom permissions. Skipping auto-sync to preserve user edits.');
+      logger.info('Platform Super Admin role already holds every system permission.');
     }
 
     // 6. Bootstrap default Super Admin user using env credentials
@@ -202,9 +212,9 @@ export const syncPermissions = async () => {
       }
     }
 
-    // 6.5b Ensure all Community Admin roles possess the baseline staff permissions
+    // 6.5b Community Admin roles receive staff permissions when a release first introduces them
     const staffBaselinePerms = await PermissionModel.find({
-      name: { $in: ['staff:view', 'staff:manage', 'staff:assign_unit', 'staff:attendance'] },
+      name: { $in: ['staff:view', 'staff:manage', 'staff:assign_unit', 'staff:attendance'].filter((n) => !knownNames.has(n)) },
     });
     for (const role of communityAdminRoles) {
       for (const sp of staffBaselinePerms) {
@@ -217,13 +227,38 @@ export const syncPermissions = async () => {
       }
     }
 
+    // 6.5b Self-healing: every community gets the default "Family Member" role.
+    // Communities created before it was added to the defaults never received it.
+    // Its baseline permissions are seeded by step 6.5c below.
+    const communityOrgIds = await RoleModel.distinct('orgId', { name: 'Resident Owner', orgId: { $ne: null } });
+    for (const orgId of communityOrgIds) {
+      const hasFamily = await RoleModel.exists({ orgId, name: 'Family Member' });
+      if (!hasFamily) {
+        try {
+          await roleService.createRole({
+            name: 'Family Member',
+            description: 'Family member of a resident.',
+            orgId,
+            isTenantRole: true,
+          });
+          logger.info(`Self-healed missing default "Family Member" role for community ${orgId}.`);
+        } catch (err) {
+          logger.warn(`Could not create default "Family Member" role for community ${orgId}: ${err.message}`);
+        }
+      }
+    }
+
     // 6.5c Self-healing: Ensure default resident, tenant, family and staff roles possess their baseline permissions
     const { DEFAULT_ROLE_PERMISSIONS } = await import('../features/organization/defaultRolePermissions.js');
     for (const [roleName, defaultPermList] of Object.entries(DEFAULT_ROLE_PERMISSIONS)) {
       const targetRoles = await RoleModel.find({ name: roleName });
       if (!targetRoles.length) continue;
-      const permsToEnsure = await PermissionModel.find({ name: { $in: defaultPermList } });
+      const defaultPerms = await PermissionModel.find({ name: { $in: defaultPermList } });
       for (const role of targetRoles) {
+        // A role with no permissions has never been set up and gets all defaults. Any other role only
+        // gets permissions that are new in this release; ones an admin cleared stay cleared.
+        const isUnseeded = (await RolePermissionModel.countDocuments({ roleId: role._id })) === 0;
+        const permsToEnsure = isUnseeded ? defaultPerms : defaultPerms.filter((p) => !knownNames.has(p.name));
         for (const p of permsToEnsure) {
           const hasMapping = await RolePermissionModel.findOne({ roleId: role._id, permissionId: p._id });
           if (!hasMapping) {
@@ -250,51 +285,6 @@ export const syncPermissions = async () => {
       if (removal.deletedCount > 0) {
         tenantRoleIds.forEach((id) => rolePermissionService.cache.delete(id.toString()));
         logger.info(`Self-healed ${removal.deletedCount} admin-only permission grant(s) off tenant roles.`);
-      }
-    }
-
-    // 6.6b Self-healing: Clean up legacy unwanted permissions on default roles from previous seeds
-    const guardRoles = await RoleModel.find({ name: 'Security Guard' }, { _id: 1 });
-    if (guardRoles.length) {
-      const guardUnwantedPerms = await PermissionModel.find({ name: { $in: ['villas:read', 'users:read'] } }, { _id: 1 });
-      if (guardUnwantedPerms.length) {
-        await RolePermissionModel.deleteMany({
-          roleId: { $in: guardRoles.map((r) => r._id) },
-          permissionId: { $in: guardUnwantedPerms.map((p) => p._id) },
-        });
-      }
-      const visitorSecurityLogPerm = await PermissionModel.findOne({ name: 'visitor:security_logs' }, { _id: 1 });
-      if (visitorSecurityLogPerm) {
-        for (const guardRole of guardRoles) {
-          await RolePermissionModel.updateOne(
-            { roleId: guardRole._id, permissionId: visitorSecurityLogPerm._id },
-            { $setOnInsert: { roleId: guardRole._id, permissionId: visitorSecurityLogPerm._id } },
-            { upsert: true }
-          );
-          rolePermissionService.cache.delete(guardRole._id.toString());
-        }
-      }
-    }
-
-    const residentRoles = await RoleModel.find({ name: { $in: ['Resident Owner', 'Resident Tenant', 'Family Member'] } }, { _id: 1 });
-    if (residentRoles.length) {
-      const residentUnwantedPerms = await PermissionModel.find({ name: { $in: ['users:read', 'notices:polls'] } }, { _id: 1 });
-      if (residentUnwantedPerms.length) {
-        await RolePermissionModel.deleteMany({
-          roleId: { $in: residentRoles.map((r) => r._id) },
-          permissionId: { $in: residentUnwantedPerms.map((p) => p._id) },
-        });
-      }
-    }
-
-    const familyRoles = await RoleModel.find({ name: 'Family Member' }, { _id: 1 });
-    if (familyRoles.length) {
-      const familyUnwantedPerms = await PermissionModel.find({ name: { $in: ['billing:dashboard', 'billing:community_finance'] } }, { _id: 1 });
-      if (familyUnwantedPerms.length) {
-        await RolePermissionModel.deleteMany({
-          roleId: { $in: familyRoles.map((r) => r._id) },
-          permissionId: { $in: familyUnwantedPerms.map((p) => p._id) },
-        });
       }
     }
 

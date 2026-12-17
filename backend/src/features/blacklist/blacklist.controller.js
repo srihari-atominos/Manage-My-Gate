@@ -1,6 +1,6 @@
 import blacklistService from './blacklist.service.js';
 import HttpError from '../../utils/httpError.utils.js';
-import { assertVisitorPermission } from '../visitorPass/visitorPass.policy.js';
+import { assertVisitorPermission, assertVisitorFeature } from '../visitorPass/visitorPass.policy.js';
 
 export class BlacklistController {
   /**
@@ -8,7 +8,7 @@ export class BlacklistController {
    */
   async create(req, res, next) {
     try {
-      assertVisitorPermission(['manager'], req.user);
+      assertVisitorFeature(req.user, 'visitor:blocklist');
       const { name, phone, idProofNumber, plate, reason, photoUrl } = req.body;
       const targetOrgId = req.tenant?.isPlatform && req.body.orgId ? req.body.orgId : req.tenant?.orgId;
       const createdById = req.user?.id || req.body.createdById; // fallback if session inject is missing in test
@@ -35,7 +35,7 @@ export class BlacklistController {
    */
   async delete(req, res, next) {
     try {
-      assertVisitorPermission(['manager'], req.user);
+      assertVisitorFeature(req.user, 'visitor:blocklist');
       const { id } = req.params;
       const data = await blacklistService.removeBlacklistEntry(id, req.tenant.orgId);
       res.success(data, 'Blacklisted profile unbanned successfully');
@@ -49,7 +49,7 @@ export class BlacklistController {
    */
   async getByOrgPaginated(req, res, next) {
     try {
-      assertVisitorPermission(['gate', 'manager'], req.user);
+      assertVisitorPermission(['gate', 'blocklist'], req.user);
       const orgId = req.tenant?.isPlatform && req.params.orgId ? req.params.orgId : req.tenant?.orgId;
       const page = parseInt(req.query.page, 10) || 1;
       const limit = parseInt(req.query.limit, 10) || 10;
@@ -67,7 +67,7 @@ export class BlacklistController {
    */
   async checkMatch(req, res, next) {
     try {
-      assertVisitorPermission(['gate', 'manager'], req.user);
+      assertVisitorPermission(['gate', 'blocklist'], req.user);
       const orgId = req.tenant?.isPlatform && req.params.orgId ? req.params.orgId : req.tenant?.orgId;
       const { name, phone, idProofNumber, plate } = req.query;
       

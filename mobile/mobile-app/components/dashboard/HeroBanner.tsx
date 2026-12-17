@@ -37,7 +37,6 @@ import {
   Users,
   ContactRound,
 } from 'lucide-react-native';
-import { useAuth } from '../../src/features/auth/hooks/useAuth';
 import apiClient from '../../src/services/apiClient';
 
 export interface BannerRoleRoute {
@@ -97,7 +96,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
     roleRoutes: [
       {
         id: 'visitor_gate_console',
-        permission: 'visitor:guard',
+        permission: 'visitor:gate_console',
         route: '/(resident)/visitor/gate-console',
       },
       { id: 'visitor_admin_dashboard', permission: 'visitor:admin', route: '/(resident)/visitor' },
@@ -378,14 +377,14 @@ const PagerDot: React.FC<Omit<SlideMotionProps, 'children'>> = ({ index, pageWid
 };
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, availableWidth }) => {
-  const { user } = useAuth();
+  const user = useSelector((state: any) => state.auth?.user ?? null);
   const { width: windowWidth } = useWindowDimensions();
   const { gutter, isTablet } = useResponsive();
   // Card width follows the content column (capped so it never dominates large screens).
   // Uses high-definition 1600x732 assets (2.185:1 ratio).
   const CARD_WIDTH = Math.max(
     0,
-    Math.min(availableWidth ?? windowWidth - gutter * 2, isTablet ? 720 : 560)
+    Math.min(availableWidth ?? windowWidth - gutter * 2, isTablet ? Number.POSITIVE_INFINITY : 560)
   );
   // One page = card + trailing gap, so slides are separated while swiping.
   const BANNER_WIDTH = CARD_WIDTH + SLIDE_GAP;
@@ -697,7 +696,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
           scrollEventThrottle={16}
           style={{ width: BANNER_WIDTH, marginRight: -SLIDE_GAP }}>
           {visibleBanners.map((banner, slideIndex) => {
-            const isFailed = failedImages[banner.id];
+            const isFailed = failedImages[banner.id] || (banner as any).isPinnedCard;
             const IconComponent = banner.icon;
 
             return (
@@ -722,15 +721,39 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onBannerPress, available
                           width={CARD_WIDTH}
                           height={BANNER_HEIGHT}
                         />
-                        <Image
-                          source={banner.image}
-                          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
-                          resizeMode="cover"
-                          fadeDuration={0}
-                          onError={() => handleImageError(banner.id)}
-                          accessible={false}
-                          {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
-                        />
+                        {(banner as any).isUploadedImage ? (
+                          <>
+                            {/* Uploaded photos come in any shape: show the whole picture (not a crop)
+                                over a blurred copy of itself so the banner never has empty bars. */}
+                            <Image
+                              source={banner.image}
+                              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+                              resizeMode="cover"
+                              blurRadius={Platform.OS === 'web' ? 0 : 24}
+                              fadeDuration={0}
+                              accessible={false}
+                            />
+                            <Image
+                              source={banner.image}
+                              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+                              resizeMode="contain"
+                              fadeDuration={0}
+                              onError={() => handleImageError(banner.id)}
+                              accessible={false}
+                              {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
+                            />
+                          </>
+                        ) : (
+                          <Image
+                            source={banner.image}
+                            style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+                            resizeMode="cover"
+                            fadeDuration={0}
+                            onError={() => handleImageError(banner.id)}
+                            accessible={false}
+                            {...(Platform.OS === 'web' ? ({ draggable: false } as any) : {})}
+                          />
+                        )}
                         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none">
                           <BannerArt
                             id={banner.id}

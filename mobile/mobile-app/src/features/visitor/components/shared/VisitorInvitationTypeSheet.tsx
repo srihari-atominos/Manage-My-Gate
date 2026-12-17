@@ -98,8 +98,16 @@ export const VisitorInvitationTypeSheet: React.FC<VisitorInvitationTypeSheetProp
           {t('select_visitor_pass_type_desc', 'Choose the type of visitor pass to generate the appropriate multi-step entry approval.')}
         </Text>
 
+        {visibleOptions.length === 0 ? (
+          <View className="items-center rounded-2xl bg-muted p-4">
+            <Text className="text-center text-sm font-semibold text-foreground">
+              {t('no_invitation_types_permitted', 'No invitation types are enabled for your role.')}
+            </Text>
+          </View>
+        ) : null}
+
         <AdaptiveGrid columns={{ phone: 1, tablet: 2 }} gap={12}>
-        {INVITATION_OPTIONS.map((option) => {
+        {visibleOptions.map((option) => {
           const IconComp = option.icon;
           return (
             <PressableScale
@@ -109,7 +117,7 @@ export const VisitorInvitationTypeSheet: React.FC<VisitorInvitationTypeSheetProp
                 onClose();
               }}
               accessibilityRole="button"
-              className="min-h-[76px] flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs active:bg-muted/40"
+              className="min-h-[4.75rem] flex-row items-center gap-3 rounded-2xl border border-border/60 bg-card p-4 shadow-xs active:bg-muted/40"
             >
               <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
                 <IconComp size={20} className="text-primary" />

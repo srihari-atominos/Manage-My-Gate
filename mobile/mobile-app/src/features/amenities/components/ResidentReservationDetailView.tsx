@@ -40,6 +40,7 @@ import {
   formatPaymentStatusLabel,
 } from '../utils/amenityStateHelpers';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ResidentReservationDetailViewProps {
   reservation: AmenityReservation;
   accessPasses: AmenityAccessPass[];
@@ -126,7 +127,7 @@ export function ResidentReservationDetailView({
     reservation.accessStatus !== 'CHECKED_OUT';
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       testID={testID}
       className={`flex-1 bg-background ${className}`}
       contentContainerClassName="px-4 pt-4 pb-28 gap-4"

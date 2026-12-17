@@ -16,6 +16,7 @@ import {
   AlertCircle,
 } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface ScheduleStepProps {
   contentType: EngagementContentType;
   publishNow: boolean;
@@ -44,12 +45,11 @@ export const ScheduleStep: React.FC<ScheduleStepProps> = ({
     : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
       <ResponsiveContainer size="form" className="gap-5 py-4">

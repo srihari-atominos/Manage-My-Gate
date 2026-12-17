@@ -143,8 +143,8 @@ const statusBadgeVariants = cva(
   {
     variants: {
       size: {
-        sm: 'min-h-[22px] gap-1 px-2 py-0.5',
-        md: 'min-h-[26px] gap-2 px-3 py-1',
+        sm: 'min-h-[1.375rem] gap-1 px-2 py-0.5',
+        md: 'min-h-[1.625rem] gap-2 px-3 py-1',
       },
     },
     defaultVariants: {
@@ -174,14 +174,37 @@ function PulsingDot({ color, size }: { color: string; size: 'sm' | 'md' }) {
       opacity.value = 1;
       return;
     }
-    opacity.value = withRepeat(
-      withSequence(
-        withTiming(0.3, { duration: 800 }),
-        withTiming(1, { duration: 800 })
-      ),
-      -1,
-      true
-    );
+    const startPulse = () => {
+      opacity.value = withRepeat(
+        withSequence(
+          withTiming(0.3, { duration: 800 }),
+          withTiming(1, { duration: 800 })
+        ),
+        -1,
+        true
+      );
+    };
+
+    startPulse();
+
+    if (Platform.OS === 'web') {
+      return () => cancelAnimation(opacity);
+    }
+
+    // Pause the endless pulse while the app is in the background.
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        startPulse();
+      } else {
+        cancelAnimation(opacity);
+        opacity.value = 1;
+      }
+    });
+
+    return () => {
+      sub.remove();
+      cancelAnimation(opacity);
+    };
   }, [opacity, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => ({

@@ -12,6 +12,10 @@ export function resolveVisitorPhotoUrl(url?: string | null): string | undefined 
  * Pure mapper function converting raw backend VisitorLog objects (WALK_IN)
  * into normalized WalkInApprovalItem objects for resident approval UI rendering.
  */
+/** The walk-in list also holds recent history, so only requests still waiting on the host are counted. */
+export const countPendingWalkIns = (list?: { status?: string }[] | null): number =>
+  (list || []).filter((item) => item?.status === 'PENDING').length;
+
 export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => {
   if (!log) {
     return {} as WalkInApprovalItem;
@@ -39,7 +43,7 @@ export const mapBackendWalkInToApprovalItem = (log: any): WalkInApprovalItem => 
   const waitingDurationMinutes = Math.max(1, Math.floor((Date.now() - createdAtMs) / 60000));
 
   let status: 'PENDING' | 'APPROVED' | 'REJECTED' = 'PENDING';
-  if (log.logStatus === 'INSIDE' || log.logStatus === 'COMPLETED' || log.logStatus === 'APPROVED') {
+  if (log.logStatus === 'INSIDE' || log.logStatus === 'COMPLETED' || log.logStatus === 'APPROVED' || log.logStatus === 'LEFT_AT_GATE') {
     status = 'APPROVED';
   } else if (log.logStatus === 'REJECTED') {
     status = 'REJECTED';

@@ -41,7 +41,7 @@ export function AiDataConsentModal({ visible, onAgree, onDecline }: AiDataConsen
           <Text className="flex-1 text-xs font-medium leading-snug text-foreground">
             {t(
               'ai_consent_intro',
-              'The Nahom AI Assistant is powered by Google Gemini, a third-party AI service. To answer you, your voice and text requests are sent to Google, both directly from your device and through Nahom’s servers.'
+              'Nexa, the Nahom AI assistant, is powered by Google Gemini, a third-party AI service. To answer you, your voice and text requests are sent to Google, both directly from your device and through Nahom’s servers.'
             )}
           </Text>
         </View>

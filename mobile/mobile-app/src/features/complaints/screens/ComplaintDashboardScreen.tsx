@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useMemo, useState } from 'react';
+import { complaintService } from '@/src/features/complaints/services/complaintService';
 import { View, ScrollView, RefreshControl, Alert, Platform } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { ScreenShell } from '@/components/ui/ScreenShell';
@@ -34,6 +35,7 @@ import {
   MessageSquare,
 } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const showAlert = (title: string, message: string) => {
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     window.alert(`${title}: ${message}`);
@@ -187,24 +189,41 @@ export function ComplaintDashboardScreen() {
     }
   };
 
+  // The store holds one page of 10 tickets; the cards count every ticket the user can see.
+  const [allTickets, setAllTickets] = useState<Complaint[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    complaintService
+      .getAll({ page: 1, limit: 1000 })
+      .then((res: any) => {
+        const list = res?.data?.complaints ?? res?.complaints;
+        if (!cancelled && Array.isArray(list)) setAllTickets(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [complaints]);
+  const ticketsForCounts: Complaint[] = allTickets ?? complaints;
+
   // Dynamic KPI Calculations
   const openCount = useMemo(() => {
-    return complaints.filter((c: any) =>
+    return ticketsForCounts.filter((c: any) =>
       ['Submitted', 'Open', 'Waiting For Assignment', 'Waiting For Acceptance'].includes(c.status)
     ).length;
-  }, [complaints]);
+  }, [ticketsForCounts]);
 
   const inProgressCount = useMemo(() => {
-    return complaints.filter((c: any) =>
+    return ticketsForCounts.filter((c: any) =>
       ['Assigned', 'In Progress', 'Accepted'].includes(c.status)
     ).length;
-  }, [complaints]);
+  }, [ticketsForCounts]);
 
   const resolvedCount = useMemo(() => {
-    return complaints.filter((c: any) =>
+    return ticketsForCounts.filter((c: any) =>
       ['Closed', 'Completed', 'Resolved', 'Work Completed'].includes(c.status)
     ).length;
-  }, [complaints]);
+  }, [ticketsForCounts]);
 
   // Universal KPI Dashboard Strip Cards
   const complaintKpis: KPICardProps[] = [
@@ -323,13 +342,16 @@ export function ComplaintDashboardScreen() {
       headerRight={
         <HeaderActionButton
           icon={Plus}
-          label={t('raise_ticket', 'Raise Ticket')}
+          // Short header label; 'raise_ticket' translates to "Raise Complaint Ticket", which made
+          // the header very tall. skipTranslate stops Text translating it back to the long form.
+          label={t('raise_ticket_short', 'Raise Ticket')}
+          skipTranslate
           onPress={() => setTypeSheetOpen(true)}
           accessibilityLabel={t('raise_ticket', 'Raise Ticket')}
         />
       }
     >
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1 bg-background"
         contentContainerClassName="p-4 tablet:px-6 pb-36 gap-4"
         showsVerticalScrollIndicator={false}

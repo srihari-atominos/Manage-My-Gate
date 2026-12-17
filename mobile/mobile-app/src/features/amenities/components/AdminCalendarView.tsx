@@ -97,7 +97,7 @@ export function AdminCalendarView({
         {/* Date / Month Picker Trigger Pill */}
         <Pressable
           onPress={() => setIsDatePickerOpen(true)}
-          className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-primary/10 px-4 active:bg-primary/20"
+          className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-primary/10 px-4 active:bg-primary/20"
           hitSlop={4}
           accessibilityRole="button"
           accessibilityLabel={`Current view: ${monthYearLabel}. Tap to pick date.`}
@@ -188,8 +188,8 @@ export function AdminCalendarView({
                 key={`month-day-${dayNum}`}
                 className={cn(
                   'h-11 w-[14.28%] items-center justify-center p-0.5',
-                  (isRangeStart || isInRange) && 'pr-0',
-                  (isRangeEnd || isInRange) && 'pl-0'
+                  (isRangeStart || isInRange) && 'pe-0',
+                  (isRangeEnd || isInRange) && 'ps-0'
                 )}
               >
                 <Pressable

@@ -14,6 +14,7 @@ import { formatEventWhen } from '../components/EventCard';
 import { addEventToCalendar } from '../utils/calendar';
 import { canManageEvents } from '../utils/permissions';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function EventDetailScreen({ eventId }: { eventId: string }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -122,7 +123,7 @@ export default function EventDetailScreen({ eventId }: { eventId: string }) {
       onRetry={load}
     >
       {event ? (
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120 }} className="flex-1" keyboardShouldPersistTaps="handled">
+        <ScrollView {...screenScrollProps} contentContainerStyle={{ padding: 16, paddingBottom: 120 }} className="flex-1" keyboardShouldPersistTaps="handled">
           <View className="bg-card border border-border rounded-2xl p-4 gap-3">
             {cancelled ? <StatusBadge label="Cancelled" variant="danger" /> : null}
             {cancelled && event.cancelReason ? (

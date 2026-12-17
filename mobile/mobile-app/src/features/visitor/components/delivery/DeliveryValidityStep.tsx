@@ -9,7 +9,9 @@ import { DatePicker } from '@/components/common/DatePicker';
 import { TimePicker } from '@/components/common/TimePicker';
 import { MOCK_WEEKDAYS } from '../../mocks/visitorMocks';
 import { toLocalDateKey } from '../../utils/localDate';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface TimeSlotWindow {
   startTime: string; // e.g. "07:00 AM"
   endTime: string;   // e.g. "09:00 AM"
@@ -103,7 +105,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4" contentContainerStyle={formContentStyle}
       keyboardShouldPersistTaps="handled"
@@ -117,7 +119,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
           onPress={() => onChange({ ...data, usageType: 'ONE_TIME' })}
           className={`flex-1 py-3 rounded-xl items-center justify-center ${
             usageType === 'ONE_TIME' ? 'bg-card border border-border/60 shadow-xs' : ''
-          } min-h-[44px]`}
+          } min-h-[2.75rem]`}
         >
           <Text
             className={`text-xs font-bold ${
@@ -134,7 +136,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
           onPress={() => onChange({ ...data, usageType: 'MULTI_USE' })}
           className={`flex-1 py-3 rounded-xl items-center justify-center ${
             usageType === 'MULTI_USE' ? 'bg-card border border-border/60 shadow-xs' : ''
-          } min-h-[44px]`}
+          } min-h-[2.75rem]`}
         >
           <Text
             className={`text-xs font-bold ${
@@ -262,7 +264,7 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
                     isSelected
                       ? 'bg-primary border-primary shadow-xs'
                       : 'bg-card border-border'
-                  } min-h-[44px]`}
+                  } min-h-[2.75rem]`}
                 >
                   <Text
                     className={`text-xs font-bold ${
@@ -355,6 +357,6 @@ export const DeliveryValidityStep: React.FC<DeliveryValidityStepProps> = ({
           </View>
         </>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };

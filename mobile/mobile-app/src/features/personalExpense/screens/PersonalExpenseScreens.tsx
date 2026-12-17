@@ -60,7 +60,9 @@ import {
   shiftPeriod,
   validateTransaction,
 } from '../personalExpense.utils';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const PAYMENT_METHODS = ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'WALLET', 'OTHER'] as const;
 const CATEGORY_COLORS = ['#C2410C', '#2563EB', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
 
@@ -255,14 +257,14 @@ export function PersonalExpenseDashboardScreen() {
           accessibilityLabel="Manage Categories"
         />
       }>
-      <ScrollView
+      <KeyboardAwareScrollView {...screenScrollProps}
         className="px-4"
         contentContainerStyle={{ paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.primary} />
         }>
-        <View className="w-full max-w-[720px] self-center">
+        <View className="w-full max-w-[720px] native:tablet:max-w-full self-center">
         <MonthSelector period={period} setPeriod={setPeriod} />
 
         {error && <ErrorBanner message={error} onRetry={load} className="mb-4" />}
@@ -369,7 +371,7 @@ export function PersonalExpenseDashboardScreen() {
                 <Pressable
                   onPress={() => router.push('/(resident)/expense-manager/reports' as any)}
                   accessibilityRole="button"
-                  className="min-h-[44px] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
+                  className="min-h-[2.75rem] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
                   <Text className="font-bold text-xs text-primary-ink">All Reports</Text>
                   <ChevronRight size={14} className="text-primary" />
                 </Pressable>
@@ -474,7 +476,7 @@ export function PersonalExpenseDashboardScreen() {
                 <Pressable
                   onPress={() => router.push('/(resident)/expense-manager/transactions' as any)}
                   accessibilityRole="button"
-                  className="min-h-[44px] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
+                  className="min-h-[2.75rem] flex-row items-center gap-1 rounded-full bg-secondary px-4 active:opacity-75">
                   <Text className="font-bold text-xs text-primary-ink">View All</Text>
                   <ChevronRight size={14} className="text-primary" />
                 </Pressable>
@@ -506,7 +508,7 @@ export function PersonalExpenseDashboardScreen() {
           </>
         ) : null}
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenShell>
   );
 }
@@ -836,7 +838,7 @@ function TransactionForm({
         </View>
       </View>
 
-      <ScrollView
+      <KeyboardAwareScrollView {...screenScrollProps}
         className="flex-1 px-4"
         contentContainerStyle={{ paddingBottom: 80, gap: 16, paddingTop: 12 }}
         keyboardShouldPersistTaps="handled">
@@ -867,12 +869,12 @@ function TransactionForm({
                       {receipt.name}
                     </Text>
                     <View className="flex-row gap-3">
-                      <Pressable accessibilityRole="button" className="min-h-[44px] justify-center active:opacity-70" onPress={chooseReceipt} hitSlop={8}>
+                      <Pressable accessibilityRole="button" className="min-h-[2.75rem] justify-center active:opacity-70" onPress={chooseReceipt} hitSlop={8}>
                         <Text className="text-xs font-bold text-primary-ink">Replace</Text>
                       </Pressable>
                       <Pressable
                         accessibilityRole="button"
-                        className="min-h-[44px] justify-center active:opacity-70"
+                        className="min-h-[2.75rem] justify-center active:opacity-70"
                         onPress={() => {
                           setReceipt(null);
                           setReview(null);
@@ -1097,7 +1099,7 @@ function TransactionForm({
                     accessibilityState={{ selected: form.categoryId === cat.id }}
                     key={cat.id}
                     onPress={() => setForm((c) => ({ ...c, categoryId: cat.id }))}
-                    className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+                    className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                       form.categoryId === cat.id
                         ? 'border-primary bg-primary'
                         : 'border-transparent bg-muted'
@@ -1120,7 +1122,7 @@ function TransactionForm({
                     accessibilityState={{ selected: form.paymentMethod === method }}
                     key={method}
                     onPress={() => setForm((c) => ({ ...c, paymentMethod: method }))}
-                    className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+                    className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                       form.paymentMethod === method
                         ? 'border-primary bg-primary'
                         : 'border-transparent bg-muted'
@@ -1187,7 +1189,7 @@ function TransactionForm({
             </View>
           </>
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenShell>
   );
 }
@@ -1255,7 +1257,7 @@ export function TransactionHistoryScreen() {
 
   return (
     <ScreenShell title="Transactions" subtitle="Full financial ledger" showBackButton>
-      <ScrollView className="px-4" contentContainerStyle={{ paddingBottom: 100 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 100 }}>
         {error && <ErrorBanner message={error} onRetry={() => load(true)} className="mb-3" />}
 
         <TextInput
@@ -1274,7 +1276,7 @@ export function TransactionHistoryScreen() {
               accessibilityState={{ selected: type === val }}
               key={val || 'all'}
               onPress={() => setType(val)}
-              className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                 type === val ? 'border-primary bg-primary' : 'border-transparent bg-card'
               }`}>
               <Text
@@ -1298,7 +1300,7 @@ export function TransactionHistoryScreen() {
             accessibilityState={{ selected: !categoryId }}
             accessibilityRole="button"
             onPress={() => setCategoryId(undefined)}
-            className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+            className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
               !categoryId ? 'border-primary bg-primary shadow-xs' : 'border-transparent bg-card'
             }`}>
             <Text
@@ -1316,7 +1318,7 @@ export function TransactionHistoryScreen() {
                 accessibilityState={{ selected: categoryId === c.id }}
                 key={c.id}
                 onPress={() => setCategoryId(c.id)}
-                className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+                className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                   categoryId === c.id
                     ? 'border-primary bg-primary shadow-xs'
                     : 'border-transparent bg-card'
@@ -1373,7 +1375,7 @@ export function TransactionHistoryScreen() {
             Load More Records
           </Button>
         ) : null}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenShell>
   );
 }
@@ -1417,7 +1419,7 @@ export function TransactionDetailsScreen() {
 
   return (
     <ScreenShell title="Transaction Details" showBackButton>
-      <ScrollView className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
         {error && <ErrorBanner message={error} onRetry={load} className="mb-3" />}
 
         {item ? (
@@ -1491,7 +1493,7 @@ export function TransactionDetailsScreen() {
         ) : (
           <ActivityIndicator className="mt-12" color={colors.primary} />
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenShell>
   );
 }
@@ -1550,7 +1552,7 @@ export function CategoriesScreen() {
 
   return (
     <ScreenShell title="Categories" subtitle="Manage expense and income tags" showBackButton>
-      <ScrollView className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
         {error && <ErrorBanner message={error} onDismiss={() => setError(null)} className="mb-3" />}
 
         <Card className="rounded-3xl shadow-sm mb-4 p-4">
@@ -1642,7 +1644,7 @@ export function CategoriesScreen() {
             </View>
           </Card>
         ))}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenShell>
   );
 }
@@ -1692,7 +1694,7 @@ export function BudgetsScreen() {
 
   return (
     <ScreenShell title="Monthly Budgets" subtitle="Target limits per category" showBackButton>
-      <ScrollView className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
         <MonthSelector period={period} setPeriod={setPeriod} />
 
         {error && <ErrorBanner message={error} onRetry={load} className="mb-3" />}
@@ -1715,7 +1717,7 @@ export function BudgetsScreen() {
               accessibilityState={{ selected: !categoryId }}
               accessibilityRole="button"
               onPress={() => setCategoryId(null)}
-              className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                 !categoryId ? 'border-primary bg-primary' : 'border-transparent bg-card'
               }`}>
               <Text
@@ -1731,7 +1733,7 @@ export function BudgetsScreen() {
                 accessibilityState={{ selected: categoryId === c.id }}
                 key={c.id}
                 onPress={() => setCategoryId(c.id)}
-                className={`min-h-[44px] justify-center rounded-full border px-4 active:opacity-80 ${
+                className={`min-h-[2.75rem] justify-center rounded-full border px-4 active:opacity-80 ${
                   categoryId === c.id
                     ? 'border-primary bg-primary'
                     : 'border-transparent bg-card'
@@ -1813,7 +1815,7 @@ export function BudgetsScreen() {
             className="py-8"
           />
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenShell>
   );
 }
@@ -1839,7 +1841,7 @@ export function ReportsScreen() {
 
   return (
     <ScreenShell title="Monthly Report" subtitle="Financial synthesis & totals" showBackButton>
-      <ScrollView className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} className="px-4" contentContainerStyle={{ paddingBottom: 80 }}>
         <MonthSelector period={period} setPeriod={setPeriod} />
 
         {error && <ErrorBanner message={error} onRetry={load} className="mb-3" />}
@@ -1923,7 +1925,7 @@ export function ReportsScreen() {
         ) : (
           <ActivityIndicator className="mt-12" color={colors.primary} />
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenShell>
   );
 }

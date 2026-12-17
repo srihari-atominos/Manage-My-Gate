@@ -20,16 +20,56 @@ const CANONICAL_VISITOR_MANAGER_ROLES = [
   'manager',
 ];
 
+// Each admin screen has its own Role Builder switch. Roles saved before the switches existed hold only
+// the parent grant (visitor:admin / visitor:guard) and keep everything it covered. Once a role carries
+// any per-screen grant, only the ticked screens count: the parent grant is kept in step automatically
+// (ticking "Community Pass" also stores visitor:admin), so it must not unlock the other screens.
+const VISITOR_FEATURE_PERMISSIONS = [
+  'visitor:admin_console',
+  'visitor:community_passes',
+  'visitor:blocklist',
+  'visitor:security_logs',
+  'visitor:gate_console',
+];
+
+const hasAnyVisitorFeaturePermission = (actor) =>
+  VISITOR_FEATURE_PERMISSIONS.some((permission) => hasPermission(actor, permission));
+
 export const isVisitorManager = (actor) => {
+  if (Boolean(actor?.isPlatform) || hasPermission(actor, '*')) return true;
+  // Once a role has per-screen switches, only Admin Console and Community Pass make someone a manager of
+  // passes. The bare visitor:admin grant is stored alongside any of the switches, so it proves nothing.
+  if (hasAnyVisitorFeaturePermission(actor)) {
+    return hasPermission(actor, 'visitor:admin_console') || hasPermission(actor, 'visitor:community_passes');
+  }
   const role = normalized(actor?.role);
   return (
-    Boolean(actor?.isPlatform) ||
     hasPermission(actor, 'visitor:admin') ||
     hasPermission(actor, 'visitor:manage') ||
     hasPermission(actor, 'visitor:admin_console') ||
     hasPermission(actor, 'visitor:community_passes') ||
     CANONICAL_VISITOR_MANAGER_ROLES.includes(role)
   );
+};
+
+const VISITOR_FEATURE_SWITCHES = [
+  'visitor:admin_console', 'visitor:community_passes', 'visitor:blocklist', 'visitor:security_logs', 'visitor:gate_console',
+];
+
+/**
+ * Whether a manager action is allowed by its own Role Builder switch. Roles saved before the switches
+ * existed hold none of them and keep what their visitor manager grant always covered.
+ */
+export const hasVisitorFeature = (actor, feature) => {
+  if (actor?.isPlatform || hasPermission(actor, '*')) return true;
+  if (VISITOR_FEATURE_SWITCHES.some((name) => hasPermission(actor, name))) return hasPermission(actor, feature);
+  return isVisitorManager(actor);
+};
+
+export const assertVisitorFeature = (actor, feature) => {
+  if (!hasVisitorFeature(actor, feature)) {
+    throw new HttpError(403, 'Forbidden. This visitor feature is turned off for your role.');
+  }
 };
 
 /**
@@ -42,8 +82,22 @@ const hasNoPermissionData = (actor) => !Array.isArray(actor?.permissions) || act
 
 export const isGateOperator = (actor) => {
   const role = normalized(actor?.role);
-  return isVisitorManager(actor) || hasPermission(actor, 'visitor:guard') ||
+  return isVisitorManager(actor) ||
+    hasPermission(actor, 'visitor:guard') ||
+    hasPermission(actor, 'visitor:gate_console') ||
     (hasNoPermissionData(actor) && (role.includes('guard') || role.includes('security')));
+};
+
+export const canManageBlacklist = (actor) => {
+  if (Boolean(actor?.isPlatform) || hasPermission(actor, '*')) return true;
+  if (hasAnyVisitorFeaturePermission(actor)) return hasPermission(actor, 'visitor:blocklist');
+  return isVisitorManager(actor) || hasPermission(actor, 'visitor:blocklist');
+};
+
+export const canViewSecurityLogs = (actor) => {
+  if (Boolean(actor?.isPlatform) || hasPermission(actor, '*')) return true;
+  if (hasAnyVisitorFeaturePermission(actor)) return hasPermission(actor, 'visitor:security_logs');
+  return isVisitorManager(actor) || isGateOperator(actor) || hasPermission(actor, 'visitor:security_logs');
 };
 
 export const PASS_TYPE_PERMISSION_MAP = Object.freeze({
@@ -102,6 +156,8 @@ export const assertVisitorPermission = (allowed, actor) => {
     resident: canCreateResidentPass,
     gate: isGateOperator,
     manager: isVisitorManager,
+    blocklist: canManageBlacklist,
+    security_logs: canViewSecurityLogs,
   };
   if (!allowed.some((scope) => checks[scope]?.(actor))) {
     throw new HttpError(403, 'Forbidden. You do not have permission to perform this visitor operation.');

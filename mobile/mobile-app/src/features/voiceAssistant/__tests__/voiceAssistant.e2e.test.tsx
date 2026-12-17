@@ -13,6 +13,14 @@ import { useVoiceAssistant } from '../hooks/useVoiceAssistant';
 
 let onSpeechDoneCallback: (() => void) | null = null;
 
+// These tests cover an assistant the user has already agreed to share data with.
+jest.mock('../utils/aiConsent', () => ({
+  peekAiConsent: () => true,
+  hasAiConsent: () => Promise.resolve(true),
+  grantAiConsent: () => Promise.resolve(),
+  revokeAiConsent: () => Promise.resolve(),
+}));
+
 jest.mock('expo-speech', () => ({
   speak: jest.fn((text, options) => {
     onSpeechDoneCallback = options?.onDone || null;

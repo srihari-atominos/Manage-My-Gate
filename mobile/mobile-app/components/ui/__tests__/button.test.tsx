@@ -72,13 +72,12 @@ describe('Button press feedback', () => {
   const touchEvent = { nativeEvent: { touches: [], changedTouches: [], identifier: 1, timestamp: 0 }, persist: () => {} };
   const flat = (style: any): any[] => [].concat(style ?? []).flat(Infinity).filter(Boolean);
 
-  it('applies a transform only while pressed and enabled', async () => {
-    const { getByRole } = await render(<Button accessibilityLabel="Go" onPress={jest.fn()}>Go</Button>);
-    const button = getByRole('button', { name: 'Go' });
-    const hasScale = () => flat(button.props.style).some((s) => Array.isArray(s.transform));
-    expect(hasScale()).toBe(false);
-    await fireEvent(button, 'responderGrant', touchEvent);
-    expect(hasScale()).toBe(true);
+  it('attaches the spring press-scale animation to enabled buttons only', async () => {
+    const hasScale = (button: any) => flat(button.props.style).some((s) => Array.isArray(s.transform));
+    const enabled = await render(<Button accessibilityLabel="Go" onPress={jest.fn()}>Go</Button>);
+    expect(hasScale(enabled.getByRole('button', { name: 'Go' }))).toBe(true);
+    const disabled = await render(<Button accessibilityLabel="Off" disabled onPress={jest.fn()}>Off</Button>);
+    expect(hasScale(disabled.getByRole('button', { name: 'Off' }))).toBe(false);
   });
 
   it('keeps caller style and onPressIn/onPressOut handlers', async () => {

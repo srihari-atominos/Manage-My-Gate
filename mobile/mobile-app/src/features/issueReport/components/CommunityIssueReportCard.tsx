@@ -81,7 +81,7 @@ export function CommunityIssueReportCard({ report, onPress }: CommunityIssueRepo
 
       {/* Footer Info: Reporter & Submitted Timestamp */}
       <View className="mt-3 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/60 pt-3">
-        <View className="min-w-[96px] flex-1 flex-row items-center gap-2">
+        <View className="min-w-[6rem] flex-1 flex-row items-center gap-2">
           <Icon as={User} size={14} className="shrink-0 text-muted-foreground" />
           <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground" numberOfLines={1}>
             {reporterName}

@@ -38,7 +38,7 @@ export const PinCodeInput = ({
         <View
           key={i}
           className={cn(
-            'h-[52px] w-12 items-center justify-center rounded-lg border bg-card',
+            'h-[3.25rem] w-12 items-center justify-center rounded-lg border bg-card',
             isCurrentFocus ? 'border-[1.5px] border-primary' : 'border-input',
             error && 'border-[1.5px] border-danger'
           )}

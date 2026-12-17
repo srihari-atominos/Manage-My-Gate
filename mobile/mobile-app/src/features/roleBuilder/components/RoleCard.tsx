@@ -97,30 +97,24 @@ export const RoleCard: React.FC<RoleCardProps> = ({
   return (
     <>
       <View
-        className={`mb-3 rounded-2xl bg-card border border-border/60 p-4 shadow-xs ${className}`}
+        className={`mb-2 rounded-2xl bg-card border border-border/60 px-3 py-3 shadow-xs ${className}`}
       >
-        {/* Top Header: Avatar + Title & Description (Left) and Overflow Menu (Right) */}
-        <View className="flex-row items-start gap-3">
-          {/* Circular Avatar */}
-          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <Text className="text-xs font-bold text-primary-ink">
+        {/* Row 1: avatar, name + scope, overflow menu */}
+        <View className="flex-row items-center gap-3">
+          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <Text className="text-2xs font-bold text-primary-ink">
               {getInitials(role?.name)}
             </Text>
           </View>
 
-          {/* Title & Description */}
           <View className="min-w-0 flex-1">
-            <Text
-              className="text-sm font-bold text-foreground"
-              numberOfLines={1}
-            >
-              {i18n.tRole(role?.name, role?.name || t('unnamed_role', 'Unnamed Role'))}
-            </Text>
-
-            <Text
-              className="mt-0.5 text-xs text-muted-foreground"
-              numberOfLines={2}
-            >
+            <View className="flex-row items-center gap-2">
+              <Text className="shrink text-sm font-bold text-foreground" numberOfLines={1}>
+                {i18n.tRole(role?.name, role?.name || t('unnamed_role', 'Unnamed Role'))}
+              </Text>
+              <StatusBadge label={scopeInfo.label} variant={scopeInfo.variant} size="sm" className="shrink-0" />
+            </View>
+            <Text className="mt-0.5 text-2xs text-muted-foreground" numberOfLines={1}>
               {role?.description || t('no_description_provided', 'No description provided.')}
             </Text>
           </View>
@@ -129,35 +123,36 @@ export const RoleCard: React.FC<RoleCardProps> = ({
             <TouchableOpacity
               onPress={handleMenuPress}
               activeOpacity={0.7}
-              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-              className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-80"
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              className="h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={`More options for ${role?.name}`}
             >
-              <Icon as={MoreVertical} size={18} className="text-foreground" />
+              <Icon as={MoreVertical} size={16} className="text-foreground" />
             </TouchableOpacity>
           ) : null}
         </View>
 
-        {/* Bottom Section: Scope, Permissions & Metadata Badges */}
-        <View className="mt-3 flex-row flex-wrap items-center gap-2 border-t border-border/60 pt-3">
-          <StatusBadge
-            label={scopeInfo.label}
-            variant={scopeInfo.variant}
-            className="py-0.5 px-2"
-          />
-
-          {/* Permissions Badge */}
-          <View className="flex-row items-center gap-1 rounded-full bg-primary/10 px-2 py-1">
-            <Icon as={Lock} size={12} className="text-primary-ink" />
+        {/* Row 2: compact metadata chips, aligned under the name */}
+        <View className="mt-2 flex-row flex-wrap items-center gap-1.5 ps-12">
+          <View className="flex-row items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5">
+            <Icon as={Lock} size={11} className="text-primary-ink" />
             <Text className="text-2xs font-bold text-primary-ink">
               {permissionsCount} {permissionsCount === 1 ? t('permission_singular', 'Permission') : t('permissions_plural', 'Permissions')}
             </Text>
           </View>
 
-          {/* Staff Role Badge (only if role is actually staff scoped) */}
+          {typeof usersCount === 'number' ? (
+            <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-0.5">
+              <Icon as={Users} size={11} className="text-muted-foreground" />
+              <Text className="text-2xs font-semibold text-muted-foreground">
+                {usersCount} {usersCount === 1 ? t('user_singular', 'User') : t('users_plural', 'Users')}
+              </Text>
+            </View>
+          ) : null}
+
           {isStaff ? (
-            <View className="flex-row items-center gap-1 rounded-full bg-warning-soft px-2 py-1">
+            <View className="flex-row items-center gap-1 rounded-full bg-warning-soft px-2 py-0.5">
               <Text className="text-2xs font-bold text-warning">
                 {t('staff_role_badge', 'Staff Member')}
               </Text>
@@ -166,30 +161,19 @@ export const RoleCard: React.FC<RoleCardProps> = ({
 
           {/* Shared roles belong to the platform and are read-only here */}
           {role?.isShared ? (
-            <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
-              <Icon as={Lock} size={12} className="text-muted-foreground" />
+            <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-0.5">
+              <Icon as={Lock} size={11} className="text-muted-foreground" />
               <Text className="text-2xs font-bold text-muted-foreground">
                 {t('shared_role_badge', 'Shared')}
               </Text>
             </View>
           ) : null}
 
-          {/* Integrations Badge */}
           {mappingsCount > 0 ? (
-            <View className="flex-row items-center gap-1 rounded-full bg-success-soft px-2 py-1">
-              <Icon as={Plug} size={12} className="text-success" />
+            <View className="flex-row items-center gap-1 rounded-full bg-success-soft px-2 py-0.5">
+              <Icon as={Plug} size={11} className="text-success" />
               <Text className="text-2xs font-bold text-success">
                 {mappingsCount} {mappingsCount === 1 ? t('integration_singular', 'Integration') : t('integrations_plural', 'Integrations')}
-              </Text>
-            </View>
-          ) : null}
-
-          {/* Users Count Badge (if available) */}
-          {typeof usersCount === 'number' ? (
-            <View className="flex-row items-center gap-1 rounded-full bg-muted px-2 py-1">
-              <Icon as={Users} size={12} className="text-muted-foreground" />
-              <Text className="text-2xs font-semibold text-muted-foreground">
-                {usersCount} {usersCount === 1 ? t('user_singular', 'User') : t('users_plural', 'Users')}
               </Text>
             </View>
           ) : null}

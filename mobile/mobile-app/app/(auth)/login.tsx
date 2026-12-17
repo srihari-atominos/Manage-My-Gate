@@ -832,7 +832,7 @@ export default function LoginScreen() {
       </Text>
       {otpSent && (
         <TouchableOpacity
-          className="min-h-[44px] justify-center"
+          className="min-h-[2.75rem] justify-center"
           onPress={handleChangeEmailOrPhone}
           disabled={changeDisabled}
           activeOpacity={0.7}
@@ -862,7 +862,7 @@ export default function LoginScreen() {
           </Text>
         ) : (
           <TouchableOpacity
-            className="min-h-[44px] justify-center"
+            className="min-h-[2.75rem] justify-center"
             onPress={handleResendOtp}
             disabled={resendDisabled}
             activeOpacity={0.7}
@@ -911,10 +911,6 @@ export default function LoginScreen() {
           borderRadius: 999,
           opacity: buttonGlowPulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.9] }),
           transform: [{ scaleX: buttonGlowPulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.02] }) }],
-          shadowColor: brand.orange,
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 0.85,
-          shadowRadius: 14,
         }}
       >
         <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
@@ -944,10 +940,6 @@ export default function LoginScreen() {
             { scaleX: buttonTapBurst.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
             { scaleY: buttonTapBurst.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] }) },
           ],
-          shadowColor: brand.orange,
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 1,
-          shadowRadius: 12,
         }}
       />
       <TouchableOpacity
@@ -967,6 +959,10 @@ export default function LoginScreen() {
           borderWidth: 1,
           borderColor: 'rgba(255,255,255,0.18)',
           opacity: deviceOffline ? 0.55 : 1,
+          shadowColor: brand.orange,
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.35,
+          shadowRadius: 12,
         }}
         className="flex-row items-center justify-center gap-2 overflow-hidden relative"
       >
@@ -1044,7 +1040,12 @@ export default function LoginScreen() {
     }
   }, [keyboardCompact, splitLayout]);
 
-  const emblemSize = splitLayout ? 132 : keyboardCompact ? 40 : isVeryCompact ? 56 : isCompact ? 68 : 84;
+  const emblemSize = responsive.isTablet ? (keyboardCompact ? 96 : 180) : keyboardCompact ? 40 : isVeryCompact ? 56 : isCompact ? 68 : 84;
+
+  // Tablets (portrait) centre the brand and the sign-in inputs together, with a larger brand.
+  const tabletStack = responsive.isTablet && !splitLayout;
+  // iPad portrait welcome screen only: a narrower column with more room between brand, heading and buttons.
+  const padWelcome = Platform.OS === 'ios' && Platform.isPad && tabletStack && entryStage === 'welcome';
 
   const hero = (
     <View
@@ -1054,7 +1055,7 @@ export default function LoginScreen() {
           ? { flex: 1 }
           : {
               paddingTop: Math.max(insets.top, 16) + (keyboardCompact ? 2 : isCompact ? 8 : 20),
-              paddingBottom: keyboardCompact ? 12 : isCompact ? 20 : 30,
+              paddingBottom: padWelcome ? 48 : keyboardCompact ? 12 : isCompact ? 20 : 30,
             }
       }
     >
@@ -1082,7 +1083,7 @@ export default function LoginScreen() {
         pointerEvents="none"
       >
         <NahomThemedTitle
-          fontSize={splitLayout ? 40 : keyboardCompact ? 18 : isCompact ? 24 : 28}
+          fontSize={responsive.isTablet ? (keyboardCompact ? 36 : 60) : keyboardCompact ? 18 : isCompact ? 24 : 28}
           variant="house"
           textColor={brand.white}
           orangeColor={brand.orange}
@@ -1092,8 +1093,8 @@ export default function LoginScreen() {
           <RNText
             style={{
               fontFamily: fontFamily.semibold,
-              fontSize: splitLayout ? 16 : 13,
-              lineHeight: splitLayout ? 22 : 18,
+              fontSize: responsive.isTablet ? 20 : 13,
+              lineHeight: responsive.isTablet ? 28 : 18,
               letterSpacing: 1.2,
               includeFontPadding: false,
               color: 'rgba(255, 255, 255, 0.92)',
@@ -1108,11 +1109,18 @@ export default function LoginScreen() {
   );
 
   const renderWelcome = () => (
-    <View className="w-full self-center gap-3" style={{ maxWidth: responsive.formMaxWidth ?? 480 }}>
-      <Text accessibilityRole="header" className="text-center text-2xl font-extrabold tracking-tight text-foreground">
+    <View className="w-full self-center gap-3" style={{ maxWidth: padWelcome ? 440 : responsive.formMaxWidth ?? 480 }}>
+      <Text
+        accessibilityRole="header"
+        className="text-center text-2xl font-extrabold tracking-tight text-foreground"
+        style={padWelcome ? { fontSize: 30, lineHeight: 38 } : undefined}
+      >
         {t('welcome_to_nahom', 'Welcome to NAHOM')}
       </Text>
-      <Text className="text-center text-sm font-medium text-muted-foreground">
+      <Text
+        className="text-center text-sm font-medium text-muted-foreground"
+        style={padWelcome ? { fontSize: 17, lineHeight: 24, marginBottom: 20 } : undefined}
+      >
         {t('welcome_tagline', 'Your gated community, now in your hands')}
       </Text>
 
@@ -1273,7 +1281,7 @@ export default function LoginScreen() {
                     keyboardType="email-address"
                     editable={!otpSent}
                     wrapperStyle={inputWrapperStyle(isLoginFocused)}
-                    inputClassName="text-foreground text-[16px] font-medium"
+                    inputClassName="text-foreground text-[1rem] font-medium"
                     style={inputTextStyle}
                     selectionColor={colors.primary}
                     cursorColor={colors.primary}
@@ -1317,7 +1325,7 @@ export default function LoginScreen() {
                     placeholder="Enter your phone number"
                     placeholderTextColor={AUTH_PLACEHOLDER}
                     wrapperStyle={inputWrapperStyle(isPhoneFocused)}
-                    inputClassName="text-foreground text-[16px] font-medium"
+                    inputClassName="text-foreground text-[1rem] font-medium"
                     codeClassName="text-foreground font-bold"
                     dividerClassName="border-input"
                     chevronColor={colors.mutedForeground}
@@ -1353,7 +1361,7 @@ export default function LoginScreen() {
       {/* Legal Links: Privacy Policy & Terms of Service (App Store Review Guideline 5.1.1) */}
       <View className="flex-row items-center justify-center gap-2 mt-5">
         <TouchableOpacity
-          className="min-h-[44px] justify-center"
+          className="min-h-[2.75rem] justify-center"
           accessibilityRole="link"
           accessibilityLabel={t('privacy_policy', 'Privacy Policy')}
           onPress={() => {
@@ -1368,7 +1376,7 @@ export default function LoginScreen() {
         </TouchableOpacity>
         <Text className="text-2xs text-muted-foreground">•</Text>
         <TouchableOpacity
-          className="min-h-[44px] justify-center"
+          className="min-h-[2.75rem] justify-center"
           accessibilityRole="link"
           accessibilityLabel={t('terms_conditions', 'Terms of Service')}
           onPress={() => {
@@ -1468,7 +1476,7 @@ export default function LoginScreen() {
         bounces={true}
         alwaysBounceVertical={false}
         overScrollMode="always"
-        contentContainerStyle={{ flexGrow: 1 }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: tabletStack ? 'center' : undefined, paddingBottom: padWelcome ? 56 : 0 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -1478,7 +1486,7 @@ export default function LoginScreen() {
         {/* Sign-in sheet */}
         <Animated.View
           style={{
-            flexGrow: 1,
+            flexGrow: tabletStack ? 0 : 1,
             opacity: cardOpacity,
             transform: [{ translateY: cardTranslateY }],
             borderTopLeftRadius: 28,

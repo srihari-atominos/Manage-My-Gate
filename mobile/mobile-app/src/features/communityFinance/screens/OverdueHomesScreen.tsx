@@ -11,6 +11,7 @@ import { communityFinanceService } from '../services/communityFinanceService';
 import { billingService } from '../../billing/services/billingService';
 import { formatINR } from '../utils/financeFormatters';
 import { type OverdueHome } from '../types';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 const lastReminded = (home: OverdueHome) => {
   if (!home.lastReminderSentAt) return 'Not reminded yet';
@@ -21,6 +22,7 @@ const lastReminded = (home: OverdueHome) => {
 };
 
 export const OverdueHomesScreen: React.FC = () => {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const insets = useSafeAreaInsets();
   const { data, loading, error, reload } = useOverdueHomes();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -80,6 +82,7 @@ export const OverdueHomesScreen: React.FC = () => {
   return (
     <ScreenShell title="Who hasn't paid" subtitle={`${homes.length} overdue · ${formatINR(total)}`} iconName="BellRing" domainName="Financial Operations" showBackButton loading={loading && !data}>
       <FlatList
+          {...scrollHandlerProps}
         data={homes}
         keyExtractor={(h) => h.invoiceId}
         className="flex-1 bg-background"

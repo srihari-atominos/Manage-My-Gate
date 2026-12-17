@@ -186,7 +186,7 @@ export const ResidentLedgerGroupCard: React.FC<ResidentLedgerGroupCardProps> = (
         <Pressable
           accessibilityRole="button"
           onPress={() => setExpanded(!expanded)}
-          className="flex-row items-center gap-1 min-h-[44px] active:opacity-70"
+          className="flex-row items-center gap-1 min-h-[2.75rem] active:opacity-70"
         >
           <Text className="text-xs font-bold text-primary-ink">
             {expanded ? 'Hide Invoices' : `Invoices (${invoicesList.length})`}

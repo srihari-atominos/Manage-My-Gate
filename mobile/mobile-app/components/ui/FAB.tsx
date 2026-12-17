@@ -33,8 +33,8 @@ const fabVariants = cva(
         secondary: 'border border-border bg-card',
       },
       hasLabel: {
-        true: 'min-h-[54px] gap-2 rounded-full px-5 py-3',
-        false: 'h-[54px] w-[54px] rounded-full',
+        true: 'min-h-[3.375rem] gap-2 rounded-full px-5 py-3',
+        false: 'h-[3.375rem] w-[3.375rem] rounded-full',
       },
     },
     defaultVariants: {

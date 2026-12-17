@@ -203,7 +203,7 @@ export function AdminCalendarFilterDrawer({
             className="h-full min-w-0 flex-1 p-0 font-sans text-xs font-medium text-foreground"
           />
           {facilitySearch ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={'Clear facility search'} onPress={() => setFacilitySearch('')} hitSlop={6} className="rounded-full p-1 active:bg-secondary min-h-[44px] min-w-[44px] justify-center items-center">
+            <Pressable accessibilityRole="button" accessibilityLabel={'Clear facility search'} onPress={() => setFacilitySearch('')} hitSlop={6} className="rounded-full p-1 active:bg-secondary min-h-[2.75rem] min-w-[2.75rem] justify-center items-center">
               <Icon as={X} size={16} className="text-muted-foreground" />
             </Pressable>
           ) : null}

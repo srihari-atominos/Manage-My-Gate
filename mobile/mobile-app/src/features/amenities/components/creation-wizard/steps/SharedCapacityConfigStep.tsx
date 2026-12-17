@@ -5,7 +5,9 @@ import { TextInput } from '@/components/forms/TextInput';
 import { Chip } from '@/components/common/Chip';
 import { Users, Info, ShieldCheck } from 'lucide-react-native';
 import { QUOTA_PRESETS } from '../../../constants/amenityCatalogPresets';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface SharedCapacityConfigData {
   maxCapacity: number | string;
   maxHeadcountPerReservation: number | string;
@@ -25,7 +27,7 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
   const currentQuota = parseInt(String(data.maxHeadcountPerReservation || 2), 10);
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"
@@ -113,7 +115,7 @@ export const SharedCapacityConfigStep: React.FC<SharedCapacityConfigStepProps> =
           </Text>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

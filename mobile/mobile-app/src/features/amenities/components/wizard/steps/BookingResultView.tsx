@@ -28,6 +28,7 @@ import { buildAmenityPassShareMessage } from '@/src/utils/appBarcodeProtocol';
 import { useEffect } from 'react';
 import { successHaptic } from '@/lib/feedback';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface BookingResultViewProps {
   facility: AmenityFacility;
   reservation: AmenityReservation | null;
@@ -97,7 +98,7 @@ export function BookingResultView({
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-8">
+    <ScrollView {...screenScrollProps} className="flex-1" contentContainerClassName="gap-4 pb-8">
       {/* Hero Status Card */}
       <View
         className={`items-center rounded-3xl border p-6 text-center ${

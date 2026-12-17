@@ -30,6 +30,7 @@ import { ResponsiveContainer } from '@/components/ds/ResponsiveContainer';
 import { EnterView, useTheme } from '@/lib/theme';
 import { AlertTriangle, CalendarCheck, Info } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface ResidentAmenityDetailViewProps {
   facility: AmenityFacility | null;
   resources?: AmenityResource[];
@@ -315,7 +316,7 @@ export function ResidentAmenityDetailView({
   if (scrollable) {
     return (
       <View className="flex-1">
-        <ScrollView className="flex-1" contentContainerClassName="pb-6" showsVerticalScrollIndicator={false}>
+        <ScrollView {...screenScrollProps} className="flex-1" contentContainerClassName="pb-6" showsVerticalScrollIndicator={false}>
           <ResponsiveContainer size="reading">{content}</ResponsiveContainer>
         </ScrollView>
         {bookAction ? (

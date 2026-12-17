@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
@@ -98,12 +98,12 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
       onClose={onClose}
       title={selectedCatalogItem ? `Connect ${selectedCatalogItem.name}` : 'Connect Integration'}
     >
-      <ScrollView className="max-h-[500px]" showsVerticalScrollIndicator={false}>
+      <View>
         <View className="gap-4 pb-6">
           {(error || validationError) && (
             <View accessibilityRole="alert" className="mb-1 rounded-xl border border-danger/20 bg-danger-soft p-3">
               <Text className="text-xs font-medium text-danger text-start">
-                ⚠️ {error || validationError}
+                {error || validationError}
               </Text>
             </View>
           )}
@@ -161,7 +161,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
             </Button>
           </View>
         </View>
-      </ScrollView>
+      </View>
     </BottomSheet>
   );
 };

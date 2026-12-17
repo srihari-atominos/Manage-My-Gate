@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, Platform, ScrollView } from 'react-native';
+import { View, TouchableOpacity, Platform } from 'react-native';
 import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { TextInput } from '@/components/forms/TextInput';
 import { Text } from '@/components/ui/text';
@@ -12,6 +12,7 @@ import {
 import { cn } from '@/lib/utils';
 import { Tag, AlertCircle, FileText, HelpCircle } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface BasicInfoStepProps {
   contentType: EngagementContentType;
   title: string;
@@ -50,12 +51,12 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
   const isNotice = contentType === 'NOTICE';
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
+      extraScrollHeight={80}
       className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
       <ResponsiveContainer size="form" className="gap-5 py-4">
@@ -111,7 +112,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                       'px-4 py-2 rounded-xl border',
                       isSelected
                         ? 'border-primary bg-primary/10'
-                        : 'border-border bg-card active:bg-muted/40', 'min-h-[44px] justify-center')}
+                        : 'border-border bg-card active:bg-muted/40', 'min-h-[2.75rem] justify-center')}
                     accessibilityRole="button"
                     accessibilityLabel={`Category ${cat.label}`}
                   >
@@ -150,7 +151,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                       'flex-1 py-3 rounded-xl border items-center justify-center',
                       isSelected
                         ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                        : cn('border-border bg-card', p.color), 'min-h-[44px]')}
+                        : cn('border-border bg-card', p.color), 'min-h-[2.75rem]')}
                     accessibilityRole="button"
                     accessibilityLabel={`Priority ${p.label}`}
                   >
@@ -192,7 +193,7 @@ export const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
           />
         </View>
       </ResponsiveContainer>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

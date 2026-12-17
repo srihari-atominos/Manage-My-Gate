@@ -129,7 +129,7 @@ export const ManageRolesModal: React.FC<ManageRolesModalProps> = ({
                       key={roleName}
                       onPress={() => toggleRoleSelect(roleName)}
                       className={cn(
-                        'mb-2 min-h-[52px] flex-row items-center justify-between gap-3 rounded-xl border px-4 py-3 active:opacity-80',
+                        'mb-2 min-h-[3.25rem] flex-row items-center justify-between gap-3 rounded-xl border px-4 py-3 active:opacity-80',
                         isSelected ? 'border-primary bg-primary/10' : 'border-border bg-card'
                       )}
                       accessibilityRole="checkbox"

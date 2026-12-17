@@ -26,7 +26,7 @@ interface FinancialSummaryCardsProps {
   onOpenSimulator?: () => void;
 }
 
-const TILE_CLASS = 'min-h-[124px] rounded-2xl bg-card border border-border/60 p-4 shadow-xs';
+const TILE_CLASS = 'min-h-[7.75rem] rounded-2xl bg-card border border-border/60 p-4 shadow-xs';
 
 /** Metric tile; tappable (with press feedback) when `onPress` is provided. */
 const SummaryTile: React.FC<{
@@ -111,7 +111,7 @@ const Tile: React.FC<{
     <Text numberOfLines={1} adjustsFontSizeToFit className="mt-0.5 text-xl font-bold text-foreground">
       {value}
     </Text>
-    {hint ? <Text className={`mt-0.5 text-[11px] ${hintClass || 'text-muted-foreground'}`}>{hint}</Text> : null}
+    {hint ? <Text className={`mt-0.5 text-[0.6875rem] ${hintClass || 'text-muted-foreground'}`}>{hint}</Text> : null}
   </Pressable>
 );
 
@@ -225,13 +225,26 @@ export const FinancialSummaryCards: React.FC<FinancialSummaryCardsProps> = ({
 
           <Text className="mb-3 text-xl font-bold tracking-tight text-navy-foreground">{exactRunwayText}</Text>
 
-          <RunwayBar months={Number(rawMonths) || 0} />
+          <RunwayBar months={isSelfSustaining ? RUNWAY_MAX_MONTHS : Number(rawMonths) || 0} />
 
           <Text className="mt-3 text-xs font-medium text-navy-foreground/80">
             {isSelfSustaining
               ? 'Collections exceed expenses'
               : `Funds cover about ${exactRunwayText} of expenses`}
           </Text>
+
+          {onOpenSimulator ? (
+            <Pressable
+              onPress={onOpenSimulator}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Plan ahead: see how changes affect the balance"
+              className="mt-3 min-h-touch flex-row items-center gap-1 self-start active:opacity-70"
+            >
+              <Text className="text-xs font-bold text-navy-foreground">Plan ahead</Text>
+              <Icon as={ChevronRight} size={14} className="text-navy-foreground" />
+            </Pressable>
+          ) : null}
         </View>
       </View>
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import { Trash2, Plus } from 'lucide-react-native';
+import { ActionButton } from '@/components/ui/ActionButton';
+import { View, Text } from 'react-native';
+import { Plus } from 'lucide-react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -74,7 +75,7 @@ export const VisitorProviderConfigSheet: React.FC<VisitorProviderConfigSheetProp
       onClose={onClose}
       title={`${scopeLabel} — ${titleLabel} Providers`}
     >
-      <ScrollView className="max-h-96" showsVerticalScrollIndicator={false}>
+      <View>
         <View className="gap-3 pb-4">
           <DropdownSelect
             label="Select Provider"
@@ -87,6 +88,7 @@ export const VisitorProviderConfigSheet: React.FC<VisitorProviderConfigSheetProp
           {isOthers && (
             <TextInput
               label="Other Provider Name"
+              required
               placeholder="Type provider name..."
               value={customProvider}
               onChangeText={setCustomProvider}
@@ -122,22 +124,19 @@ export const VisitorProviderConfigSheet: React.FC<VisitorProviderConfigSheetProp
                     className="flex-row items-center justify-between bg-muted rounded-xl px-3 py-2.5 border border-border"
                   >
                     <Text className="text-sm font-medium text-foreground">{provider}</Text>
-                    <TouchableOpacity
-                      onPress={() => handleRemoveProvider(provider)}
-                      accessibilityRole="button"
+                    <ActionButton
+                      label="Remove"
+                      intent="danger"
                       accessibilityLabel={`Remove ${provider}`}
-                      className="flex-row items-center gap-1 px-2 py-1 rounded-lg bg-destructive/10"
-                    >
-                      <Trash2 size={14} color="#DC2626" />
-                      <Text className="text-xs font-semibold text-destructive">Remove</Text>
-                    </TouchableOpacity>
+                      onPress={() => handleRemoveProvider(provider)}
+                    />
                   </View>
                 ))}
               </View>
             )}
           </View>
         </View>
-      </ScrollView>
+      </View>
     </BottomSheet>
   );
 };

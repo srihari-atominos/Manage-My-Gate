@@ -1,4 +1,5 @@
 import React from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { DetailSection } from '@/components/ui/DetailSection';
@@ -7,7 +8,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/common/Button';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
-import { Play, Pencil, Trash2, Receipt, Calendar, Calculator } from 'lucide-react-native';
+import { Play, Calendar, Calculator } from 'lucide-react-native';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -277,56 +278,46 @@ export const AssessmentDetailModal: React.FC<AssessmentDetailModalProps> = ({
           {/* Secondary Action Row: Edit & Ledger */}
           <View className="flex-row gap-2">
             {onEdit && (
-              <Button
-                variant="outline"
-                size="default"
-                className="flex-1"
-                leftIcon={Pencil}
+              <ActionButton
+                label="Edit Rule"
+                intent="primary"
+                size="md"
+                fill
                 onPress={() => {
                   onClose();
                   onEdit(assessment);
                 }}
-                accessibilityRole="button"
                 accessibilityLabel={`Edit ${assessment.name}`}
-              >
-                Edit Rule
-              </Button>
+              />
             )}
 
             {onViewLedger && (
-              <Button
-                variant="outline"
-                size="default"
-                className="flex-1"
-                leftIcon={Receipt}
+              <ActionButton
+                label="View Ledger"
+                intent="neutral"
+                size="md"
+                fill
                 onPress={() => {
                   onClose();
                   onViewLedger();
                 }}
-                accessibilityRole="button"
                 accessibilityLabel="View linked invoices in ledger"
-              >
-                View Ledger
-              </Button>
+              />
             )}
           </View>
 
           {/* Destructive Action: Delete Rule */}
           {onDelete && (
-            <Button
-              variant="destructive-outline"
-              size="default"
-              className="w-full"
-              leftIcon={Trash2}
+            <ActionButton
+              label="Delete Assessment Rule"
+              intent="danger"
+              size="md"
               onPress={() => {
                 onClose();
                 onDelete(assessment);
               }}
-              accessibilityRole="button"
               accessibilityLabel={`Delete assessment rule ${assessment.name}`}
-            >
-              Delete Assessment Rule
-            </Button>
+            />
           )}
         </View>
       </View>

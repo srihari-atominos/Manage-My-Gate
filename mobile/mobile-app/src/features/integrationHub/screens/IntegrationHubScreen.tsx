@@ -18,8 +18,10 @@ import ConnectModal from '../components/ConnectModal';
 import BankDetailsModal from '../components/BankDetailsModal';
 import EditConnectionModal from '../components/EditConnectionModal';
 import ConnectionDetailsModal from '../components/ConnectionDetailsModal';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 export const IntegrationHubScreen: React.FC = () => {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const {
     catalog = [],
     connections = [],
@@ -144,7 +146,7 @@ export const IntegrationHubScreen: React.FC = () => {
           onPress={openBankModal}
           activeOpacity={0.8}
           hitSlop={6}
-          className="min-h-[36px] flex-row items-center gap-2 rounded-full bg-secondary px-4"
+          className="min-h-[2.25rem] flex-row items-center gap-2 rounded-full bg-secondary px-4"
           accessibilityRole="button"
           accessibilityLabel="Banking Vault"
         >
@@ -259,6 +261,7 @@ export const IntegrationHubScreen: React.FC = () => {
           </View>
         ) : (
           <FlatList
+          {...scrollHandlerProps}
             key={`connections-${listColumns}`}
             numColumns={listColumns}
             columnWrapperStyle={listColumns > 1 ? { gap: gridGap } : undefined}

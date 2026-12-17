@@ -3,7 +3,7 @@ import { View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenShell } from '@/components/ui/ScreenShell';
-import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
+import { useBottomNavScroll, screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
 import { Button } from '@/components/ui/button';
@@ -167,7 +167,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
         </View>
       ) : (
         <>
-          <ScrollView
+          <ScrollView {...screenScrollProps}
             className="flex-1 bg-background"
             contentContainerClassName="w-full max-w-[1100px] self-center pt-2"
             contentContainerStyle={{
@@ -178,7 +178,10 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
-                onRefresh={refreshDashboard}
+                onRefresh={() => {
+                  void refreshDashboard();
+                  void reloadToday();
+                }}
                 tintColor={colors.primary}
               />
             }>
@@ -192,6 +195,20 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
                 />
               </View>
             )}
+
+            {/* 0. Plain-language summary of what needs attention */}
+            <EnterView index={0}>
+              <TodayCard
+                today={today}
+                loading={todayLoading}
+                error={todayError}
+                onRetry={reloadToday}
+                onOpenOverdue={() => router.push('/(resident)/admin/billing/overdue-homes' as any)}
+                onOpenTracker={() => router.push('/(resident)/admin/billing/collection-tracker' as any)}
+                onOpenBills={() => router.push('/(resident)/admin/billing/expenses' as any)}
+                onOpenVerify={() => router.push('/(resident)/admin/billing' as any)}
+              />
+            </EnterView>
 
             {/* 1. Date Range Filter Toolbar (Pill Tabs) */}
             <EnterView index={0}>

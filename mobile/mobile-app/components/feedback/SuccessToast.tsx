@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
-import { CheckCircle, X } from 'lucide-react-native';
+import { CheckCircle, Trash2, X } from 'lucide-react-native';
 import Animated, { FadeOutUp, ReduceMotion } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
@@ -43,12 +43,17 @@ export const SuccessToast = ({
       exiting={FadeOutUp.duration(motion.duration.base).reduceMotion(ReduceMotion.System)}
       accessibilityRole="alert"
       className={cn(
-        'flex-row items-center gap-3 rounded-2xl bg-success-soft p-3',
+        'flex-row items-center gap-3 rounded-2xl p-3',
+        isNeutral ? 'bg-card border border-border/60' : 'bg-success-soft',
         className
       )}
     >
       <View className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card">
-        <CheckCircle size={18} className="text-success" />
+        {isNeutral ? (
+          <Trash2 size={18} className="text-muted-foreground" />
+        ) : (
+          <CheckCircle size={18} className="text-success" />
+        )}
       </View>
       <Text className="min-w-0 flex-1 text-xs font-semibold text-foreground">
         {message}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ActionButton } from '@/components/ui/ActionButton';
 import { View, FlatList, RefreshControl, Alert, TouchableOpacity } from 'react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { Mail, Send, Ban, Calendar, User, Clock, Shield } from 'lucide-react-native';
@@ -8,7 +9,6 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { SkeletonLoader } from '@/components/feedback/SkeletonLoader';
-import { Button } from '@/components/common/Button';
 import {
   fetchInvitations,
   resendInvitation,
@@ -20,10 +20,12 @@ import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { enter, EnterView, useResponsive, useTheme } from '@/lib/theme';
 import Animated from 'react-native-reanimated';
+import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
 
 const STATUS_FILTERS = ['ALL', 'PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED'];
 
 export default function InvitationsScreen() {
+  const { scrollHandlerProps } = useBottomNavScroll();
   const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
@@ -208,26 +210,11 @@ export default function InvitationsScreen() {
         {(status === 'PENDING' || status === 'EXPIRED') && (
           <View className="mt-3 flex-row items-center justify-end gap-2 border-t border-border/60 pt-3">
             {/* Resend: PENDING or EXPIRED */}
-            <Button
-              variant="outline"
-              size="sm"
-              loading={isActionLoading}
-              onPress={() => handleResend(item)}
-              className="px-3"
-            >
-              {t('resend', 'Resend')}
-            </Button>
+            <ActionButton label={t('resend', 'Resend')} intent="neutral" loading={isActionLoading} onPress={() => handleResend(item)} />
 
             {/* Revoke: PENDING only */}
             {status === 'PENDING' && (
-              <Button
-                variant="destructive"
-                size="sm"
-                onPress={() => setRevokeTarget(item)}
-                className="px-3"
-              >
-                {t('revoke', 'Revoke')}
-              </Button>
+              <ActionButton label={t('revoke', 'Revoke')} intent="danger" onPress={() => setRevokeTarget(item)} />
             )}
           </View>
         )}
@@ -289,6 +276,7 @@ export default function InvitationsScreen() {
           />
         ) : (
           <FlatList
+          {...scrollHandlerProps}
             key={`invitations-${listColumns}`}
             data={invitations}
             keyExtractor={(item) => item._id}

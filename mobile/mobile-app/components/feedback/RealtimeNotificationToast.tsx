@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View, Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Pressable, Image } from 'react-native';
 import Animated, { FadeOutUp, ReduceMotion } from 'react-native-reanimated';
 import { Text } from '@/components/ui/text';
 import {
@@ -35,6 +35,12 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
   className,
 }) => {
   const { colors } = useTheme();
+  const [imageError, setImageError] = useState(false);
+  const photoUrl = resolveVisitorPhotoUrl(notification?.metadata?.photoUrl);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [notification?.id, notification?._id, photoUrl]);
 
   useEffect(() => {
     if (notification && autoDismissDuration > 0) {
@@ -96,10 +102,20 @@ export const RealtimeNotificationToast: React.FC<RealtimeNotificationToastProps>
           accessibilityLabel={notification.title || 'Notification'}
           className="min-w-0 flex-1 flex-row items-center gap-3 active:opacity-80"
         >
-          {/* Type Icon Badge Container */}
-          <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary">
-            {getIcon(notification.metadata?.type || notification.type)}
-          </View>
+          {/* Visitor photo thumbnail, or the type icon badge */}
+          {photoUrl && !imageError ? (
+            <Image
+              source={{ uri: photoUrl }}
+              className="h-11 w-11 shrink-0 rounded-full bg-muted"
+              resizeMode="cover"
+              accessibilityLabel={notification.metadata?.visitorName || 'Visitor photo'}
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <View className="h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary">
+              {getIcon(notification.metadata?.type || notification.type)}
+            </View>
+          )}
 
           {/* Text Content */}
           <View className="min-w-0 flex-1">

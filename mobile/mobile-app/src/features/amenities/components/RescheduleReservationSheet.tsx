@@ -176,7 +176,7 @@ export function RescheduleReservationSheet({ visible, reservation, onClose, onRe
                         accessibilityState={{ selected: isSelected }}
                         className={`px-4 py-3 rounded-xl border ${
                           isSelected ? 'bg-primary border-primary' : 'bg-card border-border'
-                        } min-h-[44px] justify-center active:opacity-70`}
+                        } min-h-[2.75rem] justify-center active:opacity-70`}
                       >
                         <Text className={`text-xs font-semibold ${isSelected ? 'text-primary-foreground' : 'text-foreground'}`}>
                           {slot.label}

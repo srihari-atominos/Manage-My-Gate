@@ -33,6 +33,7 @@ const SHOWCASE_WALK_IN: WalkInApprovalItem = {
 
 import { Mail, Search, Sparkles, Shield, User, Heart } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function ComponentShowcaseScreen() {
   const [bottomSheetOpen, setBottomSheetOpen] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
@@ -40,8 +41,8 @@ export default function ComponentShowcaseScreen() {
 
   return (
     <ScreenShell title="UI Component Showcase" subtitle="Development & Design System Reference">
-      <ScrollView className="flex-1 p-4" keyboardShouldPersistTaps="handled">
-        <View className="gap-6 pb-16 max-w-md mx-auto w-full">
+      <ScrollView {...screenScrollProps} className="flex-1 p-4" keyboardShouldPersistTaps="handled">
+        <View className="gap-6 pb-16 max-w-md mx-auto w-full native:tablet:max-w-full">
           {/* Header Banner */}
           <View className="bg-primary/10 border border-primary/20 p-4 rounded-2xl gap-1">
             <View className="flex-row items-center gap-2">

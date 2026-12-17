@@ -98,18 +98,9 @@ module.exports = defineConfig([
           ],
           patterns: [
             {
-              // Removed in Phase 1 (P1-1): `lib/theme.ts` (and its `NAV_THEME`) plus
-              // `src/design-system/tokens/*` were dead token sources with no live
-              // consumers, so editing them changed no pixels — yet the Gemini roadmap's
-              // Phase 1 targeted exactly those two files. This rule stops either being
-              // recreated. The single source of truth is global.css (CSS variables),
-              // surfaced through tailwind.config.js.
-              group: [
-                '**/lib/theme',
-                '@/lib/theme',
-                '**/src/design-system/**',
-                '@/src/design-system/**',
-              ],
+              // Removed in Phase 1 (P1-1): the old `src/design-system/tokens/*` were dead
+              // token sources. `lib/theme/` is the live theme module and is allowed.
+              group: ['**/src/design-system/**', '@/src/design-system/**'],
               message:
                 'Removed in Phase 1: these were dead token sources. Define colour in global.css (CSS variables) and consume it via semantic NativeWind classes. [NAHOM P1-1]',
             },
@@ -119,11 +110,51 @@ module.exports = defineConfig([
     },
   },
 
+  // Rules with an existing baseline ship as `warn` (see the rollout policy above).
+  // Promote each back to `error` once its cleanup is done.
+  {
+    name: 'nahom/baseline',
+    rules: {
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/immutability': 'warn',
+      'react-hooks/purity': 'warn',
+      'react-hooks/preserve-manual-memoization': 'warn',
+      'react-hooks/static-components': 'warn',
+      'react-hooks/use-memo': 'warn',
+      'react/display-name': 'warn',
+      'import/export': 'warn',
+      // A web/DOM concern: React Native <Text> renders quotes and apostrophes as written.
+      'react/no-unescaped-entities': 'off',
+    },
+  },
+
+  // Known conditional hooks behind values that never change at runtime (platform and
+  // environment checks). `rules-of-hooks` stays an error everywhere else.
+  {
+    name: 'nahom/stable-conditional-hooks',
+    files: [
+      'components/common/TimePicker.tsx',
+      'components/ui/ScreenShell.tsx',
+      'src/features/notification/hooks/usePushNotifications.ts',
+    ],
+    rules: { 'react-hooks/rules-of-hooks': 'warn' },
+  },
+
   // Tests may reach for internals and fixtures that production code must not.
   {
     name: 'nahom/tests',
     files: ['**/__tests__/**/*.{ts,tsx,js,jsx}', '**/*.test.{ts,tsx,js,jsx}', 'e2e/**/*.{ts,tsx,js,jsx}'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        ['describe', 'it', 'test', 'expect', 'jest', 'beforeAll', 'beforeEach', 'afterAll', 'afterEach'].map(
+          (name) => [name, 'readonly']
+        )
+      ),
+    },
     rules: {
+      // Jest resolves some internal paths that the ESLint resolver cannot.
+      'import/no-unresolved': 'off',
       'no-restricted-syntax': 'off',
       'no-restricted-imports': 'off',
     },

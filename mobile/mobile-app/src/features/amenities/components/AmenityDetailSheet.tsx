@@ -244,7 +244,7 @@ export function AmenityDetailSheet({
                     key={item}
                     className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20"
                   >
-                    <Text className="text-[11px] font-semibold text-primary capitalize">
+                    <Text className="text-[0.6875rem] font-semibold text-primary capitalize">
                       {String(item).replace(/[_-]/g, ' ')}
                     </Text>
                   </View>

@@ -13,6 +13,8 @@ export interface WalletHeroCardProps {
   topUpLabel?: string;
   refundLabel?: string;
   refundDisabled?: boolean;
+  /** Online top-up unavailable (e.g. no payment gateway configured): the button is shown disabled. */
+  topUpDisabled?: boolean;
   className?: string;
   loading?: boolean;
 }
@@ -25,6 +27,7 @@ export function WalletHeroCard({
   topUpLabel = 'Add Money',
   refundLabel = 'Refund',
   refundDisabled = false,
+  topUpDisabled = false,
   className = '',
   loading = false,
 }: WalletHeroCardProps) {
@@ -65,8 +68,10 @@ export function WalletHeroCard({
             <Button
               variant="default"
               size="lg"
-              className="flex-1"
+              // Two buttons share the card width; the default large padding cut "Add Money" short.
+              className="flex-1 px-3"
               onPress={onTopUpPress}
+              disabled={topUpDisabled || loading}
               loading={loading}
               leftIcon={Plus}
               accessibilityRole="button"
@@ -79,7 +84,7 @@ export function WalletHeroCard({
             <Button
               variant="secondary"
               size="lg"
-              className="flex-1"
+              className="flex-1 px-3"
               onPress={onRefundPress}
               disabled={refundDisabled || loading}
               leftIcon={RotateCcw}

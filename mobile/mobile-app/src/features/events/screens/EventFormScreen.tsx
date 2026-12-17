@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView } from 'react-native';
+import { View } from 'react-native';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 import { useRouter } from 'expo-router';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { Text } from '@/components/ui/text';
@@ -11,6 +12,7 @@ import { useTranslation } from '@/src/utils/i18n';
 import { successHaptic } from '@/lib/feedback';
 import { eventService } from '../services/eventService';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const combine = (day: Date, time: Date) => {
   const d = new Date(day);
   d.setHours(time.getHours(), time.getMinutes(), 0, 0);
@@ -91,7 +93,8 @@ export default function EventFormScreen({ eventId }: { eventId?: string }) {
       subtitle={editing ? undefined : t('new_event_sub', 'Your community is notified when you publish')}
       iconName="CalendarPlus"
     >
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 140 }} keyboardShouldPersistTaps="handled" className="flex-1">
+      {/* Keyboard-aware so the focused field (e.g. Seats, low on the form) scrolls above the keyboard */}
+      <KeyboardAwareScrollView {...screenScrollProps} contentContainerStyle={{ padding: 16, paddingBottom: 140 }} keyboardShouldPersistTaps="handled" className="flex-1">
         <View className="gap-4">
           <Input label={t('event_title', 'Title')} value={title} onChangeText={setTitle} placeholder="e.g. Diwali get-together" maxLength={150} />
           <Input label={t('event_location', 'Where')} value={location} onChangeText={setLocation} placeholder="e.g. Clubhouse lawn" maxLength={200} />
@@ -145,7 +148,7 @@ export default function EventFormScreen({ eventId }: { eventId?: string }) {
             </Text>
           </Button>
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ScreenShell>
   );
 }

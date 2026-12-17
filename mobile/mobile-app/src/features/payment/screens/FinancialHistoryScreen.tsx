@@ -212,7 +212,7 @@ export function FinancialHistoryScreen() {
           }
           ListHeaderComponent={renderHeader}
           ListEmptyComponent={renderEmptyState}
-          contentContainerClassName="px-4 pt-3 pb-28 w-full max-w-[768px] self-center"
+          contentContainerClassName="px-4 pt-3 pb-28 w-full max-w-[768px] native:tablet:max-w-full self-center"
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}

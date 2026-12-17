@@ -9,7 +9,9 @@ import { AmenityArchetype, AmenityPricingType } from '../../../types/amenityDoma
 import { PRICING_CHIP_OPTIONS } from '../../../constants/amenityCatalogPresets';
 import { useTranslation } from '@/src/utils/i18n';
 import type { PaymentCollectionMode } from '../../../utils/mapAmenityCreationPayloadStrategy';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface PricingAndPolicyData {
   pricingType: AmenityPricingType;
   baseRate: number | string;
@@ -63,7 +65,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView {...screenScrollProps}
       className="flex-1 bg-background"
       contentContainerClassName="p-4 gap-4 pb-8"
       keyboardShouldPersistTaps="handled"
@@ -316,7 +318,7 @@ export const PricingAndPolicyStep: React.FC<PricingAndPolicyStepProps> = ({
           }
         />
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 

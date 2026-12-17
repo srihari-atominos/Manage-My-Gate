@@ -181,7 +181,15 @@ export const PollPostCard: React.FC<PollPostCardProps> = ({
           return (
             <TouchableOpacity
               key={index}
-              className="relative overflow-hidden rounded-xl bg-muted p-3"
+              onPress={handleOptionPress}
+              disabled={isVoting || !canQuickVote}
+              activeOpacity={0.75}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelectedOption }}
+              accessibilityLabel={`Vote for ${optText}`}
+              className={`relative overflow-hidden rounded-xl p-3 ${
+                isSelectedOption ? 'bg-primary/10 border border-primary' : 'bg-muted'
+              }`}
             >
               {/* Live progress fill */}
               {totalVotes > 0 && (

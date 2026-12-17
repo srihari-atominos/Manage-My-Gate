@@ -319,7 +319,7 @@ export default function PollDashboardScreen() {
           <Button
             variant="default"
             size="sm"
-            onPress={() => router.navigate('/(resident)/community-engagement/create?type=POLL')}
+            onPress={() => router.push('/(resident)/community-engagement/create?type=POLL')}
             leftIcon={Plus}
             className="rounded-full"
             accessibilityRole="button"
@@ -366,7 +366,6 @@ export default function PollDashboardScreen() {
             alignSelf: 'center',
             paddingHorizontal: gutter,
             paddingBottom: sizes.bottomNavClearance,
-            maxWidth: isTablet ? contentWidth.reading + gutter * 2 : undefined,
           }}
           pagination={{
             currentPage: currentPagination.currentPage,

@@ -4,7 +4,7 @@ import { QRScannerModal, QRScannerModalProps } from '@/components/hardware/QRSca
 export interface GuardQRScannerModalProps extends Partial<QRScannerModalProps> {
   visible: boolean;
   onClose: () => void;
-  onScanCode: (code: string) => void;
+  onScanCode?: (code: string) => void;
   title?: string;
   instruction?: string;
 }
@@ -16,8 +16,8 @@ export const GuardQRScannerModal: React.FC<GuardQRScannerModalProps> = ({
   visible,
   onClose,
   onScanCode,
-  title = 'Guard Gate QR Scanner',
-  instruction = 'Align Visitor QR Code inside Frame',
+  title = 'Scan Visitor Pass',
+  instruction = 'Hold the pass inside the frame',
   ...props
 }) => {
   return (

@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
+  KeyboardAvoidingView,
   Linking,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   View,
@@ -41,7 +43,9 @@ import {
   launchUpi,
   parseUpiReturnResponse,
 } from '../services/upiService';
+import { KeyboardAwareScrollView } from '@/components/layout/KeyboardAwareScrollView';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const methods = [
   { label: 'UPI', value: 'UPI' },
   { label: 'Cash', value: 'CASH' },
@@ -397,7 +401,7 @@ export default function ExpenseDetailsScreen() {
       {error ? <ErrorBanner message={error} onRetry={load} /> : null}
 
       {expense ? (
-        <ScrollView
+        <KeyboardAwareScrollView {...screenScrollProps}
           className="flex-1"
           contentContainerClassName="pb-24 pt-2"
           showsVerticalScrollIndicator={false}
@@ -724,7 +728,7 @@ export default function ExpenseDetailsScreen() {
               )}
             </EnterView>
           </ResponsiveContainer>
-        </ScrollView>
+        </KeyboardAwareScrollView>
       ) : null}
 
       {/* Modal: Record Manual Payment */}
@@ -740,7 +744,7 @@ export default function ExpenseDetailsScreen() {
           showBackButton
           onBackPress={() => setShowPayment(false)}
         >
-          <ScrollView
+          <KeyboardAwareScrollView
             className="flex-1"
             contentContainerClassName="pb-20 pt-2"
             keyboardShouldPersistTaps="handled"
@@ -808,7 +812,7 @@ export default function ExpenseDetailsScreen() {
               </View>
             </View>
             </ResponsiveContainer>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         </ScreenShell>
       </Modal>
 
@@ -825,7 +829,7 @@ export default function ExpenseDetailsScreen() {
           showBackButton
           onBackPress={() => setShowOnline(false)}
         >
-          <ScrollView
+          <KeyboardAwareScrollView
             className="flex-1"
             contentContainerClassName="pb-20 pt-2"
             keyboardShouldPersistTaps="handled"
@@ -900,17 +904,22 @@ export default function ExpenseDetailsScreen() {
               </View>
             </View>
             </ResponsiveContainer>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         </ScreenShell>
       </Modal>
 
       {/* Modal: Outcome Feedback */}
       <Modal supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']} visible={Boolean(attempt)} transparent animationType="fade" onRequestClose={() => { /* the UPI outcome must be answered; Back does not dismiss it */ }}>
-        <View className="flex-1 justify-end" style={{ backgroundColor: colors.overlay }}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          className="flex-1 justify-end"
+          style={{ backgroundColor: colors.overlay }}
+        >
           <View
-            className="w-full self-center bg-popover px-5 pt-5 rounded-t-3xl gap-4 shadow-2xl"
+            className="w-full self-center bg-popover px-5 pt-5 rounded-t-3xl shadow-2xl max-h-[88%]"
             style={{ maxWidth: 640, paddingBottom: Math.max(insets.bottom, 20) }}
           >
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerClassName="gap-4">
             <View className="gap-1">
               <Text accessibilityRole="header" className="text-lg font-bold tracking-tight text-foreground">
                 Verify UPI Payment Outcome
@@ -954,8 +963,9 @@ export default function ExpenseDetailsScreen() {
                 Status Unknown (Verify Later)
               </Button>
             </View>
+            </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Modern Standardized Mark Expense Paid Sheet */}

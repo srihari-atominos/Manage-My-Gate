@@ -15,7 +15,6 @@ import { GeneratedPassView, GeneratedPassData } from '../shared/GeneratedPassVie
 import { PassTypeKey } from '../../mocks/visitorMocks';
 import { mapFormToApiPayloadStrategy, PassPayloadContext } from '../../utils/mapFormToApiPayloadStrategy';
 import { AdminPassSetupStep, AdminPassSetupData } from '../admin/AdminPassSetupStep';
-import { useTabletLayout } from '@/src/hooks/useTabletLayout';
 import { AlertCircle, ScanFace } from 'lucide-react-native';
 import { VisitorPhotoCapture, type VisitorPhotoFile } from '../guard/VisitorPhotoCapture';
 import visitorFaceService from '../../services/visitorFaceService';
@@ -48,6 +47,8 @@ import { ServiceTimeWindowData } from '../service/ServiceTimeWindowStep';
 import { toLocalDateKey } from '../../utils/localDate';
 import { validatePhone } from '@/src/utils/validation';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
 /**
  * Streamlined 1-page & 2-page step definitions per pass type.
  * Eliminates redundant review screens while preserving 100% data fidelity.
@@ -95,6 +96,7 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   adminScope: controlledAdminScope,
   onAdminScopeChange,
 }) => {
+  const insets = useSafeAreaInsets();
   const { user: sessionUser } = useAuth();
   const user = useLiveVisitorConfig(sessionUser);
   const passScope: VisitorPassScope = roleContext.role === 'ADMIN' ? 'communityPass' : 'residentPass';
@@ -112,7 +114,6 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
   const [faceSheetOpen, setFaceSheetOpen] = useState(false);
   const [generatedPass, setGeneratedPass] = useState<GeneratedPassData | null>(null);
   const isAdmin = roleContext.role === 'ADMIN';
-  const { formMaxWidth } = useTabletLayout();
   const { height: windowHeight } = useWindowDimensions();
   const { keyboardShown, keyboardHeight } = useKeyboard();
   const [wizardHeight, setWizardHeight] = useState<number | null>(null);
@@ -374,14 +375,17 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       style={androidKeyboardPadding > 0 ? { paddingBottom: androidKeyboardPadding } : undefined}
       className="flex-1 bg-background"
     >
-      <VisitorPassFlowHeader
-        passType={selectedPassType}
-        stepTitle={steps[currentStepIndex]?.title || ''}
-        onBack={handleBack}
-        onCancel={onClose}
-      />
+      {/* Header + steps slide away while the form scrolls down, back on scroll up. */}
+      <CollapsibleHeader collapsedHeight={Math.max(insets.top, 12)}>
+        <VisitorPassFlowHeader
+          passType={selectedPassType}
+          stepTitle={steps[currentStepIndex]?.title || ''}
+          onBack={handleBack}
+          onCancel={onClose}
+        />
 
-      <VisitorPassStepIndicator steps={steps} currentStepIndex={currentStepIndex} />
+        <VisitorPassStepIndicator steps={steps} currentStepIndex={currentStepIndex} />
+      </CollapsibleHeader>
 
       {renderExtraStepHeader ? renderExtraStepHeader() : null}
 
@@ -402,7 +406,6 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
       {/* Step Views (1-page for Cab & Delivery, 2-page for Guest, Group, Service) */}
       <View
         className="flex-1"
-        style={formMaxWidth ? { maxWidth: formMaxWidth, width: '100%', alignSelf: 'center' } : undefined}
       >
         {selectedPassType === 'CAB' && (
           <CabUnifiedPassStep
@@ -474,7 +477,8 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
           </>
         )}
 
-        {(isLastStep || selectedPassType === 'SERVICE') ? (
+        {/* While typing, hide the face-photo bar and the footer so the form has room. */}
+        {(isLastStep || selectedPassType === 'SERVICE') && !keyboardShown ? (
           <View className="px-4 pt-2 pb-1">
             <Pressable
               onPress={() => setFaceSheetOpen(true)}
@@ -520,12 +524,14 @@ export const VisitorPassWizard: React.FC<VisitorPassWizardProps> = ({
         </View>
       </BottomSheet>
 
-      <VisitorPassFlowFooter
-        onBack={handleBack}
-        onNext={handleNext}
-        isLastStep={isLastStep}
-        loading={loading}
-      />
+      {!keyboardShown ? (
+        <VisitorPassFlowFooter
+          onBack={handleBack}
+          onNext={handleNext}
+          isLastStep={isLastStep}
+          loading={loading}
+        />
+      ) : null}
 
       <VisitorInvitationTypeSheet
         visible={typeSheetOpen}

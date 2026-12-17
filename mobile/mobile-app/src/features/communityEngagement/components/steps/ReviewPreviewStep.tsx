@@ -23,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import { AppLoader } from '@/components/ui/AppLoader';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface ReviewPreviewStepProps {
   formData: CommunityEngagementFormData;
   previewData: PreviewRecipientProjection | null;
@@ -50,12 +51,11 @@ export const ReviewPreviewStep: React.FC<ReviewPreviewStepProps> = ({
       : 'Specific Resident';
 
   return (
-    <ScrollView
+    <ScrollView {...screenScrollProps}
       className="flex-1"
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
       contentContainerStyle={{ paddingBottom: 132 }}
     >
       <ResponsiveContainer size="form" className="gap-5 py-4">

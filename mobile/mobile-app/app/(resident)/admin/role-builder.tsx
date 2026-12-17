@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, FlatList, RefreshControl, TouchableOpacity, Alert, Modal, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, ScrollView, FlatList, RefreshControl, TouchableOpacity, Alert, Modal, KeyboardAvoidingView, Platform } from 'react-native';
 import { ChevronLeft, ChevronRight, Plus, Hash, X, ShieldCheck } from 'lucide-react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
@@ -199,7 +199,12 @@ export default function RoleBuilderScreen() {
         />
 
         {/* Scope Filter Chips (below search bar, outside list) */}
-        <View className="flex-row flex-wrap items-center gap-2 px-4 py-2">
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 6, gap: 8, alignItems: 'center' }}
+        >
           {scopeChips.map((tab, chipIndex) => {
             const isActive = scopeFilter === tab.id;
             return (
@@ -210,14 +215,14 @@ export default function RoleBuilderScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: isActive }}
                   hitSlop={{ top: 4, bottom: 4 }}
-                  className={`min-h-9 flex-row items-center gap-2 rounded-full px-4 shadow-xs ${
+                  className={`min-h-8 flex-row items-center gap-1.5 rounded-full px-3 shadow-xs ${
                     isActive ? 'bg-primary' : 'bg-card'
                   }`}
                 >
                   <Text className={`text-xs font-semibold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                     {tab.label}
                   </Text>
-                  <View className={`rounded-full px-2 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
+                  <View className={`rounded-full px-1.5 py-0.5 ${isActive ? 'bg-primary-foreground/10' : 'bg-muted'}`}>
                     <Text className={`text-2xs font-bold ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                       {tab.count}
                     </Text>
@@ -226,10 +231,10 @@ export default function RoleBuilderScreen() {
               </EnterView>
             );
           })}
-        </View>
+        </ScrollView>
 
         {/* Summary & Rows-Per-Page Selector (matching User Management exactly) */}
-        <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 py-2">
+        <View className="flex-row flex-wrap items-center justify-between gap-2 px-4 pb-1 pt-1">
           <Text className="text-xs font-medium text-muted-foreground text-start">
             {t('showing_users', 'Showing')}{' '}
             <Text className="text-xs font-bold text-foreground">{startRecord}–{endRecord}</Text>{' '}
@@ -267,6 +272,7 @@ export default function RoleBuilderScreen() {
         ) : (
           <FlatList
             key={`roles-${listColumns}`}
+            {...scrollHandlerProps}
             style={{ flex: 1 }}
             data={roles}
             numColumns={listColumns}
@@ -289,7 +295,7 @@ export default function RoleBuilderScreen() {
             contentContainerStyle={{
               flexGrow: 1,
               paddingHorizontal: responsive.gutter,
-              paddingTop: 8,
+              paddingTop: 4,
               paddingBottom: sizes.bottomNavClearance,
             }}
             keyboardShouldPersistTaps="handled"

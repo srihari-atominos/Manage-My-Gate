@@ -1,5 +1,6 @@
 import { isGateOfflineNow, useOfflineGate } from '@/src/features/visitor/offline/useOfflineGate';
-import React, { useState, useEffect, useCallback } from 'react';
+import { countPendingWalkIns } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { HeaderActionButton } from '@/components/ui/HeaderActionButton';
@@ -10,15 +11,16 @@ import { TabBar } from '@/components/ui/TabBar';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { VisitorStatTile } from '@/src/features/visitor/components/shared/VisitorPanels';
 import { EnterView, useTheme, brand } from '@/lib/theme';
+import { PressableScale } from '@/lib/theme/motion';
+import { ScanTileArt } from '@/components/hardware/ScanTileArt';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { TextInput } from '@/components/forms/TextInput';
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import { QRScannerOverlay } from '@/components/hardware/QRScannerOverlay';
 import { ScanResultSheet, ScanResultData } from '@/components/hardware/ScanResultSheet';
 import { VisitorPassDetailsModal } from '@/src/features/visitor/components/VisitorPassDetailsModal';
 import { GuardInitiateWalkInModal } from '@/src/features/visitor/components/guard/GuardInitiateWalkInModal';
 import { GuardQRScannerModal } from '@/src/features/visitor/components/guard/GuardQRScannerModal';
+import type { ScanVerdict } from '@/components/hardware/QRScannerModal';
 import { StaffFaceScanModal } from '@/src/features/staff/components/StaffFaceScanModal';
 import { VisitorFaceVerifyModal } from '@/src/features/visitor/components/guard/VisitorFaceVerifyModal';
 import { GateFaceScanModal } from '@/src/features/visitor/components/guard/GateFaceScanModal';
@@ -31,26 +33,31 @@ import { useSelector } from 'react-redux';
 import visitorService from '@/src/features/visitor/services/visitorService';
 import staffService, { resolveStaffPhotoUrl, getDepartmentLabel, type StaffScanLookup } from '@/src/features/staff/services/staffService';
 import {
-  QrCode,
   ScanLine,
   Search,
   ShieldAlert,
   LogOut,
   CheckCircle2,
   AlertTriangle,
-  Barcode,
-  Zap,
-  ZapOff,
-  Maximize2,
-  Minimize2,
-  Camera,
   ScanFace,
 } from 'lucide-react-native';
 import { parseAndValidateAppBarcode } from '@/src/utils/appBarcodeProtocol';
 import { useTranslation } from '@/src/utils/i18n';
 import { isFeatureAllowedForUser } from '@/src/utils/rbac';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export default function GateConsoleScreen() {
+  // Access check only. Every other hook lives in GateConsoleScreenContent, so a permission change while the
+  // screen is open swaps components instead of changing the hook order (which crashes React).
+  const authUser = useSelector(selectAuthUser);
+  const hasGateAccess = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:gate_console' }, authUser);
+  if (authUser && !hasGateAccess) {
+    return <Redirect href="/(resident)/dashboard" />;
+  }
+  return <GateConsoleScreenContent />;
+}
+
+function GateConsoleScreenContent() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const GATE_TABS = [
@@ -61,10 +68,6 @@ export default function GateConsoleScreen() {
   ];
   const activeOrgId = useSelector(selectActiveOrgId);
   const authUser = useSelector(selectAuthUser);
-  const hasGateAccess = isFeatureAllowedForUser({ id: 'visitor_gate_console', permission: 'visitor:gate_console' }, authUser);
-  if (authUser && !hasGateAccess) {
-    return <Redirect href="/(resident)/dashboard" />;
-  }
   const {
     passes,
     fetchPasses,
@@ -111,11 +114,36 @@ export default function GateConsoleScreen() {
   const [walkInLoading, setWalkInLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [insideCount, setInsideCount] = useState<number>(0);
+  // A scan from the camera is answered on the scanner itself: a wrong code stays there with its
+  // reason, and a correct one opens the result sheet once the scanner has closed.
+  const qrOpenRef = useRef(false);
+  const sheetAfterScannerRef = useRef(false);
+  const openQrScanner = () => {
+    qrOpenRef.current = true;
+    sheetAfterScannerRef.current = false;
+    setQrScannerOpen(true);
+  };
+  const closeQrScanner = () => {
+    qrOpenRef.current = false;
+    setQrScannerOpen(false);
+    if (sheetAfterScannerRef.current) {
+      sheetAfterScannerRef.current = false;
+      // Let the full-screen scanner finish closing before the sheet slides up.
+      setTimeout(() => setScanResultSheetOpen(true), 350);
+    }
+  };
+  /** True while this scan came from the camera scanner and that scanner is still open. */
+  const answerInScanner = (fromScanner: boolean) => fromScanner && qrOpenRef.current;
+  const openResultSheet = (fromScanner: boolean) => {
+    if (answerInScanner(fromScanner)) sheetAfterScannerRef.current = true;
+    else setScanResultSheetOpen(true);
+  };
+  /** A wrong code: told on the scanner when it came from there, otherwise shown on the console. */
+  const refuse = (fromScanner: boolean, title: string, message: string, showOnConsole: () => void): ScanVerdict => {
+    if (!answerInScanner(fromScanner)) showOnConsole();
+    return { ok: false, title, message };
+  };
 
-  // Minimized Barcode Scanner Hardware State
-  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
-  const [isScannerMinimized, setIsScannerMinimized] = useState(false);
-  const [inlineTorchOn, setInlineTorchOn] = useState(false);
 
   const fetchGateMetrics = useCallback(async () => {
     if (!activeOrgId) return;
@@ -173,28 +201,27 @@ export default function GateConsoleScreen() {
   const isStaffResult = scanResult?.passType === 'STAFF';
 
   /** Shows the result of checking a code against the saved pass list (offline gate mode). */
-  const showOfflineResult = async (cleanCode: string, raw: string) => {
+  const showOfflineResult = async (cleanCode: string, raw: string, fromScanner = false): Promise<ScanVerdict> => {
     const found = await offlineGate.lookupOffline(cleanCode);
     setLoading(false);
     // Probe the server in the background: if it answers, the gate leaves offline mode by itself.
     void offlineGate.refresh();
     if (found.kind === 'no_list') {
-      setStatusMessage(
-        'No connection and no recent pass list on this phone. Call the resident or the office to confirm this visitor.'
-      );
-      return;
+      const msg =
+        'No connection and no recent pass list on this phone. Call the resident or the office to confirm this visitor.';
+      return refuse(fromScanner, 'No connection', msg, () => setStatusMessage(msg));
     }
     const savedTime = new Date(found.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     if (found.kind === 'not_found') {
-      setStatusMessage(`Offline: no pass "${raw}" in the list saved at ${savedTime}. Call the resident to confirm.`);
-      return;
+      const msg = `Offline: no pass "${raw}" in the list saved at ${savedTime}. Call the resident to confirm.`;
+      return refuse(fromScanner, 'Pass not found', msg, () => setStatusMessage(msg));
     }
     const { pass, failure } = found;
     setIsInsideAction(false);
     setActiveLogId(null);
     setGroupCheckoutLogId(null);
     setGroupAdmitAllowed(true);
-    setScanResult({
+    const offlineResult: ScanResultData = {
       success: false,
       status: failure ? 'REJECTED' : 'PENDING',
       statusLabel: failure ? 'OFFLINE · NOT VALID' : 'VERIFIED OFFLINE',
@@ -207,13 +234,26 @@ export default function GateConsoleScreen() {
       bookingReference: pass.codes[0] || cleanCode,
       validityWindow: `${new Date(pass.validity.startDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })} - ${new Date(pass.validity.endDate).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}`,
       metadata: { passId: pass.passId, code: pass.codes[0] || cleanCode, offline: '1' },
-    });
-    setScanResultSheetOpen(true);
+    };
+    if (failure) {
+      return refuse(fromScanner, 'Pass not valid (offline check)', failure, () => {
+        setScanResult(offlineResult);
+        setScanResultSheetOpen(true);
+      });
+    }
+    setScanResult(offlineResult);
+    openResultSheet(fromScanner);
+    return { ok: true };
   };
 
-  const handleVerifyPass = async (codeToVerify?: string) => {
+  const handleVerifyPass = async (codeToVerify?: string, fromScanner = false): Promise<ScanVerdict> => {
+    const unreadable = (): ScanVerdict => ({
+      ok: false,
+      title: 'Code not recognised',
+      message: 'This code could not be read as a pass. Try again or type the code.',
+    });
     const raw = (codeToVerify || passCode).trim();
-    if (!raw) return;
+    if (!raw) return unreadable();
     let code = raw;
     let barcodeMeta: any = null;
     const validation = parseAndValidateAppBarcode(raw);
@@ -222,7 +262,7 @@ export default function GateConsoleScreen() {
       barcodeMeta = validation;
     }
     const cleanCode = extractCodeFromRaw(code);
-    if (!cleanCode) return;
+    if (!cleanCode) return unreadable();
 
     // Group-pass sheet state must not leak into staff or non-group results.
     setGroupCheckoutLogId(null);
@@ -290,9 +330,9 @@ export default function GateConsoleScreen() {
           ],
         };
         setScanResult(result);
-        setScanResultSheetOpen(true);
+        openResultSheet(fromScanner);
         setLoading(false);
-        return;
+        return { ok: true };
       } catch (staffErr: any) {
         setLoading(false);
         const errMsg = staffErr?.response?.data?.message || staffErr?.message || 'Staff attendance check failed.';
@@ -304,9 +344,10 @@ export default function GateConsoleScreen() {
           passType: 'STAFF',
           bookingReference: cleanCode,
         };
-        setScanResult(result);
-        setScanResultSheetOpen(true);
-        return;
+        return refuse(fromScanner, 'Staff Verification Denied', errMsg, () => {
+          setScanResult(result);
+          setScanResultSheetOpen(true);
+        });
       }
     }
 
@@ -315,8 +356,7 @@ export default function GateConsoleScreen() {
 
     // No connection to the server: skip the online lookups (each would wait for a timeout).
     if (isGateOfflineNow()) {
-      await showOfflineResult(cleanCode, raw);
-      return;
+      return showOfflineResult(cleanCode, raw, fromScanner);
     }
 
     let passData: any = null;
@@ -370,8 +410,7 @@ export default function GateConsoleScreen() {
 
     // The connection dropped during the lookups: fall back to the saved list.
     if (!(passData && (passData._id || passData.visitorName || passData.visitorDetails)) && isGateOfflineNow()) {
-      await showOfflineResult(cleanCode, raw);
-      return;
+      return showOfflineResult(cleanCode, raw, fromScanner);
     }
 
     setLoading(false);
@@ -491,11 +530,20 @@ export default function GateConsoleScreen() {
         },
       };
 
+      if (status === 'REJECTED' || status === 'EXPIRED' || status === 'REVOKED') {
+        const refusedTitle =
+          status === 'REVOKED' ? 'Pass Revoked' : status === 'EXPIRED' ? 'Pass Expired' : 'Entry Not Allowed';
+        return refuse(fromScanner, refusedTitle, result.message || 'Pass is not eligible for entry.', () => {
+          setScanResult(result);
+          setScanResultSheetOpen(true);
+        });
+      }
       setScanResult(result);
-      setScanResultSheetOpen(true);
-    } else {
-      setStatusMessage(`No active pass found matching "${raw}".`);
+      openResultSheet(fromScanner);
+      return { ok: true };
     }
+    const notFoundMsg = `No active pass found matching "${raw}".`;
+    return refuse(fromScanner, 'Pass not found', notFoundMsg, () => setStatusMessage(notFoundMsg));
   };
 
   const handleStaffAttendanceAction = async (action: 'ENTRY' | 'EXIT') => {
@@ -696,7 +744,7 @@ export default function GateConsoleScreen() {
     }
   };
 
-  const pendingCount = walkIns?.pendingList?.length || 0;
+  const pendingCount = countPendingWalkIns(walkIns?.pendingList);
 
   return (
     <ScreenShell
@@ -759,7 +807,7 @@ export default function GateConsoleScreen() {
         ) : activeTab === 'DIRECTORY' ? (
           <GuardVillaDirectoryView />
         ) : (
-          <ScrollView
+          <ScrollView {...screenScrollProps}
             className="flex-1"
             contentContainerClassName="px-4 gap-4 pb-28 pt-2"
             showsVerticalScrollIndicator={false}
@@ -773,115 +821,43 @@ export default function GateConsoleScreen() {
                 <Text className="flex-1 text-xs font-semibold text-foreground">{statusMessage}</Text>
               </View>
             )}
-            {/* Verification panel with integrated minimized barcode scanner */}
-            <EnterView index={1} className="gap-4 overflow-hidden rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
-              <View className="flex-row items-center justify-between gap-3">
-                <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                  <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-soft">
-                    <Barcode size={20} color={colors.success} />
-                  </View>
-                  <Text numberOfLines={2} className="flex-1 text-lg font-bold tracking-tight text-foreground">
-                    {t('barcode_qr_gate_scanner', 'Barcode & QR Gate Scanner')}
-                  </Text>
+            {/* Two separate scanners, each opening full screen */}
+            <EnterView index={1} className="flex-row gap-3">
+              <PressableScale
+                scaleTo={0.96}
+                onPress={openQrScanner}
+                accessibilityRole="button"
+                accessibilityLabel={t('open_qr_scanner', 'Open QR Scanner')}
+                className="min-h-[11rem] flex-1 justify-between overflow-hidden rounded-3xl bg-navy p-4"
+              >
+                <View className="items-end">
+                  <ScanTileArt kind="qr" ink="rgba(255,255,255,0.92)" accent={brand.orange} size={84} />
                 </View>
-
-                {/* Top Controls: Light / Torch, Minimize/Expand, Fullscreen */}
-                <View className="flex-row items-center gap-2">
-                  {cameraPermission?.granted && !isScannerMinimized && (
-                    <TouchableOpacity
-                      accessibilityState={{ selected: !!(inlineTorchOn) }}
-                      onPress={() => setInlineTorchOn((prev) => !prev)}
-                      hitSlop={4}
-                      className={`h-10 w-10 items-center justify-center rounded-full ${
-                        inlineTorchOn ? 'bg-primary' : 'bg-muted'
-                      }`}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('toggle_scanner_light', 'Toggle Scanner Light')}
-                    >
-                      {inlineTorchOn ? (
-                        <Zap size={16} color={colors.onPrimary} fill={colors.onPrimary} />
-                      ) : (
-                        <ZapOff size={16} color={colors.mutedForeground} />
-                      )}
-                    </TouchableOpacity>
-                  )}
-
-                  <TouchableOpacity
-                    onPress={() => setIsScannerMinimized((prev) => !prev)}
-                    hitSlop={4}
-                    className="h-10 w-10 items-center justify-center rounded-full bg-muted"
-                    accessibilityRole="button"
-                    accessibilityLabel={isScannerMinimized ? t('expand_scanner', 'Expand scanner') : t('minimize_scanner', 'Minimize scanner')}
-                  >
-                    {isScannerMinimized ? (
-                      <Maximize2 size={16} color={colors.foreground} />
-                    ) : (
-                      <Minimize2 size={16} color={colors.foreground} />
-                    )}
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => setQrScannerOpen(true)}
-                    hitSlop={4}
-                    className="h-10 w-10 items-center justify-center rounded-full bg-muted"
-                    accessibilityRole="button"
-                    accessibilityLabel={t('open_fullscreen_scanner', 'Open Fullscreen Scanner')}
-                  >
-                    <Maximize2 size={16} color={colors.foreground} />
-                  </TouchableOpacity>
+                <View>
+                  <Text className="text-lg font-bold tracking-tight text-white">{t('qr_scan', 'QR Scan')}</Text>
+                  <Text className="mt-0.5 text-2xs font-medium text-white/70">{t('qr_scan_sub', 'Visitor & staff passes')}</Text>
                 </View>
-              </View>
+              </PressableScale>
+              <PressableScale
+                scaleTo={0.96}
+                onPress={() => setFaceScannerOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('gate_face_scan', 'Face Scan')}
+                className="min-h-[11rem] flex-1 justify-between overflow-hidden rounded-3xl bg-primary p-4"
+              >
+                <View className="items-end">
+                  <ScanTileArt kind="face" ink={brand.navy} accent={brand.white} size={84} />
+                </View>
+                <View>
+                  <Text className="text-lg font-bold tracking-tight" style={{ color: brand.navy }}>{t('gate_face_scan', 'Face Scan')}</Text>
+                  <Text className="mt-0.5 text-2xs font-medium" style={{ color: brand.navy, opacity: 0.7 }}>{t('face_scan_sub', 'Visitors & staff')}</Text>
+                </View>
+              </PressableScale>
+            </EnterView>
 
-              {/* Minimized Live Camera Viewport (camera surface stays black) */}
-              {!isScannerMinimized ? (
-                !cameraPermission?.granted ? (
-                  <View className="h-48 w-full items-center justify-center gap-2 rounded-2xl bg-navy p-4">
-                    <Camera size={28} color={colors.onNavy} />
-                    <Text className="text-center text-xs font-semibold text-navy-foreground">
-                      {t('camera_access_required_to_scan_barcodes', 'Camera access needed to scan barcodes')}
-                    </Text>
-                    <Button
-                      size="sm"
-                      variant="default"
-                      onPress={requestCameraPermission}
-                      className="mt-1 px-5"
-                    >
-                      <Text className="text-xs font-bold text-primary-foreground">{t('continue', 'Continue')}</Text>
-                    </Button>
-                  </View>
-                ) : (
-                  <View className="relative h-52 w-full overflow-hidden rounded-2xl bg-black">
-                    <CameraView
-                      facing="back"
-                      enableTorch={Boolean(inlineTorchOn)}
-                      barcodeScannerSettings={{
-                        barcodeTypes: ['qr', 'code128', 'code39', 'ean13', 'ean8', 'pdf417', 'upc_a', 'upc_e'],
-                      }}
-                      onBarcodeScanned={loading ? undefined : ({ data }) => handleVerifyPass(data)}
-                      style={{ width: '100%', height: '100%' }}
-                    />
-                    <QRScannerOverlay
-                      mode="barcode"
-                      frameHeight={120}
-                      frameWidth={260}
-                      instruction={t('fit_barcode_inside_box', 'Fit Barcode inside Box')}
-                    />
-                  </View>
-                )
-              ) : (
-                <TouchableOpacity
-                  onPress={() => setIsScannerMinimized(false)}
-                  accessibilityRole="button"
-                  className="min-h-touch flex-row items-center justify-between gap-3 rounded-full bg-muted px-4 py-3"
-                >
-                  <View className="min-w-0 flex-1 flex-row items-center gap-2">
-                    <Barcode size={16} color={colors.success} />
-                    <Text numberOfLines={1} className="shrink text-xs font-semibold text-foreground">{t('scanner_minimized', 'Scanner Minimized')}</Text>
-                  </View>
-                  <Text className="text-xs font-bold text-success">{t('expand_camera', 'Expand Camera')}</Text>
-                </TouchableOpacity>
-              )}
-
+            {/* Manual pass search */}
+            <EnterView index={2} className="gap-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm">
+              <Text className="text-sm font-bold text-foreground">{t('enter_code_manually', 'Enter code manually')}</Text>
               {/* Manual Pass Code Fallback Input */}
               <View className="flex-row items-center gap-2">
                 <View className="flex-1">
@@ -897,27 +873,16 @@ export default function GateConsoleScreen() {
                   />
                 </View>
                 <Button
-                  variant="success"
+                  variant="default"
                   onPress={() => handleVerifyPass()}
                   disabled={loading || !passCode.trim()}
-                  className="h-[52px] w-[52px] px-0"
-                  accessibilityLabel={t('search_pass_code', 'Search Pass Code')}
+                  className="h-[3.25rem] px-5"
+                  accessibilityLabel={t('search_pass_code', 'Verify pass code')}
                 >
-                  <Search size={20} color={brand.white} strokeWidth={2.5} />
+                  {t('verify', 'Verify')}
                 </Button>
               </View>
 
-              {/* Fullscreen Modal Option */}
-              <Button
-                variant="edit"
-                onPress={() => setQrScannerOpen(true)}
-                accessibilityLabel={t('open_fullscreen_barcode_scanner', 'Open Fullscreen Barcode Scanner')}
-              >
-                <Barcode size={18} color={colors.success} />
-                <Text className="text-sm font-bold text-success">
-                  {t('open_fullscreen_scanner', 'Open Fullscreen Scanner')}
-                </Text>
-              </Button>
             </EnterView>
           </ScrollView>
         )}
@@ -990,10 +955,10 @@ export default function GateConsoleScreen() {
       {/* Camera QR Scanner Modal */}
       <GuardQRScannerModal
         visible={qrScannerOpen}
-        onClose={() => setQrScannerOpen(false)}
-        onScanCode={(code) => {
+        onClose={closeQrScanner}
+        onVerifyCode={(code) => {
           setPassCode(code);
-          handleVerifyPass(code);
+          return handleVerifyPass(code, true);
         }}
       />
 
@@ -1018,7 +983,7 @@ export default function GateConsoleScreen() {
         onStaffAttendanceRecorded={() => loadData()}
         onFallbackToQr={() => {
           setFaceScannerOpen(false);
-          setQrScannerOpen(true);
+          openQrScanner();
         }}
       />
 

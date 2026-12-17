@@ -37,17 +37,17 @@ describe('Gate Tripwire & Lockscreen Live Activity Service', () => {
 
       // 1. Allow entry
       expect(allowAction.identifier).toBe(GATE_TRIPWIRE_ACTIONS.APPROVE);
-      expect(allowAction.buttonTitle).toBe('✅ Allow Entry');
+      expect(allowAction.buttonTitle).toBe('Allow Entry');
       expect(allowAction.options.opensAppToForeground).toBe(false);
 
       // 2. Leave at gate (parcel drop)
       expect(leaveAction.identifier).toBe(GATE_TRIPWIRE_ACTIONS.LEAVE_AT_GATE);
-      expect(leaveAction.buttonTitle).toBe('📦 Leave at Gate');
+      expect(leaveAction.buttonTitle).toBe('Leave at Gate');
       expect(leaveAction.options.opensAppToForeground).toBe(false);
 
       // 3. Deny entry
       expect(denyAction.identifier).toBe(GATE_TRIPWIRE_ACTIONS.DENY);
-      expect(denyAction.buttonTitle).toBe('❌ Deny');
+      expect(denyAction.buttonTitle).toBe('Deny');
       expect(denyAction.options.isDestructive).toBe(true);
       expect(denyAction.options.opensAppToForeground).toBe(false);
     });

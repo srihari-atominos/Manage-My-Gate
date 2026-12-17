@@ -31,6 +31,7 @@ import {
   History,
 } from 'lucide-react-native';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 interface StaffDashboardScreenProps {
   embeddedMode?: boolean;
   onSwitchToDirectory?: () => void;
@@ -110,9 +111,9 @@ export const StaffDashboardScreen: React.FC<StaffDashboardScreenProps> = ({
 
   const content = (
     <View className="flex-1">
-      <ScrollView
+      <ScrollView {...screenScrollProps}
         className="flex-1"
-        contentContainerClassName="w-full max-w-[720px] self-center p-4 gap-4 pb-32"
+        contentContainerClassName="w-full max-w-[720px] native:tablet:max-w-full self-center p-4 gap-4 pb-32"
         refreshControl={
           <RefreshControl
             refreshing={isLoading}

@@ -131,7 +131,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
       defaultTitle: 'VISITORS & SECURITY',
       items: [
         { id: 'v-main', labelKey: 'feature_visitor_resident_passes_name', defaultLabel: 'Visitor Pass Hub', route: '/(resident)/visitor', icon: ShieldCheck, permission: 'visitor:resident' },
-        { id: 'v-gate-console', labelKey: 'feature_visitor_gate_console_name', defaultLabel: 'Gate Console', route: '/(resident)/visitor/gate-console', icon: QrCode, permission: 'visitor:resident' },
+        { id: 'v-gate-console', labelKey: 'feature_visitor_gate_console_name', defaultLabel: 'Gate Console', route: '/(resident)/visitor/gate-console', icon: QrCode, permission: 'visitor:gate_console' },
       ],
     },
     {
@@ -221,7 +221,7 @@ export const GlobalNavModal: React.FC<GlobalNavModalProps> = ({ visible, onClose
                             <Icon as={item.icon} size={24} className="text-primary" />
                           </View>
                           <Text
-                            className="min-h-[36px] w-full text-center text-xs font-semibold text-foreground"
+                            className="min-h-[2.25rem] w-full text-center text-xs font-semibold text-foreground"
                             numberOfLines={2}
                             adjustsFontSizeToFit
                             minimumFontScale={0.85}

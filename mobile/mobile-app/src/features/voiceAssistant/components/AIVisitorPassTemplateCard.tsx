@@ -551,7 +551,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                 setPassType(type);
                 setErrorMessage(null);
               }}
-              className={`min-h-[44px] justify-center rounded-full border px-4 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                 isSelected
                   ? 'bg-primary border-primary'
                   : 'bg-card border-border active:bg-muted'
@@ -616,7 +616,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   accessibilityRole="button"
                   key={p}
                   onPress={() => setPurpose(p)}
-                  className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                  className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                     purpose === p ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
                   }`}
                 >
@@ -664,7 +664,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                       }
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                    className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                       isSelected
                         ? 'bg-primary border-primary'
                         : 'bg-card border-border active:bg-muted'
@@ -761,7 +761,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                       }
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                    className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                       isSelected
                         ? 'bg-primary border-primary'
                         : 'bg-card border-border active:bg-muted'
@@ -818,7 +818,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   accessibilityRole="button"
                   key={action}
                   onPress={() => setDeliveryAction(action)}
-                  className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                  className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                     deliveryAction === action ? 'bg-primary border-primary' : 'bg-card border-border active:bg-muted'
                   }`}
                 >
@@ -863,7 +863,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                       }
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                    className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                       isSelected
                         ? 'bg-primary border-primary'
                         : 'bg-card border-border active:bg-muted'
@@ -973,7 +973,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                       setVisitorCount(cnt);
                       if (errorMessage) setErrorMessage(null);
                     }}
-                    className={`min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 ${
+                    className={`min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-full border px-3 ${
                       isSelected
                         ? 'bg-primary border-primary'
                         : 'bg-card border-border active:bg-muted'
@@ -998,7 +998,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                 testID="btn-decrement-guests"
         accessibilityLabel="Decrease guest count"
                 onPress={() => setVisitorCount((prev) => Math.max(2, prev - 1))}
-                className="w-11 h-11 rounded-lg border border-border/80 bg-secondary items-center justify-center active:bg-secondary/70 min-h-[44px] min-w-[44px]"
+                className="w-11 h-11 rounded-lg border border-border/80 bg-secondary items-center justify-center active:bg-secondary/70 min-h-[2.75rem] min-w-[2.75rem]"
               >
                 <Icon as={Minus} size={14} className="text-foreground" />
               </Pressable>
@@ -1010,7 +1010,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                 testID="btn-increment-guests"
         accessibilityLabel="Increase guest count"
                 onPress={() => setVisitorCount((prev) => prev + 1)}
-                className="w-11 h-11 rounded-lg border border-border/80 bg-secondary items-center justify-center active:bg-secondary/70 min-h-[44px] min-w-[44px]"
+                className="w-11 h-11 rounded-lg border border-border/80 bg-secondary items-center justify-center active:bg-secondary/70 min-h-[2.75rem] min-w-[2.75rem]"
               >
                 <Icon as={Plus} size={14} className="text-foreground" />
               </Pressable>
@@ -1059,7 +1059,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                     setDatePreset(preset);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                  className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                     isSelected
                       ? 'bg-primary border-primary'
                       : 'bg-card border-border active:bg-muted'
@@ -1086,7 +1086,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                 setIsCustomDate(true);
                 if (errorMessage) setErrorMessage(null);
               }}
-              className={`min-h-[44px] justify-center rounded-full border px-4 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                 isCustomDate
                   ? 'bg-primary border-primary'
                   : 'bg-card border-border active:bg-muted'
@@ -1147,7 +1147,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                     setTimePreset(preset);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  className={`min-h-[44px] justify-center rounded-full border px-4 ${
+                  className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                     isSelected
                       ? 'bg-primary border-primary'
                       : 'bg-card border-border active:bg-muted'
@@ -1174,7 +1174,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                 setIsCustomTime(true);
                 if (errorMessage) setErrorMessage(null);
               }}
-              className={`min-h-[44px] justify-center rounded-full border px-4 ${
+              className={`min-h-[2.75rem] justify-center rounded-full border px-4 ${
                 isCustomTime
                   ? 'bg-primary border-primary'
                   : 'bg-card border-border active:bg-muted'
@@ -1212,7 +1212,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   accessibilityRole="button"
                   testID="meridian-am"
                   onPress={() => setTimeMeridian('AM')}
-                  className={`px-3 py-2 ${timeMeridian === 'AM' ? 'bg-primary' : 'bg-transparent'} min-h-[44px] justify-center active:opacity-70`}
+                  className={`px-3 py-2 ${timeMeridian === 'AM' ? 'bg-primary' : 'bg-transparent'} min-h-[2.75rem] justify-center active:opacity-70`}
                 >
                   <Text
                     className={`text-xs font-semibold ${
@@ -1227,7 +1227,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
                   accessibilityRole="button"
                   testID="meridian-pm"
                   onPress={() => setTimeMeridian('PM')}
-                  className={`px-3 py-2 ${timeMeridian === 'PM' ? 'bg-primary' : 'bg-transparent'} min-h-[44px] justify-center active:opacity-70`}
+                  className={`px-3 py-2 ${timeMeridian === 'PM' ? 'bg-primary' : 'bg-transparent'} min-h-[2.75rem] justify-center active:opacity-70`}
                 >
                   <Text
                     className={`text-xs font-semibold ${

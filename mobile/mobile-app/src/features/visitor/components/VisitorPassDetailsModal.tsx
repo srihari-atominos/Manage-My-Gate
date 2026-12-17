@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { VisitorGateTimeline } from './shared/VisitorGateTimeline';
 import { View, Share, ActivityIndicator, Linking, Alert, Platform, Clipboard } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
@@ -383,6 +384,8 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
           ) : null}
         </View>
 
+        <VisitorGateTimeline passId={passIdVal} active={visible} />
+
         {/* Visitor Face Enrollment (Optional, auto-expires after visit) */}
         {(pass.status === 'ACTIVE' || pass.status === 'PENDING') && passIdVal ? (
           <View className="mt-2 p-3.5 rounded-2xl bg-card border border-border gap-2.5">
@@ -407,7 +410,7 @@ export const VisitorPassDetailsModal: React.FC<VisitorPassDetailsModalProps> = (
                 />
               )}
             </View>
-            <Text className="text-[11px] text-muted-foreground">
+            <Text className="text-[0.6875rem] text-muted-foreground">
               Only matches this specific pass at the gate and automatically deletes after the pass expires.
             </Text>
 

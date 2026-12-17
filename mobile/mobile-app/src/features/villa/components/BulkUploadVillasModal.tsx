@@ -309,7 +309,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
                 <StatusBadge label="Vacant" variant="success" size="sm" />
               </View>
               <Text className="text-2xs text-muted-foreground text-start">
-                Block A • Floor 1 • Apartment • 1,200 sq.ft
+                Block A â€¢ Floor 1 â€¢ Apartment â€¢ 1,200 sq.ft
               </Text>
 
               <View className="flex-row items-center justify-between gap-2 border-t border-border pt-2">
@@ -317,10 +317,10 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
                 <StatusBadge label="Occupied" variant="info" size="sm" />
               </View>
               <Text className="text-2xs text-muted-foreground text-start">
-                Block A • Floor 1 • 2 BHK • 1,350 sq.ft
+                Block A â€¢ Floor 1 â€¢ 2 BHK â€¢ 1,350 sq.ft
               </Text>
               <Text className="text-2xs font-medium text-primary-ink text-start">
-                ?? John Doe (john@example.com) • Resident Owner
+                John Doe (john@example.com) â€¢ Resident Owner
               </Text>
             </View>
 
@@ -370,7 +370,7 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
                     {selectedFile.name}
                   </Text>
                   <Text variant="muted" className="text-2xs">
-                    {((selectedFile.size || 0) / 1000).toFixed(1)} KB • {parsedData.length} units parsed
+                    {((selectedFile.size || 0) / 1000).toFixed(1)} KB â€¢ {parsedData.length} units parsed
                   </Text>
                 </View>
               </View>
@@ -415,16 +415,16 @@ export const BulkUploadVillasModal: React.FC<BulkUploadVillasModalProps> = ({
                     </View>
 
                     <Text className="text-2xs text-muted-foreground text-start">
-                      {item.blockOrBuilding || 'Main Block'} • {item.type || 'Apartment'}
-                      {(item.squareFeetArea || item.floorAreaSqFt) ? ` • ${item.squareFeetArea || item.floorAreaSqFt} sq.ft` : ''}
-                      {item.floor ? ` • Floor ${item.floor}` : ''}
+                      {item.blockOrBuilding || 'Main Block'} â€¢ {item.type || 'Apartment'}
+                      {(item.squareFeetArea || item.floorAreaSqFt) ? ` â€¢ ${item.squareFeetArea || item.floorAreaSqFt} sq.ft` : ''}
+                      {item.floor ? ` â€¢ Floor ${item.floor}` : ''}
                     </Text>
 
                     {(item.name || item.email) && (
                       <View className="flex-row items-center gap-1 pt-1">
                         <Icon as={User} size={12} className="text-primary" />
                         <Text className="text-2xs font-medium text-primary-ink text-start flex-1" numberOfLines={1}>
-                          {item.name || 'Resident'} {item.email ? `(${item.email})` : ''} {item.residentType ? `• ${item.residentType}` : ''}
+                          {item.name || 'Resident'} {item.email ? `(${item.email})` : ''} {item.residentType ? `â€¢ ${item.residentType}` : ''}
                         </Text>
                       </View>
                     )}

@@ -22,10 +22,18 @@ export const ScrollContainer = ({
   ...props
 }: ScrollContainerProps) => {
   const insets = useSafeAreaInsets();
-  const { scrollHandlerProps } = useBottomNavScroll();
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const { scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
+
+  useEffect(() => {
+    if (typeof registerScrollRef === 'function') {
+      return registerScrollRef(scrollRef);
+    }
+  }, [registerScrollRef]);
 
   return (
     <ScrollView
+      ref={scrollRef}
       className={cn('flex-1 bg-background', className)}
       contentContainerStyle={[
         { paddingBottom: withBottomInset ? Math.max(insets.bottom, 24) : 0 },

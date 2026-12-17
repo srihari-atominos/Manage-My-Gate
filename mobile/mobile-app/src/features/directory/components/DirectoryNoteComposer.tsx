@@ -1,3 +1,7 @@
+import { SubmitStatusButton, type SubmitStatus } from '@/components/ui/SubmitStatusButton';
+import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
+import { brand } from '@/lib/theme/tokens';
+import { PressableScale } from '@/lib/theme/motion';
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -13,7 +17,7 @@ import { useDirectoryMessaging } from '../hooks/useDirectoryMessaging';
 import { DirectoryQuickMessageSheet } from './DirectoryQuickMessageSheet';
 import { useTranslation } from '@/src/utils/i18n';
 import { useTheme } from '@/lib/theme';
-import { Sparkles, Send, Trash2, ThumbsUp, Phone } from 'lucide-react-native';
+import { Sparkles, ThumbsUp, Phone } from 'lucide-react-native';
 
 export interface DirectoryNoteComposerProps {
   visible: boolean;
@@ -58,15 +62,37 @@ export const DirectoryNoteComposer = ({
   const isOverLimit = charCount > 80;
   const localizedPresetOptions = getLocalizedPresetNotes(t);
 
+  const [publishStatus, setPublishStatus] = React.useState<SubmitStatus>('idle');
   const handlePublish = async () => {
-    await onPublish();
-    onClose();
+    setPublishStatus('loading');
+    try {
+      await onPublish();
+      // Show the tick for a moment before leaving the composer.
+      setPublishStatus('success');
+      await new Promise((resolve) => setTimeout(resolve, 1300));
+      onClose();
+    } finally {
+      setPublishStatus('idle');
+    }
   };
 
   const handleDelete = async () => {
     await onDelete();
     onClose();
   };
+  // Deleting a note can't be undone, so ask first.
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = React.useState(false);
+  const [deleting, setDeleting] = React.useState(false);
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await handleDelete();
+    } finally {
+      setDeleting(false);
+      setConfirmDeleteOpen(false);
+    }
+  };
+
 
   return (
     <>
@@ -100,16 +126,22 @@ export const DirectoryNoteComposer = ({
                       {formatExpirationCountdown(myActiveNote.expiresAt)}
                     </Text>
                   </View>
-                  <Text className="mt-1 text-sm font-bold text-foreground" numberOfLines={2}>
-                    {myActiveNote.emoji ? `${myActiveNote.emoji} ` : ''}{myActiveNote.text}
-                  </Text>
+                  <View className="mt-1 flex-row items-start gap-1.5">
+                    {myActiveNote.emoji ? (
+                      <View className="mt-0.5">
+                        <NoteIcon name={myActiveNote.emoji} color={colors.primary} />
+                      </View>
+                    ) : null}
+                    <Text className="min-w-0 flex-1 text-sm font-bold text-foreground" numberOfLines={2}>
+                      {myActiveNote.text}
+                    </Text>
+                  </View>
                 </View>
                 <Button
-                  variant="destructive-outline"
+                  variant="destructive"
                   size="sm"
-                  onPress={handleDelete}
+                  onPress={() => setConfirmDeleteOpen(true)}
                   disabled={loading}
-                  leftIcon={Trash2}
                   className="px-3"
                   textClassName="text-xs font-bold"
                 >
@@ -132,15 +164,16 @@ export const DirectoryNoteComposer = ({
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="pe-4 gap-2" className="flex-row" keyboardShouldPersistTaps="handled">
                 {localizedPresetOptions.map((preset) => (
-                  <TouchableOpacity
+                  <PressableScale
                     key={preset.id}
                     onPress={() => onSelectPreset(preset.id, preset.defaultText)}
+                    scaleTo={0.94}
                     accessibilityRole="button"
-                    className="min-h-touch flex-row items-center gap-2 rounded-full bg-muted px-4 active:bg-primary/10"
+                    accessibilityLabel={preset.label}
+                    className="min-h-touch items-center justify-center rounded-full bg-muted px-4 active:bg-primary/10"
                   >
-                    <NoteIcon name={preset.emoji} size={14} />
                     <Text className="text-xs font-semibold text-foreground">{preset.label}</Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 ))}
               </ScrollView>
             </View>
@@ -153,7 +186,7 @@ export const DirectoryNoteComposer = ({
                 placeholder={t('custom_note_placeholder', 'Type your note (max 80 chars)...')}
                 multiline
                 numberOfLines={3}
-                className="min-h-[80px] rounded-2xl border-input bg-card p-3 text-sm text-foreground"
+                className="min-h-[5rem] rounded-2xl border-input bg-card p-3 text-sm text-foreground"
               />
               <View className="flex-row justify-end px-1">
                 <Text
@@ -170,11 +203,10 @@ export const DirectoryNoteComposer = ({
             <View className="flex-row gap-2">
               {myActiveNote ? (
                 <Button
-                  variant="destructive-outline"
+                  variant="destructive"
                   size="lg"
-                  onPress={handleDelete}
+                  onPress={() => setConfirmDeleteOpen(true)}
                   disabled={loading}
-                  leftIcon={Trash2}
                   className="min-w-0 flex-1"
                   textClassName="font-bold"
                 >
@@ -182,22 +214,22 @@ export const DirectoryNoteComposer = ({
                 </Button>
               ) : null}
 
-              <Button
-                variant="default"
-                size="lg"
+              <SubmitStatusButton
+                status={publishStatus}
+                label={myActiveNote ? t('update_note', 'Update Note') : t('publish_note_24h', 'Publish Note')}
+                loadingLabel={t('publishing', 'Publishing…')}
+                successLabel={t('published', 'Published')}
                 onPress={handlePublish}
                 disabled={loading || charCount === 0 || isOverLimit}
-                loading={loading}
-                leftIcon={Send}
+                color={brand.orange}
+                textColor={brand.navy}
                 className="min-w-0 flex-1"
-              >
-                {myActiveNote ? t('update_note', 'Update Note') : t('publish_note_24h', 'Publish Note (24h)')}
-              </Button>
+              />
             </View>
           </View>
         ) : (
           /* All Community Notes Feed Tab */
-          <ScrollView className="max-h-[450px]" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <View>
             {activeNotes.length > 0 ? (
               <View className="gap-4">
                 {activeNotes.map((note) => {
@@ -240,7 +272,7 @@ export const DirectoryNoteComposer = ({
                               <StatusBadge label={roleLabel} variant={roleVariant} size="sm" />
                             </View>
                             <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
-                              {authorUnit}{phoneNum ? ` • 📞 ${phoneNum}` : ''}
+                              {authorUnit}{phoneNum ? ` • ${phoneNum}` : ''}
                             </Text>
                           </View>
                         </View>
@@ -263,9 +295,16 @@ export const DirectoryNoteComposer = ({
 
                       {/* Note Content Bubble */}
                       <View className="rounded-xl bg-card p-3">
-                        <Text className="text-xs font-semibold leading-snug text-foreground">
-                          {note.emoji ? `${note.emoji} ` : ''}{note.text}
-                        </Text>
+                        <View className="flex-row items-start gap-1.5">
+                          {note.emoji ? (
+                            <View className="mt-0.5">
+                              <NoteIcon name={note.emoji} color={colors.primary} />
+                            </View>
+                          ) : null}
+                          <Text className="min-w-0 flex-1 text-xs font-semibold leading-snug text-foreground">
+                            {note.text}
+                          </Text>
+                        </View>
                       </View>
 
                       {/* Compact Action Buttons Row */}
@@ -322,7 +361,7 @@ export const DirectoryNoteComposer = ({
                 </Button>
               </View>
             )}
-          </ScrollView>
+          </View>
         )}
       </View>
       </BottomSheet>
@@ -330,6 +369,17 @@ export const DirectoryNoteComposer = ({
         visible={quickSheetOpen}
         onClose={() => setQuickSheetOpen(false)}
         member={selectedMember}
+      />
+      <ConfirmationModal
+        visible={confirmDeleteOpen}
+        title={t('delete_note_confirm_title', 'Delete your note?')}
+        message={t('delete_note_confirm_msg', 'Your note will be removed from the community feed. This cannot be undone.')}
+        confirmLabel={t('delete', 'Delete')}
+        cancelLabel={t('cancel', 'Cancel')}
+        variant="danger"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmDeleteOpen(false)}
       />
     </>
   );

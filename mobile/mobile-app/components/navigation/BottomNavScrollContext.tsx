@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useRef, useCallback, useEffect } from 'react';
 import { NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { usePathname } from 'expo-router';
 import Animated, {
   useSharedValue,
   withTiming,
@@ -71,6 +72,19 @@ export const scrollGlobalToTop = (animated: boolean = true) => {
   });
 };
 
+// The mounted provider's scroll handler, so screens can report scrolling without a hook.
+let activeScrollHandler: ((event: any) => void) | null = null;
+
+/**
+ * Spread on a screen's main vertical ScrollView / FlatList: scrolling down hides the page header and
+ * the bottom bar, scrolling up brings them back. A plain object (no hook), so any component can use it.
+ * Leave it off scroll views inside modals, sheets and small inner lists.
+ */
+export const screenScrollProps = {
+  onScroll: (event: any) => activeScrollHandler?.(event),
+  scrollEventThrottle: 16,
+};
+
 export const extractScrollY = (event: any): number => {
   if (typeof event === 'number') return event;
   if (!event) return 0;
@@ -99,6 +113,10 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
   const isCompactRef = useRef<boolean>(globalIsCompact);
   const transitionLockUntilRef = useRef<number>(0);
   const lastScrollY = useRef<number>(0);
+  // Last offset per scroll view. Screens kept mounted underneath and inner lists also send scroll
+  // events (often on layout changes); comparing them against one shared offset invented "scroll up"
+  // or "scroll down" moves, so the header missed real scroll-ups or flicked back on its own.
+  const lastYByView = useRef(new Map<unknown, number>());
   // Movement accumulated in one direction; slow scrolls send many small events
   const downAccum = useRef<number>(0);
   const upAccum = useRef<number>(0);
@@ -147,6 +165,12 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
   const handleScroll = useCallback(
     (event: any) => {
       const currentY = extractScrollY(event);
+      const viewKey = event?.nativeEvent?.target ?? 'default';
+      const previousY = lastYByView.current.get(viewKey);
+      lastYByView.current.set(viewKey, currentY);
+      // Same offset as last time for this view: a layout or content-size event, not a scroll.
+      if (previousY !== undefined && Math.abs(currentY - previousY) < 0.5) return;
+      lastScrollY.current = previousY ?? currentY;
       scrollY.value = currentY;
 
       const layoutHeight = Number(event?.nativeEvent?.layoutMeasurement?.height ?? 0);
@@ -154,11 +178,9 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
       const hasMetrics = layoutHeight > 0 && contentHeight > 0;
       const maxScroll = hasMetrics ? contentHeight - layoutHeight : Infinity;
 
-      // Short-list guard: never collapse when total scrollable overflow is smaller than header+threshold
-      if (hasMetrics && maxScroll < YOUTUBE_PHYSICS.MIN_SCROLLABLE_RANGE) {
-        if (isCompactRef.current) {
-          setIsCompact(false);
-        }
+      // Short-list guard: never collapse a page that barely scrolls. Only checked while expanded:
+      // hiding the header makes the viewport taller, and re-checking then would flick it back on.
+      if (hasMetrics && maxScroll < YOUTUBE_PHYSICS.MIN_SCROLLABLE_RANGE && !isCompactRef.current) {
         lastScrollY.current = Math.max(0, currentY);
         return;
       }
@@ -207,7 +229,9 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
       else if (delta < 0) {
         downAccum.current = 0;
         upAccum.current += delta;
-        if (upAccum.current < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD && isCompactRef.current) {
+        // Ignore the bounce-back at the bottom edge so the bar doesn't pop back on overscroll.
+        const isAtBottomEdge = hasMetrics && currentY + layoutHeight >= contentHeight - 8;
+        if (!isAtBottomEdge && upAccum.current < YOUTUBE_PHYSICS.SCROLL_UP_REVEAL_THRESHOLD && isCompactRef.current) {
           upAccum.current = 0;
           setIsCompact(false);
         }
@@ -216,10 +240,32 @@ export const BottomNavScrollProvider: React.FC<{ children: React.ReactNode }> = 
     [setIsCompact, headerTranslateY, bottomNavTranslateY, scrollY]
   );
 
+  // A new screen always starts with the header and bottom bar showing. Without this, a bar hidden
+  // by scrolling one page stayed hidden on the next, and short pages could not scroll to bring it back.
+  const pathname = usePathname();
+  useEffect(() => {
+    lastScrollY.current = 0;
+    lastYByView.current.clear();
+    downAccum.current = 0;
+    upAccum.current = 0;
+    headerTranslateY.value = withTiming(0, { duration: 160 });
+    bottomNavTranslateY.value = withTiming(0, { duration: 160 });
+    if (isCompactRef.current) setIsCompact(false);
+    // Only a new route should reset the bars; re-running on any other change would un-hide them mid-scroll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
   const scrollHandlerProps = {
     onScroll: handleScroll,
     scrollEventThrottle: 16,
   };
+
+  useEffect(() => {
+    activeScrollHandler = handleScroll;
+    return () => {
+      if (activeScrollHandler === handleScroll) activeScrollHandler = null;
+    };
+  }, [handleScroll]);
 
   return (
     <BottomNavScrollContext.Provider

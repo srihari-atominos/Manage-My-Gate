@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { countPendingWalkIns } from '@/src/features/visitor/utils/mapBackendWalkInToApprovalItem';
 import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import { useBottomNavScroll } from '@/components/navigation/BottomNavScrollContext';
@@ -111,7 +112,7 @@ export default function AdminWalkInConsoleScreen() {
     }
   };
 
-  const pendingCount = walkIns?.pendingList?.length || 0;
+  const pendingCount = countPendingWalkIns(walkIns?.pendingList);
 
   return (
     <ScreenShell
@@ -168,7 +169,6 @@ export default function AdminWalkInConsoleScreen() {
             className="flex-1"
             contentContainerClassName="px-4 gap-4 pb-28 pt-2"
             showsVerticalScrollIndicator={false}
-            automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} />}

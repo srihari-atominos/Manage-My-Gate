@@ -17,6 +17,7 @@ import { ActionBar } from '@/components/ui/ActionBar';
 import { useTranslation } from '@/src/utils/i18n';
 import type { AmenityCommunitySettings, AmenitySettingsUpdate } from '../store/amenitySettingsSlice';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 const whole = (min: number, max: number, message: string) =>
   yup
     .number()
@@ -106,7 +107,7 @@ export function AmenitySettingsForm({ settings, saving = false, onSave, banner }
 
   return (
     <View className="flex-1">
-      <KeyboardAwareScrollView extraScrollHeight={48} contentContainerStyle={{ paddingBottom: 112 }}>
+      <KeyboardAwareScrollView {...screenScrollProps} extraScrollHeight={48} contentContainerStyle={{ paddingBottom: 112 }}>
         {banner}
         <SettingsCard title={t('amenity_settings_quota_title', 'Booking quota per unit')} className="p-4 gap-4">
           <Controller

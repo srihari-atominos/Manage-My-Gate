@@ -8,11 +8,14 @@ import { CloudOff, Inbox, type LucideIcon } from 'lucide-react-native';
 import { getLucideIcon } from './iconRegistry';
 import { useIsNetworkBannerVisible, useReconnectEffect } from '../../src/features/network/NetworkRecoveryProvider';
 import * as React from 'react';
-import { FlatList, RefreshControl, View, StyleProp, ViewStyle, Platform } from 'react-native';
+import { RefreshControl, View, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
+import { FlashList, type FlashListProps, type FlashListRef } from '@shopify/flash-list';
+import { cssInterop } from 'nativewind';
 
 import { useBottomNavScroll } from '../navigation/BottomNavScrollContext';
 import { useTranslation } from '../../src/utils/i18n';
 import { useTheme } from '../../lib/theme/useTheme';
+import { useResponsive } from '../../lib/theme/responsive';
 
 export interface PaginatedListProps<T> {
   data: T[];
@@ -36,7 +39,46 @@ export interface PaginatedListProps<T> {
   onScroll?: (event: any) => void;
   extraData?: any;
   paginationSummary?: boolean;
+  /** Cells per row. Defaults to 1 on phones, 2 on tablets and 3 on wide tablets. */
+  numColumns?: number;
 }
+
+/**
+ * FlashList recycles rows and lays them out absolutely, so a `gap` on the content
+ * container no longer spaces the rows. Resolve the NativeWind class into a style,
+ * then turn its row gap into a separator so every screen keeps its spacing.
+ */
+type RecyclingListProps = FlashListProps<any> & {
+  contentContainerClassName?: string;
+  listRef?: React.Ref<FlashListRef<any>>;
+};
+
+function RecyclingList({ contentContainerStyle, listRef, ...rest }: RecyclingListProps) {
+  const { containerStyle, rowGap } = React.useMemo(() => {
+    // On web, class names arrive as `$$css` objects that must stay separate from plain style values:
+    // flattening both into one object makes react-native-web read the numbers as class names.
+    const plain = [contentContainerStyle as any].flat(Infinity).filter((s) => s && !s.$$css);
+    const flat = (StyleSheet.flatten(plain as StyleProp<ViewStyle>) || {}) as ViewStyle;
+    const gap = Number(flat.rowGap ?? flat.gap ?? 0) || 0;
+    return { containerStyle: Platform.OS === 'web' ? contentContainerStyle : flat, rowGap: gap };
+  }, [contentContainerStyle]);
+
+  const Separator = React.useMemo(
+    () => (rowGap > 0 ? () => <View style={{ height: rowGap }} /> : undefined),
+    [rowGap],
+  );
+
+  return (
+    <FlashList
+      ref={listRef}
+      {...rest}
+      contentContainerStyle={contentContainerStyle}
+      ItemSeparatorComponent={Separator}
+    />
+  );
+}
+
+cssInterop(RecyclingList, { contentContainerClassName: 'contentContainerStyle' });
 
 const getEmptyIconComponent = (iconName?: string): LucideIcon => {
   if (iconName) {
@@ -67,11 +109,16 @@ export function PaginatedList<T>({
   onScroll: onScrollProp,
   extraData: extraDataProp,
   paginationSummary = false,
+  numColumns: requestedColumns,
 }: PaginatedListProps<T>) {
   const { language } = useTranslation();
   const { colors } = useTheme();
+  const { isTablet, width } = useResponsive();
+  const numColumns = requestedColumns ?? (!isTablet ? 1 : width >= 1200 ? 3 : 2);
+  // Grid cells and the header share this inset so their edges stay aligned.
+  const cellPadding = numColumns > 1 ? 6 : 0;
   const { handleScroll, registerScrollRef } = useBottomNavScroll();
-  const listRef = React.useRef<FlatList<T>>(null);
+  const listRef = React.useRef<FlashListRef<T>>(null);
 
   React.useEffect(() => {
     if (typeof registerScrollRef === 'function') {
@@ -217,23 +264,27 @@ export function PaginatedList<T>({
     return null;
   };
 
+  const renderItem = React.useCallback(
+    ({ item, index }: { item: T; index: number }) =>
+      (cellPadding
+        ? <View style={{ paddingHorizontal: cellPadding }}>{renderItemProp(item, index)}</View>
+        : renderItemProp(item, index)) as React.ReactElement | null,
+    [renderItemProp, cellPadding],
+  );
+
   return (
-    <FlatList
-      ref={listRef}
-      className="flex-1"
-      style={{ flex: 1 }}
+    <RecyclingList
+      listRef={listRef}
+      style={{ flex: 1, minHeight: 0 }}
       data={data}
+      numColumns={numColumns}
+      // FlashList cannot change column count in place (rotation, window resize).
+      key={numColumns}
       extraData={extraDataProp !== undefined ? extraDataProp : language}
-
-      // --- PERFORMANCE OPTIMIZATION PROPS ---
-      initialNumToRender={8}
-      maxToRenderPerBatch={6}
-      windowSize={5}
-      removeClippedSubviews={Platform.OS === 'android'} // iOS can leave blank cells; web breaks layout
-      updateCellsBatchingPeriod={50}
-      // ---------------------------------------
-
-      renderItem={({ item, index }) => renderItemProp(item, index) as React.ReactElement | null}
+      // FlashList recycles row views instead of mounting new ones, which keeps
+      // long lists smooth and lets screens open without rendering every row.
+      drawDistance={400}
+      renderItem={renderItem}
       keyExtractor={keyExtractor || defaultKeyExtractor}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.4}
@@ -249,7 +300,11 @@ export function PaginatedList<T>({
       showsVerticalScrollIndicator={false}
       nestedScrollEnabled={true}
       refreshControl={refreshControl}
-      ListHeaderComponent={ListHeaderComponent as React.ReactElement | undefined}
+      ListHeaderComponent={
+        (cellPadding && ListHeaderComponent
+          ? <View style={{ paddingHorizontal: cellPadding }}>{ListHeaderComponent}</View>
+          : ListHeaderComponent) as React.ReactElement | undefined
+      }
       ListFooterComponent={renderFooter}
       ListEmptyComponent={
         (ListEmptyComponent !== undefined

@@ -155,7 +155,7 @@ export default function AdminAmenityMasterScreen() {
             <Animated.View key={item._id} entering={index <= 8 ? enter.rise(index) : undefined}>
               <AmenityMasterCard
                 item={item}
-                onPress={(f) => setSelectedAmenityDetail(f)}
+                onPress={(f) => handleOpenDetailModal(f)}
                 onEdit={(f) => handleOpenEditModal(f)}
                 onToggleStatus={(f) => handleToggleStatus(f)}
                 onDelete={(f) => setDeleteTarget(f)}

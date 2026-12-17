@@ -241,9 +241,10 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
     await setupAndroidNotificationChannels();
     setupGateTripwireNotificationHandlers().catch(() => {});
 
-    // console.warn is used on purpose: release builds hide console.log but keep warnings,
-    // so this line shows up in `adb logcat` when diagnosing push problems on a live build.
-    console.warn(
+    // Release builds hide console.log but keep warnings, so a live build logs this as a warning
+    // (visible in `adb logcat` when diagnosing push). In development it is a plain log so it
+    // doesn't raise a yellow LogBox warning on every launch.
+    (__DEV__ ? console.log : console.warn)(
       '[PushNotificationService] env',
       JSON.stringify({
         isDevice: Device.isDevice,

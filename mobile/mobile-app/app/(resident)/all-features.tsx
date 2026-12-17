@@ -1,19 +1,18 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { View, TouchableOpacity, ScrollView, TextInput, BackHandler, Pressable, useWindowDimensions } from 'react-native';
+import { View, TouchableOpacity, ScrollView, TextInput, BackHandler, Pressable, useWindowDimensions, Platform } from 'react-native';
+import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
 import { useTabletLayout, getTileGrid } from '@/src/hooks/useTabletLayout';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { ScreenShell } from '@/components/ui/ScreenShell';
 import {
-  X,
   Search,
+  ChevronLeft,
   ChevronRight,
   RotateCcw,
   Layers,
 } from 'lucide-react-native';
 import { SectionHeader } from '@/components/common/SectionHeader';
-import ActionTile from '@/components/dashboard/ActionTile';
-import { PremiumIconTile } from '@/components/ui/PremiumIconTile';
 import { useQuickActions } from '@/src/features/dashboard/useQuickActions';
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { Stack, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -28,11 +27,17 @@ import { useColorScheme } from 'nativewind';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Icon } from '@/components/ui/icon';
 import { ChevronDown, ChevronUp } from 'lucide-react-native';
-import { PressableScale } from '@/lib/theme/motion';
+import { PressableScale, enter } from '@/lib/theme/motion';
+import Animated from 'react-native-reanimated';
+import { FeatureIcon } from '@/components/ui/FeatureIcon';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { EnterView } from '@/lib/theme/motion';
 import { useTheme } from '@/lib/theme/useTheme';
 import { brand } from '@/lib/theme/tokens';
+import { uiScale } from '@/src/utils/uiScale';
+
+import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
+const isPad = uiScale > 1;
 
 
 const FEATURES_BY_ID = new Map((ALL_AVAILABLE_FEATURES as any[]).map((f) => [f.id, f]));
@@ -58,6 +63,46 @@ const DEFAULT_CATEGORY_META = {
 };
 
 
+/** One feature in the compact All Features grid: tinted icon circle + two-line label. */
+const CompactFeatureTile = React.memo(function CompactFeatureTile({
+  iconName,
+  label,
+  color,
+  onPress,
+}: {
+  iconName: string;
+  label: string;
+  color: string;
+  onPress: () => void;
+}) {
+  return (
+    <PressableScale
+      onPress={onPress}
+      scaleTo={0.9}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className={isPad ? 'items-center gap-2 px-1 py-2' : 'items-center gap-1.5 px-1'}>
+      <View
+        style={{
+          width: isPad ? 68 : 44,
+          height: isPad ? 68 : 44,
+          borderRadius: isPad ? 34 : 22,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: `${color}1A`,
+        }}>
+        <FeatureIcon iconName={iconName} color={color} fill={`${color}26`} size={isPad ? 32 : 22} strokeWidth={1.9} />
+      </View>
+      <Text
+        skipTranslate
+        numberOfLines={2}
+        className="text-center text-[0.6875rem] font-semibold leading-[0.875rem] text-foreground">
+        {label}
+      </Text>
+    </PressableScale>
+  );
+});
+
 export default function AllFeaturesScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -65,9 +110,7 @@ export default function AllFeaturesScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const { isTablet, fullWidthStyle } = useTabletLayout();
   const tileGrid = getTileGrid((isTablet ? windowWidth : Math.min(windowWidth, 768)) - 32);
-  // Flat feature grid: three across on phones (labels stay whole words), six on tablets.
-  const flatColumns = isTablet ? 6 : 3;
-  const flatTileWidth = `${100 / flatColumns}%` as const;
+  // Compact feature grid: four across on phones, eight on tablets.
   const params = useLocalSearchParams<{ category?: string }>();
   const { t, tCategoryName, tFeatureName, tFeatureSubtitle, translateText } = useTranslation();
   const { scrollHandlerProps } = useBottomNavScroll();
@@ -190,6 +233,12 @@ export default function AllFeaturesScreen() {
 
   const { colors } = useTheme();
   const isAdminRole = checkIsAdmin(user);
+  // iPad lists the categories one under another; other tablets show them side by side.
+  const isIPad = Platform.OS === 'ios' && Platform.isPad;
+  const categoryColumns = isTablet && !isIPad && !selectedCategoryKey ? 2 : 1;
+  // Side-by-side cards are narrow: keep each tile wide enough that labels do not break mid-word.
+  const flatColumns = !isTablet ? 4 : categoryColumns === 1 ? (windowWidth >= 900 ? 8 : 6) : windowWidth >= 1200 ? 6 : windowWidth >= 1000 ? (isPad ? 4 : 5) : windowWidth >= 800 ? 4 : 3;
+  const flatTileWidth = `${100 / flatColumns}%` as const;
   const activeCategory = accessibleCategories?.find(cat => cat.categoryKey === selectedCategoryKey);
 
   const { colorScheme } = useColorScheme();
@@ -205,20 +254,13 @@ export default function AllFeaturesScreen() {
       showBackButton={true}
       onBackPress={handleBackPress}
     >
-      {/* Floating glass header: search bar plus an X that goes back. It sits over the list, so tiles blur through it as they scroll. */}
-      <View
-        pointerEvents="box-none"
-        className="absolute left-0 right-0 top-0 z-20 flex-row items-center gap-3 px-4"
+      {/* Floating glass header: back button on the left, search filling the rest of the row.
+          It sits over the list, so tiles blur through it as they scroll. */}
+      <CollapsibleHeader
+        collapsedHeight={Math.max(insets.top, 12) + 4}
+        className="absolute left-0 right-0 top-0 z-20 px-4"
         style={{ paddingTop: Math.max(insets.top, 12) + 4 }}>
-        <View className="min-w-0 flex-1">
-          <SearchFilterBar
-            searchValue={searchQuery}
-            onSearchChange={setSearchQuery}
-            searchPlaceholder={t('search_all_features', 'Search all features...')}
-            className="px-0 py-0"
-            appearance="glass"
-          />
-        </View>
+      <View pointerEvents="box-none" className="flex-row items-center gap-3">
         <PressableScale
           // Goes back on touch-down, like the bottom bar, so it feels instant.
           onPressIn={() => {
@@ -235,12 +277,22 @@ export default function AllFeaturesScreen() {
           scaleTo={0.88}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel={t('close', 'Close')}>
-          <GlassSurface radius={22} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <X size={20} color={colors.foreground} strokeWidth={2.25} />
+          accessibilityLabel={t('go_back', 'Go back')}>
+          <GlassSurface radius={22} style={{ width: 44 * uiScale, height: 44 * uiScale, alignItems: 'center', justifyContent: 'center' }}>
+            <ChevronLeft size={22} color={colors.foreground} strokeWidth={2.25} />
           </GlassSurface>
         </PressableScale>
+        <View className="min-w-0 flex-1">
+          <SearchFilterBar
+            searchValue={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder={t('search_all_features', 'Search all features...')}
+            className="px-0 py-0"
+            appearance="glass"
+          />
+        </View>
       </View>
+      </CollapsibleHeader>
 
       <ScrollView
         className="flex-1 px-4"
@@ -249,7 +301,7 @@ export default function AllFeaturesScreen() {
         keyboardDismissMode="on-drag"
         {...scrollHandlerProps}
         contentContainerStyle={{
-          paddingTop: Math.max(insets.top, 12) + 4 + 44 + 8,
+          paddingTop: Math.max(insets.top, 12) + 4 + 44 * uiScale + 16,
           paddingBottom: Math.max(insets.bottom + 95, 130),
         }}
       >
@@ -259,16 +311,16 @@ export default function AllFeaturesScreen() {
             <ScrollView 
               horizontal 
               showsHorizontalScrollIndicator={false} 
-              className="mb-1 -mt-1"
+              className="mb-2"
               contentContainerStyle={{ paddingRight: 20 }}
             >
               <TouchableOpacity
                 accessibilityState={{ selected: !selectedCategoryKey }}
                 accessibilityRole="button"
                 onPress={() => setSelectedCategoryKey(null)}
-                className={`px-4 py-2 min-h-[44px] items-center justify-center rounded-full mr-3 ${!selectedCategoryKey ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
+                className={`px-4 py-2 min-h-touch items-center justify-center rounded-full mr-3 ${!selectedCategoryKey ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
               >
-                <Text className={`text-xs phone-md:text-[13px] font-bold tracking-tight ${!selectedCategoryKey ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                <Text className={`text-xs phone-md:text-[0.8125rem] font-bold tracking-tight ${!selectedCategoryKey ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                   {t('all', 'All')}
                 </Text>
               </TouchableOpacity>
@@ -285,9 +337,9 @@ export default function AllFeaturesScreen() {
                     accessibilityState={{ selected: !!isSelected }}
                     key={cat.categoryKey}
                     onPress={() => setSelectedCategoryKey(cat.categoryKey)}
-                    className={`px-4 py-2 min-h-[44px] items-center justify-center rounded-full mr-3 ${isSelected ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
+                    className={`px-4 py-2 min-h-touch items-center justify-center rounded-full mr-3 ${isSelected ? 'bg-primary shadow-xs border border-transparent' : 'bg-card border border-border/60'}`}
                   >
-                    <Text className={`text-xs phone-md:text-[13px] font-bold tracking-tight ${isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+                    <Text className={`text-xs phone-md:text-[0.8125rem] font-bold tracking-tight ${isSelected ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
                       {shortName}
                     </Text>
                   </TouchableOpacity>
@@ -298,7 +350,8 @@ export default function AllFeaturesScreen() {
 
           {/* DYNAMIC CATEGORY SECTIONS FROM BACKEND */}
           {accessibleCategories && accessibleCategories.length > 0 ? (
-            accessibleCategories
+            <AdaptiveGrid columns={categoryColumns} gap={16}>
+            {accessibleCategories
               .filter((cat) => !selectedCategoryKey || cat.categoryKey === selectedCategoryKey)
               .map((category, categoryIndex) => {
                 const filteredItems = category.items;
@@ -320,7 +373,7 @@ export default function AllFeaturesScreen() {
                   <EnterView
                     key={category.categoryKey}
                     index={Math.min(categoryIndex, 6)}
-                    className={categoryIndex > 0 ? 'gap-2 pt-2' : 'gap-2'}>
+                    className={categoryIndex > 0 && !isTablet ? 'gap-2 pt-2' : 'gap-2'}>
                     {/* Section heading sits straight on the canvas: accent bar, title, count, action */}
                     <View className="flex-row items-center gap-3">
                       <View
@@ -347,14 +400,14 @@ export default function AllFeaturesScreen() {
                           accessibilityRole="button"
                           accessibilityState={{ expanded: isExpanded }}
                           style={{
-                            height: 28,
+                            height: isPad ? 44 : 28,
                             flexDirection: 'row',
                             alignItems: 'center',
                             justifyContent: 'center',
                             gap: 5,
                             paddingLeft: 11,
                             paddingRight: 4,
-                            borderRadius: 14,
+                            borderRadius: isPad ? 22 : 14,
                             backgroundColor: isDark ? 'rgba(255,138,36,0.12)' : 'rgba(255,138,36,0.10)',
                             borderWidth: 1,
                             borderColor: 'rgba(255,138,36,0.28)',
@@ -365,8 +418,8 @@ export default function AllFeaturesScreen() {
                             numberOfLines={1}
                             style={{
                               color: isDark ? '#FFC593' : '#A8500F',
-                              fontSize: 11.5,
-                              lineHeight: 15,
+                              fontSize: 11.5 * uiScale,
+                              lineHeight: 15 * uiScale,
                               fontWeight: '600',
                             }}>
                             {actionLabel}
@@ -390,28 +443,33 @@ export default function AllFeaturesScreen() {
                       ) : null}
                     </View>
 
-                    <View className="flex-row flex-wrap justify-start" style={{ rowGap: 2 }}>
-                      {displayedItems.map((item) => {
+                    {/* Compact card: small tinted icons in the category colour, pop-in + press-scale */}
+                    <View
+                      className="flex-row flex-wrap rounded-3xl border border-border/50 bg-card px-1.5 py-3"
+                      style={{ rowGap: 12 }}>
+                      {displayedItems.map((item, itemIndex) => {
                         const meta = FEATURES_BY_ID.get(item.id);
                         const iconName = meta?.iconName || item.iconName;
+                        const label = tFeatureName(item.id, meta?.name || item.name);
                         return (
-                          <View key={item.id} style={{ width: flatTileWidth }}>
-                            <ActionTile
-                              containerClassName="w-full"
-                              bareIcon
-                              icon={<PremiumIconTile iconName={iconName} />}
-                              label={tFeatureName(item.id, meta?.name || item.name)}
-                              subtitle={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
-                              metaValue={tFeatureSubtitle(item.id, meta?.subtitle || item.subtitle)}
+                          <Animated.View
+                            key={item.id}
+                            entering={enter.pop(Math.min(itemIndex, 10))}
+                            style={{ width: flatTileWidth }}>
+                            <CompactFeatureTile
+                              iconName={iconName}
+                              label={label}
+                              color={currentMeta.color}
                               onPress={() => handleTileClick(item.id)}
                             />
-                          </View>
+                          </Animated.View>
                         );
                       })}
                     </View>
                   </EnterView>
                 );
-              })
+              })}
+            </AdaptiveGrid>
           ) : (
             <EmptyState
               icon={Search}

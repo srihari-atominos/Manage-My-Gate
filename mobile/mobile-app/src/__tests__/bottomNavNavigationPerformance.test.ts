@@ -103,25 +103,28 @@ describe('BottomNavigationBar & Scroll Performance Hardening', () => {
       const getApi = await mountHarness();
       jest.useFakeTimers();
 
-      await act(async () => {
-        getApi().handleScroll(scrollEvent(100)); // triggers collapse
-      });
+      // A long scroll down (past the 180px threshold) collapses the bars
+      for (const y of [100, 200, 300]) {
+        await act(async () => {
+          getApi().handleScroll(scrollEvent(y));
+        });
+      }
       expect(getApi().isCompact).toBe(true);
 
       // Immediate synthetic clamp (-40px) within 280ms must NOT flip back to false
       await act(async () => {
         jest.advanceTimersByTime(100);
-        getApi().handleScroll(scrollEvent(60));
+        getApi().handleScroll(scrollEvent(260));
       });
       expect(getApi().isCompact).toBe(true);
 
-      // After 280ms cooldown, genuine upward scroll reveals header
+      // After the cooldown, a genuine upward scroll reveals the bars
       await act(async () => {
         jest.advanceTimersByTime(250);
-        getApi().handleScroll(scrollEvent(200)); // establish anchor
+        getApi().handleScroll(scrollEvent(300)); // establish anchor
       });
       await act(async () => {
-        getApi().handleScroll(scrollEvent(150));
+        getApi().handleScroll(scrollEvent(250));
       });
       expect(getApi().isCompact).toBe(false);
       jest.useRealTimers();
@@ -132,9 +135,11 @@ describe('BottomNavigationBar & Scroll Performance Hardening', () => {
       const getApi = await mountHarness();
       jest.useFakeTimers();
 
-      await act(async () => {
-        getApi().handleScroll(scrollEvent(120, 600, 1400));
-      });
+      for (const y of [100, 200, 300]) {
+        await act(async () => {
+          getApi().handleScroll(scrollEvent(y, 600, 1400));
+        });
+      }
       expect(getApi().isCompact).toBe(true);
 
       await act(async () => {

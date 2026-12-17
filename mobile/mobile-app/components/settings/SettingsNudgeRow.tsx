@@ -4,6 +4,8 @@ import { ChevronRight, CheckCircle2 } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/lib/theme/useTheme';
+import { elevation } from '@/lib/theme/tokens';
 import { PressableScale } from '@/lib/theme/motion';
 import { useTranslation } from '@/src/utils/i18n';
 
@@ -25,6 +27,8 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
   className,
 }) => {
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const pct = Math.max(0, Math.min(100, percentage));
 
   const displayTitle = title || t('profile_nudge_title', 'Profile Completion');
   const displayDesc = description || t('profile_nudge_desc', 'Complete your emergency contacts and vehicle info.');
@@ -33,8 +37,9 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
   return (
     <PressableScale
       onPress={onActionPress}
+      style={[elevation.raised as any, { backgroundColor: colors.card }]}
       className={cn(
-        'mx-4 mt-3 rounded-3xl bg-card border border-border/60 p-4 shadow-sm',
+        'mx-4 mt-2.5 rounded-3xl bg-card border border-border/40 px-3.5 py-3',
         className
       )}
       accessibilityRole="button"
@@ -42,7 +47,7 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
     >
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-row items-center gap-3 flex-1 min-w-0">
-          <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-soft">
+          <View className="h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-soft">
             <Icon as={CheckCircle2} size={18} className="text-success" />
           </View>
           <View className="flex-1 min-w-0">
@@ -59,6 +64,9 @@ export const SettingsNudgeRow: React.FC<SettingsNudgeRowProps> = ({
             <Text className="mt-0.5 text-2xs font-medium text-muted-foreground" numberOfLines={1}>
               {displayDesc}
             </Text>
+            <View className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+              <View className="h-full rounded-full bg-success" style={{ width: `${pct}%` }} />
+            </View>
           </View>
         </View>
 

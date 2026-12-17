@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, ScrollView } from 'react-native';
+import { ActionButton } from '@/components/ui/ActionButton';
+import { View } from 'react-native';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Text } from '@/components/ui/text';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { Button } from '@/components/common/Button';
 import { Icon } from '@/components/ui/icon';
-import { ShieldCheck, Calendar, Lock, Edit3, Trash2, Plug, RefreshCw } from 'lucide-react-native';
+import { ShieldCheck, Calendar, Lock, Plug } from 'lucide-react-native';
 import { IntegrationConnection } from '../services/integrationHubApi';
 
 interface ConnectionDetailsModalProps {
@@ -46,7 +46,7 @@ export const ConnectionDetailsModal: React.FC<ConnectionDetailsModalProps> = ({
       onClose={onClose}
       title={connection.accountLabel || `${connection.provider.toUpperCase()} Integration`}
     >
-      <ScrollView className="max-h-[480px] py-1" showsVerticalScrollIndicator={false}>
+      <View className="py-1">
         <View className="gap-4">
           {/* Main Info Card */}
           <View className="gap-3 rounded-2xl bg-muted p-4">
@@ -114,10 +114,13 @@ export const ConnectionDetailsModal: React.FC<ConnectionDetailsModalProps> = ({
               <Text className="text-2xs font-medium text-danger">{connection.lastCheck.message}</Text>
             ) : null}
             {onTest ? (
-              <Button variant="outline" size="sm" className="mt-2" disabled={isTesting} onPress={() => onTest(connection.id)}>
-                <Icon as={RefreshCw} size={13} className="text-foreground me-1" />
-                <Text className="text-xs font-semibold text-foreground">{isTesting ? 'Testing...' : 'Test connection'}</Text>
-              </Button>
+              <ActionButton
+                label={isTesting ? 'Testing…' : 'Test connection'}
+                intent="neutral"
+                loading={isTesting}
+                onPress={() => onTest(connection.id)}
+                className="mt-2 self-start"
+              />
             ) : null}
           </View>
 
@@ -131,34 +134,29 @@ export const ConnectionDetailsModal: React.FC<ConnectionDetailsModalProps> = ({
 
           {/* Action Row */}
           <View className="flex-row items-center gap-3 pt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex-1"
+            <ActionButton
+              label="Edit keys"
+              intent="primary"
+              size="md"
+              fill
               onPress={() => {
                 onClose();
                 onEdit(connection);
               }}
-            >
-              <Icon as={Edit3} size={14} className="text-foreground me-1" />
-              <Text className="text-xs font-semibold text-foreground">Edit / Update keys</Text>
-            </Button>
-
-            <Button
-              variant="destructive"
-              size="sm"
-              className="flex-1"
+            />
+            <ActionButton
+              label="Disconnect"
+              intent="danger"
+              size="md"
+              fill
               onPress={() => {
                 onClose();
                 onDisconnect(connection);
               }}
-            >
-              <Icon as={Trash2} size={14} className="text-destructive-foreground me-1" />
-              <Text className="text-xs font-semibold text-destructive-foreground">Disconnect</Text>
-            </Button>
+            />
           </View>
         </View>
-      </ScrollView>
+      </View>
     </BottomSheet>
   );
 };

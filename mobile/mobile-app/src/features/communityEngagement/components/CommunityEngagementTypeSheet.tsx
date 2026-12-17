@@ -42,7 +42,7 @@ export const CommunityEngagementTypeSheet: React.FC<CommunityEngagementTypeSheet
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title={t('create_engagement')}>
-      <View className="gap-3 px-1 pb-6 pt-1">
+      <View className="gap-3 px-1 pt-1">
         <Text variant="muted" className="px-1 text-xs font-medium">
           {t('choose_what_to_create')}
         </Text>

@@ -57,7 +57,7 @@ export const SurplusTrendChart: React.FC<SurplusTrendChartProps> = ({ data }) =>
               const barHeight = Math.min(100, Math.max(8, (Math.abs(point.netSurplus) / maxAbs) * 100));
 
               return (
-                <View key={point.periodKey} className="items-center px-2 min-w-[72px]">
+                <View key={point.periodKey} className="items-center px-2 min-w-[4.5rem]">
                   {/* Floating Metric on Top */}
                   <Text
                     className={`mb-1 text-2xs font-semibold ${isNegative ? 'text-danger' : 'text-success'}`}

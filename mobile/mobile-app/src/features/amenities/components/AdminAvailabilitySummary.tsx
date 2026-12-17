@@ -95,7 +95,7 @@ export function AdminAvailabilitySummary({ items, className }: AdminAvailability
               <View
                 key={item.facilityId}
                 className={cn(
-                  'w-40 min-h-[56px] justify-center gap-1 rounded-xl border px-3 py-2',
+                  'w-40 min-h-[3.5rem] justify-center gap-1 rounded-xl border px-3 py-2',
                   style.bg
                 )}
               >

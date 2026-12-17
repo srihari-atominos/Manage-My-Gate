@@ -71,7 +71,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
             activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityState={{ selected: !selectedVillaId }}
-            className={`min-h-[52px] flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+            className={`min-h-[3.25rem] flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
               !selectedVillaId ? 'border-primary bg-primary/10' : 'border-border/60 bg-card'
             }`}
           >
@@ -111,7 +111,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                   activeOpacity={0.8}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isVillaSelected }}
-                  className={`min-h-[56px] flex-row items-center justify-between gap-3 px-4 py-3 ${
+                  className={`min-h-[3.5rem] flex-row items-center justify-between gap-3 px-4 py-3 ${
                     isVillaSelected ? 'bg-primary/5' : ''
                   }`}
                 >
@@ -170,7 +170,7 @@ export const AdminVillaFilterSheet: React.FC<AdminVillaFilterSheetProps> = ({
                           activeOpacity={0.8}
                           accessibilityRole="button"
                           accessibilityState={{ selected: isResSelected }}
-                          className={`min-h-[48px] flex-row items-center justify-between gap-2 rounded-xl px-3 py-2 ${
+                          className={`min-h-[3rem] flex-row items-center justify-between gap-2 rounded-xl px-3 py-2 ${
                             isResSelected ? 'bg-primary/10' : 'bg-card'
                           }`}
                         >

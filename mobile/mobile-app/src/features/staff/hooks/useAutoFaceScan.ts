@@ -3,9 +3,24 @@ import type { FaceProbeOutcome } from './useStaffFace';
 import type { IdentifyFaceResponse } from '../services/staffFaceService';
 import type { StaffPhotoFile } from '../services/staffService';
 
-export const AUTO_SCAN_INTERVAL_MS = 1500;
-export const MAX_AUTO_SCAN_ATTEMPTS = 12;
-export const MAX_CONSECUTIVE_NO_MATCH = 2;
+/** Short settle time after the camera is ready, so the first frame is taken almost at once. */
+export const FIRST_SCAN_DELAY_MS = 100;
+/**
+ * Pause between frames, on top of capture and network time (about one request a second in total).
+ * Going lower risks the server's limit of 1500 requests per 15 minutes per guard.
+ */
+export const AUTO_SCAN_INTERVAL_MS = 400;
+export const MAX_AUTO_SCAN_ATTEMPTS = 40;
+/** Frames arrive quickly, so a stranger is refused only after several misses, not one bad angle. */
+export const MAX_CONSECUTIVE_NO_MATCH = 3;
+/**
+ * The server judges every frame on its own and refuses a photo or screen each time. A live face can
+ * still look like one for a frame (glare, motion, an odd angle), so the guard is only told "real face
+ * only" after this many photo-looking frames in a row. Nothing is accepted in between.
+ */
+export const SPOOF_MESSAGE_AFTER = 4;
+/** Faster follow-up frames while the person is doing a liveness step (e.g. turning their head). */
+export const CHALLENGE_SCAN_INTERVAL_MS = 150;
 
 export type AutoScanGuidanceState = 'idle' | 'scanning' | 'hint' | 'paused' | 'matched' | 'error';
 export type AutoScanPausedReason = 'USER_PAUSED' | 'IDLE_TIMEOUT' | 'SERVICE_ERROR' | null;
@@ -21,6 +36,11 @@ export interface UseAutoFaceScanOptions {
   probeIdentify: (photo: StaffPhotoFile) => Promise<FaceProbeOutcome>;
   onResult: (result: IdentifyFaceResponse) => void;
   onFatalError: (message: string) => void;
+  /**
+   * Optional: for a non-final result that is a liveness step, return the prompt to show.
+   * The loop then keeps scanning quickly instead of counting it as a failed match.
+   */
+  getChallengePrompt?: (result: IdentifyFaceResponse) => string | null;
   t: TranslateFn;
 }
 
@@ -28,10 +48,14 @@ const TRANSIENT_FRAMING_HINTS: Record<string, { key: string; fallback: string }>
   NO_FACE_DETECTED: { key: 'face_hint_position', fallback: 'Position face inside the oval' },
   FACE_TOO_SMALL: { key: 'face_hint_closer', fallback: 'Move closer to the camera' },
   POSE_NOT_FRONTAL: { key: 'face_hint_straight', fallback: 'Look straight at the camera' },
+  // Sent by the gate scanner instead of POSE_NOT_FRONTAL while the head-turn step is running.
+  TURNED_TOO_FAR: { key: 'face_hint_turned_too_far', fallback: 'Turn back a little' },
   BLURRY_IMAGE: { key: 'face_hint_steady', fallback: 'Hold steady...' },
   TOO_DARK: { key: 'face_hint_too_dark', fallback: 'Too dark — try enabling flash' },
   TOO_BRIGHT: { key: 'face_hint_too_bright', fallback: 'Too bright — avoid direct backlight' },
   MULTIPLE_FACES_DETECTED: { key: 'face_hint_one_person', fallback: 'Only one person in frame' },
+  SPOOF_DETECTED: { key: 'face_hint_real_face', fallback: 'Real face only. Photos and screens are not accepted' },
+  FACE_CHALLENGE_EXPIRED: { key: 'face_hint_start_over', fallback: 'Look straight at the camera to start again' },
 };
 
 const FATAL_SERVICE_CODES = new Set(['FACE_SERVICE_UNAVAILABLE', 'MODEL_NOT_READY']);
@@ -50,6 +74,7 @@ export function useAutoFaceScan({
   probeIdentify,
   onResult,
   onFatalError,
+  getChallengePrompt,
   t,
 }: UseAutoFaceScanOptions) {
   const [autoScanEnabled, setAutoScanEnabled] = useState(true);
@@ -67,6 +92,7 @@ export function useAutoFaceScan({
   const attemptsRef = useRef(0);
   const noMatchStreakRef = useRef(0);
   const probingRef = useRef(false);
+  const spoofStreakRef = useRef(0);
 
   const tRef = useRef(t);
   tRef.current = t;
@@ -78,6 +104,8 @@ export function useAutoFaceScan({
   onResultRef.current = onResult;
   const onFatalErrorRef = useRef(onFatalError);
   onFatalErrorRef.current = onFatalError;
+  const getChallengePromptRef = useRef(getChallengePrompt);
+  getChallengePromptRef.current = getChallengePrompt;
 
   const clearScheduledTick = useCallback(() => {
     if (timerRef.current !== null) {
@@ -92,6 +120,7 @@ export function useAutoFaceScan({
     probingRef.current = false;
     attemptsRef.current = 0;
     noMatchStreakRef.current = 0;
+    spoofStreakRef.current = 0;
     setIsProbing(false);
     setAutoScanEnabled(true);
     setPausedReason(null);
@@ -161,12 +190,12 @@ export function useAutoFaceScan({
     let cancelled = false;
     const activeSession = sessionRef.current;
 
-    const scheduleNext = () => {
+    const scheduleNext = (delayMs: number = AUTO_SCAN_INTERVAL_MS) => {
       clearScheduledTick();
       if (cancelled || sessionRef.current !== activeSession) return;
       timerRef.current = setTimeout(() => {
         void runProbe();
-      }, AUTO_SCAN_INTERVAL_MS);
+      }, delayMs);
     };
 
     const runProbe = async () => {
@@ -199,6 +228,8 @@ export function useAutoFaceScan({
         const outcome = await probeIdentifyRef.current(photo);
         if (cancelled || sessionRef.current !== activeSession) return;
 
+        if (outcome.errorCode !== 'SPOOF_DETECTED') spoofStreakRef.current = 0;
+
         if (outcome.ok && outcome.result) {
           const res = outcome.result;
           // PASS_NOT_USABLE: the face was recognised, so scanning again won't change the answer.
@@ -212,6 +243,18 @@ export function useAutoFaceScan({
             return;
           }
 
+          const challengePrompt = getChallengePromptRef.current?.(res) ?? null;
+          if (challengePrompt) {
+            // A liveness step is progress, not a miss. Frames waiting for the turn are free; each new
+            // challenge still costs an attempt, so a photo that can never pass still times out.
+            noMatchStreakRef.current = 0;
+            if ((res as any).reason === 'TURN_MORE') attemptsRef.current = Math.max(0, attemptsRef.current - 1);
+            setGuidanceState('scanning');
+            setGuidanceMessage(challengePrompt);
+            scheduleNext(CHALLENGE_SCAN_INTERVAL_MS);
+            return;
+          }
+
           noMatchStreakRef.current += 1;
           if (noMatchStreakRef.current >= MAX_CONSECUTIVE_NO_MATCH) {
             clearScheduledTick();
@@ -222,7 +265,7 @@ export function useAutoFaceScan({
 
           setGuidanceState('hint');
           setGuidanceMessage(tRef.current('face_hint_retrying', 'Checking again — hold still...'));
-          scheduleNext();
+          scheduleNext(CHALLENGE_SCAN_INTERVAL_MS);
           return;
         }
 
@@ -231,7 +274,18 @@ export function useAutoFaceScan({
 
         if (TRANSIENT_FRAMING_HINTS[code]) {
           noMatchStreakRef.current = 0;
-          const hint = TRANSIENT_FRAMING_HINTS[code];
+          let hint = TRANSIENT_FRAMING_HINTS[code];
+          if (code === 'SPOOF_DETECTED') {
+            spoofStreakRef.current += 1;
+            // One or two odd frames: keep it calm and look again straight away.
+            if (spoofStreakRef.current < SPOOF_MESSAGE_AFTER) {
+              hint = { key: 'face_hint_retrying', fallback: 'Checking again — hold still...' };
+              setGuidanceState('scanning');
+              setGuidanceMessage(tRef.current(hint.key, hint.fallback));
+              scheduleNext(CHALLENGE_SCAN_INTERVAL_MS);
+              return;
+            }
+          }
           setGuidanceState('hint');
           setGuidanceMessage(tRef.current(hint.key, hint.fallback));
           if (attemptsRef.current >= MAX_AUTO_SCAN_ATTEMPTS) {
@@ -275,7 +329,7 @@ export function useAutoFaceScan({
       }
     };
 
-    scheduleNext();
+    scheduleNext(FIRST_SCAN_DELAY_MS);
 
     return () => {
       cancelled = true;

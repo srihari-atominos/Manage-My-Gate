@@ -41,6 +41,7 @@ import { useAiAssistantLauncher, canUseAiAssistant } from '@/components/ai/useAi
 import { useAuth } from '@/src/features/auth/hooks/useAuth';
 import { isFeatureAllowedForUser } from '../../src/utils/rbac';
 import { useTranslation } from '../../src/utils/i18n';
+import { uiScale } from '../../src/utils/uiScale';
 
 export type MainTabKey = 'dashboard' | 'view_all' | 'ai' | 'directory' | 'settings';
 
@@ -75,10 +76,14 @@ const AI_TAB: TabItem = {
 };
 
 /** iOS dock geometry: every tab is 68 wide x 44 high; both glass pills are 52 high (44 + 4 padding each side). */
-const TAB_W = 68;
-const TAB_H = 44;
-const PILL_H = 52;
+// iPad gets a wider, taller dock (bigger touch targets); uiScale is 1 elsewhere.
+const isPadDock = uiScale > 1;
+const TAB_W = isPadDock ? 104 : 68;
+const TAB_H = isPadDock ? 60 : 44;
 const PILL_PAD = 4;
+const PILL_H = TAB_H + PILL_PAD * 2;
+const DOCK_ICON = isPadDock ? 26 : 20;
+const DOCK_LABEL = isPadDock ? 13 : 10;
 
 /** Soft glowing white line just inside the dark outer edge of a glass pill. */
 const GlassEdge = ({ isDark }: { isDark: boolean }) => (
@@ -223,14 +228,14 @@ const TabButton = React.memo(function TabButton({
     >
       <Animated.View style={[animatedStyle, { alignItems: 'center', gap: 1 }]}>
         <IconComponent
-          size={20}
+          size={DOCK_ICON}
           color={iconColor}
           strokeWidth={isActive ? 2 : 1.6}
           fill={isActive ? `${colors.primary}33` : 'none'}
         />
         <Text
           style={{
-            fontSize: 10,
+            fontSize: DOCK_LABEL,
             fontWeight: isActive ? '700' : '500',
             color: isActive ? colors.primary : colors.mutedForeground,
             textAlign: 'center',
@@ -321,7 +326,7 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   }));
 
   const { user } = useAuth();
-  const { launch: launchAi, consentModal } = useAiAssistantLauncher();
+  const { launch: launchAi } = useAiAssistantLauncher();
   const canShowAi = canUseAiAssistant(user);
 
   // Filter directory by RBAC
@@ -426,12 +431,21 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
   }, [handleTabPress]);
 
   const onDragEnd = useCallback((targetIndex: number) => {
+    // Released over the AI slot: open Nexa (it opens over the page), then slide the
+    // highlight back to the tab the person is actually on.
+    if (canShowAi && targetIndex === dockTabs.length) {
+      void launchAi();
+      setTimeout(() => {
+        activeTabRatio.value = withSpring(activeIndex, INDICATOR_SPRING);
+      }, 250);
+      return;
+    }
     const item = dockTabs[targetIndex];
     if (item && item.key !== selectedTabKey) {
       setSelectedTabKey(item.key);
       navigateToTab(item);
     }
-  }, [navigateToTab, selectedTabKey, dockTabs]);
+  }, [navigateToTab, selectedTabKey, dockTabs, canShowAi, launchAi, activeTabRatio, activeIndex]);
 
   const panGesture = useMemo(() => {
     return Gesture.Pan()
@@ -447,19 +461,24 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
         'worklet';
         const w = availableWidth / dockSlots;
         if (w <= 0) return;
-        const delta = event.translationX / w;
-        const next = Math.min(Math.max(dragStartRatio.value + delta, 0), dockTabs.length - 1);
+        // Follow the finger: the slot under it is the one that opens on release
+        // (the AI slot, last, included).
+        const underFinger = (event.x - horizontalPadding) / w - 0.5;
+        const next = Math.min(Math.max(underFinger, 0), dockSlots - 1);
         activeTabRatio.value = next;
       })
-      .onEnd(() => {
+      .onEnd((event) => {
         'worklet';
         isDraggingShared.value = false;
         pillScaleX.value = withTiming(1, { duration: 50 });
-        const target = Math.min(Math.max(Math.round(activeTabRatio.value), 0), dockTabs.length - 1);
+        // Use where the finger lifted, not the last update, so a quick flick still lands right.
+        const w = availableWidth / dockSlots;
+        const ratio = w > 0 ? (event.x - horizontalPadding) / w - 0.5 : activeTabRatio.value;
+        const target = Math.min(Math.max(Math.round(ratio), 0), dockSlots - 1);
         activeTabRatio.value = withSpring(target, INDICATOR_SPRING);
         runOnJS(onDragEnd)(target);
       });
-  }, [activeTabRatio, pillScaleX, availableWidth, dragStartRatio, isDraggingShared, onDragEnd, dockTabs, dockSlots]);
+  }, [activeTabRatio, pillScaleX, availableWidth, horizontalPadding, dragStartRatio, isDraggingShared, onDragEnd, dockTabs, dockSlots]);
 
   const handleLayout = (e: LayoutChangeEvent) => {
     const w = e.nativeEvent.layout.width;
@@ -522,7 +541,6 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
             )}
           </View>
         </Animated.View>
-        {consentModal}
       </>
     );
   }
@@ -670,7 +688,6 @@ export const BottomNavigationBar: React.FC<BottomNavigationBarProps> = () => {
           )}
         </View>
       </Animated.View>
-      {consentModal}
     </>
   );
 };

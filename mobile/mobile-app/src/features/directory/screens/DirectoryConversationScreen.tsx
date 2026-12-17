@@ -22,6 +22,7 @@ import { ReportNoteModal } from '../components/ReportNoteModal';
 import { getBlockedResidentIds, blockResident, unblockResident } from '../utils/blockStorage';
 import { submitContentReport } from '../services/contentReportService';
 
+import { screenScrollProps } from '@/components/navigation/BottomNavScrollContext';
 export interface DirectoryConversationScreenProps {
   conversationId: string;
 }
@@ -35,7 +36,6 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
   const { isTablet, gutter } = useResponsive();
   const columnStyle = {
     width: '100%' as const,
-    maxWidth: isTablet ? 720 + gutter * 2 : undefined,
     alignSelf: 'center' as const,
     paddingHorizontal: gutter,
   };
@@ -180,7 +180,7 @@ export function DirectoryConversationScreen({ conversationId }: DirectoryConvers
     >
       <View className="flex-1 bg-background">
         {/* Messages List */}
-        <FlatList
+        <FlatList {...screenScrollProps}
           data={isBlocked ? [] : messages}
           keyExtractor={(item) => item._id || item.id || Math.random().toString()}
           renderItem={({ item, index }) => {
