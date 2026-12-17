@@ -441,7 +441,7 @@ const ComplaintManagement = () => {
           {showRatingsModal && (
             <div className="complaint-modal-overlay" onClick={() => setShowRatingsModal(false)}>
               <div
-                className="complaint-modal-content"
+                className="complaint-modal"
                 style={{ maxWidth: '600px' }}
                 onClick={(e) => e.stopPropagation()}
               >

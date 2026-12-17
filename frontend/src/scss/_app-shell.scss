@@ -1125,6 +1125,7 @@ body .nahom-header .notification-bell-container > .btn {
 }
 
 // The white token follows the card surface, so white text needs its own fixed value.
-.text-white {
+// Green and red buttons are pale in dark theme and keep dark text there.
+.text-white:not(.btn-success, .btn-danger) {
   color: #fff !important;
 }
