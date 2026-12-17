@@ -1,0 +1,455 @@
+// Finishing layer for every signed-in page. ".wrapper .body" outranks the older per-feature rules,
+// so buttons, cards, tables, fields and page spacing match everywhere.
+
+// ---------- Page frame ----------
+.wrapper .body {
+  > .container-fluid {
+    padding: 0.375rem 1.25rem 2rem !important;
+  }
+
+  > .container-fluid > * {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto !important;
+    padding: 0 !important;
+    background-color: transparent;
+  }
+
+  // The same frame when a feature adds its own container inside.
+  :is(
+    .view-container,
+    .notifications-view-container,
+    .audit-log-container,
+    .issue-report-container
+  ) {
+    width: 100%;
+    max-width: none;
+    padding: 0 !important;
+    background-color: transparent;
+  }
+}
+
+// ---------- Module tabs ----------
+.feature-tabs {
+  position: relative;
+  display: flex;
+  gap: 0.125rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 1rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--nahom-border);
+  border-radius: 0.875rem;
+  background: var(--nahom-surface);
+  box-shadow: var(--nahom-shadow-xs);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wrapper & &__item {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 2.125rem;
+    padding: 0 0.8125rem;
+    border: 0;
+    border-radius: 0.625rem;
+    background: transparent;
+    color: var(--nahom-text-muted);
+    font-size: 0.84375rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--nahom-transition-fast),
+      color var(--nahom-transition-fast);
+
+    &:hover:not(.is-active) {
+      background: var(--nahom-surface-hover);
+      color: var(--nahom-heading);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &.is-active {
+      color: var(--nahom-sidebar-active-fg);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+
+  &__marker {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--nahom-sidebar-active);
+  }
+
+  &__icon,
+  &__label {
+    position: relative;
+    display: inline-flex;
+  }
+}
+
+// ---------- Shared parts inside feature pages ----------
+.wrapper .body {
+  .badge {
+    padding: 0.25rem 0.5625rem;
+    font-size: var(--nahom-font-xs);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.25;
+    height: auto;
+  }
+
+  :is(table, .table) {
+    th {
+      padding: 0.5625rem 0.75rem;
+      border-bottom: 1px solid var(--nahom-border);
+      background: var(--nahom-surface-muted);
+      color: var(--nahom-text-muted);
+      font-size: var(--nahom-font-xs);
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.5625rem 0.75rem;
+      font-size: 0.84375rem;
+      font-weight: 400;
+    }
+  }
+
+  :is(.form-control, .form-select, .filter-select):not(
+    textarea,
+    .form-control-lg,
+    .form-control-sm,
+    .form-select-sm
+  ) {
+    min-height: var(--nahom-control-height);
+    padding-block: 0.375rem;
+    border-color: var(--nahom-border-strong);
+    border-radius: var(--nahom-radius-sm);
+    background-color: var(--nahom-surface);
+    font-size: var(--nahom-font-sm);
+    font-weight: 400;
+  }
+
+  select.filter-select {
+    width: auto;
+    min-width: 10rem;
+    max-width: 100%;
+    margin-bottom: 0;
+    padding-inline: 0.75rem;
+  }
+
+  .input-group {
+    > .form-control:not(:first-child) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+
+    > :is(.form-control, .input-group-text):not(:last-child) {
+      border-start-end-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    > .btn:not(:first-child) {
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+    }
+  }
+
+  .search-bar {
+    min-height: var(--nahom-control-height);
+    padding: 0 0.75rem;
+    border: 1px solid var(--nahom-border-strong);
+    border-radius: var(--nahom-radius-sm);
+    background: var(--nahom-surface);
+
+    input {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      font-size: var(--nahom-font-sm);
+      font-weight: 400;
+    }
+  }
+
+  .form-label {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .text-uppercase:not(.badge) {
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
+
+  .shadow-lg {
+    box-shadow: var(--nahom-shadow-md) !important;
+  }
+
+  .shadow,
+  .shadow-sm {
+    box-shadow: var(--nahom-shadow-sm) !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .wrapper .body > .container-fluid {
+    padding: 0.25rem 0.875rem 1.5rem !important;
+  }
+
+  .nahom-header {
+    padding-inline: 0.875rem;
+  }
+}
+
+// ---------- Small shared pieces ----------
+.mini-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.375rem;
+    height: 2.375rem;
+    border-radius: 0.75rem;
+  }
+
+  &__label {
+    color: var(--nahom-text-muted);
+    font-size: 0.8125rem;
+    text-transform: none;
+  }
+
+  &__value {
+    color: var(--nahom-heading);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.wrapper .body {
+  .kpi-tile {
+    --tile-tone: var(--nahom-heading);
+
+    h3,
+    .fs-3 {
+      color: var(--tile-tone);
+      font-weight: 600 !important;
+    }
+
+    .card-body {
+      padding: 0.875rem 1rem !important;
+    }
+
+    .fw-bold.small {
+      font-weight: 500 !important;
+    }
+
+    > div > :is(i, .glyph) {
+      color: var(--tile-tone);
+    }
+  }
+
+  @each $tone in (primary, info, success, warning) {
+    .kpi-tile--#{$tone} {
+      --tile-tone: var(--nahom-#{$tone});
+    }
+  }
+
+  // Page titles and figures share one scale.
+  :is(.fs-1, .fs-2) {
+    font-size: 1.375rem !important;
+  }
+
+  .fs-3 {
+    font-size: 1.25rem !important;
+  }
+
+  :is(h1, h2) {
+    font-weight: 600;
+  }
+
+  // A table inside a card is part of it, not a second card.
+  :is(.nahom-card, .card) .data-table.card {
+    padding: 0;
+    border: 0 !important;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .nahom-card :is(.data-table > .card-body, .mini-stat) {
+    padding: 0;
+  }
+
+  :is(.table, .um-table) {
+    --cui-table-bg: transparent;
+  }
+
+  .input-group > .form-control {
+    flex: 1 1 auto;
+    width: 1%;
+  }
+
+  .input-group > .input-group-text {
+    border-color: var(--nahom-border-strong);
+    background: var(--nahom-surface) !important;
+    color: var(--nahom-text-muted);
+  }
+
+  // Keep the arrow when a feature rule resets the background.
+  .form-select {
+    padding-inline-end: 2rem;
+    background-image: var(--cui-form-select-bg-img);
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 12px 9px;
+  }
+
+  .react-tel-input {
+    .form-control {
+      height: var(--nahom-control-height) !important;
+      padding-left: 3.25rem;
+    }
+  }
+
+  .category-tile {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+  }
+
+  .issue-report-container > .container-fluid {
+    padding: 0;
+  }
+
+  .issue-report-container :is(.card-header) {
+    background: var(--nahom-surface) !important;
+  }
+
+  .wallet-topup {
+    margin-inline-start: auto;
+  }
+
+  .container-fluid :is(.org-manager-table__input) {
+    padding-left: 2.25rem;
+  }
+}
+
+.legal-title {
+  color: var(--nahom-heading);
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-weight: 600;
+}
+
+// ---------- Phones ----------
+@media (max-width: 767.98px) {
+  .wrapper .body {
+    // Inline column layouts collapse to one column.
+    :is(.stack-grid, [data-stack]) {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .dashboard-grid:has(> .kpi-card),
+    .kpi-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    // Figures sit two across instead of one long column.
+    .row > :is([class*='col-']):has(> :is(.kpi-tile, .card > .mini-stat)) {
+      flex: 0 0 50%;
+      width: 50%;
+      max-width: 50%;
+    }
+
+    .mini-stat {
+      gap: 0.625rem;
+      padding: 0.75rem;
+    }
+
+    .filter-row {
+      align-items: stretch;
+    }
+
+    .filter-row > * {
+      flex: 0 0 auto;
+      width: 100%;
+    }
+
+    .search-bar {
+      flex: 0 0 auto !important;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .category-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      min-height: 0;
+    }
+
+    .notice-card {
+      width: 100%;
+    }
+
+    .notice-filter-bar,
+    .wizard-steps-nav {
+      flex-wrap: wrap !important;
+      row-gap: 0.625rem;
+    }
+
+    // Wide tables scroll sideways rather than squeezing words apart.
+    :is(.table-responsive, .table-wrap, .data-table__scroll, .table-wrapper, .table-container)
+      > table,
+    :is(table.table, table.um-table) {
+      min-width: 44rem;
+    }
+
+    :is(th, td, td *) {
+      overflow-wrap: normal !important;
+      word-break: normal !important;
+    }
+  }
+}
+
+// CoreUI resets the hover tint on every .table, so the root value never reaches it.
+body .table {
+  --cui-table-hover-bg: color-mix(in srgb, var(--nahom-primary) 6%, transparent);
+  --cui-table-hover-color: inherit;
+}
+
+input:is([type='radio'], [type='checkbox'], [type='range']) {
+  accent-color: var(--nahom-primary);
+}
+
+.wrapper input[type='file']::file-selector-button {
+  margin-right: 0.625rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--nahom-border);
+  border-radius: 8px;
+  background: var(--nahom-surface-muted, var(--nahom-canvas));
+  color: var(--nahom-heading);
+  font: inherit;
+  font-weight: 600;
+}

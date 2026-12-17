@@ -13,14 +13,14 @@ import {
   CAlert,
   CSpinner,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilHome,
   cilScreenSmartphone,
   cilEnvelopeOpen,
   cilGlobeAlt,
   cilLockLocked,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 import useSetupWorkspace from '../hooks/useSetupWorkspace.js'
 import { useSelector } from 'react-redux'
 import useAuth from '../../auth/hooks/useAuth.js'
@@ -154,13 +154,13 @@ export const SetupWorkspace = () => {
                         )}
                         {!checking && isAvailable === true && (
                           <span style={styles.availableText}>
-{' '}
+                            {' '}
                             {t('workspace.setup.available', { defaultValue: 'Name is available' })}
                           </span>
                         )}
                         {!checking && isAvailable === false && !checkError && (
                           <span style={styles.unavailableText}>
-{' '}
+                            {' '}
                             {t('workspace.setup.taken', {
                               defaultValue: 'Community name is already taken',
                             })}
@@ -211,7 +211,7 @@ export const SetupWorkspace = () => {
 
 const styles = {
   pageBackground: {
-    backgroundColor: '#f3f4f6', // Light gray background matching the screenshot
+    backgroundColor: 'var(--nahom-surface-muted)', // Light gray background matching the screenshot
     minHeight: '100vh',
     display: 'flex',
     alignItems: 'center',
@@ -219,30 +219,30 @@ const styles = {
   card: {
     borderRadius: '16px',
     boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)',
-    background: '#ffffff',
+    background: 'var(--nahom-surface)',
     border: 'none',
-    padding: '24px 16px',
-    color: '#1f2937',
+    padding: '16px 16px',
+    color: 'var(--nahom-text)',
   },
   cardBody: {
     display: 'flex',
     flexDirection: 'column',
   },
   title: {
-    fontSize: '28px',
+    fontSize: '22px',
     fontWeight: '700',
-    color: '#111827',
+    color: 'var(--nahom-text)',
     letterSpacing: '-0.025em',
     marginBottom: '8px',
   },
   subtitle: {
-    color: '#6b7280',
+    color: 'var(--nahom-text-muted)',
     fontSize: '15px',
   },
   inputIconText: {
-    background: '#f3f4f6',
-    border: '1px solid #e5e7eb',
-    color: '#6b7280',
+    background: 'var(--nahom-surface-muted)',
+    border: '1px solid var(--nahom-border)',
+    color: 'var(--nahom-text-muted)',
     minWidth: '50px',
     justifyContent: 'center',
   },
@@ -251,9 +251,9 @@ const styles = {
     height: '18px',
   },
   input: {
-    background: '#ffffff',
-    border: '1px solid #d1d5db',
-    color: '#1f2937',
+    background: 'var(--nahom-surface)',
+    border: '1px solid var(--nahom-border)',
+    color: 'var(--nahom-text)',
     padding: '12px',
   },
   feedbackContainer: {
@@ -261,7 +261,7 @@ const styles = {
     fontWeight: '500',
   },
   checkingText: {
-    color: '#3b82f6',
+    color: 'var(--nahom-primary)',
     display: 'flex',
     alignItems: 'center',
   },
@@ -270,47 +270,47 @@ const styles = {
     height: '14px',
   },
   availableText: {
-    color: '#10b981',
+    color: 'var(--nahom-success)',
   },
   unavailableText: {
-    color: '#ef4444',
+    color: 'var(--nahom-error)',
   },
   alert: {
     borderRadius: '8px',
     fontSize: '14px',
-    marginBottom: '20px',
+    marginBottom: '14px',
   },
   submitButton: {
-    background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+    background: 'linear-gradient(135deg, var(--nahom-primary) 0%, var(--nahom-primary-hover) 100%)',
     border: 'none',
     padding: '12px',
     fontSize: '16px',
     fontWeight: '600',
     borderRadius: '8px',
-    boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
-    color: '#ffffff',
+    boxShadow: '0 4px 12px rgba(214, 107, 50, 0.3)',
+    color: 'var(--nahom-surface)',
     transition:
-      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
   },
   backButton: {
-    padding: '12px 24px',
+    padding: '12px 16px',
     fontSize: '16px',
     fontWeight: '600',
     borderRadius: '8px',
-    color: '#6b7280',
-    border: '1px solid #d1d5db',
+    color: 'var(--nahom-text-muted)',
+    border: '1px solid var(--nahom-border)',
     transition:
-      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
     minWidth: '100px',
   },
   submitButtonDisabled: {
-    background: '#e5e7eb',
+    background: 'var(--nahom-gray-200)',
     border: 'none',
     padding: '12px',
     fontSize: '16px',
     fontWeight: '600',
     borderRadius: '8px',
-    color: '#9ca3af',
+    color: 'var(--nahom-text-muted)',
     cursor: 'not-allowed',
   },
 }

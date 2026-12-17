@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useComplaints } from '../hooks/useComplaints'
 import apiClient from '../../../services/apiClient.js'
 import { toast } from 'react-hot-toast'
 import { getImageUrl } from '../../../utils/imageUrl'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
   const { assignComplaint, assignLoading, complaints, addComment } = useComplaints()
@@ -152,8 +156,16 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
       ? techniciansList.find((t) => t._id === form.technicianId)?.department || 'N/A'
       : form.specialization || 'N/A'
 
+  const { t } = useTranslation()
+
   return (
-    <div className="complaints-os-theme complaint-modal-overlay active" onClick={onCancel}>
+    <motion.div
+      className="complaints-os-theme complaint-modal-overlay active"
+      onClick={onCancel}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <div
         className="complaint-modal"
         style={{ maxWidth: '1000px' }}
@@ -163,14 +175,12 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
           <h4 style={{ margin: 0 }} className="fs-4">
             Assign Technician
           </h4>
-          <button type="button" className="complaint-modal-close" onClick={onCancel}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onCancel} />
         </div>
 
         <div className="complaint-modal-body">
           <form onSubmit={handleSubmit} id="assignForm">
-            <div style={{ display: 'flex', gap: '32px', marginBottom: '28px' }}>
+            <div style={{ display: 'flex', gap: '20px', marginBottom: '18px' }}>
               <label
                 style={{
                   display: 'flex',
@@ -189,7 +199,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                   onChange={() => setAssignmentType('broadcast')}
                   style={{
                     cursor: 'pointer',
-                    accentColor: '#2563eb',
+                    accentColor: 'var(--nahom-primary)',
                     width: '18px',
                     height: '18px',
                   }}
@@ -215,7 +225,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                   onChange={() => setAssignmentType('vendor')}
                   style={{
                     cursor: 'pointer',
-                    accentColor: '#2563eb',
+                    accentColor: 'var(--nahom-primary)',
                     width: '18px',
                     height: '18px',
                   }}
@@ -225,17 +235,22 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
             </div>
 
             <div
-              style={{ height: '1px', background: '#e2e8f0', margin: '0 -28px 28px -28px' }}
+              style={{
+                height: '1px',
+                background: 'var(--nahom-gray-200)',
+                margin: '0 -28px 18px -28px',
+              }}
             ></div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {assignmentType === 'broadcast' ? (
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label
                     className="fw-semibold small form-label"
                     style={{ color: 'var(--ink-soft)', marginBottom: '8px', display: 'block' }}
                   >
-                    Select Multiple Staff to Request <span style={{ color: '#ef4444' }}>*</span>
+                    Select Multiple Staff to Request{' '}
+                    <span style={{ color: 'var(--nahom-error)' }}>*</span>
                   </label>
                   {isFetchingTechs ? (
                     <div
@@ -255,7 +270,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                           width: '100%',
                           padding: '12px 14px',
                           borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
+                          border: '1px solid var(--nahom-border)',
                           fontSize: '15px',
                           backgroundColor: 'var(--surface)',
                           color: 'var(--ink)',
@@ -271,10 +286,10 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                             ? `${form.technicianIds.length} staff selected`
                             : '-- Select Assignees --'}
                         </span>
-                        <i
+                        <Glyph
                           className={`fa-solid fa-chevron-${isDropdownOpen ? 'up' : 'down'}`}
-                          style={{ color: '#94a3b8' }}
-                        ></i>
+                          style={{ color: 'var(--nahom-text-muted)' }}
+                        />
                       </div>
 
                       {isDropdownOpen && (
@@ -287,7 +302,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                             marginTop: '8px',
                             maxHeight: '250px',
                             overflowY: 'auto',
-                            border: '1px solid #cbd5e1',
+                            border: '1px solid var(--nahom-border)',
                             borderRadius: '8px',
                             padding: '8px',
                             backgroundColor: 'var(--surface)',
@@ -321,7 +336,9 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                                     padding: '8px 12px',
                                     cursor: 'pointer',
                                     borderRadius: '6px',
-                                    backgroundColor: isChecked ? '#eff6ff' : 'transparent',
+                                    backgroundColor: isChecked
+                                      ? 'var(--nahom-primary-tint)'
+                                      : 'transparent',
                                   }}
                                 >
                                   <input
@@ -345,7 +362,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                                     style={{
                                       width: '18px',
                                       height: '18px',
-                                      accentColor: '#2563eb',
+                                      accentColor: 'var(--nahom-primary)',
                                     }}
                                   />
                                   <div style={{ flex: 1 }}>
@@ -371,7 +388,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                     className="fw-semibold small form-label"
                     style={{ color: 'var(--ink-soft)', marginBottom: '8px', display: 'block' }}
                   >
-                    Select Employee <span style={{ color: '#ef4444' }}>*</span>
+                    Select Employee <span style={{ color: 'var(--nahom-error)' }}>*</span>
                   </label>
                   {isFetchingTechs ? (
                     <div
@@ -394,7 +411,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                           width: '100%',
                           padding: '12px 14px',
                           borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
+                          border: '1px solid var(--nahom-border)',
                           fontSize: '15px',
                           outline: 'none',
                           backgroundColor: 'var(--surface)',
@@ -415,28 +432,28 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                           )
                         })}
                       </select>
-                      <i
+                      <Glyph
                         className="fa-solid fa-chevron-down"
                         style={{
                           position: 'absolute',
                           right: '14px',
                           top: '50%',
                           transform: 'translateY(-50%)',
-                          color: '#94a3b8',
+                          color: 'var(--nahom-text-muted)',
                           pointerEvents: 'none',
                         }}
-                      ></i>
+                      />
                     </div>
                   )}
                 </div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div className="form-group" style={{ marginBottom: 0 }}>
                     <label
                       className="fw-semibold small form-label"
                       style={{ color: 'var(--ink-soft)', marginBottom: '8px', display: 'block' }}
                     >
-                      Vendor Name <span style={{ color: '#ef4444' }}>*</span>
+                      Vendor Name <span style={{ color: 'var(--nahom-error)' }}>*</span>
                     </label>
                     <input
                       type="text"
@@ -449,7 +466,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                         width: '100%',
                         padding: '12px 14px',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--nahom-border)',
                         fontSize: '15px',
                         outline: 'none',
                         color: 'var(--ink)',
@@ -462,7 +479,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                       className="fw-semibold small form-label"
                       style={{ color: 'var(--ink-soft)', marginBottom: '8px', display: 'block' }}
                     >
-                      Phone Number <span style={{ color: '#ef4444' }}>*</span>
+                      Phone Number <span style={{ color: 'var(--nahom-error)' }}>*</span>
                     </label>
                     <input
                       type="text"
@@ -475,7 +492,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                         width: '100%',
                         padding: '12px 14px',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--nahom-border)',
                         fontSize: '15px',
                         outline: 'none',
                         color: 'var(--ink)',
@@ -500,7 +517,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                         width: '100%',
                         padding: '12px 14px',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--nahom-border)',
                         fontSize: '15px',
                         outline: 'none',
                         color: 'var(--ink)',
@@ -524,7 +541,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                           width: '100%',
                           padding: '12px 14px',
                           borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
+                          border: '1px solid var(--nahom-border)',
                           fontSize: '15px',
                           outline: 'none',
                           backgroundColor: 'var(--surface)',
@@ -544,17 +561,17 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                         <option value="Cleaning Service">Cleaning Service</option>
                         <option value="Other">Other</option>
                       </select>
-                      <i
+                      <Glyph
                         className="fa-solid fa-chevron-down"
                         style={{
                           position: 'absolute',
                           right: '14px',
                           top: '50%',
                           transform: 'translateY(-50%)',
-                          color: '#94a3b8',
+                          color: 'var(--nahom-text-muted)',
                           pointerEvents: 'none',
                         }}
-                      ></i>
+                      />
                     </div>
                   </div>
                 </div>
@@ -584,7 +601,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                         width: '100%',
                         padding: '12px 14px',
                         borderRadius: '8px',
-                        border: '1px solid #cbd5e1',
+                        border: '1px solid var(--nahom-border)',
                         fontSize: '15px',
                         outline: 'none',
                         backgroundColor: 'var(--surface)',
@@ -600,17 +617,17 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                       <option value="Tomorrow">Tomorrow</option>
                       <option value="Custom Date & Time">Custom Date & Time</option>
                     </select>
-                    <i
+                    <Glyph
                       className="fa-solid fa-chevron-down"
                       style={{
                         position: 'absolute',
                         right: '14px',
                         top: '50%',
                         transform: 'translateY(-50%)',
-                        color: '#94a3b8',
+                        color: 'var(--nahom-text-muted)',
                         pointerEvents: 'none',
                       }}
-                    ></i>
+                    />
                   </div>
 
                   {form.expectedVisit === 'Custom Date & Time' && (
@@ -625,7 +642,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                           flex: 1,
                           padding: '12px 14px',
                           borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
+                          border: '1px solid var(--nahom-border)',
                           fontSize: '15px',
                           outline: 'none',
                           color: 'var(--ink)',
@@ -642,7 +659,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                           flex: 1,
                           padding: '12px 14px',
                           borderRadius: '8px',
-                          border: '1px solid #cbd5e1',
+                          border: '1px solid var(--nahom-border)',
                           fontSize: '15px',
                           outline: 'none',
                           color: 'var(--ink)',
@@ -660,7 +677,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                     className="fw-semibold small form-label"
                     style={{ color: 'var(--ink-soft)', marginBottom: '8px', display: 'block' }}
                   >
-                    Reassignment Reason <span style={{ color: '#ef4444' }}>*</span>
+                    Reassignment Reason <span style={{ color: 'var(--nahom-error)' }}>*</span>
                   </label>
                   <input
                     type="text"
@@ -673,7 +690,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                       width: '100%',
                       padding: '12px 14px',
                       borderRadius: '8px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--nahom-border)',
                       fontSize: '15px',
                       outline: 'none',
                       color: 'var(--ink)',
@@ -696,7 +713,10 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                   <span
                     style={{
                       fontSize: '12px',
-                      color: form.adminInstructions.length > 500 ? '#ef4444' : '#94a3b8',
+                      color:
+                        form.adminInstructions.length > 500
+                          ? 'var(--nahom-error)'
+                          : 'var(--nahom-text-muted)',
                     }}
                   >
                     {form.adminInstructions.length}/500
@@ -713,7 +733,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                     width: '100%',
                     padding: '12px 14px',
                     borderRadius: '8px',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid var(--nahom-border)',
                     fontSize: '15px',
                     outline: 'none',
                     resize: 'vertical',
@@ -766,7 +786,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                             height: '80px',
                             borderRadius: '8px',
                             overflow: 'hidden',
-                            border: '1px solid #cbd5e1',
+                            border: '1px solid var(--nahom-border)',
                             background: 'var(--surface)',
                           }}
                         >
@@ -794,15 +814,15 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                                 color: 'var(--ink-soft)',
                               }}
                             >
-                              <i
+                              <Glyph
                                 className="fa-solid fa-file-pdf fa-lg"
                                 style={{ marginBottom: '8px' }}
-                              ></i>
+                              />
                               <a
                                 href={fileUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                style={{ color: '#2563eb', textDecoration: 'none' }}
+                                style={{ color: 'var(--nahom-primary)', textDecoration: 'none' }}
                                 className="small"
                               >
                                 View
@@ -834,11 +854,11 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
             {/* Assignment Summary */}
             <div
               style={{
-                marginTop: '32px',
+                marginTop: '20px',
                 background: 'var(--bg)',
                 border: '1px solid var(--border)',
                 borderRadius: '12px',
-                padding: '20px',
+                padding: '14px',
               }}
             >
               <h5 style={{ margin: '0 0 16px 0', color: 'var(--ink)' }} className="fw-bold">
@@ -890,10 +910,10 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                   </span>
                   <span style={{ color: 'var(--ink)' }} className="fw-semibold">
                     {complaint?.category}{' '}
-                    <i
+                    <Glyph
                       className="small fa-solid fa-arrow-right"
-                      style={{ margin: '0 6px', color: '#94a3b8' }}
-                    ></i>{' '}
+                      style={{ margin: '0 6px', color: 'var(--nahom-text-muted)' }}
+                    />{' '}
                     {selectedTechDept}
                   </span>
                 </div>
@@ -903,7 +923,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                   </span>
                   <span style={{ color: 'var(--ink)' }} className="fw-semibold">
                     {selectedTechName}{' '}
-                    <span style={{ color: '#2563eb' }} className="fw-medium small">
+                    <span style={{ color: 'var(--nahom-primary)' }} className="fw-medium small">
                       ({assignmentType === 'staff' ? 'Existing Staff' : 'Temp Vendor'})
                     </span>
                   </span>
@@ -933,7 +953,7 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
         {/* Action Buttons */}
         <div
           style={{
-            padding: '20px 28px',
+            padding: '14px 18px',
             borderTop: '1px solid var(--border)',
             background: 'var(--bg)',
             display: 'flex',
@@ -954,23 +974,27 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
             form="assignForm"
             disabled={assignLoading}
             style={{
-              padding: '12px 32px',
+              padding: '12px 20px',
               borderRadius: '8px',
               border: 'none',
-              background: '#2563eb',
+              background: 'var(--nahom-primary)',
               color: 'var(--surface)',
               cursor: assignLoading ? 'not-allowed' : 'pointer',
               opacity: assignLoading ? 0.7 : 1,
               transition:
-                'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
             }}
-            onMouseOver={(e) => !assignLoading && (e.currentTarget.style.background = '#1d4ed8')}
-            onMouseOut={(e) => !assignLoading && (e.currentTarget.style.background = '#2563eb')}
+            onMouseOver={(e) =>
+              !assignLoading && (e.currentTarget.style.background = 'var(--nahom-primary-hover)')
+            }
+            onMouseOut={(e) =>
+              !assignLoading && (e.currentTarget.style.background = 'var(--nahom-primary)')
+            }
           >
-            {assignLoading && <i className="fa-solid fa-spinner fa-spin"></i>}
+            {assignLoading && <Glyph className="fa-solid fa-spinner fa-spin" />}
             Confirm Assignment
           </button>
         </div>
@@ -988,26 +1012,15 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px',
+            padding: '14px',
           }}
           onClick={() => setEnlargedImage(null)}
         >
           <div style={{ position: 'relative', maxWidth: '90%', maxHeight: '90%' }}>
-            <button
+            <CloseButton
+              className="close-button--light close-button--above"
               onClick={() => setEnlargedImage(null)}
-              style={{
-                position: 'absolute',
-                top: '-40px',
-                right: 0,
-                background: 'none',
-                border: 'none',
-                color: 'var(--surface)',
-                fontSize: '24px',
-                cursor: 'pointer',
-              }}
-            >
-              <i className="fa-solid fa-xmark"></i>
-            </button>
+            />
             <img
               src={enlargedImage}
               alt="Enlarged Attachment"
@@ -1030,9 +1043,9 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  background: '#2563eb',
+                  background: 'var(--nahom-primary)',
                   color: 'var(--surface)',
-                  padding: '10px 20px',
+                  padding: '10px 14px',
                   borderRadius: '6px',
                   textDecoration: 'none',
                   fontWeight: 600,
@@ -1040,14 +1053,14 @@ const AssignComplaint = ({ complaint, onAssigned, onCancel }) => {
                   border: 'none',
                 }}
               >
-                <i className="fa-solid fa-download" style={{ marginRight: '8px' }}></i> Download
+                <Glyph className="fa-solid fa-download" style={{ marginRight: '8px' }} /> Download
                 Image
               </a>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   )
 }
 

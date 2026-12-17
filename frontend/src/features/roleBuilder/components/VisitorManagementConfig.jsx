@@ -27,7 +27,11 @@ export const DEFAULT_VISITOR_CONFIG = {
     guestPass: true,
     groupVisit: true,
     cabAuto: { enabled: true, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
-    delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'], dropOffOptions: { doorstep: true, leaveAtGate: true } },
+    delivery: {
+      enabled: true,
+      providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'],
+      dropOffOptions: { doorstep: true, leaveAtGate: true },
+    },
     serviceStaff: true,
   },
   communityPass: {
@@ -35,7 +39,11 @@ export const DEFAULT_VISITOR_CONFIG = {
     guestPass: true,
     groupVisit: true,
     cabAuto: { enabled: true, providers: ['Red Taxi', 'Uber', 'Rapido', 'Ola'] },
-    delivery: { enabled: true, providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'], dropOffOptions: { doorstep: true, leaveAtGate: true } },
+    delivery: {
+      enabled: true,
+      providers: ['Swiggy', 'Zomato', 'Instamart', 'Amazon', 'Blinkit', 'Zepto'],
+      dropOffOptions: { doorstep: true, leaveAtGate: true },
+    },
     serviceStaff: true,
   },
 }
@@ -200,7 +208,11 @@ const VisitorManagementConfig = ({
   // Doorstep delivery / Leave at security gate: at least one must stay on for a Delivery pass.
   const handleToggleDropOff = (scopeKey, key, checked) => {
     const currentScope = config[scopeKey]
-    const current = { doorstep: true, leaveAtGate: true, ...(currentScope.delivery?.dropOffOptions || {}) }
+    const current = {
+      doorstep: true,
+      leaveAtGate: true,
+      ...(currentScope.delivery?.dropOffOptions || {}),
+    }
     const other = key === 'doorstep' ? current.leaveAtGate : current.doorstep
     if (!checked && !other) return
     onChangeVisitorConfig({

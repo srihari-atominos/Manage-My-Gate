@@ -124,13 +124,21 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
                     padding: '10px 14px',
                     marginBottom: '8px',
                     borderRadius: '6px',
-                    backgroundColor: isDone ? '#ecfdf5' : isCurrent ? '#eff6ff' : '#f9fafb',
-                    border: isDone
-                      ? '1px solid #a7f3d0'
+                    backgroundColor: isDone
+                      ? 'var(--nahom-success-light)'
                       : isCurrent
-                        ? '1px solid #bfdbfe'
-                        : '1px solid #e5e7eb',
-                    color: isDone ? '#065f46' : isCurrent ? '#1e40af' : '#6b7280',
+                        ? 'var(--nahom-primary-tint)'
+                        : 'var(--nahom-surface-muted)',
+                    border: isDone
+                      ? '1px solid var(--nahom-success-line)'
+                      : isCurrent
+                        ? '1px solid var(--nahom-navy-line)'
+                        : '1px solid var(--nahom-border)',
+                    color: isDone
+                      ? 'var(--nahom-success)'
+                      : isCurrent
+                        ? 'var(--nahom-navy-ink)'
+                        : 'var(--nahom-text-muted)',
                     fontWeight: isDone || isCurrent ? 600 : 400,
                   }}
                 >
@@ -140,7 +148,11 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
                       width: '24px',
                       height: '24px',
                       borderRadius: '50%',
-                      backgroundColor: isDone ? '#10b981' : isCurrent ? '#2563eb' : '#d1d5db',
+                      backgroundColor: isDone
+                        ? 'var(--nahom-success)'
+                        : isCurrent
+                          ? 'var(--nahom-primary)'
+                          : 'var(--nahom-gray-200)',
                       color: '#ffffff',
                       display: 'flex',
                       alignItems: 'center',
@@ -161,7 +173,7 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
               className="progress"
               style={{
                 height: '8px',
-                backgroundColor: '#e5e7eb',
+                backgroundColor: 'var(--nahom-gray-200)',
                 borderRadius: '4px',
                 overflow: 'hidden',
               }}
@@ -169,7 +181,7 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
               <div
                 style={{
                   height: '100%',
-                  backgroundColor: '#10b981',
+                  backgroundColor: 'var(--nahom-success)',
                   width: `${(Math.min(simulatedStepIndex, 7) / 7) * 100}%`,
                   transition: 'width 0.4s ease',
                 }}
@@ -179,7 +191,10 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
               className="d-flex justify-between align-center mt-3"
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
             >
-              <div className="mini-note" style={{ fontSize: '13px', color: '#6b7280' }}>
+              <div
+                className="mini-note"
+                style={{ fontSize: '13px', color: 'var(--nahom-text-muted)' }}
+              >
                 {simulatedStepIndex >= 7
                   ? 'All 7 tenant infrastructure services provisioned in MongoDB.'
                   : 'Free Trial / Order provisioned automatically within transaction.'}
@@ -189,7 +204,7 @@ const ProvisioningTab = ({ lead, currentStepIndex = 0 }) => {
                 onClick={handleRunSimulation}
                 disabled={isRunning}
                 style={{
-                  backgroundColor: '#2563eb',
+                  backgroundColor: 'var(--nahom-primary)',
                   color: '#fff',
                   fontSize: '13px',
                   fontWeight: 600,

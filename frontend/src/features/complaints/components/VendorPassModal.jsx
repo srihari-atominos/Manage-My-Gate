@@ -3,6 +3,8 @@ import { useSelector, useDispatch } from 'react-redux'
 import config from '../../../config/config.js'
 import QRCode from 'react-qr-code'
 import { closeVendorPassModal } from '../store/complaintSlice'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 const VendorPassModal = () => {
   const dispatch = useDispatch()
@@ -42,7 +44,7 @@ const VendorPassModal = () => {
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: '#fff',
+          background: 'var(--nahom-surface)',
           borderRadius: '12px',
           width: '90%',
           maxWidth: '400px',
@@ -54,50 +56,39 @@ const VendorPassModal = () => {
       >
         <div
           style={{
-            padding: '16px 24px',
-            borderBottom: '1px solid #e5e7eb',
+            padding: '16px 16px',
+            borderBottom: '1px solid var(--nahom-border)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
           <h5 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold' }}>Invitation Created!</h5>
-          <button
-            onClick={handleClose}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              fontSize: '20px',
-              cursor: 'pointer',
-              padding: 0,
-            }}
-          >
-            &times;
-          </button>
+          <CloseButton onClick={handleClose} />
         </div>
 
-        <div style={{ padding: '24px', textAlign: 'center' }}>
-          <p style={{ color: '#4b5563', fontSize: '14px', marginBottom: '24px' }}>
+        <div style={{ padding: '16px', textAlign: 'center' }}>
+          <p style={{ color: 'var(--nahom-text-muted)', fontSize: '14px', marginBottom: '16px' }}>
             Share this QR Code/Pass with your visitor to grant them seamless entry at the gate.
           </p>
 
           <div
             style={{
-              background: '#fff',
+              background: 'var(--nahom-surface)',
               padding: '16px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--nahom-border)',
               borderRadius: '8px',
               display: 'inline-block',
               marginBottom: '16px',
             }}
           >
             <QRCode value={passUrl} size={180} />
-            <div style={{ marginTop: '12px', color: '#1f2937' }}>
+            <div style={{ marginTop: '12px', color: 'var(--nahom-text)' }}>
               <strong style={{ fontSize: '18px' }}>{generatedVendorPass.shortKey || 'PASS'}</strong>
-              <div style={{ color: '#6b7280', fontSize: '14px', marginTop: '4px' }}>
+              <div style={{ color: 'var(--nahom-text-muted)', fontSize: '14px', marginTop: '4px' }}>
                 {generatedVendorPass.visitorDetails?.name}
               </div>
-              <div style={{ color: '#10b981', fontSize: '12px', marginTop: '4px' }}>
+              <div style={{ color: 'var(--nahom-success)', fontSize: '12px', marginTop: '4px' }}>
                 Valid until: {new Date(generatedVendorPass.validity?.endDate).toLocaleDateString()}
               </div>
             </div>
@@ -106,9 +97,9 @@ const VendorPassModal = () => {
 
         <div
           style={{
-            padding: '16px 24px',
-            backgroundColor: '#f9fafb',
-            borderTop: '1px solid #e5e7eb',
+            padding: '16px 16px',
+            backgroundColor: 'var(--nahom-surface-muted)',
+            borderTop: '1px solid var(--nahom-border)',
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
@@ -126,7 +117,7 @@ const VendorPassModal = () => {
             style={{
               width: '100%',
               padding: '10px',
-              background: '#10b981',
+              background: 'var(--nahom-success)',
               color: 'white',
               border: 'none',
               borderRadius: '6px',
@@ -135,7 +126,7 @@ const VendorPassModal = () => {
               cursor: 'pointer',
             }}
           >
-            <i className="fa-solid fa-share-nodes me-2"></i> Share QR Pass Image
+            <Glyph className="fa-solid fa-share-nodes me-2" /> Share QR Pass Image
           </button>
           <div style={{ display: 'flex', gap: '12px' }}>
             <a
@@ -154,7 +145,7 @@ const VendorPassModal = () => {
                 fontSize: '14px',
               }}
             >
-              <i className="fa-brands fa-whatsapp me-2"></i> WhatsApp
+              <Glyph className="fa-brands fa-whatsapp me-2" /> WhatsApp
             </a>
             <a
               href={smsUrl}
@@ -162,16 +153,16 @@ const VendorPassModal = () => {
                 flex: 1,
                 textAlign: 'center',
                 padding: '10px',
-                background: '#e5e7eb',
-                color: '#374151',
+                background: 'var(--nahom-gray-200)',
+                color: 'var(--nahom-text)',
                 borderRadius: '6px',
                 textDecoration: 'none',
                 fontWeight: '500',
                 fontSize: '14px',
-                border: '1px solid #d1d5db',
+                border: '1px solid var(--nahom-border)',
               }}
             >
-              <i className="fa-regular fa-copy me-2"></i> Copy Text
+              <Glyph className="fa-regular fa-copy me-2" /> Copy Text
             </a>
           </div>
           <button
@@ -179,7 +170,7 @@ const VendorPassModal = () => {
             style={{
               width: '100%',
               padding: '10px',
-              background: '#6b7280',
+              background: 'var(--nahom-gray-400)',
               color: 'white',
               border: 'none',
               borderRadius: '6px',

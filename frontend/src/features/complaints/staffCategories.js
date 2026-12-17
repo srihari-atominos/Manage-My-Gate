@@ -4,7 +4,8 @@ export const STAFF_CATEGORY_OPTIONS = [
     value: 'COMMUNITY',
     label: 'Community Staff (Global Staff)',
     shortLabel: 'Community Staff',
-    description: 'Takes community complaints & maintenance work, with staff portal, gate pass and attendance.',
+    description:
+      'Takes community complaints & maintenance work, with staff portal, gate pass and attendance.',
   },
   {
     value: 'UNIT',
@@ -20,7 +21,9 @@ export const staffCategoryOf = (staff) => (staff?.staffCategory === 'UNIT' ? 'UN
 export const staffCategoryLabel = (staff) => {
   const category = staffCategoryOf(staff)
   if (category === 'UNIT') return 'Unit Staff'
-  return staff?.communityOnly ? 'Community Staff · Community only' : 'Community Staff · Community & residents'
+  return staff?.communityOnly
+    ? 'Community Staff · Community only'
+    : 'Community Staff · Community & residents'
 }
 
 /** Can the admin assign this staff member to community complaints / maintenance? */

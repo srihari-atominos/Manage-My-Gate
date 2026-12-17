@@ -1,0 +1,323 @@
+/**
+ * NAHOM design tokens: the only place colours, type, spacing and depth are defined.
+ * Balance: 70% white / warm white, 20% navy, 10% orange.
+ * Light is the default. Dark applies only when the user switches to it.
+ */
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/outfit-latin-variable.woff2') format('woff2');
+}
+
+:root,
+[data-coreui-theme='light'] {
+  color-scheme: light;
+
+  /* Brand */
+  --nahom-primary: #d66b32;
+  --nahom-primary-hover: #b95726;
+  --nahom-primary-dark: #b95726;
+  --nahom-primary-rgb: 214, 107, 50;
+  --nahom-primary-ink: #a94d1f; /* orange for small text on white (5:1) */
+  --nahom-primary-tint: #fdf1ea;
+  --nahom-primary-light: #fbe6da;
+  --nahom-primary-lighter: #fdf1ea;
+  --nahom-primary-line: #f3cdb8;
+  --nahom-on-primary: #ffffff;
+  --nahom-on-media: #ffffff;
+
+  --nahom-navy: #101d35;
+  --nahom-navy-2: #253b59;
+  --nahom-navy-light: #253b59;
+  --nahom-navy-lighter: #35507a;
+  --nahom-navy-ink: #253b59;
+  --nahom-navy-tint: #eceff4;
+  --nahom-navy-line: #d3dae4;
+  --nahom-accent: #101d35;
+  --nahom-accent-rgb: 16, 29, 53;
+  --nahom-on-accent: #ffffff;
+
+  /* Surfaces and text */
+  --nahom-canvas: #fffaf6;
+  --nahom-surface: #ffffff;
+  --nahom-surface-muted: #fdf7f2;
+  --nahom-surface-hover: #fbf3ed;
+  --nahom-border: #f0e5dc;
+  --nahom-border-strong: #e0d0c4;
+  --nahom-text: #252b35;
+  --nahom-text-muted: #666d7a;
+  --nahom-heading: #101d35;
+  --nahom-focus: #d66b32;
+
+  --nahom-gray-50: #fffaf6;
+  --nahom-gray-100: #f8f0ea;
+  --nahom-gray-200: #f0e5dc;
+  --nahom-gray-300: #e0d0c4;
+  --nahom-gray-400: #8a909b;
+  --nahom-gray-500: #666d7a;
+  --nahom-gray-600: #555c69;
+  --nahom-gray-700: #3b424e;
+  --nahom-gray-800: #252b35;
+  --nahom-gray-900: #101d35;
+
+  /* Status */
+  --nahom-success: #1f7a4d;
+  --nahom-success-rgb: 31, 122, 77;
+  --nahom-success-light: #e8f4ed;
+  --nahom-success-line: #bfe0cd;
+  --nahom-warning: #946200;
+  --nahom-warning-rgb: 148, 98, 0;
+  --nahom-warning-light: #fdf4dd;
+  --nahom-warning-line: #f0dba8;
+  --nahom-error: #c0362c;
+  --nahom-error-rgb: 192, 54, 44;
+  --nahom-error-light: #fcecea;
+  --nahom-error-line: #f2c6c1;
+  --nahom-info: #253b59;
+  --nahom-info-rgb: 37, 59, 89;
+  --nahom-info-light: #eceff4;
+
+  /* Depth: soft navy-tinted shadows, no heavy blur */
+  --nahom-canvas-rgb: 255, 250, 246;
+  --nahom-surface-rgb: 255, 255, 255;
+  --nahom-muted-rgb: 253, 247, 242;
+  --nahom-heading-rgb: 16, 29, 53;
+
+  --nahom-shadow-xs: 0 1px 2px rgba(16, 29, 53, 0.04);
+  --nahom-shadow-sm: 0 1px 2px rgba(16, 29, 53, 0.04), 0 6px 18px -10px rgba(16, 29, 53, 0.1);
+  --nahom-shadow-md: 0 2px 4px rgba(16, 29, 53, 0.04), 0 16px 32px -16px rgba(16, 29, 53, 0.18);
+  --nahom-shadow-lg: 0 4px 8px rgba(16, 29, 53, 0.04), 0 28px 56px -22px rgba(16, 29, 53, 0.26);
+  --nahom-shadow-xl: 0 36px 80px -28px rgba(16, 29, 53, 0.34);
+  --nahom-shadow-primary: 0 10px 20px -10px rgba(214, 107, 50, 0.6);
+  --nahom-hero: linear-gradient(112deg, #101d35 0%, #17284a 52%, #253b59 100%);
+  --nahom-scrim: rgba(16, 29, 53, 0.46);
+
+  /* Sidebar */
+  --nahom-sidebar-bg: #ffffff;
+  --nahom-sidebar-foreground: #4a5160;
+  --nahom-sidebar-hover: #fdf4ee;
+  --nahom-sidebar-label: #8a7f76;
+  --nahom-sidebar-active: #101d35;
+  --nahom-sidebar-active-fg: #ffffff;
+}
+
+[data-coreui-theme='dark'] {
+  color-scheme: dark;
+
+  --nahom-primary: #d66b32;
+  --nahom-primary-hover: #c4602b;
+  --nahom-primary-dark: #ee8e58;
+  --nahom-primary-rgb: 214, 107, 50;
+  --nahom-primary-ink: #f3a077;
+  --nahom-primary-tint: #33231f;
+  --nahom-primary-light: #402a22;
+  --nahom-primary-lighter: #33231f;
+  --nahom-primary-line: #6a402c;
+  --nahom-on-primary: #ffffff;
+
+  --nahom-navy: #0a1426;
+  --nahom-navy-2: #34507a;
+  --nahom-navy-light: #34507a;
+  --nahom-navy-ink: #b9c8de;
+  --nahom-navy-tint: #1d2d48;
+  --nahom-navy-line: #30456a;
+  --nahom-accent: #b9c8de;
+  --nahom-accent-rgb: 185, 200, 222;
+  --nahom-on-accent: #101d35;
+
+  --nahom-canvas: #0c1628;
+  --nahom-surface: #14223b;
+  --nahom-surface-muted: #101c32;
+  --nahom-surface-hover: #1a2a47;
+  --nahom-border: #23344f;
+  --nahom-border-strong: #34496b;
+  --nahom-text: #e8ebf1;
+  --nahom-text-muted: #a3adbf;
+  --nahom-heading: #ffffff;
+  --nahom-focus: #ee8e58;
+
+  --nahom-gray-50: #101c32;
+  --nahom-gray-100: #1a2a47;
+  --nahom-gray-200: #23344f;
+  --nahom-gray-300: #34496b;
+  --nahom-gray-400: #8794aa;
+  --nahom-gray-500: #a3adbf;
+  --nahom-gray-600: #b7c0cf;
+  --nahom-gray-700: #cdd4df;
+  --nahom-gray-800: #e8ebf1;
+  --nahom-gray-900: #ffffff;
+
+  --nahom-success: #5cc48d;
+  --nahom-success-rgb: 92, 196, 141;
+  --nahom-success-light: #15352c;
+  --nahom-success-line: #25584a;
+  --nahom-warning: #e6b657;
+  --nahom-warning-rgb: 230, 182, 87;
+  --nahom-warning-light: #362d1a;
+  --nahom-warning-line: #5f4e28;
+  --nahom-error: #f08a80;
+  --nahom-error-rgb: 240, 138, 128;
+  --nahom-error-light: #3a2029;
+  --nahom-error-line: #663540;
+  --nahom-info: #b9c8de;
+  --nahom-info-rgb: 185, 200, 222;
+  --nahom-info-light: #1d2d48;
+
+  --nahom-canvas-rgb: 12, 22, 40;
+  --nahom-surface-rgb: 20, 34, 59;
+  --nahom-muted-rgb: 16, 28, 50;
+  --nahom-heading-rgb: 255, 255, 255;
+
+  --nahom-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --nahom-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+  --nahom-shadow-md: 0 16px 34px -16px rgba(0, 0, 0, 0.65);
+  --nahom-shadow-lg: 0 28px 60px -22px rgba(0, 0, 0, 0.75);
+  --nahom-shadow-xl: 0 36px 80px -26px rgba(0, 0, 0, 0.8);
+  --nahom-hero: linear-gradient(112deg, #16243f 0%, #1b2f55 55%, #2b4468 100%);
+  --nahom-scrim: rgba(4, 10, 20, 0.66);
+
+  --nahom-sidebar-bg: #101c32;
+  --nahom-sidebar-foreground: #b7c0cf;
+  --nahom-sidebar-hover: #1a2a47;
+  --nahom-sidebar-label: #8794aa;
+  --nahom-sidebar-active: #d66b32;
+  --nahom-sidebar-active-fg: #ffffff;
+}
+
+:root {
+  /* Type */
+  --nahom-font-sans:
+    'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+  --nahom-font-family-base: var(--nahom-font-sans);
+  --nahom-font-family-mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
+  --nahom-font-xs: 0.75rem;
+  --nahom-font-sm: 0.875rem;
+  --nahom-font-base: 0.9375rem;
+  --nahom-font-lg: 1.0625rem;
+  --nahom-font-xl: 1.25rem;
+  --nahom-font-2xl: 1.5rem;
+  --nahom-font-3xl: 1.75rem;
+  --nahom-font-stat: 1.75rem;
+  --nahom-font-weight-normal: 400;
+  --nahom-font-weight-medium: 500;
+  --nahom-font-weight-semibold: 600;
+  --nahom-font-weight-bold: 600;
+  --nahom-line-height-tight: 1.2;
+  --nahom-line-height-normal: 1.5;
+  --nahom-line-height-relaxed: 1.65;
+  --nahom-letter-spacing-tight: -0.02em;
+  --nahom-letter-spacing-normal: 0;
+  --nahom-letter-spacing-wide: 0.02em;
+
+  /* Compact spacing */
+  --nahom-space-1: 0.25rem;
+  --nahom-space-2: 0.5rem;
+  --nahom-space-3: 0.75rem;
+  --nahom-space-4: 0.875rem;
+  --nahom-space-5: 1rem;
+  --nahom-space-6: 1.125rem;
+  --nahom-space-8: 1.5rem;
+  --nahom-space-12: 2.25rem;
+  --nahom-space-16: 3rem;
+
+  /* Shape */
+  --nahom-radius-sm: 0.625rem;
+  --nahom-radius-md: 0.875rem;
+  --nahom-radius-lg: 0.875rem;
+  --nahom-radius-xl: 1.125rem;
+  --nahom-radius-2xl: 1.375rem;
+  --nahom-radius-full: 999px;
+  --nahom-control-height: 2.375rem;
+  --nahom-control-height-sm: 2rem;
+  --nahom-control-height-lg: 2.75rem;
+  --nahom-section-header-height: 3rem;
+
+  /* Motion: transform and opacity only */
+  --nahom-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nahom-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --nahom-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --nahom-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --nahom-transition: 160ms;
+  --nahom-transition-fast: 140ms var(--nahom-ease);
+  --nahom-transition-base: 220ms var(--nahom-ease);
+  --nahom-transition-slow: 360ms var(--nahom-ease);
+  --nahom-transition-slower: 520ms var(--nahom-ease);
+
+  --nahom-z-dropdown: 1000;
+  --nahom-z-sticky: 1020;
+  --nahom-z-fixed: 1030;
+  --nahom-z-modal-backdrop: 1040;
+  --nahom-z-modal: 1050;
+  --nahom-z-popover: 1060;
+  --nahom-z-tooltip: 1070;
+
+  /* Names used by older feature styles, kept in step with the tokens above */
+  --nahom-glass-bg: var(--nahom-surface);
+  --nahom-glass-bg-strong: var(--nahom-surface);
+  --nahom-glass-bg-subtle: var(--nahom-surface-muted);
+  --nahom-glass-border: var(--nahom-border);
+  --nahom-glass-highlight: 0 0 #0000;
+  --nahom-glass-shadow: var(--nahom-shadow-sm);
+  --nahom-glass-blur: none;
+  --nahom-shadow-lift: var(--nahom-shadow-md);
+  --nahom-shadow-elevation-1: var(--nahom-shadow-xs);
+  --nahom-shadow-elevation-2: var(--nahom-shadow-sm);
+  --nahom-shadow-elevation-3: var(--nahom-shadow-md);
+  --nahom-shadow-elevation-4: var(--nahom-shadow-lg);
+  --nahom-shadow-2xl: var(--nahom-shadow-xl);
+  --nahom-warning-bg: var(--nahom-warning-light);
+  --nahom-warning-border: var(--nahom-warning-line);
+  --nahom-villa-gradient-start: #101d35;
+  --nahom-villa-gradient-end: #253b59;
+  --primary: var(--nahom-primary);
+  --primary-hover: var(--nahom-primary-hover);
+  --primary-dark: var(--nahom-primary-hover);
+  --primary-light: var(--nahom-primary-tint);
+  --primary-base: var(--nahom-primary);
+  --secondary: var(--nahom-navy-2);
+  --surface-bg: var(--nahom-surface-muted);
+  --surface-card: var(--nahom-surface);
+  --surface-hover: var(--nahom-surface-hover);
+  --surface-glass: var(--nahom-surface);
+  --surface-2: var(--nahom-surface-muted);
+  --bg-secondary: var(--nahom-surface-muted);
+  --text-main: var(--nahom-text);
+  --text-primary: var(--nahom-text);
+  --text-muted: var(--nahom-text-muted);
+  --text-light: var(--nahom-text-muted);
+  --border-light: var(--nahom-border);
+  --border-color: var(--nahom-border);
+  --border-focus: var(--nahom-border-strong);
+  --success: var(--nahom-success);
+  --success-bg: var(--nahom-success-light);
+  --success-light: var(--nahom-success-light);
+  --warning: var(--nahom-warning);
+  --warning-bg: var(--nahom-warning-light);
+  --warning-light: var(--nahom-warning-light);
+  --danger: var(--nahom-error);
+  --danger-bg: var(--nahom-error-light);
+  --critical: var(--nahom-error);
+  --critical-light: var(--nahom-error-light);
+  --info: var(--nahom-navy-ink);
+  --info-bg: var(--nahom-navy-tint);
+  --ink: var(--nahom-text);
+  --ink-soft: var(--nahom-text-muted);
+  --ink-faint: var(--nahom-text-muted);
+  --bg: var(--nahom-surface-muted);
+  --surface: var(--nahom-surface);
+  --border: var(--nahom-border);
+  --shadow: var(--nahom-shadow-sm);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+  --shadow-sm: var(--nahom-shadow-xs);
+  --shadow-md: var(--nahom-shadow-sm);
+  --shadow-lg: var(--nahom-shadow-md);
+  --shadow-float: var(--nahom-shadow-md);
+  --glass-blur: none;
+}

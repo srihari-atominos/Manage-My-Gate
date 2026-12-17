@@ -1,4 +1,5 @@
 import React, { memo, useEffect } from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const ScanResultCard = memo(({ result, onReset, onConfirmCheckOut }) => {
   const canCheckOut = Boolean(result?.canCheckOut)
@@ -48,9 +49,9 @@ const ScanResultCard = memo(({ result, onReset, onConfirmCheckOut }) => {
   return (
     <div
       className={`position-fixed top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white ${bgColor}`}
-      style={{ zIndex: 9999, padding: '2rem' }}
+      style={{ zIndex: 9999, padding: '1.25rem' }}
     >
-      <i className={`fs-1 fa-solid ${icon} mb-4`}></i>
+      <Glyph className={`fs-1 fa-solid ${icon} mb-4`} />
       <h1 className="fs-1 fw-bold mb-4" style={{ textAlign: 'center' }}>
         {title}
       </h1>
@@ -58,11 +59,11 @@ const ScanResultCard = memo(({ result, onReset, onConfirmCheckOut }) => {
       {canCheckOut ? (
         <div
           className="bg-body text-body rounded-4 p-4 shadow-lg text-center"
-          style={{ width: '100%', maxWidth: '440px', borderTop: '8px solid #0d6efd' }}
+          style={{ width: '100%', maxWidth: '440px', borderTop: '8px solid var(--nahom-primary)' }}
         >
           <div className="mb-3">
             <div className="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center p-3 mb-2">
-              <i className="fs-2 fa-solid fa-person-walking-arrow-right text-primary"></i>
+              <Glyph className="fs-2 fa-solid fa-person-walking-arrow-right text-primary" />
             </div>
             <h4 className="fw-bold text-primary mb-1">Exit Check-Out Confirmation</h4>
             <p className="text-muted small mb-0">
@@ -73,7 +74,9 @@ const ScanResultCard = memo(({ result, onReset, onConfirmCheckOut }) => {
           <div className="bg-body-secondary p-3 rounded-3 text-start mb-4">
             <div className="d-flex justify-content-between border-bottom pb-2 mb-2">
               <span className="text-muted small fw-semibold">Resident</span>
-              <span className="fw-bold small">{residentName} ({unitNumber})</span>
+              <span className="fw-bold small">
+                {residentName} ({unitNumber})
+              </span>
             </div>
             <div className="d-flex justify-content-between border-bottom pb-2 mb-2">
               <span className="text-muted small fw-semibold">Amenity</span>
@@ -101,13 +104,10 @@ const ScanResultCard = memo(({ result, onReset, onConfirmCheckOut }) => {
               className="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm"
               onClick={() => onConfirmCheckOut(result.token || passCode)}
             >
-              <i className="fa-solid fa-arrow-right-from-bracket me-2"></i>
+              <Glyph className="fa-solid fa-arrow-right-from-bracket me-2" />
               Confirm Exit Check-Out
             </button>
-            <button
-              className="btn btn-light rounded-pill fw-semibold text-muted"
-              onClick={onReset}
-            >
+            <button className="btn btn-light rounded-pill fw-semibold text-muted" onClick={onReset}>
               Keep Inside / Cancel
             </button>
           </div>
@@ -198,18 +198,18 @@ const ScanResultCard = memo(({ result, onReset, onConfirmCheckOut }) => {
       ) : (
         <div
           className="bg-body text-body rounded-4 p-4 shadow-lg text-center"
-          style={{ width: '100%', maxWidth: '450px', borderTop: '8px solid #dc3545' }}
+          style={{ width: '100%', maxWidth: '450px', borderTop: '8px solid var(--nahom-error)' }}
         >
           <div className="mb-4 mt-2">
             <div className="rounded-circle bg-danger bg-opacity-10 d-inline-flex align-items-center justify-content-center p-4 mb-3">
-              <i className="fs-1 fa-solid fa-triangle-exclamation text-danger"></i>
+              <Glyph className="fs-1 fa-solid fa-triangle-exclamation text-danger" />
             </div>
             <h3 className="fw-bold text-danger mb-2">Scan Rejected</h3>
             <p className="text-muted mb-0">The booking could not be validated</p>
           </div>
 
           <div className="bg-body-secondary rounded-3 p-4 mb-4 border border-danger border-opacity-25">
-            <h5 className="fw-bold mb-0 lh-base" style={{ color: '#0b0f19' }}>
+            <h5 className="fw-bold mb-0 lh-base" style={{ color: 'var(--nahom-heading)' }}>
               {message}
             </h5>
           </div>

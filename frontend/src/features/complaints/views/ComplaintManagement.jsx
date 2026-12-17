@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { Download, Star } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { useComplaints } from '../hooks/useComplaints'
+import Button from '../../../components/common/Button'
 import ComplaintTopNav from '../components/ComplaintTopNav'
 import ComplaintDetails from './ComplaintDetails'
 import AssignComplaint from './AssignComplaint'
@@ -10,6 +14,7 @@ import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import toast from 'react-hot-toast'
 import '../styles/_complaints.scss'
+import Glyph from '../../../components/common/Glyph'
 
 const ComplaintManagement = () => {
   const navigate = useNavigate()
@@ -110,42 +115,69 @@ const ComplaintManagement = () => {
     }
   }
 
+  const { t } = useTranslation()
+
   return (
-    <div className="complaints-module-wrapper complaints-os-theme">
+    <motion.div
+      className="complaints-module-wrapper complaints-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <ComplaintTopNav />
-      <div className="view-container">
+      <div className="view-container" style={{ padding: 'var(--nahom-space-6)' }}>
         <div className="view active" id="management">
           <div
             style={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '32px',
+              marginBottom: 'var(--nahom-space-6)',
               flexWrap: 'wrap',
-              gap: '16px',
+              gap: 'var(--nahom-space-4)',
             }}
           >
             <div>
-              <h2 style={{ margin: 0 }} className="fs-2">
-                Complaint Management
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: 'var(--nahom-font-2xl)',
+                  fontWeight: 700,
+                  color: 'var(--nahom-heading)',
+                }}
+              >
+                {t('complaints.management', 'Complaint Management')}
               </h2>
             </div>
             <div
               className="actions-group"
-              style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}
+              style={{
+                display: 'flex',
+                gap: 'var(--nahom-space-2)',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+              }}
             >
-              <button
-                className="btn btn-primary"
-                onClick={handleExport}
-                style={{ alignSelf: 'center' }}
-              >
-                <i className="fa-solid fa-file-export"></i>
-                Export
-              </button>
-              <button className="btn btn-secondary" onClick={() => setShowRatingsModal(true)}>
-                <i className="fa-solid fa-star"></i>
-                View All Feedback
-              </button>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  variant="primary"
+                  size="default"
+                  icon={<Download size={18} />}
+                  onClick={handleExport}
+                >
+                  {t('common.export', 'Export')}
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  variant="outline"
+                  size="default"
+                  icon={<Star size={18} />}
+                  onClick={() => setShowRatingsModal(true)}
+                >
+                  {t('complaints.viewFeedback', 'View Feedback')}
+                </Button>
+              </motion.div>
             </div>
           </div>
 
@@ -155,7 +187,7 @@ const ComplaintManagement = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '24px',
+              marginBottom: '16px',
               flexWrap: 'wrap',
               gap: '16px',
             }}
@@ -174,10 +206,10 @@ const ComplaintManagement = () => {
                 maxWidth: '100%',
               }}
             >
-              <i
+              <Glyph
                 className="fa-solid fa-magnifying-glass"
                 style={{ color: 'var(--ink-faint)', marginRight: '8px' }}
-              ></i>
+              />
               <input
                 type="text"
                 placeholder="Search ID, subject, or resident..."
@@ -415,15 +447,15 @@ const ComplaintManagement = () => {
               >
                 <div className="complaint-modal-header">
                   <h3 className="complaint-modal-title">All Resident Ratings</h3>
-                  <i
+                  <Glyph
                     className="fa-solid fa-xmark complaint-modal-close"
                     onClick={() => setShowRatingsModal(false)}
-                  ></i>
+                  />
                 </div>
                 <div style={{ maxHeight: '60vh', overflowY: 'auto', padding: '16px' }}>
                   {ratedComplaints.length === 0 ? (
                     <div
-                      style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: '24px' }}
+                      style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: '16px' }}
                     >
                       No ratings have been submitted yet.
                     </div>
@@ -435,7 +467,7 @@ const ComplaintManagement = () => {
                           background: 'var(--surface)',
                           border: '1px solid var(--border)',
                           borderRadius: '12px',
-                          padding: '20px',
+                          padding: '14px',
                           marginBottom: '16px',
                           boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
                         }}
@@ -459,8 +491,8 @@ const ComplaintManagement = () => {
                             >
                               <span
                                 style={{
-                                  background: 'var(--primary-light, #e0f2fe)',
-                                  color: 'var(--primary, #0284c7)',
+                                  background: 'var(--nahom-primary-tint)',
+                                  color: 'var(--nahom-primary)',
                                   padding: '4px 8px',
                                   borderRadius: '4px',
                                 }}
@@ -473,7 +505,10 @@ const ComplaintManagement = () => {
                               </span>
                             </div>
                             <div style={{ color: 'var(--ink-soft)' }} className="small">
-                              <i className="fa-regular fa-user" style={{ marginRight: '6px' }}></i>
+                              <Glyph
+                                className="fa-regular fa-user"
+                                style={{ marginRight: '6px' }}
+                              />
                               {c.residentName ||
                                 (c.residentId && c.residentId.username) ||
                                 'Unknown Resident'}
@@ -483,14 +518,14 @@ const ComplaintManagement = () => {
                           <div style={{ display: 'flex', gap: '2px' }} className="small">
                             {c.category !== 'Feedback' ? (
                               [...Array(5)].map((_, i) => (
-                                <i
+                                <Glyph
                                   key={i}
                                   className={
                                     i < (c.feedback?.overallRating || c.feedback?.rating || 0)
                                       ? 'fa-solid fa-star'
                                       : 'fa-regular fa-star'
                                   }
-                                ></i>
+                                />
                               ))
                             ) : (
                               <span
@@ -546,7 +581,7 @@ const ComplaintManagement = () => {
           <VendorPassModal />
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
 

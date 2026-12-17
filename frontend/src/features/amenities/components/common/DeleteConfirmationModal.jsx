@@ -1,4 +1,6 @@
 import React from 'react'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 export const DeleteConfirmationModal = ({
   visible,
@@ -20,9 +22,7 @@ export const DeleteConfirmationModal = ({
           <h2 style={{ margin: 0, color: confirmColor }} className="fs-4">
             {title}
           </h2>
-          <button className="modal-close" onClick={onClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
         <div className="modal-body">
           <p style={{ margin: 0 }}>{message}</p>

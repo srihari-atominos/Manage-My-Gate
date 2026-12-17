@@ -101,9 +101,9 @@ export const UserDetailDrawer = ({
               flexDirection: 'column',
               justifyContent: 'center',
               alignItems: 'center',
-              padding: '60px 24px',
+              padding: '32px 16px',
               gap: '12px',
-              color: '#768192',
+              color: 'var(--nahom-text-muted)',
             }}
           >
             <AppLoader variant="block" />
@@ -114,7 +114,7 @@ export const UserDetailDrawer = ({
             </span>
           </div>
         ) : error ? (
-          <div style={{ padding: '32px 16px', textAlign: 'center' }}>
+          <div style={{ padding: '20px 16px', textAlign: 'center' }}>
             <div className="alert alert-danger mb-3" style={{ fontSize: '13px' }}>
               {error}
             </div>
@@ -129,7 +129,9 @@ export const UserDetailDrawer = ({
             )}
           </div>
         ) : !userData ? (
-          <div style={{ textAlign: 'center', padding: '60px 24px', color: '#768192' }}>
+          <div
+            style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--nahom-text-muted)' }}
+          >
             {t('superAdmin.orgDetails.noUserSelected', {
               defaultValue: 'No user details available.',
             })}
@@ -179,7 +181,10 @@ export const UserDetailDrawer = ({
                   ) : (
                     <span
                       className="drawer-role-pill"
-                      style={{ background: '#f5f7fb', color: '#768192' }}
+                      style={{
+                        background: 'var(--nahom-surface-muted)',
+                        color: 'var(--nahom-text-muted)',
+                      }}
                     >
                       {t('superAdmin.orgDetails.defaultMemberRole', { defaultValue: 'Member' })}
                     </span>

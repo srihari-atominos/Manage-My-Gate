@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useComplaints } from '../hooks/useComplaints'
 import ComplaintTopNav from '../components/ComplaintTopNav'
 import '../styles/_complaints.scss'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../auth/hooks/useAuth'
 import ComplaintDetails from './ComplaintDetails'
+import Glyph from '../../../components/common/Glyph'
 
 const Assignee = () => {
   const { currentUser: user } = useAuth()
@@ -249,8 +252,15 @@ const Assignee = () => {
     (c) => c.status === 'Assigned' || c.status === 'Waiting For Acceptance',
   ).length
 
+  const { t } = useTranslation()
+
   return (
-    <div className="complaints-module-wrapper complaints-os-theme">
+    <motion.div
+      className="complaints-module-wrapper complaints-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <ComplaintTopNav />
       <div className="view-container">
         <div className="view active">
@@ -262,13 +272,13 @@ const Assignee = () => {
                 border: '1px solid var(--primary-base)',
                 padding: '12px 16px',
                 borderRadius: '8px',
-                marginBottom: '20px',
+                marginBottom: '14px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
               }}
             >
-              <i className="fa-solid fa-circle-info" style={{ color: 'var(--primary-base)' }}></i>
+              <Glyph className="fa-solid fa-circle-info" style={{ color: 'var(--primary-base)' }} />
               <div>
                 <strong>Admin allocated work:</strong> You have {newAssignmentsCount} new pending
                 assignment{newAssignmentsCount > 1 ? 's' : ''}.
@@ -281,7 +291,7 @@ const Assignee = () => {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '32px',
+              marginBottom: '20px',
             }}
           >
             <div>
@@ -293,10 +303,13 @@ const Assignee = () => {
 
           <div
             className="filter-row"
-            style={{ marginBottom: '24px', justifyContent: 'flex-start' }}
+            style={{ marginBottom: '16px', justifyContent: 'flex-start' }}
           >
-            <div className="search-bar" style={{ flex: '0 0 350px' }}>
-              <i className="fa-solid fa-magnifying-glass" style={{ color: 'var(--ink-faint)' }}></i>
+            <div className="search-bar" style={{ flexBasis: '350px', flexGrow: 0 }}>
+              <Glyph
+                className="fa-solid fa-magnifying-glass"
+                style={{ color: 'var(--ink-faint)' }}
+              />
               <input
                 type="text"
                 placeholder="Search by Ticket ID..."
@@ -405,7 +418,7 @@ const Assignee = () => {
                             <>
                               <button
                                 className="small btn btn-primary"
-                                style={{ padding: '4px 12px', background: 'var(--success)' }}
+                                style={{ padding: '4px 12px', background: '#1f7a4d' }}
                                 onClick={(e) => onComplete(e, c)}
                               >
                                 Mark Completed
@@ -491,10 +504,10 @@ const Assignee = () => {
           <div className="complaint-modal">
             <div className="complaint-modal-header">
               <h3 className="complaint-modal-title">Reject Assignment</h3>
-              <i
+              <Glyph
                 className="fa-solid fa-xmark complaint-modal-close"
                 onClick={() => setShowRejectModal(false)}
-              ></i>
+              />
             </div>
             <div className="complaint-modal-body">
               <div className="form-group">
@@ -539,10 +552,10 @@ const Assignee = () => {
           <div className="complaint-modal">
             <div className="complaint-modal-header">
               <h3 className="complaint-modal-title">Pause Work</h3>
-              <i
+              <Glyph
                 className="fa-solid fa-xmark complaint-modal-close"
                 onClick={() => setShowPauseModal(false)}
-              ></i>
+              />
             </div>
             <div className="complaint-modal-body">
               <div className="form-group">
@@ -579,10 +592,10 @@ const Assignee = () => {
           <div className="complaint-modal">
             <div className="complaint-modal-header">
               <h3 className="complaint-modal-title">Mark Work Completed</h3>
-              <i
+              <Glyph
                 className="fa-solid fa-xmark complaint-modal-close"
                 onClick={() => setShowCompleteModal(false)}
-              ></i>
+              />
             </div>
             <div className="complaint-modal-body">
               <div className="form-group">
@@ -623,10 +636,10 @@ const Assignee = () => {
           <div className="complaint-modal">
             <div className="complaint-modal-header">
               <h3 className="complaint-modal-title">Upload Work Photos</h3>
-              <i
+              <Glyph
                 className="fa-solid fa-xmark complaint-modal-close"
                 onClick={() => setShowUploadModal(false)}
-              ></i>
+              />
             </div>
             <div className="complaint-modal-body">
               <div className="form-group">
@@ -670,10 +683,10 @@ const Assignee = () => {
           <div className="complaint-modal">
             <div className="complaint-modal-header">
               <h3 className="complaint-modal-title">Add Work Notes</h3>
-              <i
+              <Glyph
                 className="fa-solid fa-xmark complaint-modal-close"
                 onClick={() => setShowNotesModal(false)}
-              ></i>
+              />
             </div>
             <div className="complaint-modal-body">
               <div className="form-group">
@@ -711,7 +724,7 @@ const Assignee = () => {
           onClose={() => setSelectedComplaintId(null)}
         />
       )}
-    </div>
+    </motion.div>
   )
 }
 

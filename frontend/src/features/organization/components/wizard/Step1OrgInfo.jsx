@@ -270,9 +270,7 @@ const Step1OrgInfo = ({ data, onNext, onCancel }) => {
                 <span className="text-success fw-semibold">Name is available</span>
               )}
               {!checkingName && isNameAvailable === false && !nameCheckError && (
-                <span className="text-danger fw-semibold">
-Organization name is already taken
-                </span>
+                <span className="text-danger fw-semibold">Organization name is already taken</span>
               )}
               {nameCheckError && <span className="text-danger">{nameCheckError}</span>}
             </div>

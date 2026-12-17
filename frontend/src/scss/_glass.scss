@@ -1,0 +1,792 @@
+// Liquid glass: the finishing material for the signed-in app. Loaded last.
+//
+// Real blur is used only where something scrolls or sits behind the glass: header, sidebar, tab
+// bars, menus and dialogs. Cards get the same look from light and edges alone, because dozens of
+// blurred layers make scrolling stutter and would trap the dialogs some cards open.
+
+:root,
+[data-coreui-theme='light'] {
+  --glass-bar: rgba(255, 255, 255, 0.58);
+  --glass-menu: rgba(255, 255, 255, 0.84);
+  --glass-sheet: rgba(255, 255, 255, 0.9);
+  --glass-card: linear-gradient(
+    158deg,
+    #fff 0%,
+    rgba(255, 255, 255, 0.8) 46%,
+    rgba(255, 252, 249, 0.66) 100%
+  );
+  --glass-well: rgba(253, 246, 240, 0.72);
+  --glass-rim: rgba(255, 255, 255, 0.95);
+  --glass-line: rgba(37, 59, 89, 0.1);
+  --glass-edge:
+    inset 0 1px 0 var(--glass-rim), inset 0 -1px 0 rgba(255, 255, 255, 0.55),
+    inset 1px 0 0 rgba(255, 255, 255, 0.5);
+  --glass-depth: 0 1px 2px rgba(16, 29, 53, 0.05), 0 18px 34px -22px rgba(16, 29, 53, 0.28);
+  --glass-lift: 0 2px 4px rgba(16, 29, 53, 0.05), 0 28px 46px -24px rgba(16, 29, 53, 0.38);
+  --glass-glow: rgba(214, 107, 50, 0.11);
+  --glass-drop: linear-gradient(180deg, #33496b 0%, #16243f 44%, #101d35 100%);
+  --glass-drop-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -7px 10px -7px rgba(238, 142, 88, 0.85), 0 8px 18px -9px rgba(16, 29, 53, 0.75);
+  // The sidebar is the clearest pane, so it has its own colours behind it to show through.
+  --glass-pane: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.2) 42%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  --glass-pane-drawer: rgba(255, 252, 249, 0.93);
+  // The chosen row in the sidebar: clear glass with a warm lower edge.
+  --glass-chip: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.3) 55%,
+    rgba(255, 236, 222, 0.5) 100%
+  );
+  --glass-chip-edge:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 -8px 12px -9px rgba(214, 107, 50, 0.55),
+    0 0 0 1px rgba(37, 59, 89, 0.09), 0 10px 20px -12px rgba(16, 29, 53, 0.42);
+  --glass-chip-shine: rgba(255, 255, 255, 0.85);
+  --glass-pane-edge:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -14px 26px -18px rgba(214, 107, 50, 0.22),
+    inset 10px 0 22px -16px rgba(255, 255, 255, 0.95);
+  --glass-pane-rim: linear-gradient(
+    150deg,
+    #fff 0%,
+    rgba(255, 255, 255, 0.25) 32%,
+    rgba(37, 59, 89, 0.16) 62%,
+    #fff 100%
+  );
+  --glass-pane-shine: radial-gradient(
+    120% 100% at 20% 0,
+    rgba(255, 255, 255, 0.6),
+    transparent 70%
+  );
+  --glass-pane-glint: rgba(255, 255, 255, 0.75);
+  --glass-aura:
+    radial-gradient(11rem 13rem at 1.5rem 9%, rgba(238, 142, 88, 0.42), transparent 72%),
+    radial-gradient(12rem 16rem at 15rem 40%, rgba(120, 156, 220, 0.36), transparent 72%),
+    radial-gradient(13rem 15rem at 2rem 68%, rgba(247, 190, 150, 0.46), transparent 74%),
+    radial-gradient(12rem 12rem at 14rem 96%, rgba(150, 170, 222, 0.34), transparent 72%);
+  --nahom-sidebar-label: #6d6259;
+  --nahom-sidebar-thread: rgba(37, 59, 89, 0.18);
+  --glass-ambient:
+    radial-gradient(min(46rem, 95vw) 34rem at 4% -6%, rgba(214, 107, 50, 0.17), transparent 68%),
+    radial-gradient(min(52rem, 80vw) 40rem at 103% 22%, rgba(122, 156, 214, 0.15), transparent 70%),
+    radial-gradient(min(44rem, 95vw) 30rem at 34% 108%, rgba(238, 160, 112, 0.17), transparent 70%);
+}
+
+[data-coreui-theme='dark'] {
+  --glass-bar: rgba(22, 36, 62, 0.56);
+  --glass-menu: rgba(22, 36, 62, 0.88);
+  --glass-sheet: rgba(20, 34, 59, 0.94);
+  --glass-card: linear-gradient(
+    158deg,
+    rgba(43, 64, 100, 0.62) 0%,
+    rgba(24, 39, 67, 0.72) 48%,
+    rgba(18, 31, 54, 0.78) 100%
+  );
+  --glass-well: rgba(10, 20, 38, 0.42);
+  --glass-rim: rgba(255, 255, 255, 0.17);
+  --glass-line: rgba(160, 186, 224, 0.16);
+  --glass-edge: inset 0 1px 0 var(--glass-rim), inset 1px 0 0 rgba(255, 255, 255, 0.04);
+  --glass-depth: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 34px -20px rgba(0, 0, 0, 0.7);
+  --glass-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 28px 46px -22px rgba(0, 0, 0, 0.85);
+  --glass-glow: rgba(238, 142, 88, 0.14);
+  --glass-drop: linear-gradient(180deg, #f09a66 0%, #d66b32 46%, #c25c28 100%);
+  --glass-drop-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 8px 20px -8px rgba(224, 122, 66, 0.7);
+  --glass-pane: linear-gradient(
+    165deg,
+    rgba(150, 184, 238, 0.17) 0%,
+    rgba(60, 88, 138, 0.13) 44%,
+    rgba(120, 150, 204, 0.13) 100%
+  );
+  --glass-pane-drawer: rgba(20, 34, 59, 0.84);
+  --glass-chip: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.07) 55%,
+    rgba(238, 142, 88, 0.16) 100%
+  );
+  --glass-chip-edge:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.17), inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -8px 12px -9px rgba(238, 142, 88, 0.8), 0 10px 20px -10px rgba(0, 0, 0, 0.6);
+  --glass-chip-shine: rgba(255, 255, 255, 0.13);
+  --glass-pane-edge:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 -14px 26px -18px rgba(238, 142, 88, 0.4),
+    inset 10px 0 22px -18px rgba(180, 205, 245, 0.4);
+  --glass-pane-rim: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.07) 34%,
+    rgba(255, 255, 255, 0.05) 64%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+  --glass-pane-shine: radial-gradient(
+    120% 100% at 20% 0,
+    rgba(255, 255, 255, 0.09),
+    transparent 70%
+  );
+  --glass-pane-glint: rgba(255, 255, 255, 0.16);
+  --glass-aura:
+    radial-gradient(11rem 13rem at 1.5rem 9%, rgba(224, 122, 66, 0.3), transparent 72%),
+    radial-gradient(12rem 16rem at 15rem 40%, rgba(72, 118, 200, 0.36), transparent 72%),
+    radial-gradient(13rem 15rem at 2rem 70%, rgba(224, 122, 66, 0.17), transparent 74%),
+    radial-gradient(12rem 12rem at 14rem 96%, rgba(92, 120, 208, 0.32), transparent 72%);
+  --nahom-sidebar-label: #9aa7bd;
+  --nahom-sidebar-thread: rgba(180, 205, 245, 0.22);
+  --glass-ambient:
+    radial-gradient(min(46rem, 95vw) 34rem at 4% -6%, rgba(224, 122, 66, 0.16), transparent 68%),
+    radial-gradient(min(52rem, 80vw) 40rem at 103% 22%, rgba(70, 108, 166, 0.28), transparent 70%),
+    radial-gradient(min(44rem, 95vw) 30rem at 34% 108%, rgba(224, 122, 66, 0.1), transparent 70%);
+}
+
+@mixin frost($fill: var(--glass-bar), $blur: 22px) {
+  background: $fill;
+  -webkit-backdrop-filter: blur($blur) saturate(1.7);
+  backdrop-filter: blur($blur) saturate(1.7);
+}
+
+// ---------- App name ----------
+.brand-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.07em;
+  color: var(--nahom-heading);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+
+  &__accent {
+    color: var(--nahom-primary);
+  }
+
+  &__house {
+    flex: none;
+    width: auto;
+    height: 1.04em;
+    margin-inline: 0.02em;
+
+    path {
+      stroke: var(--nahom-primary);
+      stroke-width: 4.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    rect {
+      fill: currentColor;
+    }
+  }
+}
+
+// ---------- The light behind the glass ----------
+.wrapper {
+  background: transparent !important;
+
+  &::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--glass-ambient), var(--nahom-canvas);
+    content: '';
+    pointer-events: none;
+
+    @media (min-width: 992px) {
+      background: var(--glass-aura), var(--glass-ambient), var(--nahom-canvas);
+    }
+  }
+}
+
+// ---------- Marker that flows between tabs and menu items ----------
+.liquid-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 999px;
+  background: var(--glass-drop);
+  box-shadow: var(--glass-drop-edge);
+  opacity: 0;
+  pointer-events: none;
+
+  // The curved highlight that makes it read as a drop.
+  &::after {
+    position: absolute;
+    inset: 2px 9px auto;
+    height: 38%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0));
+    content: '';
+  }
+}
+
+// ---------- Tab bars ----------
+.feature-tabs,
+.nahom-tabs__nav {
+  position: relative;
+  gap: 0.125rem;
+  padding: 0.3125rem;
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  box-shadow: var(--glass-edge), var(--glass-depth);
+  @include frost;
+}
+
+.wrapper .feature-tabs .feature-tabs__item,
+.nahom-tabs__tab {
+  z-index: 1;
+  min-height: 2.125rem;
+  padding: 0 0.9375rem;
+  border-radius: 999px;
+  transition: color 240ms var(--nahom-ease);
+
+  &:hover:not(.is-active, .nahom-tabs__tab--active) {
+    background: rgba(var(--nahom-primary-rgb), 0.09);
+    color: var(--nahom-heading);
+  }
+
+  &:is(.is-active, .nahom-tabs__tab--active) {
+    background: transparent;
+    font-weight: 600;
+  }
+
+  svg {
+    transition: transform 320ms var(--nahom-ease);
+  }
+
+  &:is(.is-active, .nahom-tabs__tab--active) svg {
+    transform: scale(1.08);
+  }
+}
+
+// The same bar, smaller: switches and filters inside a page.
+.feature-tabs--sm {
+  margin-bottom: 0;
+  padding: 0.1875rem;
+  background: var(--glass-well);
+  box-shadow: inset 0 1px 2px rgba(16, 29, 53, 0.07);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+
+  &.feature-tabs .feature-tabs__item.feature-tabs__item {
+    min-height: 1.875rem;
+    padding: 0 0.8125rem;
+    font-size: 0.8125rem;
+  }
+}
+
+.feature-tabs--fill {
+  width: 100%;
+  margin-bottom: 1rem;
+
+  &.feature-tabs .feature-tabs__item.feature-tabs__item {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+
+// CoreUI's own tabs, used inside a few pages
+body .nav-tabs,
+body .nav-pills {
+  gap: 0.125rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.3125rem;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  background: var(--glass-bar);
+  box-shadow: var(--glass-edge), var(--glass-depth);
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 2.125rem;
+    margin: 0;
+    padding: 0 0.9375rem;
+    border: 0;
+    border-radius: 999px;
+    color: var(--nahom-text-muted);
+    font-size: 0.84375rem;
+    font-weight: 500;
+    white-space: nowrap;
+
+    &:hover:not(.active) {
+      background: rgba(var(--nahom-primary-rgb), 0.09);
+      color: var(--nahom-heading);
+    }
+
+    &.active {
+      background: var(--glass-drop);
+      box-shadow: var(--glass-drop-edge);
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+}
+
+// ---------- Cards ----------
+$cards: '.card, .feature-tile, .nahom-card, .kpi-card, .bar-chart-card, .activity-log-card, .amenity-discover-card, .ddp-card, .wallet-hero-card, .notice-card-simple, .form-shell, .net-balance-3d-card, .billing-ledger__kpi-card, .file-upload-card, .pad-kpi, .pad-pipeline, .section-card, .org-filter-bar, .dash-panel, .dash-ring, .dash-stat, .tenant-compliance-card, .rcv-month-grid, .form-card, .stat-card, .settings-card, .org-manager-table, .billing-ledger__table-wrap, .notice-filter-bar, .wizard-steps-nav';
+
+.wrapper .body {
+  :is(#{$cards}) {
+    border: 1px solid var(--glass-line) !important;
+    border-radius: 1.25rem;
+    // The first layer is a soft light that follows the pointer.
+    background:
+      radial-gradient(
+        16rem 16rem at var(--light-x, 50%) var(--light-y, -20rem),
+        var(--glass-glow),
+        transparent 72%
+      ),
+      var(--glass-card) !important;
+    box-shadow: var(--glass-edge), var(--glass-depth) !important;
+    transition:
+      transform 320ms var(--nahom-ease),
+      box-shadow 320ms var(--nahom-ease),
+      border-color 320ms var(--nahom-ease);
+  }
+
+  // A page title is not a card, even where the markup says so.
+  .app-page-header.app-page-header {
+    border: 0 !important;
+    border-radius: 0;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  // Anything that opens something rises to meet the pointer.
+  :is(
+    .card-hover,
+    .feature-tile,
+    .pad-kpi--link,
+    .kpi-card-link,
+    .provider-card,
+    .clickable,
+    .amenity-item-card,
+    .notice-card
+  ) {
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: rgba(var(--nahom-primary-rgb), 0.34) !important;
+        box-shadow: var(--glass-edge), var(--glass-lift) !important;
+        transform: translateY(-3px);
+      }
+    }
+  }
+
+  // Glass on glass turns muddy, so a card inside a card becomes a shallow well.
+  :is(#{$cards}) :is(#{$cards}) {
+    border-radius: 0.9375rem;
+    background: var(--glass-well) !important;
+    box-shadow: none !important;
+  }
+
+  :is(.nahom-card, .card) .data-table.card {
+    border: 0 !important;
+    background: transparent !important;
+  }
+
+  :is(#{$cards}) :is(.card-header, .card-footer) {
+    border-color: var(--glass-line);
+    background: transparent !important;
+  }
+
+  :is(.data-table__scroll, .table-wrapper, .table-wrap) {
+    border-color: var(--glass-line);
+    border-radius: 0.9375rem;
+  }
+
+  :is(table, .table) th {
+    background: var(--glass-well);
+  }
+
+  // Icon tiles: small beads of tinted glass.
+  :is(.nahom-kpi__icon, .mini-stat__icon, .dash-stat__icon, .pad-kpi__icon) {
+    border-radius: 0.8125rem;
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim),
+      inset 0 0 0 1px rgba(var(--nahom-primary-rgb), 0.1),
+      0 6px 12px -8px rgba(16, 29, 53, 0.35);
+  }
+
+  .platform-hero {
+    border-radius: 1.5rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+      0 26px 44px -26px rgba(16, 29, 53, 0.7);
+  }
+}
+
+.wrapper .body {
+  .feature-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.9375rem;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  // Coloured strips along card edges break the rim of the glass.
+  :is(.pad-kpi, .net-balance-3d-card)::before {
+    content: none;
+  }
+
+  :is(.notice-filter-bar, .wizard-steps-nav, .org-filter-bar) {
+    padding: 0.75rem 1rem;
+  }
+
+  .discover-hero {
+    border-radius: 1.5rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 26px 44px -26px rgba(16, 29, 53, 0.7);
+  }
+
+  .platform-billing-module {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :is(
+    .org-manager-table__action,
+    .org-manager-table__pagination-button,
+    .rcv-btn-icon,
+    .rcv-btn-ghost,
+    .ddp-close-btn,
+    .page-link,
+    .billing-ledger__action-btn
+  ) {
+    border-radius: 999px !important;
+  }
+
+  .search-bar {
+    border-color: var(--glass-line);
+    border-radius: 999px;
+    box-shadow: var(--glass-edge);
+  }
+}
+
+// ---------- Buttons ----------
+$solid: '.btn-pill-primary, .platform-hero__btn--primary, .org-manager-table__create, .amenity-discover-card__book-btn, .hero-liability-card__pay-btn, .billing-ledger__action-btn--primary, .btn-primary, .btn-secondary, .btn-dark, .btn-info, .btn-success, .btn-danger, .nahom-button--primary, .nahom-button--secondary, .nahom-button--success, .nahom-button--danger';
+$clear: '.back-nav, .btn-pill-outline, .billing-ledger__action-btn--secondary, .btn-light, .btn-outline, .btn-warning, .btn-outline-primary, .btn-outline-secondary, .btn-outline-dark, .btn-outline-info, .btn-outline-light, .btn-outline-success, .btn-outline-danger, .btn-outline-warning, .nahom-button--outline';
+
+$other: '.btn-pill, .platform-hero__btn, .org-manager-table__create, .amenity-discover-card__book-btn, .hero-liability-card__pay-btn, .back-nav';
+
+:root body :is(.btn:not(.btn-close, .btn-link), .nahom-button, #{$other}) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  height: auto;
+  min-height: var(--nahom-control-height);
+  padding: 0 1.0625rem;
+  border-radius: 999px !important;
+  font-size: var(--nahom-font-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 200ms var(--nahom-ease),
+    background-position 520ms var(--nahom-ease),
+    border-color 200ms var(--nahom-ease),
+    color 200ms var(--nahom-ease),
+    box-shadow 260ms var(--nahom-ease),
+    transform 260ms var(--nahom-ease);
+
+  &.d-none {
+    display: none;
+  }
+
+  &:is(.btn-sm, .nahom-button--sm) {
+    gap: 0.375rem;
+    min-height: var(--nahom-control-height-sm);
+    padding: 0 0.8125rem;
+    font-size: 0.8125rem;
+  }
+
+  &:is(.btn-lg, .nahom-button--lg) {
+    gap: 0.5rem;
+    min-height: var(--nahom-control-height-lg);
+    padding: 0 1.4375rem;
+    font-size: var(--nahom-font-base);
+  }
+
+  // The gap spaces icons from labels, so older margin helpers are switched off.
+  > :is(svg, .spinner-border) {
+    flex: none;
+    margin: 0 !important;
+  }
+
+  > svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    stroke-width: 1.75;
+    transition: transform 280ms var(--nahom-ease);
+  }
+
+  // Closed shapes get a faint wash of their own colour. Plain strokes
+  // (arrows, ticks, crosses) stay as lines.
+  > svg:not(
+      .glyph--spin,
+      .glyph--filled,
+      [class*='lucide-arrow'],
+      [class*='lucide-chevron'],
+      [class*='lucide-check'],
+      [class*='lucide-refresh'],
+      [class*='lucide-rotate'],
+      [class*='lucide-trending'],
+      .lucide-plus,
+      .lucide-x,
+      .lucide-search,
+      .lucide-history
+    ) {
+    fill: color-mix(in srgb, currentcolor 20%, transparent);
+  }
+
+  &:hover:not(:disabled, .disabled) > svg:not(.glyph--spin) {
+    transform: scale(1.12);
+  }
+
+  &:hover:not(:disabled, .disabled)
+    > :is(.lucide-plus, [class*='lucide-refresh'], [class*='lucide-rotate']) {
+    transform: rotate(90deg);
+  }
+
+  &:hover:not(:disabled, .disabled) > .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+
+  &.dropdown-toggle::after {
+    margin: 0 0 0 0.125rem;
+    vertical-align: 0;
+  }
+
+  &:hover:not(:disabled, .disabled) {
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled, .disabled) {
+    transform: scale(0.965);
+    transition-duration: 90ms;
+  }
+
+  &:is(:disabled, .disabled) {
+    opacity: 0.5;
+    box-shadow: none;
+  }
+}
+
+// Filled: lit from above, with a band of light that crosses on hover.
+:root body :is(#{$solid}) {
+  --btn-shade: 16, 29, 53;
+  border-color: transparent;
+  background-image:
+    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.34) 50%, transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 54%);
+  background-position:
+    120% 0,
+    0 0;
+  background-repeat: no-repeat;
+  background-size:
+    260% 100%,
+    100% 100%;
+  background-clip: border-box;
+  background-origin: border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+    0 8px 16px -9px rgba(var(--btn-shade), 0.75);
+
+  &:hover:not(:disabled, .disabled) {
+    background-position:
+      -20% 0,
+      0 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+      0 14px 22px -10px rgba(var(--btn-shade), 0.8);
+  }
+}
+
+:root body :is(.btn-primary, .nahom-button--primary) {
+  --btn-shade: var(--nahom-primary-rgb);
+}
+
+:root body :is(.btn-success, .nahom-button--success) {
+  --btn-shade: var(--nahom-success-rgb);
+}
+
+:root body :is(.btn-danger, .nahom-button--danger) {
+  --btn-shade: var(--nahom-error-rgb);
+}
+
+// In a filled button the icon sits in a small lens of light. The negative
+// margin keeps the button exactly as tall as before.
+:root body :is(#{$solid}) > svg:not(.glyph--spin) {
+  box-sizing: content-box;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin: -0.3125rem 0 -0.3125rem -0.375rem !important;
+  padding: 0.3125rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+
+  &:is([class*='lucide-arrow'], [class*='lucide-chevron']):last-child:not(:first-child) {
+    margin: -0.3125rem -0.375rem -0.3125rem 0 !important;
+  }
+}
+
+// Clear: a pane of glass with a bright rim.
+:root body :is(#{$clear}) {
+  border: 1px solid var(--cui-btn-border-color, var(--nahom-border-strong));
+  background-image: linear-gradient(180deg, var(--glass-rim), rgba(255, 255, 255, 0) 70%);
+  background-origin: border-box;
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    0 5px 12px -9px rgba(16, 29, 53, 0.45);
+
+  &:hover:not(:disabled, .disabled) {
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim),
+      0 10px 18px -11px rgba(16, 29, 53, 0.5);
+  }
+}
+
+[data-coreui-theme='dark'] body :is(#{$clear}) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 70%);
+}
+
+// Joined buttons and fields keep straight inner edges.
+:root body :is(.btn-group, .input-group) > .btn {
+  &:not(:first-child) {
+    border-start-start-radius: 0 !important;
+    border-end-start-radius: 0 !important;
+  }
+
+  &:not(:last-child) {
+    border-start-end-radius: 0 !important;
+    border-end-end-radius: 0 !important;
+  }
+
+  &:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+// ---------- Header ----------
+.nahom-header {
+  background: transparent;
+
+  &,
+  &.is-scrolled {
+    border-bottom-color: transparent;
+  }
+
+  // On its own layer, so menus opened from the header can be glass too.
+  &::before {
+    position: absolute;
+    inset: 0.25rem 0.75rem;
+    z-index: -1;
+    border: 1px solid var(--glass-line);
+    border-radius: 999px;
+    box-shadow: var(--glass-edge), var(--glass-depth);
+    content: '';
+    opacity: 0;
+    transition: opacity 260ms var(--nahom-ease);
+    @include frost;
+  }
+
+  &.is-scrolled::before {
+    opacity: 1;
+  }
+
+  &__search form {
+    border-color: var(--glass-line);
+    border-radius: 999px;
+    background: var(--glass-bar);
+    box-shadow: var(--glass-edge);
+  }
+
+  &__results {
+    border-color: var(--glass-line);
+    border-radius: 1.125rem;
+    box-shadow: var(--glass-edge), var(--nahom-shadow-lg);
+    @include frost(var(--glass-menu), 26px);
+  }
+}
+
+.nahom-header__btn,
+body .nahom-header .notification-bell-container > .btn {
+  border-radius: 999px !important;
+}
+
+// ---------- Menus and dialogs ----------
+.dropdown-menu,
+.nahom-dropdown__menu,
+.nahom-profile__menu {
+  border: 1px solid var(--glass-line);
+  border-radius: 1.125rem;
+  box-shadow: var(--glass-edge), var(--nahom-shadow-lg);
+  @include frost(var(--glass-menu), 26px);
+}
+
+.modal .modal-content,
+.nahom-modal__content {
+  border: 1px solid var(--glass-line);
+  border-radius: 1.5rem;
+  box-shadow: var(--glass-edge), var(--nahom-shadow-xl);
+  @include frost(var(--glass-sheet), 30px);
+}
+
+.modal-content :is(.modal-header, .modal-footer) {
+  border-color: var(--glass-line);
+}
+
+.offcanvas {
+  @include frost(var(--glass-sheet), 30px);
+}
+
+// ---------- Choices ----------
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-coreui-theme] {
+    --glass-bar: var(--nahom-surface);
+    --glass-menu: var(--nahom-surface);
+    --glass-sheet: var(--nahom-surface);
+    --glass-pane: var(--nahom-surface);
+    --glass-pane-drawer: var(--nahom-surface);
+    --glass-card: linear-gradient(var(--nahom-surface), var(--nahom-surface));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root body :is(.btn, .nahom-button),
+  .wrapper .body :is(#{$cards}) {
+    transition: none;
+
+    &:hover {
+      transform: none !important;
+    }
+  }
+}
+
+// A picture and a title share one cell; give the title room on phones.
+@media (max-width: 767.98px) {
+  .wrapper .body td:has(img) {
+    min-width: 15rem;
+  }
+}

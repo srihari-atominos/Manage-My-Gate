@@ -54,12 +54,7 @@ export const GlobalNetworkBanner = () => {
             <span className="ms-2 small opacity-75">(Until {network.maintenanceUntil})</span>
           ) : null}
         </div>
-        <CButton
-          color={color}
-          variant="outline"
-          size="sm"
-          onClick={() => window.location.reload()}
-        >
+        <CButton color={color} variant="outline" size="sm" onClick={() => window.location.reload()}>
           Retry
         </CButton>
       </CAlert>

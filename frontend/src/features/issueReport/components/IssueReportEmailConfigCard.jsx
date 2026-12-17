@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   CCard,
@@ -9,11 +10,15 @@ import {
   CButton,
   CAlert,
   CSpinner,
-  CRow,
-  CCol,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilEnvelopeClosed, cilSave, cilCheckCircle, cilWarning, cilSend } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilEnvelopeClosed,
+  cilSave,
+  cilCheckCircle,
+  cilWarning,
+  cilSend,
+} from '../../../components/common/coreIcons'
 import useIssueReports from '../hooks/useIssueReports.js'
 
 export const IssueReportEmailConfigCard = () => {
@@ -77,10 +82,12 @@ export const IssueReportEmailConfigCard = () => {
   }
 
   return (
-    <CCard className="shadow-sm border-0 mb-4 email-config-card">
-      <CCardHeader className="card-header py-3 bg-light d-flex align-items-center justify-content-between">
-        <div className="d-flex align-items-center">
-          <CIcon icon={cilEnvelopeClosed} className="me-2 text-primary" size="lg" />
+    <CCard className="issue-panel">
+      <CCardHeader className="issue-panel__head">
+        <div className="issue-mail__intro">
+          <span className="issue-mail__icon" aria-hidden="true">
+            <CIcon icon={cilEnvelopeClosed} />
+          </span>
           <div>
             <h5 className="mb-0 fw-semibold">
               {t('issueReport.emailConfigTitle', {
@@ -97,7 +104,7 @@ export const IssueReportEmailConfigCard = () => {
         </div>
       </CCardHeader>
 
-      <CCardBody className="p-4">
+      <CCardBody className="issue-panel__body">
         {/* Success Banner */}
         {emailConfig.successMessage && (
           <CAlert color="success" dismissible onClose={clearEmailStatus} className="mb-3">
@@ -130,63 +137,53 @@ export const IssueReportEmailConfigCard = () => {
         )}
 
         <CForm onSubmit={handleSubmit}>
-          <CRow className="align-items-center g-3">
-            <CCol md={6} lg={6}>
-              <CFormInput
-                type="email"
-                id="platformNotificationEmail"
-                placeholder={t('issueReport.emailPlaceholder', {
-                  defaultValue: 'e.g. admin@platform.com',
-                })}
-                value={inputEmail}
-                onChange={(e) => {
-                  setInputEmail(e.target.value)
-                  if (validationError) setValidationError('')
-                }}
-                disabled={emailConfig.loading || emailConfig.saving}
-                invalid={!!validationError}
-              />
-            </CCol>
-
-            <CCol md={3} lg={3}>
-              <CButton
-                type="button"
-                color="secondary"
-                variant="outline"
-                className="w-100"
-                onClick={handleTestEmail}
-                disabled={emailConfig.loading || emailConfig.saving || !inputEmail.trim()}
-              >
-                <CIcon icon={cilSend} className="me-2" />
-                {t('issueReport.testEmail', { defaultValue: 'Test SMTP' })}
-              </CButton>
-            </CCol>
-
-            <CCol md={3} lg={3}>
-              <CButton
-                type="submit"
-                color="primary"
-                className="w-100"
-                disabled={emailConfig.loading || emailConfig.saving}
-              >
-                {emailConfig.saving ? (
-                  <>
-                    <CSpinner size="sm" className="me-2" />
-                    {t('issueReport.savingEmail', { defaultValue: 'Saving...' })}
-                  </>
-                ) : (
-                  <>
-                    <CIcon icon={cilSave} className="me-2" />
-                    {t('issueReport.saveEmail', { defaultValue: 'Save' })}
-                  </>
-                )}
-              </CButton>
-            </CCol>
-          </CRow>
+          <div className="issue-mail__row">
+            <CFormInput
+              type="email"
+              id="platformNotificationEmail"
+              placeholder={t('issueReport.emailPlaceholder', {
+                defaultValue: 'e.g. admin@platform.com',
+              })}
+              value={inputEmail}
+              onChange={(e) => {
+                setInputEmail(e.target.value)
+                if (validationError) setValidationError('')
+              }}
+              disabled={emailConfig.loading || emailConfig.saving}
+              invalid={!!validationError}
+            />
+            <CButton
+              type="button"
+              color="secondary"
+              variant="outline"
+              onClick={handleTestEmail}
+              disabled={emailConfig.loading || emailConfig.saving || !inputEmail.trim()}
+            >
+              <CIcon icon={cilSend} className="me-2" />
+              {t('issueReport.testEmail', { defaultValue: 'Test SMTP' })}
+            </CButton>
+            <CButton
+              type="submit"
+              color="primary"
+              disabled={emailConfig.loading || emailConfig.saving}
+            >
+              {emailConfig.saving ? (
+                <>
+                  <CSpinner size="sm" className="me-2" />
+                  {t('issueReport.savingEmail', { defaultValue: 'Saving...' })}
+                </>
+              ) : (
+                <>
+                  <CIcon icon={cilSave} className="me-2" />
+                  {t('issueReport.saveEmail', { defaultValue: 'Save' })}
+                </>
+              )}
+            </CButton>
+          </div>
           <div className="mt-2 text-muted small">
             <em>
               Need to configure SMTP server settings to send emails? Visit the{' '}
-              <a href="#/admin/integration-hub">Integration Hub</a> to set up your mail provider.
+              <Link to="/integrations">Integration Hub</Link> to set up your mail provider.
             </em>
           </div>
         </CForm>

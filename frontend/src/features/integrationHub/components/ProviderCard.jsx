@@ -1,8 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
-import { CCard, CCardBody } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilChevronRight,
   cilCreditCard,
@@ -16,7 +15,7 @@ import {
   cilSettings,
   cilMicrophone,
   cilPuzzle,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 import '../styles/_integrationHub.scss'
 
 const PROVIDER_ICON_MAP = {
@@ -64,7 +63,7 @@ export const ProviderCard = ({ provider, onClick }) => {
       case 'gemini':
         return '#1a73e8'
       default:
-        return 'var(--cui-primary, #4f46e5)'
+        return 'var(--nahom-primary)'
     }
   }
 
@@ -79,44 +78,31 @@ export const ProviderCard = ({ provider, onClick }) => {
   }
 
   return (
-    <CCard className="provider-card h-100 shadow-sm border-0" onClick={() => onClick(provider)}>
-      <CCardBody className="d-flex align-items-center justify-content-between p-4">
-        <div className="d-flex align-items-center gap-3">
-          <div
-            className="provider-logo-container d-flex align-items-center justify-content-center"
-            style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '12px',
-              backgroundColor: `${getBrandColor(provider.id)}15`,
-              color: getBrandColor(provider.id),
-              fontWeight: 700,
-              fontSize: '1.25rem',
-            }}
-          >
-            <CIcon
-              icon={
-                PROVIDER_ICON_MAP[String(provider.id || '').toLowerCase()] ||
-                PROVIDER_ICON_MAP[String(provider.icon || '').toLowerCase()] ||
-                cilPuzzle
-              }
-              size="xl"
-            />
-          </div>
-          <div>
-            <h5 className="provider-name mb-1 fw-semibold">{provider.name}</h5>
-            <small className="text-muted">
-              {t(`integrationHub.providers.${provider.id}.description`, {
-                defaultValue: getDefaultDescription(provider),
-              })}
-            </small>
-          </div>
-        </div>
-        <div className="provider-card-arrow">
-          <CIcon icon={cilChevronRight} className="text-muted" size="lg" />
-        </div>
-      </CCardBody>
-    </CCard>
+    <button
+      type="button"
+      className="provider-tile"
+      style={{ '--brand': getBrandColor(provider.id) }}
+      onClick={() => onClick(provider)}
+    >
+      <span className="provider-tile__logo" aria-hidden="true">
+        <CIcon
+          icon={
+            PROVIDER_ICON_MAP[String(provider.id || '').toLowerCase()] ||
+            PROVIDER_ICON_MAP[String(provider.icon || '').toLowerCase()] ||
+            cilPuzzle
+          }
+        />
+      </span>
+      <span className="provider-tile__copy">
+        <span className="provider-tile__name">{provider.name}</span>
+        <span className="provider-tile__about">
+          {t(`integrationHub.providers.${provider.id}.description`, {
+            defaultValue: getDefaultDescription(provider),
+          })}
+        </span>
+      </span>
+      <CIcon icon={cilChevronRight} className="provider-tile__arrow" />
+    </button>
   )
 }
 

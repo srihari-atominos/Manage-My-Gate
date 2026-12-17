@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const MonthRenderer = memo(
   ({ currentDate, events = [], onDateSelect, selectedDate, onEventClick }) => {
@@ -131,18 +132,19 @@ const MonthRenderer = memo(
                         title={`${e.start || ''} ${e.title} (${e.subtitle || ''})`}
                       >
                         {isMaint ? (
-                          <i
+                          <Glyph
                             className="fa-solid fa-wrench me-1 text-warning"
                             style={{ fontSize: '9px' }}
-                          ></i>
+                          />
                         ) : (
                           <span className="rcv-event-chip-time">{e.start}</span>
                         )}
                         <span className="rcv-event-chip-title">{e.amenityName || e.title}</span>
                         {!isMaint && e.paymentStatus === 'PAID' && (
-                          <span className="text-success ms-1 fw-bold" style={{ fontSize: '9px' }}>
-
-                          </span>
+                          <span
+                            className="text-success ms-1 fw-bold"
+                            style={{ fontSize: '9px' }}
+                          ></span>
                         )}
                         {!isMaint && e.paymentStatus === 'PARTIALLY_PAID' && (
                           <span className="text-warning ms-1 fw-bold" style={{ fontSize: '9px' }}>
@@ -192,29 +194,29 @@ const MonthRenderer = memo(
           z-index: 5;
         }
         .rcv-event-chip--confirmed {
-          background: #ECFCCB;
-          border-color: #84CC16;
-          color: #3F6212;
+          background: var(--nahom-success-light);
+          border-color: var(--nahom-success);
+          color: var(--nahom-success);
         }
         .rcv-event-chip--checked_in, .rcv-event-chip--entered {
-          background: #DBEAFE;
-          border-color: #3B82F6;
-          color: #1E3A8A;
+          background: var(--nahom-navy-tint);
+          border-color: var(--nahom-primary);
+          color: var(--nahom-navy-ink);
         }
         .rcv-event-chip--completed {
-          background: #F3F4F6;
-          border-color: #9CA3AF;
-          color: #374151;
+          background: var(--nahom-surface-muted);
+          border-color: var(--nahom-text-muted);
+          color: var(--nahom-text);
         }
         .rcv-event-chip--cancelled {
-          background: #FEE2E2;
-          border-color: #EF4444;
-          color: #991B1B;
+          background: var(--nahom-error-light);
+          border-color: var(--nahom-error);
+          color: var(--nahom-error);
         }
         .rcv-event-chip--maintenance {
-          background: #FEF3C7;
-          border-color: #F59E0B;
-          color: #92400E;
+          background: var(--nahom-warning-light);
+          border-color: var(--nahom-warning);
+          color: var(--nahom-warning);
         }
         .rcv-event-chip-time {
           font-weight: 700;

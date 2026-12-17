@@ -59,12 +59,12 @@ export const useWalkInListener = () => {
             },
             React.createElement(
               'div',
-              { style: { fontWeight: '700', color: 'var(--primary, #0084FF)' } },
+              { style: { fontWeight: '700', color: 'var(--nahom-primary)' } },
               'Gate Entry Request',
             ),
             React.createElement(
               'div',
-              { style: { fontSize: '13px', color: 'var(--text-main, #0F172A)' } },
+              { style: { fontSize: '13px', color: 'var(--nahom-text)' } },
               React.createElement('strong', null, visitorName),
               ' is waiting at the gate. Click to Approve/Deny.',
             ),

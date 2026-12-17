@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import Glyph from '../../../components/common/Glyph'
 
 const money = (val) =>
   new Intl.NumberFormat('en-IN', {
@@ -15,9 +16,7 @@ const money = (val) =>
  * eliminating unnecessary individual cards while maintaining accurate calculations.
  */
 const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulator }) => {
-  const remainingBalance = Number(
-    runway?.remainingBalance ?? overview?.netSurplusOrDeficit ?? 0,
-  )
+  const remainingBalance = Number(runway?.remainingBalance ?? overview?.netSurplusOrDeficit ?? 0)
   const isDeficit = remainingBalance < 0
   const monthlyExpenses = Number(
     runway?.averageMonthlyExpenses ||
@@ -34,7 +33,7 @@ const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulato
     if (isSelfSustaining) {
       return (
         <span className="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill small">
-          <i className="fa-solid fa-arrow-trend-up me-1" />
+          <Glyph className="fa-solid fa-arrow-trend-up me-1" />
           Self-Sustaining
         </span>
       )
@@ -42,7 +41,7 @@ const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulato
     if (health === 'HEALTHY') {
       return (
         <span className="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill small">
-          <i className="fa-solid fa-shield-halved me-1" />
+          <Glyph className="fa-solid fa-shield-halved me-1" />
           Healthy (≥ 6m)
         </span>
       )
@@ -50,14 +49,14 @@ const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulato
     if (health === 'CAUTION') {
       return (
         <span className="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1 rounded-pill small">
-          <i className="fa-solid fa-triangle-exclamation me-1" />
+          <Glyph className="fa-solid fa-triangle-exclamation me-1" />
           Caution (3–6m)
         </span>
       )
     }
     return (
       <span className="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill small">
-        <i className="fa-solid fa-circle-exclamation me-1" />
+        <Glyph className="fa-solid fa-circle-exclamation me-1" />
         Critical (&lt; 3m)
       </span>
     )
@@ -69,7 +68,9 @@ const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulato
         {/* ── Left: Net Balance with 3D Icon ── */}
         <div className="col-12 col-md-5 d-flex align-items-center gap-3">
           <div className="net-balance-3d-icon shrink-0">
-            <i className={`fa-solid ${isDeficit ? 'fa-arrow-trend-down text-danger' : 'fa-wallet text-primary'} fs-4`} />
+            <Glyph
+              className={`fa-solid ${isDeficit ? 'fa-arrow-trend-down text-danger' : 'fa-wallet text-primary'} fs-4`}
+            />
           </div>
           <div className="flex-grow-1 min-w-0">
             <div className="d-flex align-items-center gap-2">
@@ -84,11 +85,14 @@ const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulato
                 {isDeficit ? 'Deficit' : 'Surplus'}
               </span>
             </div>
-            <div className={`fs-3 fw-extrabold tracking-tight mt-0.5 ${isDeficit ? 'text-danger' : 'text-dark'}`}>
+            <div
+              className={`fs-3 fw-extrabold tracking-tight mt-0.5 ${isDeficit ? 'text-danger' : 'text-dark'}`}
+            >
               {money(remainingBalance)}
             </div>
-            <div className="small text-muted text-truncate">
-              Collections: {money(overview?.netCollectionsAfterRefunds || 0)} &bull; Expenses: {money(monthlyExpenses)}
+            <div className="small text-muted">
+              Collections: {money(overview?.netCollectionsAfterRefunds || 0)} &bull; Expenses:{' '}
+              {money(monthlyExpenses)}
             </div>
           </div>
         </div>
@@ -97,7 +101,7 @@ const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulato
         <div className="col-12 col-md-4 border-start-md ps-md-4">
           <div className="d-flex align-items-center justify-content-between mb-1">
             <span className="small text-muted fw-semibold text-uppercase">
-              <i className="fa-solid fa-scale-balanced text-primary me-1" />
+              <Glyph className="fa-solid fa-scale-balanced text-primary me-1" />
               Months to Balance
             </span>
             {getHealthBadge()}
@@ -107,8 +111,8 @@ const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulato
               {isSelfSustaining
                 ? 'Indefinite'
                 : runwayMonths !== null && runwayMonths !== undefined
-                ? `${runwayMonths} Months`
-                : '—'}
+                  ? `${runwayMonths} Months`
+                  : '—'}
             </span>
             <span className="small text-muted">
               {netMonthlyBurn > 0
@@ -126,12 +130,8 @@ const FinanceRunwayCard = memo(({ runway = null, overview = null, onOpenSimulato
         {/* ── Right: 3D Simulator Action CTA ── */}
         <div className="col-12 col-md-3 text-md-end">
           {onOpenSimulator && (
-            <button
-              type="button"
-              className="btn btn-simulate-3d px-3 py-2 d-inline-flex align-items-center justify-content-center w-100 w-md-auto"
-              onClick={onOpenSimulator}
-            >
-              <i className="fa-solid fa-calculator me-2" />
+            <button type="button" className="btn btn-primary" onClick={onOpenSimulator}>
+              <Glyph className="fa-solid fa-calculator me-2" />
               Simulate Runway
             </button>
           )}

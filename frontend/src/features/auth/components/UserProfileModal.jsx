@@ -38,10 +38,7 @@ const UserProfileModal = ({ visible, onClose }) => {
 
   const activeOrgId = activeOrganizationId || currentUser?.orgId
   const activeOrgName =
-    organizationName ||
-    currentUser?.organizationName ||
-    currentUser?.orgName ||
-    'Active Community'
+    organizationName || currentUser?.organizationName || currentUser?.orgName || 'Active Community'
   const currentActiveRole = activeRole || currentUser?.role || 'User'
   const activeAssignment =
     useSelector((state) => state.workspace.activeAssignment) ||
@@ -243,7 +240,7 @@ const UserProfileModal = ({ visible, onClose }) => {
               <div className="mb-2">
                 <div
                   className="text-uppercase text-secondary fw-semibold"
-                  style={{ fontSize: '0.72rem', letterSpacing: '0.5px' }}
+                  style={{ fontSize: '0.72rem', letterSpacing: 0 }}
                 >
                   Current Community
                 </div>
@@ -273,7 +270,7 @@ const UserProfileModal = ({ visible, onClose }) => {
               <div className="mb-2">
                 <div
                   className="text-uppercase text-secondary fw-semibold"
-                  style={{ fontSize: '0.72rem', letterSpacing: '0.5px' }}
+                  style={{ fontSize: '0.72rem', letterSpacing: 0 }}
                 >
                   Current Role
                 </div>
@@ -282,7 +279,7 @@ const UserProfileModal = ({ visible, onClose }) => {
                     viewBox="0 0 24 24"
                     width="16"
                     height="16"
-                    stroke="#059669"
+                    stroke="var(--nahom-success)"
                     strokeWidth="2"
                     fill="none"
                     strokeLinecap="round"
@@ -298,7 +295,7 @@ const UserProfileModal = ({ visible, onClose }) => {
               <div className="mb-3">
                 <div
                   className="text-uppercase text-secondary fw-semibold"
-                  style={{ fontSize: '0.72rem', letterSpacing: '0.5px' }}
+                  style={{ fontSize: '0.72rem', letterSpacing: 0 }}
                 >
                   Current Assignment
                 </div>
@@ -307,7 +304,7 @@ const UserProfileModal = ({ visible, onClose }) => {
                     viewBox="0 0 24 24"
                     width="16"
                     height="16"
-                    stroke="#0ea5e9"
+                    stroke="var(--nahom-primary)"
                     strokeWidth="2"
                     fill="none"
                     strokeLinecap="round"
@@ -676,14 +673,14 @@ const UserProfileModal = ({ visible, onClose }) => {
                   inputStyle={{
                     width: '100%',
                     height: '38px', // Match CFormInput height
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--nahom-border)',
                     borderRadius: '0.375rem',
                     fontSize: '14px',
                   }}
                   buttonStyle={{
-                    border: '1px solid #d1d5db',
+                    border: '1px solid var(--nahom-border)',
                     borderRadius: '0.375rem 0 0 0.375rem',
-                    backgroundColor: '#f3f4f6',
+                    backgroundColor: 'var(--nahom-surface-muted)',
                   }}
                   disabled={loading}
                 />

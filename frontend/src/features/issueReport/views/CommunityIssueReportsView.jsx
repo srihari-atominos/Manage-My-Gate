@@ -12,8 +12,8 @@ import {
   CButton,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilReload } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilReload } from '../../../components/common/coreIcons'
 
 import ComplaintTopNav from '../../complaints/components/ComplaintTopNav.jsx'
 import useIssueReports from '../hooks/useIssueReports.js'
@@ -91,8 +91,8 @@ export const CommunityIssueReportsView = () => {
       <CContainer fluid>
         <CRow>
           <CCol xs={12}>
-            <CCard className="shadow-sm border-0 mb-4">
-              <CCardHeader className="card-header d-flex flex-wrap align-items-center justify-content-between py-3">
+            <CCard className="issue-panel">
+              <CCardHeader className="issue-panel__head">
                 <div>
                   <div className="d-flex align-items-center gap-2 mb-1">
                     <h3 className="mb-0">
@@ -109,7 +109,7 @@ export const CommunityIssueReportsView = () => {
                   </p>
                 </div>
 
-                <div className="mt-2 mt-sm-0">
+                <div>
                   <CButton
                     color="primary"
                     variant="outline"
@@ -118,13 +118,13 @@ export const CommunityIssueReportsView = () => {
                     disabled={loading}
                     title={t('common.refresh', { defaultValue: 'Refresh' })}
                   >
-                    <CIcon icon={cilReload} className="me-1" />
+                    <CIcon icon={cilReload} className={loading ? 'glyph--spin' : ''} />
                     {t('common.refresh', { defaultValue: 'Refresh' })}
                   </CButton>
                 </div>
               </CCardHeader>
 
-              <CCardBody className="p-4">
+              <CCardBody className="issue-panel__body">
                 {/* Global Error Banner */}
                 {error && (
                   <CAlert color="danger" dismissible onClose={clearErrors} className="mb-4">

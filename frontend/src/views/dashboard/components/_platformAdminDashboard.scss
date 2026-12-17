@@ -4,8 +4,8 @@
   --pad-text: var(--nahom-text, #1e2a4a);
   --pad-muted: var(--nahom-text-muted, #5b6680);
   --pad-radius: var(--nahom-radius-md, 0.875rem);
-  --pad-shadow: var(--nahom-shadow-sm, 0 1px 2px rgba(23, 32, 51, 0.06));
-  --pad-shadow-hover: var(--nahom-shadow-md, 0 12px 28px rgba(23, 32, 51, 0.1));
+  --pad-shadow: var(--nahom-shadow-sm, 0 1px 2px rgba(16, 29, 53, 0.06));
+  --pad-shadow-hover: var(--nahom-shadow-md, 0 12px 28px rgba(16, 29, 53, 0.1));
 
   color: var(--pad-text);
 
@@ -86,7 +86,7 @@
     flex-direction: column;
     align-items: stretch;
     width: 100%;
-    padding: 1.25rem;
+    padding: 1rem;
     overflow: hidden;
     border: 1px solid var(--pad-border);
     border-radius: var(--pad-radius);
@@ -187,14 +187,14 @@
       color: var(--pad-muted);
       font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0;
+      text-transform: none;
     }
 
     &__value {
       margin-top: 0.25rem;
       color: var(--pad-text);
-      font-size: 2rem;
+      font-size: 1.625rem;
       font-weight: 700;
       line-height: 1.1;
       letter-spacing: -0.03em;
@@ -258,10 +258,10 @@
   .pad-pipeline {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1.125rem;
     flex-wrap: wrap;
-    margin-bottom: 2rem;
-    padding: 0.875rem 1.25rem;
+    margin-bottom: 1.25rem;
+    padding: 0.875rem 1rem;
     border: 1px solid var(--pad-border);
     border-radius: var(--pad-radius);
     background: var(--nahom-surface-muted, #f5f6fa);
@@ -285,14 +285,14 @@
       display: flex;
       flex: 1;
       flex-wrap: wrap;
-      gap: 0.5rem 1.75rem;
+      gap: 0.5rem 1.25rem;
     }
 
     &__item {
       display: inline-flex;
       align-items: baseline;
       gap: 0.4rem;
-      padding-left: 1.75rem;
+      padding-left: 1.25rem;
       border-left: 1px solid var(--pad-border);
 
       &:first-child {
@@ -314,32 +314,9 @@
     }
   }
 
-  .pad-link-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--nahom-primary, #c2410c);
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-
-    svg {
-      width: 0.9rem;
-      height: 0.9rem;
-      transition: transform 150ms ease;
-    }
-
-    &:hover svg {
-      transform: translateX(3px);
-    }
-  }
-
   // ---------- Sections ----------
   .pad-section {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
 
     &__header {
       display: flex;
@@ -364,106 +341,8 @@
     }
   }
 
-  // ---------- Tool cards ----------
-  .pad-tools-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
-    gap: 1rem;
-  }
-
-  .pad-tool {
-    display: flex;
-    align-items: center;
-    gap: 0.875rem;
-    width: 100%;
-    padding: 1rem 1.125rem;
-    border: 1px solid var(--pad-border);
-    border-radius: var(--pad-radius);
-    background: var(--pad-card-bg);
-    box-shadow: var(--pad-shadow);
-    color: var(--pad-text);
-    text-align: left;
-    cursor: pointer;
-    transition:
-      transform 160ms ease,
-      box-shadow 160ms ease,
-      border-color 160ms ease;
-
-    &__icon {
-      display: inline-flex;
-      flex-shrink: 0;
-      align-items: center;
-      justify-content: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      border-radius: 0.75rem;
-      background: rgba(var(--nahom-accent-rgb, 30, 42, 74), 0.07);
-      color: var(--nahom-accent, #1e2a4a);
-      transition:
-        background-color 160ms ease,
-        color 160ms ease;
-
-      svg {
-        width: 1.25rem;
-        height: 1.25rem;
-      }
-    }
-
-    &__body {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    &__title {
-      color: var(--pad-text);
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    &__desc {
-      margin-top: 0.15rem;
-      color: var(--pad-muted);
-      font-size: 0.78rem;
-      line-height: 1.45;
-    }
-
-    &__arrow {
-      flex-shrink: 0;
-      width: 1rem;
-      height: 1rem;
-      color: var(--pad-muted);
-      transition:
-        transform 160ms ease,
-        color 160ms ease;
-    }
-
-    &:hover {
-      transform: translateY(-2px);
-      border-color: rgba(var(--nahom-primary-rgb, 194, 65, 12), 0.35);
-      box-shadow: var(--pad-shadow-hover);
-
-      .pad-tool__icon {
-        background: var(--nahom-primary, #c2410c);
-        color: var(--nahom-on-primary, #ffffff);
-      }
-
-      .pad-tool__arrow {
-        color: var(--nahom-primary, #c2410c);
-        transform: translateX(3px);
-      }
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--nahom-focus, #1e2a4a);
-      outline-offset: 2px;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .pad-kpi,
-    .pad-tool,
     .pad-skeleton {
       transition: none;
       animation: none;

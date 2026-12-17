@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useComplaints } from '../hooks/useComplaints'
 import * as XLSX from 'xlsx'
@@ -7,6 +9,8 @@ import ComplaintTopNav from '../components/ComplaintTopNav'
 import ComplaintDetails from './ComplaintDetails'
 import '../styles/_complaints.scss'
 import toast from 'react-hot-toast'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 const MyComplaints = () => {
   const navigate = useNavigate()
@@ -78,8 +82,15 @@ const MyComplaints = () => {
     }
   }
 
+  const { t } = useTranslation()
+
   return (
-    <div className="complaints-module-wrapper complaints-os-theme">
+    <motion.div
+      className="complaints-module-wrapper complaints-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <ComplaintTopNav />
       <div className="view-container">
         <div className="view active" id="my-complaints">
@@ -91,7 +102,7 @@ const MyComplaints = () => {
             </div>
             <div className="actions-group d-flex align-items-center gap-2 flex-wrap">
               <button className="btn btn-primary" onClick={handleExport}>
-                <i className="fa-solid fa-file-export"></i>
+                <Glyph className="fa-solid fa-file-export" />
                 Export
               </button>
             </div>
@@ -99,7 +110,10 @@ const MyComplaints = () => {
 
           <div className="filter-row mb-4">
             <div className="search-bar">
-              <i className="fa-solid fa-magnifying-glass" style={{ color: 'var(--ink-faint)' }}></i>
+              <Glyph
+                className="fa-solid fa-magnifying-glass"
+                style={{ color: 'var(--ink-faint)' }}
+              />
               <input
                 type="text"
                 placeholder="Search by Ticket ID or Subject..."
@@ -193,8 +207,8 @@ const MyComplaints = () => {
                                 <button
                                   className="small btn btn-ghost btn-sm"
                                   style={{
-                                    color: '#DC2626',
-                                    borderColor: '#fecaca',
+                                    color: 'var(--nahom-error)',
+                                    borderColor: 'var(--nahom-error-line)',
                                     padding: '4px 10px',
                                     whiteSpace: 'nowrap',
                                   }}
@@ -327,13 +341,13 @@ const MyComplaints = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: 'rgba(15, 23, 42, 0.6)',
+            backgroundColor: 'rgba(16, 29, 53, 0.6)',
             position: 'fixed',
             top: 0,
             left: 0,
             right: 0,
             bottom: 0,
-            padding: '20px',
+            padding: '14px',
           }}
         >
           <div
@@ -353,7 +367,7 @@ const MyComplaints = () => {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                padding: '20px 24px',
+                padding: '14px 16px',
                 borderBottom: '1px solid var(--border)',
                 background: 'var(--bg)',
               }}
@@ -361,45 +375,37 @@ const MyComplaints = () => {
               <h4 style={{ margin: 0, color: 'var(--ink)' }} className="fw-semibold fs-5">
                 Provide Feedback
               </h4>
-              <button
-                onClick={() => setFeedbackModalId(null)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: '18px',
-                  color: '#64748b',
-                }}
-              >
-                <i className="fa-solid fa-xmark"></i>
-              </button>
+              <CloseButton onClick={() => setFeedbackModalId(null)} />
             </div>
-            <div className="modal-body" style={{ padding: '24px' }}>
+            <div className="modal-body" style={{ padding: '16px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div
                   style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                 >
-                  <span style={{ color: '#334155' }} className="fw-medium">
+                  <span style={{ color: 'var(--nahom-text)' }} className="fw-medium">
                     Overall Rating
                   </span>
                   <div style={{ display: 'flex', gap: '4px' }}>
                     {[1, 2, 3, 4, 5].map((star) => (
-                      <i
+                      <Glyph
                         key={star}
                         className="fs-4 fa-solid fa-star"
                         style={{
-                          color: star <= feedbackForm.rating ? '#f59e0b' : '#cbd5e1',
+                          color:
+                            star <= feedbackForm.rating
+                              ? 'var(--nahom-warning)'
+                              : 'var(--nahom-border-strong)',
                           cursor: 'pointer',
                         }}
                         onClick={() => setFeedbackForm({ ...feedbackForm, rating: star })}
-                      ></i>
+                      />
                     ))}
                   </div>
                 </div>
 
                 <div style={{ marginTop: '12px' }}>
                   <label
-                    style={{ display: 'block', color: '#334155', marginBottom: '8px' }}
+                    style={{ display: 'block', color: 'var(--nahom-text)', marginBottom: '8px' }}
                     className="fw-semibold small"
                   >
                     Additional Remarks
@@ -414,7 +420,7 @@ const MyComplaints = () => {
                       width: '100%',
                       padding: '12px',
                       borderRadius: '8px',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--nahom-border)',
                       fontSize: '14px',
                       outline: 'none',
                       resize: 'vertical',
@@ -426,7 +432,7 @@ const MyComplaints = () => {
             <div
               className="modal-footer"
               style={{
-                padding: '16px 24px',
+                padding: '16px 16px',
                 borderTop: '1px solid var(--border)',
                 background: 'var(--bg)',
                 display: 'flex',
@@ -452,7 +458,7 @@ const MyComplaints = () => {
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   )
 }
 

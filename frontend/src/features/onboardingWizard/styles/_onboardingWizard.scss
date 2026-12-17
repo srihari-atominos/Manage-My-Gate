@@ -1,14 +1,14 @@
 .onboarding-wizard-container {
   width: 100%;
-  padding-block: 1.5rem;
-  padding-inline: 1.5rem;
+  padding-block: 1.125rem;
+  padding-inline: 1.125rem;
 
   .wizard-header {
-    margin-block-end: 2rem;
+    margin-block-end: 1.25rem;
     text-align: start;
 
     .wizard-title {
-      font-size: 1.75rem;
+      font-size: 1.375rem;
       font-weight: 700;
       color: var(--cui-body-color, #2c384e);
       margin-block-end: 0.5rem;
@@ -25,9 +25,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-block-end: 2rem;
+    margin-block-end: 1.25rem;
     padding-block: 1rem;
-    padding-inline: 1.5rem;
+    padding-inline: 1.125rem;
     background-color: var(--cui-card-bg, #ffffff);
     border-radius: 0.5rem;
     border: 1px solid var(--cui-border-color, #d8dbc7);
@@ -57,7 +57,13 @@
         font-size: 0.9rem;
         background-color: var(--cui-secondary-bg, #e9ecef);
         color: var(--cui-secondary-color, #6c757d);
-        transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out, opacity 0.2s ease-in-out, width 0.2s ease-in-out, height 0.2s ease-in-out, max-height 0.2s ease-in-out;
+        transition:
+          color 0.2s ease-in-out,
+          background-color 0.2s ease-in-out,
+          border-color 0.2s ease-in-out,
+          box-shadow 0.2s ease-in-out,
+          transform 0.2s ease-in-out,
+          opacity 0.2s ease-in-out;
       }
 
       .step-label {
@@ -100,8 +106,8 @@
     background-color: var(--cui-card-bg, #ffffff);
     border-radius: 0.5rem;
     border: 1px solid var(--cui-border-color, #d8dbc7);
-    padding-block: 2.5rem;
-    padding-inline: 2rem;
+    padding-block: 1.5rem;
+    padding-inline: 1.25rem;
     text-align: center;
   }
 
@@ -109,10 +115,12 @@
     border: 2px dashed var(--cui-border-color, #b1b7c1);
     border-radius: 0.75rem;
     padding-block: 3.5rem;
-    padding-inline: 2rem;
+    padding-inline: 1.25rem;
     background-color: var(--cui-tertiary-bg, #f8f9fa);
     cursor: pointer;
-    transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+    transition:
+      border-color 0.2s ease-in-out,
+      background-color 0.2s ease-in-out;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -125,7 +133,7 @@
     }
 
     .dropzone-icon {
-      font-size: 3rem;
+      font-size: 1.875rem;
       color: var(--cui-primary, #321fdb);
       margin-block-end: 1rem;
     }
@@ -139,7 +147,7 @@
     .dropzone-hint {
       font-size: 0.875rem;
       color: var(--cui-secondary-color, #6c757d);
-      margin-block-end: 1.5rem;
+      margin-block-end: 1.125rem;
     }
   }
 
@@ -148,18 +156,18 @@
     background-color: var(--cui-card-bg, #ffffff);
     border-radius: 0.5rem;
     border: 1px solid var(--cui-border-color, #d8dbc7);
-    padding-block: 1.5rem;
-    padding-inline: 1.5rem;
+    padding-block: 1.125rem;
+    padding-inline: 1.125rem;
 
     .summary-stats-banner {
       display: flex;
-      gap: 1.5rem;
-      margin-block-end: 1.5rem;
+      gap: 1.125rem;
+      margin-block-end: 1.125rem;
 
       .stat-box {
         flex: 1;
         padding-block: 1rem;
-        padding-inline: 1.25rem;
+        padding-inline: 1rem;
         border-radius: 0.5rem;
         background-color: var(--cui-tertiary-bg, #f8f9fa);
         border: 1px solid var(--cui-border-color, #d8dbc7);
@@ -199,7 +207,7 @@
     }
 
     .error-table-container {
-      margin-block-end: 1.5rem;
+      margin-block-end: 1.125rem;
       border-radius: 0.5rem;
       overflow: hidden;
       border: 1px solid var(--cui-border-color, #d8dbc7);
@@ -217,21 +225,21 @@
     background-color: var(--cui-card-bg, #ffffff);
     border-radius: 0.5rem;
     border: 1px solid var(--cui-border-color, #d8dbc7);
-    padding-block: 1.5rem;
-    padding-inline: 1.5rem;
+    padding-block: 1.125rem;
+    padding-inline: 1.125rem;
 
     .preview-actions-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-block-end: 1.25rem;
+      margin-block-end: 1rem;
     }
 
     .preview-table-container {
       border-radius: 0.5rem;
       overflow-x: auto;
       border: 1px solid var(--cui-border-color, #d8dbc7);
-      margin-block-end: 1.25rem;
+      margin-block-end: 1rem;
     }
 
     .pagination-bar {
@@ -248,17 +256,17 @@
     border-radius: 0.5rem;
     border: 1px solid var(--cui-border-color, #d8dbc7);
     padding-block: 3.5rem;
-    padding-inline: 2rem;
+    padding-inline: 1.25rem;
     text-align: center;
 
     .success-icon {
-      font-size: 4rem;
+      font-size: 1.875rem;
       color: var(--cui-success, #2eb85c);
       margin-block-end: 1rem;
     }
 
     .success-title {
-      font-size: 1.75rem;
+      font-size: 1.375rem;
       font-weight: 700;
       margin-block-end: 0.5rem;
     }
@@ -266,7 +274,7 @@
     .success-message {
       font-size: 1rem;
       color: var(--cui-secondary-color, #6c757d);
-      margin-block-end: 2rem;
+      margin-block-end: 1.25rem;
     }
   }
 }

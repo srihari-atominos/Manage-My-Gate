@@ -96,9 +96,9 @@ const InvoiceLedgerView = () => {
                       rel="noopener noreferrer"
                       className="btn small"
                       style={{
-                        border: '1px solid #ced4da',
+                        border: '1px solid var(--nahom-border)',
                         textDecoration: 'none',
-                        color: '#495057',
+                        color: 'var(--nahom-text)',
                       }}
                     >
                       View Payment Link

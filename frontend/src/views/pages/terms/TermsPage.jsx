@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import BrandName from '../../../components/common/BrandName'
 import { Link } from 'react-router-dom'
 import {
   CContainer,
@@ -16,8 +17,8 @@ import {
   CTableDataCell,
   CAlert,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilFile, cilArrowLeft, cilShieldAlt, cilList } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilFile, cilArrowLeft, cilShieldAlt, cilList } from '../../../components/common/coreIcons'
 
 /**
  * Terms & Conditions Page Component for Nahom / Nahom
@@ -56,7 +57,7 @@ const TermsPage = () => {
         <CContainer className="d-flex justify-content-between align-items-center">
           <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
             <CIcon icon={cilShieldAlt} size="xl" className="text-primary" />
-            <span className="fw-bold fs-5 text-body">Nahom</span>
+            <BrandName className="fs-5 text-body" />
           </Link>
           <div className="d-flex align-items-center gap-2">
             <Link to="/login">
@@ -83,7 +84,7 @@ const TermsPage = () => {
                         Legal Agreement &amp; Terms of Service
                       </span>
                     </div>
-                    <h1 className="fw-extrabold display-6 mb-2">Terms &amp; Conditions</h1>
+                    <h1 className="legal-title mb-2">Terms &amp; Conditions</h1>
                     <p className="text-body-secondary mb-3">
                       Application: <strong>Nahom</strong> &bull; Platform: <strong>Nahom</strong>
                     </p>
@@ -1104,12 +1105,12 @@ const TermsPage = () => {
                     <h2 className="h4 fw-bold text-body mb-3">24. Disclaimer of Warranties</h2>
                     <div className="p-4 bg-body-secondary rounded-3 border">
                       <p className="mb-0 small text-body">
-                        TO THE FULLEST EXTENT PERMISSIBLE UNDER APPLICABLE LAW, THE NAHOM
-                        PLATFORM IS PROVIDED &quot;AS IS&quot; AND &quot;AS
-                        AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED.
-                        ATOMINOS CONSULTING PRIVATE LIMITED DISCLAIMS ALL WARRANTIES, INCLUDING
-                        IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
-                        TITLE, AND NON-INFRINGEMENT.
+                        TO THE FULLEST EXTENT PERMISSIBLE UNDER APPLICABLE LAW, THE NAHOM PLATFORM
+                        IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; WITHOUT
+                        WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. ATOMINOS CONSULTING
+                        PRIVATE LIMITED DISCLAIMS ALL WARRANTIES, INCLUDING IMPLIED WARRANTIES OF
+                        MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND
+                        NON-INFRINGEMENT.
                       </p>
                     </div>
                   </section>

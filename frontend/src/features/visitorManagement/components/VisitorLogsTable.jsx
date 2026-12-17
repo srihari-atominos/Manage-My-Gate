@@ -2,29 +2,30 @@ import React, { useState } from 'react'
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import toast from 'react-hot-toast'
+import Glyph from '../../../components/common/Glyph'
 
 const getDestinationString = (log) => {
-  const v = log?.villa;
+  const v = log?.villa
   if (typeof v === 'object' && v !== null) {
-    const unit = v.unitNumber || v.villaNumber || '';
-    const block = v.blockOrBuilding || v.block || '';
-    if (unit && block) return `${unit} (${block})`;
-    if (unit) return unit;
-    if (block) return block;
+    const unit = v.unitNumber || v.villaNumber || ''
+    const block = v.blockOrBuilding || v.block || ''
+    if (unit && block) return `${unit} (${block})`
+    if (unit) return unit
+    if (block) return block
   } else if (typeof v === 'string' && v.trim()) {
-    return v;
+    return v
   }
-  const passVilla = log?.passId?.villaId;
+  const passVilla = log?.passId?.villaId
   if (typeof passVilla === 'object' && passVilla !== null) {
-    const unit = passVilla.unitNumber || passVilla.villaNumber || '';
-    const block = passVilla.blockOrBuilding || passVilla.block || '';
-    if (unit && block) return `${unit} (${block})`;
-    if (unit) return unit;
+    const unit = passVilla.unitNumber || passVilla.villaNumber || ''
+    const block = passVilla.blockOrBuilding || passVilla.block || ''
+    if (unit && block) return `${unit} (${block})`
+    if (unit) return unit
   } else if (typeof passVilla === 'string' && passVilla.trim()) {
-    return passVilla;
+    return passVilla
   }
-  return 'Villa Gate';
-};
+  return 'Villa Gate'
+}
 
 export const VisitorLogsTable = ({ logs = [] }) => {
   const [searchQuery, setSearchQuery] = useState('')
@@ -108,7 +109,7 @@ export const VisitorLogsTable = ({ logs = [] }) => {
       <div className="flex-grow-1">
         <div className="logs-toolbar">
           <h3 style={{ fontSize: '18px' }}>
-            <i className="fa-solid fa-list-check card-title-icon"></i> Visitor Logs Database
+            <Glyph className="fa-solid fa-list-check card-title-icon" /> Visitor Logs Database
           </h3>
 
           <div className="logs-filters-group">
@@ -129,7 +130,7 @@ export const VisitorLogsTable = ({ logs = [] }) => {
               className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
               onClick={handleExportCSV}
             >
-              <i className="fa-solid fa-file-csv"></i> Export CSV
+              <Glyph className="fa-solid fa-file-csv" /> Export CSV
             </button>
 
             {/* Type Selector */}
@@ -167,7 +168,7 @@ export const VisitorLogsTable = ({ logs = [] }) => {
 
         {currentLogs.length === 0 ? (
           <div className="empty-state-container" style={{ minHeight: '220px' }}>
-            <i className="fa-solid fa-folder-open empty-state-icon-history"></i>
+            <Glyph className="fa-solid fa-folder-open empty-state-icon-history" />
             <span className="empty-state-text-sub">No entry logs found matching filters.</span>
           </div>
         ) : (
@@ -264,14 +265,14 @@ export const VisitorLogsTable = ({ logs = [] }) => {
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((prev) => prev - 1)}
             >
-              <i className="fa-solid fa-chevron-left me-1"></i> Previous
+              <Glyph className="fa-solid fa-chevron-left me-1" /> Previous
             </button>
             <button
               className="btn btn-secondary"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((prev) => prev + 1)}
             >
-              Next <i className="fa-solid fa-chevron-right ms-1"></i>
+              Next <Glyph className="fa-solid fa-chevron-right ms-1" />
             </button>
           </div>
         </div>

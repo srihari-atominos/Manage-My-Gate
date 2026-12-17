@@ -1,6 +1,7 @@
 import React from 'react'
-import CIcon from '@coreui/icons-react'
-import { cilQrCode } from '@coreui/icons'
+import FeatureTabs from '../../../components/common/FeatureTabs'
+import CIcon from '../../../components/common/CIcon'
+import { cilQrCode } from '../../../components/common/coreIcons'
 import useSecurityScanner from '../hooks/useSecurityScanner.js'
 import ScannerCamera from '../components/scanner/ScannerCamera.jsx'
 import ScannerFallback from '../components/scanner/ScannerFallback.jsx'
@@ -8,6 +9,7 @@ import ScanResultCard from '../components/scanner/ScanResultCard.jsx'
 import { ScannerLoading } from '../components/scanner/ScannerStates.jsx'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import '../styles/_amenities.scss'
+import Glyph from '../../../components/common/Glyph'
 
 const SecurityScannerView = () => {
   const {
@@ -32,29 +34,34 @@ const SecurityScannerView = () => {
             <h1 style={{ margin: 0 }} className="fs-1">
               Security Scanner
             </h1>
-            <p className="text-muted mt-1 mb-0">Validate resident bookings for amenity access & exit</p>
+            <p className="text-muted mt-1 mb-0">
+              Validate resident bookings for amenity access & exit
+            </p>
           </div>
           {/* Scanner Mode Selector - Visitor Management Pattern */}
-          <div className="d-flex align-items-center bg-body-secondary p-1 rounded-pill border">
-            <button
-              className={`btn btn-sm rounded-pill px-3 fw-semibold ${scannerMode === 'auto' ? 'btn-primary text-white shadow-sm' : 'text-muted'}`}
-              onClick={() => setScannerMode('auto')}
-            >
-              <i className="fa-solid fa-arrows-rotate me-1"></i> Auto Detect (Entry / Exit)
-            </button>
-            <button
-              className={`btn btn-sm rounded-pill px-3 fw-semibold ${scannerMode === 'entry' ? 'btn-success text-white shadow-sm' : 'text-muted'}`}
-              onClick={() => setScannerMode('entry')}
-            >
-              <i className="fa-solid fa-door-open me-1"></i> Entry Only
-            </button>
-            <button
-              className={`btn btn-sm rounded-pill px-3 fw-semibold ${scannerMode === 'exit' ? 'btn-info text-white shadow-sm' : 'text-muted'}`}
-              onClick={() => setScannerMode('exit')}
-            >
-              <i className="fa-solid fa-arrow-right-from-bracket me-1"></i> Exit Check-Out
-            </button>
-          </div>
+          <FeatureTabs
+            size="sm"
+            label="Scanner mode"
+            items={[
+              {
+                id: 'auto',
+                name: 'Auto Detect (Entry / Exit)',
+                icon: <Glyph className="fa-solid fa-arrows-rotate" />,
+              },
+              {
+                id: 'entry',
+                name: 'Entry Only',
+                icon: <Glyph className="fa-solid fa-door-open" />,
+              },
+              {
+                id: 'exit',
+                name: 'Exit Check-Out',
+                icon: <Glyph className="fa-solid fa-arrow-right-from-bracket" />,
+              },
+            ]}
+            activeId={scannerMode}
+            onSelect={setScannerMode}
+          />
         </div>
 
         {error && <div className="alert alert-danger mb-4">{error}</div>}
@@ -74,7 +81,11 @@ const SecurityScannerView = () => {
                   <div className="d-flex justify-content-between align-items-center mb-3">
                     <h5 className="fw-semibold mb-0">Scanner</h5>
                     <span className="badge bg-secondary">
-                      {scannerMode === 'exit' ? 'Exit Mode' : scannerMode === 'entry' ? 'Entry Mode' : 'Smart Auto'}
+                      {scannerMode === 'exit'
+                        ? 'Exit Mode'
+                        : scannerMode === 'entry'
+                          ? 'Entry Mode'
+                          : 'Smart Auto'}
                     </span>
                   </div>
                   <div className="bg-body-secondary p-3 rounded mb-4 text-center">
@@ -185,7 +196,7 @@ const SecurityScannerView = () => {
                             </td>
                             <td>
                               <span className="badge badge-success text-white">
-                                <i className="fa-solid fa-check me-1"></i> {scan.result}
+                                <Glyph className="fa-solid fa-check me-1" /> {scan.result}
                               </span>
                             </td>
                             <td className="text-muted small">{scan.guardName}</td>

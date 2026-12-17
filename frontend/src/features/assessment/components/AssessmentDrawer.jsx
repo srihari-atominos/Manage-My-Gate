@@ -1,5 +1,7 @@
 import React, { useState, useCallback, memo } from 'react'
 import '../styles/_assessment.scss'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 // ── Mock data ─────────────────────────────────────────────────────────────
 
@@ -72,7 +74,10 @@ const UnitChecklist = memo(({ selectedUnitIds, onToggle, onSelectAll, onDeselect
   return (
     <div className="assessment-unit-list">
       <div className="assessment-unit-list__toolbar">
-        <span className="fw-semibold" style={{ fontSize: '12px', color: '#64748B' }}>
+        <span
+          className="fw-semibold"
+          style={{ fontSize: '12px', color: 'var(--nahom-text-muted)' }}
+        >
           Select units to include
         </span>
         <div className="d-flex align-items-center gap-2">
@@ -192,7 +197,7 @@ const AssessmentDrawer = ({ visible, onClose, assessment }) => {
           <div className="assessment-drawer-header">
             <div className="d-flex align-items-center gap-3">
               <div className="assessment-drawer-header__icon-wrap">
-                <i className="fa-solid fa-sliders" />
+                <Glyph className="fa-solid fa-sliders" />
               </div>
               <div>
                 <h4 className="assessment-drawer-header__title">{displayName}</h4>
@@ -201,21 +206,14 @@ const AssessmentDrawer = ({ visible, onClose, assessment }) => {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              className="assessment-drawer-header__close"
-              onClick={onClose}
-              aria-label="Close drawer"
-            >
-              <i className="fa-solid fa-xmark" />
-            </button>
+            <CloseButton onClick={onClose} />
           </div>
 
           {/* ── Body ──────────────────────────────────────────────────── */}
           <div className="assessment-drawer-body">
             {/* SECTION: Who Gets Billed */}
             <p className="assessment-drawer-section-label">
-              <i className="fa-solid fa-users me-1" />
+              <Glyph className="fa-solid fa-users me-1" />
               Who gets billed?
             </p>
 
@@ -232,7 +230,7 @@ const AssessmentDrawer = ({ visible, onClose, assessment }) => {
 
             {/* SECTION: Charge To — Role Checkbox Grid */}
             <p className="assessment-drawer-section-label">
-              <i className="fa-solid fa-id-badge me-1" />
+              <Glyph className="fa-solid fa-id-badge me-1" />
               Charge To
             </p>
 
@@ -251,7 +249,7 @@ const AssessmentDrawer = ({ visible, onClose, assessment }) => {
             {scopeType === 'SPECIFIC_UNITS' && (
               <>
                 <p className="assessment-drawer-section-label">
-                  <i className="fa-solid fa-building me-1" />
+                  <Glyph className="fa-solid fa-building me-1" />
                   Select Units
                 </p>
                 <UnitChecklist
@@ -267,10 +265,13 @@ const AssessmentDrawer = ({ visible, onClose, assessment }) => {
             {scopeType === 'ALL_COMMUNITY' && (
               <div
                 className="d-flex align-items-center gap-2 p-3 rounded-3 mb-3"
-                style={{ background: '#D1FAE5', border: '1px solid #A7F3D0' }}
+                style={{
+                  background: 'var(--nahom-success-light)',
+                  border: '1px solid var(--nahom-success-line)',
+                }}
               >
-                <i className="fa-solid fa-circle-check text-success" />
-                <span style={{ fontSize: '13px', fontWeight: 600, color: '#065F46' }}>
+                <Glyph className="fa-solid fa-circle-check text-success" />
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--nahom-success)' }}>
                   All active residents in the community will be charged.
                 </span>
               </div>
@@ -278,7 +279,7 @@ const AssessmentDrawer = ({ visible, onClose, assessment }) => {
 
             {/* ── Mid-cycle Warning Banner ──────────────────────────── */}
             <div className="assessment-mid-cycle-warning" role="alert">
-              <i className="fa-solid fa-triangle-exclamation assessment-mid-cycle-warning__icon" />
+              <Glyph className="fa-solid fa-triangle-exclamation assessment-mid-cycle-warning__icon" />
               <p className="assessment-mid-cycle-warning__text">
                 <strong>Note:</strong> Changes to active recurring assessments will only apply to
                 future billing cycles starting next month.
@@ -303,7 +304,7 @@ const AssessmentDrawer = ({ visible, onClose, assessment }) => {
                 })
               }}
             >
-              <i className="fa-solid fa-check me-2" />
+              <Glyph className="fa-solid fa-check me-2" />
               Save Configuration
             </button>
           </div>

@@ -1,10 +1,38 @@
 import React, { memo, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { useDispatch } from 'react-redux'
+import { Play, Download, AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+
+import Button from '../../../components/common/Button'
+import Card from '../../../components/common/Card'
+import AppLoader from '../../../components/common/AppLoader'
+
 import BillingLedgerTable from '../components/BillingLedgerTable.jsx'
 import CommunityFinancePanel from '../components/CommunityFinancePanel.jsx'
 import { useBilling } from '../hooks/useBilling'
 import { clearInvoicesGrid } from '../store/billingSlice'
 import '../styles/_billing.scss'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5 },
+  },
+}
 
 /**
  * BillingDashboardView
@@ -12,6 +40,7 @@ import '../styles/_billing.scss'
  * Admin dashboard tab — community billing ledger with KPI strip and data grid.
  */
 const BillingDashboardView = memo(({ onRunBillingClick }) => {
+  const { t } = useTranslation()
   const dispatch = useDispatch()
   const billingData = useBilling()
 
@@ -39,52 +68,124 @@ const BillingDashboardView = memo(({ onRunBillingClick }) => {
     }
   }, [activeOrgId, loadAdminDashboard, changeTablePage, dispatch])
 
+  const isLoading = loadingStates.fetchGrid || loadingStates.fetchKPIs
+
   return (
-    <div className="billing-os-theme billing-dashboard-view">
-      <div className="billing-dashboard-view__header">
+    <motion.div
+      className="billing-os-theme billing-dashboard-view"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      {/* Page Header */}
+      <motion.div
+        variants={itemVariants}
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          gap: 'var(--nahom-space-4)',
+          marginBottom: 'var(--nahom-space-6)',
+          flexWrap: 'wrap',
+        }}
+      >
         <div>
-          <h4 className="billing-dashboard-view__title">Billing Ledger</h4>
-          <p className="billing-dashboard-view__sub">
-            All community invoices for the current billing period.
+          <h2
+            style={{
+              fontSize: 'var(--nahom-font-2xl)',
+              fontWeight: 700,
+              color: 'var(--nahom-heading)',
+              marginBottom: 'var(--nahom-space-2)',
+            }}
+          >
+            {t('billing.dashboard.title', 'Billing Ledger')}
+          </h2>
+          <p
+            style={{
+              fontSize: 'var(--nahom-font-sm)',
+              color: 'var(--nahom-gray-600)',
+              lineHeight: '1.5',
+            }}
+          >
+            {t(
+              'billing.dashboard.subtitle',
+              'All community invoices for the current billing period.',
+            )}
           </p>
         </div>
-        <div className="billing-dashboard-view__header-actions d-flex align-items-center">
+
+        {/* Action Buttons */}
+        <div
+          style={{
+            display: 'flex',
+            gap: 'var(--nahom-space-2)',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+          }}
+        >
           {onRunBillingClick && (
-            <button
-              type="button"
-              className="btn btn-primary d-inline-flex align-items-center me-2"
-              style={{
-                borderRadius: '10px',
-                padding: '9px 18px',
-                fontSize: '13px',
-                fontWeight: 600,
-              }}
-              onClick={onRunBillingClick}
-            >
-              <i className="fa-solid fa-play me-2" />
-              Run Billing
-            </button>
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                variant="primary"
+                size="default"
+                icon={<Play size={18} />}
+                onClick={onRunBillingClick}
+              >
+                {t('billing.dashboard.runBilling', 'Run Billing')}
+              </Button>
+            </motion.div>
           )}
-          <button type="button" className="billing-dashboard-view__export-btn">
-            <i className="fa-solid fa-file-export me-2" />
-            Export CSV
-          </button>
+
+          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <Button
+              variant="outline"
+              size="default"
+              icon={<Download size={18} />}
+              onClick={() => {}}
+              title={t('billing.dashboard.exportCsv', 'Export billing data as CSV')}
+            >
+              {t('common.export', 'Export')}
+            </Button>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
-      <CommunityFinancePanel />
+      {/* Community Finance KPI Panel */}
+      <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
+        <CommunityFinancePanel />
+      </motion.div>
 
-      <BillingLedgerTable
-        kpis={kpis}
-        invoices={invoicesList}
-        pagination={pagination}
-        loading={loadingStates.fetchGrid || loadingStates.fetchKPIs}
-        onPageChange={changeTablePage}
-        onSettleOffline={settleOffline}
-        onApproveOffline={approveOffline}
-        onSendReminder={sendReminder}
-      />
-    </div>
+      {/* Billing Ledger Table */}
+      <motion.div variants={itemVariants}>
+        {isLoading && invoicesList.length === 0 ? (
+          <Card variant="glass" style={{ padding: 'var(--nahom-space-12)' }}>
+            <div style={{ textAlign: 'center' }}>
+              <AppLoader variant="block" />
+              <div
+                style={{
+                  marginTop: 'var(--nahom-space-4)',
+                  color: 'var(--nahom-gray-600)',
+                  fontSize: 'var(--nahom-font-sm)',
+                }}
+              >
+                {t('common.loadingData', 'Loading billing data...')}
+              </div>
+            </div>
+          </Card>
+        ) : (
+          <BillingLedgerTable
+            kpis={kpis}
+            invoices={invoicesList}
+            pagination={pagination}
+            loading={isLoading}
+            onPageChange={changeTablePage}
+            onSettleOffline={settleOffline}
+            onApproveOffline={approveOffline}
+            onSendReminder={sendReminder}
+          />
+        )}
+      </motion.div>
+    </motion.div>
   )
 })
 

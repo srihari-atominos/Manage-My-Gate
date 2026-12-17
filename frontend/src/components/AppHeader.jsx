@@ -1,42 +1,10 @@
-/**
- * AppHeader Component
- *
- * Main application header with navigation, theme switcher, and user menu.
- * Features include:
- * - Sidebar toggle button
- * - Primary navigation links
- * - Notification and action icons
- * - Theme switcher (light/dark/auto)
- * - User dropdown menu
- * - Breadcrumb navigation
- * - Sticky positioning with scroll shadow effect
- *
- * @component
- * @example
- * return (
- *   <AppHeader />
- * )
- */
-
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import {
-  CContainer,
-  CDropdown,
-  CDropdownItem,
-  CDropdownMenu,
-  CDropdownToggle,
-  CHeader,
-  CHeaderNav,
-  CHeaderToggler,
-  CFormInput,
-  useColorModes,
-} from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilMenu, cilMoon, cilSearch, cilSun } from '@coreui/icons'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useColorModes } from '@coreui/react'
+import { CornerDownLeft, Menu, Moon, Search, Sun } from 'lucide-react'
 
-import { AppHeaderDropdown } from './header/index'
 import NotificationBell from '../features/notification/components/NotificationBell.jsx'
 import WorkspaceSwitcher from './common/WorkspaceSwitcher.jsx'
 
@@ -62,31 +30,26 @@ const APP_SEARCH_ITEMS = [
     to: '/complaints',
     keywords: 'complaint maintenance request',
   },
+  { label: 'Amenities & Bookings', to: '/amenities', keywords: 'amenity booking facility' },
+  { label: 'Billing & Invoices', to: '/billing', keywords: 'bill invoice payment dues' },
 ]
 
 /**
- * AppHeader functional component
- *
- * Manages header UI including:
- * - Redux integration for sidebar state
- * - Theme management with CoreUI useColorModes hook
- * - Scroll-based shadow effect
- * - Responsive navigation
- *
- * @returns {React.ReactElement} Header component with navigation and controls
+ * Compact sticky header: menu toggle, page search, workspace switcher, notifications and theme.
+ * It slides away while scrolling down and returns on the way up. The account menu lives in the sidebar.
  */
 const AppHeader = () => {
-  const headerRef = useRef()
+  const headerRef = useRef(null)
   const navigate = useNavigate()
+  const reduce = useReducedMotion()
   const { colorMode, setColorMode } = useColorModes('coreui-free-react-admin-template-theme')
-
   const dispatch = useDispatch()
   const sidebarShow = useSelector((state) => state.ui.sidebarShow)
   const [searchTerm, setSearchTerm] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
-  const [headerHidden, setHeaderHidden] = useState(false)
-  const lastScrollTopRef = useRef(0)
+  const isDark = colorMode === 'dark'
   const normalizedSearchTerm = searchTerm.trim().toLowerCase()
+  const showResults = searchOpen && normalizedSearchTerm.length > 0
   const searchResults = useMemo(
     () =>
       normalizedSearchTerm
@@ -108,123 +71,115 @@ const AppHeader = () => {
     if (searchResults[0]) goToSearchResult(searchResults[0])
   }
 
+  // Classes are set directly so that scrolling never re-renders React.
   useEffect(() => {
-    const scrollContainer =
-      headerRef.current?.closest('.wrapper')?.querySelector('.body') || document.documentElement
-
-    const handleScroll = () => {
-      const currentScrollTop = scrollContainer.scrollTop || 0
-      headerRef.current?.classList.toggle('shadow-sm', currentScrollTop > 0)
-
-      if (currentScrollTop <= 10) {
-        setHeaderHidden(false)
-        lastScrollTopRef.current = currentScrollTop
-        return
-      }
-
-      const delta = currentScrollTop - lastScrollTopRef.current
-      if (Math.abs(delta) < 10) return
-
-      if (delta > 0 && currentScrollTop > 40) {
-        setHeaderHidden(true)
-      } else if (delta < 0) {
-        setHeaderHidden(false)
-      }
-
-      lastScrollTopRef.current = currentScrollTop
+    let last = window.scrollY
+    const onScroll = () => {
+      const header = headerRef.current
+      if (!header) return
+      const top = Math.max(0, window.scrollY)
+      header.classList.toggle('is-scrolled', top > 4)
+      if (top <= 10) header.classList.remove('is-hidden')
+      else if (Math.abs(top - last) < 10) return
+      else header.classList.toggle('is-hidden', top > last && top > 72)
+      last = top
     }
-
-    scrollContainer.addEventListener('scroll', handleScroll, { passive: true })
-    return () => scrollContainer.removeEventListener('scroll', handleScroll)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const toggleTheme = () => {
+    const nextMode = isDark ? 'light' : 'dark'
+    setColorMode(nextMode)
+    document.documentElement.setAttribute('data-coreui-theme', nextMode)
+    localStorage.setItem('coreui-free-react-admin-template-theme', nextMode)
+  }
+
   return (
-    <CHeader
-      position="sticky"
-      className={`app-header p-0${headerHidden ? ' app-header--hidden' : ''}`}
-      ref={headerRef}
-    >
-      <CContainer className="border-bottom px-3 px-md-4" fluid>
-        <CHeaderToggler
-          onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
-          className="app-header-icon-button"
-          aria-label="Toggle navigation menu"
-        >
-          <CIcon icon={cilMenu} size="lg" />
-        </CHeaderToggler>
-        <div className="app-header-search ms-3 d-none d-md-flex">
-          <form className="app-header-search__form" onSubmit={handleSearchSubmit}>
-            <CIcon icon={cilSearch} aria-hidden="true" />
-            <CFormInput
-              type="search"
-              value={searchTerm}
-              placeholder="Search pages..."
-              aria-label="Search application pages"
-              aria-autocomplete="list"
-              aria-controls="app-header-search-results"
-              aria-expanded={searchOpen && normalizedSearchTerm.length > 0}
-              onChange={(event) => {
-                setSearchTerm(event.target.value)
-                setSearchOpen(true)
-              }}
-              onFocus={() => setSearchOpen(true)}
-              onBlur={() => setSearchOpen(false)}
-            />
-          </form>
-          {searchOpen && normalizedSearchTerm && (
-            <div
+    <header className="nahom-header" ref={headerRef}>
+      <button
+        type="button"
+        className="nahom-header__btn d-lg-none"
+        onClick={() => dispatch({ type: 'set', sidebarShow: !sidebarShow })}
+        aria-expanded={sidebarShow}
+        aria-label="Toggle navigation menu"
+      >
+        <Menu size={19} />
+      </button>
+
+      <div className="nahom-header__search d-none d-md-block">
+        <form onSubmit={handleSearchSubmit} role="search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            type="search"
+            value={searchTerm}
+            placeholder="Search pages..."
+            aria-label="Search application pages"
+            aria-autocomplete="list"
+            aria-controls="app-header-search-results"
+            onChange={(event) => {
+              setSearchTerm(event.target.value)
+              setSearchOpen(true)
+            }}
+            onKeyDown={(event) => event.key === 'Escape' && setSearchOpen(false)}
+            onFocus={() => setSearchOpen(true)}
+            onBlur={() => setTimeout(() => setSearchOpen(false), 200)}
+          />
+        </form>
+        <AnimatePresence>
+          {showResults && (
+            <motion.div
               id="app-header-search-results"
-              className="app-header-search__results"
               role="listbox"
+              className="nahom-header__results"
+              initial={reduce ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -6 }}
+              transition={{ duration: 0.16 }}
             >
               {searchResults.length > 0 ? (
-                searchResults.map((item) => (
+                searchResults.map((item, index) => (
                   <button
                     key={item.to}
                     type="button"
                     role="option"
-                    className="app-header-search__result"
+                    aria-selected={index === 0}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => goToSearchResult(item)}
                   >
                     {item.label}
+                    {index === 0 && <CornerDownLeft size={14} aria-hidden="true" />}
                   </button>
                 ))
               ) : (
-                <p className="app-header-search__empty">No matching pages</p>
+                <p>No matching pages</p>
               )}
-            </div>
+            </motion.div>
           )}
-        </div>
-        <CHeaderNav className="ms-auto align-items-center">
-          <div className="me-2 me-md-3">
-            <WorkspaceSwitcher />
-          </div>
-          <div className="me-2 me-md-3">
-            <NotificationBell />
-          </div>
-          <div className="me-2 me-md-3">
-            <button
-              type="button"
-              className="app-theme-toggle"
-              onClick={() => {
-                const nextMode = colorMode === 'dark' ? 'light' : 'dark'
-                setColorMode(nextMode)
-                document.documentElement.setAttribute('data-coreui-theme', nextMode)
-                localStorage.setItem('coreui-free-react-admin-template-theme', nextMode)
-              }}
-              aria-label={`Switch to ${colorMode === 'dark' ? 'light' : 'dark'} mode`}
-              title={`Switch to ${colorMode === 'dark' ? 'Light' : 'Dark'} Mode`}
-            >
-              <CIcon icon={colorMode === 'dark' ? cilMoon : cilSun} size="lg" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="ms-1 ms-md-2">
-            <AppHeaderDropdown />
-          </div>
-        </CHeaderNav>
-      </CContainer>
-    </CHeader>
+        </AnimatePresence>
+      </div>
+
+      <div className="nahom-header__end">
+        <WorkspaceSwitcher />
+        <NotificationBell />
+        <button
+          type="button"
+          className="nahom-header__btn"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+        >
+          <motion.span
+            key={isDark ? 'dark' : 'light'}
+            className="d-inline-flex"
+            initial={reduce ? false : { rotate: -60, opacity: 0 }}
+            animate={{ rotate: 0, opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </motion.span>
+        </button>
+      </div>
+    </header>
   )
 }
 

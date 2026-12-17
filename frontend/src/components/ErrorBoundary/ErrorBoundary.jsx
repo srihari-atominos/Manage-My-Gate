@@ -26,10 +26,6 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div style={styles.container}>
-          {/* Animated background glow elements */}
-          <div style={styles.glowPurple} />
-          <div style={styles.glowCyan} />
-
           <div style={styles.glassCard}>
             <div style={styles.iconContainer}>
               <svg
@@ -54,18 +50,7 @@ class ErrorBoundary extends React.Component {
             </p>
 
             <div style={styles.buttonContainer}>
-              <button
-                onClick={this.handleReload}
-                style={styles.reloadButton}
-                onMouseEnter={(e) => {
-                  e.target.style.transform = 'translateY(-2px)'
-                  e.target.style.boxShadow = '0 8px 20px rgba(99, 102, 241, 0.4)'
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.transform = 'none'
-                  e.target.style.boxShadow = '0 4px 12px rgba(99, 102, 241, 0.2)'
-                }}
-              >
+              <button onClick={this.handleReload} style={styles.reloadButton}>
                 Reload Application
               </button>
             </div>
@@ -93,152 +78,90 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-// Inline styling for visual excellence (fully responsive and modern)
+// Theme colours with fixed fallbacks, because the theme itself may be what failed to load.
 const styles = {
   container: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: '100vh',
-    width: '100vw',
-    backgroundColor: '#0b0f19',
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    color: '#f3f4f6',
-    position: 'relative',
-    overflow: 'hidden',
     padding: '24px',
-    boxSizing: 'border-box',
-  },
-  glowPurple: {
-    position: 'absolute',
-    top: '20%',
-    left: '15%',
-    width: '400px',
-    height: '400px',
-    background: 'radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(0, 0, 0, 0) 70%)',
-    borderRadius: '50%',
-    filter: 'blur(40px)',
-    pointerEvents: 'none',
-  },
-  glowCyan: {
-    position: 'absolute',
-    bottom: '20%',
-    right: '15%',
-    width: '450px',
-    height: '450px',
-    background: 'radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, rgba(0, 0, 0, 0) 70%)',
-    borderRadius: '50%',
-    filter: 'blur(50px)',
-    pointerEvents: 'none',
+    backgroundColor: 'var(--nahom-canvas, #fffaf6)',
+    color: 'var(--nahom-text, #252b35)',
+    fontFamily: "Outfit, system-ui, -apple-system, 'Segoe UI', sans-serif",
   },
   glassCard: {
-    width: '100%',
-    maxWidth: '560px',
-    padding: '40px 32px',
-    borderRadius: '24px',
-    background: 'rgba(17, 24, 39, 0.7)',
-    backdropFilter: 'blur(20px)',
-    WebkitBackdropFilter: 'blur(20px)',
-    border: '1px solid rgba(255, 255, 255, 0.08)',
-    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)',
-    textAlign: 'center',
-    zIndex: 10,
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
+    width: '100%',
+    maxWidth: '480px',
+    padding: '32px 28px',
+    border: '1px solid var(--nahom-border, #f0e5dc)',
+    borderRadius: '18px',
+    backgroundColor: 'var(--nahom-surface, #ffffff)',
+    boxShadow: '0 28px 56px -22px rgba(16, 29, 53, 0.26)',
+    textAlign: 'center',
   },
   iconContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '64px',
-    height: '64px',
-    borderRadius: '50%',
-    background: 'rgba(239, 68, 68, 0.1)',
-    border: '1px solid rgba(239, 68, 68, 0.2)',
-    marginBottom: '24px',
+    display: 'grid',
+    placeItems: 'center',
+    width: '52px',
+    height: '52px',
+    marginBottom: '16px',
+    borderRadius: '16px',
+    backgroundColor: 'var(--nahom-primary-tint, #fdf1ea)',
   },
-  icon: {
-    width: '32px',
-    height: '32px',
-    color: '#ef4444',
-  },
+  icon: { width: '26px', height: '26px', color: '#d66b32' },
   title: {
-    fontSize: '28px',
-    fontWeight: '700',
-    marginBottom: '12px',
-    background: 'linear-gradient(to right, #f3f4f6, #9ca3af)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    letterSpacing: '-0.025em',
+    margin: '0 0 8px',
+    color: 'var(--nahom-heading, #101d35)',
+    fontSize: '22px',
+    fontWeight: 600,
   },
   subtitle: {
-    fontSize: '16px',
-    color: '#9ca3af',
-    lineHeight: '1.6',
-    marginBottom: '32px',
-    maxWidth: '440px',
+    margin: '0 0 20px',
+    color: 'var(--nahom-text-muted, #666d7a)',
+    fontSize: '15px',
+    lineHeight: 1.6,
   },
-  buttonContainer: {
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'center',
-    marginBottom: '20px',
-  },
+  buttonContainer: { marginBottom: '12px' },
   reloadButton: {
-    backgroundColor: '#6366f1',
+    padding: '10px 20px',
+    border: 0,
+    borderRadius: '10px',
+    backgroundColor: '#d66b32',
     color: '#ffffff',
-    border: 'none',
-    padding: '14px 28px',
-    fontSize: '16px',
-    fontWeight: '600',
-    borderRadius: '12px',
+    font: 'inherit',
+    fontSize: '15px',
+    fontWeight: 500,
     cursor: 'pointer',
-    transition:
-      'color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), width 0.2s cubic-bezier(0.4, 0, 0.2, 1), height 0.2s cubic-bezier(0.4, 0, 0.2, 1), max-height 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-    boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
-    outline: 'none',
   },
   details: {
     width: '100%',
-    border: '1px solid rgba(255, 255, 255, 0.05)',
-    borderRadius: '12px',
-    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+    marginTop: '8px',
+    border: '1px solid var(--nahom-border, #f0e5dc)',
+    borderRadius: '10px',
     textAlign: 'left',
-    marginTop: '12px',
-    overflow: 'hidden',
   },
   summary: {
-    padding: '12px 16px',
-    fontSize: '14px',
-    color: '#a1a1aa',
-    cursor: 'pointer',
-    userSelect: 'none',
-    fontWeight: '500',
-    outline: 'none',
-  },
-  detailsContent: {
-    padding: '0 16px 16px 16px',
+    padding: '10px 14px',
+    color: 'var(--nahom-text-muted, #666d7a)',
     fontSize: '13px',
-    borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+    cursor: 'pointer',
   },
-  errorText: {
-    color: '#f87171',
-    margin: '12px 0 8px 0',
-    wordBreak: 'break-all',
-  },
+  detailsContent: { padding: '0 14px 14px', fontSize: '13px' },
+  errorText: { margin: '8px 0', color: 'var(--nahom-error, #c0362c)', wordBreak: 'break-word' },
   stackTrace: {
-    margin: '0',
-    padding: '12px',
-    backgroundColor: 'rgba(0, 0, 0, 0.3)',
-    color: '#e4e4e7',
-    borderRadius: '8px',
-    overflowX: 'auto',
-    whiteSpace: 'pre-wrap',
-    wordBreak: 'break-all',
-    fontSize: '12px',
     maxHeight: '160px',
-    fontFamily: 'SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace',
+    margin: 0,
+    padding: '10px',
+    overflow: 'auto',
+    borderRadius: '8px',
+    backgroundColor: 'var(--nahom-surface-muted, #fdf7f2)',
+    color: 'var(--nahom-text, #252b35)',
+    fontSize: '12px',
+    whiteSpace: 'pre-wrap',
   },
 }
 

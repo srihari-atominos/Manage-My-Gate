@@ -103,12 +103,13 @@ export const useAuth = () => {
     dispatch(clearInvitationAction())
   }
 
-
   const handleAcceptInvitation = async (inviteToken) => {
     try {
       const resultAction = await dispatch(acceptPendingInvitation(inviteToken))
       if (acceptPendingInvitation.fulfilled.match(resultAction)) {
-        toast.success(t('auth.invite.acceptedSuccess', 'Invitation accepted! Welcome to the community.'))
+        toast.success(
+          t('auth.invite.acceptedSuccess', 'Invitation accepted! Welcome to the community.'),
+        )
         return { success: true, payload: resultAction.payload }
       } else {
         const errorMsg =
@@ -122,7 +123,9 @@ export const useAuth = () => {
           lowerMsg.includes('already active')
         ) {
           dispatch(clearStatusAction())
-          toast.success(t('auth.invite.acceptedSuccess', 'Invitation accepted! Welcome to the community.'))
+          toast.success(
+            t('auth.invite.acceptedSuccess', 'Invitation accepted! Welcome to the community.'),
+          )
           return { success: true, payload: resultAction.payload }
         }
         return { success: false, error: errorMsg }
@@ -138,7 +141,9 @@ export const useAuth = () => {
         lowerMsg.includes('already active')
       ) {
         dispatch(clearStatusAction())
-        toast.success(t('auth.invite.acceptedSuccess', 'Invitation accepted! Welcome to the community.'))
+        toast.success(
+          t('auth.invite.acceptedSuccess', 'Invitation accepted! Welcome to the community.'),
+        )
         return { success: true, payload: null }
       }
       return { success: false, error: err.message }
@@ -326,7 +331,6 @@ export const useAuth = () => {
     }
     return { success: false, error: resultAction.payload }
   }
-
 
   return {
     currentUser,

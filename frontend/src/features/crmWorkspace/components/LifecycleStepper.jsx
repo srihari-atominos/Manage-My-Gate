@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import Glyph from '../../../components/common/Glyph'
 
 /**
  * LifecycleStepper — Dumb visual component displaying the CRM Inquiry lifecycle.
@@ -70,7 +71,11 @@ export const LifecycleStepper = memo(({ status = 'NEW_INQUIRY' }) => {
           return (
             <div key={step.key} className={`crm-step ${stateClass}`}>
               <div className="crm-step__icon-wrap">
-                {isCompleted ? <i className="fa-solid fa-check" /> : <i className={step.icon} />}
+                {isCompleted ? (
+                  <Glyph className="fa-solid fa-check" />
+                ) : (
+                  <Glyph className={step.icon} />
+                )}
               </div>
               <span className="crm-step__label">{step.label}</span>
               <span className="crm-step__sub">

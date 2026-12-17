@@ -14,6 +14,7 @@ import {
 } from '@coreui/react'
 import PaymentCheckoutModal from './PaymentCheckoutModal.jsx'
 import { openInvoicePrintWindow } from '../utils/invoiceTemplate'
+import Glyph from '../../../components/common/Glyph'
 
 /**
  * HeroLiabilityBanner
@@ -112,7 +113,7 @@ const HeroLiabilityBanner = memo(
       <div className={`hero-liability-card${isClearing ? ' hero-liability-card--clearing' : ''}`}>
         {/* Top label */}
         <div className="hero-liability-card__eyebrow">
-          <i className="fa-solid fa-wallet me-2" />
+          <Glyph className="fa-solid fa-wallet me-2" />
           Outstanding Balance
         </div>
 
@@ -126,13 +127,13 @@ const HeroLiabilityBanner = memo(
         <div className="hero-liability-card__breakdown">
           {unitBreakdown.length === 0 ? (
             <div className="text-white-50 small text-center py-2">
-No outstanding dues. Good job!
+              No outstanding dues. Good job!
             </div>
           ) : (
             unitBreakdown.map((item) => (
               <div key={item.invoiceId || item._id} className="hero-liability-card__breakdown-row">
                 <span className="hero-liability-card__breakdown-label">
-                  <i className="fa-solid fa-circle-dot me-2 opacity-50" />
+                  <Glyph className="fa-solid fa-circle-dot me-2 opacity-50" />
                   {item.unitNumber || 'Unit'} — {item.assessmentName || 'Maintenance'} (
                   {item.billingPeriodString})
                 </span>
@@ -155,7 +156,7 @@ No outstanding dues. Good job!
         {/* Clearing message — shown when isClearing */}
         {isClearing && (
           <div className="hero-liability-card__clearing-msg">
-            <i className="fa-solid fa-clock-rotate-left hero-liability-card__clearing-icon" />
+            <Glyph className="fa-solid fa-clock-rotate-left hero-liability-card__clearing-icon" />
             <span>
               Payment of ₹{clearingAmount.toLocaleString('en-IN')} is currently clearing via
               Reference {clearingRef}.
@@ -173,12 +174,12 @@ No outstanding dues. Good job!
           >
             {isClearing ? (
               <>
-                <i className="fa-solid fa-spinner fa-spin me-2" />
+                <Glyph className="fa-solid fa-spinner fa-spin me-2" />
                 Processing Clearance…
               </>
             ) : (
               <>
-                <i className="fa-solid fa-bolt me-2" />
+                <Glyph className="fa-solid fa-bolt me-2" />
                 Pay Now — ₹{totalOutstanding.toLocaleString('en-IN')}
               </>
             )}

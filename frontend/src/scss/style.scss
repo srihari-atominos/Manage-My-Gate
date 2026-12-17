@@ -1,219 +1,109 @@
+/* Tokens first: every other file reads its colours from them */
+@use 'design-tokens';
+@use 'animations';
+
 @use '@coreui/coreui/scss/coreui' as * with (
-  $enable-deprecation-messages: false
+  $enable-deprecation-messages: false,
+  $primary: #d66b32,
+  $secondary: #253b59,
+  $success: #1f7a4d,
+  $warning: #946200,
+  $danger: #c0362c,
+  $info: #253b59,
+  $min-contrast-ratio: 3,
+  $sidebar-width: 15.5rem,
+  $sidebar-narrow-width: 4.25rem
 );
 @use '@coreui/chartjs/scss/coreui-chartjs';
 @use 'vendors/simplebar';
+
+@use '../components/sidebar';
+@use '../components/common/components';
+
 @use 'loader';
-@use 'dashboard';
+@use 'dashboard' as global-dashboard;
 @use 'app-shell';
+@use '../features/dashboard/styles/dashboard' as dashboard-view;
 @use '../features/userManagement/styles/userManagement';
 @use '../features/integrationHub/styles/integrationHub';
 @use '../features/villa/styles/villa';
 @use '../features/billing/styles/billing';
 @use '../features/assessment/styles/assessment';
+@use 'icons';
+@use 'controls';
+@use 'premium';
+@use 'glass';
+@use 'refresh';
+
+/* CoreUI reads the same tokens, in both themes */
+:root,
+[data-coreui-theme='light'],
+[data-coreui-theme='dark'] {
+  --cui-font-sans-serif: var(--nahom-font-sans);
+  --cui-body-font-family: var(--nahom-font-sans);
+  --cui-primary: var(--nahom-primary);
+  --cui-primary-rgb: var(--nahom-primary-rgb);
+  --cui-primary-hover: var(--nahom-primary-hover);
+  --cui-primary-bg-subtle: var(--nahom-primary-tint);
+  --cui-primary-border-subtle: var(--nahom-primary-line);
+  --cui-primary-text-emphasis: var(--nahom-primary-ink);
+  --cui-secondary: var(--nahom-navy-ink);
+  --cui-secondary-rgb: var(--nahom-info-rgb);
+  --cui-secondary-color: var(--nahom-text-muted);
+  --cui-tertiary-color: var(--nahom-text-muted);
+  --cui-success: var(--nahom-success);
+  --cui-success-rgb: var(--nahom-success-rgb);
+  --cui-success-bg-subtle: var(--nahom-success-light);
+  --cui-success-border-subtle: var(--nahom-success-line);
+  --cui-success-text-emphasis: var(--nahom-success);
+  --cui-warning: var(--nahom-warning);
+  --cui-warning-rgb: var(--nahom-warning-rgb);
+  --cui-warning-bg-subtle: var(--nahom-warning-light);
+  --cui-warning-border-subtle: var(--nahom-warning-line);
+  --cui-warning-text-emphasis: var(--nahom-warning);
+  --cui-danger: var(--nahom-error);
+  --cui-danger-rgb: var(--nahom-error-rgb);
+  --cui-danger-bg-subtle: var(--nahom-error-light);
+  --cui-danger-border-subtle: var(--nahom-error-line);
+  --cui-danger-text-emphasis: var(--nahom-error);
+  --cui-info: var(--nahom-info);
+  --cui-info-rgb: var(--nahom-info-rgb);
+  --cui-info-bg-subtle: var(--nahom-info-light);
+  --cui-info-border-subtle: var(--nahom-navy-line);
+  --cui-info-text-emphasis: var(--nahom-info);
+  --cui-light-bg-subtle: var(--nahom-surface-muted);
+  --cui-body-bg: var(--nahom-canvas);
+  --cui-body-color: var(--nahom-text);
+  --cui-emphasis-color: var(--nahom-heading);
+  --cui-heading-color: var(--nahom-heading);
+  --cui-secondary-bg: var(--nahom-gray-100);
+  --cui-tertiary-bg: var(--nahom-surface-muted);
+  --cui-border-color: var(--nahom-border);
+  --cui-border-color-translucent: var(--nahom-border);
+  --cui-link-color: var(--nahom-primary-ink);
+  --cui-link-hover-color: var(--nahom-primary-hover);
+  --cui-body-bg-rgb: var(--nahom-surface-rgb);
+  --cui-secondary-bg-rgb: var(--nahom-muted-rgb);
+  --cui-tertiary-bg-rgb: var(--nahom-muted-rgb);
+  --cui-light: var(--nahom-surface-muted);
+  --cui-light-rgb: var(--nahom-muted-rgb);
+  --cui-white-rgb: var(--nahom-surface-rgb);
+  --cui-dark-rgb: var(--nahom-heading-rgb);
+  --cui-card-bg: var(--nahom-surface);
+  --cui-header-bg: var(--nahom-surface);
+}
 
 body {
-  background-color: var(--cui-tertiary-bg);
-  background-image:
-    radial-gradient(52% 48% at 92% 6%, rgba(255, 122, 26, 0.12), transparent 65%),
-    radial-gradient(50% 54% at 8% 92%, rgba(30, 58, 138, 0.1), transparent 65%),
-    linear-gradient(165deg, #f5f7fc 0%, #eaf0f9 55%, #dfe8f6 100%);
-  background-attachment: fixed;
+  background: var(--nahom-canvas);
+  color: var(--nahom-text);
+  font-family: var(--nahom-font-sans);
 }
 
-:root,
-[data-coreui-theme='light'] {
-  --nahom-font-sans:
-    'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    sans-serif;
-  --nahom-primary: #c2410c;
-  --nahom-primary-hover: #a8370a;
-  --nahom-primary-tint: #fdeee6;
-  --nahom-primary-rgb: 194, 65, 12;
-  --nahom-on-primary: #ffffff;
-  --nahom-on-media: #ffffff;
-  --nahom-accent: #1e2a4a;
-  --nahom-accent-rgb: 30, 42, 74;
-  --nahom-on-accent: #ffffff;
-  --nahom-sidebar-bg: rgba(15, 24, 44, 0.84);
-  --nahom-sidebar-foreground: #d1d9e8;
-  --nahom-sidebar-hover: rgba(255, 255, 255, 0.09);
-  --nahom-sidebar-label: #8d9ab5;
-  --nahom-focus: #1e2a4a;
-  --nahom-villa-gradient-start: #172b70;
-  --nahom-villa-gradient-end: #c2410c;
-  --nahom-surface: rgba(255, 255, 255, 0.68);
-  --nahom-surface-muted: rgba(240, 245, 252, 0.64);
-  --nahom-glass-bg: rgba(255, 255, 255, 0.64);
-  --nahom-glass-bg-strong: rgba(255, 255, 255, 0.86);
-  --nahom-glass-bg-subtle: rgba(255, 255, 255, 0.45);
-  --nahom-glass-border: rgba(255, 255, 255, 0.78);
-  --nahom-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  --nahom-glass-shadow: 0 18px 40px -20px rgba(15, 29, 53, 0.18), 0 2px 10px -2px rgba(15, 29, 53, 0.06);
-  --nahom-text: #1e2a4a;
-  --nahom-text-muted: #55627d;
-  --nahom-border: rgba(30, 42, 74, 0.12);
-  --nahom-success: #1d6b3a;
-  --nahom-success-rgb: 29, 107, 58;
-  --nahom-warning: #5c3d00;
-  --nahom-warning-rgb: 92, 61, 0;
-  --nahom-warning-bg: #fff6e5;
-  --nahom-warning-border: #f3d8a0;
-  --nahom-error: #b42318;
-  --nahom-error-rgb: 180, 35, 24;
-  --nahom-info: #1d4ed8;
-  --nahom-info-rgb: 29, 78, 216;
-  --nahom-space-1: 0.25rem;
-  --nahom-space-2: 0.4375rem;
-  --nahom-space-3: 0.625rem;
-  --nahom-space-4: 0.875rem;
-  --nahom-space-5: 1.0625rem;
-  --nahom-space-6: 1.25rem;
-  --nahom-space-8: 1.5rem;
-  --nahom-radius-sm: 0.625rem;
-  --nahom-radius-md: 0.875rem;
-  --nahom-control-height: 2.25rem;
-  --nahom-control-height-sm: 1.875rem;
-  --nahom-control-height-lg: 2.625rem;
-  --nahom-section-header-height: 2.875rem;
-  --nahom-font-xs: 0.725rem;
-  --nahom-font-sm: 0.84375rem;
-  --nahom-font-base: 0.9375rem;
-  --nahom-font-lg: 1.125rem;
-  --nahom-font-xl: 1.3125rem;
-  --nahom-font-2xl: 1.5rem;
-  --nahom-font-stat: 1.75rem;
-  --nahom-transition: 150ms;
-  --nahom-shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.06), 0 1px 3px rgba(23, 32, 51, 0.04);
-  --nahom-shadow-md: 0 12px 28px rgba(23, 32, 51, 0.1);
-  --cui-font-sans-serif: var(--nahom-font-sans);
-  --cui-primary: var(--nahom-primary);
-  --cui-primary-rgb: var(--nahom-primary-rgb);
-  --cui-primary-hover: var(--nahom-primary-hover);
-  --cui-body-bg: var(--nahom-surface-muted);
-  --cui-tertiary-bg: var(--nahom-surface-muted);
-  --cui-card-bg: var(--nahom-surface);
-  --cui-body-color: var(--nahom-text);
-  --cui-header-bg: var(--nahom-surface);
-  --cui-border-color: var(--nahom-border);
-}
-
-[data-coreui-theme='dark'] {
-  --nahom-primary: #fb923c;
-  --nahom-primary-hover: #fdba74;
-  --nahom-primary-rgb: 251, 146, 60;
-  --nahom-on-primary: #0a1220;
-  --nahom-accent: #a5b4fc;
-  --nahom-accent-rgb: 165, 180, 252;
-  --nahom-on-accent: #0a1220;
-  --nahom-sidebar-bg: rgba(11, 20, 38, 0.84);
-  --nahom-sidebar-foreground: #d6deeb;
-  --nahom-sidebar-hover: rgba(148, 197, 255, 0.12);
-  --nahom-sidebar-label: #9ba9bf;
-  --nahom-focus: #a5b4fc;
-  --nahom-villa-gradient-start: #172b70;
-  --nahom-villa-gradient-end: #c2410c;
-  --nahom-surface: rgba(16, 29, 54, 0.62);
-  --nahom-surface-muted: rgba(10, 18, 34, 0.62);
-  --nahom-glass-bg: rgba(15, 28, 54, 0.58);
-  --nahom-glass-bg-strong: rgba(13, 24, 46, 0.84);
-  --nahom-glass-bg-subtle: rgba(12, 22, 42, 0.45);
-  --nahom-glass-border: rgba(148, 197, 255, 0.2);
-  --nahom-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --nahom-glass-shadow: 0 22px 50px -20px rgba(0, 0, 0, 0.68), 0 2px 10px -2px rgba(0, 0, 0, 0.32);
-  --nahom-text: #f8fafc;
-  --nahom-text-muted: #b8c4d6;
-  --nahom-border: rgba(148, 197, 255, 0.16);
-  --nahom-success: #4ade80;
-  --nahom-success-rgb: 74, 222, 128;
-  --nahom-warning: #fcd34d;
-  --nahom-warning-rgb: 252, 211, 77;
-  --nahom-warning-bg: #3d2c05;
-  --nahom-warning-border: #7b5b16;
-  --nahom-error: #fda4af;
-  --nahom-error-rgb: 253, 164, 175;
-  --nahom-info: #93c5fd;
-  --nahom-info-rgb: 147, 197, 253;
-  --nahom-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.16);
-  --nahom-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.28);
-  --cui-primary: var(--nahom-primary);
-  --cui-primary-rgb: var(--nahom-primary-rgb);
-  --cui-primary-hover: var(--nahom-primary-hover);
-  --cui-body-bg: var(--nahom-surface-muted);
-  --cui-dark-bg-subtle: var(--nahom-surface-muted);
-  --cui-tertiary-bg: var(--nahom-surface-muted);
-  --cui-card-bg: var(--nahom-surface);
-  --cui-body-color: var(--nahom-text);
-  --cui-header-bg: var(--nahom-surface-muted);
-  --cui-border-color: var(--nahom-border);
-}
-
+/* The page keeps clear of the fixed sidebar through these CoreUI variables */
 .wrapper {
   width: 100%;
   padding-inline: var(--cui-sidebar-occupy-start, 0) var(--cui-sidebar-occupy-end, 0);
-  will-change: auto;
   @include transition(padding 0.15s);
-}
-
-.header > .container-fluid,
-.sidebar-header {
-  min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
-}
-
-.sidebar-brand-full {
-  margin-left: 3px;
-}
-
-.sidebar-header {
-  .nav-underline-border {
-    --cui-nav-underline-border-link-padding-x: 1rem;
-    --cui-nav-underline-border-gap: 0;
-  }
-
-  .nav-link {
-    display: flex;
-    align-items: center;
-    min-height: calc(4rem + 1px); // stylelint-disable-line function-disallowed-list
-  }
-}
-
-.sidebar-toggler {
-  margin-inline-start: auto;
-}
-
-.sidebar-narrow,
-.sidebar-narrow-unfoldable:not(:hover) {
-  .sidebar-toggler {
-    margin-inline-end: auto;
-  }
-}
-
-.header > .container-fluid + .container-fluid {
-  min-height: 3rem;
-}
-
-.footer {
-  min-height: calc(3rem + 1px); // stylelint-disable-line function-disallowed-list
-  background: var(--nahom-glass-bg);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-  border-top: 1px solid var(--nahom-glass-border);
-  box-shadow: var(--nahom-glass-highlight);
-}
-
-@include color-mode(dark) {
-  body {
-    background-color: #070e1d;
-    background-image:
-      radial-gradient(54% 50% at 88% 10%, rgba(255, 122, 26, 0.14), transparent 65%),
-      radial-gradient(54% 56% at 12% 88%, rgba(37, 99, 235, 0.16), transparent 65%),
-      linear-gradient(165deg, #070e1d 0%, #0b162c 55%, #102042 100%);
-    background-attachment: fixed;
-  }
-
-  .footer {
-    --cui-footer-bg: var(--nahom-glass-bg);
-  }
 }
 
 /* User Management Action Button Utilities */
@@ -246,94 +136,5 @@ body {
 
   &.disabled {
     cursor: not-allowed;
-  }
-}
-
-/* Header Avatar Dropdown Custom Styles to avoid inline styles */
-.header-avatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--cui-primary, #4f46e5);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.85rem;
-  letter-spacing: 0.02em;
-  user-select: none;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-
-.header-avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.header-dropdown-menu {
-  min-width: 180px;
-}
-
-.header-dropdown-role-header {
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  color: var(--cui-text-muted, #768192);
-  background: transparent;
-}
-
-/* ==========================================================================
-   Premium motion layer — depth, hover lift and entrance reveals.
-   CSS-only, GPU-friendly (transform/opacity), no behaviour changes.
-   ========================================================================== */
-:root {
-  --nahom-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --nahom-shadow-lift: 0 18px 40px rgba(16, 29, 53, 0.14), 0 2px 6px rgba(16, 29, 53, 0.06);
-}
-
-.dashboard-stat-card,
-.portal-card,
-.card.card-hover {
-  transition:
-    transform 0.22s var(--nahom-ease),
-    box-shadow 0.22s var(--nahom-ease),
-    border-color 0.22s var(--nahom-ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .dashboard-stat-card:hover,
-  .portal-card-link:hover .portal-card,
-  .card.card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--nahom-shadow-lift);
-    border-color: rgba(255, 138, 36, 0.38) !important;
-  }
-}
-
-.body .container-fluid,
-.body .container-lg {
-  animation: nahom-reveal 0.35s var(--nahom-ease) both;
-}
-
-@keyframes nahom-reveal {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-stat-card,
-  .portal-card,
-  .card.card-hover,
-  .body .container-fluid,
-  .body .container-lg {
-    animation: none;
-    transition: none;
-  }
-  .dashboard-stat-card:hover,
-  .portal-card-link:hover .portal-card,
-  .card.card-hover:hover {
-    transform: none;
   }
 }

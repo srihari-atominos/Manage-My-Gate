@@ -163,7 +163,11 @@ export const useRoleForm = ({ role, visible, onSave }) => {
         newValue = currentPermissions.filter((p) => !toRemove.has(p))
       }
     } else if (permValue === 'billing:ledger') {
-      const targetCodes = ['billing:ledger', 'billing:financial_ledger', 'billing:reconciliation_manage']
+      const targetCodes = [
+        'billing:ledger',
+        'billing:financial_ledger',
+        'billing:reconciliation_manage',
+      ]
       if (checked) {
         newValue = Array.from(new Set([...currentPermissions, ...targetCodes]))
       } else {

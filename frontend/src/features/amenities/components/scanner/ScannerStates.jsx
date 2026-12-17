@@ -1,6 +1,7 @@
 import React, { memo } from 'react'
 import { CCard, CCardBody } from '@coreui/react'
 import AppLoader from '../../../../components/common/AppLoader'
+import Glyph from '../../../../components/common/Glyph'
 
 export const ScannerLoading = memo(() => (
   <CCard className="border-0 shadow-sm text-center bg-body-secondary h-100 d-flex flex-column justify-content-center">
@@ -21,7 +22,7 @@ export const ScannerError = memo(({ message }) => (
         className="rounded-circle bg-body text-danger d-inline-flex align-items-center justify-content-center shadow-sm mb-4"
         style={{ width: '80px', height: '80px' }}
       >
-        <i className="fa-solid fa-triangle-exclamation fs-1"></i>
+        <Glyph className="fa-solid fa-triangle-exclamation fs-1" />
       </div>
       <h5 className="text-danger fw-bold">Camera Initialization Failed</h5>
       <p className="text-danger opacity-75 mb-0">

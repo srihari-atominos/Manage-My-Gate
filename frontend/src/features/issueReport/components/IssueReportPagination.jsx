@@ -37,9 +37,9 @@ export const IssueReportPagination = ({ pagination, onPageChange, onLimitChange,
   }
 
   return (
-    <div className="d-flex flex-wrap align-items-center justify-content-between pt-3 border-top mt-3">
+    <div className="issue-panel__foot">
       {/* Records Count & Limit Selector */}
-      <div className="d-flex align-items-center mb-2 mb-sm-0">
+      <div className="d-flex align-items-center">
         <span className="text-muted small me-3">
           {t('issueReport.paginationSummary', {
             defaultValue: 'Showing {{start}}–{{end}} of {{total}} reports',

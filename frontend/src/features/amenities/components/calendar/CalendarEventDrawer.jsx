@@ -13,6 +13,7 @@ import {
 import AmenityStatusBadge from '../AmenityStatusBadge.jsx'
 import amenityManagementApi from '../../services/amenityManagementApi.js'
 import toast from 'react-hot-toast'
+import Glyph from '../../../../components/common/Glyph'
 
 const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onReviewSuccess }) => {
   const { user } = useSelector((state) => state.auth || {})
@@ -50,7 +51,9 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
     setIsReviewing(true)
     try {
       await amenityManagementApi.reviewReservation(reservationId, { action, notes })
-      toast.success(action === 'APPROVE' ? 'Booking approved successfully!' : 'Booking request declined.')
+      toast.success(
+        action === 'APPROVE' ? 'Booking approved successfully!' : 'Booking request declined.',
+      )
       if (onReviewSuccess) onReviewSuccess()
       onClose()
     } catch (err) {
@@ -74,7 +77,7 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
         <COffcanvasBody>
           <h4 className="fw-bold mb-3">{activeEvent.amenityName}</h4>
           <p className="text-muted mb-4">
-            <i className="fa-solid fa-clock me-2"></i>
+            <Glyph className="fa-solid fa-clock me-2" />
             {activeEvent.start} - {activeEvent.end}
           </p>
           <div className="list-group">
@@ -86,11 +89,11 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
               >
                 <div>
                   <strong className="d-block mb-1">
-                    <i className="fa-solid fa-user me-2 text-muted"></i>
+                    <Glyph className="fa-solid fa-user me-2 text-muted" />
                     {sub.residentName}
                   </strong>
                   <div className="small text-muted">
-                    <i className="fa-solid fa-house me-2"></i>
+                    <Glyph className="fa-solid fa-house me-2" />
                     {sub.flatNumber} • {sub.numberOfPersons} Person(s)
                   </div>
                 </div>
@@ -111,7 +114,7 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
             className="btn btn-sm btn-link text-decoration-none me-2 p-0 text-dark"
             onClick={() => setSelectedSubEvent(null)}
           >
-            <i className="fa-solid fa-arrow-left"></i> Back
+            <Glyph className="fa-solid fa-arrow-left" /> Back
           </button>
         )}
         <COffcanvasTitle>
@@ -125,12 +128,13 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
             <div className="mb-4">
               <div className="d-flex align-items-center gap-2 mb-2">
                 <span className="badge bg-warning text-dark px-2 py-1">
-                  <i className="fa-solid fa-wrench me-1"></i>
+                  <Glyph className="fa-solid fa-wrench me-1" />
                   {activeEvent.status || 'SCHEDULED'}
                 </span>
                 {activeEvent.isEmergency && (
                   <span className="badge bg-danger text-white px-2 py-1">
-                    <i className="fa-solid fa-triangle-exclamation me-1"></i>Emergency
+                    <Glyph className="fa-solid fa-triangle-exclamation me-1" />
+                    Emergency
                   </span>
                 )}
                 {activeEvent.isCompleteClosure ? (
@@ -146,7 +150,7 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
 
               <h4 className="fw-bold mb-1">{activeEvent.title}</h4>
               <p className="text-muted mb-3">
-                <i className="fa-solid fa-location-dot me-2 text-primary"></i>
+                <Glyph className="fa-solid fa-location-dot me-2 text-primary" />
                 Facility: <strong>{activeEvent.amenityName}</strong>
                 {activeEvent.resourceName && (
                   <span>
@@ -224,15 +228,17 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
               <h4 className="fw-bold mb-1">{activeEvent.amenityName}</h4>
               {activeEvent.resourceName && (
                 <div className="text-primary fw-semibold small mb-2">
-                  <i className="fa-solid fa-cube me-1"></i>Resource: {activeEvent.resourceName}
+                  <Glyph className="fa-solid fa-cube me-1" />
+                  Resource: {activeEvent.resourceName}
                 </div>
               )}
               <p className="text-muted mb-1">
-                <i className="fa-solid fa-user me-2"></i>Resident:{' '}
-                <strong>{activeEvent.residentName}</strong>
+                <Glyph className="fa-solid fa-user me-2" />
+                Resident: <strong>{activeEvent.residentName}</strong>
               </p>
               <p className="text-muted mb-2">
-                <i className="fa-solid fa-house me-2"></i>Unit:{' '}
+                <Glyph className="fa-solid fa-house me-2" />
+                Unit:{' '}
                 <strong>
                   {activeEvent.flatNumber} {activeEvent.building ? `- ${activeEvent.building}` : ''}{' '}
                   {activeEvent.tower ? `(${activeEvent.tower})` : ''}
@@ -240,7 +246,7 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
               </p>
               {activeEvent.phoneNumber && (
                 <p className="text-muted mb-3 small">
-                  <i className="fa-solid fa-phone me-2"></i>
+                  <Glyph className="fa-solid fa-phone me-2" />
                   {activeEvent.phoneNumber}
                 </p>
               )}
@@ -267,7 +273,8 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
               {String(activeEvent.status).toLowerCase() === 'cancelled' && (
                 <div className="mt-3 p-3 bg-danger bg-opacity-10 rounded border border-danger border-opacity-25">
                   <div className="text-danger fw-bold small text-uppercase mb-1">
-                    <i className="fa-solid fa-circle-info me-1"></i>Cancellation Info
+                    <Glyph className="fa-solid fa-circle-info me-1" />
+                    Cancellation Info
                   </div>
                   <div className="text-danger small">
                     {activeEvent.cancellationReason || 'Cancelled by admin or user'}
@@ -361,7 +368,8 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
               {activeEvent.checkInStatus === 'entered' ? (
                 <div>
                   <div className="text-success fw-bold mb-1">
-                    <i className="fa-solid fa-check-circle me-2"></i>Checked In
+                    <Glyph className="fa-solid fa-check-circle me-2" />
+                    Checked In
                   </div>
                   {activeEvent.checkInTime && (
                     <div className="small text-muted">
@@ -374,7 +382,8 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
                 </div>
               ) : (
                 <div className="text-muted">
-                  <i className="fa-solid fa-clock me-2"></i>Pending Check-in
+                  <Glyph className="fa-solid fa-clock me-2" />
+                  Pending Check-in
                 </div>
               )}
             </div>
@@ -388,7 +397,7 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
                     disabled={isReviewing}
                     onClick={() => handleReview('APPROVE')}
                   >
-                    <i className="fa-solid fa-check me-2"></i> Approve
+                    <Glyph className="fa-solid fa-check me-2" /> Approve
                   </CButton>
                   <CButton
                     color="danger"
@@ -397,7 +406,7 @@ const CalendarEventDrawer = memo(({ visible, onClose, event, onCancelClick, onRe
                     disabled={isReviewing}
                     onClick={() => handleReview('REJECT')}
                   >
-                    <i className="fa-solid fa-xmark me-2"></i> Reject
+                    <Glyph className="fa-solid fa-xmark me-2" /> Reject
                   </CButton>
                 </div>
               )}

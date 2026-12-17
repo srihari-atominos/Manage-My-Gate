@@ -2,27 +2,13 @@ import React, { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import CIcon from '@coreui/icons-react'
-import { cilPlus, cilWarning } from '@coreui/icons'
+import { Building2, DoorOpen, House, Plus, TriangleAlert, Users } from 'lucide-react'
 import apiClient from '../../../services/apiClient'
 import DashboardButton from '../../../components/dashboard/DashboardButton'
 import DashboardStatCard from '../../../components/dashboard/DashboardStatCard'
-import ActionCard from '../../../components/dashboard/ActionCard'
-
-const SectionHeader = ({ labelKey, defaultLabel }) => {
-  const { t } = useTranslation()
-  return (
-    <div className="portal-section-header">
-      <span className="portal-pipe" aria-hidden="true" />
-      <span className="portal-section-label">{t(labelKey, { defaultValue: defaultLabel })}</span>
-    </div>
-  )
-}
-
-SectionHeader.propTypes = {
-  labelKey: PropTypes.string.isRequired,
-  defaultLabel: PropTypes.string.isRequired,
-}
+import ToolDeck from '../../../components/dashboard/ToolDeck'
+import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
+import OccupancyRing from './OccupancyRing'
 
 const actionDescriptions = {
   'user-management': 'Manage residents and access.',
@@ -37,6 +23,9 @@ const actionDescriptions = {
   'community-manager': 'Manage community workspaces.',
   'audit-logs': 'Review platform activity.',
   'issue-reports': 'Review reported issues.',
+  'workspace-settings': 'Choose modules and workspace details.',
+  invitations: 'Follow up on sent invitations.',
+  'staff-management': 'Manage staff and vendors.',
 }
 
 export const AdminDashboard = ({ groups, userName }) => {
@@ -85,43 +74,32 @@ export const AdminDashboard = ({ groups, userName }) => {
     .find((card) => card.to === '/villas')?.to
 
   return (
-    <div className="admin-portal-dashboard">
-      <header className="dashboard-page-header">
-        <div>
-          <nav className="dashboard-breadcrumb" aria-label="Breadcrumb">
-            <span>Home</span>
-            <span className="dashboard-breadcrumb__separator" aria-hidden="true">
-              /
-            </span>
-            <span aria-current="page">Dashboard</span>
-          </nav>
-          <h1 className="portal-main-title">
-            {t('dashboard.welcomeBack', {
-              defaultValue: 'Welcome back, {{userName}}',
-              userName,
-            })}
-          </h1>
-          <p className="dashboard-page-subtitle">
-            Monitor your community at a glance and move straight to the tools your team uses most.
-          </p>
-        </div>
-        <div className="dashboard-page-actions">
-          <span className="dashboard-status">
-            <span className="dashboard-status__dot" aria-hidden="true" />
+    <div className="admin-portal-dashboard" data-refresh={statsLoading ? 'busy' : 'done'}>
+      <PlatformHeroBanner
+        photo
+        titlePrefix={t('dashboard.welcomeBack', {
+          defaultValue: 'Welcome back, {{userName}}',
+          userName,
+        })}
+        subtitle="Monitor your community at a glance and move straight to the tools your team uses most."
+        meta={
+          <span className="platform-hero-chip">
+            <span className="platform-hero-chip__dot" aria-hidden="true" />
             Live
           </span>
-          {villaPath && (
-            <DashboardButton as={Link} to={villaPath} variant="primary">
-              <CIcon icon={cilPlus} aria-hidden="true" />
-              Add villa
-            </DashboardButton>
-          )}
-        </div>
-      </header>
+        }
+      >
+        {villaPath && (
+          <Link to={villaPath} className="platform-hero__btn platform-hero__btn--primary">
+            <Plus size={16} aria-hidden="true" />
+            Add villa
+          </Link>
+        )}
+      </PlatformHeroBanner>
 
       {statsError && (
         <div className="dashboard-stats-alert" role="alert">
-          <CIcon icon={cilWarning} aria-hidden="true" className="dashboard-stats-alert__icon" />
+          <TriangleAlert size={18} className="dashboard-stats-alert__icon" aria-hidden="true" />
           <span>
             Some dashboard figures could not be refreshed. Existing figures remain available.
           </span>
@@ -132,15 +110,18 @@ export const AdminDashboard = ({ groups, userName }) => {
       )}
 
       {/* Quick Stats Grid */}
-      <div className="dashboard-stat-grid" aria-busy={statsLoading} aria-live="polite">
+      <div className="dash-stats dash-stats--ring" aria-busy={statsLoading}>
+        <OccupancyRing occupied={stats.occupied} total={stats.total} loading={statsLoading} />
         <DashboardStatCard
           label="Villas"
+          icon={<Building2 size={17} />}
           value={stats.total}
           helper={stats.total ? `${stats.total} villas configured` : 'No villas added yet'}
           loading={statsLoading}
         />
         <DashboardStatCard
           label="Occupied"
+          icon={<House size={17} />}
           value={stats.occupied}
           helper={
             stats.total ? `${stats.occupied} villas currently occupied` : 'No occupied villas yet'
@@ -149,12 +130,14 @@ export const AdminDashboard = ({ groups, userName }) => {
         />
         <DashboardStatCard
           label="Vacant"
+          icon={<DoorOpen size={17} />}
           value={stats.vacant}
           helper={stats.total ? `${stats.vacant} villas available` : 'No vacant villas yet'}
           loading={statsLoading}
         />
         <DashboardStatCard
           label="Total Residents"
+          icon={<Users size={17} />}
           value={stats.residents}
           helper={stats.residents ? 'Residents in this community' : 'No residents added yet'}
           loading={statsLoading}
@@ -184,28 +167,20 @@ export const AdminDashboard = ({ groups, userName }) => {
         </section>
       )}
 
-      {/* Category Sections */}
-      <div className="portal-category-list">
-        {groups.map((category) => (
-          <section
-            key={category.id}
-            className="portal-category"
-            aria-labelledby={`section-${category.id}`}
-          >
-            <SectionHeader labelKey={category.titleKey} defaultLabel={category.title} />
-            <div className="portal-action-grid" id={`section-${category.id}`}>
-              {category.cards.map((card) => (
-                <ActionCard
-                  key={card.id}
-                  card={card}
-                  title={t(card.titleKey, { defaultValue: card.name })}
-                  description={actionDescriptions[card.id] || 'Open this workspace tool.'}
-                />
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      <ToolDeck
+        label="Community tools"
+        groups={groups.map((category) => ({
+          id: category.id,
+          title: t(category.titleKey, { defaultValue: category.title }),
+          tools: category.cards.map((card) => ({
+            id: card.id,
+            to: card.to,
+            icon: card.icon,
+            title: t(card.titleKey, { defaultValue: card.name }),
+            description: actionDescriptions[card.id] || 'Open this workspace tool.',
+          })),
+        }))}
+      />
     </div>
   )
 }

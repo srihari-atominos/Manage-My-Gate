@@ -6,6 +6,8 @@ import {
   previewRecurringMaintenance,
   scheduleRecurringMaintenance,
 } from '../../store/amenitySlice.js'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const DAYS_OF_WEEK = [
   { id: 0, label: 'Sun' },
@@ -203,15 +205,13 @@ const RecurringMaintenanceModal = ({ visible, onClose, onSuccess }) => {
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span style={{ color: 'var(--primary)', fontSize: '20px' }}>
-              <i className="fa-solid fa-arrows-rotate"></i>
+              <Glyph className="fa-solid fa-arrows-rotate" />
             </span>
             <h4 style={{ margin: 0 }} className="fs-4">
               Schedule Recurring Maintenance
             </h4>
           </div>
-          <button type="button" className="modal-close" onClick={onClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <div className="modal-body" style={{ maxHeight: '75vh', overflowY: 'auto' }}>
@@ -351,7 +351,7 @@ const RecurringMaintenanceModal = ({ visible, onClose, onSuccess }) => {
           <hr className="my-3" />
 
           <h6 className="fw-bold mb-3">
-            <i className="fa-regular fa-clock me-1"></i> Recurrence Rules
+            <Glyph className="fa-regular fa-clock me-1" /> Recurrence Rules
           </h6>
 
           <div className="form-row-grid">
@@ -448,11 +448,11 @@ const RecurringMaintenanceModal = ({ visible, onClose, onSuccess }) => {
             >
               {previewLoading ? (
                 <>
-                  <i className="fa-solid fa-spinner fa-spin me-1"></i> Calculating Series...
+                  <Glyph className="fa-solid fa-spinner fa-spin me-1" /> Calculating Series...
                 </>
               ) : (
                 <>
-                  <i className="fa-solid fa-eye me-1"></i> Preview Series Occurrences & Conflicts
+                  <Glyph className="fa-solid fa-eye me-1" /> Preview Series Occurrences & Conflicts
                 </>
               )}
             </button>
@@ -527,11 +527,11 @@ const RecurringMaintenanceModal = ({ visible, onClose, onSuccess }) => {
           >
             {loading ? (
               <>
-                <i className="fa-solid fa-spinner fa-spin me-1"></i> Creating Series...
+                <Glyph className="fa-solid fa-spinner fa-spin me-1" /> Creating Series...
               </>
             ) : (
               <>
-                <i className="fa-solid fa-calendar-check me-1"></i> Confirm & Schedule Series
+                <Glyph className="fa-solid fa-calendar-check me-1" /> Confirm & Schedule Series
               </>
             )}
           </button>

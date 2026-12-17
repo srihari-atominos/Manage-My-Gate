@@ -1,5 +1,6 @@
 ﻿import React, { memo } from 'react'
 import { CCard, CCardBody, CFormInput, CButton } from '@coreui/react'
+import Glyph from '../../../../components/common/Glyph'
 
 const DateSelector = memo(({ draft, updateDraft, onNext, errorMsg }) => {
   const getTodayDateString = () => {
@@ -26,13 +27,8 @@ const DateSelector = memo(({ draft, updateDraft, onNext, errorMsg }) => {
         </div>
 
         <div className="d-flex justify-content-end">
-          <CButton
-            color="primary"
-            onClick={onNext}
-            className="px-5 rounded-pill shadow-sm"
-            disabled={!draft.bookingDate}
-          >
-            Next Step <i className="fa-solid fa-arrow-right ms-2"></i>
+          <CButton color="primary" onClick={onNext} className="px-4" disabled={!draft.bookingDate}>
+            Next Step <Glyph className="fa-solid fa-arrow-right ms-2" />
           </CButton>
         </div>
       </CCardBody>

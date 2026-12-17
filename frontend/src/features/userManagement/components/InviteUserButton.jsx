@@ -1,4 +1,5 @@
 import React from 'react'
+import { Plus } from 'lucide-react'
 import PropTypes from 'prop-types'
 import { CButton } from '@coreui/react'
 
@@ -17,7 +18,7 @@ const InviteUserButton = ({ onClick }) => {
       onClick={onClick}
       className="fw-semibold small text-nowrap"
     >
-      + Invite User
+      <Plus size={15} aria-hidden="true" /> Invite User
     </CButton>
   )
 }

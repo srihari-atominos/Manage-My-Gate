@@ -1,7 +1,6 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
-import '@fortawesome/fontawesome-free/css/all.min.css'
 
 import config from './config/config.js'
 import App from './App'
@@ -86,6 +85,20 @@ const renderApp = () => (
     </Provider>
   </ErrorBoundary>
 )
+
+// White is the default look. The old build followed the device setting and could have saved "dark" on its
+// own, so that saved value is cleared once; after this, whatever the user picks is kept.
+const THEME_KEY = 'coreui-free-react-admin-template-theme'
+try {
+  if (localStorage.getItem('nahom-theme-default') !== 'light') {
+    localStorage.setItem(THEME_KEY, 'light')
+    localStorage.setItem('nahom-theme-default', 'light')
+  }
+  const saved = localStorage.getItem(THEME_KEY)
+  document.documentElement.setAttribute('data-coreui-theme', saved === 'dark' ? 'dark' : 'light')
+} catch {
+  document.documentElement.setAttribute('data-coreui-theme', 'light')
+}
 
 // Fade out the boot splash from index.html once React has painted its first frame.
 const hideBootLoader = () => {

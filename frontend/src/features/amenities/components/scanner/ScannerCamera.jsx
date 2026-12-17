@@ -93,8 +93,8 @@ const ScannerCamera = memo(({ onScan }) => {
               left: '-3px',
               width: '30px',
               height: '30px',
-              borderTop: '4px solid #321fdb',
-              borderLeft: '4px solid #321fdb',
+              borderTop: '4px solid var(--nahom-primary)',
+              borderLeft: '4px solid var(--nahom-primary)',
             }}
           ></div>
           <div
@@ -104,8 +104,8 @@ const ScannerCamera = memo(({ onScan }) => {
               right: '-3px',
               width: '30px',
               height: '30px',
-              borderTop: '4px solid #321fdb',
-              borderRight: '4px solid #321fdb',
+              borderTop: '4px solid var(--nahom-primary)',
+              borderRight: '4px solid var(--nahom-primary)',
             }}
           ></div>
           <div
@@ -115,8 +115,8 @@ const ScannerCamera = memo(({ onScan }) => {
               left: '-3px',
               width: '30px',
               height: '30px',
-              borderBottom: '4px solid #321fdb',
-              borderLeft: '4px solid #321fdb',
+              borderBottom: '4px solid var(--nahom-primary)',
+              borderLeft: '4px solid var(--nahom-primary)',
             }}
           ></div>
           <div
@@ -126,8 +126,8 @@ const ScannerCamera = memo(({ onScan }) => {
               right: '-3px',
               width: '30px',
               height: '30px',
-              borderBottom: '4px solid #321fdb',
-              borderRight: '4px solid #321fdb',
+              borderBottom: '4px solid var(--nahom-primary)',
+              borderRight: '4px solid var(--nahom-primary)',
             }}
           ></div>
         </div>

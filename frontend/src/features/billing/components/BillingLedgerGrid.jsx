@@ -1,4 +1,5 @@
 import React, { useState, memo, useCallback } from 'react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
 import PropTypes from 'prop-types'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -13,9 +14,10 @@ import {
   CFormLabel,
   CFormInput,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCheckCircle, cilXCircle, cilClock } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilCheckCircle, cilXCircle, cilClock } from '../../../components/common/coreIcons'
 import '../styles/_billing.scss'
+import Glyph from '../../../components/common/Glyph'
 
 /**
  * Status badge component for Ledger Rows
@@ -255,7 +257,7 @@ const BillingLedgerGrid = memo(
         {/* Toolbar */}
         <div className="billing-ledger__toolbar">
           <div className="billing-ledger__search-wrap">
-            <i className="fa-solid fa-magnifying-glass billing-ledger__search-icon" />
+            <Glyph className="fa-solid fa-magnifying-glass billing-ledger__search-icon" />
             <input
               type="text"
               className="billing-ledger__search"
@@ -265,22 +267,18 @@ const BillingLedgerGrid = memo(
             />
           </div>
 
-          <div className="billing-ledger__filter-pills">
-            {['ALL', 'PAID', 'UNPAID', 'VERIFICATION_PENDING'].map((s) => (
-              <button
-                key={s}
-                type="button"
-                className={`billing-ledger__filter-pill${statusFilter === s ? ' billing-ledger__filter-pill--active' : ''}`}
-                onClick={() => handleStatusFilterChange(s)}
-              >
-                {s === 'ALL'
-                  ? 'All'
-                  : s === 'VERIFICATION_PENDING'
-                    ? 'Pending'
-                    : s.charAt(0) + s.slice(1).toLowerCase()}
-              </button>
-            ))}
-          </div>
+          <FeatureTabs
+            size="sm"
+            label="Filter by status"
+            items={[
+              { id: 'ALL', name: 'All' },
+              { id: 'PAID', name: 'Paid' },
+              { id: 'UNPAID', name: 'Unpaid' },
+              { id: 'VERIFICATION_PENDING', name: 'Pending' },
+            ]}
+            activeId={statusFilter}
+            onSelect={handleStatusFilterChange}
+          />
         </div>
 
         {/* Table */}

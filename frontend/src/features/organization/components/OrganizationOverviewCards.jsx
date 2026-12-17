@@ -1,7 +1,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import CIcon from '@coreui/icons-react'
-import { cilBuilding, cilUser, cilCheckCircle, cilTag } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilBuilding, cilUser, cilCheckCircle, cilTag } from '../../../components/common/coreIcons'
 
 /**
  * Organization Overview KPI Cards — Notice Board `.dashboard-grid` + `.kpi-card` pattern.

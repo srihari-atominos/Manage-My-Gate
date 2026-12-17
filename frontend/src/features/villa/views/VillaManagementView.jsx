@@ -1,22 +1,15 @@
 import React, { useMemo } from 'react'
-import {
-  CContainer,
-  CRow,
-  CCol,
-  CCard,
-  CCardBody,
-  CButton,
-  CSpinner,
-  CAlert,
-  CBadge,
-} from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPlus, cilGrid, cilPencil, cilSearch, cilCloudUpload } from '@coreui/icons'
+import { motion } from 'framer-motion'
+import { toast } from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { Plus, Grid, Edit, Search, Upload, TrendingUp, Home, AlertCircle, Eye } from 'lucide-react'
 
 import PageHeader from '../../../components/common/PageHeader'
 import DataTable from '../../../components/common/DataTable'
-import ActionIconButton from '../../../components/common/ActionIconButton'
+import Button from '../../../components/common/Button'
+import Card from '../../../components/common/Card'
+import Badge from '../../../components/common/Badge'
+import AppLoader from '../../../components/common/AppLoader'
 
 import { useAuth } from '../../auth/hooks/useAuth'
 import useVilla from '../hooks/useVilla'
@@ -28,6 +21,40 @@ import BatchGenerateModal from '../components/BatchGenerateModal'
 import BulkUploadVillasModal from '../components/BulkUploadVillasModal'
 import VillaFormModal from '../components/VillaFormModal'
 import '../styles/_villa.scss'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5 },
+  },
+}
+
+const statCardVariants = {
+  hidden: { opacity: 0, scale: 0.95 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.5 },
+  },
+  hover: {
+    y: -4,
+    boxShadow: 'var(--nahom-shadow-lg)',
+    transition: { duration: 0.3 },
+  },
+}
 
 /**
  * VillaManagementView container
@@ -89,34 +116,75 @@ export const VillaManagementView = () => {
     }
   }
 
-  // "?"? DataTable Columns Configuration "?"?
+  // Status to badge variant mapping
+  const statusVariantMap = {
+    Occupied: 'success',
+    Vacant: 'warning',
+    'Under Maintenance': 'error',
+  }
+
+  // DataTable Columns Configuration
   const columns = useMemo(
     () => [
       {
         key: 'unitNumber',
         label: t('villas.table.unitNumber', 'Unit Number'),
-        render: (val) => <span className="fw-semibold text-primary">{val}</span>,
+        render: (val) => (
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            style={{ fontWeight: 600, color: 'var(--nahom-primary)' }}
+          >
+            {val}
+          </motion.span>
+        ),
       },
       {
         key: 'blockOrBuilding',
         label: t('villas.table.block', 'Block/Building'),
+        render: (val) => (
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            style={{ color: 'var(--nahom-heading)' }}
+          >
+            {val || t('common.na', '—')}
+          </motion.span>
+        ),
       },
       {
         key: 'type',
         label: t('villas.table.type', 'Type'),
+        render: (val) => (
+          <motion.span
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            style={{ color: 'var(--nahom-gray-600)', fontSize: 'var(--nahom-font-sm)' }}
+          >
+            {val || t('common.na', '—')}
+          </motion.span>
+        ),
       },
       {
         key: 'status',
         label: t('villas.table.status', 'Status'),
         render: (val) => {
-          let badgeColor = 'secondary'
-          if (val === 'Occupied') badgeColor = 'success'
-          if (val === 'Vacant') badgeColor = 'warning'
-          if (val === 'Under Maintenance') badgeColor = 'danger'
+          const status = val || 'Vacant'
+          const variant = statusVariantMap[status] || 'info'
+
           return (
-            <CBadge color={badgeColor} className="small px-2 py-1">
-              {val}
-            </CBadge>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Badge variant={variant}>
+                {t(`villas.status.${status.toLowerCase().replace(/\s+/g, '_')}`, status)}
+              </Badge>
+            </motion.div>
           )
         },
       },
@@ -124,33 +192,84 @@ export const VillaManagementView = () => {
     [t],
   )
 
-  // "?"? Render Actions for Data Grid "?"?
+  // Render Actions for Data Grid
   const renderRowActions = (villa) => {
     return (
-      <div className="d-flex gap-2">
-        <ActionIconButton
-          id={`view-villa-${villa._id}`}
-          color="secondary"
-          onClick={() => openDetails(villa)}
-          title={t('common.viewDetails', 'View Details')}
-          icon={<CIcon icon={cilSearch} size="sm" />}
-        />
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--nahom-space-2)',
+          justifyContent: 'flex-end',
+        }}
+      >
+        <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <Button
+            variant="outline"
+            size="default"
+            icon={<Eye size={16} />}
+            onClick={() => openDetails(villa)}
+            title={t('common.viewDetails', 'View Details')}
+          >
+            {t('common.view', 'View')}
+          </Button>
+        </motion.div>
+
         {canCreate && (
-          <ActionIconButton
-            id={`edit-villa-${villa._id}`}
-            color="primary"
-            onClick={() => openForm(villa)}
-            title={t('common.edit', 'Edit')}
-            icon={<CIcon icon={cilPencil} size="sm" />}
-          />
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Button
+              variant="outline"
+              size="default"
+              icon={<Edit size={16} />}
+              onClick={() => openForm(villa)}
+              title={t('common.edit', 'Edit')}
+            >
+              {t('common.edit', 'Edit')}
+            </Button>
+          </motion.div>
         )}
-      </div>
+      </motion.div>
     )
   }
 
-  // "?"? Responsive Toolbar Wrapper "?"?
+  // Stat Card Component
+  const StatCard = ({ title, value, icon: Icon, iconColor }) => (
+    <motion.div variants={statCardVariants} whileHover="hover" style={{ cursor: 'default' }}>
+      <Card variant="glass">
+        <div className="mini-stat">
+          <span
+            className="mini-stat__icon"
+            style={{
+              color: iconColor,
+              backgroundColor: `color-mix(in srgb, ${iconColor} 11%, transparent)`,
+            }}
+          >
+            <Icon size={19} aria-hidden="true" />
+          </span>
+          <div>
+            <div className="mini-stat__label">{title}</div>
+            <div className="mini-stat__value">{value}</div>
+          </div>
+        </div>
+      </Card>
+    </motion.div>
+  )
+
+  // Toolbar with Action Buttons
   const toolbar = (
-    <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 w-100">
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 'var(--nahom-space-3)',
+        width: '100%',
+      }}
+    >
       <VillaToolbar
         searchQuery={searchQuery}
         handleSearch={handleSearch}
@@ -163,121 +282,173 @@ export const VillaManagementView = () => {
       />
 
       {canCreate && (
-        <div className="d-flex gap-2 flex-wrap">
-          <CButton
-            color="secondary"
-            variant="outline"
-            size="sm"
-            onClick={openBulkUpload}
-            className="fw-semibold d-flex align-items-center gap-1"
-          >
-            <CIcon icon={cilCloudUpload} size="sm" />
-            <span>{t('villas.bulkUpload', 'Bulk Upload')}</span>
-          </CButton>
-          <CButton
-            color="primary"
-            variant="outline"
-            size="sm"
-            onClick={openBatch}
-            className="fw-semibold d-flex align-items-center gap-1"
-          >
-            <CIcon icon={cilGrid} size="sm" />
-            <span>{t('villas.batchGenerate', 'Batch Generate')}</span>
-          </CButton>
+        <div
+          style={{
+            display: 'flex',
+            gap: 'var(--nahom-space-2)',
+            flexWrap: 'wrap',
+          }}
+        >
+          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <Button
+              variant="outline"
+              size="default"
+              icon={<Upload size={16} />}
+              onClick={openBulkUpload}
+            >
+              {t('villas.bulkUpload', 'Bulk Upload')}
+            </Button>
+          </motion.div>
+
+          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <Button variant="outline" size="default" icon={<Grid size={16} />} onClick={openBatch}>
+              {t('villas.batchGenerate', 'Batch Generate')}
+            </Button>
+          </motion.div>
         </div>
       )}
     </div>
   )
 
+  if (loading && !villas.length) {
+    return <AppLoader variant="page" label={t('common.loading', 'Loading units...')} />
+  }
+
   return (
-    <div className="app-page-container">
-      <PageHeader
-        title={t('villas.pageTitle', 'Unit Management')}
-        subtitle={t(
-          'villas.pageSubtitle',
-          'Manage community units, occupancies, and property configuration.',
-        )}
-        actionButtons={
-          canCreate ? (
-            <CButton
-              color="primary"
-              onClick={() => openForm()}
-              className="fw-semibold d-flex align-items-center gap-2"
-            >
-              <CIcon icon={cilPlus} />
-              {t('villas.createUnit', 'Create Unit')}
-            </CButton>
-          ) : null
-        }
-      />
-
-      <CContainer fluid className="px-0">
-        {/* Statistics Banner */}
-        <CRow className="villa-dashboard-stats g-3 mb-4">
-          <CCol xs={12} sm={3}>
-            <CCard className="stat-card shadow-sm border-0">
-              <CCardBody className="p-3 text-center">
-                <div className="stat-title text-muted mb-1">
-                  {t('villas.totalUnits', 'TOTAL UNITS')}
-                </div>
-                <div className="stat-value text-primary">{stats.total || 0}</div>
-              </CCardBody>
-            </CCard>
-          </CCol>
-          <CCol xs={12} sm={3}>
-            <CCard className="stat-card shadow-sm border-0">
-              <CCardBody className="p-3 text-center">
-                <div className="stat-title text-muted mb-1">
-                  {t('villas.occupiedUnits', 'OCCUPIED UNITS')}
-                </div>
-                <div className="stat-value text-success">{stats.occupied || 0}</div>
-              </CCardBody>
-            </CCard>
-          </CCol>
-          <CCol xs={12} sm={3}>
-            <CCard className="stat-card shadow-sm border-0">
-              <CCardBody className="p-3 text-center">
-                <div className="stat-title text-muted mb-1">
-                  {t('villas.vacantUnits', 'VACANT UNITS')}
-                </div>
-                <div className="stat-value text-secondary">{stats.vacant || 0}</div>
-              </CCardBody>
-            </CCard>
-          </CCol>
-          <CCol xs={12} sm={3}>
-            <CCard className="stat-card shadow-sm border-0">
-              <CCardBody className="p-3 text-center">
-                <div className="stat-title text-muted mb-1">
-                  {t('villas.maintenanceUnits', 'UNDER MAINTENANCE')}
-                </div>
-                <div className="stat-value text-warning">{stats.maintenance || 0}</div>
-              </CCardBody>
-            </CCard>
-          </CCol>
-        </CRow>
-
-        {/* Global Error Banner */}
-        {error && (
-          <CAlert color="danger" dismissible>
-            {error}
-          </CAlert>
-        )}
-
-        {/* Data Table */}
-        <DataTable
-          columns={columns}
-          data={villas}
-          toolbar={toolbar}
-          renderRowActions={renderRowActions}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          rowsPerPage={12}
-          onPageChange={handlePageChange}
-          loading={loading}
+    <motion.div
+      className="villa-management-view"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      {/* Page Header */}
+      <motion.div variants={itemVariants}>
+        <PageHeader
+          title={t('villas.pageTitle', 'Unit Management')}
+          subtitle={t(
+            'villas.pageSubtitle',
+            'Manage community units, occupancies, and property configuration.',
+          )}
+          actionButtons={
+            canCreate ? (
+              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                <Button
+                  variant="primary"
+                  size="default"
+                  icon={<Plus size={18} />}
+                  onClick={() => openForm()}
+                >
+                  {t('villas.createUnit', 'Create Unit')}
+                </Button>
+              </motion.div>
+            ) : null
+          }
         />
-      </CContainer>
+      </motion.div>
 
-      {/* Details Dialog */}
+      {/* Error Alert */}
+      {error && (
+        <motion.div
+          variants={itemVariants}
+          style={{
+            marginBottom: 'var(--nahom-space-6)',
+          }}
+        >
+          <Card
+            variant="outlined"
+            style={{
+              borderLeftWidth: '4px',
+              borderLeftStyle: 'solid',
+              borderLeftColor: 'var(--nahom-error)',
+              backgroundColor: 'rgba(239, 68, 68, 0.05)',
+              padding: 'var(--nahom-space-4)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                gap: 'var(--nahom-space-3)',
+                alignItems: 'flex-start',
+              }}
+            >
+              <AlertCircle
+                size={20}
+                style={{
+                  color: 'var(--nahom-error)',
+                  flexShrink: 0,
+                  marginTop: '2px',
+                }}
+              />
+              <div
+                style={{
+                  color: 'var(--nahom-error)',
+                  fontSize: 'var(--nahom-font-sm)',
+                }}
+              >
+                {error}
+              </div>
+            </div>
+          </Card>
+        </motion.div>
+      )}
+
+      {/* Statistics Grid */}
+      <motion.div
+        variants={itemVariants}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+          gap: 'var(--nahom-space-4)',
+          marginBottom: 'var(--nahom-space-6)',
+        }}
+      >
+        <StatCard
+          title={t('villas.totalUnits', 'Total Units')}
+          value={stats.total || 0}
+          icon={Home}
+          iconColor="var(--nahom-primary)"
+        />
+        <StatCard
+          title={t('villas.occupiedUnits', 'Occupied Units')}
+          value={stats.occupied || 0}
+          icon={TrendingUp}
+          iconColor="var(--nahom-success)"
+        />
+        <StatCard
+          title={t('villas.vacantUnits', 'Vacant Units')}
+          value={stats.vacant || 0}
+          icon={Home}
+          iconColor="var(--nahom-warning)"
+        />
+        <StatCard
+          title={t('villas.maintenanceUnits', 'Under Maintenance')}
+          value={stats.maintenance || 0}
+          icon={AlertCircle}
+          iconColor="var(--nahom-error)"
+        />
+      </motion.div>
+
+      {/* Data Table */}
+      <motion.div variants={itemVariants}>
+        <Card variant="glass">
+          <div>
+            <DataTable
+              columns={columns}
+              data={villas}
+              toolbar={toolbar}
+              renderRowActions={renderRowActions}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              rowsPerPage={12}
+              rowsPerPageOptions={[12, 25, 50]}
+              onPageChange={handlePageChange}
+              loading={loading}
+            />
+          </div>
+        </Card>
+      </motion.div>
+
+      {/* Details Modal */}
       <VillaDetailsModal
         visible={detailsVisible}
         onClose={closeDetails}
@@ -288,7 +459,7 @@ export const VillaManagementView = () => {
         }}
       />
 
-      {/* Form Dialog (Create / Edit) */}
+      {/* Form Modal (Create / Edit) */}
       <VillaFormModal
         visible={formVisible}
         onClose={closeForm}
@@ -296,16 +467,16 @@ export const VillaManagementView = () => {
         editingVilla={editingVilla}
       />
 
-      {/* Batch Dialog */}
+      {/* Batch Generate Modal */}
       <BatchGenerateModal visible={batchVisible} onClose={closeBatch} />
 
-      {/* Bulk Upload Dialog */}
+      {/* Bulk Upload Modal */}
       <BulkUploadVillasModal
         visible={bulkUploadVisible}
         onClose={closeBulkUpload}
         onBulkUpload={bulkUploadVillas}
       />
-    </div>
+    </motion.div>
   )
 }
 

@@ -1,14 +1,41 @@
 import React from 'react'
+import { motion } from 'framer-motion'
+import { Download } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import * as XLSX from 'xlsx'
+import { saveAs } from 'file-saver'
+
 import useDashboard from '../hooks/useDashboard.js'
 import KpiWidget from '../components/dashboard/KpiWidget.jsx'
 import RevenueChart from '../components/dashboard/RevenueChart.jsx'
 import RecentActivityWidget from '../components/dashboard/RecentActivityWidget.jsx'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
-import * as XLSX from 'xlsx'
-import { saveAs } from 'file-saver'
+
+import Button from '../../../components/common/Button'
 import '../styles/_amenities.scss'
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5 },
+  },
+}
+
 const DashboardView = () => {
+  const { t } = useTranslation()
   const { kpis, recentActivity } = useDashboard()
 
   const handleExport = () => {
@@ -16,20 +43,27 @@ const DashboardView = () => {
 
     // Summary Sheet
     const summaryData = [
-      ['Dashboard Summary'],
+      [t('amenities.dashboardSummary', 'Dashboard Summary')],
       [],
-      ['Metric', 'Value'],
-      ["Today's Check-Ins", kpis?.checkIns || 0],
-      ["Today's Revenue", `₹${kpis?.revenue || 0}`],
-      ['Occupancy Rate', `${kpis?.occupancy || 0}%`],
-      ['Active Maintenance', kpis?.activeMaintenance || 0],
+      [t('common.metric', 'Metric'), t('common.value', 'Value')],
+      [t('amenities.todayCheckIns', "Today's Check-Ins"), kpis?.checkIns || 0],
+      [t('amenities.todayRevenue', "Today's Revenue"), `₹${kpis?.revenue || 0}`],
+      [t('amenities.occupancyRate', 'Occupancy Rate'), `${kpis?.occupancy || 0}%`],
+      [t('amenities.activeMaintenance', 'Active Maintenance'), kpis?.activeMaintenance || 0],
     ]
     const summaryWs = XLSX.utils.aoa_to_sheet(summaryData)
     XLSX.utils.book_append_sheet(wb, summaryWs, 'Summary')
 
     // Activity Sheet
     if (recentActivity && recentActivity.length > 0) {
-      const activityData = [['Activity', 'Details', 'Status', 'Date & Time']]
+      const activityData = [
+        [
+          t('common.activity', 'Activity'),
+          t('common.details', 'Details'),
+          t('common.status', 'Status'),
+          t('common.dateTime', 'Date & Time'),
+        ],
+      ]
       recentActivity.forEach((activity) => {
         activityData.push([
           activity.title || 'N/A',
@@ -48,44 +82,102 @@ const DashboardView = () => {
   }
 
   return (
-    <div className="amenities-module-wrapper amenity-os-theme">
+    <motion.div
+      className="amenities-module-wrapper amenity-os-theme"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <AmenitiesTopNav />
-      <div className="view-container">
+      <div className="view-container" style={{ padding: 'var(--nahom-space-6)' }}>
         <div className="view active" id="view-admin-dashboard">
-          <div
+          {/* Page Header */}
+          <motion.div
+            variants={itemVariants}
             style={{
               display: 'flex',
               justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '16px',
-              gap: '12px',
+              alignItems: 'flex-start',
+              marginBottom: 'var(--nahom-space-6)',
+              gap: 'var(--nahom-space-4)',
               flexWrap: 'wrap',
             }}
           >
             <div>
-              <h2 style={{ margin: 0 }} className="fs-4 fw-bold">
-                Management Overview
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: 'var(--nahom-font-2xl)',
+                  fontWeight: 700,
+                  color: 'var(--nahom-heading)',
+                }}
+              >
+                {t('amenities.managementOverview', 'Management Overview')}
               </h2>
-              <p style={{ color: 'var(--text-muted)', margin: 0 }} className="small fw-medium">
-                Real-time metrics across all community facilities.
+              <p
+                style={{
+                  color: 'var(--nahom-gray-600)',
+                  margin: 0,
+                  fontSize: 'var(--nahom-font-sm)',
+                  fontWeight: 500,
+                  marginTop: 'var(--nahom-space-2)',
+                }}
+              >
+                {t(
+                  'amenities.realtimeMetrics',
+                  'Real-time metrics across all community facilities.',
+                )}
               </p>
             </div>
-            <button className="btn btn-primary" onClick={handleExport}>
-              <i className="fa-solid fa-download"></i> Export Report
-            </button>
-          </div>
 
-          <KpiWidget />
+            {/* Export Button */}
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+              <Button
+                variant="primary"
+                size="default"
+                icon={<Download size={18} />}
+                onClick={handleExport}
+              >
+                {t('amenities.exportReport', 'Export Report')}
+              </Button>
+            </motion.div>
+          </motion.div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '16px' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {/* KPI Widget Section */}
+          <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
+            <KpiWidget />
+          </motion.div>
+
+          {/* Charts and Activity Grid */}
+          <motion.div
+            variants={itemVariants}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))',
+              gap: 'var(--nahom-space-6)',
+            }}
+          >
+            {/* Revenue Chart */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+            >
               <RevenueChart />
-            </div>
-            <RecentActivityWidget />
-          </div>
+            </motion.div>
+
+            {/* Recent Activity Widget */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+            >
+              <RecentActivityWidget />
+            </motion.div>
+          </motion.div>
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
 

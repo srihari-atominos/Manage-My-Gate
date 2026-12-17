@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { usePlatformBilling } from '../../hooks/usePlatformBilling.js'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const PlatformQuotesView = () => {
   const { quotes = [], fetchAllData } = usePlatformBilling()
@@ -70,7 +71,7 @@ const PlatformQuotesView = () => {
             })}
             {quotes.length === 0 && (
               <tr>
-                <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
+                <td colSpan="6" style={{ textAlign: 'center', padding: '14px' }}>
                   No quotes found.
                 </td>
               </tr>
@@ -85,9 +86,7 @@ const PlatformQuotesView = () => {
           <div className="modal">
             <div className="modal-head">
               <h2>Quote Snapshot — {selectedQuote.quoteNumber || selectedQuote._id}</h2>
-              <button className="close-btn" onClick={() => setSelectedQuote(null)}>
-
-              </button>
+              <CloseButton onClick={() => setSelectedQuote(null)} />
             </div>
             <div className="modal-body">
               <div>

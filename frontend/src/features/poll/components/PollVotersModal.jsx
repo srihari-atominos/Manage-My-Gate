@@ -9,8 +9,8 @@ import {
   CSpinner,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPeople, cilWarning } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilPeople, cilWarning } from '../../../components/common/coreIcons'
 import { pollApi } from '../services/pollApi'
 
 const PollVotersModal = ({ visible, onClose, poll }) => {
@@ -84,7 +84,7 @@ const PollVotersModal = ({ visible, onClose, poll }) => {
                 <div
                   key={index}
                   className="border rounded p-3"
-                  style={{ backgroundColor: '#f8f9fa' }}
+                  style={{ backgroundColor: 'var(--nahom-surface-muted)' }}
                 >
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span className="fw-semibold" style={{ fontSize: '13.5px' }}>
@@ -113,9 +113,9 @@ const PollVotersModal = ({ visible, onClose, poll }) => {
                               style={{
                                 fontSize: '11px',
                                 fontWeight: 700,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.5px',
-                                color: '#768192',
+                                textTransform: 'none',
+                                letterSpacing: 0,
+                                color: 'var(--nahom-text-muted)',
                               }}
                             >
                               Resident Name
@@ -125,9 +125,9 @@ const PollVotersModal = ({ visible, onClose, poll }) => {
                               style={{
                                 fontSize: '11px',
                                 fontWeight: 700,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.5px',
-                                color: '#768192',
+                                textTransform: 'none',
+                                letterSpacing: 0,
+                                color: 'var(--nahom-text-muted)',
                               }}
                             >
                               Unit / Villa

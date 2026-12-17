@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { CSpinner } from '@coreui/react'
 import useNoticeBoard from '../hooks/useNoticeBoard.js'
 import useNoticeSocket from '../hooks/useNoticeSocket.js'
@@ -7,6 +9,7 @@ import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import '../styles/_noticeBoard.scss'
 import AppLoader from '../../../components/common/AppLoader'
+import Glyph from '../../../components/common/Glyph'
 
 const NoticeBoardDashboardView = () => {
   useNoticeSocket()
@@ -75,16 +78,22 @@ const NoticeBoardDashboardView = () => {
   const expiredCount = dashboardStats?.kpis?.expiredNotices || 0
   const scheduledCount = dashboardStats?.kpis?.scheduledNotices || 0
   const pinnedCount = dashboardStats?.kpis?.pinnedNotices || 0
+  const { t } = useTranslation()
 
   return (
-    <div className="notice-board-theme pt-3">
+    <motion.div
+      className="notice-board-theme pt-3"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="view-container">
         <NoticeBoardTopNav />
 
         {dashboardError && <div className="alert alert-danger mb-4">{dashboardError}</div>}
 
         {dashboardLoading && !dashboardStats ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '60px' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '32px' }}>
             <AppLoader variant="block" />
           </div>
         ) : (
@@ -95,13 +104,13 @@ const NoticeBoardDashboardView = () => {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                marginBottom: '32px',
+                marginBottom: '20px',
                 flexWrap: 'wrap',
                 gap: '16px',
               }}
             >
               <div>
-                <h2 style={{ fontSize: '28px', margin: 0, fontWeight: '700' }}>
+                <h2 style={{ fontSize: '22px', margin: 0, fontWeight: '700' }}>
                   Management Overview
                 </h2>
                 <p
@@ -116,7 +125,7 @@ const NoticeBoardDashboardView = () => {
                 </p>
               </div>
               <button className="btn-pill btn-pill-primary" onClick={handleExport}>
-                <i className="fa-solid fa-download"></i> Export Report
+                <Glyph className="fa-solid fa-download" /> Export Report
               </button>
             </div>
 
@@ -124,10 +133,10 @@ const NoticeBoardDashboardView = () => {
             <div className="dashboard-grid">
               <div className="kpi-card">
                 <div className="kpi-title">
-                  <i
+                  <Glyph
                     className="fa-solid fa-list-check"
                     style={{ color: 'var(--primary)', marginRight: '8px' }}
-                  ></i>
+                  />
                   Total Notices
                 </div>
                 <div className="kpi-value">{totalCount}</div>
@@ -136,10 +145,10 @@ const NoticeBoardDashboardView = () => {
 
               <div className="kpi-card">
                 <div className="kpi-title">
-                  <i
+                  <Glyph
                     className="fa-solid fa-check-circle"
                     style={{ color: 'var(--success)', marginRight: '8px' }}
-                  ></i>
+                  />
                   Active Notices
                 </div>
                 <div className="kpi-value">{activeCount}</div>
@@ -148,10 +157,10 @@ const NoticeBoardDashboardView = () => {
 
               <div className="kpi-card">
                 <div className="kpi-title">
-                  <i
+                  <Glyph
                     className="fa-solid fa-pen-ruler"
                     style={{ color: 'var(--warning)', marginRight: '8px' }}
-                  ></i>
+                  />
                   Drafts
                 </div>
                 <div className="kpi-value">{draftCount}</div>
@@ -160,10 +169,10 @@ const NoticeBoardDashboardView = () => {
 
               <div className="kpi-card">
                 <div className="kpi-title">
-                  <i
+                  <Glyph
                     className="fa-solid fa-clock"
                     style={{ color: 'var(--info)', marginRight: '8px' }}
-                  ></i>
+                  />
                   Scheduled
                 </div>
                 <div className="kpi-value">{scheduledCount}</div>
@@ -172,10 +181,10 @@ const NoticeBoardDashboardView = () => {
 
               <div className="kpi-card">
                 <div className="kpi-title">
-                  <i
+                  <Glyph
                     className="fa-solid fa-ban"
                     style={{ color: 'var(--text-light)', marginRight: '8px' }}
-                  ></i>
+                  />
                   Expired Notices
                 </div>
                 <div className="kpi-value">{expiredCount}</div>
@@ -184,10 +193,10 @@ const NoticeBoardDashboardView = () => {
 
               <div className="kpi-card">
                 <div className="kpi-title">
-                  <i
+                  <Glyph
                     className="fa-solid fa-thumbtack"
                     style={{ color: 'var(--primary-dark)', marginRight: '8px' }}
-                  ></i>
+                  />
                   Pinned
                 </div>
                 <div className="kpi-value">{pinnedCount}</div>
@@ -196,10 +205,10 @@ const NoticeBoardDashboardView = () => {
 
               <div className="kpi-card">
                 <div className="kpi-title">
-                  <i
+                  <Glyph
                     className="fa-solid fa-triangle-exclamation"
                     style={{ color: 'var(--danger)', marginRight: '8px' }}
-                  ></i>
+                  />
                   Urgent & Critical
                 </div>
                 <div className="kpi-value">{urgentCount}</div>
@@ -209,12 +218,13 @@ const NoticeBoardDashboardView = () => {
 
             {/* Charts & Activity Logs */}
             <div
-              style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '32px' }}
+              data-stack
+              style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '20px' }}
               className="mb-4"
             >
               {/* Category Breakdown */}
               <div className="bar-chart-card">
-                <h4 style={{ fontSize: '18px', fontWeight: '700', marginBottom: '24px' }}>
+                <h4 style={{ fontSize: '18px', fontWeight: '700', marginBottom: '16px' }}>
                   Notices by Category
                 </h4>
                 <div className="bar-chart">
@@ -244,7 +254,7 @@ const NoticeBoardDashboardView = () => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    marginBottom: '20px',
+                    marginBottom: '14px',
                   }}
                 >
                   <h4 style={{ fontSize: '18px', fontWeight: '700', margin: 0 }}>
@@ -278,9 +288,9 @@ const NoticeBoardDashboardView = () => {
                     dashboardStats.recentActivity.map((activity, index) => (
                       <div className="activity-item" key={activity.id || index}>
                         <div className="activity-icon">
-                          <i
+                          <Glyph
                             className={`fa-solid ${activity.category === 'Emergency' ? 'fa-triangle-exclamation text-danger' : 'fa-info-circle'}`}
-                          ></i>
+                          />
                         </div>
                         <div className="activity-body">
                           <h5
@@ -306,7 +316,7 @@ const NoticeBoardDashboardView = () => {
                     ))
                   ) : (
                     <div
-                      style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}
+                      style={{ padding: '14px', textAlign: 'center', color: 'var(--text-muted)' }}
                     >
                       No recent activity
                     </div>
@@ -317,7 +327,7 @@ const NoticeBoardDashboardView = () => {
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   )
 }
 

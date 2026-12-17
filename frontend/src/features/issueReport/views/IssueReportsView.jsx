@@ -11,8 +11,8 @@ import {
   CAlert,
   CButton,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilReload } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilReload } from '../../../components/common/coreIcons'
 
 import useIssueReports from '../hooks/useIssueReports.js'
 import IssueReportFilters from '../components/IssueReportFilters.jsx'
@@ -86,8 +86,8 @@ export const IssueReportsView = () => {
 
         <CRow>
           <CCol xs={12}>
-            <CCard className="shadow-sm border-0 mb-4">
-              <CCardHeader className="card-header d-flex flex-wrap align-items-center justify-content-between py-3">
+            <CCard className="issue-panel">
+              <CCardHeader className="issue-panel__head">
                 <div>
                   <h3 className="mb-1">
                     {t('issueReport.listTitle', { defaultValue: 'All reports' })}
@@ -100,7 +100,7 @@ export const IssueReportsView = () => {
                   </p>
                 </div>
 
-                <div className="mt-2 mt-sm-0">
+                <div>
                   <CButton
                     color="primary"
                     variant="outline"
@@ -109,13 +109,13 @@ export const IssueReportsView = () => {
                     disabled={loading}
                     title={t('common.refresh', { defaultValue: 'Refresh' })}
                   >
-                    <CIcon icon={cilReload} className="me-1" />
+                    <CIcon icon={cilReload} className={loading ? 'glyph--spin' : ''} />
                     {t('common.refresh', { defaultValue: 'Refresh' })}
                   </CButton>
                 </div>
               </CCardHeader>
 
-              <CCardBody className="p-4">
+              <CCardBody className="issue-panel__body">
                 {/* Global Error Banner */}
                 {error && (
                   <CAlert color="danger" dismissible onClose={clearErrors} className="mb-4">

@@ -12,6 +12,7 @@ import WalletRechargeModal from '../components/wallet/WalletRechargeModal.jsx'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import { CRow, CCol, CCard, CCardBody } from '@coreui/react'
 import '../styles/_amenities.scss'
+import Glyph from '../../../components/common/Glyph'
 
 const ResidentWalletView = () => {
   const navigate = useNavigate()
@@ -65,12 +66,12 @@ const ResidentWalletView = () => {
             <div>
               <div className="d-flex align-items-center gap-2 mb-2 flex-wrap">
                 <span className="badge bg-primary text-white px-2 py-1">
-                  <i className="fa-solid fa-wallet me-1"></i>
+                  <Glyph className="fa-solid fa-wallet me-1" />
                   {t('wallet.title', 'Digital Wallet')}
                 </span>
                 {(user?.unitNumber || user?.flatNumber) && (
                   <span className="badge bg-secondary text-white px-2 py-1">
-                    <i className="fa-solid fa-door-open me-1"></i>
+                    <Glyph className="fa-solid fa-door-open me-1" />
                     Unit {user?.unitNumber || user?.flatNumber}
                   </span>
                 )}
@@ -79,16 +80,20 @@ const ResidentWalletView = () => {
                 {t('wallet.available_balance', 'Available Balance')}
               </div>
               <div className="wallet-balance-amount fw-bold text-success mt-1">
-                ₹{Number(balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ₹
+                {Number(balance || 0).toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
               </div>
             </div>
 
-            <div className="w-100 w-sm-auto mt-2 mt-sm-0">
+            <div className="wallet-topup flex-shrink-0">
               <button
-                className="btn btn-primary wallet-topup-btn w-100 w-sm-auto px-4 py-2 shadow-sm fw-semibold"
+                className="btn btn-primary wallet-topup-btn"
                 onClick={() => setShowAddMoney(true)}
               >
-                <i className="fa-solid fa-plus me-2"></i>
+                <Glyph className="fa-solid fa-plus me-2" />
                 {t('wallet.addMoney', 'Top Up Wallet')}
               </button>
             </div>
@@ -97,9 +102,7 @@ const ResidentWalletView = () => {
 
         {/* Active Passes Section */}
         <div className="d-flex justify-content-between align-items-center mb-3">
-          <h4 className="fs-5 fw-bold mb-0">
-            {t('wallet.activePasses', 'Active Access Passes')}
-          </h4>
+          <h4 className="fs-5 fw-bold mb-0">{t('wallet.activePasses', 'Active Access Passes')}</h4>
           {activePasses.length > 0 && (
             <span className="badge bg-body-secondary text-dark border">
               {activePasses.length} {t('wallet.passes_count', 'active')}

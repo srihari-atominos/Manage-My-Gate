@@ -1,4 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { CRow, CCol, CCard, CCardBody } from '@coreui/react'
 import ComplaintTopNav from '../components/ComplaintTopNav'
@@ -9,6 +11,8 @@ import toast from 'react-hot-toast'
 import '../styles/_complaints.scss'
 
 import { useLocation } from 'react-router-dom'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 const ComplaintDashboard = () => {
   const navigate = useNavigate()
@@ -115,8 +119,15 @@ const ComplaintDashboard = () => {
     }
   }
 
+  const { t } = useTranslation()
+
   return (
-    <div className="complaints-module-wrapper complaints-os-theme">
+    <motion.div
+      className="complaints-module-wrapper complaints-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <ComplaintTopNav />
       <div className="view-container">
         {/* PRIMARY ACTIONS - Compact Balanced Grid */}
@@ -125,38 +136,11 @@ const ComplaintDashboard = () => {
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
             gap: '14px',
-            marginBottom: '24px',
+            marginBottom: '16px',
           }}
         >
           {/* Action 1 */}
-          <div
-            onClick={() => navigate('/admin/complaints/create')}
-            style={{
-              background: 'var(--nahom-glass-bg, var(--surface))',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              borderRadius: 'var(--nahom-radius-md, var(--radius-md))',
-              padding: '18px 18px',
-              border: '1px solid var(--nahom-glass-border, var(--border))',
-              cursor: 'pointer',
-              transition:
-                'color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              position: 'relative',
-              overflow: 'hidden',
-              borderBottom: '3px solid var(--primary)',
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-3px)'
-              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)'
-              e.currentTarget.style.boxShadow = 'none'
-            }}
-          >
+          <div className="feature-tile" onClick={() => navigate('/admin/complaints/create')}>
             <div
               style={{
                 width: '42px',
@@ -170,7 +154,7 @@ const ComplaintDashboard = () => {
               }}
               className="fs-5"
             >
-              <i className="fa-solid fa-screwdriver-wrench"></i>
+              <Glyph className="fa-solid fa-screwdriver-wrench" />
             </div>
             <div>
               <h3 style={{ color: 'var(--ink)', marginBottom: '4px' }} className="fw-bold fs-6">
@@ -186,34 +170,7 @@ const ComplaintDashboard = () => {
           </div>
 
           {/* Action 2 */}
-          <div
-            onClick={() => navigate('/admin/complaints/my-tickets')}
-            style={{
-              background: 'var(--nahom-glass-bg, var(--surface))',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              borderRadius: 'var(--nahom-radius-md, var(--radius-md))',
-              padding: '18px 18px',
-              border: '1px solid var(--nahom-glass-border, var(--border))',
-              cursor: 'pointer',
-              transition:
-                'color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              position: 'relative',
-              overflow: 'hidden',
-              borderBottom: '3px solid var(--warning)',
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-3px)'
-              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)'
-              e.currentTarget.style.boxShadow = 'none'
-            }}
-          >
+          <div className="feature-tile" onClick={() => navigate('/admin/complaints/my-tickets')}>
             <div
               style={{
                 width: '42px',
@@ -227,7 +184,7 @@ const ComplaintDashboard = () => {
               }}
               className="fs-5"
             >
-              <i className="fa-solid fa-magnifying-glass-location"></i>
+              <Glyph className="fa-solid fa-magnifying-glass-location" />
             </div>
             <div>
               <h3 style={{ color: 'var(--ink)', marginBottom: '4px' }} className="fw-bold fs-6">
@@ -243,48 +200,21 @@ const ComplaintDashboard = () => {
           </div>
 
           {/* Action 3 */}
-          <div
-            onClick={() => setShowFeedbackModal(true)}
-            style={{
-              background: 'var(--nahom-glass-bg, var(--surface))',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              borderRadius: 'var(--nahom-radius-md, var(--radius-md))',
-              padding: '18px 18px',
-              border: '1px solid var(--nahom-glass-border, var(--border))',
-              cursor: 'pointer',
-              transition:
-                'color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              position: 'relative',
-              overflow: 'hidden',
-              borderBottom: '3px solid var(--danger)',
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-3px)'
-              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)'
-              e.currentTarget.style.boxShadow = 'none'
-            }}
-          >
+          <div className="feature-tile" onClick={() => setShowFeedbackModal(true)}>
             <div
               style={{
                 width: '42px',
                 height: '42px',
                 borderRadius: '12px',
-                background: '#fee2e2',
-                color: '#ef4444',
+                background: 'var(--nahom-error-light)',
+                color: 'var(--nahom-error)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
               className="fs-5"
             >
-              <i className="fa-solid fa-comment-dots"></i>
+              <Glyph className="fa-solid fa-comment-dots" />
             </div>
             <div>
               <h3 style={{ color: 'var(--ink)', marginBottom: '4px' }} className="fw-bold fs-6">
@@ -300,48 +230,21 @@ const ComplaintDashboard = () => {
           </div>
 
           {/* Action 4: App Issue Reports */}
-          <div
-            onClick={() => navigate('/admin/complaints/issue-reports')}
-            style={{
-              background: 'var(--nahom-glass-bg, var(--surface))',
-              backdropFilter: 'blur(16px)',
-              WebkitBackdropFilter: 'blur(16px)',
-              borderRadius: 'var(--nahom-radius-md, var(--radius-md))',
-              padding: '18px 18px',
-              border: '1px solid var(--nahom-glass-border, var(--border))',
-              cursor: 'pointer',
-              transition:
-                'color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              position: 'relative',
-              overflow: 'hidden',
-              borderBottom: '3px solid #f43f5e',
-            }}
-            onMouseOver={(e) => {
-              e.currentTarget.style.transform = 'translateY(-3px)'
-              e.currentTarget.style.boxShadow = 'var(--shadow-md)'
-            }}
-            onMouseOut={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)'
-              e.currentTarget.style.boxShadow = 'none'
-            }}
-          >
+          <div className="feature-tile" onClick={() => navigate('/admin/complaints/issue-reports')}>
             <div
               style={{
                 width: '42px',
                 height: '42px',
                 borderRadius: '12px',
-                background: '#ffe4e6',
-                color: '#f43f5e',
+                background: 'var(--nahom-info-light)',
+                color: 'var(--nahom-info)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
               className="fs-5"
             >
-              <i className="fa-solid fa-triangle-exclamation"></i>
+              <Glyph className="fa-solid fa-triangle-exclamation" />
             </div>
             <div>
               <h3 style={{ color: 'var(--ink)', marginBottom: '4px' }} className="fw-bold fs-6">
@@ -380,7 +283,7 @@ const ComplaintDashboard = () => {
                   className="notice-card-simple"
                 >
                   <div className="notice-icon-simple">
-                    <i className="fa-solid fa-bullhorn"></i>
+                    <Glyph className="fa-solid fa-bullhorn" />
                   </div>
                   <div className="notice-content-simple">
                     <div className="notice-title-simple">{notice.title}</div>
@@ -414,7 +317,7 @@ const ComplaintDashboard = () => {
             left: 0,
             right: 0,
             bottom: 0,
-            padding: '20px',
+            padding: '14px',
           }}
         >
           <div
@@ -434,7 +337,7 @@ const ComplaintDashboard = () => {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                padding: '20px 24px',
+                padding: '14px 16px',
                 borderBottom: '1px solid var(--border)',
                 background: 'var(--bg)',
               }}
@@ -442,20 +345,9 @@ const ComplaintDashboard = () => {
               <h4 style={{ margin: 0, color: 'var(--ink)' }} className="fw-semibold fs-5">
                 General Feedback
               </h4>
-              <button
-                onClick={() => setShowFeedbackModal(false)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: '18px',
-                  color: 'var(--ink-soft)',
-                }}
-              >
-                <i className="fa-solid fa-xmark"></i>
-              </button>
+              <CloseButton onClick={() => setShowFeedbackModal(false)} />
             </div>
-            <div className="modal-body" style={{ padding: '24px' }}>
+            <div className="modal-body" style={{ padding: '16px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
                   <label
@@ -488,7 +380,7 @@ const ComplaintDashboard = () => {
             <div
               className="modal-footer d-flex align-items-center justify-content-end gap-3"
               style={{
-                padding: '16px 24px',
+                padding: '16px 16px',
                 borderTop: '1px solid var(--border)',
                 background: 'var(--bg)',
               }}
@@ -511,7 +403,7 @@ const ComplaintDashboard = () => {
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   )
 }
 

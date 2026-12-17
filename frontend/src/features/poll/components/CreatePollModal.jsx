@@ -12,8 +12,8 @@ import {
   CFormLabel,
   CFormSelect,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPlus, cilTrash } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilPlus, cilTrash } from '../../../components/common/coreIcons'
 import dayjs from 'dayjs'
 
 const CreatePollModal = ({ visible, setVisible, onSubmit }) => {

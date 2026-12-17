@@ -15,8 +15,8 @@ import {
   CSpinner,
   CAlert,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCheckCircle } from '@coreui/icons'
+import CIcon from '../../../../components/common/CIcon'
+import { cilCheckCircle } from '../../../../components/common/coreIcons'
 import { sendAdminEmailOtp, verifyAdminEmailOtp } from '../../services/organizationApi.js'
 import { checkAccountStatus } from '../../../auth/services/authService.js'
 
@@ -381,11 +381,9 @@ const Step2AdminDetails = ({ data, onNext, onBack }) => {
         <CAlert color="success" className="mb-4">
           <CIcon icon={cilCheckCircle} className="me-2" />
           An existing account was found for this email address. They will be added to the
-          organization with their current credentials. No additional credential setup is
-          required.
+          organization with their current credentials. No additional credential setup is required.
         </CAlert>
       )}
-
 
       <div className="d-flex justify-content-between mt-4">
         <CButton color="secondary" variant="ghost" onClick={onBack}>

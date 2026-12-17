@@ -8,7 +8,7 @@ const RevenueChart = () => {
     return (
       <div className="card">
         <h3 style={{ marginBottom: '8px' }}>Revenue Trend</h3>
-        <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>
           Loading trends...
         </div>
       </div>
@@ -30,7 +30,7 @@ const RevenueChart = () => {
   return (
     <div className="card">
       <h3 style={{ marginBottom: '8px' }}>Revenue Trend</h3>
-      <p style={{ color: 'var(--text-muted)', marginBottom: '32px' }} className="fw-medium small">
+      <p style={{ color: 'var(--text-muted)', marginBottom: '20px' }} className="fw-medium small">
         Performance over the last 6 months
       </p>
 
@@ -47,12 +47,12 @@ const RevenueChart = () => {
           })}
         </div>
       ) : (
-        <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+        <div style={{ padding: '14px', textAlign: 'center', color: 'var(--text-muted)' }}>
           No trend data available for the selected period.
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '24px', justifyContent: 'center', marginTop: '32px' }}>
+      <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', marginTop: '20px' }}>
         <div
           style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-muted)' }}
           className="fw-semibold small"

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import BrandName from '../../../components/common/BrandName'
 import { Link } from 'react-router-dom'
 import {
   CContainer,
@@ -15,8 +16,13 @@ import {
   CTableDataCell,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilShieldAlt, cilArrowLeft, cilEnvelopeClosed, cilLockLocked } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilShieldAlt,
+  cilArrowLeft,
+  cilEnvelopeClosed,
+  cilLockLocked,
+} from '../../../components/common/coreIcons'
 
 /**
  * Privacy Policy Page Component for Nahom / Nahom
@@ -55,7 +61,7 @@ const PrivacyPolicyPage = () => {
         <CContainer className="d-flex justify-content-between align-items-center">
           <Link to="/" className="text-decoration-none d-flex align-items-center gap-2">
             <CIcon icon={cilShieldAlt} size="xl" className="text-primary" />
-            <span className="fw-bold fs-5 text-body">Nahom</span>
+            <BrandName className="fs-5 text-body" />
           </Link>
           <Link to="/login">
             <CButton color="primary" variant="outline" size="sm">
@@ -80,7 +86,7 @@ const PrivacyPolicyPage = () => {
                         Legal & Compliance Documentation
                       </span>
                     </div>
-                    <h1 className="fw-extrabold display-6 mb-2">Privacy Policy</h1>
+                    <h1 className="legal-title mb-2">Privacy Policy</h1>
                     <p className="text-body-secondary mb-3">
                       Nahom Application &bull; Platform: Nahom
                     </p>

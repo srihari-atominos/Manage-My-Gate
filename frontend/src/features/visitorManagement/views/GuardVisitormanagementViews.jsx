@@ -1,12 +1,23 @@
 import React from 'react'
+import { motion } from 'framer-motion'
+
 import VisitorTopNav from '../components/VisitorTopNav.jsx'
 import GuardInviteVisitorForm from '../components/GuardInviteVisitorForm.jsx'
 import GuardScannerConsole from '../components/GuardScannerConsole.jsx'
 import LiveEntriesTable from '../components/LiveEntriesTable.jsx'
 import VillaDirectoryList from '../components/VillaDirectoryList.jsx'
 import WalkInApprovalList from '../components/WalkInApprovalList.jsx'
+
 import useGuardVisitorManagement from '../hooks/useGuardVisitorManagement.js'
 import '../styles/_visitorManagement.scss'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { duration: 0.3 },
+  },
+}
 
 export const GuardVisitormanagementViews = () => {
   const {
@@ -24,41 +35,88 @@ export const GuardVisitormanagementViews = () => {
   } = useGuardVisitorManagement()
 
   return (
-    <div className="visitor-management-module-wrapper visitor-os-theme">
+    <motion.div
+      className="visitor-management-module-wrapper visitor-os-theme"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      {/* Top Navigation */}
       <VisitorTopNav activeTab={activeTab} onTabChange={setActiveTab} />
-      <div className="view-container">
+
+      <div className="view-container" style={{ padding: 'var(--nahom-space-6)' }}>
         <div className="view active" id="view-guard-visitor">
+          {/* ── INVITE TAB ────────────────────────────────────────── */}
           {activeTab === 'invite' && (
-            <GuardInviteVisitorForm
-              dbVillas={dbVillas}
-              dbUsers={dbUsers}
-              loadingDirectory={loadingDirectory}
-              onInitiateWalkIn={handleInitiateWalkIn}
-              onCheckInSuccess={handleCheckInSuccess}
-            />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <GuardInviteVisitorForm
+                dbVillas={dbVillas}
+                dbUsers={dbUsers}
+                loadingDirectory={loadingDirectory}
+                onInitiateWalkIn={handleInitiateWalkIn}
+                onCheckInSuccess={handleCheckInSuccess}
+              />
+            </motion.div>
           )}
 
+          {/* ── WALKIN TAB ────────────────────────────────────────── */}
           {activeTab === 'walkin' && (
-            <WalkInApprovalList walkins={liveEntries} setWalkins={() => {}} logs={liveEntries} />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <WalkInApprovalList walkins={liveEntries} setWalkins={() => {}} logs={liveEntries} />
+            </motion.div>
           )}
 
+          {/* ── SCANNER TAB ────────────────────────────────────────── */}
           {activeTab === 'scanner' && (
-            <GuardScannerConsole
-              passes={passes}
-              liveEntries={liveEntries}
-              onCheckInSuccess={handleCheckInSuccess}
-              onCheckOutSuccess={handleCheckOutSuccess}
-            />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <GuardScannerConsole
+                passes={passes}
+                liveEntries={liveEntries}
+                onCheckInSuccess={handleCheckInSuccess}
+                onCheckOutSuccess={handleCheckOutSuccess}
+              />
+            </motion.div>
           )}
 
+          {/* ── LIVE ENTRIES TAB ────────────────────────────────────────── */}
           {activeTab === 'live' && (
-            <LiveEntriesTable liveEntries={liveEntries} onCheckOutSuccess={handleCheckOutSuccess} />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <LiveEntriesTable
+                liveEntries={liveEntries}
+                onCheckOutSuccess={handleCheckOutSuccess}
+              />
+            </motion.div>
           )}
 
-          {activeTab === 'directory' && <VillaDirectoryList villas={villas} />}
+          {/* ── DIRECTORY TAB ────────────────────────────────────────── */}
+          {activeTab === 'directory' && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <VillaDirectoryList villas={villas} />
+            </motion.div>
+          )}
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
 

@@ -1,11 +1,14 @@
-const legacyAuthRemoved = () => Promise.reject(new Error('This legacy authentication flow has been removed. Use unified OTP or SSO.'));
-export const login = legacyAuthRemoved;
-export const initiateInvitationOtp = legacyAuthRemoved;
-export const verifyInvitationOtp = legacyAuthRemoved;
-export const forgotPassword = legacyAuthRemoved;
-export const verifyResetPasswordOtp = legacyAuthRemoved;
-export const resetPassword = legacyAuthRemoved;
-export const acceptSsoInvite = legacyAuthRemoved;
+const legacyAuthRemoved = () =>
+  Promise.reject(
+    new Error('This legacy authentication flow has been removed. Use unified OTP or SSO.'),
+  )
+export const login = legacyAuthRemoved
+export const initiateInvitationOtp = legacyAuthRemoved
+export const verifyInvitationOtp = legacyAuthRemoved
+export const forgotPassword = legacyAuthRemoved
+export const verifyResetPasswordOtp = legacyAuthRemoved
+export const resetPassword = legacyAuthRemoved
+export const acceptSsoInvite = legacyAuthRemoved
 
 import apiClient from '../../../services/apiClient.js'
 
@@ -25,7 +28,8 @@ export const validateInvite = async (token) => {
 }
 
 export const acceptInvitation = async (inviteToken) => {
-  const body = typeof inviteToken === 'object' && inviteToken !== null ? inviteToken : { inviteToken }
+  const body =
+    typeof inviteToken === 'object' && inviteToken !== null ? inviteToken : { inviteToken }
   return await apiClient.post('/auth/invitations/accept', body)
 }
 export const acceptInvite = acceptInvitation
@@ -34,22 +38,23 @@ export const getPendingInvitations = async () => {
   return await apiClient.get('/auth/invitations/pending')
 }
 
-
 export const createWorkspace = async (workspaceData) => {
   return await apiClient.post('/organizations/setup', workspaceData)
 }
 
 export const loginWithGoogle = async (payload, inviteToken = null) => {
-  const body = typeof payload === 'object' && payload !== null
-    ? { ...payload, ...(inviteToken ? { inviteToken } : {}) }
-    : { token: payload, ...(inviteToken ? { inviteToken } : {}) }
+  const body =
+    typeof payload === 'object' && payload !== null
+      ? { ...payload, ...(inviteToken ? { inviteToken } : {}) }
+      : { token: payload, ...(inviteToken ? { inviteToken } : {}) }
   return await apiClient.post('/auth/google', body)
 }
 
 export const loginWithMicrosoft = async (payload, inviteToken = null) => {
-  const body = typeof payload === 'object' && payload !== null
-    ? { ...payload, ...(inviteToken ? { inviteToken } : {}) }
-    : { token: payload, ...(inviteToken ? { inviteToken } : {}) }
+  const body =
+    typeof payload === 'object' && payload !== null
+      ? { ...payload, ...(inviteToken ? { inviteToken } : {}) }
+      : { token: payload, ...(inviteToken ? { inviteToken } : {}) }
   return await apiClient.post('/auth/microsoft', body)
 }
 

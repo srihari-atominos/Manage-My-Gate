@@ -22,8 +22,13 @@ import {
   CSpinner,
   CProgress,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilLockLocked, cilUser, cilPhone, cilEnvelopeOpen } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilLockLocked,
+  cilUser,
+  cilPhone,
+  cilEnvelopeOpen,
+} from '../../../components/common/coreIcons'
 
 /**
  * RegisterForm Component
@@ -402,11 +407,17 @@ export const RegisterForm = () => {
                 <CFormInput
                   style={
                     isGoogleSso
-                      ? { ...styles.input, backgroundColor: '#f9fafb', color: '#6b7280' }
+                      ? {
+                          ...styles.input,
+                          backgroundColor: 'var(--nahom-surface-muted)',
+                          color: 'var(--nahom-text-muted)',
+                        }
                       : styles.input
                   }
                   type="email"
-                  placeholder={t('auth.register.emailPlaceholder', { defaultValue: 'nahom@gmail.com' })}
+                  placeholder={t('auth.register.emailPlaceholder', {
+                    defaultValue: 'nahom@gmail.com',
+                  })}
                   autoComplete="email"
                   disabled={loading}
                   readOnly={isGoogleSso}
@@ -470,14 +481,14 @@ export const RegisterForm = () => {
                       inputStyle={{
                         width: '100%',
                         height: '42px',
-                        border: '1px solid #d1d5db',
+                        border: '1px solid var(--nahom-border)',
                         borderRadius: '0.375rem',
                         fontSize: '14px',
                       }}
                       buttonStyle={{
-                        border: '1px solid #d1d5db',
+                        border: '1px solid var(--nahom-border)',
                         borderRadius: '0.375rem 0 0 0.375rem',
-                        backgroundColor: '#f3f4f6',
+                        backgroundColor: 'var(--nahom-surface-muted)',
                       }}
                       disabled={loading}
                     />
@@ -699,10 +710,10 @@ const styles = {
     boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
     borderRadius: '16px',
     overflow: 'hidden',
-    background: '#ffffff',
+    background: 'var(--nahom-surface)',
     border: 'none',
-    padding: '24px 16px',
-    color: '#1f2937',
+    padding: '16px 16px',
+    color: 'var(--nahom-text)',
   },
   cardBody: {
     display: 'flex',
@@ -710,28 +721,28 @@ const styles = {
   },
   alertHeader: {
     borderRadius: '12px',
-    background: '#eff6ff',
-    border: '1px solid #bfdbfe',
-    color: '#1e3a8a',
-    marginBottom: '28px',
+    background: 'var(--nahom-primary-tint)',
+    border: '1px solid var(--nahom-navy-line)',
+    color: 'var(--nahom-navy-ink)',
+    marginBottom: '18px',
     padding: '16px',
   },
   title: {
-    fontSize: '32px',
+    fontSize: '26px',
     fontWeight: '700',
-    color: '#111827',
+    color: 'var(--nahom-text)',
     marginBottom: '8px',
     letterSpacing: '-0.025em',
   },
   subtitle: {
-    color: '#6b7280',
+    color: 'var(--nahom-text-muted)',
     fontSize: '15px',
-    marginBottom: '24px',
+    marginBottom: '16px',
   },
   inputIconText: {
-    background: '#f3f4f6',
-    border: '1px solid #e5e7eb',
-    color: '#6b7280',
+    background: 'var(--nahom-surface-muted)',
+    border: '1px solid var(--nahom-border)',
+    color: 'var(--nahom-text-muted)',
     minWidth: '50px',
     justifyContent: 'center',
   },
@@ -740,29 +751,29 @@ const styles = {
     height: '18px',
   },
   input: {
-    background: '#ffffff',
-    border: '1px solid #d1d5db',
-    color: '#1f2937',
+    background: 'var(--nahom-surface)',
+    border: '1px solid var(--nahom-border)',
+    color: 'var(--nahom-text)',
     padding: '12px',
   },
   alert: {
     borderRadius: '8px',
     fontSize: '14px',
-    marginBottom: '20px',
+    marginBottom: '14px',
   },
   submitButton: {
-    background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+    background: 'linear-gradient(135deg, var(--nahom-primary) 0%, var(--nahom-primary-hover) 100%)',
     border: 'none',
     padding: '12px',
     fontSize: '16px',
     fontWeight: '600',
     borderRadius: '8px',
-    boxShadow: '0 4px 12px rgba(37, 99, 235, 0.2)',
+    boxShadow: '0 4px 12px rgba(214, 107, 50, 0.2)',
     transition:
-      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
   },
   toggleLink: {
-    color: '#2563eb',
+    color: 'var(--nahom-primary)',
     fontSize: '14px',
     textDecoration: 'none',
     fontWeight: '500',
@@ -771,19 +782,19 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    margin: '24px 0',
+    margin: '16px 0',
   },
   dividerLine: {
     flex: 1,
     height: '1px',
-    backgroundColor: '#e5e7eb',
+    backgroundColor: 'var(--nahom-gray-200)',
   },
   dividerText: {
     padding: '0 12px',
-    color: '#9ca3af',
+    color: 'var(--nahom-text-muted)',
     fontSize: '13px',
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
+    textTransform: 'none',
+    letterSpacing: 0,
     fontWeight: '500',
   },
   msButton: {

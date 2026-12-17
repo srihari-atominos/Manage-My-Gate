@@ -10,11 +10,12 @@ import {
   CAlert,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilWallet, cilCreditCard } from '@coreui/icons'
+import CIcon from '../../../../components/common/CIcon'
+import { cilWallet, cilCreditCard } from '../../../../components/common/coreIcons'
 import { useTranslation } from 'react-i18next'
 import { formatCurrency } from '../../utils/amenityUtils.js'
 import AppLoader from '../../../../components/common/AppLoader'
+import Glyph from '../../../../components/common/Glyph'
 
 const BookingConfirmationModal = memo(
   ({
@@ -92,11 +93,11 @@ const BookingConfirmationModal = memo(
                 <h5 className="fw-bold mb-1 text-primary">{amenity?.name}</h5>
                 <div className="d-flex flex-wrap gap-3 text-muted small mt-2">
                   <span>
-                    <i className="fa-regular fa-calendar me-1"></i>
+                    <Glyph className="fa-regular fa-calendar me-1" />
                     <strong>{t('amenity_booking.date', 'Date')}:</strong> {draft?.bookingDate}
                   </span>
                   <span>
-                    <i className="fa-regular fa-clock me-1"></i>
+                    <Glyph className="fa-regular fa-clock me-1" />
                     <strong>{t('amenity_booking.time', 'Time')}:</strong> {draft?.startTime} -{' '}
                     {draft?.endTime}{' '}
                     {isDaily
@@ -115,7 +116,8 @@ const BookingConfirmationModal = memo(
                         {t('amenity_booking.number_of_persons', 'Number of Persons')}
                       </span>
                       <div className="text-muted small">
-                        {t('amenity_booking.max_allowed', 'Max spots available per slot')}: {maxAllowed}
+                        {t('amenity_booking.max_allowed', 'Max spots available per slot')}:{' '}
+                        {maxAllowed}
                       </div>
                     </div>
                     <div className="d-flex align-items-center gap-2">
@@ -192,7 +194,9 @@ const BookingConfirmationModal = memo(
                     {/* Option 1: Digital Wallet */}
                     <div
                       className={`p-3 border rounded cursor-pointer transition-all ${
-                        paymentMethod === 'WALLET' ? 'border-primary bg-primary bg-opacity-10' : 'bg-body'
+                        paymentMethod === 'WALLET'
+                          ? 'border-primary bg-primary bg-opacity-10'
+                          : 'bg-body'
                       }`}
                       onClick={() => setPaymentMethod('WALLET')}
                     >
@@ -208,12 +212,16 @@ const BookingConfirmationModal = memo(
                           <div className="d-flex align-items-center gap-2">
                             <CIcon icon={cilWallet} size="lg" className="text-primary" />
                             <div>
-                              <div className="fw-bold">
-                                {t('wallet.title', 'Digital Wallet')}
-                              </div>
+                              <div className="fw-bold">{t('wallet.title', 'Digital Wallet')}</div>
                               <div className="small text-muted">
                                 {t('wallet.balance', 'Available Balance')}:{' '}
-                                <span className={walletBalance >= finalTotal ? 'text-success fw-bold' : 'text-danger fw-bold'}>
+                                <span
+                                  className={
+                                    walletBalance >= finalTotal
+                                      ? 'text-success fw-bold'
+                                      : 'text-danger fw-bold'
+                                  }
+                                >
                                   ₹{walletBalance.toFixed(2)}
                                 </span>
                               </div>
@@ -237,13 +245,16 @@ const BookingConfirmationModal = memo(
                       {/* Insufficient Wallet Warning & Inline Top-up Trigger */}
                       {paymentMethod === 'WALLET' && isWalletShort && (
                         <div className="mt-3 pt-2 border-top">
-                          <CAlert color="danger" className="py-2 px-3 mb-2 small d-flex justify-content-between align-items-center flex-wrap gap-2">
+                          <CAlert
+                            color="danger"
+                            className="py-2 px-3 mb-2 small d-flex justify-content-between align-items-center flex-wrap gap-2"
+                          >
                             <span>
-                              <i className="fa-solid fa-circle-exclamation me-1"></i>
+                              <Glyph className="fa-solid fa-circle-exclamation me-1" />
                               {t(
                                 'amenity_booking.insufficient_wallet_msg',
                                 'Short by ₹{{amount}} for this booking.',
-                                { amount: (finalTotal - walletBalance).toFixed(2) }
+                                { amount: (finalTotal - walletBalance).toFixed(2) },
                               )}
                             </span>
                             {onTopUpClick && (
@@ -256,7 +267,7 @@ const BookingConfirmationModal = memo(
                                   onTopUpClick()
                                 }}
                               >
-                                <i className="fa-solid fa-plus me-1"></i>
+                                <Glyph className="fa-solid fa-plus me-1" />
                                 {t('wallet.addMoney', 'Top Up Wallet')}
                               </CButton>
                             )}
@@ -264,7 +275,7 @@ const BookingConfirmationModal = memo(
                           <div className="small text-muted">
                             {t(
                               'amenity_booking.or_pay_online_hint',
-                              'Or switch to Online Payment below to pay instantly.'
+                              'Or switch to Online Payment below to pay instantly.',
                             )}
                           </div>
                         </div>
@@ -274,7 +285,9 @@ const BookingConfirmationModal = memo(
                     {/* Option 2: Pay Online (Cards, UPI, Net Banking via Razorpay) */}
                     <div
                       className={`p-3 border rounded cursor-pointer transition-all ${
-                        paymentMethod === 'ONLINE' ? 'border-primary bg-primary bg-opacity-10' : 'bg-body'
+                        paymentMethod === 'ONLINE'
+                          ? 'border-primary bg-primary bg-opacity-10'
+                          : 'bg-body'
                       }`}
                       onClick={() => setPaymentMethod('ONLINE')}
                     >
@@ -296,7 +309,7 @@ const BookingConfirmationModal = memo(
                               <div className="small text-muted">
                                 {t(
                                   'amenity_booking.pay_online_sub',
-                                  'UPI (GPay / PhonePe / Paytm), Credit / Debit Cards, Net Banking'
+                                  'UPI (GPay / PhonePe / Paytm), Credit / Debit Cards, Net Banking',
                                 )}
                               </div>
                             </div>
@@ -311,10 +324,16 @@ const BookingConfirmationModal = memo(
                   </div>
                 </div>
               ) : (
-                <CAlert color="success" className="py-2 px-3 mb-3 small d-flex align-items-center gap-2">
-                  <i className="fa-solid fa-circle-check"></i>
+                <CAlert
+                  color="success"
+                  className="py-2 px-3 mb-3 small d-flex align-items-center gap-2"
+                >
+                  <Glyph className="fa-solid fa-circle-check" />
                   <span>
-                    {t('amenity_booking.free_facility_msg', 'This amenity is complimentary for community residents. No payment required.')}
+                    {t(
+                      'amenity_booking.free_facility_msg',
+                      'This amenity is complimentary for community residents. No payment required.',
+                    )}
                   </span>
                 </CAlert>
               )}

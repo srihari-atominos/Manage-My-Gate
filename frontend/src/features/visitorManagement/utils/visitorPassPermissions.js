@@ -52,7 +52,12 @@ export const getAllowedWebInviteMethods = (user, scope = 'residentPass') => {
       icon: 'fa-truck-ramp-box',
       allowed: flags.cab || flags.delivery,
     },
-    { id: 'service', name: 'Service Invite', icon: 'fa-screwdriver-wrench', allowed: flags.service },
+    {
+      id: 'service',
+      name: 'Service Invite',
+      icon: 'fa-screwdriver-wrench',
+      allowed: flags.service,
+    },
   ]
   return methods.filter((m) => m.allowed)
 }

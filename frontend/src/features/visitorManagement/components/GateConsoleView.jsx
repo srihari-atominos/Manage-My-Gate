@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
+import Glyph from '../../../components/common/Glyph'
 
 export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
   // QR Scan Scanner Simulator states
@@ -155,16 +156,16 @@ export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
   }
 
   return (
-    <div className="dashboard-grid" style={{ gap: '24px' }}>
+    <div className="dashboard-grid" style={{ gap: '16px' }}>
       {/* Left Column: QR Code + Fallback Search */}
-      <div style={{ flex: 1.2, display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <div style={{ flex: 1.2, display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {/* Card 1: QR scan simulator */}
-        <div className="card" style={{ borderTop: '4px solid var(--primary)' }}>
-          <h3 style={{ fontSize: '18px', marginBottom: '20px' }}>
-            <i
+        <div className="card">
+          <h3 style={{ fontSize: '18px', marginBottom: '14px' }}>
+            <Glyph
               className="fa-solid fa-qrcode"
               style={{ color: 'var(--primary)', marginRight: '8px' }}
-            ></i>{' '}
+            />{' '}
             QR Scan Simulator
           </h3>
 
@@ -193,43 +194,70 @@ export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
             <div
               style={{
                 borderRadius: '12px',
-                padding: '20px',
-                backgroundColor: scanResult === 'success' ? '#ECFDF5' : '#FEF2F2',
-                border: `1px dashed ${scanResult === 'success' ? '#059669' : '#DC2626'}`,
+                padding: '14px',
+                backgroundColor:
+                  scanResult === 'success'
+                    ? 'var(--nahom-success-light)'
+                    : 'var(--nahom-error-light)',
+                border: `1px dashed ${scanResult === 'success' ? 'var(--nahom-success)' : 'var(--nahom-error)'}`,
                 textAlign: 'center',
               }}
             >
               {scanResult === 'success' && matchedPass ? (
                 <div>
-                  <i
+                  <Glyph
                     className="fa-solid fa-circle-check"
-                    style={{ fontSize: '42px', color: '#059669', marginBottom: '12px' }}
-                  ></i>
-                  <h4 style={{ margin: 0, color: '#065F46', fontSize: '18px', fontWeight: '800' }}>
+                    style={{
+                      fontSize: '30px',
+                      color: 'var(--nahom-success)',
+                      marginBottom: '12px',
+                    }}
+                  />
+                  <h4
+                    style={{
+                      margin: 0,
+                      color: 'var(--nahom-success)',
+                      fontSize: '18px',
+                      fontWeight: 700,
+                    }}
+                  >
                     ACCESS GRANTED
                   </h4>
-                  <p style={{ margin: '8px 0 16px', fontSize: '14px', color: '#047857' }}>
+                  <p
+                    style={{
+                      margin: '8px 0 16px',
+                      fontSize: '14px',
+                      color: 'var(--nahom-success)',
+                    }}
+                  >
                     Pass verified for <strong>{matchedPass.visitorName}</strong>. Valid until{' '}
                     {matchedPass.validity}.
                   </p>
                   <button
                     onClick={handleCheckInScanned}
                     className="btn btn-success"
-                    style={{ fontWeight: '700', padding: '10px 24px', borderRadius: '8px' }}
+                    style={{ fontWeight: '700', padding: '10px 16px', borderRadius: '8px' }}
                   >
                     Confirm Gate Check-In
                   </button>
                 </div>
               ) : (
                 <div>
-                  <i
+                  <Glyph
                     className="fa-solid fa-circle-xmark"
-                    style={{ fontSize: '42px', color: '#DC2626', marginBottom: '12px' }}
-                  ></i>
-                  <h4 style={{ margin: 0, color: '#991B1B', fontSize: '18px', fontWeight: '800' }}>
+                    style={{ fontSize: '30px', color: 'var(--nahom-error)', marginBottom: '12px' }}
+                  />
+                  <h4
+                    style={{
+                      margin: 0,
+                      color: 'var(--nahom-error)',
+                      fontSize: '18px',
+                      fontWeight: 700,
+                    }}
+                  >
                     ACCESS DENIED
                   </h4>
-                  <p style={{ margin: '8px 0 0', fontSize: '14px', color: '#B91C1C' }}>
+                  <p style={{ margin: '8px 0 0', fontSize: '14px', color: 'var(--nahom-error)' }}>
                     {matchedPass
                       ? `Pass state is "${matchedPass.status}".`
                       : 'Invalid credentials. Pass code not registered.'}
@@ -243,10 +271,10 @@ export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
         {/* Card 2: Fallback Search */}
         <div className="card">
           <h3 style={{ fontSize: '18px', marginBottom: '16px' }}>
-            <i
+            <Glyph
               className="fa-solid fa-magnifying-glass"
               style={{ color: 'var(--text-muted)', marginRight: '8px' }}
-            ></i>{' '}
+            />{' '}
             Fallback Search
           </h3>
           <input
@@ -316,12 +344,12 @@ export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
 
       {/* Right Column: Ad-hoc Walk-in */}
       <div style={{ flex: 1 }}>
-        <div className="card" style={{ borderTop: '4px solid var(--success)', height: '100%' }}>
-          <h3 style={{ fontSize: '18px', marginBottom: '20px' }}>
-            <i
+        <div className="card" style={{ height: '100%' }}>
+          <h3 style={{ fontSize: '18px', marginBottom: '14px' }}>
+            <Glyph
               className="fa-solid fa-walkie-talkie"
               style={{ color: 'var(--success)', marginRight: '8px' }}
-            ></i>{' '}
+            />{' '}
             Ad-Hoc Walk-In
           </h3>
 
@@ -390,7 +418,7 @@ export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
               <button
                 type="submit"
                 className="btn btn-success w-100"
-                style={{ marginTop: '20px', fontWeight: '700' }}
+                style={{ marginTop: '14px', fontWeight: '700' }}
               >
                 Request Resident Approval
               </button>
@@ -399,11 +427,11 @@ export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
             {walkinStatus === 'sending' && (
               <div
                 style={{
-                  marginTop: '20px',
+                  marginTop: '14px',
                   padding: '12px',
                   borderRadius: '8px',
-                  backgroundColor: '#FFFBEB',
-                  border: '1px solid #FDE68A',
+                  backgroundColor: 'var(--nahom-warning-light)',
+                  border: '1px solid var(--nahom-warning-line)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -411,7 +439,9 @@ export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
                 }}
               >
                 <div className="spinner-border text-warning spinner-border-sm" role="status"></div>
-                <span style={{ fontSize: '13px', fontWeight: '700', color: '#92400E' }}>
+                <span
+                  style={{ fontSize: '13px', fontWeight: '700', color: 'var(--nahom-warning)' }}
+                >
                   Waiting for Resident Approval...
                 </span>
               </div>
@@ -420,19 +450,19 @@ export const GateConsoleView = ({ passes, setPasses, onCheckInSuccess }) => {
             {walkinStatus === 'approved' && (
               <div
                 style={{
-                  marginTop: '20px',
+                  marginTop: '14px',
                   padding: '12px',
                   borderRadius: '8px',
-                  backgroundColor: '#ECFDF5',
-                  border: '1px solid #A7F3D0',
+                  backgroundColor: 'var(--nahom-success-light)',
+                  border: '1px solid var(--nahom-success-line)',
                   textAlign: 'center',
-                  color: '#065F46',
+                  color: 'var(--nahom-success)',
                   fontWeight: '700',
                   fontSize: '14px',
                 }}
               >
-                <i className="fa-solid fa-circle-check" style={{ marginRight: '8px' }}></i> APPROVED
-                BY RESIDENT
+                <Glyph className="fa-solid fa-circle-check" style={{ marginRight: '8px' }} />{' '}
+                APPROVED BY RESIDENT
               </div>
             )}
           </form>

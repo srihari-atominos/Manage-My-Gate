@@ -1,5 +1,6 @@
 import React from 'react'
-import CIcon from '@coreui/icons-react'
+import FeatureTabs from '../../../components/common/FeatureTabs'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilSpeedometer,
   cilMoney,
@@ -10,7 +11,7 @@ import {
   cilLoopCircular,
   cilCalendar,
   cilChatBubble,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 import { usePlatformBilling } from '../hooks/usePlatformBilling'
 import PlatformHeroBanner from '../../../components/common/PlatformHeroBanner'
 import '../styles/_platformBilling.scss'
@@ -94,24 +95,18 @@ const PlatformBillingLayout = () => {
       <div className="platform-billing-module">
         <div className="app">
           {/* ── Top navigation bar (Notice Board style) ── */}
-          <nav className="top-nav" aria-label="Platform Billing Navigation">
-            {navGroups.map((group, gIdx) => (
-              <div className="top-nav-group" key={group.group}>
-                {group.items.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => changePage(item.id)}
-                    className={`nav-item${activePage === item.id ? ' active' : ''}`}
-                    aria-current={activePage === item.id ? 'page' : undefined}
-                  >
-                    <CIcon icon={item.icon} className="nav-item__icon" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </button>
-                ))}
-                {gIdx < navGroups.length - 1 && <div className="nav-divider" />}
-              </div>
-            ))}
-          </nav>
+          <FeatureTabs
+            label="Platform Billing Navigation"
+            items={navGroups.flatMap((group) =>
+              group.items.map((item) => ({
+                id: item.id,
+                name: item.label,
+                icon: <CIcon icon={item.icon} />,
+              })),
+            )}
+            activeId={activePage}
+            onSelect={changePage}
+          />
 
           {/* ── Main content area ── */}
           <main className="main">

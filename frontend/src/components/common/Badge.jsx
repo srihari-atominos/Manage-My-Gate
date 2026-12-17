@@ -1,19 +1,43 @@
 import React from 'react'
+import PropTypes from 'prop-types'
+import { motion } from 'framer-motion'
 
-const colors = {
-  green: 'bg-emerald-100 text-emerald-700',
-  blue: 'bg-blue-100 text-blue-700',
-  orange: 'bg-orange-100 text-orange-700',
-  red: 'bg-red-100 text-red-700',
-  purple: 'bg-purple-100 text-purple-700',
+const badgeVariants = {
+  primary: 'nahom-badge--primary',
+  success: 'nahom-badge--success',
+  warning: 'nahom-badge--warning',
+  error: 'nahom-badge--error',
+  info: 'nahom-badge--info',
 }
 
-const Badge = ({ color = 'blue', children, className = '' }) => {
-  const baseClasses =
-    'rounded-full text-[11px] font-bold px-2.5 py-1 inline-flex items-center gap-1.5'
-  const colorClasses = colors[color] || colors.blue
+const Badge = ({ variant = 'primary', children, className = '', animated = true }) => {
+  const content = (
+    <span className={`nahom-badge ${badgeVariants[variant] || badgeVariants.primary} ${className}`}>
+      {children}
+    </span>
+  )
 
-  return <span className={`${baseClasses} ${colorClasses} ${className}`}>{children}</span>
+  if (animated) {
+    return (
+      <motion.span
+        className="d-inline-flex"
+        initial={{ scale: 0.92, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.2 }}
+      >
+        {content}
+      </motion.span>
+    )
+  }
+
+  return content
+}
+
+Badge.propTypes = {
+  variant: PropTypes.oneOf(['primary', 'success', 'warning', 'error', 'info']),
+  children: PropTypes.node,
+  className: PropTypes.string,
+  animated: PropTypes.bool,
 }
 
 export default Badge

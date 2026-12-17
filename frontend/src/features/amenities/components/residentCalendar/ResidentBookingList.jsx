@@ -2,11 +2,12 @@ import React from 'react'
 import { CPlaceholder } from '@coreui/react'
 import AmenityStatusBadge from '../AmenityStatusBadge.jsx'
 import { formatCurrency, getAmenityImagePlaceholder } from '../../utils/amenityUtils.js'
+import Glyph from '../../../../components/common/Glyph'
 
 const PAYMENT_BADGE = {
-  paid: { bg: '#D1FAE5', color: '#059669', label: 'Paid' },
-  pending: { bg: '#FEF3C7', color: '#B45309', label: 'Pending' },
-  failed: { bg: '#FEE2E2', color: '#DC2626', label: 'Failed' },
+  paid: { bg: 'var(--nahom-success-light)', color: 'var(--nahom-success)', label: 'Paid' },
+  pending: { bg: 'var(--nahom-warning-light)', color: 'var(--nahom-warning)', label: 'Pending' },
+  failed: { bg: 'var(--nahom-error-light)', color: 'var(--nahom-error)', label: 'Failed' },
 }
 
 const BookingSkeleton = () => (
@@ -14,8 +15,8 @@ const BookingSkeleton = () => (
     style={{
       borderRadius: '16px',
       overflow: 'hidden',
-      border: '1px solid #E2E8F0',
-      background: '#fff',
+      border: '1px solid var(--nahom-border)',
+      background: 'var(--nahom-surface)',
       display: 'flex',
       flexDirection: 'row',
       boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
@@ -23,7 +24,7 @@ const BookingSkeleton = () => (
   >
     <CPlaceholder animation="glow" style={{ width: '180px', minHeight: '150px', flexShrink: 0 }} />
     <div
-      style={{ flex: 1, padding: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}
+      style={{ flex: 1, padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' }}
     >
       <CPlaceholder animation="glow" xs={7} size="lg" />
       <CPlaceholder animation="glow" xs={4} />
@@ -97,23 +98,23 @@ const ResidentBookingList = ({ events, onEventClick, onBookClick, loading }) => 
 
                 <div className="rbl-card__meta">
                   <div className="rbl-meta-item">
-                    <i className="fa-regular fa-calendar"></i>
+                    <Glyph className="fa-regular fa-calendar" />
                     <span>{dateLabel}</span>
                   </div>
                   <div className="rbl-meta-item">
-                    <i className="fa-regular fa-clock"></i>
+                    <Glyph className="fa-regular fa-clock" />
                     <span>
                       {event.start} – {event.end}
                     </span>
                   </div>
                   <div className="rbl-meta-item">
-                    <i className="fa-regular fa-hourglass-half"></i>
+                    <Glyph className="fa-regular fa-hourglass-half" />
                     <span>
                       {event.duration} hr{event.duration !== 1 ? 's' : ''}
                     </span>
                   </div>
                   <div className="rbl-meta-item rbl-meta-item--price">
-                    <i className="fa-solid fa-tag"></i>
+                    <Glyph className="fa-solid fa-tag" />
                     <span>{formatCurrency(event.price)}</span>
                   </div>
                 </div>
@@ -122,16 +123,16 @@ const ResidentBookingList = ({ events, onEventClick, onBookClick, loading }) => 
                   <div className="rbl-qr-status">
                     {event.qrCode ? (
                       <span className="rbl-qr-status--ready">
-                        <i className="fa-solid fa-qrcode"></i> QR Ready
+                        <Glyph className="fa-solid fa-qrcode" /> QR Ready
                       </span>
                     ) : (
                       <span className="rbl-qr-status--pending">
-                        <i className="fa-regular fa-clock"></i> QR Pending
+                        <Glyph className="fa-regular fa-clock" /> QR Pending
                       </span>
                     )}
                   </div>
                   <span className="rbl-view-link">
-                    View Details <i className="fa-solid fa-arrow-right"></i>
+                    View Details <Glyph className="fa-solid fa-arrow-right" />
                   </span>
                 </div>
               </div>

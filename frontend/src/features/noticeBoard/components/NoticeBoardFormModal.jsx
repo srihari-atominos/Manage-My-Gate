@@ -19,6 +19,8 @@ import {
 } from '@coreui/react'
 import { CATEGORIES, PRIORITIES, STATUSES } from '../store/noticeBoardSlice.js'
 import { useTranslation } from 'react-i18next'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 // Define validation schema using Yup
 const schema = yup.object().shape({
@@ -393,7 +395,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
                     style={{ borderRadius: '8px' }}
                     onClick={() => document.getElementById('notice-file-input').click()}
                   >
-                    <i className="fa-solid fa-cloud-arrow-up me-2"></i>
+                    <Glyph className="fa-solid fa-cloud-arrow-up me-2" />
                     {t('noticeBoard.form.browseFiles', 'Browse Files')}
                   </CButton>
                   <input
@@ -417,7 +419,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
                       startCamera()
                     }}
                   >
-                    <i className="fa-solid fa-camera me-2"></i>
+                    <Glyph className="fa-solid fa-camera me-2" />
                     {t('noticeBoard.form.capturePhotoLive', 'Capture Photo')}
                   </CButton>
                 </div>
@@ -474,7 +476,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
                         }}
                         title="Remove"
                       >
-                        <i className="fa-solid fa-xmark"></i>
+                        <Glyph className="fa-solid fa-xmark" />
                       </CButton>
 
                       {/* Hover action overlay */}
@@ -499,7 +501,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
                           title="Preview"
                           style={{ fontSize: '10px' }}
                         >
-                          <i className="fa-solid fa-eye"></i>
+                          <Glyph className="fa-solid fa-eye" />
                         </CButton>
                       </div>
                     </div>
@@ -544,7 +546,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
                           }}
                           title="Remove"
                         >
-                          <i className="fa-solid fa-xmark"></i>
+                          <Glyph className="fa-solid fa-xmark" />
                         </CButton>
 
                         {/* Hover action overlay */}
@@ -569,7 +571,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
                             title="Preview"
                             style={{ fontSize: '10px' }}
                           >
-                            <i className="fa-solid fa-eye"></i>
+                            <Glyph className="fa-solid fa-eye" />
                           </CButton>
                         </div>
                       </div>
@@ -839,7 +841,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
                 style={{ borderRadius: '8px', fontWeight: 600 }}
                 onClick={capturePhoto}
               >
-                <i className="fa-solid fa-circle-dot me-2"></i>
+                <Glyph className="fa-solid fa-circle-dot me-2" />
                 {t('noticeBoard.camera.capture', 'Capture')}
               </CButton>
             </>
@@ -859,7 +861,7 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
                 style={{ borderRadius: '8px', fontWeight: 600, color: '#ffffff' }}
                 onClick={usePhoto}
               >
-                <i className="fa-solid fa-check me-2"></i>
+                <Glyph className="fa-solid fa-check me-2" />
                 {t('noticeBoard.camera.usePhoto', 'Use Photo')}
               </CButton>
             </>
@@ -878,13 +880,10 @@ export const NoticeBoardFormModal = ({ visible, notice, onClose, onSave }) => {
           className="p-0 text-center position-relative bg-black d-flex align-items-center justify-content-center"
           style={{ minHeight: '60vh' }}
         >
-          <button
+          <CloseButton
+            className="close-button--light close-button--corner"
             onClick={() => setActivePreviewImage(null)}
-            className="btn btn-outline-light position-absolute top-0 end-0 m-3 d-flex align-items-center justify-content-center"
-            style={{ borderRadius: '50%', zIndex: 1050, width: '36px', height: '36px', padding: 0 }}
-          >
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          />
           <img
             src={activePreviewImage}
             alt="Preview"

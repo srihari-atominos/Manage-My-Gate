@@ -2,8 +2,8 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { CBadge } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilHome, cilUser, cilShieldAlt } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilHome, cilUser, cilShieldAlt } from '../../../components/common/coreIcons'
 
 /**
  * InviteHeader Component

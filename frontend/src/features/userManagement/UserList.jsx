@@ -9,7 +9,6 @@
  */
 
 import React, { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { CBadge, CAlert, CButton, CSpinner } from '@coreui/react'
 import { toast } from 'react-hot-toast'
 
@@ -30,12 +29,14 @@ import { useUserList } from './hooks/useUserList'
 import { useTranslation } from 'react-i18next'
 import { parseBackendError } from '../../utils/validation'
 import './styles/_userManagement.scss'
+import PersonName from '../../components/common/PersonName'
+import { KeyRound, Mail, MailCheck, Trash2, Upload, UserPlus } from 'lucide-react'
+import Glyph from '../../components/common/Glyph'
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 const UserList = () => {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   // ── Controller Hook ──
   const {
     currentUserId,
@@ -67,7 +68,7 @@ const UserList = () => {
   } = useUserList()
 
   // ── Local UI State ──
-  
+
   const [showInviteModal, setShowInviteModal] = useState(false)
   const [showBulkInviteModal, setShowBulkInviteModal] = useState(false)
   const [showTemplateModal, setShowTemplateModal] = useState(false)
@@ -155,7 +156,7 @@ const UserList = () => {
       {
         key: 'name',
         label: t('userManagement.table.user', 'User'),
-        render: (val) => <span className="fw-semibold">{val}</span>,
+        render: (val) => <PersonName name={val} />,
       },
       {
         key: 'email',
@@ -165,7 +166,7 @@ const UserList = () => {
             <span className="text-body-secondary">{val}</span>
             {row.phone && (
               <span className="text-muted small">
-                <i className="fa-solid fa-phone me-1"></i>
+                <Glyph className="fa-solid fa-phone me-1" />
                 {row.phone}
               </span>
             )}
@@ -178,12 +179,12 @@ const UserList = () => {
         render: (val, row) => {
           if (!val || val.length === 0) return <span className="text-muted small">—</span>
           return (
-            <div className="d-flex flex-column gap-3 py-1">
+            <div className="d-flex flex-column gap-2">
               {val.map((unit, idx) => (
                 <div
                   key={idx}
                   className="d-flex flex-column justify-content-center"
-                  style={{ height: '50px' }}
+                  style={{ height: '40px' }}
                 >
                   <div>
                     <span className="fw-bold small text-primary">{unit.villaNumber}</span>
@@ -235,9 +236,9 @@ const UserList = () => {
 
           if (row.assignedUnits && row.assignedUnits.length > 0) {
             return (
-              <div className="d-flex flex-column gap-3 py-1">
+              <div className="d-flex flex-column gap-2">
                 {row.assignedUnits.map((unit, idx) => (
-                  <div key={idx} className="d-flex align-items-center" style={{ height: '50px' }}>
+                  <div key={idx} className="d-flex align-items-center" style={{ height: '40px' }}>
                     {renderRoleBadges(unit.role)}
                   </div>
                 ))}
@@ -246,8 +247,8 @@ const UserList = () => {
           }
 
           return (
-            <div className="d-flex flex-column gap-3 py-1">
-              <div className="d-flex align-items-center" style={{ height: '50px' }}>
+            <div className="d-flex flex-column gap-2">
+              <div className="d-flex align-items-center" style={{ height: '40px' }}>
                 {renderRoleBadges(val)}
               </div>
             </div>
@@ -281,9 +282,9 @@ const UserList = () => {
 
           if (row.assignedUnits && row.assignedUnits.length > 0) {
             return (
-              <div className="d-flex flex-column gap-3 py-1">
+              <div className="d-flex flex-column gap-2">
                 {row.assignedUnits.map((unit, idx) => (
-                  <div key={idx} className="d-flex align-items-center" style={{ height: '50px' }}>
+                  <div key={idx} className="d-flex align-items-center" style={{ height: '40px' }}>
                     {renderStatusBadge(unit.status || val)}
                   </div>
                 ))}
@@ -292,8 +293,8 @@ const UserList = () => {
           }
 
           return (
-            <div className="d-flex flex-column gap-3 py-1">
-              <div className="d-flex align-items-center" style={{ height: '50px' }}>
+            <div className="d-flex flex-column gap-2">
+              <div className="d-flex align-items-center" style={{ height: '40px' }}>
                 {renderStatusBadge(val)}
               </div>
             </div>
@@ -323,21 +324,7 @@ const UserList = () => {
             color="success"
             onClick={() => handleResendInvite(user)}
             title={`Resend invitation to ${user.name}`}
-            icon={
-              <svg
-                viewBox="0 0 24 24"
-                width="13"
-                height="13"
-                stroke="currentColor"
-                strokeWidth="2"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                <polyline points="22,6 12,13 2,6" />
-              </svg>
-            }
+            icon={<Mail />}
           />
         )}
         {/* Manage Roles — key icon */}
@@ -347,20 +334,7 @@ const UserList = () => {
           onClick={() => handleManageRoles(user, unit)}
           title={isSelf ? 'You cannot modify your own account.' : `Manage roles for ${user.name}`}
           disabled={isSelf}
-          icon={
-            <svg
-              viewBox="0 0 24 24"
-              width="13"
-              height="13"
-              stroke="currentColor"
-              strokeWidth="2"
-              fill="none"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
-            </svg>
-          }
+          icon={<KeyRound />}
         />
         {/* Delete — trash icon */}
         <ActionIconButton
@@ -373,22 +347,7 @@ const UserList = () => {
             isDeleting === user.id ? (
               <CSpinner size="sm" style={{ width: '13px', height: '13px' }} />
             ) : (
-              <svg
-                viewBox="0 0 24 24"
-                width="13"
-                height="13"
-                stroke="currentColor"
-                strokeWidth="2"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                <path d="M10 11v6" />
-                <path d="M14 11v6" />
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-              </svg>
+              <Trash2 />
             )
           }
         />
@@ -397,9 +356,9 @@ const UserList = () => {
 
     if (user.assignedUnits && user.assignedUnits.length > 0) {
       return (
-        <div className="d-flex flex-column gap-3 py-1">
+        <div className="d-flex flex-column gap-2">
           {user.assignedUnits.map((unit, idx) => (
-            <div key={idx} className="d-flex align-items-center" style={{ height: '50px' }}>
+            <div key={idx} className="d-flex align-items-center" style={{ height: '40px' }}>
               <ActionButtons unit={unit} />
             </div>
           ))}
@@ -408,8 +367,8 @@ const UserList = () => {
     }
 
     return (
-      <div className="d-flex flex-column gap-3 py-1">
-        <div className="d-flex align-items-center" style={{ height: '50px' }}>
+      <div className="d-flex flex-column gap-2">
+        <div className="d-flex align-items-center" style={{ height: '40px' }}>
           <ActionButtons unit={null} />
         </div>
       </div>
@@ -445,16 +404,6 @@ const UserList = () => {
         actionButtons={
           <div className="d-flex flex-wrap gap-2">
             <CButton
-              id="view-invitations-btn"
-              color="info"
-              variant="outline"
-              size="sm"
-              className="fw-semibold d-flex align-items-center gap-1"
-              onClick={() => navigate('/users/invitations')}
-            >
-{t('invitations.pageTitle', 'Invitations')}
-            </CButton>
-            <CButton
               id="configure-invitation-tmpl-btn"
               color="secondary"
               variant="outline"
@@ -462,7 +411,8 @@ const UserList = () => {
               className="fw-semibold d-flex align-items-center gap-1"
               onClick={() => setShowTemplateModal(true)}
             >
-{t('userManagement.configureMail', 'Configure Invitation Mail')}
+              <MailCheck aria-hidden="true" />
+              {t('userManagement.configureMail', 'Configure Invitation Mail')}
             </CButton>
             <CButton
               id="invite-user-btn"
@@ -471,7 +421,8 @@ const UserList = () => {
               className="fw-semibold d-flex align-items-center gap-1"
               onClick={() => setShowInviteModal(true)}
             >
-              + {t('userManagement.inviteUser', 'Invite User')}
+              <UserPlus aria-hidden="true" />
+              {t('userManagement.inviteUser', 'Invite User')}
             </CButton>
             <CButton
               id="bulk-invite-users-btn"
@@ -481,9 +432,9 @@ const UserList = () => {
               className="fw-semibold d-flex align-items-center gap-1"
               onClick={() => setShowBulkInviteModal(true)}
             >
-{t('userManagement.bulkInvite', 'Bulk Invite')}
+              <Upload aria-hidden="true" />
+              {t('userManagement.bulkInvite', 'Bulk Invite')}
             </CButton>
-            
           </div>
         }
       />
@@ -507,8 +458,6 @@ const UserList = () => {
         onRowsPerPageChange={setRowsPerPage}
         loading={isLoading}
       />
-
-      
 
       {/* Single User Invite Modal */}
       <InviteUserModal

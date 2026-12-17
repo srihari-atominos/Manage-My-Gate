@@ -17,8 +17,8 @@ import {
   CCard,
   CCardBody,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilCopy, cilCheck, cilImage, cilExternalLink } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilCopy, cilCheck, cilImage, cilExternalLink } from '../../../components/common/coreIcons'
 import { REPORT_TYPES, FEATURE_MODULES, SOURCES } from '../constants/issueReport.constants.js'
 import { useProtectedAttachment } from '../hooks/useProtectedAttachment.js'
 import AppLoader from '../../../components/common/AppLoader'

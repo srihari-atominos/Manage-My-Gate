@@ -1,8 +1,8 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { CPagination, CPaginationItem } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilFolderOpen } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilFolderOpen } from '../../../components/common/coreIcons'
 import AppLoader from '../../../components/common/AppLoader'
 
 /**
@@ -66,7 +66,7 @@ export const UserDirectoryTable = ({
             {loading && users.length === 0 ? (
               <tr>
                 <td colSpan={7}>
-                  <div className="loading-center" style={{ padding: '40px' }}>
+                  <div className="loading-center" style={{ padding: '24px' }}>
                     <AppLoader variant="block" />
                     <span>
                       {t('superAdmin.orgDetails.loadingUsers', {
@@ -79,7 +79,7 @@ export const UserDirectoryTable = ({
             ) : users.length === 0 ? (
               <tr>
                 <td colSpan={7}>
-                  <div className="empty-state" style={{ padding: '40px 24px' }}>
+                  <div className="empty-state" style={{ padding: '24px 16px' }}>
                     <div className="empty-icon"></div>
                     <div className="empty-title">
                       {t('superAdmin.orgDetails.noUsersFound', { defaultValue: 'No users found' })}

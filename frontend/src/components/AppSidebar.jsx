@@ -4,13 +4,9 @@
  * Collapsible navigation sidebar with branding, menu items, and toggle controls.
  *
  * Features:
- * - Redux-controlled visibility state
- * - Unfoldable/narrow mode for more screen space
- * - Brand logo with full and narrow variants
+ * - Beside the page on desktop: open, or folded to a rail of icons (remembered)
+ * - A drawer over the page on phones and tablets
  * - Close button for mobile devices
- * - Footer with toggle button
- * - Dark color scheme
- * - Fixed positioning
  *
  * @component
  * @example
@@ -19,32 +15,23 @@
  * )
  */
 
-import React, { useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
-
-import {
-  CCloseButton,
-  CSidebar,
-  CSidebarBrand,
-  CSidebarFooter,
-  CSidebarHeader,
-  CSidebarToggler,
-  CNavTitle,
-} from '@coreui/react'
-import CIcon from '@coreui/icons-react'
+import { ChevronLeft, X } from 'lucide-react'
 
 import { AppSidebarNav } from './AppSidebarNav'
 import SidebarProfile from './sidebar/SidebarProfile'
+import BrandName from './common/BrandName'
+import useIsDesktop from './common/useIsDesktop'
 
-import { logo } from '../assets/brand/logo'
-import { sygnet } from '../assets/brand/sygnet'
 import nahomEmblem from '../assets/images/nahom_emblem.png'
 
 import { useAuth } from '../features/auth/hooks/useAuth'
 
 // sidebar nav config
 import navigation from '../_nav'
+import CloseButton from './common/CloseButton'
 
 // Split nav into portal and super-admin sections
 const EMPTY_LIST = []
@@ -59,8 +46,8 @@ const portalNav = navigation.filter((item) => !SUPER_ADMIN_PATHS.has(item.to))
  * AppSidebar functional component
  *
  * Manages sidebar state with Redux:
- * - sidebarShow: Controls sidebar visibility
- * - sidebarUnfoldable: Controls narrow/wide mode
+ * - sidebarShow: whether the drawer is open on phones and tablets
+ * - sidebarUnfoldable: whether the desktop sidebar is folded to icons
  *
  * Renders navigation from _nav.js configuration file.
  * Memoized to prevent unnecessary re-renders.
@@ -69,8 +56,11 @@ const portalNav = navigation.filter((item) => !SUPER_ADMIN_PATHS.has(item.to))
  */
 const AppSidebar = () => {
   const dispatch = useDispatch()
-  const unfoldable = useSelector((state) => state.ui.sidebarUnfoldable)
-  const sidebarShow = useSelector((state) => state.ui.sidebarShow)
+  const isDesktop = useIsDesktop()
+  const folded = useSelector((state) => state.ui.sidebarUnfoldable)
+  const drawerOpen = useSelector((state) => state.ui.sidebarShow)
+  const collapsed = isDesktop && folded
+  const visible = isDesktop || drawerOpen
   const workspaceModules = useSelector((state) => state.workspace?.modules)
   const workspaceEnabledModules = useSelector((state) => state.workspace?.workspaceModules)
   const currentUser = useSelector((state) => state.auth.user)
@@ -201,53 +191,71 @@ const AppSidebar = () => {
     return filterItems(baseItems)
   }, [allowedFeatures, workspaceModules, workspaceEnabledModules, isPlatform, currentUser]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const close = () => dispatch({ type: 'set', sidebarShow: false })
+  const setFolded = useCallback(
+    (value) => dispatch({ type: 'set', sidebarUnfoldable: value }),
+    [dispatch],
+  )
+  const expand = useCallback(() => setFolded(false), [setFolded])
+
+  useEffect(() => {
+    localStorage.setItem('nahom-sidebar-folded', folded ? '1' : '0')
+  }, [folded])
+
+  // The drawer always starts closed, including after a window is made narrow.
+  useEffect(() => {
+    dispatch({ type: 'set', sidebarShow: false })
+  }, [isDesktop, dispatch])
+
+  // On phones and tablets the sidebar is a drawer: Escape closes it.
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        dispatch({ type: 'set', sidebarShow: false })
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [dispatch])
+
+  // It must stay a direct sibling of .wrapper: the page is shifted with a sibling selector.
   return (
-    <CSidebar
-      className="border-end"
-      colorScheme="dark"
-      position="fixed"
-      unfoldable={unfoldable}
-      visible={sidebarShow}
-    >
-      <CSidebarHeader className="border-bottom">
-        <CSidebarBrand
-          as={Link}
-          to="/dashboard"
-          className="d-flex align-items-center gap-2 text-decoration-none"
-          aria-label="NAHOM dashboard"
+    <>
+      <aside
+        className={`nahom-sidebar sidebar sidebar-light sidebar-fixed ${visible ? 'show' : 'hide'}${
+          collapsed ? ' is-collapsed' : ''
+        }`}
+        inert={!visible}
+      >
+        {/* the rim of the glass, and a glint that crosses it each time it opens or folds */}
+        <span className="nahom-sidebar__glass" aria-hidden="true">
+          <i key={collapsed ? 'folded' : 'open'} />
+        </span>
+        <div className="nahom-sidebar__top">
+          <Link to="/dashboard" className="nahom-sidebar__brand" aria-label="NAHOM dashboard">
+            <img src={nahomEmblem} alt="" aria-hidden="true" />
+            <BrandName />
+          </Link>
+          <CloseButton className="d-lg-none" label="Close sidebar" onClick={close} />
+        </div>
+
+        <AppSidebarNav items={filteredNavigationItems} collapsed={collapsed} onExpand={expand} />
+        <SidebarProfile />
+        <button
+          type="button"
+          className="nahom-sidebar__fold d-none d-lg-grid"
+          onClick={() => setFolded(!collapsed)}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          <img
-            src={nahomEmblem}
-            className="sidebar-brand-full"
-            style={{ height: '32px', objectFit: 'contain' }}
-            alt=""
-            aria-hidden="true"
-          />
-          <span className="app-sidebar-brand__wordmark" aria-hidden="true">
-            NAH<span>O</span>M
-          </span>
-          <img
-            src={nahomEmblem}
-            className="sidebar-brand-narrow"
-            style={{ height: '32px', objectFit: 'contain' }}
-            alt=""
-            aria-hidden="true"
-          />
-        </CSidebarBrand>
-        <CCloseButton
-          className="d-lg-none"
-          dark
-          onClick={() => dispatch({ type: 'set', sidebarShow: false })}
-        />
-      </CSidebarHeader>
-      <AppSidebarNav items={filteredNavigationItems} />
-      <SidebarProfile />
-      <CSidebarFooter className="border-top d-none d-lg-flex">
-        <CSidebarToggler
-          onClick={() => dispatch({ type: 'set', sidebarUnfoldable: !unfoldable })}
-        />
-      </CSidebarFooter>
-    </CSidebar>
+          <ChevronLeft size={15} aria-hidden="true" />
+        </button>
+      </aside>
+      {!isDesktop && drawerOpen && (
+        <div className="nahom-sidebar-scrim" onClick={close} aria-hidden="true" />
+      )}
+    </>
   )
 }
 

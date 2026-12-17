@@ -4,8 +4,9 @@ import { useDispatch } from 'react-redux'
 import toast from 'react-hot-toast'
 import { fetchRoles } from '../../roleBuilder/services/roleApi'
 import { triggerInvoiceGenerationThunk } from '../store/billingSlice.js'
-import CIcon from '@coreui/icons-react'
-import { cilPencil, cilCheckCircle, cilPeople, cilInfo } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilPencil, cilCheckCircle, cilPeople, cilInfo } from '../../../components/common/coreIcons'
+import Glyph from '../../../components/common/Glyph'
 
 /**
  * AssessmentDetail
@@ -118,14 +119,14 @@ export const AssessmentDetail = memo(({ assessment = null, onEdit, onRunBilling 
                 .catch((err) => toast.error('Failed to trigger: ' + err))
             }}
           >
-            <i className="fa-brands fa-whatsapp me-1 small" /> Send Payment Link via WhatsApp
+            <Glyph className="fa-brands fa-whatsapp me-1 small" /> Send Payment Link via WhatsApp
           </button>
           <button
             type="button"
             className="btn btn-primary btn-sm rounded-3 text-nowrap d-flex align-items-center"
             onClick={() => onRunBilling && onRunBilling(assessment)}
           >
-            <i className="fa-solid fa-play me-1 small" /> Run Billing
+            <Glyph className="fa-solid fa-play me-1 small" /> Run Billing
           </button>
           <button
             type="button"
@@ -207,7 +208,7 @@ export const AssessmentDetail = memo(({ assessment = null, onEdit, onRunBilling 
 
       {/* ── Footer ──────────────────────────────────────────────────── */}
       <div className="assessment-detail-footer">
-        <i className="fa-solid fa-circle-info text-primary me-1" />
+        <Glyph className="fa-solid fa-circle-info text-primary me-1" />
         <span className="text-muted small fw-medium">
           This template billing run triggers automatically on generation day.
         </span>

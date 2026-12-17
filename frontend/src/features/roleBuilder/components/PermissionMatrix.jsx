@@ -65,7 +65,7 @@ export const isPermissionSelected = (perm, selectedIds = []) => {
 
   if (Array.isArray(perm?.permissionAliases) && perm.permissionAliases.length > 0) {
     return perm.permissionAliases.some(
-      (alias) => selectedIds.includes(alias) || selectedIds.includes(alias.replace(/:/g, '.'))
+      (alias) => selectedIds.includes(alias) || selectedIds.includes(alias.replace(/:/g, '.')),
     )
   }
 
@@ -150,21 +150,28 @@ const PermissionMatrix = ({
             name: 'billing:assessments',
             code: 'billing:assessments',
             permissionAliases: ['billing:assessments', 'billing:assessment_manager'],
-            description: 'Recurring maintenance generation, penalty rules, and batch invoice distribution',
+            description:
+              'Recurring maintenance generation, penalty rules, and batch invoice distribution',
           },
           {
             _id: 'billing:ledger',
             name: 'billing:ledger',
             code: 'billing:ledger',
-            permissionAliases: ['billing:ledger', 'billing:financial_ledger', 'billing:reconciliation_manage'],
-            description: 'Double-entry accounting, settlement records, audit logs, and account reconciliations',
+            permissionAliases: [
+              'billing:ledger',
+              'billing:financial_ledger',
+              'billing:reconciliation_manage',
+            ],
+            description:
+              'Double-entry accounting, settlement records, audit logs, and account reconciliations',
           },
           {
             _id: 'billing:billing_hub',
             name: 'billing:billing_hub',
             code: 'billing:billing_hub',
             permissionAliases: ['billing:billing_hub'],
-            description: 'Administrative central desk for invoices, dues tracking, and payment reconciliations',
+            description:
+              'Administrative central desk for invoices, dues tracking, and payment reconciliations',
           },
           {
             _id: 'billing:expenses',
@@ -178,14 +185,16 @@ const PermissionMatrix = ({
               'billing:reconcile_expense_payment',
               'billing:pay_online_expense',
             ],
-            description: 'Track community vendor bills, operational expenses, receipt scanning, and payouts',
+            description:
+              'Track community vendor bills, operational expenses, receipt scanning, and payouts',
           },
           {
             _id: 'billing:dashboard',
             name: 'billing:dashboard',
             code: 'billing:dashboard',
             permissionAliases: ['billing:dashboard', 'billing:community_finance'],
-            description: 'Real-time financial analytics, revenue vs expense curves, and treasury health',
+            description:
+              'Real-time financial analytics, revenue vs expense curves, and treasury health',
           },
         ]
 
@@ -202,7 +211,8 @@ const PermissionMatrix = ({
               name: 'billing:action_center',
               code: 'billing:action_center',
               permissionAliases: ['billing:action_center'],
-              description: 'Resident wallet top-ups, pre-paid passes, transfer balance, and personal ledger',
+              description:
+                'Resident wallet top-ups, pre-paid passes, transfer balance, and personal ledger',
             },
           ]
         }
@@ -373,9 +383,7 @@ const PermissionMatrix = ({
                       onChange={(e) => onTogglePermission(permValue, e.target.checked)}
                     />
                     {perm.description && (
-                      <div className="text-body-secondary small ms-4 ps-1">
-                        {perm.description}
-                      </div>
+                      <div className="text-body-secondary small ms-4 ps-1">{perm.description}</div>
                     )}
                   </CCol>
                 )

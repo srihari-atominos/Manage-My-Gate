@@ -1,4 +1,6 @@
 import React from 'react'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 export const AmenityDeactivationConflictModal = ({
   visible,
@@ -22,22 +24,20 @@ export const AmenityDeactivationConflictModal = ({
                 height: '36px',
                 borderRadius: '50%',
                 background: 'rgba(245, 158, 11, 0.15)',
-                color: '#d97706',
+                color: 'var(--nahom-warning)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontSize: '18px',
               }}
             >
-              <i className="fa-solid fa-triangle-exclamation"></i>
+              <Glyph className="fa-solid fa-triangle-exclamation" />
             </div>
             <h2 style={{ margin: 0 }} className="fs-4">
               Active Bookings Conflict
             </h2>
           </div>
-          <button className="modal-close" onClick={onClose} disabled={isLoading}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} disabled={isLoading} />
         </div>
 
         <div
@@ -46,7 +46,7 @@ export const AmenityDeactivationConflictModal = ({
         >
           <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px', lineHeight: '1.5' }}>
             <strong>{amenity.name}</strong> currently has{' '}
-            <span style={{ color: '#d97706', fontWeight: 'bold' }}>
+            <span style={{ color: 'var(--nahom-warning)', fontWeight: 'bold' }}>
               {bookingsCount} upcoming confirmed booking{bookingsCount === 1 ? '' : 's'}
             </span>
             . How would you like to handle these existing reservations?
@@ -62,17 +62,17 @@ export const AmenityDeactivationConflictModal = ({
             {/* Option 1: Honor Existing */}
             <div
               style={{
-                border: '1px solid rgba(59, 130, 246, 0.3)',
+                border: '1px solid rgba(214, 107, 50, 0.3)',
                 borderRadius: '12px',
                 padding: '14px',
-                background: 'rgba(59, 130, 246, 0.05)',
+                background: 'rgba(214, 107, 50, 0.05)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <i
+                <Glyph
                   className="fa-regular fa-calendar-check"
-                  style={{ color: '#2563eb', marginTop: '3px', fontSize: '16px' }}
-                ></i>
+                  style={{ color: 'var(--nahom-primary)', marginTop: '3px', fontSize: '16px' }}
+                />
                 <div>
                   <div style={{ fontWeight: '600', fontSize: '14px', color: 'var(--text-main)' }}>
                     Honor Existing Bookings
@@ -88,9 +88,9 @@ export const AmenityDeactivationConflictModal = ({
                 style={{
                   marginTop: '12px',
                   width: '100%',
-                  background: '#2563eb',
+                  background: 'var(--nahom-primary)',
                   color: 'white',
-                  borderColor: '#2563eb',
+                  borderColor: 'var(--nahom-primary)',
                   fontSize: '13px',
                   padding: '8px',
                 }}
@@ -111,10 +111,10 @@ export const AmenityDeactivationConflictModal = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                <i
+                <Glyph
                   className="fa-solid fa-rotate-left"
-                  style={{ color: '#dc2626', marginTop: '3px', fontSize: '16px' }}
-                ></i>
+                  style={{ color: 'var(--nahom-error)', marginTop: '3px', fontSize: '16px' }}
+                />
                 <div>
                   <div style={{ fontWeight: '600', fontSize: '14px', color: 'var(--text-main)' }}>
                     Cancel & Refund All
@@ -130,9 +130,9 @@ export const AmenityDeactivationConflictModal = ({
                 style={{
                   marginTop: '12px',
                   width: '100%',
-                  background: '#dc2626',
+                  background: 'var(--nahom-error)',
                   color: 'white',
-                  borderColor: '#dc2626',
+                  borderColor: 'var(--nahom-error)',
                   fontSize: '13px',
                   padding: '8px',
                 }}

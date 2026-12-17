@@ -11,6 +11,7 @@ import { formatCurrency } from '../utils/amenityUtils.js'
 import toast from 'react-hot-toast'
 import '../styles/_amenities.scss'
 import AppLoader from '../../../components/common/AppLoader'
+import Glyph from '../../../components/common/Glyph'
 
 const calculateDuration = (start, end) => {
   if (!start || !end) return ''
@@ -102,7 +103,8 @@ const ResidentHistoryView = () => {
       startTime: booking.startTime,
       endTime: booking.endTime,
       reservationNumber: booking.bookingId || booking._id?.substring(0, 8).toUpperCase(),
-      rejectionReason: booking.rejectionReason || booking.cancellationReason || 'Declined by Administrator',
+      rejectionReason:
+        booking.rejectionReason || booking.cancellationReason || 'Declined by Administrator',
       refundAmount: booking.pricingDetails?.refundAmount || booking.refundAmount || 0,
     })
     setApprovalModalVisible(true)
@@ -194,7 +196,7 @@ const ResidentHistoryView = () => {
         <AmenitiesTopNav />
         <div className="view-container">
           <div className="view active" id="view-resident-history">
-            <h2 style={{ marginBottom: '32px', marginTop: 0 }} className="fs-2">
+            <h2 style={{ marginBottom: '20px', marginTop: 0 }} className="fs-2">
               Booking History
             </h2>
 
@@ -207,7 +209,7 @@ const ResidentHistoryView = () => {
             ) : bookings.length === 0 ? (
               <CCard className="border-0 shadow-sm text-center py-5">
                 <CCardBody>
-                  <i className="fa-regular fa-calendar-xmark fa-3x text-muted mb-3 opacity-50"></i>
+                  <Glyph className="fa-regular fa-calendar-xmark fa-3x text-muted mb-3 opacity-50" />
                   <h4 className="fw-bold">No History Found</h4>
                   <p className="text-muted small">You haven't made any bookings yet.</p>
                 </CCardBody>
@@ -290,13 +292,15 @@ const ResidentHistoryView = () => {
                           <td>
                             <div className="d-flex align-items-center gap-2">
                               {/* If Approved and Payment Due */}
-                              {(booking.status === 'approved' || (booking.status === 'pending' && booking.approvalStatus === 'APPROVED')) &&
+                              {(booking.status === 'approved' ||
+                                (booking.status === 'pending' &&
+                                  booking.approvalStatus === 'APPROVED')) &&
                                 !['paid', 'PAID', 'success'].includes(booking.paymentStatus) && (
                                   <button
                                     className="btn btn-sm btn-success text-white shadow-sm text-nowrap"
                                     onClick={() => handlePayNow(booking)}
                                   >
-                                    <i className="fa-solid fa-credit-card me-1"></i> Pay Now
+                                    <Glyph className="fa-solid fa-credit-card me-1" /> Pay Now
                                   </button>
                                 )}
 
@@ -306,7 +310,7 @@ const ResidentHistoryView = () => {
                                   className="btn btn-sm btn-outline-primary text-nowrap"
                                   onClick={() => handleOpenPassModal(booking)}
                                 >
-                                  <i className="fa-solid fa-qrcode me-1"></i> Pass
+                                  <Glyph className="fa-solid fa-qrcode me-1" /> Pass
                                 </button>
                               )}
 
@@ -316,7 +320,7 @@ const ResidentHistoryView = () => {
                                   className="btn btn-sm btn-outline-secondary text-nowrap"
                                   onClick={() => handleOpenReasonModal(booking)}
                                 >
-                                  <i className="fa-solid fa-circle-info me-1"></i> Reason
+                                  <Glyph className="fa-solid fa-circle-info me-1" /> Reason
                                 </button>
                               )}
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import toast from 'react-hot-toast'
+import Glyph from '../../../components/common/Glyph'
 
 export const VillaDirectoryList = ({ villas }) => {
   const [searchQuery, setSearchQuery] = useState('')
@@ -26,7 +27,7 @@ export const VillaDirectoryList = ({ villas }) => {
     <div className="card invite-form-card">
       <div className="live-entries-card-header">
         <h3 style={{ fontSize: '18px', margin: 0 }}>
-          <i className="fa-solid fa-hotel card-title-icon"></i> Villa & Host Intercom Directory
+          <Glyph className="fa-solid fa-hotel card-title-icon" /> Villa & Host Intercom Directory
         </h3>
 
         <input
@@ -55,7 +56,7 @@ export const VillaDirectoryList = ({ villas }) => {
               </div>
               <div className="table-cell-muted mt-1">Resident: {villa.resident}</div>
               <div className="table-cell-sub">
-                <i className="fa-solid fa-phone me-1"></i> {villa.phone}
+                <Glyph className="fa-solid fa-phone me-1" /> {villa.phone}
               </div>
             </div>
 
@@ -65,7 +66,7 @@ export const VillaDirectoryList = ({ villas }) => {
               onClick={() => handleIntercomCall(villa)}
               title="Call resident via intercom"
             >
-              <i className="fa-solid fa-phone-volume"></i>
+              <Glyph className="fa-solid fa-phone-volume" />
             </button>
           </div>
         ))}
@@ -81,7 +82,7 @@ export const VillaDirectoryList = ({ villas }) => {
 
             {/* Pulsing Intercom Phone Icon */}
             <div className="intercom-avatar-pulse">
-              <i className="fa-solid fa-phone-volume"></i>
+              <Glyph className="fa-solid fa-phone-volume" />
             </div>
 
             <div className="d-flex justify-content-center">

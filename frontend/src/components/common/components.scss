@@ -1,0 +1,591 @@
+// Shared component styles. All colours come from scss/design-tokens.scss.
+
+.nahom-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  min-height: var(--nahom-control-height);
+  padding: 0 0.9375rem;
+  border: 1px solid transparent;
+  border-radius: var(--nahom-radius-sm);
+  font-size: var(--nahom-font-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--nahom-transition-fast),
+    border-color var(--nahom-transition-fast),
+    color var(--nahom-transition-fast),
+    box-shadow var(--nahom-transition-fast),
+    transform var(--nahom-transition-fast);
+
+  &:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--sm {
+    min-height: var(--nahom-control-height-sm);
+    padding: 0 0.75rem;
+    border-radius: 0.5625rem;
+    font-size: 0.8125rem;
+  }
+
+  &--lg {
+    min-height: var(--nahom-control-height-lg);
+    padding: 0 1.25rem;
+    font-size: var(--nahom-font-base);
+  }
+
+  &--primary {
+    background: var(--nahom-primary);
+    color: var(--nahom-on-primary);
+
+    &:hover:not(:disabled) {
+      background: var(--nahom-primary-hover);
+      box-shadow: var(--nahom-shadow-primary);
+      color: var(--nahom-on-primary);
+    }
+  }
+
+  &--secondary {
+    background: var(--nahom-navy-2);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: var(--nahom-navy);
+      color: #fff;
+    }
+  }
+
+  &--outline {
+    border-color: var(--nahom-border-strong);
+    background: var(--nahom-surface);
+    color: var(--nahom-navy-ink);
+
+    &:hover:not(:disabled) {
+      border-color: var(--nahom-primary);
+      background: var(--nahom-primary-tint);
+      color: var(--nahom-primary-ink);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: var(--nahom-navy-ink);
+
+    &:hover:not(:disabled) {
+      background: var(--nahom-primary-tint);
+      color: var(--nahom-primary-ink);
+    }
+  }
+
+  &--danger {
+    background: var(--nahom-error);
+    color: var(--nahom-surface);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--nahom-error) 84%, #000);
+    }
+  }
+
+  &--success {
+    background: var(--nahom-success);
+    color: var(--nahom-surface);
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--nahom-success) 84%, #000);
+    }
+  }
+}
+
+.nahom-card {
+  padding: var(--nahom-space-5);
+  border: 1px solid var(--nahom-border);
+  border-radius: var(--nahom-radius-md);
+  background: var(--nahom-surface);
+  color: var(--nahom-text);
+  box-shadow: var(--nahom-shadow-sm);
+  transition:
+    transform var(--nahom-transition-base),
+    box-shadow var(--nahom-transition-base),
+    border-color var(--nahom-transition-base);
+
+  &--elevated {
+    box-shadow: var(--nahom-shadow-md);
+  }
+
+  &__header {
+    margin-bottom: var(--nahom-space-4);
+    padding-bottom: var(--nahom-space-3);
+    border-bottom: 1px solid var(--nahom-border);
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--nahom-heading);
+    font-size: var(--nahom-font-lg);
+    font-weight: 600;
+  }
+
+  &__footer {
+    margin-top: var(--nahom-space-4);
+    padding-top: var(--nahom-space-3);
+    border-top: 1px solid var(--nahom-border);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nahom-card.card-hover:hover {
+    border-color: var(--nahom-primary-line);
+    box-shadow: var(--nahom-shadow-md);
+    transform: translateY(-2px);
+  }
+}
+
+.nahom-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.875rem 1rem;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__label {
+    color: var(--nahom-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  &__icon {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.625rem;
+    background: var(--nahom-primary-tint);
+    color: var(--nahom-primary);
+  }
+
+  &__value {
+    color: var(--nahom-heading);
+    font-size: var(--nahom-font-stat);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  &__trend {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--nahom-text-muted);
+    font-size: 0.75rem;
+
+    &--up {
+      color: var(--nahom-success);
+    }
+
+    &--down {
+      color: var(--nahom-error);
+    }
+  }
+}
+
+.nahom-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3125rem;
+
+  &__label {
+    color: var(--nahom-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  &__field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--nahom-border-strong);
+    border-radius: var(--nahom-radius-sm);
+    background: var(--nahom-surface);
+    color: var(--nahom-text-muted);
+    transition:
+      border-color var(--nahom-transition-fast),
+      box-shadow var(--nahom-transition-fast);
+
+    &:focus-within {
+      border-color: var(--nahom-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--nahom-primary) 16%, transparent);
+    }
+
+    &--error {
+      border-color: var(--nahom-error);
+    }
+
+    > svg {
+      flex: 0 0 auto;
+    }
+  }
+
+  input,
+  textarea,
+  select {
+    flex: 1;
+    min-width: 0;
+    min-height: calc(var(--nahom-control-height) - 2px);
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--nahom-text);
+    font-size: var(--nahom-font-sm);
+
+    &::placeholder {
+      color: var(--nahom-text-muted);
+    }
+
+    &:disabled {
+      color: var(--nahom-text-muted);
+      cursor: not-allowed;
+    }
+  }
+
+  textarea {
+    min-height: 6rem;
+    padding: 0.5625rem 0;
+    resize: vertical;
+  }
+
+  &__error {
+    color: var(--nahom-error);
+    font-size: var(--nahom-font-xs);
+  }
+
+  &__hint {
+    color: var(--nahom-text-muted);
+    font-size: var(--nahom-font-xs);
+  }
+}
+
+.nahom-tabs {
+  &__nav {
+    display: flex;
+    gap: 0.25rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 1px solid var(--nahom-border);
+    border-radius: 0.8125rem;
+    background: var(--nahom-surface);
+  }
+
+  &__tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 2rem;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: 0.5625rem;
+    background: transparent;
+    color: var(--nahom-text-muted);
+    font-size: 0.84375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--nahom-transition-fast);
+
+    > span {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4375rem;
+    }
+
+    &:hover {
+      color: var(--nahom-heading);
+    }
+
+    &--active,
+    &--active:hover {
+      color: var(--nahom-sidebar-active-fg);
+    }
+  }
+
+  &__tab > &__pill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--nahom-sidebar-active);
+  }
+
+  &__content {
+    padding-top: var(--nahom-space-4);
+  }
+}
+
+.nahom-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.5625rem;
+  border-radius: 999px;
+  font-size: var(--nahom-font-xs);
+  font-weight: 600;
+  line-height: 1.35;
+
+  &--primary {
+    background: var(--nahom-primary-light);
+    color: var(--nahom-primary-ink);
+  }
+
+  &--success {
+    background: var(--nahom-success-light);
+    color: var(--nahom-success);
+  }
+
+  &--warning {
+    background: var(--nahom-warning-light);
+    color: var(--nahom-warning);
+  }
+
+  &--error {
+    background: var(--nahom-error-light);
+    color: var(--nahom-error);
+  }
+
+  &--info {
+    background: var(--nahom-navy-tint);
+    color: var(--nahom-navy-ink);
+  }
+}
+
+.nahom-toast {
+  position: fixed;
+  right: 1.125rem;
+  bottom: 1.125rem;
+  z-index: 1090;
+
+  &__container {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 17rem;
+    padding: 0.6875rem 0.875rem;
+    border-radius: var(--nahom-radius-md);
+    background: var(--nahom-navy);
+    box-shadow: var(--nahom-shadow-xl);
+    color: #fff;
+    font-size: var(--nahom-font-sm);
+  }
+
+  &--success .nahom-toast__container {
+    background: #1f7a4d;
+  }
+
+  &--error .nahom-toast__container {
+    background: #c0362c;
+  }
+
+  &--warning .nahom-toast__container {
+    background: #946200;
+  }
+}
+
+.nahom-dropdown {
+  position: relative;
+  display: inline-block;
+
+  &__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__menu {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    left: 0;
+    z-index: 1000;
+    min-width: 12rem;
+    padding: 0.375rem;
+    border: 1px solid var(--nahom-border);
+    border-radius: 0.875rem;
+    background: var(--nahom-surface);
+    box-shadow: var(--nahom-shadow-lg);
+  }
+
+  &__item {
+    width: 100%;
+    padding: 0.4375rem 0.625rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--nahom-text);
+    font-size: var(--nahom-font-sm);
+    text-align: left;
+
+    &:hover {
+      background: var(--nahom-primary-tint);
+      color: var(--nahom-primary-ink);
+    }
+
+    &--divider {
+      height: 1px;
+      margin: 0.375rem 0;
+      padding: 0;
+      background: var(--nahom-border);
+    }
+  }
+}
+
+.nahom-modal {
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: var(--nahom-scrim);
+  }
+
+  &__content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1050;
+    max-width: 92vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: var(--nahom-radius-xl);
+    background: var(--nahom-surface);
+    box-shadow: var(--nahom-shadow-xl);
+    transform: translate(-50%, -50%);
+  }
+
+  &__header {
+    padding: 0.875rem 1.125rem;
+    border-bottom: 1px solid var(--nahom-border);
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--nahom-heading);
+    font-size: var(--nahom-font-lg);
+    font-weight: 600;
+  }
+
+  &__body {
+    padding: 1.125rem;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem 1.125rem;
+    border-top: 1px solid var(--nahom-border);
+  }
+
+  &__close {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--nahom-text-muted);
+
+    &:hover {
+      color: var(--nahom-heading);
+    }
+  }
+}
+
+.nahom-skeleton {
+  border-radius: var(--nahom-radius-sm);
+  background: var(--nahom-gray-100);
+  animation: nahom-breathe 1.3s ease-in-out infinite alternate;
+
+  &--text {
+    height: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &--avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+  }
+
+  &--card {
+    height: 9rem;
+  }
+
+  &--button {
+    min-width: 6rem;
+    height: var(--nahom-control-height);
+  }
+}
+
+@keyframes nahom-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nahom-skeleton {
+    animation: none;
+  }
+}
+
+.nahom-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  &__header {
+    border-bottom: 1px solid var(--nahom-border);
+    background: var(--nahom-surface-muted);
+  }
+
+  &__header-cell {
+    padding: 0.5625rem 0.75rem;
+    color: var(--nahom-text-muted);
+    font-size: var(--nahom-font-xs);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  &__body-row {
+    border-bottom: 1px solid var(--nahom-border);
+    transition: background-color var(--nahom-transition-fast);
+
+    &:hover {
+      background: var(--nahom-surface-hover);
+    }
+  }
+
+  &__body-cell {
+    padding: 0.5625rem 0.75rem;
+    color: var(--nahom-text);
+    font-size: var(--nahom-font-sm);
+  }
+}

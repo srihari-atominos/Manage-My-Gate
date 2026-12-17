@@ -1,12 +1,39 @@
 import React, { memo } from 'react'
 import { CPlaceholder } from '@coreui/react'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const STATUS_CONFIG = {
-  Available: { color: '#10B981', bg: '#D1FAE5', label: 'Available', badge: 'badge-available' },
-  Booked: { color: '#EF4444', bg: '#FEE2E2', label: 'Booked', badge: 'badge-booked' },
-  BookedByMe: { color: '#059669', bg: '#D1FAE5', label: 'Booked by You', badge: 'badge-booked-me' },
-  Maintenance: { color: '#F59E0B', bg: '#FEF3C7', label: 'Maintenance', badge: 'badge-maint' },
-  Closed: { color: '#94A3B8', bg: '#F1F5F9', label: 'Closed', badge: 'badge-closed' },
+  Available: {
+    color: 'var(--nahom-success)',
+    bg: 'var(--nahom-success-light)',
+    label: 'Available',
+    badge: 'badge-available',
+  },
+  Booked: {
+    color: 'var(--nahom-error)',
+    bg: 'var(--nahom-error-light)',
+    label: 'Booked',
+    badge: 'badge-booked',
+  },
+  BookedByMe: {
+    color: 'var(--nahom-success)',
+    bg: 'var(--nahom-success-light)',
+    label: 'Booked by You',
+    badge: 'badge-booked-me',
+  },
+  Maintenance: {
+    color: 'var(--nahom-warning)',
+    bg: 'var(--nahom-warning-light)',
+    label: 'Maintenance',
+    badge: 'badge-maint',
+  },
+  Closed: {
+    color: 'var(--nahom-text-muted)',
+    bg: 'var(--nahom-surface-muted)',
+    label: 'Closed',
+    badge: 'badge-closed',
+  },
 }
 
 const getStatusCfg = (slot) => {
@@ -52,9 +79,7 @@ const DateDetailsPanel = memo(
             <div className="ddp-header__label">Selected Date</div>
             <div className="ddp-header__date">{formattedDate}</div>
           </div>
-          <button className="ddp-close-btn" onClick={onClose} aria-label="Close panel">
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <div className="ddp-body">
@@ -62,7 +87,10 @@ const DateDetailsPanel = memo(
           {dateBookings.length > 0 && (
             <div className="ddp-card">
               <div className="ddp-card__title">
-                <i className="fa-regular fa-calendar-check me-2" style={{ color: '#0084FF' }}></i>
+                <Glyph
+                  className="fa-regular fa-calendar-check me-2"
+                  style={{ color: 'var(--nahom-primary)' }}
+                />
                 Your Bookings
                 <span className="ddp-count-pill">{dateBookings.length}</span>
               </div>
@@ -72,7 +100,7 @@ const DateDetailsPanel = memo(
                     <div>
                       <div className="ddp-booking-name">{b.amenityName}</div>
                       <div className="ddp-booking-time">
-                        <i className="fa-regular fa-clock me-1"></i>
+                        <Glyph className="fa-regular fa-clock me-1" />
                         {b.start} – {b.end}
                       </div>
                     </div>
@@ -89,7 +117,7 @@ const DateDetailsPanel = memo(
           <div className="ddp-card">
             <div
               className="fw-bold fs-5 ddp-card__title"
-              style={{ color: '#0F172A', marginBottom: '16px' }}
+              style={{ color: 'var(--nahom-text)', marginBottom: '16px' }}
             >
               Available Slots
             </div>
@@ -115,15 +143,12 @@ const DateDetailsPanel = memo(
                   className={`btn btn-sm rounded-pill px-3 py-1 d-flex align-items-center gap-2 ${selectedAmenityId === a._id ? 'btn-primary shadow-sm' : 'btn-outline-secondary'}`}
                   style={{
                     backgroundColor:
-                      selectedAmenityId !== a._id ? 'var(--bg-secondary, #F8FAFC)' : '',
-                    border:
-                      selectedAmenityId === a._id
-                        ? 'none'
-                        : '1px solid var(--border-light, #E2E8F0)',
+                      selectedAmenityId !== a._id ? 'var(--nahom-surface-muted)' : '',
+                    border: selectedAmenityId === a._id ? 'none' : '1px solid var(--nahom-border)',
                     transition:
-                      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, width 0.2s, height 0.2s, max-height 0.2s',
+                      'color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s',
                     fontWeight: selectedAmenityId === a._id ? '600' : '400',
-                    color: selectedAmenityId !== a._id ? '#475569' : '',
+                    color: selectedAmenityId !== a._id ? 'var(--nahom-text-muted)' : '',
                   }}
                 >
                   {a.name}
@@ -150,8 +175,8 @@ const DateDetailsPanel = memo(
                   <div
                     className="ddp-card shadow-sm mt-3 mb-2"
                     style={{
-                      background: '#F8FAFC',
-                      border: '1px solid #0084FF',
+                      background: 'var(--nahom-surface-muted)',
+                      border: '1px solid var(--nahom-primary)',
                       padding: '16px',
                       animation: 'fadeIn 0.3s ease-out',
                     }}
@@ -164,16 +189,18 @@ const DateDetailsPanel = memo(
                       className="small"
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: '#64748B' }}>Amenity</span>
-                        <strong style={{ color: '#0F172A' }}>{selectedAmenity.name}</strong>
+                        <span style={{ color: 'var(--nahom-text-muted)' }}>Amenity</span>
+                        <strong style={{ color: 'var(--nahom-text)' }}>
+                          {selectedAmenity.name}
+                        </strong>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: '#64748B' }}>Date</span>
-                        <strong style={{ color: '#0F172A' }}>{formattedDate}</strong>
+                        <span style={{ color: 'var(--nahom-text-muted)' }}>Date</span>
+                        <strong style={{ color: 'var(--nahom-text)' }}>{formattedDate}</strong>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span style={{ color: '#64748B' }}>Operating Hours</span>
-                        <strong style={{ color: '#0F172A' }}>
+                        <span style={{ color: 'var(--nahom-text-muted)' }}>Operating Hours</span>
+                        <strong style={{ color: 'var(--nahom-text)' }}>
                           {selectedAmenity.bookingRules?.openTime} -{' '}
                           {selectedAmenity.bookingRules?.closeTime}
                         </strong>
@@ -182,13 +209,13 @@ const DateDetailsPanel = memo(
                         style={{
                           display: 'flex',
                           justifyContent: 'space-between',
-                          borderTop: '1px solid #E2E8F0',
+                          borderTop: '1px solid var(--nahom-border)',
                           paddingTop: '8px',
                           marginTop: '4px',
                         }}
                       >
-                        <span style={{ color: '#64748B' }}>Daily Rate</span>
-                        <strong style={{ color: '#0F172A' }} className="fs-6">
+                        <span style={{ color: 'var(--nahom-text-muted)' }}>Daily Rate</span>
+                        <strong style={{ color: 'var(--nahom-text)' }} className="fs-6">
                           {selectedAmenity.pricing?.baseRate > 0
                             ? `₹${selectedAmenity.pricing.baseRate}`
                             : 'Free'}
@@ -202,9 +229,13 @@ const DateDetailsPanel = memo(
                         (selectedAmenity.maxBookingsPerUserPerSlot || 1)) ? (
                       <div
                         className="text-danger small mt-3 fw-medium"
-                        style={{ background: '#FEE2E2', padding: '8px 12px', borderRadius: '8px' }}
+                        style={{
+                          background: 'var(--nahom-error-light)',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                        }}
                       >
-                        <i className="fa-solid fa-triangle-exclamation me-1"></i>
+                        <Glyph className="fa-solid fa-triangle-exclamation me-1" />
                         This amenity is{' '}
                         {allSlots[0].status === 'Available'
                           ? 'already booked by you'
@@ -274,10 +305,14 @@ const DateDetailsPanel = memo(
                             key={`slot-${i}`}
                             className={`ddp-slot-card ${cardClass}`}
                             style={{
-                              borderLeftColor: isSelected ? '#0084FF' : cfg.color,
+                              borderLeftColor: isSelected ? 'var(--nahom-primary)' : cfg.color,
                               '--slot-bg-hover': cfg.bg,
-                              background: isSelected ? '#F0F9FF' : '#ffffff',
-                              borderColor: isSelected ? '#0084FF' : '#E2E8F0',
+                              background: isSelected
+                                ? 'var(--nahom-primary-tint)'
+                                : 'var(--nahom-surface)',
+                              borderColor: isSelected
+                                ? 'var(--nahom-primary)'
+                                : 'var(--nahom-border)',
                               opacity: !isAvailable && !slot.bookedByMe ? 0.6 : 1,
                             }}
                             onClick={() => {
@@ -295,7 +330,7 @@ const DateDetailsPanel = memo(
                                   position: 'absolute',
                                   top: '-10px',
                                   right: '-10px',
-                                  background: '#0084FF',
+                                  background: 'var(--nahom-primary)',
                                   color: 'white',
                                   borderRadius: '50%',
                                   width: '24px',
@@ -303,11 +338,11 @@ const DateDetailsPanel = memo(
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
-                                  boxShadow: '0 2px 4px rgba(0,132,255,0.3)',
+                                  boxShadow: '0 2px 4px rgba(214, 107, 50,0.3)',
                                 }}
                                 className="small"
                               >
-                                <i className="fa-solid fa-check"></i>
+                                <Glyph className="fa-solid fa-check" />
                               </div>
                             )}
                             <div className="ddp-slot-time">{slot.startTime}</div>
@@ -325,7 +360,7 @@ const DateDetailsPanel = memo(
                             <div
                               className="ddp-slot-badge"
                               style={{
-                                background: isSelected ? '#0084FF' : cfg.bg,
+                                background: isSelected ? 'var(--nahom-primary)' : cfg.bg,
                                 color: isSelected ? '#ffffff' : cfg.color,
                               }}
                             >
@@ -361,8 +396,8 @@ const DateDetailsPanel = memo(
                                 className="ddp-card shadow-sm mt-1 mb-2"
                                 style={{
                                   gridColumn: '1 / -1',
-                                  background: '#F8FAFC',
-                                  border: '1px solid #0084FF',
+                                  background: 'var(--nahom-surface-muted)',
+                                  border: '1px solid var(--nahom-primary)',
                                   padding: '16px',
                                   animation: 'fadeIn 0.3s ease-out',
                                 }}
@@ -378,18 +413,22 @@ const DateDetailsPanel = memo(
                                   className="small"
                                 >
                                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748B' }}>Amenity</span>
-                                    <strong style={{ color: '#0F172A' }}>
+                                    <span style={{ color: 'var(--nahom-text-muted)' }}>
+                                      Amenity
+                                    </span>
+                                    <strong style={{ color: 'var(--nahom-text)' }}>
                                       {selectedAmenity.name}
                                     </strong>
                                   </div>
                                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748B' }}>Date</span>
-                                    <strong style={{ color: '#0F172A' }}>{formattedDate}</strong>
+                                    <span style={{ color: 'var(--nahom-text-muted)' }}>Date</span>
+                                    <strong style={{ color: 'var(--nahom-text)' }}>
+                                      {formattedDate}
+                                    </strong>
                                   </div>
                                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748B' }}>Time</span>
-                                    <strong style={{ color: '#0F172A' }}>
+                                    <span style={{ color: 'var(--nahom-text-muted)' }}>Time</span>
+                                    <strong style={{ color: 'var(--nahom-text)' }}>
                                       {selectedSlot.startTime} - {selectedSlot.endTime}
                                     </strong>
                                   </div>
@@ -397,8 +436,10 @@ const DateDetailsPanel = memo(
                                     <div
                                       style={{ display: 'flex', justifyContent: 'space-between' }}
                                     >
-                                      <span style={{ color: '#64748B' }}>Duration</span>
-                                      <strong style={{ color: '#0F172A' }}>
+                                      <span style={{ color: 'var(--nahom-text-muted)' }}>
+                                        Duration
+                                      </span>
+                                      <strong style={{ color: 'var(--nahom-text)' }}>
                                         {selectedSlot.duration ||
                                           selectedAmenity.bookingRules?.slotDurationMinutes ||
                                           60}{' '}
@@ -410,19 +451,23 @@ const DateDetailsPanel = memo(
                                     style={{
                                       display: 'flex',
                                       justifyContent: 'space-between',
-                                      borderTop: '1px solid #E2E8F0',
+                                      borderTop: '1px solid var(--nahom-border)',
                                       paddingTop: '8px',
                                       marginTop: '4px',
                                     }}
                                   >
-                                    <span style={{ color: '#64748B' }}>Booking Amount</span>
-                                    <strong style={{ color: '#0F172A' }} className="fs-6">
+                                    <span style={{ color: 'var(--nahom-text-muted)' }}>
+                                      Booking Amount
+                                    </span>
+                                    <strong style={{ color: 'var(--nahom-text)' }} className="fs-6">
                                       {selectedSlot.price > 0 ? `₹${selectedSlot.price}` : 'Free'}
                                     </strong>
                                   </div>
                                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span style={{ color: '#64748B' }}>Status</span>
-                                    <strong style={{ color: '#10B981' }}>Ready to Book</strong>
+                                    <span style={{ color: 'var(--nahom-text-muted)' }}>Status</span>
+                                    <strong style={{ color: 'var(--nahom-success)' }}>
+                                      Ready to Book
+                                    </strong>
                                   </div>
                                 </div>
                                 <button
@@ -444,13 +489,20 @@ const DateDetailsPanel = memo(
                 ) : (
                   <div
                     className="ddp-empty-text"
-                    style={{ textAlign: 'center', padding: '24px 0' }}
+                    style={{ textAlign: 'center', padding: '16px 0' }}
                   >
-                    <i
+                    <Glyph
                       className="fs-2 fa-regular fa-calendar-xmark"
-                      style={{ marginBottom: '8px', display: 'block', color: '#CBD5E1' }}
-                    ></i>
-                    <div style={{ color: '#0F172A', marginBottom: '4px' }} className="fw-semibold">
+                      style={{
+                        marginBottom: '8px',
+                        display: 'block',
+                        color: 'var(--nahom-border-strong)',
+                      }}
+                    />
+                    <div
+                      style={{ color: 'var(--nahom-text)', marginBottom: '4px' }}
+                      className="fw-semibold"
+                    >
                       No available slots for this date.
                     </div>
                     <div className="small">Please select another date or amenity.</div>
@@ -464,31 +516,34 @@ const DateDetailsPanel = memo(
           {selectedAmenity && (
             <div className="ddp-card">
               <div className="ddp-card__title">
-                <i className="fa-regular fa-clock me-2" style={{ color: '#0084FF' }}></i>
+                <Glyph
+                  className="fa-regular fa-clock me-2"
+                  style={{ color: 'var(--nahom-primary)' }}
+                />
                 Operating Information
               </div>
               <div className="ddp-info-row">
-                <i className="fa-solid fa-door-open ddp-info-icon"></i>
+                <Glyph className="fa-solid fa-door-open ddp-info-icon" />
                 <span>
                   Opens at <strong>{selectedAmenity.bookingRules?.openTime || 'N/A'}</strong>
                 </span>
               </div>
               <div className="ddp-info-row">
-                <i className="fa-solid fa-door-closed ddp-info-icon"></i>
+                <Glyph className="fa-solid fa-door-closed ddp-info-icon" />
                 <span>
                   Closes at <strong>{selectedAmenity.bookingRules?.closeTime || 'N/A'}</strong>
                 </span>
               </div>
               {selectedAmenity.status === 'maintenance' && (
                 <div className="ddp-info-row ddp-info-row--warning">
-                  <i className="fa-solid fa-wrench ddp-info-icon"></i>
+                  <Glyph className="fa-solid fa-wrench ddp-info-icon" />
                   <span>Currently Under Maintenance</span>
                 </div>
               )}
               {selectedAmenity.bookingRules?.slotDurationMinutes &&
                 selectedAmenity?.pricing?.pricingType !== 'daily' && (
                   <div className="ddp-info-row">
-                    <i className="fa-regular fa-hourglass-half ddp-info-icon"></i>
+                    <Glyph className="fa-regular fa-hourglass-half ddp-info-icon" />
                     <span>
                       Slot Duration:{' '}
                       <strong>{selectedAmenity.bookingRules?.slotDurationMinutes} min</strong>
@@ -505,8 +560,8 @@ const DateDetailsPanel = memo(
           height: 100%;
           border-radius: 24px;
           overflow: hidden;
-          border: 1px solid #F1F5F9;
-          background: #ffffff;
+          border: 1px solid var(--nahom-border);
+          background: var(--nahom-surface);
           box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
         }
 
@@ -515,7 +570,7 @@ const DateDetailsPanel = memo(
           justify-content: space-between;
           align-items: flex-start;
           padding: 24px;
-          background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+          background: linear-gradient(135deg, var(--nahom-navy) 0%, var(--nahom-navy) 100%);
           color: #ffffff;
         }
 
@@ -524,7 +579,7 @@ const DateDetailsPanel = memo(
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.1em;
-          color: #94A3B8;
+          color: var(--nahom-text-muted);
           margin-bottom: 6px;
         }
 
@@ -547,7 +602,7 @@ const DateDetailsPanel = memo(
           align-items: center;
           justify-content: center;
           font-size: 15px;
-          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease, width 0.2s ease, height 0.2s ease, max-height 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease, max-height 0.2s ease;
           flex-shrink: 0;
         }
 
@@ -564,24 +619,24 @@ const DateDetailsPanel = memo(
           flex: 1;
           overflow-y: auto;
           padding: 20px;
-          background: #F8FAFC;
+          background: var(--nahom-surface-muted);
           display: flex;
           flex-direction: column;
           gap: 16px;
         }
 
         .ddp-card {
-          background: #ffffff;
+          background: var(--nahom-surface);
           border-radius: 16px;
           padding: 20px;
-          border: 1px solid #F1F5F9;
+          border: 1px solid var(--nahom-border);
           box-shadow: 0 4px 12px rgba(0,0,0,0.02);
         }
 
         .ddp-card__title {
           font-size: 15px;
           font-weight: 700;
-          color: #0F172A;
+          color: var(--nahom-text);
           margin-bottom: 16px;
           display: flex;
           align-items: center;
@@ -589,18 +644,18 @@ const DateDetailsPanel = memo(
 
         .ddp-count-pill {
           margin-left: 8px;
-          background: #EFF6FF;
-          color: #0084FF;
+          background: var(--nahom-primary-tint);
+          color: var(--nahom-primary);
           font-size: 12px;
           font-weight: 700;
           padding: 2px 8px;
           border-radius: 20px;
-          border: 1px solid #BFDBFE;
+          border: 1px solid var(--nahom-navy-line);
         }
 
         .ddp-empty-text {
           font-size: 14px;
-          color: #64748B;
+          color: var(--nahom-text-muted);
           margin: 0;
         }
 
@@ -615,22 +670,22 @@ const DateDetailsPanel = memo(
           justify-content: space-between;
           align-items: center;
           padding: 14px;
-          background: #ffffff;
+          background: var(--nahom-surface);
           border-radius: 12px;
-          border: 1px solid #E2E8F0;
+          border: 1px solid var(--nahom-border);
           box-shadow: 0 2px 4px rgba(0,0,0,0.02);
         }
 
         .ddp-booking-name {
           font-size: 14px;
           font-weight: 700;
-          color: #1E293B;
+          color: var(--nahom-text);
           margin-bottom: 4px;
         }
 
         .ddp-booking-time {
           font-size: 13px;
-          color: #64748B;
+          color: var(--nahom-text-muted);
           font-weight: 500;
         }
 
@@ -643,28 +698,28 @@ const DateDetailsPanel = memo(
           white-space: nowrap;
         }
 
-        .ddp-booking-badge--success { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
-        .ddp-booking-badge--danger  { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
-        .ddp-booking-badge--default { background: #EFF6FF; color: #2563EB; border: 1px solid #BFDBFE; }
+        .ddp-booking-badge--success { background: var(--nahom-success-light); color: var(--nahom-success); border: 1px solid var(--nahom-success-line); }
+        .ddp-booking-badge--danger  { background: var(--nahom-error-light); color: var(--nahom-error); border: 1px solid var(--nahom-error-line); }
+        .ddp-booking-badge--default { background: var(--nahom-primary-tint); color: var(--nahom-primary); border: 1px solid var(--nahom-navy-line); }
 
         .ddp-select {
           width: 100%;
           padding: 12px 16px;
           border-radius: 12px;
-          border: 1px solid #CBD5E1;
+          border: 1px solid var(--nahom-border);
           font-size: 14px;
           font-weight: 600;
-          color: #1E293B;
-          background: #ffffff;
+          color: var(--nahom-text);
+          background: var(--nahom-surface);
           cursor: pointer;
-          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease, width 0.2s ease, height 0.2s ease, max-height 0.2s ease;
+          transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease, max-height 0.2s ease;
           margin-bottom: 16px;
           outline: none;
         }
 
         .ddp-select:focus {
-          border-color: #0084FF;
-          box-shadow: 0 0 0 4px rgba(0,132,255,0.1);
+          border-color: var(--nahom-primary);
+          box-shadow: 0 0 0 4px rgba(214, 107, 50,0.1);
         }
 
         .ddp-legend {
@@ -680,7 +735,7 @@ const DateDetailsPanel = memo(
           gap: 6px;
           font-size: 12px;
           font-weight: 600;
-          color: #475569;
+          color: var(--nahom-text-muted);
         }
 
         .ddp-legend-dot {
@@ -697,7 +752,7 @@ const DateDetailsPanel = memo(
         }
 
         .ddp-slot-card {
-          border: 1px solid #E2E8F0;
+          border: 1px solid var(--nahom-border);
           border-left-width: 4px;
           border-radius: 14px;
           padding: 16px 12px;
@@ -705,8 +760,8 @@ const DateDetailsPanel = memo(
           flex-direction: column;
           align-items: flex-start;
           gap: 8px;
-          transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), width 0.25s cubic-bezier(0.4, 0, 0.2, 1), height 0.25s cubic-bezier(0.4, 0, 0.2, 1), max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-          background: #ffffff;
+          transition: color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), max-height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+          background: var(--nahom-surface);
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
           position: relative;
         }
@@ -716,27 +771,27 @@ const DateDetailsPanel = memo(
         }
 
         .ddp-slot-card--available:hover:not(.ddp-slot-card--selected) {
-          background: #ffffff;
+          background: var(--nahom-surface);
           transform: translateY(-3px);
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-          border-color: #CBD5E1;
+          border-color: var(--nahom-border-strong);
         }
         
         .ddp-slot-card--selected {
           transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba(0, 132, 255, 0.15);
+          box-shadow: 0 6px 16px rgba(214, 107, 50, 0.15);
         }
 
         .ddp-slot-card--disabled {
           cursor: not-allowed;
           opacity: 0.6;
-          background: #F8FAFC;
+          background: var(--nahom-surface-muted);
         }
 
         .ddp-slot-time {
           font-size: 20px;
           font-weight: 800;
-          color: #0F172A;
+          color: var(--nahom-text);
           line-height: 1.2;
         }
 
@@ -749,13 +804,13 @@ const DateDetailsPanel = memo(
 
         .ddp-slot-end {
           font-size: 13px;
-          color: #64748B;
+          color: var(--nahom-text-muted);
           font-weight: 600;
         }
 
         .ddp-slot-duration {
           font-size: 13px;
-          color: #94A3B8;
+          color: var(--nahom-text-muted);
           font-weight: 500;
         }
 
@@ -782,9 +837,9 @@ const DateDetailsPanel = memo(
           gap: 12px;
           font-size: 14px;
           font-weight: 500;
-          color: #475569;
+          color: var(--nahom-text-muted);
           padding: 10px 0;
-          border-bottom: 1px solid #F1F5F9;
+          border-bottom: 1px solid var(--nahom-border);
         }
 
         .ddp-info-row:last-child {
@@ -792,16 +847,16 @@ const DateDetailsPanel = memo(
         }
 
         .ddp-info-row--warning {
-          color: #9A3412;
-          background: #FFFBEB;
+          color: var(--nahom-primary-ink);
+          background: var(--nahom-warning-light);
           padding: 12px 14px;
           border-radius: 12px;
           margin-top: 8px;
-          border: 1px solid #FDE68A;
+          border: 1px solid var(--nahom-warning-line);
         }
 
         .ddp-info-icon {
-          color: #0084FF;
+          color: var(--nahom-primary);
           width: 18px;
           font-size: 16px;
           text-align: center;
@@ -809,7 +864,7 @@ const DateDetailsPanel = memo(
         }
 
         .ddp-info-row--warning .ddp-info-icon {
-          color: #D97706;
+          color: var(--nahom-warning);
         }
       `}</style>
       </div>

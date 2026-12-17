@@ -5,6 +5,7 @@ import AmenityCardHorizontal from '../components/common/AmenityCardHorizontal.js
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import '../styles/_amenities.scss'
 import AppLoader from '../../../components/common/AppLoader'
+import Glyph from '../../../components/common/Glyph'
 
 const ResidentDiscoverView = () => {
   const { items, loading, error, search, setSearch, navigateToBooking } = useResidentDiscover()
@@ -23,7 +24,7 @@ const ResidentDiscoverView = () => {
         <div className="discover-hero">
           <div className="discover-hero__text">
             <p className="discover-hero__eyebrow">
-              <i className="fa-solid fa-sparkles"></i> Community Amenities
+              <Glyph className="fa-solid fa-sparkles" /> Community Amenities
             </p>
             <h1 className="discover-hero__title">Find Your Perfect Space</h1>
             <p className="discover-hero__subtitle">
@@ -34,7 +35,7 @@ const ResidentDiscoverView = () => {
           {/* Search Bar */}
           <div className="discover-search">
             <div className="discover-search__input-wrap">
-              <i className="fa-solid fa-magnifying-glass discover-search__icon"></i>
+              <Glyph className="fa-solid fa-magnifying-glass discover-search__icon" />
               <input
                 type="text"
                 className="discover-search__input"
@@ -48,7 +49,7 @@ const ResidentDiscoverView = () => {
                   onClick={() => setSearch('')}
                   aria-label="Clear search"
                 >
-                  <i className="fa-solid fa-times"></i>
+                  <Glyph className="fa-solid fa-times" />
                 </button>
               )}
             </div>
@@ -58,16 +59,16 @@ const ResidentDiscoverView = () => {
           {!loading && items.length > 0 && (
             <div className="discover-stats-row">
               <span className="discover-stat-chip">
-                <i className="fa-solid fa-building-columns"></i>
+                <Glyph className="fa-solid fa-building-columns" />
                 {items.length} Amenities
               </span>
               <span className="discover-stat-chip available">
-                <i className="fa-solid fa-circle-check"></i>
+                <Glyph className="fa-solid fa-circle-check" />
                 {activeCount} Available
               </span>
               {maintenanceCount > 0 && (
                 <span className="discover-stat-chip maintenance">
-                  <i className="fa-solid fa-wrench"></i>
+                  <Glyph className="fa-solid fa-wrench" />
                   {maintenanceCount} Maintenance
                 </span>
               )}
@@ -78,7 +79,7 @@ const ResidentDiscoverView = () => {
         {/* ── Error ── */}
         {error && (
           <div className="alert alert-danger d-flex align-items-center gap-2 mb-4 rounded-3">
-            <i className="fa-solid fa-triangle-exclamation"></i>
+            <Glyph className="fa-solid fa-triangle-exclamation" />
             {error}
           </div>
         )}
@@ -92,7 +93,7 @@ const ResidentDiscoverView = () => {
         ) : items.length === 0 ? (
           <div className="discover-empty">
             <div className="discover-empty__icon">
-              <i className="fa-solid fa-building-slash"></i>
+              <Glyph className="fa-solid fa-building-slash" />
             </div>
             <h4>No amenities found</h4>
             <p>
@@ -102,7 +103,7 @@ const ResidentDiscoverView = () => {
             </p>
             {search && (
               <button className="btn btn-primary" onClick={() => setSearch('')}>
-                <i className="fa-solid fa-xmark"></i> Clear Search
+                <Glyph className="fa-solid fa-xmark" /> Clear Search
               </button>
             )}
           </div>

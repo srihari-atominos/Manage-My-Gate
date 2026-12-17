@@ -9,8 +9,8 @@ import {
   CAlert,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilScreenDesktop, cilMobile, cilGlobeAlt } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilScreenDesktop, cilMobile, cilGlobeAlt } from '../../../components/common/coreIcons'
 import { useTranslation } from 'react-i18next'
 import authService from '../services/authService.js'
 import AppLoader from '../../../components/common/AppLoader'

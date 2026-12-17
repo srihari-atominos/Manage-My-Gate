@@ -1,20 +1,28 @@
 import React, { useState } from 'react'
+import { motion } from 'framer-motion'
+import {
+  CButton,
+  CModal,
+  CModalBody,
+  CModalFooter,
+  CModalHeader,
+  CModalTitle,
+  CSpinner,
+} from '@coreui/react'
+import { Download } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import AmenitiesTopNav from '../components/AmenitiesTopNav.jsx'
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import { useAdminLedgers } from '../hooks/useAdminLedgers.js'
 import amenityManagementApi from '../services/amenityManagementApi.js'
 import toast from 'react-hot-toast'
-import {
-  CModal,
-  CModalHeader,
-  CModalTitle,
-  CModalBody,
-  CModalFooter,
-  CButton,
-  CSpinner,
-} from '@coreui/react'
+import Button from '../../../components/common/Button'
+import Modal from '../../../components/common/Modal'
+import Card from '../../../components/common/Card'
+import AppLoader from '../../../components/common/AppLoader'
 import '../styles/_amenities.scss'
+import Glyph from '../../../components/common/Glyph'
 
 const AdminLedgersView = () => {
   const {
@@ -59,7 +67,9 @@ const AdminLedgersView = () => {
 
     try {
       await amenityManagementApi.reviewReservation(reservationId, { action, notes })
-      toast.success(action === 'APPROVE' ? 'Booking approved successfully!' : 'Booking request declined.')
+      toast.success(
+        action === 'APPROVE' ? 'Booking approved successfully!' : 'Booking request declined.',
+      )
       setSelectedLedgerDetail(null)
       handlePageChange(pagination.currentPage || 1)
     } catch (err) {
@@ -128,38 +138,38 @@ const AdminLedgersView = () => {
       case 'confirmed':
         return (
           <span className="badge badge-success">
-            <i className="fa-solid fa-check-circle me-1"></i> Confirmed
+            <Glyph className="fa-solid fa-check-circle me-1" /> Confirmed
           </span>
         )
       case 'pending':
         return (
           <span className="badge badge-warning">
-            <i className="fa-solid fa-clock me-1"></i> Pending
+            <Glyph className="fa-solid fa-clock me-1" /> Pending
           </span>
         )
       case 'cancelled':
         return (
           <span className="badge badge-danger">
-            <i className="fa-solid fa-times-circle me-1"></i> Cancelled
+            <Glyph className="fa-solid fa-times-circle me-1" /> Cancelled
           </span>
         )
       case 'checked-in':
       case 'checked_in':
         return (
           <span className="badge badge-info">
-            <i className="fa-solid fa-sign-in-alt me-1"></i> Checked In
+            <Glyph className="fa-solid fa-sign-in-alt me-1" /> Checked In
           </span>
         )
       case 'completed':
         return (
           <span className="badge badge-secondary">
-            <i className="fa-solid fa-flag-checkered me-1"></i> Completed
+            <Glyph className="fa-solid fa-flag-checkered me-1" /> Completed
           </span>
         )
       case 'rejected':
         return (
           <span className="badge badge-danger">
-            <i className="fa-solid fa-ban me-1"></i> Rejected
+            <Glyph className="fa-solid fa-ban me-1" /> Rejected
           </span>
         )
       default:
@@ -186,13 +196,20 @@ const AdminLedgersView = () => {
     return <span className="badge badge-warning text-body">Pending</span>
   }
 
+  const { t } = useTranslation()
+
   return (
-    <div className="amenities-module-wrapper amenity-os-theme">
+    <motion.div
+      className="amenities-module-wrapper amenity-os-theme"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <AmenitiesTopNav />
       <div className="view-container">
         <div className="view active" id="view-admin-bookings">
           {/* Header Section */}
-          <div className="d-flex justify-content-between align-items-center mb-4">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
               <h2 className="fs-2 mb-1">Master Financial & Booking Ledger</h2>
               <p className="text-muted fw-medium mb-0">
@@ -204,14 +221,14 @@ const AdminLedgersView = () => {
                 className="btn btn-outline-secondary"
                 onClick={() => setShowAmenityBreakdown(!showAmenityBreakdown)}
               >
-                <i className={`fa-solid fa-chart-pie me-1`}></i>
+                <Glyph className={`fa-solid fa-chart-pie me-1`} />
                 {showAmenityBreakdown ? 'Hide Amenity Summary' : 'Show Amenity Summary'}
               </button>
               <button
                 className="btn btn-primary d-flex align-items-center gap-1"
                 onClick={handleExportCSV}
               >
-                <i className="fa-solid fa-file-csv me-1"></i> Export CSV
+                <Glyph className="fa-solid fa-file-csv me-1" /> Export CSV
               </button>
             </div>
           </div>
@@ -219,46 +236,28 @@ const AdminLedgersView = () => {
           {/* KPI Summary Header Cards */}
           <div className="row g-3 mb-4">
             <div className="col-12 col-sm-6 col-lg-3">
-              <div
-                className="card border-0 shadow-sm p-3 h-100"
-                style={{
-                  background: 'linear-gradient(135deg, #0084FF 0%, #0066CC 100%)',
-                  color: '#fff',
-                }}
-              >
+              <div className="card kpi-tile kpi-tile--primary p-3 h-100">
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <span className="small text-white-50 text-uppercase fw-bold">
-                    Total Net Revenue
-                  </span>
-                  <i className="fa-solid fa-indian-rupee-sign fa-lg opacity-75"></i>
+                  <span className="small text-muted text-uppercase fw-bold">Total Net Revenue</span>
+                  <Glyph className="fa-solid fa-indian-rupee-sign fa-lg opacity-75" />
                 </div>
-                <h3 className="fs-2 text-white mb-0">
+                <h3 className="fs-2 mb-0">
                   ₹{(summary.totalRevenue || 0).toLocaleString('en-IN')}
                 </h3>
-                <span className="small text-white-50 mt-1 d-block">
-                  Collected from paid bookings
-                </span>
+                <span className="small text-muted mt-1 d-block">Collected from paid bookings</span>
               </div>
             </div>
 
             <div className="col-12 col-sm-6 col-lg-3">
-              <div
-                className="card border-0 shadow-sm p-3 h-100"
-                style={{
-                  background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-                  color: '#fff',
-                }}
-              >
+              <div className="card kpi-tile kpi-tile--success p-3 h-100">
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <span className="small text-white-50 text-uppercase fw-bold">
-                    Today's Revenue
-                  </span>
-                  <i className="fa-solid fa-calendar-day fa-lg opacity-75"></i>
+                  <span className="small text-muted text-uppercase fw-bold">Today's Revenue</span>
+                  <Glyph className="fa-solid fa-calendar-day fa-lg opacity-75" />
                 </div>
-                <h3 className="fs-2 text-white mb-0">
+                <h3 className="fs-2 mb-0">
                   ₹{(summary.todayRevenue || 0).toLocaleString('en-IN')}
                 </h3>
-                <span className="small text-white-50 mt-1 d-block">Collected today</span>
+                <span className="small text-muted mt-1 d-block">Collected today</span>
               </div>
             </div>
 
@@ -266,7 +265,7 @@ const AdminLedgersView = () => {
               <div className="card border-0 shadow-sm p-3 h-100">
                 <div className="d-flex justify-content-between align-items-center mb-2">
                   <span className="small text-muted text-uppercase fw-bold">Total Bookings</span>
-                  <i className="fa-solid fa-receipt text-primary"></i>
+                  <Glyph className="fa-solid fa-receipt text-primary" />
                 </div>
                 <h3 className="fs-2 mb-0">{summary.totalBookings || 0}</h3>
                 <span className="small text-muted mt-1 d-block">
@@ -279,7 +278,7 @@ const AdminLedgersView = () => {
               <div className="card border-0 shadow-sm p-3 h-100">
                 <div className="d-flex justify-content-between align-items-center mb-2">
                   <span className="small text-muted text-uppercase fw-bold">Refunded Amount</span>
-                  <i className="fa-solid fa-hand-holding-dollar text-info"></i>
+                  <Glyph className="fa-solid fa-hand-holding-dollar text-info" />
                 </div>
                 <h3 className="fs-2 mb-0 text-info">
                   ₹{(summary.refundedAmount || 0).toLocaleString('en-IN')}
@@ -294,7 +293,7 @@ const AdminLedgersView = () => {
               <div className="card border-0 shadow-sm p-3 h-100">
                 <div className="d-flex justify-content-between align-items-center mb-2">
                   <span className="small text-muted text-uppercase fw-bold">Pending Payments</span>
-                  <i className="fa-solid fa-clock-rotate-left text-warning"></i>
+                  <Glyph className="fa-solid fa-clock-rotate-left text-warning" />
                 </div>
                 <h3 className="fs-2 mb-0 text-warning">{summary.pendingPayments || 0}</h3>
                 <span className="small text-muted mt-1 d-block">Awaiting settlement</span>
@@ -306,7 +305,7 @@ const AdminLedgersView = () => {
           {showAmenityBreakdown && amenitySummary && amenitySummary.length > 0 && (
             <div className="card border-0 shadow-sm mb-4 p-4">
               <h5 className="fw-bold mb-3 d-flex align-items-center gap-2">
-                <i className="fa-solid fa-chart-simple text-primary"></i> Amenity-Wise Revenue &
+                <Glyph className="fa-solid fa-chart-simple text-primary" /> Amenity-Wise Revenue &
                 Booking Distribution
               </h5>
               <div className="row g-3">
@@ -351,7 +350,7 @@ const AdminLedgersView = () => {
                 <label className="form-label small fw-bold text-muted mb-1">Search Records</label>
                 <div className="input-group">
                   <span className="input-group-text bg-body-secondary border-end-0">
-                    <i className="fa-solid fa-magnifying-glass text-muted"></i>
+                    <Glyph className="fa-solid fa-magnifying-glass text-muted" />
                   </span>
                   <input
                     type="text"
@@ -454,7 +453,7 @@ const AdminLedgersView = () => {
                   onClick={handleResetFilters}
                   title="Reset Filters"
                 >
-                  <i className="fa-solid fa-arrow-rotate-left"></i> Reset
+                  <Glyph className="fa-solid fa-arrow-rotate-left" /> Reset
                 </button>
               </div>
             </div>
@@ -466,14 +465,14 @@ const AdminLedgersView = () => {
               <table className="ent-table align-middle" id="bookings-ledger">
                 <thead>
                   <tr>
-                    <th>BOOKING REF</th>
-                    <th>RESIDENT & VILLA</th>
-                    <th>AMENITY & SLOT</th>
-                    <th>HEADCOUNT</th>
-                    <th>FINANCIAL BREAKDOWN</th>
-                    <th>PAYMENT STATUS</th>
-                    <th>BOOKING STATUS</th>
-                    <th className="text-end me-3">ACTION</th>
+                    <th>Booking ref</th>
+                    <th>Resident & villa</th>
+                    <th>Amenity & slot</th>
+                    <th>Headcount</th>
+                    <th>Financial breakdown</th>
+                    <th>Payment status</th>
+                    <th>Booking status</th>
+                    <th className="text-end me-3">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -486,7 +485,7 @@ const AdminLedgersView = () => {
                   ) : bookings.length === 0 ? (
                     <tr>
                       <td colSpan="8" className="text-center py-5">
-                        <i className="fa-regular fa-folder-open fa-3x text-muted mb-3 opacity-50 d-block"></i>
+                        <Glyph className="fa-regular fa-folder-open fa-3x text-muted mb-3 opacity-50" />
                         <h5 className="fw-bold">No Ledger Entries Found</h5>
                         <p className="text-muted small mb-0">
                           No booking records match your selected criteria.
@@ -567,14 +566,14 @@ const AdminLedgersView = () => {
                                     title="Approve Booking"
                                     onClick={() => handleReviewBooking(b, 'APPROVE')}
                                   >
-                                    <i className="fa-solid fa-check me-1"></i> Approve
+                                    <Glyph className="fa-solid fa-check me-1" /> Approve
                                   </button>
                                   <button
                                     className="btn btn-sm btn-outline-danger py-1 px-2 rounded-pill"
                                     title="Reject Booking"
                                     onClick={() => handleReviewBooking(b, 'REJECT')}
                                   >
-                                    <i className="fa-solid fa-xmark me-1"></i> Reject
+                                    <Glyph className="fa-solid fa-xmark me-1" /> Reject
                                   </button>
                                 </>
                               )}
@@ -608,7 +607,7 @@ const AdminLedgersView = () => {
                     disabled={pagination.currentPage <= 1}
                     onClick={() => handlePageChange(pagination.currentPage - 1)}
                   >
-                    <i className="fa-solid fa-chevron-left"></i> Prev
+                    <Glyph className="fa-solid fa-chevron-left" /> Prev
                   </button>
                   <span className="px-2 align-self-center small fw-bold">
                     Page {pagination.currentPage} of {pagination.totalPages}
@@ -618,7 +617,7 @@ const AdminLedgersView = () => {
                     disabled={pagination.currentPage >= pagination.totalPages}
                     onClick={() => handlePageChange(pagination.currentPage + 1)}
                   >
-                    Next <i className="fa-solid fa-chevron-right"></i>
+                    Next <Glyph className="fa-solid fa-chevron-right" />
                   </button>
                 </div>
               </div>
@@ -815,7 +814,7 @@ const AdminLedgersView = () => {
                 className="text-white fw-bold shadow-sm"
                 onClick={() => handleReviewBooking(selectedLedgerDetail, 'APPROVE')}
               >
-                <i className="fa-solid fa-check me-1"></i> Approve Booking
+                <Glyph className="fa-solid fa-check me-1" /> Approve Booking
               </CButton>
               <CButton
                 color="danger"
@@ -823,13 +822,13 @@ const AdminLedgersView = () => {
                 className="fw-bold"
                 onClick={() => handleReviewBooking(selectedLedgerDetail, 'REJECT')}
               >
-                <i className="fa-solid fa-xmark me-1"></i> Reject
+                <Glyph className="fa-solid fa-xmark me-1" /> Reject
               </CButton>
             </div>
           )}
         </CModalFooter>
       </CModal>
-    </div>
+    </motion.div>
   )
 }
 

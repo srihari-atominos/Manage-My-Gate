@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react'
+import { Plus } from 'lucide-react'
 import crmApi from '../../../crmWorkspace/services/crmApi'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const MeetingsTab = ({ lead, savedMeetings, onMeetingsChange }) => {
   const [meetings, setMeetings] = useState([])
@@ -163,7 +165,7 @@ const MeetingsTab = ({ lead, savedMeetings, onMeetingsChange }) => {
       <div className="d-flex justify-between align-center mb-3">
         <h3>Meetings & Demos</h3>
         <button className="btn primary small" onClick={openScheduleModal}>
-          + Schedule Demo
+          <Plus size={15} aria-hidden="true" /> Schedule Demo
         </button>
       </div>
       <div className="grid2">
@@ -241,9 +243,7 @@ const MeetingsTab = ({ lead, savedMeetings, onMeetingsChange }) => {
               <h2 className="text-xl font-bold">
                 {modalMode === 'SCHEDULE' ? 'Schedule Demo' : 'Reschedule Demo'}
               </h2>
-              <button className="btn small" onClick={() => setIsModalOpen(false)}>
-
-              </button>
+              <CloseButton onClick={() => setIsModalOpen(false)} />
             </div>
             <div className="modal-body">
               <div className="form-group mb-3">

@@ -1,4 +1,6 @@
 import React from 'react'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 // ── Timeline Step ──────────────────────────────────────────────────────────
 
@@ -10,21 +12,21 @@ const TimelineStep = ({ icon, iconBg, title, subtitle, isLast = false, isDenied 
         style={{
           width: '36px',
           height: '36px',
-          background: isDenied ? '#fee2e2' : iconBg || '#e0f2fe',
+          background: isDenied ? 'var(--nahom-error-light)' : iconBg || 'var(--nahom-navy-tint)',
           zIndex: 1,
         }}
       >
-        <i
+        <Glyph
           className={`fa-solid ${icon} small`}
-          style={{ color: isDenied ? '#ef4444' : '#0284c7' }}
-        ></i>
+          style={{ color: isDenied ? 'var(--nahom-error)' : 'var(--nahom-primary)' }}
+        />
       </div>
       {!isLast && (
         <div
           style={{
             width: '2px',
             flex: 1,
-            background: '#e2e8f0',
+            background: 'var(--nahom-gray-200)',
             minHeight: '24px',
             marginTop: '4px',
           }}
@@ -32,7 +34,10 @@ const TimelineStep = ({ icon, iconBg, title, subtitle, isLast = false, isDenied 
       )}
     </div>
     <div className="pb-4">
-      <p className="small fw-semibold mb-0" style={{ color: isDenied ? '#ef4444' : '#0f172a' }}>
+      <p
+        className="small fw-semibold mb-0"
+        style={{ color: isDenied ? 'var(--nahom-error)' : 'var(--nahom-text)' }}
+      >
         {title}
       </p>
       {subtitle && <p className="small text-muted mb-0">{subtitle}</p>}
@@ -60,10 +65,10 @@ const DetailRow = ({ label, value, mono = false }) => (
 
 const SectionHeader = ({ icon, title }) => (
   <div className="d-flex align-items-center gap-2 mb-3 mt-4">
-    <div className="rounded-2 p-2" style={{ background: '#f1f5f9' }}>
-      <i className={`fa-solid ${icon} text-muted`}></i>
+    <div className="rounded-2 p-2" style={{ background: 'var(--nahom-surface-muted)' }}>
+      <Glyph className={`fa-solid ${icon} text-muted`} />
     </div>
-    <h6 className="small fw-bold mb-0" style={{ color: '#0f172a' }}>
+    <h6 className="small fw-bold mb-0" style={{ color: 'var(--nahom-text)' }}>
       {title}
     </h6>
   </div>
@@ -84,7 +89,7 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
     // Always show QR Generated (conceptually first)
     steps.push({
       icon: 'fa-qrcode',
-      iconBg: '#ede9fe',
+      iconBg: 'var(--nahom-navy-tint)',
       title: 'QR Code Generated',
       subtitle: 'Resident generated their booking QR pass',
     })
@@ -93,13 +98,13 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
     if (['Entry', 'Exit', 'Manual Verification'].includes(log.scanType)) {
       steps.push({
         icon: 'fa-credit-card',
-        iconBg: '#d1fae5',
+        iconBg: 'var(--nahom-success-light)',
         title: 'Payment Confirmed',
         subtitle: 'Booking payment was successfully completed',
       })
       steps.push({
         icon: 'fa-calendar-check',
-        iconBg: '#e0f2fe',
+        iconBg: 'var(--nahom-navy-tint)',
         title: 'Booking Confirmed',
         subtitle: `Booking Ref: ${log.bookingReference || 'N/A'}`,
       })
@@ -109,27 +114,27 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
     if (log.scanType === 'Entry' && isSuccess) {
       steps.push({
         icon: 'fa-door-open',
-        iconBg: '#dcfce7',
+        iconBg: 'var(--nahom-success-light)',
         title: 'Entry Granted',
         subtitle: scanTime ? `Scanned at ${scanTime.toLocaleTimeString()}` : 'Entry recorded',
       })
     } else if (log.scanType === 'Exit' && isSuccess) {
       steps.push({
         icon: 'fa-door-closed',
-        iconBg: '#dcfce7',
+        iconBg: 'var(--nahom-success-light)',
         title: 'Exit Recorded',
         subtitle: scanTime ? `Scanned at ${scanTime.toLocaleTimeString()}` : 'Exit recorded',
       })
       steps.push({
         icon: 'fa-flag-checkered',
-        iconBg: '#dcfce7',
+        iconBg: 'var(--nahom-success-light)',
         title: 'Visit Completed',
         subtitle: 'Booking session ended successfully',
       })
     } else if (log.scanType === 'Denied' || log.status === 'Denied') {
       steps.push({
         icon: 'fa-hand',
-        iconBg: '#fee2e2',
+        iconBg: 'var(--nahom-error-light)',
         title: 'Access Denied',
         subtitle: log.reason || 'Scan rejected',
         isDenied: true,
@@ -137,28 +142,28 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
     } else if (log.scanType === 'Manual Verification') {
       steps.push({
         icon: 'fa-user-check',
-        iconBg: '#fef3c7',
+        iconBg: 'var(--nahom-warning-light)',
         title: 'Manual Verification',
         subtitle: `Guard: ${log.guardName || 'Security'}`,
       })
     } else if (log.scanType === 'Booking Cancelled') {
       steps.push({
         icon: 'fa-ban',
-        iconBg: '#f1f5f9',
+        iconBg: 'var(--nahom-surface-muted)',
         title: 'Booking Cancelled',
         subtitle: log.reason || 'Booking was cancelled',
       })
     } else if (log.scanType === 'QR Expired') {
       steps.push({
         icon: 'fa-clock-rotate-left',
-        iconBg: '#ffedd5',
+        iconBg: 'var(--nahom-primary-tint)',
         title: 'QR Code Expired',
         subtitle: log.reason || 'QR pass reached expiration time',
       })
     } else if (log.scanType === 'Refund') {
       steps.push({
         icon: 'fa-rotate-left',
-        iconBg: '#ede9fe',
+        iconBg: 'var(--nahom-navy-tint)',
         title: 'Refund Processed',
         subtitle: log.remarks || 'Refund was issued to wallet',
       })
@@ -186,15 +191,15 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
         className="offcanvas-header px-4 py-3 border-bottom"
         style={{
           background: isSuccess
-            ? 'linear-gradient(135deg, #0084FF 0%, #0ea5e9 100%)'
-            : 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)',
+            ? 'linear-gradient(135deg, var(--nahom-primary) 0%, var(--nahom-primary) 100%)'
+            : 'linear-gradient(135deg, var(--nahom-error) 0%, var(--nahom-error) 100%)',
         }}
       >
         <div className="d-flex align-items-center gap-3">
           <div className="rounded-circle bg-body bg-opacity-25 p-2">
-            <i
+            <Glyph
               className={`fa-solid ${isSuccess ? 'fa-shield-check' : 'fa-shield-exclamation'} text-white fa-lg`}
-            ></i>
+            />
           </div>
           <div>
             <h5 className="offcanvas-title fw-bold text-white mb-0" id="secLogDrawerLabel">
@@ -205,19 +210,17 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          className="btn-close btn-close-white"
-          onClick={onClose}
-          aria-label="Close"
-        ></button>
+        <CloseButton className="close-button--light" onClick={onClose} />
       </div>
 
       <div className="offcanvas-body p-4" style={{ overflowY: 'auto' }}>
         {/* ── Resident Info ── */}
         <div
           className="d-flex align-items-center gap-3 p-3 rounded-3 mb-4"
-          style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}
+          style={{
+            background: 'var(--nahom-surface-muted)',
+            border: '1px solid var(--nahom-border)',
+          }}
         >
           {log.residentPhoto ? (
             <img
@@ -235,15 +238,15 @@ const SecurityLogDetailsDrawer = ({ log, onClose, show }) => {
           ) : (
             <div
               className="rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center"
-              style={{ width: '56px', height: '56px', background: '#e2e8f0' }}
+              style={{ width: '56px', height: '56px', background: 'var(--nahom-gray-200)' }}
             >
-              <i className="fa-solid fa-user text-muted fa-xl"></i>
+              <Glyph className="fa-solid fa-user text-muted fa-xl" />
             </div>
           )}
           <div>
             <h5 className="fw-bold mb-0">{log.residentName || 'Unknown Resident'}</h5>
             <p className="text-muted small mb-0">
-              <i className="fa-solid fa-hashtag me-1"></i>
+              <Glyph className="fa-solid fa-hashtag me-1" />
               Log ID: <span className="font-monospace">{log._id?.slice(-8).toUpperCase()}</span>
             </p>
           </div>

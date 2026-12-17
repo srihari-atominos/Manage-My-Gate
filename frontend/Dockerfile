@@ -7,7 +7,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install all dependencies (including devDependencies required to build Vite)
-RUN npm ci --no-audit
+RUN npm install --legacy-peer-deps
 
 # Copy build config and application source code
 COPY vite.config.mjs index.html eslint.config.mjs ./

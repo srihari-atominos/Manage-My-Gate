@@ -1,13 +1,18 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import sosService from '../services/sosService.js'
 
-export const fetchActiveSos = createAsyncThunk('sos/fetchActive', async (_, { rejectWithValue }) => {
-  try {
-    return await sosService.getActiveAlerts()
-  } catch (err) {
-    return rejectWithValue(err?.response?.data?.message || err.message || 'Failed to load active SOS alerts')
-  }
-})
+export const fetchActiveSos = createAsyncThunk(
+  'sos/fetchActive',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await sosService.getActiveAlerts()
+    } catch (err) {
+      return rejectWithValue(
+        err?.response?.data?.message || err.message || 'Failed to load active SOS alerts',
+      )
+    }
+  },
+)
 
 export const fetchSosIncidents = createAsyncThunk(
   'sos/fetchIncidents',
@@ -15,9 +20,11 @@ export const fetchSosIncidents = createAsyncThunk(
     try {
       return await sosService.listAlerts({ page, limit, status })
     } catch (err) {
-      return rejectWithValue(err?.response?.data?.message || err.message || 'Failed to load SOS incidents')
+      return rejectWithValue(
+        err?.response?.data?.message || err.message || 'Failed to load SOS incidents',
+      )
     }
-  }
+  },
 )
 
 export const acknowledgeSosIncident = createAsyncThunk(
@@ -26,9 +33,11 @@ export const acknowledgeSosIncident = createAsyncThunk(
     try {
       return await sosService.acknowledgeAlert(id)
     } catch (err) {
-      return rejectWithValue(err?.response?.data?.message || err.message || 'Failed to acknowledge SOS alert')
+      return rejectWithValue(
+        err?.response?.data?.message || err.message || 'Failed to acknowledge SOS alert',
+      )
     }
-  }
+  },
 )
 
 export const resolveSosIncident = createAsyncThunk(
@@ -37,9 +46,11 @@ export const resolveSosIncident = createAsyncThunk(
     try {
       return await sosService.resolveAlert(id, resolutionNotes)
     } catch (err) {
-      return rejectWithValue(err?.response?.data?.message || err.message || 'Failed to resolve SOS alert')
+      return rejectWithValue(
+        err?.response?.data?.message || err.message || 'Failed to resolve SOS alert',
+      )
     }
-  }
+  },
 )
 
 const sosSlice = createSlice({

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { Plus } from 'lucide-react'
 import { usePlatformBilling } from '../../hooks/usePlatformBilling'
 import NewEnquiryModal from '../../components/NewEnquiryModal'
 
@@ -202,7 +203,7 @@ const EnquiriesPage = () => {
           <div className="sub">Manage CRM leads, lifecycle, and pricing quotes.</div>
         </div>
         <button className="btn primary" onClick={() => setIsModalOpen(true)}>
-          + New Enquiry
+          <Plus size={15} aria-hidden="true" /> New Enquiry
         </button>
       </div>
 
@@ -241,7 +242,7 @@ const EnquiriesPage = () => {
 
           <div className="inquiries">
             {isLoading ? (
-              <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+              <div style={{ padding: '14px', textAlign: 'center', color: 'var(--text-muted)' }}>
                 Loading...
               </div>
             ) : (

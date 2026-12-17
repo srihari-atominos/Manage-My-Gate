@@ -2,6 +2,8 @@ import React, { useEffect } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const schema = yup
   .object()
@@ -109,9 +111,7 @@ const MaintenanceFormModal = ({ visible, onClose, onSave, amenities = [], initia
           <h4 style={{ margin: 0 }} className="fs-4">
             {initialData ? 'Edit Maintenance Task' : 'Schedule Maintenance'}
           </h4>
-          <button type="button" className="modal-close" onClick={handleClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={handleClose} />
         </div>
         <div className="modal-body">
           <form id="maintenance-form" onSubmit={handleSubmit(onSubmit)}>

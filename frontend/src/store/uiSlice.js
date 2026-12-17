@@ -1,8 +1,10 @@
 import { createSlice } from '@reduxjs/toolkit'
 
 const initialState = {
-  sidebarShow: true,
-  sidebarUnfoldable: false,
+  sidebarShow: false, // the drawer on phones and tablets
+  // the icon rail on desktop
+  sidebarUnfoldable:
+    typeof window !== 'undefined' && localStorage.getItem('nahom-sidebar-folded') === '1',
   theme: 'light',
 }
 

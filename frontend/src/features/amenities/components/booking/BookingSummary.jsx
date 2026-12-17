@@ -2,6 +2,7 @@ import React, { memo } from 'react'
 import { CCard, CCardBody, CRow, CCol, CButton } from '@coreui/react'
 import BookingPricing from './BookingPricing.jsx'
 import { getAmenityImagePlaceholder } from '../../utils/amenityUtils.js'
+import Glyph from '../../../../components/common/Glyph'
 
 const BookingSummary = memo(({ amenity, draft, onConfirm, onBack }) => {
   if (!amenity) return null
@@ -23,7 +24,7 @@ const BookingSummary = memo(({ amenity, draft, onConfirm, onBack }) => {
             <div className="mb-4">
               <h4 className="fw-bold">{amenity.name}</h4>
               <p className="text-muted mb-0">
-                <i className="fa-solid fa-location-dot me-2"></i>
+                <Glyph className="fa-solid fa-location-dot me-2" />
                 {amenity.location}
               </p>
             </div>
@@ -85,8 +86,12 @@ const BookingSummary = memo(({ amenity, draft, onConfirm, onBack }) => {
         </CRow>
 
         <div className="d-flex justify-content-end pt-4 mt-2 border-top">
-          <CButton color="primary" onClick={onConfirm} className="w-100 w-sm-auto px-5 rounded-pill shadow-sm py-2 fw-semibold">
-            Book Now <i className="fa-solid fa-check ms-2"></i>
+          <CButton
+            color="primary"
+            onClick={onConfirm}
+            className="w-100 w-sm-auto px-4 py-2 fw-semibold"
+          >
+            Book Now <Glyph className="fa-solid fa-check ms-2" />
           </CButton>
         </div>
       </CCardBody>

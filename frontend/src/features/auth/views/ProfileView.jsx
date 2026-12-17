@@ -1,26 +1,47 @@
 import React, { useEffect, useState, useMemo } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useForm, Controller } from 'react-hook-form'
+import { motion } from 'framer-motion'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import {
-  CCard,
-  CCardBody,
-  CCardHeader,
-  CCol,
-  CRow,
-  CFormLabel,
-  CFormInput,
-  CFormCheck,
-  CButton,
-  CAlert,
-  CSpinner,
-} from '@coreui/react'
+  Building2,
+  Shield,
+  Home,
+  MapPin,
+  Upload,
+  Mail,
+  User,
+  Phone,
+  Eye,
+  EyeOff,
+  CheckCircle,
+  AlertCircle,
+} from 'lucide-react'
+import Button from '../../../components/common/Button'
+import Card from '../../../components/common/Card'
+import Input from '../../../components/common/Input'
+import Badge from '../../../components/common/Badge'
+import Toast from '../../../components/common/Toast'
+import AppLoader from '../../../components/common/AppLoader'
 import config from '../../../config/config.js'
 import useAuth from '../hooks/useAuth'
 import { switchWorkspaceContext } from '../store/authSlice'
 import useWorkspace from '../../workspace/hooks/useWorkspace'
 import '../styles/_auth.scss'
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
+  },
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+}
 
 const ProfileView = () => {
   const dispatch = useDispatch()
@@ -36,13 +57,11 @@ const ProfileView = () => {
   const [showAssignmentPicker, setShowAssignmentPicker] = useState(false)
   const [switchingContext, setSwitchingContext] = useState(false)
   const [contextError, setContextError] = useState(null)
+  const [showPhoneHint, setShowPhoneHint] = useState(false)
 
   const activeOrgId = activeOrganizationId || currentUser?.orgId
   const activeOrgName =
-    organizationName ||
-    currentUser?.organizationName ||
-    currentUser?.orgName ||
-    'Active Community'
+    organizationName || currentUser?.organizationName || currentUser?.orgName || 'Active Community'
   const currentActiveRole = activeRole || currentUser?.role || 'User'
   const activeAssignment =
     useSelector((state) => state.workspace.activeAssignment) ||
@@ -54,7 +73,6 @@ const ProfileView = () => {
     currentUser?.accessibleAssignments ||
     []
 
-  // Extract only roles assigned to the user within the currently selected organisation
   const currentWs = availableWorkspaces.find((w) => (w.orgId || w._id) === activeOrgId)
   const rolesInOrg = useMemo(() => {
     if (currentWs?.roles && Array.isArray(currentWs.roles) && currentWs.roles.length > 0) {
@@ -244,109 +262,142 @@ const ProfileView = () => {
 
   const fallbackLetter = currentUser?.username ? currentUser.username.charAt(0).toUpperCase() : 'U'
 
-  return (
-    <div className="container-fluid py-3">
-      <CRow className="justify-content-center">
-        <CCol xs={12} lg={8} xl={7}>
-          {error && (
-            <CAlert color="danger" className="py-2 small">
-              {error}
-            </CAlert>
-          )}
-          {successMsg && (
-            <CAlert color="success" className="py-2 small">
-              {successMsg}
-            </CAlert>
-          )}
-          {contextError && (
-            <CAlert color="danger" className="py-2 small">
-              {contextError}
-            </CAlert>
-          )}
+  if (switchingContext) {
+    return <AppLoader variant="page" label="Switching workspace context..." />
+  }
 
-          {/* Organisation & Role Context */}
-          <CCard className="mb-4 shadow-sm border-0">
-            <CCardHeader className="bg-white py-3 border-bottom">
-              <h5 className="mb-0 fw-bold text-dark">Profile Context</h5>
-            </CCardHeader>
-            <CCardBody className="p-4">
-              <div className="mb-3">
+  return (
+    <motion.div
+      className="container-fluid"
+      style={{ padding: 'var(--nahom-space-6)' }}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      {/* Toast Notifications */}
+      {error && (
+        <Toast type="error" message={error} duration={5000} onClose={() => clearStatus()} />
+      )}
+      {successMsg && (
+        <Toast type="success" message={successMsg} duration={3000} onClose={() => clearStatus()} />
+      )}
+      {contextError && (
+        <Toast
+          type="error"
+          message={contextError}
+          duration={5000}
+          onClose={() => setContextError(null)}
+        />
+      )}
+
+      {/* Profile Context Card */}
+      <motion.div variants={itemVariants} style={{ marginBottom: 'var(--nahom-space-6)' }}>
+        <Card variant="glass">
+          <div>
+            <h2
+              style={{
+                fontSize: 'var(--nahom-font-xl)',
+                fontWeight: 600,
+                color: 'var(--nahom-heading)',
+                marginBottom: 'var(--nahom-space-6)',
+              }}
+            >
+              Profile Context
+            </h2>
+
+            {/* Context Display Grid */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gap: 'var(--nahom-space-4)',
+                marginBottom: 'var(--nahom-space-6)',
+              }}
+            >
+              {/* Current Community */}
+              <div>
                 <div
-                  className="text-uppercase text-secondary fw-semibold small"
-                  style={{ letterSpacing: '0.5px' }}
+                  style={{
+                    fontSize: 'var(--nahom-font-xs)',
+                    fontWeight: 600,
+                    color: 'var(--nahom-gray-600)',
+                    textTransform: 'none',
+                    letterSpacing: 0,
+                    marginBottom: 'var(--nahom-space-2)',
+                  }}
                 >
                   Current Community
                 </div>
-                <div className="fw-bold fs-5 text-dark mt-1 d-flex align-items-center gap-2">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    stroke="var(--cui-primary, #4f46e5)"
-                    strokeWidth="2"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
-                    <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
-                    <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
-                    <path d="M10 6h4" />
-                    <path d="M10 10h4" />
-                    <path d="M10 14h4" />
-                    <path d="M10 18h4" />
-                  </svg>
-                  <span>{activeOrgName}</span>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--nahom-space-2)',
+                    fontSize: 'var(--nahom-font-lg)',
+                    fontWeight: 600,
+                    color: 'var(--nahom-heading)',
+                  }}
+                >
+                  <Building2 size={18} style={{ color: 'var(--nahom-primary)' }} />
+                  {activeOrgName}
                 </div>
               </div>
 
-              <div className="mb-3">
+              {/* Current Role */}
+              <div>
                 <div
-                  className="text-uppercase text-secondary fw-semibold small"
-                  style={{ letterSpacing: '0.5px' }}
+                  style={{
+                    fontSize: 'var(--nahom-font-xs)',
+                    fontWeight: 600,
+                    color: 'var(--nahom-gray-600)',
+                    textTransform: 'none',
+                    letterSpacing: 0,
+                    marginBottom: 'var(--nahom-space-2)',
+                  }}
                 >
                   Current Role
                 </div>
-                <div className="fw-bold fs-5 text-dark mt-1 d-flex align-items-center gap-2">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    stroke="#059669"
-                    strokeWidth="2"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                  <span>{currentActiveRole}</span>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 'var(--nahom-space-2)',
+                    fontSize: 'var(--nahom-font-lg)',
+                    fontWeight: 600,
+                    color: 'var(--nahom-heading)',
+                  }}
+                >
+                  <Shield size={18} style={{ color: 'var(--nahom-success)' }} />
+                  <Badge variant="primary">{currentActiveRole}</Badge>
                 </div>
               </div>
 
-              {isResidentRole ? (
-                <div className="mb-4">
+              {/* Current Unit/Assignment */}
+              {isResidentRole && (
+                <div>
                   <div
-                    className="text-uppercase text-secondary fw-semibold small"
-                    style={{ letterSpacing: '0.5px' }}
+                    style={{
+                      fontSize: 'var(--nahom-font-xs)',
+                      fontWeight: 600,
+                      color: 'var(--nahom-gray-600)',
+                      textTransform: 'none',
+                      letterSpacing: 0,
+                      marginBottom: 'var(--nahom-space-2)',
+                    }}
                   >
                     Current Villa / Unit
                   </div>
-                  <div className="fw-bold fs-5 text-dark mt-1 d-flex align-items-center gap-2">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="20"
-                      height="20"
-                      stroke="#10b981"
-                      strokeWidth="2"
-                      fill="none"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                      <polyline points="9 22 9 12 15 12 15 22" />
-                    </svg>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 'var(--nahom-space-2)',
+                      fontSize: 'var(--nahom-font-lg)',
+                      fontWeight: 600,
+                      color: 'var(--nahom-heading)',
+                    }}
+                  >
+                    <Home size={18} style={{ color: 'var(--nahom-info)' }} />
                     <span>
                       {currentUser?.villaNumber
                         ? `Unit ${currentUser.villaNumber}${currentUser.villaBlock ? ` (${currentUser.villaBlock})` : ''}`
@@ -354,43 +405,57 @@ const ProfileView = () => {
                     </span>
                   </div>
                 </div>
-              ) : (isSecurityRole || isFacilityRole) && activeAssignment ? (
-                <div className="mb-4">
+              )}
+
+              {(isSecurityRole || isFacilityRole) && activeAssignment && (
+                <div>
                   <div
-                    className="text-uppercase text-secondary fw-semibold small"
-                    style={{ letterSpacing: '0.5px' }}
+                    style={{
+                      fontSize: 'var(--nahom-font-xs)',
+                      fontWeight: 600,
+                      color: 'var(--nahom-gray-600)',
+                      textTransform: 'none',
+                      letterSpacing: 0,
+                      marginBottom: 'var(--nahom-space-2)',
+                    }}
                   >
                     Current Assignment
                   </div>
-                  <div className="fw-bold fs-5 text-dark mt-1 d-flex align-items-center gap-2">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="20"
-                      height="20"
-                      stroke="#0ea5e9"
-                      strokeWidth="2"
-                      fill="none"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                    <span>{activeAssignment.name}</span>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 'var(--nahom-space-2)',
+                      fontSize: 'var(--nahom-font-lg)',
+                      fontWeight: 600,
+                      color: 'var(--nahom-heading)',
+                    }}
+                  >
+                    <MapPin size={18} style={{ color: 'var(--nahom-warning)' }} />
+                    <Badge variant="warning">{activeAssignment.name}</Badge>
                   </div>
                 </div>
-              ) : null}
+              )}
+            </div>
 
-              {hasAnyContextSwitcher && (
-                <div className="d-flex flex-wrap gap-2 pt-3 border-top">
-                  {hasMultipleOrgs && (
-                    <CButton
-                      type="button"
-                      id="page-btn-switch-org"
-                      color="secondary"
-                      variant={showOrgPicker ? undefined : 'outline'}
-                      size="sm"
-                      className="flex-fill fw-semibold py-2 d-flex align-items-center justify-content-center gap-1.5"
+            {/* Context Switch Buttons */}
+            {hasAnyContextSwitcher && (
+              <motion.div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 'var(--nahom-space-3)',
+                  paddingTop: 'var(--nahom-space-4)',
+                  borderTop: '1px solid var(--nahom-gray-100)',
+                }}
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+              >
+                {hasMultipleOrgs && (
+                  <motion.div variants={itemVariants}>
+                    <Button
+                      variant={showOrgPicker ? 'primary' : 'outline'}
                       disabled={switchingContext}
                       onClick={() => {
                         setShowOrgPicker(!showOrgPicker)
@@ -398,31 +463,17 @@ const ProfileView = () => {
                         setShowUnitPicker(false)
                         setShowAssignmentPicker(false)
                       }}
+                      icon={<Building2 size={16} />}
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="15"
-                        height="15"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
-                      </svg>
                       Switch Community
-                    </CButton>
-                  )}
+                    </Button>
+                  </motion.div>
+                )}
 
-                  {hasMultipleRoles && (
-                    <CButton
-                      type="button"
-                      id="page-btn-switch-role"
-                      color="primary"
-                      variant={showRolePicker ? undefined : 'outline'}
-                      size="sm"
-                      className="flex-fill fw-semibold py-2 d-flex align-items-center justify-content-center gap-1.5"
+                {hasMultipleRoles && (
+                  <motion.div variants={itemVariants}>
+                    <Button
+                      variant={showRolePicker ? 'primary' : 'outline'}
                       disabled={switchingContext}
                       onClick={() => {
                         setShowRolePicker(!showRolePicker)
@@ -430,31 +481,17 @@ const ProfileView = () => {
                         setShowUnitPicker(false)
                         setShowAssignmentPicker(false)
                       }}
+                      icon={<Shield size={16} />}
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="15"
-                        height="15"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      </svg>
                       Switch Role
-                    </CButton>
-                  )}
+                    </Button>
+                  </motion.div>
+                )}
 
-                  {hasMultipleUnits && (
-                    <CButton
-                      type="button"
-                      id="page-btn-switch-unit"
-                      color="success"
-                      variant={showUnitPicker ? undefined : 'outline'}
-                      size="sm"
-                      className="flex-fill fw-semibold py-2 d-flex align-items-center justify-content-center gap-1.5"
+                {hasMultipleUnits && (
+                  <motion.div variants={itemVariants}>
+                    <Button
+                      variant={showUnitPicker ? 'primary' : 'outline'}
                       disabled={switchingContext}
                       onClick={() => {
                         setShowUnitPicker(!showUnitPicker)
@@ -462,32 +499,17 @@ const ProfileView = () => {
                         setShowRolePicker(false)
                         setShowAssignmentPicker(false)
                       }}
+                      icon={<Home size={16} />}
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="15"
-                        height="15"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                        <polyline points="9 22 9 12 15 12 15 22" />
-                      </svg>
-                      Switch Villa Unit
-                    </CButton>
-                  )}
+                      Switch Unit
+                    </Button>
+                  </motion.div>
+                )}
 
-                  {hasMultipleAssignments && (
-                    <CButton
-                      type="button"
-                      id="page-btn-switch-assignment"
-                      color="info"
-                      variant={showAssignmentPicker ? undefined : 'outline'}
-                      size="sm"
-                      className="w-100 fw-semibold py-2 d-flex align-items-center justify-content-center gap-1.5 mt-1"
+                {hasMultipleAssignments && (
+                  <motion.div variants={itemVariants}>
+                    <Button
+                      variant={showAssignmentPicker ? 'primary' : 'outline'}
                       disabled={switchingContext}
                       onClick={() => {
                         setShowAssignmentPicker(!showAssignmentPicker)
@@ -495,403 +517,552 @@ const ProfileView = () => {
                         setShowOrgPicker(false)
                         setShowUnitPicker(false)
                       }}
+                      icon={<MapPin size={16} />}
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="15"
-                        height="15"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                        <circle cx="12" cy="10" r="3" />
-                      </svg>
-                      Switch Assignment / Scope
-                    </CButton>
-                  )}
-                </div>
-              )}
+                      Switch Assignment
+                    </Button>
+                  </motion.div>
+                )}
+              </motion.div>
+            )}
 
-              {/* Inline Role Picker */}
-              {showRolePicker && (
-                <div className="mt-3 p-3 bg-light rounded-3 border">
-                  <div className="small fw-semibold text-secondary mb-2 px-1">
-                    Select a role in {activeOrgName}:
-                  </div>
-                  {rolesInOrg.length === 0 ? (
-                    <div className="small text-muted py-2 px-1">
-                      No other roles assigned to this account in this community.
-                    </div>
-                  ) : (
-                    <div className="d-flex flex-column gap-1.5">
-                      {rolesInOrg.map((r) => {
-                        const isCurrent = r === currentActiveRole
-                        return (
-                          <button
-                            key={r}
-                            type="button"
-                            className={`btn btn-sm text-start d-flex justify-content-between align-items-center py-2 px-3 rounded-2 ${
-                              isCurrent
-                                ? 'btn-primary text-white shadow-xs'
-                                : 'btn-white bg-white border'
-                            }`}
-                            onClick={() => handleSwitchRole(r)}
-                            disabled={switchingContext}
-                          >
-                            <span className="fw-semibold">{r}</span>
-                            {isCurrent && (
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="15"
-                                height="15"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                fill="none"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                            )}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  )}
+            {/* Inline Pickers */}
+            {showRolePicker && (
+              <motion.div
+                variants={itemVariants}
+                style={{
+                  marginTop: 'var(--nahom-space-4)',
+                  padding: 'var(--nahom-space-4)',
+                  backgroundColor: 'var(--nahom-gray-50)',
+                  borderRadius: 'var(--nahom-radius-lg)',
+                  border: '1px solid var(--nahom-gray-100)',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 'var(--nahom-font-sm)',
+                    fontWeight: 600,
+                    color: 'var(--nahom-gray-600)',
+                    marginBottom: 'var(--nahom-space-3)',
+                  }}
+                >
+                  Select a role in {activeOrgName}:
                 </div>
-              )}
-
-              {/* Inline Organisation Picker */}
-              {showOrgPicker && (
-                <div className="mt-3 p-3 bg-light rounded-3 border">
-                  <div className="small fw-semibold text-secondary mb-2 px-1">
-                    Select a community:
-                  </div>
-                  {availableWorkspaces.length === 0 ? (
-                    <div className="small text-muted py-2 px-1">
-                      No other communities found for this account.
-                    </div>
-                  ) : (
-                    <div className="d-flex flex-column gap-1.5">
-                      {availableWorkspaces.map((ws) => {
-                        const wsOrgId = ws.orgId || ws._id
-                        const isCurrent = wsOrgId === activeOrgId
-                        return (
-                          <button
-                            key={wsOrgId}
-                            type="button"
-                            className={`btn btn-sm text-start d-flex justify-content-between align-items-center py-2 px-3 rounded-2 ${
-                              isCurrent
-                                ? 'btn-secondary text-white shadow-xs'
-                                : 'btn-white bg-white border'
-                            }`}
-                            onClick={() => handleSwitchOrg(wsOrgId, ws.villaId)}
-                            disabled={switchingContext}
-                          >
-                            <div>
-                              <div className="fw-semibold">{ws.name}</div>
-                              {ws.roles && ws.roles.length > 0 && (
-                                <div
-                                  className={`small ${isCurrent ? 'text-white-50' : 'text-muted'}`}
-                                >
-                                  Roles: {ws.roles.join(', ')}
-                                </div>
-                              )}
-                            </div>
-                            {isCurrent && (
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="15"
-                                height="15"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                fill="none"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                            )}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Inline Unit Picker */}
-              {showUnitPicker && hasMultipleUnits && (
-                <div className="mt-3 p-3 bg-light rounded-3 border">
-                  <div className="small fw-semibold text-secondary mb-2 px-1">
-                    Select a property unit in {activeOrgName}:
-                  </div>
-                  <div className="d-flex flex-column gap-1.5">
-                    {accessibleUnits.map((u) => {
-                      const isCurrent = u.villaId === currentUser?.villaId
+                {rolesInOrg.length === 0 ? (
+                  <p style={{ color: 'var(--nahom-gray-400)', margin: 0 }}>
+                    No other roles assigned to this account.
+                  </p>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 'var(--nahom-space-2)',
+                    }}
+                  >
+                    {rolesInOrg.map((r) => {
+                      const isCurrent = r === currentActiveRole
                       return (
-                        <button
-                          key={u.villaId}
+                        <motion.button
+                          key={r}
                           type="button"
-                          className={`btn btn-sm text-start d-flex justify-content-between align-items-center py-2 px-3 rounded-2 ${
-                            isCurrent
-                              ? 'btn-success text-white shadow-xs'
-                              : 'btn-white bg-white border'
-                          }`}
-                          onClick={() => handleSwitchUnit(u.villaId)}
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => handleSwitchRole(r)}
                           disabled={switchingContext}
+                          style={{
+                            padding: 'var(--nahom-space-3)',
+                            backgroundColor: isCurrent ? 'var(--nahom-primary)' : 'white',
+                            color: isCurrent ? 'white' : 'var(--nahom-navy)',
+                            border: isCurrent ? 'none' : '1px solid var(--nahom-gray-200)',
+                            borderRadius: 'var(--nahom-radius-lg)',
+                            cursor: 'pointer',
+                            fontWeight: 500,
+                            transition: 'all var(--nahom-transition-base)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}
                         >
-                          <div>
-                            <div className="fw-semibold">Unit {u.villaNumber}</div>
-                            <div className={`small ${isCurrent ? 'text-white-50' : 'text-muted'}`}>
-                              {u.block ? `${u.block} • ` : ''}
-                              {u.residentType || 'Resident'}
-                            </div>
-                          </div>
-                          {isCurrent && (
-                            <svg
-                              viewBox="0 0 24 24"
-                              width="15"
-                              height="15"
-                              stroke="currentColor"
-                              strokeWidth="2.5"
-                              fill="none"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                          )}
-                        </button>
+                          <span>{r}</span>
+                          {isCurrent && <CheckCircle size={16} />}
+                        </motion.button>
                       )
                     })}
                   </div>
-                </div>
-              )}
+                )}
+              </motion.div>
+            )}
 
-              {/* Inline Assignment Picker */}
-              {showAssignmentPicker && (
-                <div className="mt-3 p-3 bg-light rounded-3 border">
-                  <div className="small fw-semibold text-secondary mb-2 px-1">
-                    Select your active duty station, facility, or unit:
-                  </div>
-                  {availableAssignments.length === 0 ? (
-                    <div className="small text-muted py-2 px-1">
-                      No assignments configured for this role.
-                    </div>
-                  ) : (
-                    <div className="d-flex flex-column gap-1.5">
-                      {availableAssignments.map((asg, idx) => {
-                        const asgObj =
-                          typeof asg === 'string' ? { id: asg, name: asg, type: 'general' } : asg
-                        const isCurrent =
-                          activeAssignment &&
-                          (activeAssignment.id === asgObj.id ||
-                            activeAssignment.name === asgObj.name)
-                        return (
-                          <button
-                            key={asgObj.id || asgObj.name || idx}
-                            type="button"
-                            className={`btn btn-sm text-start d-flex justify-content-between align-items-center py-2 px-3 rounded-2 ${
-                              isCurrent
-                                ? 'btn-info text-white shadow-xs'
-                                : 'btn-white bg-white border'
-                            }`}
-                            onClick={() => handleSwitchAssignment(asgObj)}
-                            disabled={switchingContext}
-                          >
-                            <div>
-                              <div className="fw-semibold">{asgObj.name}</div>
-                              <div
-                                className={`small ${isCurrent ? 'text-white-50' : 'text-muted'}`}
-                                style={{ fontSize: '0.75rem' }}
-                              >
-                                Type: {asgObj.type || 'General'}
+            {showOrgPicker && (
+              <motion.div
+                variants={itemVariants}
+                style={{
+                  marginTop: 'var(--nahom-space-4)',
+                  padding: 'var(--nahom-space-4)',
+                  backgroundColor: 'var(--nahom-gray-50)',
+                  borderRadius: 'var(--nahom-radius-lg)',
+                  border: '1px solid var(--nahom-gray-100)',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 'var(--nahom-font-sm)',
+                    fontWeight: 600,
+                    color: 'var(--nahom-gray-600)',
+                    marginBottom: 'var(--nahom-space-3)',
+                  }}
+                >
+                  Select a community:
+                </div>
+                {availableWorkspaces.length === 0 ? (
+                  <p style={{ color: 'var(--nahom-gray-400)', margin: 0 }}>
+                    No other communities found for this account.
+                  </p>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 'var(--nahom-space-2)',
+                    }}
+                  >
+                    {availableWorkspaces.map((ws) => {
+                      const wsOrgId = ws.orgId || ws._id
+                      const isCurrent = wsOrgId === activeOrgId
+                      return (
+                        <motion.button
+                          key={wsOrgId}
+                          type="button"
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => handleSwitchOrg(wsOrgId, ws.villaId)}
+                          disabled={switchingContext}
+                          style={{
+                            padding: 'var(--nahom-space-3)',
+                            backgroundColor: isCurrent ? 'var(--nahom-primary)' : 'white',
+                            color: isCurrent ? 'white' : 'var(--nahom-navy)',
+                            border: isCurrent ? 'none' : '1px solid var(--nahom-gray-200)',
+                            borderRadius: 'var(--nahom-radius-lg)',
+                            cursor: 'pointer',
+                            transition: 'all var(--nahom-transition-base)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontWeight: 600 }}>{ws.name}</div>
+                            {ws.roles && ws.roles.length > 0 && (
+                              <div style={{ fontSize: 'var(--nahom-font-xs)', opacity: 0.7 }}>
+                                Roles: {ws.roles.join(', ')}
                               </div>
-                            </div>
-                            {isCurrent && (
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="15"
-                                height="15"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                fill="none"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
                             )}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </CCardBody>
-          </CCard>
-
-          {/* Personal Details Form */}
-          <CCard className="shadow-sm border-0">
-            <CCardHeader className="bg-white py-3 border-bottom">
-              <h5 className="mb-0 fw-bold text-dark">Personal Information</h5>
-            </CCardHeader>
-            <CCardBody className="p-4">
-              <form onSubmit={handleSubmit(onSubmit)}>
-                {/* Avatar Preview */}
-                <div className="profile-avatar-container">
-                  {previewUrl ? (
-                    <img src={previewUrl} alt="Preview" className="profile-avatar-preview" />
-                  ) : existingAvatarUrl ? (
-                    <img src={existingAvatarUrl} alt="Avatar" className="profile-avatar-preview" />
-                  ) : (
-                    <div className="profile-avatar-fallback">{fallbackLetter}</div>
-                  )}
-
-                  <div className="w-100 mt-2">
-                    <CFormLabel htmlFor="page-profile-avatar-input" className="fw-semibold small">
-                      Upload New Avatar
-                    </CFormLabel>
-                    <CFormInput
-                      id="page-profile-avatar-input"
-                      type="file"
-                      accept="image/*"
-                      {...register('avatar')}
-                    />
-                    <div className="text-muted small mt-1">
-                      Accepted formats: JPG, PNG, WebP (Max size: 2MB)
-                    </div>
+                          </div>
+                          {isCurrent && <CheckCircle size={16} />}
+                        </motion.button>
+                      )
+                    })}
                   </div>
+                )}
+              </motion.div>
+            )}
+
+            {showUnitPicker && hasMultipleUnits && (
+              <motion.div
+                variants={itemVariants}
+                style={{
+                  marginTop: 'var(--nahom-space-4)',
+                  padding: 'var(--nahom-space-4)',
+                  backgroundColor: 'var(--nahom-gray-50)',
+                  borderRadius: 'var(--nahom-radius-lg)',
+                  border: '1px solid var(--nahom-gray-100)',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 'var(--nahom-font-sm)',
+                    fontWeight: 600,
+                    color: 'var(--nahom-gray-600)',
+                    marginBottom: 'var(--nahom-space-3)',
+                  }}
+                >
+                  Select a property unit in {activeOrgName}:
+                </div>
+                <div
+                  style={{ display: 'flex', flexDirection: 'column', gap: 'var(--nahom-space-2)' }}
+                >
+                  {accessibleUnits.map((u) => {
+                    const isCurrent = u.villaId === currentUser?.villaId
+                    return (
+                      <motion.button
+                        key={u.villaId}
+                        type="button"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => handleSwitchUnit(u.villaId)}
+                        disabled={switchingContext}
+                        style={{
+                          padding: 'var(--nahom-space-3)',
+                          backgroundColor: isCurrent ? 'var(--nahom-info)' : 'white',
+                          color: isCurrent ? 'white' : 'var(--nahom-navy)',
+                          border: isCurrent ? 'none' : '1px solid var(--nahom-gray-200)',
+                          borderRadius: 'var(--nahom-radius-lg)',
+                          cursor: 'pointer',
+                          transition: 'all var(--nahom-transition-base)',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          textAlign: 'left',
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: 600 }}>Unit {u.villaNumber}</div>
+                          <div style={{ fontSize: 'var(--nahom-font-xs)', opacity: 0.7 }}>
+                            {u.block ? `${u.block} • ` : ''}
+                            {u.residentType || 'Resident'}
+                          </div>
+                        </div>
+                        {isCurrent && <CheckCircle size={16} />}
+                      </motion.button>
+                    )
+                  })}
+                </div>
+              </motion.div>
+            )}
+
+            {showAssignmentPicker && (
+              <motion.div
+                variants={itemVariants}
+                style={{
+                  marginTop: 'var(--nahom-space-4)',
+                  padding: 'var(--nahom-space-4)',
+                  backgroundColor: 'var(--nahom-gray-50)',
+                  borderRadius: 'var(--nahom-radius-lg)',
+                  border: '1px solid var(--nahom-gray-100)',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 'var(--nahom-font-sm)',
+                    fontWeight: 600,
+                    color: 'var(--nahom-gray-600)',
+                    marginBottom: 'var(--nahom-space-3)',
+                  }}
+                >
+                  Select your active duty station or facility:
+                </div>
+                {availableAssignments.length === 0 ? (
+                  <p style={{ color: 'var(--nahom-gray-400)', margin: 0 }}>
+                    No assignments configured for this role.
+                  </p>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 'var(--nahom-space-2)',
+                    }}
+                  >
+                    {availableAssignments.map((asg, idx) => {
+                      const asgObj =
+                        typeof asg === 'string' ? { id: asg, name: asg, type: 'general' } : asg
+                      const isCurrent =
+                        activeAssignment &&
+                        (activeAssignment.id === asgObj.id || activeAssignment.name === asgObj.name)
+                      return (
+                        <motion.button
+                          key={asgObj.id || asgObj.name || idx}
+                          type="button"
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => handleSwitchAssignment(asgObj)}
+                          disabled={switchingContext}
+                          style={{
+                            padding: 'var(--nahom-space-3)',
+                            backgroundColor: isCurrent ? 'var(--nahom-warning)' : 'white',
+                            color: isCurrent ? 'white' : 'var(--nahom-navy)',
+                            border: isCurrent ? 'none' : '1px solid var(--nahom-gray-200)',
+                            borderRadius: 'var(--nahom-radius-lg)',
+                            cursor: 'pointer',
+                            transition: 'all var(--nahom-transition-base)',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            textAlign: 'left',
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontWeight: 600 }}>{asgObj.name}</div>
+                            <div style={{ fontSize: 'var(--nahom-font-xs)', opacity: 0.7 }}>
+                              Type: {asgObj.type || 'General'}
+                            </div>
+                          </div>
+                          {isCurrent && <CheckCircle size={16} />}
+                        </motion.button>
+                      )
+                    })}
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </div>
+        </Card>
+      </motion.div>
+
+      {/* Personal Information Card */}
+      <motion.div variants={itemVariants}>
+        <Card variant="glass">
+          <div>
+            <h2
+              style={{
+                fontSize: 'var(--nahom-font-xl)',
+                fontWeight: 600,
+                color: 'var(--nahom-heading)',
+                marginBottom: 'var(--nahom-space-6)',
+              }}
+            >
+              Personal Information
+            </h2>
+
+            <form onSubmit={handleSubmit(onSubmit)}>
+              {/* Avatar Preview */}
+              <motion.div
+                variants={itemVariants}
+                style={{
+                  textAlign: 'center',
+                  marginBottom: 'var(--nahom-space-8)',
+                }}
+              >
+                <div style={{ marginBottom: 'var(--nahom-space-4)' }}>
+                  {previewUrl ? (
+                    <img
+                      src={previewUrl}
+                      alt="Preview"
+                      style={{
+                        width: '90px',
+                        height: '90px',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                        border: '3px solid var(--nahom-primary-light)',
+                      }}
+                    />
+                  ) : existingAvatarUrl ? (
+                    <img
+                      src={existingAvatarUrl}
+                      alt="Avatar"
+                      style={{
+                        width: '90px',
+                        height: '90px',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                        border: '3px solid var(--nahom-primary-light)',
+                      }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: '90px',
+                        height: '90px',
+                        borderRadius: '50%',
+                        backgroundColor: 'var(--nahom-primary)',
+                        color: 'white',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '1.875rem',
+                        fontWeight: 700,
+                        margin: '0 auto',
+                      }}
+                    >
+                      {fallbackLetter}
+                    </div>
+                  )}
                 </div>
 
-                {/* Email Address */}
-                <div className="mb-3">
-                  <CFormLabel htmlFor="page-profile-email-input" className="fw-semibold small">
-                    Email Address
-                  </CFormLabel>
-                  <CFormInput
-                    id="page-profile-email-input"
+                <Input
+                  label="Upload New Avatar"
+                  type="file"
+                  accept="image/*"
+                  icon={<Upload size={18} />}
+                  hint="JPG, PNG, WebP (Max 2MB)"
+                  {...register('avatar')}
+                />
+              </motion.div>
+
+              {/* Form Fields Grid */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                  gap: 'var(--nahom-space-4)',
+                  marginBottom: 'var(--nahom-space-6)',
+                }}
+              >
+                {/* Email */}
+                <motion.div variants={itemVariants}>
+                  <Input
+                    label="Email Address"
                     type="email"
                     disabled
+                    icon={<Mail size={18} />}
+                    hint="Managed by administrator"
                     {...register('email')}
                   />
-                  <div className="text-muted small mt-1">
-                    Email address is managed by administrator and cannot be changed.
-                  </div>
-                </div>
+                </motion.div>
 
                 {/* Full Name */}
-                <div className="mb-3">
-                  <CFormLabel htmlFor="page-profile-name-input" className="fw-semibold small">
-                    Full Name
-                  </CFormLabel>
-                  <CFormInput
-                    id="page-profile-name-input"
+                <motion.div variants={itemVariants}>
+                  <Input
+                    label="Full Name"
                     type="text"
                     placeholder="e.g. John Doe"
+                    icon={<User size={18} />}
+                    error={errors.name?.message}
                     {...register('name', { required: 'Name is required' })}
-                    invalid={!!errors.name}
                   />
-                  {errors.name && (
-                    <div className="text-danger small mt-1">{errors.name.message}</div>
-                  )}
-                </div>
+                </motion.div>
 
                 {/* Phone */}
-                <div className="mb-4">
-                  <CFormLabel htmlFor="page-profile-phone-input" className="fw-semibold small">
-                    Phone Number
-                  </CFormLabel>
-                  <Controller
-                    name="phone"
-                    control={control}
-                    rules={{
-                      validate: (value) => {
-                        if (!value) return true
-                        if (value.length < expectedPhoneLength) {
-                          return 'Invalid phone number length for this country.'
-                        }
-                        return true
-                      },
+                <motion.div variants={itemVariants}>
+                  <label
+                    style={{
+                      display: 'block',
+                      fontSize: 'var(--nahom-font-sm)',
+                      fontWeight: 600,
+                      color: 'var(--nahom-heading)',
+                      marginBottom: 'var(--nahom-space-2)',
                     }}
-                    render={({ field: { onChange, value } }) => (
-                      <PhoneInput
-                        country={'in'}
-                        value={value}
-                        onChange={(phone, country) => {
-                          if (country && country.format) {
-                            setExpectedPhoneLength(country.format.replace(/[^.]/g, '').length)
+                  >
+                    Phone Number
+                  </label>
+                  <div>
+                    <Controller
+                      name="phone"
+                      control={control}
+                      rules={{
+                        validate: (value) => {
+                          if (!value) return true
+                          if (value.length < expectedPhoneLength) {
+                            return 'Invalid phone number length for this country.'
                           }
-                          onChange(phone)
-                        }}
-                        containerStyle={{ width: '100%' }}
-                        inputStyle={{
-                          width: '100%',
-                          height: '38px',
-                          border: '1px solid #d1d5db',
-                          borderRadius: '0.375rem',
-                          fontSize: '14px',
-                        }}
-                        buttonStyle={{
-                          border: '1px solid #d1d5db',
-                          borderRadius: '0.375rem 0 0 0.375rem',
-                          backgroundColor: '#f3f4f6',
-                        }}
-                        disabled={loading}
-                      />
-                    )}
-                  />
+                          return true
+                        },
+                      }}
+                      render={({ field: { onChange, value } }) => (
+                        <PhoneInput
+                          country={'in'}
+                          value={value}
+                          onChange={(phone, country) => {
+                            if (country && country.format) {
+                              setExpectedPhoneLength(country.format.replace(/[^.]/g, '').length)
+                            }
+                            onChange(phone)
+                          }}
+                          containerStyle={{ width: '100%' }}
+                          inputStyle={{ width: '100%' }}
+                          buttonStyle={{
+                            border: 'none',
+                            backgroundColor: 'transparent',
+                          }}
+                          disabled={loading}
+                        />
+                      )}
+                    />
+                  </div>
                   {errors.phone && (
-                    <div className="text-danger small mt-1">{errors.phone.message}</div>
+                    <div
+                      style={{
+                        color: 'var(--nahom-error)',
+                        fontSize: 'var(--nahom-font-xs)',
+                        marginTop: 'var(--nahom-space-2)',
+                      }}
+                    >
+                      {errors.phone.message}
+                    </div>
                   )}
-                </div>
+                </motion.div>
+              </div>
 
-                {/* Directory Privacy */}
-                <div className="mb-4 p-3 bg-light rounded-3 border">
-                  <CFormCheck
-                    type="switch"
-                    id="page-profile-hide-phone-switch"
-                    label={
-                      <div>
-                        <div className="fw-semibold small">Hide phone number in Community Directory</div>
-                        <div className="text-muted small">
-                          Keep your phone number private so other community residents cannot view or call it from the directory.
-                        </div>
-                      </div>
-                    }
+              {/* Privacy Setting */}
+              <motion.div
+                variants={itemVariants}
+                style={{
+                  padding: 'var(--nahom-space-4)',
+                  backgroundColor: 'var(--nahom-gray-50)',
+                  borderRadius: 'var(--nahom-radius-lg)',
+                  border: '1px solid var(--nahom-gray-100)',
+                  marginBottom: 'var(--nahom-space-6)',
+                }}
+              >
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 'var(--nahom-space-3)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    style={{
+                      width: '20px',
+                      height: '20px',
+                      marginTop: '2px',
+                      cursor: 'pointer',
+                    }}
                     {...register('hidePhoneInDirectory')}
                   />
-                </div>
+                  <div>
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        fontSize: 'var(--nahom-font-sm)',
+                        color: 'var(--nahom-heading)',
+                      }}
+                    >
+                      Hide phone number in Community Directory
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 'var(--nahom-font-xs)',
+                        color: 'var(--nahom-gray-600)',
+                        marginTop: 'var(--nahom-space-1)',
+                      }}
+                    >
+                      Keep your phone number private so other residents cannot view or call it
+                    </div>
+                  </div>
+                </label>
+              </motion.div>
 
-                <div className="d-flex justify-content-end">
-                  <CButton
-                    id="page-save-profile-btn"
-                    type="submit"
-                    color="primary"
-                    disabled={loading}
-                    className="px-4 fw-semibold"
-                  >
-                    {loading ? (
-                      <>
-                        <CSpinner size="sm" className="me-2" />
-                        Saving...
-                      </>
-                    ) : (
-                      'Save Changes'
-                    )}
-                  </CButton>
-                </div>
-              </form>
-            </CCardBody>
-          </CCard>
-        </CCol>
-      </CRow>
-    </div>
+              {/* Action Buttons */}
+              <motion.div
+                variants={itemVariants}
+                style={{
+                  display: 'flex',
+                  gap: 'var(--nahom-space-3)',
+                  justifyContent: 'flex-end',
+                }}
+              >
+                <Button variant="ghost" type="button">
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  type="submit"
+                  disabled={loading}
+                  icon={loading ? <AlertCircle size={18} /> : <CheckCircle size={18} />}
+                >
+                  {loading ? 'Saving...' : 'Save Changes'}
+                </Button>
+              </motion.div>
+            </form>
+          </div>
+        </Card>
+      </motion.div>
+    </motion.div>
   )
 }
 

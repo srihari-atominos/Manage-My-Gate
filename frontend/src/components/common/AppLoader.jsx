@@ -1,22 +1,7 @@
-/**
- * AppLoader
- *
- * Theme-aware loading indicator used for every Suspense fallback and
- * page-level loading state. Colours come from CoreUI CSS variables, so it
- * follows the active light / dark / auto colour mode with no JS.
- *
- * Variants:
- * - fullscreen: covers the viewport (app boot, top-level route chunks)
- * - page:       fills the content area (feature route chunks)
- * - block:      compact centred spinner for cards, tables and modals
- * - inline:     small spinner for buttons, cards and panels
- *
- * The loader fades in after a short delay (pure CSS) so fast chunk loads
- * never flash a spinner. Animations use transform/opacity only.
- */
 import React from 'react'
 import PropTypes from 'prop-types'
 
+/** Quiet loader (scss/_loader.scss). It appears after a short delay, so quick loads never flash. */
 const AppLoader = ({ variant = 'page', label = 'Loading…', className = '' }) => (
   <div
     className={`app-loader app-loader--${variant} ${className}`.trim()}
@@ -25,10 +10,12 @@ const AppLoader = ({ variant = 'page', label = 'Loading…', className = '' }) =
   >
     <div className="app-loader__spinner" aria-hidden="true">
       <span className="app-loader__ring" />
-      <span className="app-loader__core" />
     </div>
-    {variant !== 'inline' && <span className="app-loader__label">{label}</span>}
-    <span className="visually-hidden">{label}</span>
+    {variant === 'inline' ? (
+      <span className="visually-hidden">{label}</span>
+    ) : (
+      <span className="app-loader__label">{label}</span>
+    )}
   </div>
 )
 

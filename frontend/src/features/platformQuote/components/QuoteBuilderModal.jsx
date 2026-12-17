@@ -1,5 +1,6 @@
 import React from 'react'
 import SubscriptionConfigurator from './SubscriptionConfigurator.jsx'
+import CloseButton from '../../../components/common/CloseButton'
 
 const QuoteBuilderModal = ({ isOpen, onClose, quoteId = null }) => {
   if (!isOpen) return null
@@ -9,9 +10,7 @@ const QuoteBuilderModal = ({ isOpen, onClose, quoteId = null }) => {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h2 className="text-xl font-bold">Build Custom Quote</h2>
-          <button className="btn small" onClick={onClose}>
-
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
         <div className="modal-body">
           <SubscriptionConfigurator quoteId={quoteId} />

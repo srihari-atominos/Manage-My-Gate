@@ -14,8 +14,14 @@ import {
   CSpinner,
   CBadge,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilWallet, cilCreditCard, cilCheckCircle, cilWarning, cilInstitution } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import {
+  cilWallet,
+  cilCreditCard,
+  cilCheckCircle,
+  cilWarning,
+  cilInstitution,
+} from '../../../components/common/coreIcons'
 import config, { isMockRazorpayKey } from '../../../config/config.js'
 import '../styles/_billing.scss'
 
@@ -204,7 +210,7 @@ export const PaymentCheckoutModal = ({
             name: invoice.targetUser || '',
           },
           theme: {
-            color: '#321fdb',
+            color: 'var(--nahom-primary)',
           },
         }
 

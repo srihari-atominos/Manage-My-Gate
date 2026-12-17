@@ -9,9 +9,11 @@ import {
   CBadge,
   CButton,
 } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
-import { cilPin } from '@coreui/icons'
+import CIcon from '../../../components/common/CIcon'
+import { cilPin } from '../../../components/common/coreIcons'
 import { useTranslation } from 'react-i18next'
+import Glyph from '../../../components/common/Glyph'
+import CloseButton from '../../../components/common/CloseButton'
 
 /**
  * NoticeBoardDetailsModal Component
@@ -158,7 +160,12 @@ export const NoticeBoardDetailsModal = ({ visible, notice, onClose }) => {
           {/* Content text */}
           <div
             className="notice-detailed-content p-1"
-            style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, fontSize: '1rem', color: '#2b303a' }}
+            style={{
+              whiteSpace: 'pre-wrap',
+              lineHeight: 1.6,
+              fontSize: '1rem',
+              color: 'var(--nahom-text)',
+            }}
           >
             {description}
           </div>
@@ -214,7 +221,7 @@ export const NoticeBoardDetailsModal = ({ visible, notice, onClose }) => {
                     rel="noopener noreferrer"
                     className="text-decoration-none text-info d-inline-flex align-items-center gap-2 small fw-semibold"
                   >
-{' '}
+                    {' '}
                     {t('noticeBoard.attachmentItem', {
                       index: index + 1,
                       defaultValue: 'Attachment #{{index}}',
@@ -249,13 +256,10 @@ export const NoticeBoardDetailsModal = ({ visible, notice, onClose }) => {
           className="p-0 text-center position-relative bg-black d-flex align-items-center justify-content-center"
           style={{ minHeight: '80vh' }}
         >
-          <button
+          <CloseButton
+            className="close-button--light close-button--corner"
             onClick={() => setActiveLightBoxImage(null)}
-            className="btn btn-outline-light position-absolute top-0 end-0 m-3 d-flex align-items-center justify-content-center"
-            style={{ borderRadius: '50%', zIndex: 1050, width: '36px', height: '36px', padding: 0 }}
-          >
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          />
           <img
             src={activeLightBoxImage}
             alt="Expanded view"

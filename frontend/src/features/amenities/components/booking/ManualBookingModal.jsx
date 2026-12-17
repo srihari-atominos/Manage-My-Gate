@@ -14,6 +14,7 @@ import {
 } from '@coreui/react'
 import useManualBooking from '../../hooks/useManualBooking.js'
 import apiClient from '../../../../services/apiClient.js'
+import Glyph from '../../../../components/common/Glyph'
 
 const ManualBookingModal = ({ visible, onClose, onSuccess }) => {
   const { submitManualBooking, isLoading, error } = useManualBooking(() => {
@@ -150,14 +151,14 @@ const ManualBookingModal = ({ visible, onClose, onSuccess }) => {
               <div className="alert alert-success py-2 m-0 text-center">
                 <div className="d-flex flex-column align-items-center">
                   <div className="mb-1">
-                    <i className="fa-solid fa-clock me-2"></i>
+                    <Glyph className="fa-solid fa-clock me-2" />
                     <strong>
                       Operating Hours: {selectedAmenity?.bookingRules?.openTime} -{' '}
                       {selectedAmenity?.bookingRules?.closeTime}
                     </strong>
                   </div>
                   <div>
-                    <i className="fa-solid fa-money-bill me-2"></i>
+                    <Glyph className="fa-solid fa-money-bill me-2" />
                     <strong>Daily Price: {selectedAmenity?.pricing?.baseRate || 0}</strong>
                   </div>
                 </div>

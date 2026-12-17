@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { CButton, CFormInput, CFormSelect } from '@coreui/react'
 import { Html5Qrcode } from 'html5-qrcode'
 import { fetchPassByCode, getPassDetails } from '../store/visitorPassSlice.js'
+import Glyph from '../../../components/common/Glyph'
 
 export const GuardScannerConsole = ({
   passes,
@@ -371,16 +372,16 @@ export const GuardScannerConsole = ({
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              marginBottom: '20px',
+              marginBottom: '14px',
               flexWrap: 'wrap',
               gap: '12px',
             }}
           >
             <h3 className="scanner-card-title">
-              <i
+              <Glyph
                 className="fa-solid fa-camera"
                 style={{ color: 'var(--primary)', marginRight: '8px' }}
-              ></i>
+              />
               Security Gate Scanner Console
             </h3>
 
@@ -436,9 +437,9 @@ export const GuardScannerConsole = ({
                     style={{
                       zIndex: 1,
                       textAlign: 'center',
-                      color: '#94A3B8',
+                      color: 'var(--nahom-text-muted)',
                       padding: '16px',
-                      backgroundColor: '#0F172A',
+                      backgroundColor: 'var(--nahom-navy)',
                       position: 'absolute',
                       width: '100%',
                       height: '100%',
@@ -450,17 +451,23 @@ export const GuardScannerConsole = ({
                   >
                     {cameraError ? (
                       <>
-                        <i
+                        <Glyph
                           className="fa-solid fa-circle-exclamation text-danger mb-2"
-                          style={{ fontSize: '36px' }}
-                        ></i>
-                        <div style={{ fontSize: '11px', fontWeight: '700', color: '#EF4444' }}>
+                          style={{ fontSize: '28px' }}
+                        />
+                        <div
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: '700',
+                            color: 'var(--nahom-error)',
+                          }}
+                        >
                           CAMERA BLOCKED
                         </div>
                         <div
                           style={{
                             fontSize: '10px',
-                            color: '#94A3B8',
+                            color: 'var(--nahom-text-muted)',
                             marginTop: '4px',
                             padding: '0 8px',
                             lineHeight: '1.3',
@@ -476,9 +483,7 @@ export const GuardScannerConsole = ({
                           role="status"
                           style={{ width: '32px', height: '32px' }}
                         ></div>
-                        <div
-                          style={{ fontSize: '11px', fontWeight: '700', letterSpacing: '0.5px' }}
-                        >
+                        <div style={{ fontSize: '11px', fontWeight: '700', letterSpacing: 0 }}>
                           STARTING WEBCAM FEED...
                         </div>
                       </>
@@ -488,7 +493,7 @@ export const GuardScannerConsole = ({
               </div>
 
               {/* Simulated camera select trigger for testing and fallback */}
-              <div style={{ width: '100%', maxWidth: '320px', marginTop: '20px' }}>
+              <div style={{ width: '100%', maxWidth: '320px', marginTop: '14px' }}>
                 <CFormSelect
                   onChange={(e) => handleVerifyCode(e.target.value)}
                   style={{ fontSize: '13px' }}
@@ -520,7 +525,7 @@ export const GuardScannerConsole = ({
                 e.preventDefault()
                 handleVerifyCode(typedCode)
               }}
-              style={{ padding: '20px 0' }}
+              style={{ padding: '14px 0' }}
             >
               <div className="mb-4">
                 <label className="scanner-form-label">
@@ -548,7 +553,7 @@ export const GuardScannerConsole = ({
                 style={{
                   fontSize: '12px',
                   color: 'var(--text-light)',
-                  backgroundColor: '#F8FAFC',
+                  backgroundColor: 'var(--nahom-surface-muted)',
                   padding: '12px',
                   borderRadius: '8px',
                   border: '1px solid var(--border-light)',
@@ -591,7 +596,7 @@ export const GuardScannerConsole = ({
                   <h3 className="scanner-card-title text-center">Last Scan Details</h3>
                 </div>
 
-                <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+                <div style={{ textAlign: 'center', marginBottom: '14px' }}>
                   <img
                     src={
                       matchedPass.photo ||
@@ -608,40 +613,76 @@ export const GuardScannerConsole = ({
                 >
                   {isExpiredOrRevoked ? (
                     <>
-                      <i
+                      <Glyph
                         className="fa-solid fa-circle-xmark"
-                        style={{ fontSize: '32px', color: '#DC2626', marginBottom: '8px' }}
-                      ></i>
-                      <div style={{ fontWeight: '800', color: '#991B1B', fontSize: '15px' }}>
+                        style={{
+                          fontSize: '26px',
+                          color: 'var(--nahom-error)',
+                          marginBottom: '8px',
+                        }}
+                      />
+                      <div
+                        style={{ fontWeight: 700, color: 'var(--nahom-error)', fontSize: '15px' }}
+                      >
                         ACCESS DENIED
                       </div>
-                      <div style={{ fontSize: '11px', color: '#B91C1C', marginTop: '2px' }}>
+                      <div
+                        style={{ fontSize: '11px', color: 'var(--nahom-error)', marginTop: '2px' }}
+                      >
                         Pass Invalid or Expired. Access blocked at gate.
                       </div>
                     </>
                   ) : isInside ? (
                     <>
-                      <i
+                      <Glyph
                         className="fa-solid fa-person-walking-arrow-right"
-                        style={{ fontSize: '32px', color: '#2563EB', marginBottom: '8px' }}
-                      ></i>
-                      <div style={{ fontWeight: '800', color: '#1E40AF', fontSize: '15px' }}>
+                        style={{
+                          fontSize: '26px',
+                          color: 'var(--nahom-primary)',
+                          marginBottom: '8px',
+                        }}
+                      />
+                      <div
+                        style={{
+                          fontWeight: 700,
+                          color: 'var(--nahom-navy-ink)',
+                          fontSize: '15px',
+                        }}
+                      >
                         CURRENTLY INSIDE
                       </div>
-                      <div style={{ fontSize: '11px', color: '#1D4ED8', marginTop: '2px' }}>
+                      <div
+                        style={{
+                          fontSize: '11px',
+                          color: 'var(--nahom-navy-ink)',
+                          marginTop: '2px',
+                        }}
+                      >
                         Awaiting exit check-out.
                       </div>
                     </>
                   ) : (
                     <>
-                      <i
+                      <Glyph
                         className="fa-solid fa-circle-check"
-                        style={{ fontSize: '32px', color: '#059669', marginBottom: '8px' }}
-                      ></i>
-                      <div style={{ fontWeight: '800', color: '#065F46', fontSize: '15px' }}>
+                        style={{
+                          fontSize: '26px',
+                          color: 'var(--nahom-success)',
+                          marginBottom: '8px',
+                        }}
+                      />
+                      <div
+                        style={{ fontWeight: 700, color: 'var(--nahom-success)', fontSize: '15px' }}
+                      >
                         ACCESS APPROVED
                       </div>
-                      <div style={{ fontSize: '11px', color: '#047857', marginTop: '2px' }}>
+                      <div
+                        style={{
+                          fontSize: '11px',
+                          color: 'var(--nahom-success)',
+                          marginTop: '2px',
+                        }}
+                      >
                         Pass is active. Ready for Entry.
                       </div>
                     </>
@@ -705,7 +746,7 @@ export const GuardScannerConsole = ({
               </div>
 
               {/* Action Buttons */}
-              <div style={{ marginTop: '24px' }}>
+              <div style={{ marginTop: '16px' }}>
                 {showCheckIn && showCheckOut ? (
                   <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                     <CButton
@@ -719,10 +760,10 @@ export const GuardScannerConsole = ({
                         padding: '12px 0',
                       }}
                     >
-                      <i
+                      <Glyph
                         className="fa-solid fa-right-to-bracket"
                         style={{ marginRight: '6px' }}
-                      ></i>
+                      />
                       Check-In Guest
                     </CButton>
                     <CButton
@@ -736,7 +777,7 @@ export const GuardScannerConsole = ({
                         padding: '12px 0',
                       }}
                     >
-                      <i className="fa-solid fa-door-open" style={{ marginRight: '6px' }}></i>
+                      <Glyph className="fa-solid fa-door-open" style={{ marginRight: '6px' }} />
                       Check-Out Guest
                     </CButton>
                   </div>
@@ -747,7 +788,10 @@ export const GuardScannerConsole = ({
                     disabled={isLoading}
                     style={{ width: '100%', color: '#fff', fontWeight: '700', padding: '12px 0' }}
                   >
-                    <i className="fa-solid fa-right-to-bracket" style={{ marginRight: '8px' }}></i>
+                    <Glyph
+                      className="fa-solid fa-right-to-bracket"
+                      style={{ marginRight: '8px' }}
+                    />
                     {isLoading ? 'Processing check-in...' : 'Confirm Gate Check-In'}
                   </CButton>
                 ) : showCheckOut ? (
@@ -757,7 +801,7 @@ export const GuardScannerConsole = ({
                     disabled={isLoading}
                     style={{ width: '100%', color: '#fff', fontWeight: '700', padding: '12px 0' }}
                   >
-                    <i className="fa-solid fa-door-open" style={{ marginRight: '8px' }}></i>
+                    <Glyph className="fa-solid fa-door-open" style={{ marginRight: '8px' }} />
                     {isLoading ? 'Processing checkout...' : 'Confirm Gate Check-Out'}
                   </CButton>
                 ) : (
@@ -766,7 +810,7 @@ export const GuardScannerConsole = ({
                     disabled={true}
                     style={{ width: '100%', fontWeight: '700', padding: '12px 0', opacity: 0.6 }}
                   >
-                    <i className="fa-solid fa-ban" style={{ marginRight: '8px' }}></i>
+                    <Glyph className="fa-solid fa-ban" style={{ marginRight: '8px' }} />
                     Gate Access Blocked / Expired
                   </CButton>
                 )}
@@ -782,13 +826,13 @@ export const GuardScannerConsole = ({
                 flex: 1,
                 color: 'var(--text-light)',
                 textAlign: 'center',
-                padding: '24px',
+                padding: '16px',
               }}
             >
-              <i
+              <Glyph
                 className="fa-solid fa-file-invoice"
-                style={{ fontSize: '48px', color: '#E2E8F0', marginBottom: '16px' }}
-              ></i>
+                style={{ fontSize: '30px', color: 'var(--nahom-border)', marginBottom: '16px' }}
+              />
               <h4
                 style={{
                   fontSize: '15px',

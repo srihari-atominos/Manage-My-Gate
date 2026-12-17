@@ -128,7 +128,8 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
     // Determine residentType based on roleName
     let residentType = 'None'
     if (isStaff) {
-      residentType = selectedVillaId && !isCommunityStaffRole ? 'Household Staff' : 'Community Staff'
+      residentType =
+        selectedVillaId && !isCommunityStaffRole ? 'Household Staff' : 'Community Staff'
     } else if (isTenantRole && selectedRoleName) {
       const lowerName = selectedRoleName.toLowerCase()
       if (lowerName.includes('owner')) residentType = 'Owner'
@@ -267,7 +268,10 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
           </div>
 
           <div className="mb-3">
-            <CFormLabel htmlFor="invite-phone-input" style={{ fontSize: '0.85rem', fontWeight: 600 }}>
+            <CFormLabel
+              htmlFor="invite-phone-input"
+              style={{ fontSize: '0.85rem', fontWeight: 600 }}
+            >
               Phone Number <span className="text-danger">*</span>
             </CFormLabel>
             <CFormInput
@@ -312,7 +316,9 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
               {roles.map((role) => (
                 <option key={role.id} value={role.name}>
                   {role.name} (
-                  {getRoleScopeOption(role.roleScope)?.label || (role.isTenantRole ? 'Tenant/Unit' : 'Global')})
+                  {getRoleScopeOption(role.roleScope)?.label ||
+                    (role.isTenantRole ? 'Tenant/Unit' : 'Global')}
+                  )
                 </option>
               ))}
             </CFormSelect>
@@ -325,7 +331,10 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
               </div>
               <div className="row g-2">
                 <div className="col-md-6 mb-2">
-                  <CFormLabel htmlFor="staff-dept-select" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                  <CFormLabel
+                    htmlFor="staff-dept-select"
+                    style={{ fontSize: '0.8rem', fontWeight: 600 }}
+                  >
                     Department / Trade
                   </CFormLabel>
                   <CFormSelect
@@ -344,7 +353,10 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
                   </CFormSelect>
                 </div>
                 <div className="col-md-6 mb-2">
-                  <CFormLabel htmlFor="staff-type-select" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                  <CFormLabel
+                    htmlFor="staff-type-select"
+                    style={{ fontSize: '0.8rem', fontWeight: 600 }}
+                  >
                     Employment Type
                   </CFormLabel>
                   <CFormSelect
@@ -359,7 +371,10 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
                   </CFormSelect>
                 </div>
                 <div className="col-12 mb-1">
-                  <CFormLabel htmlFor="staff-designation-input" style={{ fontSize: '0.8rem', fontWeight: 600 }}>
+                  <CFormLabel
+                    htmlFor="staff-designation-input"
+                    style={{ fontSize: '0.8rem', fontWeight: 600 }}
+                  >
                     Designation / Title (e.g. Electrician, Private Maid, Driver)
                   </CFormLabel>
                   <CFormInput
@@ -381,10 +396,14 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
                 htmlFor="invite-villa-select"
                 style={{ fontSize: '0.85rem', fontWeight: 600 }}
               >
-                {isStaff ? 'Associated Villa / Unit (Optional for Community Staff)' : 'Select Villa / Unit'}{' '}
+                {isStaff
+                  ? 'Associated Villa / Unit (Optional for Community Staff)'
+                  : 'Select Villa / Unit'}{' '}
                 {!isStaff && <span className="text-danger">*</span>}
               </CFormLabel>
-              <div className={`dropdown w-100 ${!isStaff && roleTouched && !selectedVillaId ? 'is-invalid border border-danger rounded' : ''}`}>
+              <div
+                className={`dropdown w-100 ${!isStaff && roleTouched && !selectedVillaId ? 'is-invalid border border-danger rounded' : ''}`}
+              >
                 <button
                   className="btn btn-outline-secondary w-100 text-start d-flex justify-content-between align-items-center form-select-sm bg-white"
                   type="button"
@@ -405,9 +424,13 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
                         const v = villas.find((v) => v._id === selectedVillaId)
                         return v
                           ? `${v.unitNumber} ${v.blockOrBuilding ? `(${v.blockOrBuilding})` : ''}`
-                          : (isStaff ? '-- None (Community-wide Staff) --' : '-- Choose a Villa --')
+                          : isStaff
+                            ? '-- None (Community-wide Staff) --'
+                            : '-- Choose a Villa --'
                       })()
-                    : (isStaff ? '-- None (Community-wide Staff) --' : '-- Choose a Villa --')}
+                    : isStaff
+                      ? '-- None (Community-wide Staff) --'
+                      : '-- Choose a Villa --'}
                   <span className="caret"></span>
                 </button>
                 <ul
@@ -450,10 +473,12 @@ const InviteUserModal = ({ visible, onClose, onSendInvite }) => {
               </div>
               {isStaff ? (
                 <div className="text-muted mt-1" style={{ fontSize: '0.78rem' }}>
-                  Select a unit for dedicated household staff (e.g. Private Maid/Driver), or leave blank for community-wide facility staff.
+                  Select a unit for dedicated household staff (e.g. Private Maid/Driver), or leave
+                  blank for community-wide facility staff.
                 </div>
               ) : (
-                roleTouched && !selectedVillaId && (
+                roleTouched &&
+                !selectedVillaId && (
                   <div className="invalid-feedback d-block" style={{ fontSize: '0.875em' }}>
                     Please choose a villa or unit
                   </div>

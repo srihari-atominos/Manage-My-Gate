@@ -23,6 +23,7 @@ import ResidentBookingModal from '../components/residentCalendar/ResidentBooking
 import BookingApprovalModal from '../components/booking/BookingApprovalModal.jsx'
 import { formatCurrency } from '../utils/amenityUtils.js'
 import '../styles/_amenities.scss'
+import Glyph from '../../../components/common/Glyph'
 
 const ResidentCalendarView = () => {
   const navigate = useNavigate()
@@ -309,7 +310,7 @@ const ResidentCalendarView = () => {
         {/* Header */}
         <div
           style={{
-            marginBottom: '32px',
+            marginBottom: '20px',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -324,12 +325,12 @@ const ResidentCalendarView = () => {
             </p>
           </div>
           <button className="btn btn-primary" onClick={() => setResidentBookingModalVisible(true)}>
-            <i className="fa-solid fa-plus" style={{ marginRight: '8px' }}></i> Book Amenity
+            <Glyph className="fa-solid fa-plus" style={{ marginRight: '8px' }} /> Book Amenity
           </button>
         </div>
 
         {error && (
-          <div className="alert alert-danger" style={{ marginBottom: '24px' }}>
+          <div className="alert alert-danger" style={{ marginBottom: '16px' }}>
             {error}
           </div>
         )}
@@ -339,14 +340,18 @@ const ResidentCalendarView = () => {
           const pendingPaymentBookings = (rawEvents || []).filter((e) => {
             const isApprovedStatus = e.approvalStatus === 'APPROVED' || e.status === 'approved'
             const isUnpaid = e.paymentStatus !== 'paid' && e.paymentStatus !== 'PAID'
-            const notCompletedOrCancelled = !['completed', 'cancelled', 'rejected'].includes(e.status)
+            const notCompletedOrCancelled = !['completed', 'cancelled', 'rejected'].includes(
+              e.status,
+            )
             return isApprovedStatus && isUnpaid && notCompletedOrCancelled
           })
 
           if (pendingPaymentBookings.length === 0) return null
 
           const target = pendingPaymentBookings[0]
-          const due = Number(target.balanceAmount || target.price || target.pricingDetails?.totalAmount || 0)
+          const due = Number(
+            target.balanceAmount || target.price || target.pricingDetails?.totalAmount || 0,
+          )
 
           return (
             <div className="alert alert-warning border-warning border-opacity-25 d-flex flex-wrap align-items-center justify-content-between p-3 rounded-3 shadow-sm mb-4">
@@ -355,7 +360,7 @@ const ResidentCalendarView = () => {
                   className="rounded-circle bg-warning bg-opacity-25 text-dark p-2 d-flex align-items-center justify-content-center"
                   style={{ width: '42px', height: '42px', flexShrink: 0 }}
                 >
-                  <i className="fa-solid fa-bell fs-5 text-warning"></i>
+                  <Glyph className="fa-solid fa-bell fs-5 text-warning" />
                 </div>
                 <div>
                   <strong className="d-block text-dark">
@@ -363,7 +368,8 @@ const ResidentCalendarView = () => {
                   </strong>
                   <span className="small text-muted">
                     Your booking for <strong>{target.amenityName || target.title}</strong> on{' '}
-                    <strong>{target.date}</strong> was approved by the administrator. Pay now to instantly activate your gate pass.
+                    <strong>{target.date}</strong> was approved by the administrator. Pay now to
+                    instantly activate your gate pass.
                   </span>
                 </div>
               </div>
@@ -371,7 +377,7 @@ const ResidentCalendarView = () => {
                 className="btn btn-success fw-bold text-white px-4 py-2 mt-2 mt-md-0 shadow-sm"
                 onClick={() => handlePayNowClick(target)}
               >
-                <i className="fa-solid fa-credit-card me-2"></i>
+                <Glyph className="fa-solid fa-credit-card me-2" />
                 Pay Now ({formatCurrency(due)})
               </button>
             </div>
@@ -382,7 +388,7 @@ const ResidentCalendarView = () => {
         <div
           style={{
             display: 'flex',
-            gap: '32px',
+            gap: '20px',
             flexDirection: 'row',
             flexWrap: 'wrap',
             justifyContent: 'center',
@@ -401,7 +407,7 @@ const ResidentCalendarView = () => {
             />
 
             {loading ? (
-              <div style={{ padding: '20px' }}>
+              <div style={{ padding: '14px' }}>
                 <CPlaceholder component="div" animation="glow">
                   <CPlaceholder style={{ height: '40px', width: '100%', marginBottom: '16px' }} />
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

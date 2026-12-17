@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { usePlatformBilling } from '../../hooks/usePlatformBilling.js'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const ProvisioningJobsView = () => {
   const { jobs = [], fetchAllData } = usePlatformBilling()
@@ -61,7 +62,7 @@ const ProvisioningJobsView = () => {
             })}
             {jobs.length === 0 && (
               <tr>
-                <td colSpan="5" style={{ textAlign: 'center', padding: '20px' }}>
+                <td colSpan="5" style={{ textAlign: 'center', padding: '14px' }}>
                   No jobs found.
                 </td>
               </tr>
@@ -76,9 +77,7 @@ const ProvisioningJobsView = () => {
           <div className="modal">
             <div className="modal-head">
               <h2>Provisioning Checkpoints — {selectedJob.workflowNumber || selectedJob._id}</h2>
-              <button className="close-btn" onClick={() => setSelectedJob(null)}>
-
-              </button>
+              <CloseButton onClick={() => setSelectedJob(null)} />
             </div>
             <div className="modal-body">
               <div>
@@ -98,8 +97,8 @@ const ProvisioningJobsView = () => {
                   marginTop: '14px',
                   fontWeight: '700',
                   fontSize: '12px',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.5px',
+                  textTransform: 'none',
+                  letterSpacing: 0,
                   color: 'var(--text-muted)',
                 }}
               >

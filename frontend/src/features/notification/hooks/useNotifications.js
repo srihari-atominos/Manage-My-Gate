@@ -4,7 +4,10 @@ import {
   markAsRead,
   markAllAsRead,
   deleteNotification,
+  deleteNotifications,
 } from '../store/notificationSlice.js'
+
+const PAGE_SIZE = 20
 
 /**
  * Custom hook acting as the Controller/Bridge for the notification feature.
@@ -19,27 +22,30 @@ export const useNotifications = () => {
   const pagination = useSelector((state) => state.notifications.pagination)
   const error = useSelector((state) => state.notifications.error)
 
-  // Derive hasMore from the current pagination state
-  const hasMore = pagination.currentPage < pagination.totalPages
+  const deleting = useSelector((state) => state.notifications.deleting)
+  const exhausted = useSelector((state) => state.notifications.exhausted)
+
+  // Counted from what is loaded, because deletes shift the server's pages
+  const hasMore = !exhausted && notifications.length < pagination.totalRecords
 
   /**
    * Fetches the initial or specific page of notifications.
    * @param {number} page
    * @param {number} limit
    */
-  const fetchNotifications = (page = 1, limit = 10) => {
+  const fetchNotifications = (page = 1, limit = PAGE_SIZE) => {
     return dispatch(getNotifications({ page, limit }))
   }
 
   /**
    * Fetches the next page of notifications if available.
-   * @param {number} limit
    */
-  const fetchNextPage = (limit = 10) => {
+  const fetchNextPage = () => {
     if (status === 'loading' || !hasMore) {
       return
     }
-    return dispatch(getNotifications({ page: pagination.currentPage + 1, limit }))
+    const page = Math.floor(notifications.length / PAGE_SIZE) + 1
+    return dispatch(getNotifications({ page, limit: PAGE_SIZE }))
   }
 
   /**
@@ -65,18 +71,28 @@ export const useNotifications = () => {
     return dispatch(deleteNotification(id))
   }
 
+  /**
+   * Deletes the given notifications, or all of them when called without ids.
+   * @param {string[]} [ids]
+   */
+  const handleDeleteMany = (ids) => {
+    return dispatch(deleteNotifications({ ids })).unwrap()
+  }
+
   return {
     notifications,
     unreadCount,
     status,
     hasMore,
     pagination,
+    deleting,
     error,
     fetchNotifications,
     fetchNextPage,
     handleMarkAsRead,
     handleMarkAllAsRead,
     handleDelete,
+    handleDeleteMany,
   }
 }
 

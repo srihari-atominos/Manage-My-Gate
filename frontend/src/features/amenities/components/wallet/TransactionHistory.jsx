@@ -10,6 +10,7 @@ import {
   CTableDataCell,
   CBadge,
 } from '@coreui/react'
+import Glyph from '../../../../components/common/Glyph'
 
 const TransactionHistory = memo(({ transactions = [], loading }) => {
   const [currentPage, setCurrentPage] = useState(1)
@@ -19,7 +20,7 @@ const TransactionHistory = memo(({ transactions = [], loading }) => {
     return (
       <CCard className="border-0 shadow-sm mb-4">
         <CCardBody className="text-center p-5 text-muted">
-          <i className="fa-solid fa-receipt fs-2 mb-3 opacity-50"></i>
+          <Glyph className="fa-solid fa-receipt fs-2 mb-3 opacity-50" />
           <p className="mb-0">No transaction history available.</p>
         </CCardBody>
       </CCard>
@@ -130,7 +131,7 @@ const TransactionHistory = memo(({ transactions = [], loading }) => {
             >
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <span className="small text-muted">
-                  <i className="fa-regular fa-calendar me-1"></i>
+                  <Glyph className="fa-regular fa-calendar me-1" />
                   {new Date(txn.createdAt).toLocaleDateString('en-IN', {
                     day: 'numeric',
                     month: 'short',
@@ -167,9 +168,7 @@ const TransactionHistory = memo(({ transactions = [], loading }) => {
                   ID: {txn.transactionId ? `${txn.transactionId.substring(0, 14)}...` : '-'}
                 </span>
                 {txn.bookingId && (
-                  <span className="badge bg-light text-dark border">
-                    BKG: {txn.bookingId}
-                  </span>
+                  <span className="badge bg-light text-dark border">BKG: {txn.bookingId}</span>
                 )}
               </div>
             </div>
@@ -188,14 +187,14 @@ const TransactionHistory = memo(({ transactions = [], loading }) => {
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => p - 1)}
             >
-              <i className="fa-solid fa-chevron-left"></i> Prev
+              <Glyph className="fa-solid fa-chevron-left" /> Prev
             </button>
             <button
               className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => p + 1)}
             >
-              Next <i className="fa-solid fa-chevron-right"></i>
+              Next <Glyph className="fa-solid fa-chevron-right" />
             </button>
           </div>
         </div>

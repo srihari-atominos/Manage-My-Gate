@@ -1,6 +1,6 @@
 import React, { memo } from 'react'
 import PropTypes from 'prop-types'
-import CIcon from '@coreui/icons-react'
+import CIcon from '../../../components/common/CIcon'
 import {
   cilPencil,
   cilTrash,
@@ -8,7 +8,7 @@ import {
   cilCalculator,
   cilDescription,
   cilFolderOpen,
-} from '@coreui/icons'
+} from '../../../components/common/coreIcons'
 
 /**
  * AssessmentList

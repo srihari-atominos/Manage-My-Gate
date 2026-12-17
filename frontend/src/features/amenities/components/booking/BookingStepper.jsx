@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const BookingStepper = memo(({ currentStep }) => {
   const steps = [
@@ -24,7 +25,7 @@ const BookingStepper = memo(({ currentStep }) => {
         className="position-absolute w-100"
         style={{
           height: '2px',
-          backgroundColor: '#e2e8f0',
+          backgroundColor: 'var(--nahom-gray-200)',
           zIndex: 0,
           top: '50%',
           transform: 'translateY(-50%)',
@@ -34,7 +35,7 @@ const BookingStepper = memo(({ currentStep }) => {
         className="position-absolute"
         style={{
           height: '2px',
-          backgroundColor: '#321fdb',
+          backgroundColor: 'var(--nahom-primary)',
           zIndex: 0,
           top: '50%',
           transform: 'translateY(-50%)',
@@ -58,15 +59,16 @@ const BookingStepper = memo(({ currentStep }) => {
               style={{
                 width: '40px',
                 height: '40px',
-                backgroundColor: isActive || isCompleted ? '#321fdb' : '#fff',
-                color: isActive || isCompleted ? '#fff' : '#768192',
-                border: `2px solid ${isActive || isCompleted ? '#321fdb' : '#dee2e6'}`,
+                backgroundColor:
+                  isActive || isCompleted ? 'var(--nahom-primary)' : 'var(--nahom-surface)',
+                color: isActive || isCompleted ? '#fff' : 'var(--nahom-text-muted)',
+                border: `2px solid ${isActive || isCompleted ? 'var(--nahom-primary)' : 'var(--nahom-border)'}`,
                 transition:
-                  'color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease, width 0.3s ease, height 0.3s ease, max-height 0.3s ease',
+                  'color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease',
               }}
               aria-current={isActive ? 'step' : undefined}
             >
-              {isCompleted ? <i className="fa-solid fa-check"></i> : index + 1}
+              {isCompleted ? <Glyph className="fa-solid fa-check" /> : index + 1}
             </div>
             <span className={`small fw-semibold ${isActive ? 'text-primary' : 'text-muted'}`}>
               {step.label}

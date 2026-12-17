@@ -109,7 +109,7 @@ export const useAmenityPayment = () => {
             contact: user?.phone || user?.contact || '',
           },
           theme: {
-            color: '#3C4B64',
+            color: '#D66B32',
           },
           modal: {
             ondismiss: function () {

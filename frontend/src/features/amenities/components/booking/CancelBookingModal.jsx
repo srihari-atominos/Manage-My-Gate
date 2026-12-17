@@ -10,6 +10,7 @@ import {
   CFormTextarea,
   CAlert,
 } from '@coreui/react'
+import Glyph from '../../../../components/common/Glyph'
 
 const CancelBookingModal = ({ visible, onClose, onConfirm, booking, isSubmitting }) => {
   const [reason, setReason] = useState('')
@@ -119,47 +120,77 @@ const CancelBookingModal = ({ visible, onClose, onConfirm, booking, isSubmitting
             <div
               className="p-3 rounded border"
               style={{
-                backgroundColor: refundCalculation.percentage === 0 ? '#fff3cd' : '#d1e7dd',
-                borderColor: refundCalculation.percentage === 0 ? '#ffecb5' : '#badbcc',
+                backgroundColor:
+                  refundCalculation.percentage === 0
+                    ? 'var(--nahom-warning-light)'
+                    : 'var(--nahom-success-light)',
+                borderColor:
+                  refundCalculation.percentage === 0
+                    ? 'var(--nahom-warning-line)'
+                    : 'var(--nahom-success-line)',
               }}
             >
               <div className="d-flex justify-content-between mb-1">
-                <span style={{ color: refundCalculation.percentage === 0 ? '#664d03' : '#0f5132' }}>
+                <span
+                  style={{
+                    color:
+                      refundCalculation.percentage === 0
+                        ? 'var(--nahom-warning)'
+                        : 'var(--nahom-success)',
+                  }}
+                >
                   Refund Percentage:
                 </span>
                 <span
                   className="fw-bold"
-                  style={{ color: refundCalculation.percentage === 0 ? '#664d03' : '#0f5132' }}
+                  style={{
+                    color:
+                      refundCalculation.percentage === 0
+                        ? 'var(--nahom-warning)'
+                        : 'var(--nahom-success)',
+                  }}
                 >
                   {refundCalculation.percentage}%
                 </span>
               </div>
               <div className="d-flex justify-content-between">
-                <span style={{ color: refundCalculation.percentage === 0 ? '#664d03' : '#0f5132' }}>
+                <span
+                  style={{
+                    color:
+                      refundCalculation.percentage === 0
+                        ? 'var(--nahom-warning)'
+                        : 'var(--nahom-success)',
+                  }}
+                >
                   Estimated Refund:
                 </span>
                 <span
                   className="fw-bold"
-                  style={{ color: refundCalculation.percentage === 0 ? '#664d03' : '#0f5132' }}
+                  style={{
+                    color:
+                      refundCalculation.percentage === 0
+                        ? 'var(--nahom-warning)'
+                        : 'var(--nahom-success)',
+                  }}
                 >
                   ₹{refundCalculation.amount.toFixed(2)}
                 </span>
               </div>
               {refundCalculation.percentage === 0 && (
                 <div className="mt-2 small text-danger fw-medium">
-                  <i className="fa-solid fa-triangle-exclamation me-1"></i>
+                  <Glyph className="fa-solid fa-triangle-exclamation me-1" />
                   Cancellation is outside the configured refund window. No refund will be issued.
                 </div>
               )}
             </div>
             <div className="text-muted small mt-1 text-center">
-              <i className="fa-solid fa-info-circle me-1"></i> Final refund amount will be
+              <Glyph className="fa-solid fa-info-circle me-1" /> Final refund amount will be
               calculated by the system.
             </div>
           </div>
         ) : (
           <CAlert color="info" className="mb-4 d-flex align-items-start">
-            <i className="fa-solid fa-circle-info me-2 mt-1"></i>
+            <Glyph className="fa-solid fa-circle-info me-2 mt-1" />
             <div>
               Refunds are subject to the amenity's cancellation policy. The final refund amount will
               be calculated upon confirmation.

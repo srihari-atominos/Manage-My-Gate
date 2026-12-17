@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchV2Impacts } from '../../store/amenitySlice.js'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const MaintenanceDetailModal = ({ visible, onClose, block, onResolveImpacts, onExtend }) => {
   const dispatch = useDispatch()
@@ -26,21 +28,19 @@ const MaintenanceDetailModal = ({ visible, onClose, block, onResolveImpacts, onE
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span
               style={{
-                color: isEmergency ? '#ef4444' : 'var(--primary)',
+                color: isEmergency ? 'var(--nahom-error)' : 'var(--primary)',
                 fontSize: '20px',
               }}
             >
-              <i
+              <Glyph
                 className={isEmergency ? 'fa-solid fa-bolt' : 'fa-solid fa-screwdriver-wrench'}
-              ></i>
+              />
             </span>
             <h4 style={{ margin: 0 }} className="fs-4">
               {block.title}
             </h4>
           </div>
-          <button type="button" className="modal-close" onClick={onClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <div className="modal-body" style={{ maxHeight: '75vh', overflowY: 'auto' }}>
@@ -121,7 +121,7 @@ const MaintenanceDetailModal = ({ visible, onClose, block, onResolveImpacts, onE
                     if (onResolveImpacts) onResolveImpacts(block, activeImpacts)
                   }}
                 >
-                  <i className="fa-solid fa-triangle-exclamation me-1"></i> Resolve{' '}
+                  <Glyph className="fa-solid fa-triangle-exclamation me-1" /> Resolve{' '}
                   {unresolvedImpacts.length} Pending
                 </button>
               )}
@@ -174,7 +174,7 @@ const MaintenanceDetailModal = ({ visible, onClose, block, onResolveImpacts, onE
                 if (onExtend) onExtend(block)
               }}
             >
-              <i className="fa-solid fa-clock-rotate-left me-1"></i> Extend Window
+              <Glyph className="fa-solid fa-clock-rotate-left me-1" /> Extend Window
             </button>
           )}
           <button type="button" className="btn btn-secondary" onClick={onClose}>

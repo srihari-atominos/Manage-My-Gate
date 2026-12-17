@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { CRow, CCol } from '@coreui/react'
 import { useNoticeBoard } from '../hooks/useNoticeBoard.js'
 import NoticeBoardTopNav from '../components/NoticeBoardTopNav.jsx'
@@ -93,7 +94,12 @@ export const NoticeBoardActiveView = () => {
   }
 
   return (
-    <div className="notice-board-theme pt-1">
+    <motion.div
+      className="notice-board-theme pt-1"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="view-container">
         <NoticeBoardTopNav />
 
@@ -149,7 +155,7 @@ export const NoticeBoardActiveView = () => {
           onClose={() => setDetailsModalVisible(false)}
         />
       </div>
-    </div>
+    </motion.div>
   )
 }
 

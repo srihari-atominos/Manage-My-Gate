@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import CloseButton from '../../../components/common/CloseButton'
 
 // Utility to generate slug
 const generateSlug = (text) =>
@@ -83,9 +84,7 @@ const PricingFormModal = ({ isOpen, onClose, initialData, onSubmit }) => {
       <div className="modal" role="dialog" aria-labelledby="planModalTitle">
         <div className="modal-head">
           <h2 id="planModalTitle">{initialData ? 'Edit Pricing Plan' : 'Create Pricing Plan'}</h2>
-          <button type="button" className="btn small" onClick={onClose} disabled={submitting}>
-
-          </button>
+          <CloseButton onClick={onClose} disabled={submitting} />
         </div>
 
         <form onSubmit={handleFormSubmit}>

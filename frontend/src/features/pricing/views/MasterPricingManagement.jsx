@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Plus } from 'lucide-react'
 import PricingFormModal from '../components/PricingFormModal'
 import { useMasterPricing } from '../hooks/useMasterPricing'
 import Badge from '../../../components/common/Badge'
@@ -35,23 +36,28 @@ const MasterPricingManagement = () => {
     <section
       id="page-pricing"
       className="page"
-      style={{ padding: '30px', backgroundColor: '#F8FAFC', minHeight: '100vh' }}
+      style={{ padding: '20px', backgroundColor: 'var(--nahom-surface-muted)', minHeight: '100vh' }}
     >
       <div
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'flex-start',
-          marginBottom: '40px',
+          marginBottom: '24px',
         }}
       >
         <div>
           <h1
-            style={{ fontSize: '28px', fontWeight: '800', margin: '0 0 8px 0', color: '#0F172A' }}
+            style={{
+              fontSize: '22px',
+              fontWeight: 700,
+              margin: '0 0 8px 0',
+              color: 'var(--nahom-text)',
+            }}
           >
             Master Pricing Catalog
           </h1>
-          <div style={{ fontSize: '15px', color: '#64748B' }}>
+          <div style={{ fontSize: '15px', color: 'var(--nahom-text-muted)' }}>
             Global pricing tiers, default free trial durations, and add-ons.
           </div>
         </div>
@@ -59,20 +65,21 @@ const MasterPricingManagement = () => {
           className="btn primary"
           style={{
             borderRadius: '50px',
-            padding: '10px 24px',
+            padding: '10px 16px',
             fontWeight: '600',
             fontSize: '14px',
-            backgroundColor: '#007BFF',
+            backgroundColor: 'var(--nahom-primary)',
             color: '#fff',
             border: 'none',
             cursor: 'pointer',
-            boxShadow: '0 4px 6px -1px rgba(0, 123, 255, 0.2)',
+            boxShadow: '0 4px 6px -1px rgba(214, 107, 50, 0.2)',
           }}
           onClick={() => {
             openModal(activeTab === 'FEATURES' ? { type: 'UNIT_ADDON' } : null)
           }}
         >
-          {activeTab === 'FEATURES' ? '+ Create Add-on' : '+ Create Tier'}
+          <Plus size={15} aria-hidden="true" />{' '}
+          {activeTab === 'FEATURES' ? 'Create Add-on' : 'Create Tier'}
         </button>
       </div>
 
@@ -81,9 +88,9 @@ const MasterPricingManagement = () => {
       <div
         style={{
           display: 'flex',
-          gap: '30px',
-          borderBottom: '2px solid #E2E8F0',
-          marginBottom: '30px',
+          gap: '20px',
+          borderBottom: '2px solid var(--nahom-border)',
+          marginBottom: '20px',
         }}
       >
         <button
@@ -96,7 +103,7 @@ const MasterPricingManagement = () => {
             borderBottom:
               activeTab === 'BASE_PLANS' ? '2px solid #007BFF' : '2px solid transparent',
             fontWeight: activeTab === 'BASE_PLANS' ? '700' : '500',
-            color: activeTab === 'BASE_PLANS' ? '#007BFF' : '#64748B',
+            color: activeTab === 'BASE_PLANS' ? 'var(--nahom-primary)' : 'var(--nahom-text-muted)',
             marginBottom: '-2px',
             fontSize: '15px',
           }}
@@ -110,9 +117,10 @@ const MasterPricingManagement = () => {
             border: 'none',
             background: 'transparent',
             cursor: 'pointer',
-            borderBottom: activeTab === 'FEATURES' ? '2px solid #007BFF' : '2px solid transparent',
+            borderBottom:
+              activeTab === 'FEATURES' ? '2px solid var(--nahom-primary)' : '2px solid transparent',
             fontWeight: activeTab === 'FEATURES' ? '700' : '500',
-            color: activeTab === 'FEATURES' ? '#007BFF' : '#64748B',
+            color: activeTab === 'FEATURES' ? 'var(--nahom-primary)' : 'var(--nahom-text-muted)',
             marginBottom: '-2px',
             fontSize: '15px',
           }}
@@ -124,8 +132,8 @@ const MasterPricingManagement = () => {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(450px, 1fr))',
-          gap: '24px',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 450px), 1fr))',
+          gap: '16px',
         }}
       >
         {loading ? (
@@ -137,8 +145,8 @@ const MasterPricingManagement = () => {
             <div
               key={item._id}
               style={{
-                backgroundColor: '#fff',
-                border: '1px solid #E2E8F0',
+                backgroundColor: 'var(--nahom-surface)',
+                border: '1px solid var(--nahom-border)',
                 borderRadius: '16px',
                 overflow: 'hidden',
                 boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
@@ -146,18 +154,31 @@ const MasterPricingManagement = () => {
             >
               <div
                 style={{
-                  padding: '24px',
-                  borderBottom: '1px solid #F1F5F9',
+                  padding: '16px',
+                  borderBottom: '1px solid var(--nahom-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0F172A', margin: 0 }}>
+                  <h2
+                    style={{
+                      fontSize: '20px',
+                      fontWeight: 700,
+                      color: 'var(--nahom-text)',
+                      margin: 0,
+                    }}
+                  >
                     {item.name || 'Unnamed Tier'}
                   </h2>
-                  <div style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>
+                  <div
+                    style={{
+                      fontSize: '12px',
+                      color: 'var(--nahom-text-muted)',
+                      fontWeight: '600',
+                    }}
+                  >
                     {item.planCode ? `Code: ${item.planCode}` : ''}
                   </div>
                 </div>
@@ -168,8 +189,8 @@ const MasterPricingManagement = () => {
                       padding: '6px 10px',
                       fontSize: '11px',
                       borderRadius: '6px',
-                      backgroundColor: '#F1F5F9',
-                      color: '#475569',
+                      backgroundColor: 'var(--nahom-surface-muted)',
+                      color: 'var(--nahom-text-muted)',
                     }}
                   >
                     {item.type ? item.type.replace('_', ' ') : 'BASE PLAN'}
@@ -180,8 +201,8 @@ const MasterPricingManagement = () => {
                       padding: '6px 10px',
                       fontSize: '11px',
                       borderRadius: '6px',
-                      backgroundColor: '#F1F5F9',
-                      color: '#475569',
+                      backgroundColor: 'var(--nahom-surface-muted)',
+                      color: 'var(--nahom-text-muted)',
                     }}
                   >
                     {item.pricingModel || 'FLAT'}
@@ -191,10 +212,14 @@ const MasterPricingManagement = () => {
                       fontWeight: '700',
                       padding: '6px 14px',
                       fontSize: '12px',
-                      textTransform: 'uppercase',
+                      textTransform: 'none',
                       borderRadius: '50px',
-                      backgroundColor: item.status === 'ACTIVE' ? '#D1FAE5' : '#FEE2E2',
-                      color: item.status === 'ACTIVE' ? '#065F46' : '#991B1B',
+                      backgroundColor:
+                        item.status === 'ACTIVE'
+                          ? 'var(--nahom-success-light)'
+                          : 'var(--nahom-error-light)',
+                      color:
+                        item.status === 'ACTIVE' ? 'var(--nahom-success)' : 'var(--nahom-error)',
                     }}
                   >
                     {item.status || 'UNKNOWN'}
@@ -202,17 +227,23 @@ const MasterPricingManagement = () => {
                 </div>
               </div>
 
-              <div style={{ padding: '24px' }}>
+              <div style={{ padding: '16px' }}>
                 <div
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '1fr 1fr',
-                    gap: '24px',
-                    marginBottom: '24px',
+                    gap: '16px',
+                    marginBottom: '16px',
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: '13px', color: '#64748B', marginBottom: '6px' }}>
+                    <div
+                      style={{
+                        fontSize: '13px',
+                        color: 'var(--nahom-text-muted)',
+                        marginBottom: '6px',
+                      }}
+                    >
                       Base Price
                     </div>
                     <div
@@ -223,14 +254,22 @@ const MasterPricingManagement = () => {
                         marginBottom: '16px',
                       }}
                     >
-                      <span style={{ fontSize: '24px', fontWeight: '800', color: '#0F172A' }}>
+                      <span
+                        style={{ fontSize: '20px', fontWeight: 700, color: 'var(--nahom-text)' }}
+                      >
                         {new Intl.NumberFormat('en-IN', {
                           style: 'currency',
                           currency: 'INR',
                           maximumFractionDigits: 0,
                         }).format(item.basePrice || 0)}
                       </span>
-                      <span style={{ color: '#64748B', fontSize: '14px', fontWeight: '500' }}>
+                      <span
+                        style={{
+                          color: 'var(--nahom-text-muted)',
+                          fontSize: '14px',
+                          fontWeight: '500',
+                        }}
+                      >
                         / {item.billingInterval === 'ANNUAL' ? 'year' : 'month'}
                       </span>
                     </div>
@@ -238,16 +277,18 @@ const MasterPricingManagement = () => {
                       <span
                         style={{
                           display: 'block',
-                          color: '#64748B',
+                          color: 'var(--nahom-text-muted)',
                           fontSize: '12px',
                           fontWeight: '600',
-                          textTransform: 'uppercase',
+                          textTransform: 'none',
                           marginBottom: '4px',
                         }}
                       >
                         Per Unit Rate
                       </span>
-                      <span style={{ color: '#0F172A', fontWeight: '600', fontSize: '15px' }}>
+                      <span
+                        style={{ color: 'var(--nahom-text)', fontWeight: '600', fontSize: '15px' }}
+                      >
                         {item.unitPrice > 0
                           ? new Intl.NumberFormat('en-IN', {
                               style: 'currency',
@@ -261,16 +302,18 @@ const MasterPricingManagement = () => {
                       <span
                         style={{
                           display: 'block',
-                          color: '#64748B',
+                          color: 'var(--nahom-text-muted)',
                           fontSize: '12px',
                           fontWeight: '600',
-                          textTransform: 'uppercase',
+                          textTransform: 'none',
                           marginBottom: '4px',
                         }}
                       >
                         Setup Fee
                       </span>
-                      <span style={{ color: '#0F172A', fontWeight: '600', fontSize: '15px' }}>
+                      <span
+                        style={{ color: 'var(--nahom-text)', fontWeight: '600', fontSize: '15px' }}
+                      >
                         {item.setupFee > 0
                           ? new Intl.NumberFormat('en-IN', {
                               style: 'currency',
@@ -282,17 +325,31 @@ const MasterPricingManagement = () => {
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '13px', color: '#64748B', marginBottom: '6px' }}>
+                    <div
+                      style={{
+                        fontSize: '13px',
+                        color: 'var(--nahom-text-muted)',
+                        marginBottom: '6px',
+                      }}
+                    >
                       Max Agent Discount
                     </div>
-                    <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A' }}>
+                    <div
+                      style={{ fontSize: '16px', fontWeight: '700', color: 'var(--nahom-text)' }}
+                    >
                       {item.maxAgentDiscountPercent || 0}%
                     </div>
                   </div>
                 </div>
 
-                <div style={{ marginBottom: '30px' }}>
-                  <div style={{ fontSize: '13px', color: '#64748B', marginBottom: '10px' }}>
+                <div style={{ marginBottom: '20px' }}>
+                  <div
+                    style={{
+                      fontSize: '13px',
+                      color: 'var(--nahom-text-muted)',
+                      marginBottom: '10px',
+                    }}
+                  >
                     Free Trial Duration
                   </div>
                   {item.freeTrialDuration > 0 ? (
@@ -300,8 +357,8 @@ const MasterPricingManagement = () => {
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        backgroundColor: '#EFF6FF',
-                        color: '#2563EB',
+                        backgroundColor: 'var(--nahom-primary-tint)',
+                        color: 'var(--nahom-primary)',
                         padding: '8px 16px',
                         borderRadius: '50px',
                         fontSize: '14px',
@@ -312,15 +369,27 @@ const MasterPricingManagement = () => {
                       {item.freeTrialDuration} Days Free Trial
                     </div>
                   ) : (
-                    <div style={{ fontSize: '14px', fontWeight: '600', color: '#64748B' }}>
+                    <div
+                      style={{
+                        fontSize: '14px',
+                        fontWeight: '600',
+                        color: 'var(--nahom-text-muted)',
+                      }}
+                    >
                       No Free Trial
                     </div>
                   )}
                 </div>
 
                 {item.features && item.features.length > 0 && (
-                  <div style={{ marginBottom: '30px' }}>
-                    <div style={{ fontSize: '13px', color: '#64748B', marginBottom: '10px' }}>
+                  <div style={{ marginBottom: '20px' }}>
+                    <div
+                      style={{
+                        fontSize: '13px',
+                        color: 'var(--nahom-text-muted)',
+                        marginBottom: '10px',
+                      }}
+                    >
                       Included Features
                     </div>
                     <ul style={{ padding: 0, margin: 0, listStyle: 'none' }}>
@@ -329,17 +398,19 @@ const MasterPricingManagement = () => {
                           key={index}
                           style={{
                             fontSize: '14px',
-                            color: '#334155',
+                            color: 'var(--nahom-text)',
                             marginBottom: '8px',
                             display: 'flex',
                             alignItems: 'center',
                           }}
                         >
                           <span
-                            style={{ color: '#10B981', marginRight: '10px', fontWeight: 'bold' }}
-                          >
-
-                          </span>{' '}
+                            style={{
+                              color: 'var(--nahom-success)',
+                              marginRight: '10px',
+                              fontWeight: 'bold',
+                            }}
+                          ></span>{' '}
                           {feature}
                         </li>
                       ))}
@@ -351,11 +422,11 @@ const MasterPricingManagement = () => {
                   <button
                     style={{
                       fontWeight: '600',
-                      color: '#0F172A',
-                      border: '1px solid #E2E8F0',
-                      backgroundColor: '#fff',
+                      color: 'var(--nahom-text)',
+                      border: '1px solid var(--nahom-border)',
+                      backgroundColor: 'var(--nahom-surface)',
                       borderRadius: '8px',
-                      padding: '10px 20px',
+                      padding: '10px 14px',
                       cursor: 'pointer',
                       fontSize: '14px',
                     }}
@@ -368,11 +439,11 @@ const MasterPricingManagement = () => {
                   <button
                     style={{
                       fontWeight: '600',
-                      color: '#EF4444',
-                      border: '1px solid #FEE2E2',
-                      backgroundColor: '#FEF2F2',
+                      color: 'var(--nahom-error)',
+                      border: '1px solid var(--nahom-error-line)',
+                      backgroundColor: 'var(--nahom-error-light)',
                       borderRadius: '8px',
-                      padding: '10px 20px',
+                      padding: '10px 14px',
                       cursor: 'pointer',
                       fontSize: '14px',
                     }}
@@ -385,9 +456,9 @@ const MasterPricingManagement = () => {
                       fontWeight: '600',
                       color: '#fff',
                       border: 'none',
-                      backgroundColor: '#EF4444',
+                      backgroundColor: 'var(--nahom-error)',
                       borderRadius: '8px',
-                      padding: '10px 20px',
+                      padding: '10px 14px',
                       cursor: 'pointer',
                       fontSize: '14px',
                     }}

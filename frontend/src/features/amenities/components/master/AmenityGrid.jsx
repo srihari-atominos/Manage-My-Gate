@@ -1,5 +1,6 @@
 import React from 'react'
 import { memo } from 'react'
+import Glyph from '../../../../components/common/Glyph'
 
 const AmenityGrid = memo(
   ({
@@ -14,7 +15,7 @@ const AmenityGrid = memo(
   }) => {
     if (!amenities || amenities.length === 0) {
       return (
-        <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
+        <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
           No amenities match your criteria.
         </div>
       )
@@ -24,7 +25,7 @@ const AmenityGrid = memo(
       <div
         className="dashboard-grid"
         id="amenity-master-grid"
-        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}
+        style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))' }}
       >
         {amenities.map((item) => {
           const imageUrl =
@@ -73,7 +74,7 @@ const AmenityGrid = memo(
                   flexShrink: 0,
                 }}
               ></div>
-              <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+              <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                 <div
                   style={{
                     display: 'flex',
@@ -113,24 +114,24 @@ const AmenityGrid = memo(
                   className="fw-medium small"
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i
+                    <Glyph
                       className="fa-solid fa-location-dot"
                       style={{ color: 'var(--primary)', width: '14px', textAlign: 'center' }}
-                    ></i>
+                    />
                     <span>{item.location || 'No location specified'}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i
+                    <Glyph
                       className="fa-solid fa-users"
                       style={{ color: 'var(--primary)', width: '14px', textAlign: 'center' }}
-                    ></i>
+                    />
                     <span>Capacity: {item.capacity ?? item.maxCapacity ?? 'N/A'}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <i
+                    <Glyph
                       className="fa-solid fa-indian-rupee-sign"
                       style={{ color: 'var(--primary)', width: '14px', textAlign: 'center' }}
-                    ></i>
+                    />
                     <span>
                       ₹{rate.toLocaleString()}
                       {pricingLabel}
@@ -148,7 +149,7 @@ const AmenityGrid = memo(
                     }}
                     disabled={!canUpdate}
                   >
-                    <i className="small fa-solid fa-pen-to-square"></i> Edit
+                    <Glyph className="small fa-solid fa-pen-to-square" /> Edit
                   </button>
                   <button
                     className="small btn btn-outline"
@@ -159,9 +160,9 @@ const AmenityGrid = memo(
                     }}
                     disabled={!(canDelete ?? canManage)}
                   >
-                    <i
+                    <Glyph
                       className={`small fa-solid ${item.status === 'active' ? 'fa-ban' : 'fa-check'}`}
-                    ></i>{' '}
+                    />{' '}
                     {item.status === 'active' ? 'Deactivate' : 'Activate'}
                   </button>
                   <button
@@ -178,7 +179,7 @@ const AmenityGrid = memo(
                     }}
                     disabled={!(canDelete ?? canManage)}
                   >
-                    <i className="small fa-solid fa-trash"></i> Delete
+                    <Glyph className="small fa-solid fa-trash" /> Delete
                   </button>
                 </div>
               </div>

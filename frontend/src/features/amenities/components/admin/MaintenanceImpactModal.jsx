@@ -5,6 +5,8 @@ import {
   fetchAlternativeSlots,
   clearAlternativeSlots,
 } from '../../store/amenitySlice.js'
+import Glyph from '../../../../components/common/Glyph'
+import CloseButton from '../../../../components/common/CloseButton'
 
 const MaintenanceImpactModal = ({ visible, onClose, blockId, conflicts = [], onResolved }) => {
   const dispatch = useDispatch()
@@ -93,18 +95,16 @@ const MaintenanceImpactModal = ({ visible, onClose, blockId, conflicts = [], onR
   return (
     <div className="modal-overlay active amenity-os-theme" onClick={onClose}>
       <div className="modal-box" style={{ maxWidth: '850px' }} onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header" style={{ borderBottom: '2px solid #f59e0b' }}>
+        <div className="modal-header" style={{ borderBottom: '2px solid var(--nahom-warning)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ color: '#f59e0b', fontSize: '20px' }}>
-              <i className="fa-solid fa-people-arrows"></i>
+            <span style={{ color: 'var(--nahom-warning)', fontSize: '20px' }}>
+              <Glyph className="fa-solid fa-people-arrows" />
             </span>
             <h4 style={{ margin: 0 }} className="fs-4">
               Maintenance Impact Resolution
             </h4>
           </div>
-          <button type="button" className="modal-close" onClick={onClose}>
-            <i className="fa-solid fa-xmark"></i>
-          </button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <div className="modal-body">
@@ -132,7 +132,10 @@ const MaintenanceImpactModal = ({ visible, onClose, blockId, conflicts = [], onR
                   const targetId = c.targetId || c._id
                   const isCheckedIn = c.status === 'checked-in' || c.status === 'CHECKED_IN'
                   return (
-                    <tr key={targetId} style={isCheckedIn ? { background: '#fffbeb' } : {}}>
+                    <tr
+                      key={targetId}
+                      style={isCheckedIn ? { background: 'var(--nahom-warning-light)' } : {}}
+                    >
                       <td>
                         <span className="badge badge-info" style={{ fontSize: '11px' }}>
                           {c.targetType || 'V1_BOOKING'}
@@ -171,7 +174,7 @@ const MaintenanceImpactModal = ({ visible, onClose, blockId, conflicts = [], onR
                             className="badge badge-warning"
                             title="Checked-in resident requires individual care"
                           >
-                            <i className="fa-solid fa-user-shield me-1"></i> Manual Review
+                            <Glyph className="fa-solid fa-user-shield me-1" /> Manual Review
                           </span>
                         ) : (
                           <span className="text-muted small">Standard</span>
@@ -193,7 +196,7 @@ const MaintenanceImpactModal = ({ visible, onClose, blockId, conflicts = [], onR
                             className="btn btn-link btn-sm p-0 mt-1 small"
                             onClick={() => handleCheckAlternatives(c)}
                           >
-                            <i className="fa-solid fa-calendar-days me-1"></i> Find Alternatives
+                            <Glyph className="fa-solid fa-calendar-days me-1" /> Find Alternatives
                           </button>
                         )}
                       </td>
@@ -208,7 +211,10 @@ const MaintenanceImpactModal = ({ visible, onClose, blockId, conflicts = [], onR
           {activeRescheduleTarget && (
             <div
               className="mt-3 p-3 border rounded"
-              style={{ background: '#f8fafc', borderColor: '#cbd5e1' }}
+              style={{
+                background: 'var(--nahom-surface-muted)',
+                borderColor: 'var(--nahom-border)',
+              }}
             >
               <div className="d-flex justify-content-between align-items-center mb-2">
                 <h6 className="m-0 fw-bold">
@@ -226,8 +232,8 @@ const MaintenanceImpactModal = ({ visible, onClose, blockId, conflicts = [], onR
 
               {altSearching ? (
                 <div className="text-center py-2 text-muted small">
-                  <i className="fa-solid fa-spinner fa-spin me-1"></i> Querying backend availability
-                  engine...
+                  <Glyph className="fa-solid fa-spinner fa-spin me-1" /> Querying backend
+                  availability engine...
                 </div>
               ) : alternativeSlots && alternativeSlots.length > 0 ? (
                 <div className="d-flex flex-wrap gap-2 mt-2">
@@ -277,11 +283,11 @@ const MaintenanceImpactModal = ({ visible, onClose, blockId, conflicts = [], onR
           >
             {loading ? (
               <>
-                <i className="fa-solid fa-spinner fa-spin me-1"></i> Saving Resolutions...
+                <Glyph className="fa-solid fa-spinner fa-spin me-1" /> Saving Resolutions...
               </>
             ) : (
               <>
-                <i className="fa-solid fa-check me-1"></i> Confirm Resolutions
+                <Glyph className="fa-solid fa-check me-1" /> Confirm Resolutions
               </>
             )}
           </button>
