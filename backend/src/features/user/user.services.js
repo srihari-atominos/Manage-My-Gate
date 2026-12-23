@@ -1,3 +1,4 @@
+import { deleteBlobForLocalPath } from '../../services/blobStorage.service.js';
 import mongoose from 'mongoose';
 import { signToken, verifyToken } from '../../utils/jwt.utils.js';
 
@@ -1196,6 +1197,7 @@ export class UserService {
         if (user.avatar) {
           const oldFilename = path.basename(user.avatar);
           const oldFilePath = path.join(uploadDir, oldFilename);
+          void deleteBlobForLocalPath(oldFilePath);
           if (fs.existsSync(oldFilePath)) {
             fs.unlink(oldFilePath, (err) => {
               if (err) console.error('Error deleting old avatar file:', err);
@@ -1231,6 +1233,7 @@ export class UserService {
         if (user.avatar) {
           const oldFilename = path.basename(user.avatar);
           const oldFilePath = path.join(uploadDir, oldFilename);
+          void deleteBlobForLocalPath(oldFilePath);
           if (fs.existsSync(oldFilePath)) {
             fs.unlink(oldFilePath, (err) => {
               if (err) console.error('Error deleting old avatar file:', err);
@@ -1804,6 +1807,7 @@ export class UserService {
           const absolutePath = path.isAbsolute(filePath)
             ? filePath
             : path.resolve(projectRoot, filePath);
+          void deleteBlobForLocalPath(absolutePath);
           if (fs.existsSync(absolutePath)) {
             fs.unlinkSync(absolutePath);
             logger.info(`Cleaned up file for deleted user ${userId}: ${absolutePath}`);

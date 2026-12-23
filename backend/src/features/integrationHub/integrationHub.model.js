@@ -22,6 +22,11 @@ const credentialSchema = new mongoose.Schema(
       type: String,
       required: false,
     },
+    // Key version: 1 = vault master key, 2 = per-community key derived from it (banking).
+    kv: {
+      type: Number,
+      default: 1,
+    },
   },
   { _id: false }
 );
@@ -69,6 +74,11 @@ const integrationHubSchema = new mongoose.Schema(
       type: String,
       enum: ['connected', 'disconnected'],
       default: 'connected',
+    },
+    // Banking only: what screens may show without decrypting anything.
+    bankSummary: {
+      accountNumberMasked: { type: String, default: '' },
+      last4: { type: String, default: '' },
     },
     // Result of the most recent verification ("Test connection" or the one done when connecting).
     // Kept apart from `status`: payments/e-mail only use `status: connected`, so a transient network failure

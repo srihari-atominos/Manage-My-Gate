@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import * as DocumentPicker from 'expo-document-picker';
+import { pickReceipt } from '@/src/utils/receiptPicker';
 import {
   ActivityIndicator,
   Alert,
@@ -38,6 +38,7 @@ import {
   Plus,
   ReceiptText,
   Sparkles,
+  Wallet,
   Tag,
   Target,
   Trash2,
@@ -345,6 +346,13 @@ export function PersonalExpenseDashboardScreen() {
                   onPress={() => router.push('/(resident)/expense-manager/add-income' as any)}
                 />
                 <QuickActionTile
+                  icon={Wallet}
+                  label="Pay"
+                  tone="primary"
+                  index={2}
+                  onPress={() => router.push('/(resident)/expense-manager/pay' as any)}
+                />
+                <QuickActionTile
                   icon={ReceiptText}
                   label="History"
                   tone="info"
@@ -526,17 +534,20 @@ function TransactionForm({
   onDone?: () => void;
 }) {
   const router = useRouter();
+  // Coming back from Pay: amount, payee and note are pre-filled and a screenshot is requested.
+  const payParams = useLocalSearchParams<{ amount?: string; merchant?: string; notes?: string; paid?: string; sharedUri?: string; sharedName?: string; sharedType?: string }>();
+  const cameFromPay = !id && payParams.paid === '1';
   const [currentSlide, setCurrentSlide] = useState<0 | 1>(id ? 1 : 0);
   const [categories, setCategories] = useState<PersonalExpenseCategory[]>([]);
   const [form, setForm] = useState({
-    amount: '',
+    amount: cameFromPay ? String(payParams.amount || '') : '',
     categoryId: '',
     transactionDate: localDate(),
     paymentMethod: 'UPI',
-    paymentSettlement: 'UNPAID' as 'PAID' | 'UNPAID',
-    merchantOrSource: '',
+    paymentSettlement: (cameFromPay ? 'PAID' : 'UNPAID') as 'PAID' | 'UNPAID',
+    merchantOrSource: cameFromPay ? String(payParams.merchant || '') : '',
     reference: '',
-    notes: '',
+    notes: cameFromPay ? String(payParams.notes || '') : '',
   });
   const [receipt, setReceipt] = useState<ReceiptUpload | null>(null);
   const [savedReceipt, setSavedReceipt] = useState<PersonalExpenseTransaction['receipt']>(null);
@@ -664,20 +675,15 @@ function TransactionForm({
 
   const chooseReceipt = async () => {
     try {
-      const selected = await DocumentPicker.getDocumentAsync({
-        type: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-        copyToCacheDirectory: true,
-        multiple: false,
-      });
-      if (selected.canceled || !selected.assets?.[0]) return;
-      const asset: any = selected.assets[0];
+      const asset = await pickReceipt();
+      if (!asset) return;
       if (asset.size && asset.size > 10 * 1024 * 1024) {
         return setError('Receipt must be 10 MB or smaller.');
       }
       const newReceipt: ReceiptUpload = {
         uri: asset.uri,
         name: asset.name || 'receipt',
-        type: asset.mimeType || 'application/octet-stream',
+        type: asset.type || 'application/octet-stream',
         size: asset.size,
         file: asset.file,
       };
@@ -692,6 +698,22 @@ function TransactionForm({
       setError('Unable to select the receipt.');
     }
   };
+
+  // A screenshot shared into Nahom from another app (e.g. GPay > Share > Nahom) arrives as params.
+  useEffect(() => {
+    if (id || !payParams.sharedUri) return;
+    const shared: ReceiptUpload = {
+      uri: String(payParams.sharedUri),
+      name: String(payParams.sharedName || 'shared-receipt'),
+      type: String(payParams.sharedType || 'image/jpeg'),
+    };
+    setReceipt(shared);
+    setReview(null);
+    setError(null);
+    setForm((current) => ({ ...current, paymentSettlement: 'PAID' }));
+    scanReceipt(shared);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payParams.sharedUri]);
 
   const chooseSettlement = (value: 'PAID' | 'UNPAID') => {
     if (value === 'PAID') {
@@ -849,6 +871,17 @@ function TransactionForm({
            ========================================================================= */}
         {currentSlide === 0 && (
           <>
+            {cameFromPay && !receipt ? (
+              <View className="mb-3 rounded-2xl border border-primary/30 bg-primary/10 p-4 gap-2">
+                <Text className="text-sm font-bold text-foreground">Payment done? Add the screenshot</Text>
+                <Text className="text-xs text-muted-foreground">
+                  Upload the payment screenshot and we will read the amount and details for you.
+                </Text>
+                <Button variant="default" onPress={chooseReceipt}>
+                  <Text className="text-xs font-bold text-primary-foreground">Upload screenshot</Text>
+                </Button>
+              </View>
+            ) : null}
             <Card className="rounded-3xl shadow-sm p-4 gap-4">
               <View className="flex-row items-center gap-2 border-b border-border pb-3">
                 <View className="h-10 w-10 rounded-full bg-primary/10 items-center justify-center">

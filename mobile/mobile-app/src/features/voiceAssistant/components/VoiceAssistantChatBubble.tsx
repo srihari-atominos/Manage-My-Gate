@@ -30,6 +30,8 @@ import { AIAmenityBookingTemplateCard } from './AIAmenityBookingTemplateCard';
 import { AIAmenityCreationTemplateCard } from './AIAmenityCreationTemplateCard';
 import { AIComplaintCreationTemplateCard } from './AIComplaintCreationTemplateCard';
 import { AIVisitorPassTemplateCard } from './AIVisitorPassTemplateCard';
+import { AIAmenityCards, amenityCardsFrom } from './AIAmenityCards';
+import { FormattedReply } from './FormattedReply';
 
 interface VoiceAssistantChatBubbleProps {
   message: AssistantMessage;
@@ -300,6 +302,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
   const creationTemplate = message.metadata?.creationTemplate || structuredData?.creationTemplate;
   const complaintTemplate = message.metadata?.complaintTemplate || structuredData?.complaintTemplate;
   const visitorTemplate = message.metadata?.visitorTemplate || structuredData?.visitorTemplate;
+  const amenityCards = amenityCardsFrom(structuredData);
   const topExpenseCategories = Array.isArray(structuredData?.topExpenseCategories)
     ? structuredData.topExpenseCategories
     : [];
@@ -376,9 +379,7 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
         <View className="flex-1 w-full min-w-0">
           <View className="w-full py-0.5">
             {/* Natural language response is always rendered as the primary text */}
-            <Text className="text-base font-normal text-foreground leading-6">
-              {message.text}
-            </Text>
+            <FormattedReply text={message.text} />
 
             {/* Unified Amenity Booking Template Card */}
             {bookingTemplate && (
@@ -423,8 +424,13 @@ export const VoiceAssistantChatBubble: React.FC<VoiceAssistantChatBubbleProps> =
               />
             )}
 
+            {/* Amenities as photo and price cards; picking one asks for its booking form */}
+            {!bookingTemplate && amenityCards.length > 0 && (
+              <AIAmenityCards items={amenityCards} disabled={isActionExecuting} onSelect={(u) => onSelectOption?.(u)} />
+            )}
+
             {/* Universal Interactive Options (Cards & Chips) */}
-            {options.length > 0 && !bookingTemplate && !effectiveCreationTemplate && !effectiveComplaintTemplate && !effectiveVisitorTemplate && (
+            {options.length > 0 && amenityCards.length === 0 && !bookingTemplate && !effectiveCreationTemplate && !effectiveComplaintTemplate && !effectiveVisitorTemplate && (
               <AIInteractiveOptions
                 messageId={message.id}
                 options={options}

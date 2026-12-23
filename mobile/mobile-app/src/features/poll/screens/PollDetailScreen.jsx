@@ -144,7 +144,9 @@ export default function PollDetailScreen() {
     );
   }
 
-  const isClosed = poll.status === 'Closed';
+  // A poll past its deadline is closed even if the server has not flipped its status yet (or a saved copy is old).
+  const isExpired = poll.status === 'Active' && Boolean(poll.endDate) && new Date(poll.endDate).getTime() < Date.now();
+  const isClosed = poll.status === 'Closed' || isExpired;
   const hasVoted = Boolean(poll.hasVoted);
   const isCreator = poll.createdBy?._id === user?.id || poll.createdBy === user?.id;
 
@@ -247,7 +249,7 @@ export default function PollDetailScreen() {
         />
 
         {/* Voting Section (Shown when Active and either not yet voted or vote change is allowed) */}
-        {poll.status === 'Active' && (!hasVoted || Boolean(poll.allowVoteChange)) && (
+        {poll.status === 'Active' && !isExpired && (!hasVoted || Boolean(poll.allowVoteChange)) && (
           <PollVotingSection
             poll={poll}
             onVote={handleVote}

@@ -8,10 +8,10 @@ export class IntegrationHubRepository {
   /**
    * Upsert an integration connection (single-document write, atomic without a transaction).
    */
-  async upsertConnection(userId, orgId, provider, accountLabel, credentials, status, session) {
+  async upsertConnection(userId, orgId, provider, accountLabel, credentials, status, session, extra = {}) {
     return await IntegrationHub.findOneAndUpdate(
       { orgId, provider, accountLabel },
-      { userId, credentials, status, lastCheck: { ok: true, at: new Date(), message: 'Verified when connected' } },
+      { userId, credentials, status, ...extra, lastCheck: { ok: true, at: new Date(), message: 'Verified when connected' } },
       {
         returnDocument: 'after',
         upsert: true,

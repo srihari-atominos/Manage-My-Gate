@@ -32,6 +32,7 @@ export const INTEGRATION_CATALOG = [
       { name: 'accountName', label: 'Account Holder Name', type: 'text', required: true },
       { name: 'accountNumber', label: 'Account Number', type: 'text', required: true, placeholder: '9 to 18 digits' },
       { name: 'ifscCode', label: 'IFSC Code', type: 'text', required: true, placeholder: 'SBIN0001234' },
+      { name: 'upiId', label: 'UPI ID (Optional)', type: 'text', required: false, placeholder: 'community@bank' },
     ],
   },
   {
@@ -122,15 +123,31 @@ export const INTEGRATION_CATALOG = [
     icon: 'bot',
     scope: 'community',
     description: 'AI assistance (for example complaint triage) using your own OpenAI key.',
-    fields: [{ name: 'apiKey', label: 'API Key', type: 'password', required: true, placeholder: 'sk-…' }],
+    fields: [
+      { name: 'apiKey', label: 'API Key', type: 'password', required: true, placeholder: 'sk-…' },
+      {
+        name: 'model',
+        label: 'Model',
+        type: 'select',
+        required: false,
+        placeholder: 'gpt-4o-mini',
+        options: [
+          { label: 'GPT-4o Mini (gpt-4o-mini)', value: 'gpt-4o-mini' },
+          { label: 'GPT-4o (gpt-4o)', value: 'gpt-4o' },
+          { label: 'GPT-4.1 Mini (gpt-4.1-mini)', value: 'gpt-4.1-mini' },
+          { label: 'GPT-4.1 (gpt-4.1)', value: 'gpt-4.1' },
+          { label: 'o4-mini (o4-mini)', value: 'o4-mini' },
+        ],
+      },
+    ],
   },
   {
     id: 'gemini',
     name: 'Google Gemini AI',
     category: 'AI',
     icon: 'mic',
-    scope: 'platform',
-    description: 'Unified conversational text chat and real-time voice assistant powered by Google Gemini.',
+    scope: 'community',
+    description: 'Unified conversational text chat and real-time voice assistant powered by Google Gemini (overrides platform default when configured).',
     fields: [
       { name: 'apiKey', label: 'API Key', type: 'password', required: true, placeholder: 'AIzaSy…' },
       { name: 'model', label: 'Voice Model Identifier', type: 'text', required: false, placeholder: 'gemini-3.8-live' },

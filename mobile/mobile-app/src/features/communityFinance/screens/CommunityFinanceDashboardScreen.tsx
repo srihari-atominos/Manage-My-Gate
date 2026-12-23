@@ -159,7 +159,7 @@ export const CommunityFinanceDashboardScreen: React.FC = () => {
           <Button
             variant="default"
             size="lg"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(resident)/dashboard' as any))}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(resident)/admin/billing' as any))}
             accessibilityRole="button"
             accessibilityLabel="Return to Dashboard">
             Return to Dashboard

@@ -80,6 +80,17 @@ const organizationSchema = new mongoose.Schema(
       enableApprovalWorkflow: { type: Boolean, default: true },
       enableLateFeeEngine: { type: Boolean, default: true },
     },
+    visitorSettings: {
+      // Minutes per visitor type before an overstay alert; unset types use the defaults.
+      overstayMinutes: {
+        DELIVERY: Number,
+        CAB: Number,
+        GUEST: Number,
+        ADMIN_GUEST: Number,
+        SERVICE: Number,
+        WALK_IN: Number,
+      },
+    },
     financialSettings: {
       fyStartMonth: { type: Number, default: 4 }, // April
       fyEndMonth: { type: Number, default: 3 }, // March

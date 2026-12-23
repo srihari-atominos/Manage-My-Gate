@@ -2,6 +2,37 @@ import complaintService from './complaint.service.js';
 import HttpError from '../../utils/httpError.utils.js';
 import Technician from '../technician/technician.model.js';
 
+const COMPLAINT_MANAGER_ROLES = ['Admin', 'Community Admin', 'FacilityManager', 'Manager', 'Facility Manager', 'Super Admin'];
+const COMPLAINT_MANAGER_PERMISSIONS = ['*', 'complaints:complaint_management', 'complaints:assign'];
+const idText = (v) => (v && typeof v === 'object' ? String(v._id || v.id || '') : String(v || ''));
+
+/**
+ * A complaint is open to the resident who raised it, the staff it is assigned or broadcast to,
+ * and complaint managers. Everyone else is told it does not exist.
+ */
+async function assertCanSeeComplaint(req, complaint) {
+  const user = req.user || {};
+  const roles = [req.tenantRole, user.role, ...(Array.isArray(user.roles) ? user.roles : [])].filter(Boolean).map(String);
+  const permissions = Array.isArray(req.tenantPermissions) ? req.tenantPermissions : (user.permissions || []);
+  if (user.isPlatform === true || roles.some((r) => COMPLAINT_MANAGER_ROLES.includes(r))
+    || permissions.some((p) => COMPLAINT_MANAGER_PERMISSIONS.includes(p))) return;
+
+  const userId = String(user.id || user._id || '');
+  const staffIds = new Set([userId]);
+  try {
+    const techs = await Technician.find({
+      orgId: req.tenant.orgId,
+      $or: [{ userId }, ...(user.email ? [{ email: String(user.email).toLowerCase() }] : []), ...(user.phone ? [{ phone: user.phone }] : [])],
+    }).select('_id').lean();
+    techs.forEach((t) => staffIds.add(String(t._id)));
+  } catch { /* staff lookup is only an extra way in */ }
+
+  const allowed = idText(complaint.residentId) === userId
+    || staffIds.has(idText(complaint.assignedTechnicianId))
+    || (complaint.broadcastTechnicianIds || []).some((t) => staffIds.has(idText(t)));
+  if (!allowed) throw new HttpError(404, 'Complaint not found');
+}
+
 class ComplaintController {
   async create(req, res, next) {
     try {
@@ -96,6 +127,7 @@ class ComplaintController {
       const { id } = req.params;
       const orgId = req.tenant.orgId;
       let complaint = await complaintService.getComplaintById(id, orgId);
+      await assertCanSeeComplaint(req, complaint);
       
       // If technician has no phone in User model, fetch from Technician model
       if (complaint && complaint.assignedTechnicianId && !complaint.assignedTechnicianId.phone) {
@@ -171,8 +203,9 @@ class ComplaintController {
       const orgId = req.tenant.orgId;
       const userId = req.user.id;
       const userName = `${req.user.firstName || ''} ${req.user.lastName || ''}`.trim();
-      const userRole = req.user.roleName || 'User';
+      const userRole = req.user.roleName || req.tenantRole || req.user.role || 'User';
 
+      await assertCanSeeComplaint(req, await complaintService.getComplaintById(id, orgId));
       const updated = await complaintService.addComment(id, orgId, userId, userRole, userName, remarks, attachments, isInternal);
       res.success(updated, 'Comment added successfully');
     } catch (error) {
@@ -262,6 +295,7 @@ class ComplaintController {
       const userRole = req.user.roleName || req.user.role || 'User';
       const metaData = { ipAddress: req.ip, browser: req.headers['user-agent'], device: 'Web' };
 
+      await assertCanSeeComplaint(req, await complaintService.getComplaintById(id, orgId));
       const updated = await complaintService.addFeedback(id, orgId, userId, userName, userRole, rating, remarks, metaData);
       res.success(updated, 'Feedback submitted successfully');
     } catch (error) {

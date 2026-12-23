@@ -18,14 +18,17 @@ import httpLoggerMiddleware from './src/middlewares/httpLogger.middleware.js';
 import sanitizeRequest from './src/middlewares/sanitize.middleware.js';
 import { apiLimiter } from './src/middlewares/rateLimiter.middleware.js';
 import maintenanceGuard from './src/middlewares/maintenance.middleware.js';
+import { serveAzureBlobFallback } from './src/middlewares/azureUploadSync.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// Trust reverse proxy (Nginx / Docker ingress) to properly identify real client IPs from X-Forwarded-For
-app.set('trust proxy', 1);
+// Trust reverse proxy (Cloudflare -> Nginx -> Docker ingress) to properly identify real client IPs.
+// Set TRUST_PROXY_HOPS=2 when behind Cloudflare + Nginx, or 1 for a single reverse proxy.
+const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS || '', 10);
+app.set('trust proxy', Number.isFinite(trustProxyHops) && trustProxyHops >= 0 ? trustProxyHops : (config.nodeEnv === 'production' ? 2 : 1));
 
 // Disable ETag generation to prevent 304 Not Modified empty-body responses on dynamic API endpoints
 app.set('etag', false);
@@ -168,9 +171,11 @@ app.use(['/uploads', '/public'], (req, res, next) => {
   return res.status(404).json({ success: false, message: 'Not found' });
 });
 app.use('/public/uploads', express.static(path.join(__dirname, 'uploads'), staticOptions));
+app.use('/public/uploads', serveAzureBlobFallback);
 app.use('/public', express.static(path.join(__dirname, 'public'), staticOptions));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), staticOptions));
 app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads'), staticOptions));
+app.use('/uploads', serveAzureBlobFallback);
 
 // Ensure dynamic API responses are not cached by intermediate proxies or browsers
 app.use(['/api', '/api/v1', '/api/v2'], (req, res, next) => {

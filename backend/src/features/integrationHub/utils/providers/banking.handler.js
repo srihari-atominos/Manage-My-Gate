@@ -19,6 +19,24 @@ export async function verify(credentials) {
     throw new Error('IFSC Code (ifscCode) must be a valid 11-character Indian Financial System Code format (e.g. SBIN0001234).');
   }
 
+  const upi = String(credentials?.upiId || '').trim();
+  if (upi && !/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/.test(upi)) {
+    throw new Error('UPI ID must look like name@bank.');
+  }
+
+  // Confirm the IFSC really exists (public Razorpay IFSC directory). A typo that still matches the pattern
+  // is caught here. If the directory cannot be reached, the format check above is all we can enforce.
+  try {
+    const res = await fetch(`https://ifsc.razorpay.com/${encodeURIComponent(cleanIfsc)}`, {
+      signal: AbortSignal.timeout(5000),
+    });
+    if (res.status === 404) {
+      throw new Error(`IFSC Code ${cleanIfsc} was not found. Check the code and try again.`);
+    }
+  } catch (err) {
+    if (String(err.message).includes('was not found')) throw err;
+  }
+
   return true;
 }
 

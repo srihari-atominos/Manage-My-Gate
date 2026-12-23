@@ -96,6 +96,62 @@ export class IntegrationHubController {
     }
   }
 
+  async getBankAccount(req, res, next) {
+    try {
+      res.success(await integrationHubService.getBankSummary(req.tenant.orgId), 'Bank account retrieved', 200);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getTransferDetails(req, res, next) {
+    try {
+      const data = await integrationHubService.getTransferDetails(req.tenant.orgId, {
+        userId: req.user.id || req.user._id,
+        reveal: req.method === 'POST',
+        amount: req.query.amount,
+        invoiceNumber: req.query.invoiceNumber,
+      });
+      res.success(data, 'Bank transfer details retrieved', 200);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getTreasurerSummary(req, res, next) {
+    try {
+      res.success(await integrationHubService.getTreasurerSummary(req.tenant.orgId), 'Treasurer summary retrieved', 200);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getPaymentsReadiness(req, res, next) {
+    try {
+      res.success(await integrationHubService.getPaymentsReadiness(req.tenant.orgId), 'Payments readiness retrieved', 200);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getSettlements(req, res, next) {
+    try {
+      const data = await integrationHubService.getSettlements(req.tenant.orgId, req.query);
+      res.success(data, 'Settlements retrieved successfully', 200);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async reconcileSettlements(req, res, next) {
+    try {
+      const data = await integrationHubService.reconcileSettlements(req.tenant.orgId, req.query);
+      res.success(data, 'Reconciliation completed', 200);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   /**
    * Catalog of integrations the caller may configure (platform-level providers are hidden from communities).
    */

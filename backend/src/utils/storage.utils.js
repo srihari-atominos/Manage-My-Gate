@@ -1,3 +1,4 @@
+import { deleteBlobForLocalPath } from '../services/blobStorage.service.js';
 import path from 'path';
 import fs from 'fs';
 import HttpError from './httpError.utils.js';
@@ -168,6 +169,8 @@ export function verifyMagicBytesSync(filePath, allowedCategories = ['IMAGE', 'PD
  */
 export function unlinkSafe(filePath) {
   if (!filePath || typeof filePath !== 'string') return;
+  // Clear the Azure copy as well (no-op when Azure is off or the file is not an upload).
+  void deleteBlobForLocalPath(filePath);
   try {
     if (fs.existsSync(filePath)) {
       fs.unlinkSync(filePath);

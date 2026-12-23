@@ -13,6 +13,7 @@ export class CommunityEngagementCron {
     this.noticeService = deps.noticeService || noticeBoardService;
     this.pollService = deps.pollService || pollService;
     this.task = null;
+    this.cleanupTask = null;
     this.isRunning = false;
   }
 
@@ -45,6 +46,23 @@ export class CommunityEngagementCron {
     });
 
     logger.info(`[CommunityEngagement Cron] Initialized background schedule (${cronExpression}).`);
+
+    if (!this.cleanupTask) {
+      this.cleanupTask = cron.schedule('30 2 * * *', async () => {
+        try {
+          const cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+          const result = await this.noticeService.purgeExpiredNoticeAttachments(cutoffDate);
+          if (result.noticesProcessed > 0 || result.filesDeleted > 0) {
+            logger.info(
+              `[CommunityEngagement Cron] Purged ${result.filesDeleted} notice file(s) from ${result.noticesProcessed} expired/archived notice(s) older than 30 days.`
+            );
+          }
+        } catch (err) {
+          logger.error('[CommunityEngagement Cron] Notice attachment cleanup failed:', err);
+        }
+      });
+    }
+
     return this.task;
   }
 
@@ -56,6 +74,10 @@ export class CommunityEngagementCron {
       this.task.stop();
       this.task = null;
       logger.info('[CommunityEngagement Cron] Background schedule stopped.');
+    }
+    if (this.cleanupTask) {
+      this.cleanupTask.stop();
+      this.cleanupTask = null;
     }
   }
 

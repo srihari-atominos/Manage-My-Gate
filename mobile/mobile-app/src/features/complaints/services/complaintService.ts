@@ -16,6 +16,18 @@ export const complaintService = {
     });
   },
 
+  findSimilar: async (title: string, category: string) => {
+    return await apiClient.get(`${BASE_URL}/similar`, { params: { title, category } });
+  },
+
+  meToo: async (id: string) => {
+    return await apiClient.post(`${BASE_URL}/${id}/me-too`);
+  },
+
+  getClusters: async () => {
+    return await apiClient.get(`${BASE_URL}/clusters`, { params: { _t: new Date().getTime() } });
+  },
+
   create: async (data: any) => {
     return await apiClient.post(BASE_URL, data);
   },

@@ -196,6 +196,31 @@ export class IssueReportRepository {
     if (session) query.session(session);
     return await query.exec();
   }
+
+  /**
+   * Find soft-deleted issue reports older than cutoffDate that still have attachments.
+   */
+  async findDeletedWithAttachmentsBefore(cutoffDate, limit = 200) {
+    return await IssueReport.find({
+      isDeleted: true,
+      deletedAt: { $lt: cutoffDate },
+      'attachments.0': { $exists: true },
+    })
+      .select('_id attachments')
+      .limit(limit)
+      .lean();
+  }
+
+  /**
+   * Clear attachment references on issue reports after their files have been purged from disk.
+   */
+  async clearAttachmentsByIds(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) return { modifiedCount: 0 };
+    return await IssueReport.updateMany(
+      { _id: { $in: ids } },
+      { $set: { attachments: [] } }
+    );
+  }
 }
 
 export const issueReportRepository = new IssueReportRepository();

@@ -90,6 +90,20 @@ export const VOICE_PRESETS: VoicePreset[] = [
     systemVoiceIdentifier: 'en-US-JennyNeural',
     samplePhrase: 'Good day. I am here to help you enjoy a peaceful and seamless community experience.',
   },
+  {
+    id: 'tamil_female',
+    name: 'தமிழ் (Tamil)',
+    shortName: 'தமிழ்',
+    gender: 'female',
+    tone: 'Tamil & English',
+    description: 'Listens and speaks in Tamil. Common English words are understood too.',
+    rate: 0.95,
+    pitch: 1.0,
+    language: 'ta-IN',
+    geminiVoice: 'Kore',
+    systemVoiceIdentifier: 'ta-IN',
+    samplePhrase: 'வணக்கம். நான் உங்களுக்கு எப்படி உதவலாம்?',
+  },
 ];
 
 export const getVoicePreset = (id?: string | null): VoicePreset => {

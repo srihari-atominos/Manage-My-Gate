@@ -77,14 +77,15 @@ test('AI Amenity Creation Flow - Stage 1: Archetype Selection Cards', async (t) 
   });
 });
 
-test('AI Amenity Creation Flow - Stage 2: Instant 5-Step Creation Wizard Launch', async (t) => {
+test('AI Amenity Creation Flow - Stage 2: Archetype pick shows the creation form in chat', async (t) => {
   const turn1 = analyzeConversationTurn('create an amenity', null, [], null, mockAdminUser);
   const turn1Enriched = attachUniversalInteractiveOptions(turn1, mockAdminUser, []);
 
-  await t.test('selecting "Exclusive Hourly" via speech or text returns navigating status and targetRoute', async () => {
+  await t.test('selecting "Exclusive Hourly" via speech or text shows the form in chat and keeps the wizard as a button', async () => {
     const turn2 = analyzeConversationTurn('Exclusive Hourly', turn1Enriched, [], null, mockAdminUser);
-    assert.equal(turn2.interactionType, 'navigating');
-    assert.equal(turn2.autoNavigate, true);
+    assert.equal(turn2.interactionType, 'clarification');
+    assert.ok(!turn2.autoNavigate, 'must not jump to another screen');
+    assert.ok(turn2.creationTemplate, 'the form is shown in the chat');
     assert.equal(turn2.targetRoute, '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY');
     assert.equal(turn2.collectedDetails.archetype, 'EXCLUSIVE_HOURLY');
 
@@ -94,8 +95,9 @@ test('AI Amenity Creation Flow - Stage 2: Instant 5-Step Creation Wizard Launch'
       { message: 'Exclusive Hourly', context: { conversationState: turn1Enriched } }
     );
 
-    assert.equal(serviceRes.status, 'navigating');
-    assert.equal(serviceRes.autoNavigate, true);
+    assert.equal(serviceRes.status, 'clarification');
+    assert.ok(!serviceRes.autoNavigate);
+    assert.ok(serviceRes.data.creationTemplate);
     assert.ok(Array.isArray(serviceRes.actions));
     assert.equal(serviceRes.actions[0].route, '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY');
     assert.equal(serviceRes.toolCall.targetRoute, '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY');
@@ -103,40 +105,45 @@ test('AI Amenity Creation Flow - Stage 2: Instant 5-Step Creation Wizard Launch'
 
   await t.test('selecting by ordinal "2" resolves Exclusive Hourly and triggers navigation', () => {
     const turn2 = analyzeConversationTurn('2', turn1Enriched, [], null, mockAdminUser);
-    assert.equal(turn2.interactionType, 'navigating');
-    assert.equal(turn2.autoNavigate, true);
+    assert.equal(turn2.interactionType, 'clarification');
+    assert.ok(!turn2.autoNavigate, 'must not jump to another screen');
+    assert.ok(turn2.creationTemplate, 'the form is shown in the chat');
     assert.equal(turn2.collectedDetails.archetype, 'EXCLUSIVE_HOURLY');
     assert.equal(turn2.targetRoute, '/(resident)/amenities/admin-master?openCreate=1&archetype=EXCLUSIVE_HOURLY');
   });
 
   await t.test('selecting by ordinal "1" resolves Shared Capacity and triggers navigation', () => {
     const turn2 = analyzeConversationTurn('1', turn1Enriched, [], null, mockAdminUser);
-    assert.equal(turn2.interactionType, 'navigating');
-    assert.equal(turn2.autoNavigate, true);
+    assert.equal(turn2.interactionType, 'clarification');
+    assert.ok(!turn2.autoNavigate, 'must not jump to another screen');
+    assert.ok(turn2.creationTemplate, 'the form is shown in the chat');
     assert.equal(turn2.collectedDetails.archetype, 'SHARED_CAPACITY');
     assert.equal(turn2.targetRoute, '/(resident)/amenities/admin-master?openCreate=1&archetype=SHARED_CAPACITY');
   });
 
   await t.test('selecting by ordinal "3" resolves Event Space and triggers navigation', () => {
     const turn2 = analyzeConversationTurn('3', turn1Enriched, [], null, mockAdminUser);
-    assert.equal(turn2.interactionType, 'navigating');
-    assert.equal(turn2.autoNavigate, true);
+    assert.equal(turn2.interactionType, 'clarification');
+    assert.ok(!turn2.autoNavigate, 'must not jump to another screen');
+    assert.ok(turn2.creationTemplate, 'the form is shown in the chat');
     assert.equal(turn2.collectedDetails.archetype, 'EVENT_SPACE');
     assert.equal(turn2.targetRoute, '/(resident)/amenities/admin-master?openCreate=1&archetype=EVENT_SPACE');
   });
 
   await t.test('selecting by ordinal "4" resolves Room Resource and triggers navigation', () => {
     const turn2 = analyzeConversationTurn('4', turn1Enriched, [], null, mockAdminUser);
-    assert.equal(turn2.interactionType, 'navigating');
-    assert.equal(turn2.autoNavigate, true);
+    assert.equal(turn2.interactionType, 'clarification');
+    assert.ok(!turn2.autoNavigate, 'must not jump to another screen');
+    assert.ok(turn2.creationTemplate, 'the form is shown in the chat');
     assert.equal(turn2.collectedDetails.archetype, 'ROOM_RESOURCE');
     assert.equal(turn2.targetRoute, '/(resident)/amenities/admin-master?openCreate=1&archetype=ROOM_RESOURCE');
   });
 
   await t.test('selecting by ordinal "5" resolves Community Equipment and triggers navigation', () => {
     const turn2 = analyzeConversationTurn('5', turn1Enriched, [], null, mockAdminUser);
-    assert.equal(turn2.interactionType, 'navigating');
-    assert.equal(turn2.autoNavigate, true);
+    assert.equal(turn2.interactionType, 'clarification');
+    assert.ok(!turn2.autoNavigate, 'must not jump to another screen');
+    assert.ok(turn2.creationTemplate, 'the form is shown in the chat');
     assert.equal(turn2.collectedDetails.archetype, 'INVENTORY_TOOLS');
     assert.equal(turn2.targetRoute, '/(resident)/amenities/admin-master?openCreate=1&archetype=INVENTORY_TOOLS');
   });

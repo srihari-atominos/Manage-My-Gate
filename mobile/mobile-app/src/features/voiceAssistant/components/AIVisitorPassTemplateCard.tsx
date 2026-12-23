@@ -1,3 +1,4 @@
+import { firstFieldError } from '@/src/utils/validation';
 import React, { useState } from 'react';
 import { View, TextInput as RNTextInput, Pressable, ActivityIndicator } from 'react-native';
 import {
@@ -417,7 +418,7 @@ export const AIVisitorPassTemplateCard: React.FC<AIVisitorPassTemplateCardProps>
       setCreatedResult(passData);
       onCreatedSuccess?.(passData);
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Failed to issue visitor pass.';
+      const msg = firstFieldError(err)?.message || err?.response?.data?.message || err?.message || 'Failed to issue visitor pass.';
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);

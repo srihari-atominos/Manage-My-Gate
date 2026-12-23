@@ -13,6 +13,9 @@ if (!__DEV__) {
 }
 
 import { PortalHost } from '@rn-primitives/portal';
+import { ReceiptSourceSheet } from '@/components/ui/ReceiptSourceSheet';
+import { ShareIntentHandler } from '@/src/features/personalExpense/ShareIntentHandler';
+import { recordPath } from '@/src/utils/navTrail';
 import { Stack, useSegments, useGlobalSearchParams, useRootNavigationState, usePathname } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { StatusBar } from 'expo-status-bar';
@@ -80,7 +83,7 @@ import { BottomNavScrollProvider } from '@/components/navigation/BottomNavScroll
 import { GlobalBottomNav, GlobalBottomNavProvider } from '@/components/navigation/GlobalBottomNav';
 import { VoiceAssistantModal } from '@/src/features/voiceAssistant';
 import { installLocalizedAlertTranslation } from '@/src/utils/alertUtils';
-import { configureCrashReporter, installGlobalCrashHandler, reportCrash } from '@/src/services/crashReporter';
+import { configureCrashReporter, installGlobalCrashHandler, reportCrash, wrapRootWithSentry } from '@/src/services/crashReporter';
 import { getApiBaseUrl } from '@/src/services/apiClient';
 import { useOfflineQueueSync } from '@/src/hooks/useOfflineQueueSync';
 import { hasActiveCommunity, resolveHomeRoute, SIGNED_IN_AUTH_ROUTES } from '@/src/features/auth/utils/landing';
@@ -159,6 +162,7 @@ function AuthRouteGuard() {
   const segments = useSegments();
   const router = useRouter();
   const pathname = usePathname();
+  React.useEffect(() => { recordPath(pathname || ''); }, [pathname]);
   const searchParams = useGlobalSearchParams<{ intent?: string; token?: string; code?: string; [key: string]: any }>();
   const rootNavigationState = useRootNavigationState();
   const pendingRoute = useSelector((state: any) => state.notification?.pendingRoute);
@@ -356,6 +360,8 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
         <VoiceAssistantModal />
       </View>
       <AuthRouteGuard />
+      <ShareIntentHandler />
+      <ReceiptSourceSheet />
       <ForceUpdateGate />
       <GlobalNotificationPresenter />
       <PortalHost />
@@ -364,7 +370,7 @@ function RootNavigationContent({ colorScheme }: { colorScheme?: string }) {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const { colorScheme, setColorScheme } = useColorScheme();
   const setColorSchemeRef = useRef(setColorScheme);
   setColorSchemeRef.current = setColorScheme;
@@ -494,4 +500,6 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default wrapRootWithSentry(RootLayout);
 

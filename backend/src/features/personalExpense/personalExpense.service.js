@@ -1,3 +1,4 @@
+import { restoreLocalFromBlob } from '../../services/blobStorage.service.js';
 import mongoose from 'mongoose';
 import { extractReceipt } from './personalExpenseOcr.service.js';
 import { receiptUploadDir } from './personalExpenseUpload.middleware.js';
@@ -136,7 +137,9 @@ export class PersonalExpenseService {
   async receiptFile(user, id) {
     const transaction = await this.repo.findTransaction({ ...this.scope(user), isDeleted: false }, id);
     if (!transaction?.receipt?.storageName) throw new HttpError(404, 'Receipt not found.');
-    return { transaction, path: resolveSecureFilePath(receiptUploadDir, transaction.receipt.storageName) };
+    const filePath = resolveSecureFilePath(receiptUploadDir, transaction.receipt.storageName);
+    if (!(await restoreLocalFromBlob(filePath))) throw new HttpError(404, 'Receipt not found.');
+    return { transaction, path: filePath };
   }
 
   async previewReceipt(user, file) {

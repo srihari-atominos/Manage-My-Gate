@@ -1567,10 +1567,13 @@ class CommunityFinanceService {
     const res = await this._queryTransactions(orgId, query, { unpaginated: true, maxLimit: EXPORT_ROW_LIMIT });
     const transactions = res?.transactions || [];
     const total = res?.total || transactions.length;
+    const integrationHubService = (await import('../integrationHub/integrationHub.service.js')).default;
+    const bank = await integrationHubService.getBankSummary(orgId).catch(() => null);
     return {
       transactions,
       meta: {
         ...meta,
+        bankAccount: bank ? `${bank.accountName} · ${bank.accountNumberMasked} · ${bank.ifscCode}` : null,
         totalMatching: total,
         truncated: total > transactions.length,
         exportLimit: EXPORT_ROW_LIMIT,

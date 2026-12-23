@@ -2249,7 +2249,7 @@ export function extractVisitorName(text) {
   };
 
   // Pattern 1: "pass for <Name>" / "visitor pass for <Name>" / "register <Name>" / "invite <Name>" / "for <Name>"
-  const m1 = lower.match(/(?:(?:visitor\s+)?passes?\s+for|guest\s+named|visitor\s+named|register\s+(?:pass\s+for|visitor\s+for|visitor|guest)?|invite|for)\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)/i);
+  const m1 = lower.match(/(?:(?:visitor\s+)?passes?\s+for|guest\s+named|visitor\s+named|register\s+(?:pass\s+for|visitor\s+for|visitor|guest)?|invite|for)\s+(?:my\s+(?:friend|brother|sister|cousin|uncle|aunt|son|daughter|relative|colleague|guest)\s+)?([A-Za-z]+(?:\s+[A-Za-z]+)?)/i);
   if (m1) {
     const cleaned = cleanCandidate(m1[1]);
     if (cleaned && cleaned.length > 1) return cleaned;
@@ -2508,7 +2508,7 @@ export function extractComplaintDetails(text, existing = {}) {
   } else if (/(?:water leakage|leakage in|water leaking)/i.test(lower)) {
     title = 'Water Leakage';
   } else if (/(?:tap.*leaking|leaking tap)/i.test(lower)) {
-    title = 'Bathroom Tap Leaking';
+    title = /bathroom/i.test(lower) ? 'Bathroom Tap Leaking' : 'Tap Leaking';
   } else if (/(lift.*not working|broken light|garbage collection)/i.test(lower)) {
     const mDirect = text.match(/(?:report\s+)?([A-Za-z0-9\s]+(?:not working|broken|leakage|issue|problem))/i);
     if (mDirect) title = mDirect[1].trim();
@@ -2591,15 +2591,15 @@ export function extractMaintenanceDetails(text, existing = {}, referenceDate = n
   } else if (/(?:my\s+)?ac\b.*?(?:not working|not cooling|broken|leaking|making noise|noise|repair|service)/i.test(lower)) {
     title = 'AC Repair & Servicing';
   } else if (/(?:bathroom\s+)?tap\s+(?:is\s+)?(?:leaking|leak|broken)/i.test(lower) || /tap\s+(?:is\s+)?leaking/i.test(lower)) {
-    title = 'Bathroom Tap Leaking';
+    title = /bathroom/i.test(lower) ? 'Bathroom Tap Leaking' : 'Tap Leaking';
   } else if (/(?:kitchen\s+)?light\b.*?(?:damaged|broken|flickering|sparking|not working)/i.test(lower)) {
-    title = 'Kitchen Light Repair';
+    title = /kitchen/i.test(lower) ? 'Kitchen Light Repair' : 'Light Repair';
   } else if (/door\s+(?:lock|handle|repair|damaged)/i.test(lower) || /repair\s+(?:my|the)\s+door/i.test(lower)) {
     title = 'Door & Lock Repair';
   } else if (/water\s+motor\b.*?(?:not working|broken|damaged)/i.test(lower)) {
     title = 'Water Motor Repair';
   } else if (/lift\b.*?(?:unusual noise|noises|not working|stuck|repair)/i.test(lower)) {
-    title = 'Elevator Maintenance: Unusual Noises';
+    title = /noise/i.test(lower) ? 'Elevator Maintenance: Unusual Noises' : 'Elevator Repair';
   } else if (text.match(/(?:repair|fix|service|maintenance for)\s+([^.!?]+)/i)) {
     const m = text.match(/(?:repair|fix|service|maintenance for)\s+([^.!?]+)/i);
     title = m[1].trim().charAt(0).toUpperCase() + m[1].trim().slice(1);
@@ -2695,8 +2695,8 @@ export function formatMaintenanceSummary(collected = {}) {
 export function formatComplaintIntakeQuestion(collected = {}, seed = '') {
   if (!collected.title && !collected.location) {
     const variations = [
-      `Something broken? Tell me what went wrong, and let's get it sorted before it turns into community drama!\n\nTell me in one message:\n•Location: Where is the issue? (e.g. Flat 402, Block B, Master Bathroom)\n•Problem description: What happened? (e.g. Water pipe leaking heavily under the sink)\n•Priority / Urgency: Low, Medium, High, or Urgent/Critical?\n\nExample: Water pipe leaking in Flat 402, urgent.\nI'll get a technician dispatched right away!`,
-      `Maintenance Ninja on standby! Let's tackle that problem before it spreads!\n\nTell me in one message:\n•Location: Where is the issue? (e.g. 3rd Floor Corridor, Block A)\n•Problem description: What's broken or malfunctioning?\n•Priority: Low, Medium, High, or Urgent?\n\nExample: Corridor lights flickering on 3rd floor, Medium priority.\nI'll raise the ticket and alert our team!`
+      'What is the problem, and where is it? For example: water leaking under the kitchen sink, urgent.',
+      'What needs repair, and where is it? For example: corridor light not working on the 3rd floor.'
     ];
     return pickVariation(variations, seed);
   }
@@ -2984,6 +2984,7 @@ export function detectDirectIntent(text) {
 
   // 5c. Notice Board Publication (Admin)
   if (
+    !/\b(?:any|show|see|view|check|what|are there|is there|latest|recent|read)\b/i.test(lower) &&
     /(create|post|publish|issue|add|new|broadcast)\s+.*(notice|announcement|circular|bulletin|notice\s*board)/i.test(
       lower
     )
@@ -3397,12 +3398,7 @@ function formatAmenityBookingQuestion(collected = {}, missing = [], seed = '') {
 export function formatVisitorPassQuestion(collected = {}, missing = [], seed = '') {
   if (missing.includes('passType') || (!collected.passType && !collected.visitorName && !collected.date && !collected.slotTime)) {
     return (
-      `Which type of visitor pass would you like to create?\n\n` +
-      `•**Guest Pass** — Pre-approve individual friends, family, or personal visitors\n` +
-      `•**Group Visit** (*Multi-Guest*) — Host events, parties, or bulk visitors with a single pass\n` +
-      `•**Cab / Auto** — Pre-approve Uber, Ola, or taxi vehicles for auto gate barrier opening\n` +
-      `•**Delivery** — Quick entry pass for Swiggy, Zomato, Amazon, courier agents\n` +
-      `•**Service / Staff** (*Recurring*) — Long-term entry pass for maid, driver, electrician, daily staff`
+      'Which type of visitor pass would you like to create?'
     );
   }
 
@@ -3510,8 +3506,8 @@ export function formatVisitorPassQuestion(collected = {}, missing = [], seed = '
  */
 function formatExpenseIntakeQuestion(collected = {}, seed = '') {
   const variations = [
-    `Cha-ching! Let's get those numbers recorded before the receipt vanishes into thin air!\n\nTell me in one message:\n•Amount: How much was it? (e.g. ₹450)\n•Category: Groceries, Dining, Fuel, Utilities, or Shopping?\n•Merchant: Where was it spent? (optional)\n\nExample: ₹450 groceries at Supermarket.\nI'll log it and balance the books immediately!`,
-    `Money tracking mode activated! Let's make those numbers behave!\n\nTell me in one message:\n•Amount: How much was spent? (e.g. ₹1,200)\n•Category: Groceries, Dining, Maintenance, or Travel?\n•Merchant: Store or service name? (optional)\n\nExample: ₹1,200 dinner at Pizza Bistro.\nI'll file the transaction right away!`
+    'How much did you spend, and on what? For example: ₹450 on groceries.',
+    'What was the amount and category? For example: ₹1,200 on dinner.'
   ];
   return pickVariation(variations, seed);
 }
@@ -3969,8 +3965,8 @@ function formatNoticeIntakeQuestion(collected = {}, seed = '') {
  */
 function formatStaffIntakeQuestion(collected = {}, seed = '') {
   const variations = [
-    `Let's organize our community superheroes! Tell me in one message:\n•Staff Name: Full name of the staff member\n•Department & Role: Housekeeping, Maintenance, Security, or Management\n• ⏰ Shift timings: Morning, evening, or specific hours (e.g. 9 AM to 5 PM)\n•Contact: Phone or extension (optional)\n\nExample: Ramesh, Maintenance, Electrician, 9 AM to 5 PM.\nI'll get them rostered into the community team right away!`,
-    `Reinforcements incoming! Let's keep our community operating like clockwork!\n\nTell me in one message:\n•Staff Name: Who is joining the roster?\n•Department & Role: Security, Housekeeping, Maintenance, or Administration\n• ⏰ Shift timings: Shift hours or schedule\n•Contact: Mobile number (optional)\n\nExample: Priya, Security, Gate Officer, Night Shift.\nI'll update the staff schedule in seconds!`
+    'Please give the staff name, department and shift timing.',
+    'Who is joining? Give the name, department and shift timing.'
   ];
   return pickVariation(variations, seed);
 }
@@ -4801,9 +4797,8 @@ function _analyzeConversationTurnInternal(message, previousState = null, history
       workflow: WORKFLOWS.AMENITY_CREATE_INTAKE,
       collectedDetails: collected,
       missingFields: missing,
-      nextQuestion: collected.archetype ? `Tap below to open the **${archLabel}** 5-step creation wizard in Amenity Master:` : formatAmenityCreationQuestion(collected, missing),
-      interactionType: collected.archetype ? 'navigating' : 'clarification',
-      autoNavigate: Boolean(collected.archetype),
+      nextQuestion: collected.archetype ? `Fill in the ${archLabel} details below.` : formatAmenityCreationQuestion(collected, missing),
+      interactionType: 'clarification',
       awaitingConfirmation: false,
       targetRoute,
       targetName,
@@ -5866,9 +5861,8 @@ function handleFreshIntent(intent, text, refDate, user = null, prev = null, inco
         workflow: WORKFLOWS.AMENITY_CREATE_INTAKE,
         collectedDetails: collected,
         missingFields: missing,
-        nextQuestion: collected.archetype ? `Opening the ${archLabel} creation wizard...` : formatAmenityCreationQuestion(collected, missing),
-        interactionType: collected.archetype ? 'navigating' : 'clarification',
-        autoNavigate: Boolean(collected.archetype),
+        nextQuestion: collected.archetype ? `Fill in the ${archLabel} details below.` : formatAmenityCreationQuestion(collected, missing),
+        interactionType: 'clarification',
         awaitingConfirmation: false,
         targetRoute,
         targetName,

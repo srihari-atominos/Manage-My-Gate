@@ -5,6 +5,7 @@ import HttpError from '../../utils/httpError.utils.js';
 import audienceService from '../audience/audience.service.js';
 import noticeVersionService from '../noticeVersion/noticeVersion.service.js';
 import auditLogService from '../auditLog/auditLog.services.js';
+import { deleteUploadedFiles, purgeOlderFilesInDir } from '../../utils/uploadCleanup.utils.js';
 
 const toBoolean = (value, defaultValue = false) => {
   if (value === undefined || value === null) return defaultValue;
@@ -907,6 +908,54 @@ export class NoticeBoardService {
     return {
       remindedCount: remindedNotices.length,
       notices: remindedNotices
+    };
+  }
+
+  /**
+   * Deletes notice image/PDF files from public/uploads/notices/ 30 days after
+   * a notice is deleted, expired, or archived (keeping active notices untouched).
+   */
+  async purgeExpiredNoticeAttachments(cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
+    let noticesProcessed = 0;
+    let filesDeleted = 0;
+
+    while (true) {
+      const batch = await noticeRepository.findClosedWithAttachmentsBefore(cutoffDate, 200);
+      if (!batch.length) break;
+
+      const urls = [];
+      const ids = [];
+      for (const doc of batch) {
+        ids.push(doc._id);
+        if (doc.image) urls.push(doc.image);
+        if (Array.isArray(doc.images)) {
+          for (const img of doc.images) {
+            if (img?.url) urls.push(img.url);
+            else if (img?.filename) urls.push(img.filename);
+          }
+        }
+        if (Array.isArray(doc.attachments)) {
+          urls.push(...doc.attachments);
+        }
+      }
+
+      const { deletedCount } = await deleteUploadedFiles(urls, 'public/uploads/notices');
+      await noticeRepository.clearAttachmentsByIds(ids);
+
+      noticesProcessed += ids.length;
+      filesDeleted += deletedCount;
+      if (batch.length < 200) break;
+    }
+
+    const { deletedCount: orphanedDeleted } = await purgeOlderFilesInDir(
+      'public/uploads/notices',
+      cutoffDate,
+      async (filename) => await noticeRepository.isAttachmentFilenameReferenced(filename)
+    );
+
+    return {
+      noticesProcessed,
+      filesDeleted: filesDeleted + orphanedDeleted,
     };
   }
 }

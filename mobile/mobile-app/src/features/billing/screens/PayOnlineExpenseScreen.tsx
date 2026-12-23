@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
+import { pickReceipt } from '@/src/utils/receiptPicker';
 import { useRouter } from '@/src/utils/safeRouter';
 import {
   AlertTriangle,
@@ -220,17 +220,12 @@ export default function PayOnlineExpenseScreen() {
   // Upload file from device storage/gallery
   const handlePickDocument = async () => {
     try {
-      const res = await DocumentPicker.getDocumentAsync({
-        type: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-        copyToCacheDirectory: true,
-      });
-
-      if (!res.canceled && res.assets && res.assets.length > 0) {
-        const asset: any = res.assets[0];
+      const asset = await pickReceipt();
+      if (asset) {
         handleProcessReceipt({
           uri: asset.uri,
           name: asset.name || 'payment_screenshot.jpg',
-          type: asset.mimeType || 'image/jpeg',
+          type: asset.type || 'image/jpeg',
           file: asset.file,
         });
       }

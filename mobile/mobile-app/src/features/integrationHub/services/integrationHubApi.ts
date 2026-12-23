@@ -7,6 +7,7 @@ export interface ProviderCatalogField {
   required?: boolean;
   placeholder?: string;
   default?: any;
+  options?: { label: string; value: string }[];
 }
 
 export interface ProviderCatalogItem {

@@ -1,18 +1,23 @@
+import { startMemoryDb, stopMemoryDb } from './helpers/memoryDb.mjs';
+import { describe, it, before, after } from 'node:test';
 import request from 'supertest';
-import { assert } from 'chai';
-import app from '../src/app.js';
+import { assert } from './helpers/chaiAssert.mjs';
+import app from '../index.js';
 import User from '../src/features/user/user.model.js';
 import Organization from '../src/features/organization/organization.model.js';
 import OrgMembership from '../src/features/orgMembership/orgMembership.model.js';
 import { signToken } from '../src/utils/jwt.utils.js';
+
+before(startMemoryDb);
+after(stopMemoryDb);
 
 describe('Organization Switching & Auth Security - Phase 7', () => {
   let platformAdminToken, commAdminToken;
   let targetOrgId, otherOrgId;
 
   before(async () => {
-    const platformUser = await User.create({ name: 'Platform Admin', email: 'plat@test.com', status: 'Active' });
-    const commUser = await User.create({ name: 'Comm Admin', email: 'comm@test.com', status: 'Active' });
+    const platformUser = await User.create({ username: 'user_organi_1', name: 'Platform Admin', email: 'plat@test.com', status: 'Active' });
+    const commUser = await User.create({ username: 'user_organi_2', name: 'Comm Admin', email: 'comm@test.com', status: 'Active' });
 
     const orgA = await Organization.create({ name: 'Target Org', isPlatform: false });
     targetOrgId = orgA._id.toString();

@@ -1,3 +1,5 @@
+import { restoreLocalFromBlob } from '../../services/blobStorage.service.js';
+import { deleteBlobForLocalPath } from '../../services/blobStorage.service.js';
 import fs from 'fs';
 import path from 'path';
 import mongoose from 'mongoose';
@@ -8,6 +10,7 @@ import HttpError from '../../utils/httpError.utils.js';
 import logger from '../../utils/logger.utils.js';
 import { REPORT_SOURCES, SORTABLE_FIELDS } from './issueReport.constants.js';
 import { UPLOAD_ROOT, ATTACHMENT_FILENAME_PATTERN } from './middlewares/upload.middleware.js';
+import { deleteUploadedFiles } from '../../utils/uploadCleanup.utils.js';
 
 const buildSort = (sortBy, sortOrder) => ({
   [SORTABLE_FIELDS.includes(sortBy) ? sortBy : 'createdAt']: sortOrder === 'asc' ? 1 : -1,
@@ -39,7 +42,7 @@ export class IssueReportService {
         logger.info(`[IssueReport] Duplicate submission detected for clientRequestId: ${clientRequestId}, returning existing report: ${existing.reportNumber}`);
         // Clean up redundant file uploaded on duplicate request
         if (file && file.path && fs.existsSync(file.path)) {
-          fs.unlink(file.path, () => {});
+          void deleteBlobForLocalPath(file.path); fs.unlink(file.path, () => {});
         }
         return {
           reportNumber: existing.reportNumber,
@@ -58,7 +61,7 @@ export class IssueReportService {
     if (!rawOrgId) {
       // Clean up uploaded file if organization context is missing
       if (file && file.path && fs.existsSync(file.path)) {
-        fs.unlink(file.path, () => {});
+        void deleteBlobForLocalPath(file.path); fs.unlink(file.path, () => {});
       }
       throw new HttpError(400, 'Workspace / Organization context is required to submit a report.');
     }
@@ -163,13 +166,13 @@ export class IssueReportService {
       if (saveError?.code === 11000 && clientRequestId) {
         const existing = await issueReportRepository.findByClientRequestId(userId, clientRequestId);
         if (existing) {
-          if (file && file.path && fs.existsSync(file.path)) fs.unlink(file.path, () => {});
+          if (file && file.path && fs.existsSync(file.path)) void deleteBlobForLocalPath(file.path); fs.unlink(file.path, () => {});
           return { reportNumber: existing.reportNumber, createdAt: existing.createdAt };
         }
       }
       // 6. File Cleanup on Database Failure
       if (file && file.path && fs.existsSync(file.path)) {
-        fs.unlink(file.path, (unlinkErr) => {
+        void deleteBlobForLocalPath(file.path); fs.unlink(file.path, (unlinkErr) => {
           if (unlinkErr) logger.error(`[IssueReport] Error cleaning up file after failure: ${unlinkErr.message}`);
         });
       }
@@ -326,11 +329,45 @@ export class IssueReportService {
     }
 
     const filePath = path.join(UPLOAD_ROOT, path.basename(filename));
-    if (!fs.existsSync(filePath)) {
+    if (!(await restoreLocalFromBlob(filePath))) {
       throw new HttpError(404, 'Attachment not found.');
     }
 
     return { filePath, mimeType: match.attachment.mimeType };
+  }
+
+  /**
+   * Deletes attachment files on disk for soft-deleted issue reports older than cutoffDate
+   * and clears their attachment arrays.
+   */
+  async purgeDeletedReportAttachments(cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
+    let reportsProcessed = 0;
+    let filesDeleted = 0;
+
+    while (true) {
+      const batch = await issueReportRepository.findDeletedWithAttachmentsBefore(cutoffDate, 200);
+      if (!batch.length) break;
+
+      const urls = [];
+      const ids = [];
+      for (const doc of batch) {
+        ids.push(doc._id);
+        if (Array.isArray(doc.attachments)) {
+          for (const att of doc.attachments) {
+            if (att?.url) urls.push(att.url);
+          }
+        }
+      }
+
+      const { deletedCount } = await deleteUploadedFiles(urls, 'uploads/issueReports');
+      await issueReportRepository.clearAttachmentsByIds(ids);
+
+      reportsProcessed += ids.length;
+      filesDeleted += deletedCount;
+      if (batch.length < 200) break;
+    }
+
+    return { reportsProcessed, filesDeleted };
   }
 }
 

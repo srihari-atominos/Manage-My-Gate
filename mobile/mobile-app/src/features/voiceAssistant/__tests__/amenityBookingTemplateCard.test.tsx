@@ -111,6 +111,9 @@ describe('AIAmenityBookingTemplateCard', () => {
       />
     );
 
+    // The custom fields are folded away until asked for.
+    await act(async () => { fireEvent.press(getByLabelText('Toggle custom edit inputs')); });
+
     const dateInput = getByPlaceholderText('YYYY-MM-DD (e.g. 2026-11-15)');
     const timeInput = getByPlaceholderText('HH:mm (e.g. 18:30)');
     const notesInput = getByPlaceholderText('e.g. Practice match, please keep lights on');

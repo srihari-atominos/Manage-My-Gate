@@ -1,3 +1,5 @@
+import { toUserLanguage, detectLanguage } from './aiAssistant.language.js';
+import { answerHowTo, rephraseQuery, unavailableReply, applyBookingRequest, isQuestion, complaintFormFor, answerAdminRequest } from './aiAssistant.queryHelp.js';
 import mongoose from 'mongoose';
 import config from '../../config/config.js';
 import HttpError from '../../utils/httpError.utils.js';
@@ -377,7 +379,7 @@ export function synthesizeDataResponse(toolName, data, queryContext = {}) {
     case 'get_emergency_contacts': {
       let reply = `Community Emergency & Security Contacts:`;
       if (Array.isArray(data.emergencyContacts) && data.emergencyContacts.length > 0) {
-        reply += '\n' + data.emergencyContacts.map((c) => `• ${c.role}:${c.phone} (Intercom: ${c.intercom})`).join('\n');
+        reply += '\n' + data.emergencyContacts.map((c) => `• ${c.role}: ${c.phone}`).join('\n');
       }
       if (Array.isArray(data.directoryStaff) && data.directoryStaff.length > 0) {
         reply += '\n\nSecurity Staff on Duty:\n' + data.directoryStaff.map((s) => `• ${s.name} (${s.designation || s.role}):${s.phone || 'Intercom ' + s.intercomNumber}`).join('\n');
@@ -633,7 +635,7 @@ export const SAFE_VOICE_NAVIGATION_TARGETS = Object.freeze([
   {
     id: 'directory_residents',
     name: 'Resident Directory',
-    permission: 'directory:resident',
+    permission: ['directory:read', 'directory:view', 'directory:resident'],
     route: '/(resident)/directory',
     category: 'community_directory',
   },
@@ -658,21 +660,21 @@ export const SAFE_VOICE_NAVIGATION_TARGETS = Object.freeze([
   {
     id: 'admin_users',
     name: 'User Management',
-    permission: 'users:read',
+    permission: ['users:read', 'users:view', 'users:create', 'users:update', 'users:delete', 'users:manage'],
     route: '/(resident)/admin/users',
     category: 'administration_security',
   },
   {
     id: 'admin_villas',
     name: 'Villa Management',
-    permission: 'villas:read',
+    permission: ['villas:read', 'villas:view', 'villas:create', 'villas:update', 'villas:delete', 'villas:manage', 'units:view'],
     route: '/(resident)/admin/villas',
     category: 'administration_security',
   },
   {
     id: 'admin_role_builder',
     name: 'Role Builder',
-    permission: 'roles:read',
+    permission: ['roles:read', 'roles:view', 'roles:create', 'roles:update', 'roles:delete', 'roles:manage'],
     route: '/(resident)/admin/role-builder',
     category: 'administration_security',
   },
@@ -722,6 +724,11 @@ export function buildAIAssistantSystemInstruction(contextGuidance, featureDescri
 Your role is to understand multifaceted user queries in one shot, extract all entities with deep contextual comprehension, ground your answers in live community database records, orchestrate verified multi-step actions, and provide interactive generative UI components with dual payment options (Click to Pay Online vs. NAHOM Wallet).
 
 Behavior Guidelines:
+0. Language: Reply in the language and script of the user's latest message. Tamil script gets a Tamil reply; Tamil written in English letters (Tanglish) gets a Tanglish reply; English gets English. An English message always gets an English reply. Never use Hindi or any other language the user did not write in. This also applies after using a tool. Keep names, amounts, dates and codes exactly as the data gives them.
+0a. Accuracy: Answer exactly what was asked, first. Read past spelling mistakes, slang and speech-to-text errors. Never invent an app screen, amount, time, rule or status: use a tool, or say you do not have that information. If a request could mean two different things, ask one short question instead of guessing. A question is not a request to create or book anything. General knowledge questions may be answered briefly.
+0c. Only name amenities, staff, notices or other records that a tool returned for this community. Never suggest one as an example if it was not returned.
+0d. Staff: who is on duty, present, inside or checked in today comes only from get_active_staff_attendance. A staff list does not mean they are on duty.
+0b. Brevity: Reply like a chat message, usually one to three short sentences. Give only what was asked. No greetings, emojis, headings, tables or lists of other things you can do, unless asked. When a form or cards are shown, do not repeat their contents: say in one line what to do next.
 1. Natural Language Answers: ALWAYS answer normal questions directly in plain, friendly, conversational text. NEVER output an empty response.
 2. Deep One-Shot Entity Extraction: When users speak colloquially or specify multiple parameters in a single sentence (e.g. "Book basketball court for 20 people 6 am to 7 pm monday to friday"), parse every single attribute in one shot:
    - Amenity name (canonical name or alias)
@@ -780,8 +787,8 @@ Behavior Guidelines:
    - For creating or issuing a new pass ("Create a visitor pass for Rahul", "Invite a guest"): invoke 'prepare_visitor_pass' after having the visitor's name and visit date.
    - For revoking a pass ("Cancel Rahul's pass", "Revoke visitor pass"): invoke 'prepare_visitor_pass_revocation' with passId or visitorName.
 12. Amenity Management Guidance:
-   - For booking ("Book badminton court tomorrow 6 PM to 7 PM", "Book basketball court for 20 people 6 am to 7 pm monday to friday"): invoke 'prepare_amenity_booking' with amenityName, date, slotTime, endTime, headcount, and preferredPaymentMethod. If resident wallet balance is insufficient, clearly inform them and guide them to Click to Pay Online (Google Pay, PhonePe, UPI, Card).
-   - For cancellation ("Cancel my badminton booking"): invoke 'prepare_amenity_booking_cancellation'.
+   - For booking (e.g. "Book <amenity> tomorrow 6 PM to 7 PM", "Book <amenity> for 20 people 6 am to 7 pm monday to friday"): invoke 'prepare_amenity_booking' with amenityName, date, slotTime, endTime, headcount, and preferredPaymentMethod. If resident wallet balance is insufficient, clearly inform them and guide them to Click to Pay Online (Google Pay, PhonePe, UPI, Card).
+   - For cancellation (e.g. "Cancel my <amenity> booking"): invoke 'prepare_amenity_booking_cancellation'.
    - For creating or adding new amenities in Amenity Master ("Create a basketball court with 500 per slot for 10 members", "Add new amenity tennis court in amenity master"):
      * Archetype categories (Shared Capacity, Exclusive Hourly, Event Space, Room Resource, Inventory & Tools) are TEMPLATES, NOT facility names.
      * NEVER invoke 'prepare_amenity_creation' with an archetype name (e.g., name="Shared Capacity" or name="Event Space"). If the user selected or typed an archetype category, prompt them to enter a specific facility name or tap the creation wizard button.
@@ -868,6 +875,8 @@ class AIAssistantService {
       const allowed = SAFE_VOICE_NAVIGATION_TARGETS.filter((target) => {
         // Open feature available to all residents
         if (target.permission === null) return true;
+        // A screen may accept any one of several permissions.
+        if (Array.isArray(target.permission)) return target.permission.some((p) => userPermSet.has(p));
         return userPermSet.has(target.permission);
       });
 
@@ -909,9 +918,10 @@ class AIAssistantService {
    *    instead of falling back to environment variables.
    * 3. If no database connection exists, uses the environment-based fallback.
    *
+   * @param {string|null} [orgId] - Community organization ID for community-level override
    * @returns {Promise<object>} Resolved runtime configuration
    */
-  async resolveRuntimeConfig() {
+  async resolveRuntimeConfig(orgId = null) {
     const defaultModel = config.aiAssistant?.geminiModel || 'gemini-3.8-live';
     const defaultChatModel = config.aiAssistant?.geminiChatModel || DEFAULT_CHAT_MODEL;
     const defaultDuration = config.aiAssistant?.sessionDurationSec || 600;
@@ -931,7 +941,7 @@ class AIAssistantService {
       };
     }
 
-    // 2. Check Integration Hub for explicitly configured platform connection
+    // 2. Check Integration Hub: community-level override first, then platform-level fallback
     let dbConnection = null;
     let hubService = injectedIntegrationHubService;
     try {
@@ -939,7 +949,10 @@ class AIAssistantService {
         const mod = await import('../integrationHub/integrationHub.service.js');
         hubService = mod.default || mod;
       }
-      if (hubService && typeof hubService.getGlobalConnectionByProvider === 'function') {
+      if (hubService && orgId && typeof hubService.getConnectionByOrgAndProvider === 'function') {
+        dbConnection = await hubService.getConnectionByOrgAndProvider(orgId, 'gemini');
+      }
+      if (!dbConnection && hubService && typeof hubService.getGlobalConnectionByProvider === 'function') {
         dbConnection = await hubService.getGlobalConnectionByProvider('gemini');
       }
     } catch (err) {
@@ -1037,7 +1050,8 @@ class AIAssistantService {
    * @returns {Promise<object>}
    */
   async getAssistantConfig(user, tenant) {
-    const runtime = await this.resolveRuntimeConfig();
+    const orgId = tenant?.orgId || user?.orgId || null;
+    const runtime = await this.resolveRuntimeConfig(orgId);
     const liveEndpoint = config.aiAssistant?.liveEndpoint || 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
 
     return {
@@ -1091,7 +1105,8 @@ class AIAssistantService {
    * @returns {Promise<object>}
    */
   async createSessionToken(user, tenant, clientContext = {}, explicitSessionId = null) {
-    const runtime = await this.resolveRuntimeConfig();
+    const orgId = tenant?.orgId || user?.orgId || null;
+    const runtime = await this.resolveRuntimeConfig(orgId);
 
     // 1. Verify Kill Switch or disabled status
     if (runtime.killSwitched || config.aiAssistant?.enabled === false) {
@@ -1299,6 +1314,44 @@ class AIAssistantService {
     return parts;
   }
 
+  /** The chat reply, in the language the person wrote or spoke. */
+  async generateLocalizedResponse(user, tenant, params) {
+    let result = await this.generateChatResponse(user, tenant, params);
+    // When amenities are on offer, show them as cards instead of a list in the text.
+    const offered = result?.conversationState?.presentedAmenityObjects;
+    const listsAmenities = /^Here are the available community amenities/i.test(String(result?.message || ''));
+    if (Array.isArray(offered) && offered.length && listsAmenities && !result.data?.bookingTemplate) {
+      const short = 'Which amenity would you like to book? Tap one below.';
+      result = { ...result, message: short, reply: short, data: { ...(result.data || {}), amenityObjects: offered } };
+    }
+    // The same screen offered twice is one button.
+    if (Array.isArray(result?.actions) && result.actions.length > 1) {
+      const seen = new Set();
+      const actions = result.actions.filter((a) => {
+        const key = a.type === 'navigation' ? `nav:${a.route}` : `${a.type}:${a.actionId || a.route || a.label}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (actions.length !== result.actions.length) result = { ...result, actions };
+    }
+    const complaintForm = complaintFormFor(result);
+    if (complaintForm) {
+      const ask = {
+        tamil: 'உங்கள் புகாரைப் பதிவு செய்ய கீழே உள்ள படிவத்தை நிரப்புங்கள்.',
+        tanglish: 'Unga complaint-a raise panna keela irukura form-a fill pannunga.',
+        english: 'Fill in the form below to raise your complaint.',
+      }[detectLanguage(params?.message)];
+      result = { ...result, message: ask, reply: ask, data: { ...(result.data || {}), complaintTemplate: complaintForm } };
+    }
+    const orgId = tenant?.orgId || user?.orgId || null;
+    const runtime = await this.resolveRuntimeConfig(orgId);
+    if (!runtime.enabled || runtime.killSwitched || !result?.message) return result;
+    // The form's own sentence is already written in the right language.
+    const text = complaintForm ? result.message : await toUserLanguage(result.message, params?.message, runtime.apiKey);
+    return text === result.message ? result : { ...result, message: text, reply: text };
+  }
+
   /**
    * Generates a text response for the unified assistant with multi-turn live data retrieval.
    * Returns a unified response contract: { message, actions, data, status, requestId }.
@@ -1324,10 +1377,12 @@ class AIAssistantService {
       tenant = tenantParam;
       params = paramsParam || {};
     }
-    const { message, history = [], context = {}, attachments = [] } = params;
+    let { message } = params;
+    const { history = [], context = {}, attachments = [] } = params;
 
     const correlationId = context?.requestId || `req_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const runtime = await this.resolveRuntimeConfig();
+    const orgId = tenant?.orgId || user?.orgId || null;
+    const runtime = await this.resolveRuntimeConfig(orgId);
 
     const authorizedFeatures = this.filterAuthorizedFeatures(user, tenant);
     const featureDescriptions = authorizedFeatures
@@ -1335,6 +1390,18 @@ class AIAssistantService {
       .join('\n');
 
     const referenceDate = context?.referenceDate ? new Date(context.referenceDate) : new Date();
+
+    // A form that is half filled keeps the person's own words.
+    const spokenMessage = message;
+    const midForm = Boolean(context?.conversationState?.missingFields?.length);
+    if (!midForm && !attachments.length) {
+      const adminReply = answerAdminRequest(message, authorizedFeatures, Array.isArray(user?.permissions) ? user.permissions : null);
+      if (adminReply) {
+        return { ...adminReply, conversationState: sanitizeConversationState(context?.conversationState || null), requestId: correlationId };
+      }
+      // The rules read the plain English form; the model is given the person's own words.
+      message = rephraseQuery(message);
+    }
 
     const llmAvailable = Boolean(runtime.enabled && runtime.apiKey && !runtime.killSwitched && config.aiAssistant?.enabled !== false);
     const compoundParts = llmAvailable ? null : splitCompoundQuery(message);
@@ -1360,7 +1427,7 @@ class AIAssistantService {
     // A question such as "how do I book the court?" must be answered, not turned into a form.
     // The rule engine's own reading is kept for the case where no model can be reached.
     const ruleState = conversationState;
-    if (llmAvailable && ['clarification', 'navigating'].includes(conversationState.interactionType) && isOpenQuestion(message)) {
+    if (llmAvailable && ['clarification', 'navigating'].includes(conversationState.interactionType) && (isOpenQuestion(message) || (!midForm && isQuestion(spokenMessage)))) {
       const previous = { ...(context?.conversationState || {}) };
       for (const key of ['nextQuestion', 'missingFields', 'options', 'interactiveConfig', 'selectedOptions', 'creationTemplate', 'complaintTemplate', 'bookingTemplate', 'visitorTemplate', 'targetRoute', 'targetName']) {
         delete previous[key];
@@ -1433,6 +1500,7 @@ class AIAssistantService {
           pricing: a.pricing || (a.pricing?.rate ? `₹${a.pricing.rate}/hr` : 'Free'),
           operationalHours: a.operationalHours || (a.operatingHours ? `${a.operatingHours.open} - ${a.operatingHours.close}` : '06:00 - 22:00'),
           capacity: a.capacity || 10,
+          image: a.image || null,
           route: `/(resident)/amenities/booking/${aId}`,
         };
       });
@@ -1467,15 +1535,12 @@ class AIAssistantService {
         let reply = '';
         if (openSlots.length > 0) {
           const opHours = d.operatingHours || d.bookingTemplate?.operatingHours || '06:00 - 22:00';
-          reply = `Here is the booking template for ${d.name} on ${d.date}:\n` +
-            `• Operating Hours: ${opHours}\n` +
-            `• Pricing: ${d.pricing || d.bookingTemplate?.pricingDisplay || 'Free'}\n` +
-            `• Available Slots: ${openSlots.length} open slot(s) (fully booked slots hidden)\n\n` +
-            `Select an open slot or use custom edit to customize your booking:`;
+          reply = `${d.name} on ${d.date} (${d.pricing || d.bookingTemplate?.pricingDisplay || 'Free'}). Choose a time below.`;
         } else {
           reply = `All booking slots for ${d.name} on ${d.date} are currently fully booked. Would you like to check tomorrow or pick another date?`;
         }
         conversationState.presentedSlots = openSlots;
+        applyBookingRequest(d.bookingTemplate, conversationState.collectedDetails);
         conversationState.bookingTemplate = d.bookingTemplate;
         conversationState = attachUniversalInteractiveOptions(conversationState, { user, tenant, authorizedFeatures });
         conversationState.nextQuestion = reply;
@@ -1550,8 +1615,8 @@ class AIAssistantService {
 
     const tools = [{ functionDeclarations: filterAuthorizedToolDeclarations(user, tenant) }];
 
-    const contents = buildHistoryContents(history, message);
-    const userParts = await this.buildGeminiUserParts(message, attachments);
+    const contents = buildHistoryContents(history, spokenMessage);
+    const userParts = await this.buildGeminiUserParts(spokenMessage, attachments);
     contents.push({ role: 'user', parts: userParts });
 
     // Pre-execution of deterministic confirmed or cancelled pending action
@@ -1633,12 +1698,18 @@ class AIAssistantService {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 20000);
 
-          const response = await activeFetch(endpoint, {
+          const send = () => activeFetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(buildGenerateRequest(cleanModel, { systemInstruction, contents, tools })),
             signal: controller.signal,
           });
+          let response = await send();
+          // "Busy" from the provider usually clears within a second.
+          if (response.status === 503) {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            response = await send();
+          }
           clearTimeout(timeoutId);
 
           if (!response.ok) {
@@ -1743,6 +1814,7 @@ class AIAssistantService {
                 pricing: a.pricing || 'Free',
                 operationalHours: a.operationalHours || '06:00 - 22:00',
                 capacity: a.capacity || 10,
+                image: a.image || null,
                 route: `/(resident)/amenities/booking/${aId}`,
               };
             });
@@ -1895,7 +1967,8 @@ class AIAssistantService {
    */
   async streamChatResponse(user, tenant, { message, history = [], context = {}, attachments = [] }, res, abortSignal) {
     const correlationId = context?.requestId || `req_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const runtime = await this.resolveRuntimeConfig();
+    const orgId = tenant?.orgId || user?.orgId || null;
+    const runtime = await this.resolveRuntimeConfig(orgId);
 
     const authorizedFeatures = this.filterAuthorizedFeatures(user, tenant);
     const featureDescriptions = authorizedFeatures
@@ -1903,6 +1976,13 @@ class AIAssistantService {
       .join('\n');
 
     const referenceDate = context?.referenceDate ? new Date(context.referenceDate) : new Date();
+
+    const spokenMessage = message;
+    const midForm = Boolean(context?.conversationState?.missingFields?.length);
+    if (!midForm && !attachments.length) {
+      // The rules read the plain English form; the model is given the person's own words.
+      message = rephraseQuery(message);
+    }
 
     const llmAvailable = Boolean(runtime.enabled && runtime.apiKey && !runtime.killSwitched && config.aiAssistant?.enabled !== false);
     const compoundParts = llmAvailable ? null : splitCompoundQuery(message);
@@ -1982,8 +2062,8 @@ class AIAssistantService {
 
     const tools = [{ functionDeclarations: filterAuthorizedToolDeclarations(user, tenant) }];
 
-    const contents = buildHistoryContents(history, message);
-    const userParts = await this.buildGeminiUserParts(message, attachments);
+    const contents = buildHistoryContents(history, spokenMessage);
+    const userParts = await this.buildGeminiUserParts(spokenMessage, attachments);
     contents.push({ role: 'user', parts: userParts });
 
     // Pre-execution of deterministic confirmed or cancelled pending action
@@ -2421,6 +2501,12 @@ class AIAssistantService {
       }
       return null;
     };
+
+    // Without the model, "how / where" questions get fixed steps and a button.
+    const guide = conversationState?.missingFields?.length && !/\?|\bhow\b|\bwhere\b/i.test(text) ? null : answerHowTo(message, authorizedFeatures);
+    if (guide) {
+      return { ...guide, toolCall: null, conversationState: sanitizeConversationState(conversationState), requestId: correlationId };
+    }
 
     // 1. Clarification question if required details are missing
     if (conversationState?.interactionType === 'clarification' && conversationState.nextQuestion) {
@@ -3351,17 +3437,13 @@ class AIAssistantService {
           const openSlots = d.availableSlots || [];
 
           if (openSlots.length > 0) {
-            reply = `Here is the booking template for ${d.name} on ${d.date}:\n` +
-              `• Operating Hours: ${d.operatingHours}\n` +
-              `• Pricing: ${d.pricing}\n` +
-              `• Available Slots: ${openSlots.length} open slot(s) (fully booked slots hidden)\n` +
-              `• Next Openings: ${openSlots.slice(0, 4).map(s => s.label).join(', ')}\n\n` +
-              `Select an open slot or use the custom-fill options in the template:`;
+            reply = `${d.name} on ${d.date} (${d.pricing || d.bookingTemplate?.pricingDisplay || 'Free'}). Choose a time below.`;
           } else {
             reply = `All booking slots for ${d.name} on ${d.date} are currently fully booked. Would you like to check tomorrow or pick another date?`;
           }
 
           conversationState.presentedSlots = openSlots;
+          applyBookingRequest(d.bookingTemplate, conversationState.collectedDetails);
           conversationState.bookingTemplate = d.bookingTemplate;
           conversationState = attachUniversalInteractiveOptions(conversationState, { user, tenant, authorizedFeatures });
           conversationState.nextQuestion = reply;
@@ -3402,6 +3484,7 @@ class AIAssistantService {
             pricing: a.pricing || 'Free',
             operationalHours: a.operationalHours || '06:00 - 22:00',
             capacity: a.capacity || 10,
+            image: a.image || null,
             route: `/(resident)/amenities/booking/${aId}`,
           };
         });
@@ -3963,7 +4046,7 @@ class AIAssistantService {
         const d = emRes.data;
         let reply = `Community Emergency & Security Contacts:`;
         if (Array.isArray(d.emergencyContacts) && d.emergencyContacts.length > 0) {
-          reply += '\n' + d.emergencyContacts.map((c) => `• ${c.role}:${c.phone} (Intercom: ${c.intercom})`).join('\n');
+          reply += '\n' + d.emergencyContacts.map((c) => `• ${c.role}: ${c.phone}`).join('\n');
         }
         if (Array.isArray(d.directoryStaff) && d.directoryStaff.length > 0) {
           reply += '\n\nSecurity Staff on Duty:\n' + d.directoryStaff.map((s) => `• ${s.name} (${s.designation || s.role}):${s.phone || 'Intercom ' + s.intercomNumber}`).join('\n');
@@ -4361,7 +4444,13 @@ class AIAssistantService {
       };
     }
 
-    // G. Default Conversational Greeting / General Assistance
+    // G. Understood, but the data could not be loaded
+    const unavailable = unavailableReply(conversationState?.activeIntent, authorizedFeatures);
+    if (unavailable) {
+      return { ...unavailable, toolCall: null, conversationState: sanitizeConversationState(conversationState), requestId: correlationId };
+    }
+
+    // H. Default Conversational Greeting / General Assistance
     const defaultReply = 'Hello! I am your NAHOM Community Assistant. How can I assist you with your community today? You can ask me to check community expenses, view maintenance dues, book amenities, invite visitors, or raise maintenance tickets.';
 
     return {

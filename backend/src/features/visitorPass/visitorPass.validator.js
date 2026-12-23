@@ -164,7 +164,16 @@ export const createPassRules = [
     .notEmpty()
     .withMessage('Validity end date is required')
     .isISO8601()
-    .withMessage('Validity end date must be a valid ISO8601 date'),
+    .withMessage('Validity end date must be a valid ISO8601 date')
+    .custom((value, { req }) => {
+      // A date with no time ("2026-12-21") lasts the whole of that day.
+      const dayOnly = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '').trim());
+      const end = new Date(new Date(value).getTime() + (dayOnly(value) ? 86400000 - 1 : 0));
+      const start = new Date(req.body?.validity?.startDate);
+      if (!Number.isNaN(start.getTime()) && end < start) throw new Error('Validity end date must be after the start date');
+      if (end < new Date()) throw new Error('Validity end date must be in the future');
+      return true;
+    }),
 
   body('validity.timeWindowStart')
     .optional()

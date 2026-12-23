@@ -1,5 +1,6 @@
+import { cssInterop } from 'nativewind';
 import * as React from 'react';
-import { Pressable, type PressableProps, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import { Platform, Pressable, type PressableProps, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -108,6 +109,11 @@ export function usePressScale(scaleTo: number = motion.pressScale) {
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+// NativeWind does not apply `className` to Reanimated components on web (cards and buttons lost their
+// size/background there). Map it to `style` explicitly; native already works, so leave it alone.
+if (Platform.OS === 'web') {
+  cssInterop(AnimatedPressable, { className: 'style' });
+}
 
 export interface PressableScaleProps extends PressableProps {
   /** Scale while pressed. Default 0.97. */

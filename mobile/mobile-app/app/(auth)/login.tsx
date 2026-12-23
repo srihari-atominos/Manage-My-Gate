@@ -1439,7 +1439,9 @@ export default function LoginScreen() {
           {heroBackdrop}
           {hero}
         </View>
-        <View className="flex-1 bg-background">
+        {/* The form is styled for the dark auth palette, so the side panel must provide it too
+            (otherwise white inputs/labels render on a white background on laptop/tablet widths). */}
+        <View className="flex-1" style={[{ backgroundColor: brand.navy }, AUTH_DARK_VARS]}>
           <KeyboardAwareScrollView
             ref={scrollRef}
             extraScrollHeight={56}

@@ -1,3 +1,4 @@
+import { DEFAULT_OVERSTAY_MINUTES, getOverstayLimits, updateOverstayLimits } from './visitorLog.overstay.js';
 import path from 'path';
 import visitorLogService from './visitorLog.service.js';
 import visitorPassTokenService from '../visitorPassToken/visitorPassToken.service.js';
@@ -77,6 +78,32 @@ export class VisitorLogController {
       const { action } = req.body;
       const data = await visitorLogService.resolveWalkInRequest(id, action, req.user);
       res.success(data, `Walk-in visitor check-in request resolved as ${action} successfully`);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getOverstaySettings(req, res, next) {
+    try {
+      assertVisitorPermission(['gate', 'manager'], req.user);
+      if (!req.tenant?.orgId) throw new HttpError(403, 'Tenant context is required');
+      res.success(await getOverstayLimits(req.tenant.orgId), 'Overstay limits retrieved successfully');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async updateOverstaySettings(req, res, next) {
+    try {
+      assertVisitorPermission(['manager'], req.user);
+      if (!req.tenant?.orgId) throw new HttpError(403, 'Tenant context is required');
+      // Only known visitor types are written, whatever else the body carries.
+      const changes = Object.fromEntries(
+        Object.keys(DEFAULT_OVERSTAY_MINUTES)
+          .filter((key) => req.body[key] !== undefined)
+          .map((key) => [key, Number(req.body[key])])
+      );
+      res.success(await updateOverstayLimits(req.tenant.orgId, changes), 'Overstay limits updated successfully');
     } catch (error) {
       next(error);
     }

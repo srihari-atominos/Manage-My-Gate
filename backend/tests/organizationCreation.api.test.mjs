@@ -1,3 +1,4 @@
+import { startMemoryDb, stopMemoryDb } from './helpers/memoryDb.mjs';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -5,8 +6,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
 import mongoose from 'mongoose';
-import app from '../src/app.js';
-import { connectToDb } from '../src/config/db/mongodbConnectToDb.config.js';
+import app from '../index.js';
 import User from '../src/features/user/user.model.js';
 import Organization from '../src/features/organization/organization.model.js';
 import OrgMembership from '../src/features/orgMembership/orgMembership.model.js';
@@ -14,6 +14,9 @@ import Role from '../src/features/role/role.model.js';
 import RolePermission from '../src/features/rolePermission/rolePermission.model.js';
 import Permission from '../src/features/permission/permission.model.js';
 import { signToken } from '../src/utils/jwt.utils.js';
+
+before(startMemoryDb);
+after(stopMemoryDb);
 
 describe('Organization Setup API - Phase 2.1 Hardening', () => {
   let platformAdminToken, commAdminToken, residentToken;
@@ -43,7 +46,7 @@ describe('Organization Setup API - Phase 2.1 Hardening', () => {
   });
 
   before(async () => {
-    await connectToDb();
+    await startMemoryDb();
     
     // Seed test users
     platformUser = await User.create({
@@ -88,7 +91,7 @@ describe('Organization Setup API - Phase 2.1 Hardening', () => {
         await RolePermission.deleteMany({ orgId: createdOrgId });
       }
     } catch(e) {}
-    if (mongoose.connection.readyState !== 0) {
+    if (false) {
       await mongoose.connection.close();
     }
   });

@@ -68,10 +68,12 @@ const router = Router();
 import dashboardFeedRouter from '../features/dashboardFeed/dashboardFeed.routes.js';
 
 import publicRouter from './public.routes.js';
+import uploadRouter from './upload.routes.js';
 import webhookRouter from '../features/webhook/webhook.routes.js';
 
 // Mount feature routers here
 router.use('/public', publicRouter);
+router.use('/uploads', uploadRouter);
 router.use('/webhooks', webhookRouter);
 router.use('/auth', authRouter);
 router.use('/session', sessionRouter);

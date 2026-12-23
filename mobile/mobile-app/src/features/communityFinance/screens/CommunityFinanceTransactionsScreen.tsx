@@ -203,7 +203,7 @@ export const CommunityFinanceTransactionsScreen: React.FC = () => {
           </Text>
           <Button
             variant="outline"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(resident)/dashboard' as any))}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(resident)/admin/billing' as any))}
             className="px-6 rounded-xl">
             <Text className="font-semibold text-foreground">Return to Dashboard</Text>
           </Button>

@@ -1,3 +1,4 @@
+import { syncMulterUploadToAzure } from '../../middlewares/azureUploadSync.middleware.js';
 import { Router } from 'express';
 import isAuthenticated from '../../middlewares/auth.middleware.js';
 import tenantContext from '../../middlewares/tenant.middleware.js';
@@ -64,6 +65,7 @@ router.post(
   noticeUpload.array('images', 5),
   noticeImageSignatureValidator,
   validateEngagementContent,
+  syncMulterUploadToAzure('notices'),
   communityEngagementController.createContent
 );
 
@@ -103,6 +105,7 @@ router.post(
   noticeUpload.array('images', 5),
   noticeImageSignatureValidator,
   validateEngagementContent,
+  syncMulterUploadToAzure('notices'),
   communityEngagementController.previewContent
 );
 
@@ -150,6 +153,7 @@ router.put(
   noticeUpload.array('images', 5),
   noticeImageSignatureValidator,
   validateUpdateEngagementContent,
+  syncMulterUploadToAzure('notices'),
   communityEngagementController.updateContent
 );
 

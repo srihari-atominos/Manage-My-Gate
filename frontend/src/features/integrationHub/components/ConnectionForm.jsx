@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { CForm, CFormInput, CFormLabel, CButton, CAlert } from '@coreui/react'
+import { CForm, CFormInput, CFormSelect, CFormLabel, CButton, CAlert } from '@coreui/react'
 import '../styles/_integrationHub.scss'
 
 /**
@@ -73,25 +73,48 @@ export const ConnectionForm = ({ selectedProvider, onSubmit, isSubmitting, submi
             <CFormLabel htmlFor={`credentials.${field.name}`} className="fw-semibold">
               {field.label} {isRequired && <span className="text-danger">*</span>}
             </CFormLabel>
-            <CFormInput
-              type={field.type || 'text'}
-              id={`credentials.${field.name}`}
-              autoComplete={field.type === 'password' ? 'new-password' : 'off'}
-              placeholder={field.placeholder || t('integrationHub.form.credentialPlaceholder', {
-                defaultValue: `Enter ${field.label}`,
-                fieldName: field.label,
-              })}
-              {...register(`credentials.${field.name}`, {
-                required: isRequired
-                  ? t('integrationHub.form.credentialRequired', {
-                      defaultValue: `${field.label} is required`,
-                      fieldName: field.label,
-                    })
-                  : false,
-              })}
-              invalid={!!errors.credentials?.[field.name]}
-              disabled={isSubmitting}
-            />
+            {field.type === 'select' && field.options?.length ? (
+              <CFormSelect
+                id={`credentials.${field.name}`}
+                {...register(`credentials.${field.name}`, {
+                  required: isRequired
+                    ? t('integrationHub.form.credentialRequired', {
+                        defaultValue: `${field.label} is required`,
+                        fieldName: field.label,
+                      })
+                    : false,
+                })}
+                invalid={!!errors.credentials?.[field.name]}
+                disabled={isSubmitting}
+              >
+                <option value="">{field.placeholder || `Select ${field.label}`}</option>
+                {field.options.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </CFormSelect>
+            ) : (
+              <CFormInput
+                type={field.type || 'text'}
+                id={`credentials.${field.name}`}
+                autoComplete={field.type === 'password' ? 'new-password' : 'off'}
+                placeholder={field.placeholder || t('integrationHub.form.credentialPlaceholder', {
+                  defaultValue: `Enter ${field.label}`,
+                  fieldName: field.label,
+                })}
+                {...register(`credentials.${field.name}`, {
+                  required: isRequired
+                    ? t('integrationHub.form.credentialRequired', {
+                        defaultValue: `${field.label} is required`,
+                        fieldName: field.label,
+                      })
+                    : false,
+                })}
+                invalid={!!errors.credentials?.[field.name]}
+                disabled={isSubmitting}
+              />
+            )}
             {errors.credentials?.[field.name] && (
               <div className="invalid-feedback d-block mt-1">
                 {errors.credentials[field.name].message}

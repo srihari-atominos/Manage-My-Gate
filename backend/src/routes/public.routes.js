@@ -11,6 +11,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 import { createRateLimitStore } from '../middlewares/rateLimiter.middleware.js';
+import { scrubSecrets } from '../utils/clientErrorScrub.utils.js';
 
 const router = Router();
 
@@ -45,7 +46,7 @@ const clientErrorLimiter = rateLimit({
   message: { success: false, message: 'Too many reports.' },
 });
 
-const clip = (value, max) => (typeof value === 'string' ? value.slice(0, max) : undefined);
+const clip = (value, max) => (typeof value === 'string' ? scrubSecrets(value).slice(0, max) : undefined);
 
 /**
  * Crash reports from the mobile and web apps, so a crash is seen in the server logs the moment it
@@ -67,7 +68,9 @@ router.post('/client-errors', clientErrorLimiter, async (req, res) => {
     correlationId: req.correlationId || req.headers['x-correlation-id'],
   };
   const logger = (await import('../utils/logger.utils.js')).default;
-  logger[report.fatal ? 'error' : 'warn']('[ClientError] app crash/error reported', report);
+  // A section error screen means a user lost a screen, so it is alerted like a full crash.
+  const level = report.fatal || report.source === 'section' ? 'error' : 'warn';
+  logger[level](`[ClientError] ${report.platform || 'app'}: ${report.message}`, report);
   res.status(202).json({ success: true, message: 'Report received' });
 });
 

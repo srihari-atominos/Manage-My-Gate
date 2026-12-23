@@ -236,8 +236,11 @@ export async function sendInvoiceEmail(kind, invoiceId, opts = {}) {
               ? invoice.unitId
               : await villaService.getVillaDetailsWithResidents(invoice.unitId, orgId).catch(() => null))
           : null;
+        const integrationHubService = (await import('../integrationHub/integrationHub.service.js')).default;
+        const bank = await integrationHubService.getBankSummary(orgId).catch(() => null);
         const pdfBuffer = await invoicePdfService.generateReceiptPdfBuffer(invoice, {
           payment: opts.payment,
+          bank,
           org,
           user,
           villa,

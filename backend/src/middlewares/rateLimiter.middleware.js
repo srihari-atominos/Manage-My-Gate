@@ -49,17 +49,32 @@ export function createRateLimitStore(prefix) {
  * Unauthenticated requests (or requests prior to auth middleware verification)
  * strictly receive a safe pre-authentication key: `anon:${req.ip}`.
  */
+/**
+ * Resolves the real client IP, preferring Cloudflare's `CF-Connecting-IP` header when
+ * TRUST_CLOUDFLARE=true (behind Cloudflare WAF/Proxy), falling back to Express `req.ip`.
+ */
+export function getClientIp(req) {
+  if (process.env.TRUST_CLOUDFLARE === 'true') {
+    const cfIp = req.headers?.['cf-connecting-ip'];
+    if (typeof cfIp === 'string' && cfIp.trim()) {
+      return cfIp.trim();
+    }
+  }
+  return req.ip;
+}
+
 export function getApiKey(req) {
+  const ip = getClientIp(req);
   const userId = req.user?.id || req.user?._id;
   const tenantId = req.tenant?.orgId || req.user?.orgId;
   if (userId && tenantId) {
-    return `tenant:${tenantId}:user:${userId}:${req.ip}`;
+    return `tenant:${tenantId}:user:${userId}:${ip}`;
   }
   if (userId) {
-    return `user:${userId}:${req.ip}`;
+    return `user:${userId}:${ip}`;
   }
 
-  return `anon:${req.ip}`;
+  return `anon:${ip}`;
 }
 
 /**
@@ -68,10 +83,11 @@ export function getApiKey(req) {
  * Defensively coerces non-string payloads to string to prevent TypeError crashes during key generation.
  */
 export function getAuthKey(req) {
+  const ip = getClientIp(req);
   const body = req.body || {};
   const rawTarget = body.email || body.username || body.phone || 'unknown';
   const target = (typeof rawTarget === 'string' ? rawTarget : String(rawTarget || 'unknown')).toLowerCase().trim();
-  return `${req.ip}:${target}`;
+  return `${ip}:${target}`;
 }
 
 /**
@@ -80,10 +96,11 @@ export function getAuthKey(req) {
  * Defensively coerces non-string payloads to string to prevent TypeError crashes during key generation.
  */
 export function getOtpKey(req) {
+  const ip = getClientIp(req);
   const body = req.body || {};
-  const rawTarget = body.email || body.phone || body.mobileNumber || req.user?.email || req.user?.phone || req.ip;
-  const target = (typeof rawTarget === 'string' ? rawTarget : String(rawTarget || req.ip)).toLowerCase().trim();
-  return `${req.ip}:${target}`;
+  const rawTarget = body.email || body.phone || body.mobileNumber || req.user?.email || req.user?.phone || ip;
+  const target = (typeof rawTarget === 'string' ? rawTarget : String(rawTarget || ip)).toLowerCase().trim();
+  return `${ip}:${target}`;
 }
 
 /**
@@ -161,7 +178,7 @@ export const nameCheckLimiter = rateLimit({
   legacyHeaders: false,
   store: createRateLimitStore('name-check'),
   passOnStoreError: process.env.REQUIRE_REDIS_RATE_LIMIT !== 'true',
-  keyGenerator: (req) => `${req.ip}`,
+  keyGenerator: (req) => `${getClientIp(req)}`,
   validate: { xForwardedForHeader: false, default: true, keyGeneratorIpFallback: false },
   message: {
     success: false,
@@ -179,7 +196,7 @@ export function getReportSubmitKey(req) {
     const tenantId = req.tenant?.orgId || req.user?.orgId || 'global';
     return `report:${tenantId}:${userId}`;
   }
-  return `report:anon:${req.ip}`;
+  return `report:anon:${getClientIp(req)}`;
 }
 
 /**
@@ -192,7 +209,7 @@ export function getTestEmailKey(req) {
     const tenantId = req.tenant?.orgId || req.user?.orgId || 'global';
     return `test-email:${tenantId}:${userId}`;
   }
-  return `test-email:anon:${req.ip}`;
+  return `test-email:anon:${getClientIp(req)}`;
 }
 
 /**

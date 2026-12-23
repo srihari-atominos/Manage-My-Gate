@@ -1,3 +1,4 @@
+import { syncMulterUploadToAzure } from '../../middlewares/azureUploadSync.middleware.js';
 import { Router } from 'express';
 import isAuthenticated from '../../middlewares/auth.middleware.js';
 import tenantContext from '../../middlewares/tenant.middleware.js';
@@ -23,6 +24,6 @@ router.get('/:id/payment-attempts/:paymentId', authorizePermission('billing', ['
 router.post('/:id/payment-attempts/:paymentId/outcome', authorizePermission('billing', ['record_expense_payment', 'create_expense', 'pay_online_expense', 'dashboard']), validate(paymentAttemptOutcomeSchema), controller.paymentAttemptOutcome);
 router.post('/:id/payments', authorizePermission('billing', ['record_expense_payment', 'create_expense', 'pay_online_expense', 'dashboard']), validate(paymentSchema), controller.payment);
 router.post('/:id/payments/:paymentId/reconcile', authorizePermission('billing', ['reconcile_expense_payment', 'dashboard']), validate(reconciliationSchema), controller.reconcile);
-router.post('/:id/attachments', authorizePermission('billing', ['create_expense', 'pay_online_expense', 'dashboard']), expenseUpload.single('attachment'), expenseFileSignatureValidator, controller.uploadAttachment);
+router.post('/:id/attachments', authorizePermission('billing', ['create_expense', 'pay_online_expense', 'dashboard']), expenseUpload.single('attachment'), expenseFileSignatureValidator, syncMulterUploadToAzure('expenses'), controller.uploadAttachment);
 router.get('/:id/attachments/:attachmentId', authorizePermission('billing', ['view_expense', 'pay_online_expense', 'dashboard']), controller.downloadAttachment);
 export default router;

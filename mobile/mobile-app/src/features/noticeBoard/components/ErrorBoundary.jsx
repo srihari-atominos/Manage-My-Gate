@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
+import { reportCrash } from '@/src/services/crashReporter';
 
 /**
  * Notice Board Screen-Level Error Boundary
@@ -19,6 +20,7 @@ export class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error('[NoticeBoard ErrorBoundary] Caught error:', error, errorInfo);
+    reportCrash(error, { screen: 'noticeBoard', source: 'section', fatal: false });
   }
 
   handleReset = () => {

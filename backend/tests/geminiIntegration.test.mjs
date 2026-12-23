@@ -140,15 +140,15 @@ test('5. Gemini Handler: Upstream network timeout triggers safe failure', async 
 // Suite 2: Integration Hub Catalog & Storage Tests
 // -------------------------------------------------------------
 
-test('6. Catalog: Gemini is registered under scope:platform and AI category', () => {
+test('6. Catalog: Gemini is registered under scope:community and AI category (available to both community and platform admins)', () => {
   const entry = getCatalogEntry('gemini');
   assert.ok(entry, 'Gemini must exist in catalog');
   assert.equal(entry.category, 'AI');
-  assert.equal(entry.scope, 'platform');
-  assert.ok(PLATFORM_ONLY_PROVIDERS.includes('gemini'));
+  assert.equal(entry.scope, 'community');
+  assert.ok(!PLATFORM_ONLY_PROVIDERS.includes('gemini'));
 
   const communityCatalog = catalogFor({ isPlatform: false }).map((p) => p.id);
-  assert.ok(!communityCatalog.includes('gemini'), 'Gemini must be hidden from normal community admins');
+  assert.ok(communityCatalog.includes('gemini'), 'Gemini must be visible to community admins for community-level override');
 
   const platformCatalog = catalogFor({ isPlatform: true }).map((p) => p.id);
   assert.ok(platformCatalog.includes('gemini'), 'Gemini must be visible to platform admins');
@@ -158,11 +158,35 @@ test('6. Catalog: Gemini is registered under scope:platform and AI category', ()
   assert.equal(apiKeyField?.required, true, 'apiKey must be required');
 });
 
-test('7. Hub Security: Community admin cannot connect Gemini (403)', async () => {
-  await assert.rejects(
-    hub.connect(USER, ORG, 'gemini', 'Community Voice', { apiKey: 'fake-key' }, { isPlatform: false }),
-    (err) => err.statusCode === 403
-  );
+test('7. Hub Security: Community admin can connect Gemini for their community', async () => {
+  let storedOrg = null;
+  const restore = [
+    stub(repo, {
+      upsertConnection: async (userId, orgId, provider, label, credentials) => {
+        storedOrg = orgId;
+        return { _id: CONN_ID, orgId, provider, accountLabel: label, status: 'connected', credentials };
+      },
+    }),
+    stub(auditLogService, { logEvent: async () => {} }),
+  ];
+
+  _setInjectedFetch(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      name: 'models/gemini-3.8-live',
+      supportedGenerationMethods: ['bidiGenerateContent'],
+    }),
+  }));
+
+  try {
+    const res = await hub.connect(USER, ORG, 'gemini', 'Community Gemini', { apiKey: 'AIzaSyCommunityKey' }, { isPlatform: false });
+    assert.equal(res.provider, 'gemini');
+    assert.equal(storedOrg, ORG);
+  } finally {
+    restore.forEach((r) => r());
+    _setInjectedFetch(null);
+  }
 });
 
 test('8. Hub Security: Platform admin can connect Gemini, secrets are encrypted and masked', async () => {
@@ -399,6 +423,39 @@ test('14. Session Token Flow: Live endpoint & ephemeral token with DB-backed mod
     assert.ok(result.authorizedFeatures.some((f) => f.id === 'visitor_resident_passes'));
   } finally {
     setFetchImplementation(null);
+    setIntegrationHubService(null);
+  }
+});
+
+test('15. AI Assistant Precedence: Community Gemini connection overrides Platform connection, and falls back to Platform when absent', async () => {
+  const mockHub = {
+    getConnectionByOrgAndProvider: async (orgId, provider) => {
+      if (orgId === ORG && provider === 'gemini') {
+        return { _id: 'comm_conn', provider: 'gemini', status: 'connected', credentials: [{ key: 'apiKey', value: 'community' }] };
+      }
+      return null;
+    },
+    getGlobalConnectionByProvider: async (provider) => {
+      if (provider === 'gemini') {
+        return { _id: 'plat_conn', provider: 'gemini', status: 'connected', credentials: [{ key: 'apiKey', value: 'platform' }] };
+      }
+      return null;
+    },
+    decryptAll: (conn) => ({
+      apiKey: conn._id === 'comm_conn' ? 'AIzaSyCommunityOverride' : 'AIzaSyPlatformDefault',
+    }),
+  };
+
+  setIntegrationHubService(mockHub);
+  try {
+    const communityRuntime = await aiAssistantService.resolveRuntimeConfig(ORG);
+    assert.equal(communityRuntime.enabled, true);
+    assert.equal(communityRuntime.apiKey, 'AIzaSyCommunityOverride');
+
+    const fallbackRuntime = await aiAssistantService.resolveRuntimeConfig('other_org_id');
+    assert.equal(fallbackRuntime.enabled, true);
+    assert.equal(fallbackRuntime.apiKey, 'AIzaSyPlatformDefault');
+  } finally {
     setIntegrationHubService(null);
   }
 });

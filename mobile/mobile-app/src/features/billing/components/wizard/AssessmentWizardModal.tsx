@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import type { SubmitStatus } from '@/components/ui/SubmitStatusButton';
 import { View, ScrollView, Platform, StatusBar, BackHandler, KeyboardAvoidingView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { setGlobalBottomNavCompact } from '@/components/navigation/BottomNavScrollContext';
 import { useColorScheme } from 'nativewind';
 import { Text } from '@/components/ui/text';
 import { ErrorBanner } from '@/components/feedback/ErrorBanner';
@@ -320,6 +321,14 @@ export const AssessmentWizardModal: React.FC<AssessmentWizardModalProps> = ({
     const subscription = BackHandler.addEventListener('hardwareBackPress', onHardwareBack);
     return () => subscription.remove();
   }, [visible, handleBackStep]);
+
+  // This wizard is a full-screen overlay inside the page, so the app's bottom bar would sit on top of
+  // its Next / Create button. Tuck the bar away while the wizard is open and bring it back on close.
+  useEffect(() => {
+    if (!visible) return undefined;
+    setGlobalBottomNavCompact(true);
+    return () => setGlobalBottomNavCompact(false);
+  }, [visible]);
 
   if (!visible) return null;
 

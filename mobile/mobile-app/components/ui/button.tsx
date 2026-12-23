@@ -1,3 +1,4 @@
+import { cssInterop } from 'nativewind';
 import React from 'react';
 import { Text, TextClassContext } from './text';
 import { cn } from '../../lib/utils';
@@ -160,6 +161,11 @@ const buttonTextVariants = cva(
 const isDisabledFor = (disabled?: boolean | null, a?: boolean, b?: boolean) => Boolean(disabled || a || b);
 const BUTTON_PRESS_SCALE = 0.95;
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+// NativeWind does not apply `className` to Reanimated components on web (cards and buttons lost their
+// size/background there). Map it to `style` explicitly; native already works, so leave it alone.
+if (Platform.OS === 'web') {
+  cssInterop(AnimatedPressable, { className: 'style' });
+}
 
 /** Variants whose loader must contrast with a solid fill. */
 const LOADER_TONE: Record<string, 'onPrimary' | 'inverse'> = {

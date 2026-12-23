@@ -124,7 +124,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
       {
         id: 'amenities_dashboard',
         permission: 'amenities:dashboard',
-        route: '/(resident)/admin/amenities/dashboard',
+        route: '/(resident)/amenities/dashboard',
       },
       {
         id: 'amenities_discover',
@@ -177,7 +177,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
       {
         id: 'complaints_dashboard',
         permission: 'complaints:dashboard',
-        route: '/(resident)/admin/complaints/dashboard',
+        route: '/(resident)/complaints/dashboard',
       },
       {
         id: 'complaints_track_requests',
@@ -203,7 +203,7 @@ export const CANDIDATE_BANNERS: BannerItem[] = [
       {
         id: 'community_engagement_manage',
         permission: 'notices:admin',
-        route: '/(resident)/admin/community-engagement/ledger',
+        route: '/(resident)/community-engagement/ledger',
       },
       {
         id: 'community_engagement',

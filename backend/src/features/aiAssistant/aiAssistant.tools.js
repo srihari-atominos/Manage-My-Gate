@@ -716,13 +716,13 @@ export const ASSISTANT_TOOL_DECLARATIONS = [
   },
   {
     name: 'check_amenity_availability',
-    description: 'Check available booking slots, operational timings, and pricing for a specific community amenity (e.g. Badminton, Swimming Pool, Gym, Tennis Court, Banquet Hall) for today or a specific date.',
+    description: 'Check available booking slots, operational timings, and pricing for a specific community amenity (use a name from get_amenities_catalog) for today or a specific date.',
     parameters: {
       type: 'OBJECT',
       properties: {
         amenityName: {
           type: 'STRING',
-          description: 'The name or keyword of the amenity to check (e.g. "Badminton", "Gym", "Tennis", "Pool", "Hall").',
+          description: 'The name or keyword of the amenity to check, as the user said it.',
         },
         date: {
           type: 'STRING',
@@ -740,7 +740,7 @@ export const ASSISTANT_TOOL_DECLARATIONS = [
       properties: {
         amenityName: {
           type: 'STRING',
-          description: 'Name, keyword, or ID of the amenity facility (e.g. "Badminton", "Swimming Pool", "Gym", "Tennis").',
+          description: 'Name, keyword, or ID of the amenity facility, as the user said it.',
         },
         date: {
           type: 'STRING',
@@ -787,7 +787,7 @@ export const ASSISTANT_TOOL_DECLARATIONS = [
       properties: {
         amenityName: {
           type: 'STRING',
-          description: 'Name or keyword of the amenity to book (e.g. "Badminton", "Gym", "Tennis").',
+          description: 'Name or keyword of the amenity to book, as the user said it.',
         },
         date: {
           type: 'STRING',
@@ -825,7 +825,7 @@ export const ASSISTANT_TOOL_DECLARATIONS = [
         },
         amenityName: {
           type: 'STRING',
-          description: 'Optional amenity name to identify the booking to cancel (e.g. "Badminton", "Tennis").',
+          description: 'Optional amenity name to identify the booking to cancel, as the user said it.',
         },
       },
     },
@@ -2321,6 +2321,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             pricing: priceDisplay,
             operationalHours: `${openTime} - ${closeTime}`,
             location: a.location || 'Community Premises',
+            image: a.images?.[0] || null,
           };
         });
 
@@ -2579,7 +2580,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
         const bookings = await amenityBookingService.getMyBookings(userId, orgId, filters);
         const list = (Array.isArray(bookings) ? bookings : []).slice(0, 5).map(b => ({
           bookingId: b.bookingId || b._id,
-          amenityName: b.amenity?.name || b.amenityName || 'Community Facility',
+          amenityName: b.amenityId?.name || b.amenity?.name || b.amenityName || 'Community Facility',
           bookingDate: b.bookingDate ? new Date(b.bookingDate).toLocaleDateString() : 'Upcoming',
           timeSlot: `${b.startTime || ''} - ${b.endTime || ''}`,
           status: b.status,
@@ -2840,7 +2841,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             label: 'Online Payment (UPI, Cards, Net Banking)',
             isSufficient: true,
             shortageAmount: 0,
-            route: `/(resident)/amenities/booking/${targetAmenity._id}?date=${dateStr}&startTime=${slotTime}&endTime=${endTime}&persons=${parsedHeadcount}&payOnline=1`,
+            route: `/(resident)/amenities/booking/${targetAmenity._id}?date=${dateStr}&startTime=${slotTime}&endTime=${endTime}&persons=${parsedHeadcount}&payOnline=1&slot=${slotTime}&headcount=${parsedHeadcount}&step=payment`,
             actionLabel: 'Pay Online (UPI / Card)',
           },
         ] : [];
@@ -2947,7 +2948,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
         }
 
         const confirmLabel = isWalletShort ? 'Click to Pay Online (GPay / PhonePe / UPI)' : 'Confirm Booking';
-        const actionRoute = `/(resident)/amenities/booking/${targetAmenity._id}?date=${dateStr}&slot=${slotTime}&startTime=${slotTime}&endTime=${endTime}&persons=${headcount}${isWalletShort ? '&payOnline=1' : ''}`;
+        const actionRoute = `/(resident)/amenities/booking/${targetAmenity._id}?date=${dateStr}&slot=${slotTime}&startTime=${slotTime}&endTime=${endTime}&persons=${headcount}${isWalletShort ? '&payOnline=1' : ''}&headcount=${headcount}&step=payment`;
 
         return {
           success: true,
@@ -3017,7 +3018,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           const list = Array.isArray(myBookings) ? myBookings : (myBookings?.items || []);
           if (toolArgs?.amenityName) {
             const kw = String(toolArgs.amenityName).toLowerCase().trim();
-            targetBooking = list.find((b) => (b.amenity?.name || b.amenityName || '').toLowerCase().includes(kw));
+            targetBooking = list.find((b) => (b.amenityId?.name || b.amenity?.name || b.amenityName || '').toLowerCase().includes(kw));
           } else if (toolArgs?.date) {
             const dKw = String(toolArgs.date).toLowerCase().trim();
             targetBooking = list.find((b) => {
@@ -3030,7 +3031,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
 
           if (!targetBooking && list.length > 1) {
             const bookingOptions = list
-              .map((b) => `• ${b.amenity?.name || b.amenityName || 'Amenity'} on ${new Date(b.bookingDate).toLocaleDateString()} (${b.startTime}-${b.endTime}) [ID: ${b._id}]`)
+              .map((b) => `• ${b.amenityId?.name || b.amenity?.name || b.amenityName || 'Amenity'} on ${new Date(b.bookingDate).toLocaleDateString()} (${b.startTime}-${b.endTime}) [ID: ${b._id}]`)
               .join('\n');
             return {
               success: false,
@@ -3061,7 +3062,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           };
         }
 
-        const aName = targetBooking.amenity?.name || targetBooking.amenityName || 'Amenity Facility';
+        const aName = targetBooking.amenityId?.name || targetBooking.amenity?.name || targetBooking.amenityName || 'Amenity Facility';
         const bDate = targetBooking.bookingDate ? new Date(targetBooking.bookingDate).toLocaleDateString() : 'Upcoming';
         const timeSlot = `${targetBooking.startTime || ''} - ${targetBooking.endTime || ''}`;
         const bookingId = String(targetBooking._id);
@@ -3522,7 +3523,9 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
         const priority = ['Low', 'Medium', 'High', 'Critical'].includes(toolArgs?.priority) ? toolArgs.priority : 'Medium';
         const isPinned = Boolean(toolArgs?.isPinned);
         const requiresAcknowledgement = Boolean(toolArgs?.requiresAcknowledgement);
-        const expiryDate = toolArgs?.expiryDate ? new Date(toolArgs.expiryDate).toISOString() : null;
+        // Publishing needs an expiry date; without one the notice stays up for a week.
+        const askedExpiry = new Date(toolArgs?.expiryDate || NaN);
+        const expiryDate = (askedExpiry > new Date() ? askedExpiry : new Date(Date.now() + 7 * 86400000)).toISOString();
 
         const actionParams = {
           title,
@@ -3577,6 +3580,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             details: {
               'Title': title,
               'Category': category,
+              'Visible until': expiryDate.slice(0, 10),
               'Priority': priority,
               'Pinned': isPinned ? 'Yes' : 'No',
               'Requires Read Receipt': requiresAcknowledgement ? 'Yes' : 'No',
@@ -3652,8 +3656,9 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
           },
           action: {
             type: 'navigation',
-            label: 'Open Complaint Board',
-            route: '/(resident)/complaints/manage',
+            label: 'Open My Tickets',
+            // The management board is for staff who handle complaints; everyone else sees their own.
+            route: (user?.permissions || []).includes('complaints:complaint_management') ? '/(resident)/complaints/manage' : '/(resident)/complaints/my-tickets',
             targetName: 'Complaints',
             category: 'complaints_helpdesk',
           },
@@ -5440,18 +5445,25 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
       case 'get_admin_users_overview': {
         let users = [];
         let total = 0;
-        if (userManagementService && typeof userManagementService.getAllUsersInOrg === 'function') {
+        if (!userManagementService || typeof userManagementService.getAllUsersInOrg !== 'function') {
+          return { success: false, error: 'User information is currently unavailable.' };
+        }
+        {
           try {
             const res = await userManagementService.getAllUsersInOrg(orgId, 1, 10);
-            users = (res?.users || []).map((u) => ({
+            // The service returns { data, pagination: { totalRecords } }.
+            users = (res?.data || res?.users || []).map((u) => ({
               id: String(u._id || u.id),
               name: u.name || u.username || 'Resident',
               email: u.email,
               role: u.role || (Array.isArray(u.roles) ? u.roles[0]?.name : 'Resident'),
               status: u.status || 'Active',
             }));
-            total = res?.total || users.length;
-          } catch (e) {}
+            total = res?.pagination?.totalRecords ?? res?.total ?? users.length;
+          } catch (e) {
+            logger.warn(`[AIAssistantTools] user overview failed: ${e.message}`);
+            return { success: false, error: 'User information could not be loaded right now.' };
+          }
         }
 
         return {
@@ -5471,16 +5483,22 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
       }
 
       case 'get_unit_management_summary': {
-        let stats = { totalVillas: 0, occupiedVillas: 0, vacantVillas: 0 };
-        if (villaServices && typeof villaServices.getVillaStats === 'function') {
-          try {
-            stats = await villaServices.getVillaStats(orgId);
-          } catch (e) {}
+        if (!villaServices || typeof villaServices.getVillaStats !== 'function') {
+          return { success: false, error: 'Unit information is currently unavailable.' };
+        }
+        let stats;
+        try {
+          stats = (await villaServices.getVillaStats(orgId)) || {};
+        } catch (e) {
+          logger.warn(`[AIAssistantTools] unit stats failed: ${e.message}`);
+          return { success: false, error: 'Unit information could not be loaded right now.' };
         }
 
-        const total = stats.totalVillas || stats.totalUnits || 0;
-        const occupied = stats.occupiedVillas || stats.occupiedUnits || 0;
-        const vacant = stats.vacantVillas !== undefined ? stats.vacantVillas : Math.max(0, total - occupied);
+        // The stats service returns { total, occupied, vacant, maintenance }.
+        const total = stats.total ?? stats.totalVillas ?? stats.totalUnits ?? 0;
+        const occupied = stats.occupied ?? stats.occupiedVillas ?? stats.occupiedUnits ?? 0;
+        const vacant = stats.vacant ?? stats.vacantVillas ?? Math.max(0, total - occupied);
+        const underMaintenance = stats.maintenance ?? 0;
 
         return {
           success: true,
@@ -5488,6 +5506,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             totalUnits: total,
             occupiedUnits: occupied,
             vacantUnits: vacant,
+            underMaintenanceUnits: underMaintenance,
             occupancyRate: total > 0 ? `${Math.round((occupied / total) * 100)}%` : '0%',
           },
           action: {
@@ -5503,25 +5522,32 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
       case 'get_role_builder_summary': {
         let roles = [];
         let total = 0;
-        if (roleManagementService && typeof roleManagementService.getAllRoles === 'function') {
+        if (!roleManagementService || typeof roleManagementService.getAllRoles !== 'function') {
+          return { success: false, error: 'Role information is currently unavailable.' };
+        }
+        {
           try {
             const res = await roleManagementService.getAllRoles(orgId, 1, 50);
-            const rawRoles = res?.roles || (Array.isArray(res) ? res : []);
+            // The service returns { data, pagination: { totalRecords } }.
+            const rawRoles = res?.data || res?.roles || (Array.isArray(res) ? res : []);
             roles = rawRoles.map((r) => ({
               id: String(r._id || r.id),
               name: r.name,
               description: r.description || '',
               isTenantRole: Boolean(r.isTenantRole),
             }));
-            total = res?.total || roles.length;
-          } catch (e) {}
+            total = res?.pagination?.totalRecords ?? res?.total ?? roles.length;
+          } catch (e) {
+            logger.warn(`[AIAssistantTools] role summary failed: ${e.message}`);
+            return { success: false, error: 'Role information could not be loaded right now.' };
+          }
         }
 
         return {
           success: true,
           data: {
             totalRoles: total,
-            roles: roles.slice(0, 6),
+            roles: roles.slice(0, 20),
           },
           action: {
             type: 'navigation',
@@ -5711,10 +5737,10 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             replayRoute = '/(resident)/expense-manager';
           } else if (verification.action.actionType === 'CREATE_COMPLAINT') {
             replayTitle = 'Complaint Submitted';
-            replayRoute = '/(resident)/complaints/manage';
+            replayRoute = '/(resident)/complaints/my-tickets';
           } else if (verification.action.actionType === 'CANCEL_COMPLAINT') {
             replayTitle = 'Ticket Cancelled';
-            replayRoute = '/(resident)/complaints/manage';
+            replayRoute = '/(resident)/complaints/my-tickets';
           } else if (verification.action.actionType === 'ACKNOWLEDGE_NOTICE') {
             replayTitle = 'Notice Acknowledged';
             replayRoute = '/(resident)/notices';
@@ -6585,7 +6611,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             resRoute = '/(resident)/expense-manager';
           } else if (actionRecord.actionType === 'CREATE_COMPLAINT') {
             resTitle = 'Complaint Submitted';
-            resRoute = '/(resident)/complaints/manage';
+            resRoute = '/(resident)/complaints/my-tickets';
           } else if (actionRecord.actionType === 'CREATE_MAINTENANCE_REQUEST') {
             resTitle = 'Maintenance Request Submitted';
             resRoute = '/(resident)/complaints/my-tickets';
@@ -6600,7 +6626,7 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             resRoute = '/(resident)/complaints/my-tickets';
           } else if (actionRecord.actionType === 'CANCEL_COMPLAINT') {
             resTitle = 'Ticket Cancelled';
-            resRoute = '/(resident)/complaints/manage';
+            resRoute = '/(resident)/complaints/my-tickets';
           } else if (actionRecord.actionType === 'ACKNOWLEDGE_NOTICE') {
             resTitle = 'Notice Acknowledged';
             resRoute = '/(resident)/notices';
@@ -6897,17 +6923,15 @@ export async function executeAssistantTool(user, tenant, toolName, toolArgs = {}
             logger.warn(`[AIAssistantTools] get_emergency_contacts directory fetch failed: ${e.message}`);
           }
         }
+        // Only public numbers are fixed here. Community numbers come from the directory: never invent them.
         const emergencyContacts = [
-          { role: 'Security Main Gate', name: 'Main Gate Intercom', phone: '080-4567-0001', intercom: '100', category: 'security' },
-          { role: 'Security Clubhouse', name: 'Clubhouse Security', phone: '080-4567-0002', intercom: '101', category: 'security' },
-          { role: 'Facility Management', name: 'Estate Office', phone: '080-4567-0010', intercom: '110', category: 'management' },
-          { role: 'Maintenance Helpdesk', name: 'Quick Repair Team', phone: '080-4567-0020', intercom: '120', category: 'maintenance' },
-          { role: 'Emergency Medical', name: 'Ambulance Response', phone: '108 / 112', intercom: '911', category: 'medical' },
-          { role: 'Fire Emergency', name: 'Fire Control', phone: '101', intercom: '912', category: 'fire' },
+          { role: 'Emergency Medical', name: 'Ambulance Response', phone: '108 / 112', category: 'medical' },
+          { role: 'Fire Emergency', name: 'Fire Control', phone: '101', category: 'fire' },
         ];
-        const filtered = category
+        const matching = category
           ? emergencyContacts.filter((c) => c.category === category || c.role.toLowerCase().includes(category))
           : emergencyContacts;
+        const filtered = matching.length ? matching : emergencyContacts;
         return {
           success: true,
           data: {

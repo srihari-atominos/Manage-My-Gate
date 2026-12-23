@@ -108,6 +108,7 @@ services:
       - ENCRYPTION_KEY=${ENCRYPTION_KEY}
       - VAULT_ENCRYPTION_KEY=${VAULT_ENCRYPTION_KEY}
       - SUPER_ADMIN_EMAIL=${SUPER_ADMIN_EMAIL:-admin@nahom.e3esg.com}
+      - ERROR_ALERT_EMAIL=${ERROR_ALERT_EMAIL:-}
       - SUPER_ADMIN_USERNAME=${SUPER_ADMIN_USERNAME:-superadmin}
       - SUPER_ADMIN_PASSWORD=${SUPER_ADMIN_PASSWORD:-SuperAdminPwd@123}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
@@ -124,6 +125,13 @@ services:
       - REQUIRE_REDIS_LOCK=${REQUIRE_REDIS_LOCK:-true}
       - REQUIRE_REDIS_RATE_LIMIT=${REQUIRE_REDIS_RATE_LIMIT:-true}
       - NODE_ENV=${NODE_ENV:-production}
+      - RUN_WORKERS_IN_API=${RUN_WORKERS_IN_API:-false}
+      - TRUST_PROXY_HOPS=${TRUST_PROXY_HOPS:-2}
+      - TRUST_CLOUDFLARE=${TRUST_CLOUDFLARE:-true}
+      - AZURE_STORAGE_CONNECTION_STRING=${AZURE_STORAGE_CONNECTION_STRING:-}
+      - AZURE_STORAGE_CONTAINER=${AZURE_STORAGE_CONTAINER:-nahom-uploads}
+      - AZURE_CDN_BASE_URL=${AZURE_CDN_BASE_URL:-}
+      - AZURE_BLOB_DELETE_LOCAL=${AZURE_BLOB_DELETE_LOCAL:-false}
       - TZ=${TZ:-Asia/Kolkata}
       - REVIEW_IDENTIFIERS=${REVIEW_IDENTIFIERS:-}
       - REVIEW_STATIC_OTP=${REVIEW_STATIC_OTP:-123456}
@@ -137,6 +145,31 @@ services:
         aliases:
           - backend
           - nahom-backend
+
+  nahom-worker:
+    image: ${BACKEND_IMAGE:-atocash/manage-my-gate-server:prd1.3}
+    container_name: ${WORKER_CONTAINER_NAME:-nahom-worker}
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["node", "worker.js"]
+    environment:
+      - MONGODB_URI=${MONGODB_URI:?MONGODB_URI required}
+      - REDIS_URL=${REDIS_URL:-redis://nahom-redis:6379}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - VAULT_ENCRYPTION_KEY=${VAULT_ENCRYPTION_KEY}
+      - NODE_ENV=${NODE_ENV:-production}
+      - BULLMQ_CONCURRENCY=${BULLMQ_CONCURRENCY:-5}
+      - TZ=${TZ:-Asia/Kolkata}
+    depends_on:
+      nahom-mongodb:
+        condition: service_healthy
+      nahom-redis:
+        condition: service_healthy
+    networks:
+      - nahom-network
 
   nahom-frontend:
     image: ${FRONTEND_IMAGE:-atocash/manage-my-gate-client:prd1.3}
@@ -190,6 +223,53 @@ services:
           echo "[$(date)] Executing scheduled Docker container log cleanup for files older than 30 days..."
           find /var/lib/docker/containers/ -type f -name "*-json.log" -mtime +30 -exec truncate -s 0 {} \; 2>/dev/null || true
           sleep 86400
+        done
+    networks:
+      - nahom-network
+
+  nahom-mongodb-backup:
+    image: mongo:7.0.14
+    container_name: ${BACKUP_CONTAINER_NAME:-nahom-mongodb-backup}
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      - MONGODB_URI=${MONGODB_URI:?MONGODB_URI required}
+      - AZURE_BLOB_CONTAINER_URL=${AZURE_BLOB_CONTAINER_URL:-}
+      - AZURE_BLOB_SAS_TOKEN=${AZURE_BLOB_SAS_TOKEN:-}
+      - BACKUP_S3_BUCKET=${BACKUP_S3_BUCKET:-}
+      - BACKUP_S3_ENDPOINT=${BACKUP_S3_ENDPOINT:-}
+      - BACKUP_PREFIX=${BACKUP_PREFIX:-nahom-backups}
+      - BACKUP_S3_PREFIX=${BACKUP_S3_PREFIX:-nahom-backups}
+      - BACKUP_RETENTION_DAYS=${BACKUP_RETENTION_DAYS:-14}
+      - BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY:-}
+      - BACKUP_ALERT_WEBHOOK_URL=${BACKUP_ALERT_WEBHOOK_URL:-}
+      - BACKUP_INTERVAL_SECONDS=${BACKUP_INTERVAL_SECONDS:-86400}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-ap-south-1}
+      - TZ=${TZ:-Asia/Kolkata}
+    volumes:
+      - ./backend/scripts/backup-mongo.sh:/usr/local/bin/backup-mongo.sh:ro
+    depends_on:
+      nahom-mongodb:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ -z "${AZURE_BLOB_CONTAINER_URL:-}" ] && [ -z "${BACKUP_S3_BUCKET:-}" ]; then
+          echo "[nahom-mongodb-backup] Neither AZURE_BLOB_CONTAINER_URL nor BACKUP_S3_BUCKET configured; idling."
+          while true; do sleep 3600; done
+        fi
+        PKGS="curl openssl ca-certificates"
+        if [ -n "${BACKUP_S3_BUCKET:-}" ]; then
+          PKGS="$PKGS awscli"
+        fi
+        apt-get update -qq && apt-get install -y -qq --no-install-recommends $PKGS >/dev/null
+        chmod +x /usr/local/bin/backup-mongo.sh || true
+        while true; do
+          /usr/local/bin/backup-mongo.sh || true
+          sleep "${BACKUP_INTERVAL_SECONDS:-86400}"
         done
     networks:
       - nahom-network

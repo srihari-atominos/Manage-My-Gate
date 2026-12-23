@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
+import { pickReceipt } from '@/src/utils/receiptPicker';
 import { useRouter } from '@/src/utils/safeRouter';
 import {
   Receipt,
@@ -109,16 +109,12 @@ export default function RecordExpenseScreen() {
   };
 
   const pick = async () => {
-    const r = await DocumentPicker.getDocumentAsync({
-      type: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-      copyToCacheDirectory: true,
-    });
-    if (!r.canceled && r.assets && r.assets.length > 0) {
-      const a: any = r.assets[0];
+    const a = await pickReceipt();
+    if (a) {
       if (a.size && a.size > 10 * 1024 * 1024) {
         return Alert.alert('Receipt too large', 'Maximum allowed file size is 10 MB.');
       }
-      const captured: ReceiptCaptureFile = { uri: a.uri, name: a.name, type: a.mimeType, file: a.file };
+      const captured: ReceiptCaptureFile = { uri: a.uri, name: a.name, type: a.type, file: a.file };
       setReceipt(captured);
       setOcr(null);
       setOcrFeedback(null);

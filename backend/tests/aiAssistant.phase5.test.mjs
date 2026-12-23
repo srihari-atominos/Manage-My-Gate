@@ -388,7 +388,7 @@ test('10. Complaint Confirmation: Calls complaintService.createComplaint and ret
   assert.equal(confirmRes.data.complaintNumber, 'CMP-2026-000101');
   assert.equal(confirmRes.action.type, 'action_result');
   assert.equal(confirmRes.action.status, 'success');
-  assert.equal(confirmRes.action.route, '/(resident)/complaints/manage');
+  assert.equal(confirmRes.action.route, '/(resident)/complaints/my-tickets');
   assert.equal(confirmRes.action.referenceId, 'CMP-2026-000101');
 
   assert.ok(createdArgs);
@@ -484,7 +484,7 @@ test('12. Complaint Cancellation: Prepares proposal for open complaint and execu
   assert.equal(confirmRes.executed, true);
   assert.equal(confirmRes.actionType, 'CANCEL_COMPLAINT');
   assert.equal(confirmRes.data.status, 'Cancelled');
-  assert.equal(confirmRes.action.route, '/(resident)/complaints/manage');
+  assert.equal(confirmRes.action.route, '/(resident)/complaints/my-tickets');
 
   assert.ok(cancelArgs);
   assert.equal(cancelArgs.id, '671f28b49912019a3b4e2005');

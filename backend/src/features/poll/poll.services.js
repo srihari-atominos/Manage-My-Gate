@@ -253,7 +253,18 @@ export const createPoll = async (pollData) => {
   }
 };
 
+// The background job only runs now and then, so a poll can be past its deadline yet still marked Active.
+// Close any such poll for this community before it is listed, shown or voted on.
+const closeExpiredPollsNow = async (orgId) => {
+  try {
+    await processExpiredPolls(new Date(), orgId);
+  } catch (err) {
+    // Non-blocking: the scheduled job will catch it on its next run
+  }
+};
+
 export const getPollById = async (pollId, orgId, userId = null, isCommunityAdmin = false) => {
+  await closeExpiredPollsNow(orgId);
   const poll = await pollRepo.getPollById(pollId, orgId);
   if (!poll) {
     throw new HttpError(404, 'Poll not found');
@@ -549,6 +560,7 @@ const populateHasVoted = async (data, orgId, userId, isCommunityAdmin = false) =
 };
 
 export const getActivePolls = async (orgId, userId, page, limit, search, sort, userContext = null) => {
+  await closeExpiredPollsNow(orgId);
   try {
     await processScheduledPolls(new Date(), orgId);
   } catch (schedErr) {
@@ -568,6 +580,7 @@ export const getActivePolls = async (orgId, userId, page, limit, search, sort, u
 };
 
 export const getClosedPolls = async (orgId, userId, page, limit, search, sort, userContext = null) => {
+  await closeExpiredPollsNow(orgId);
   let audienceOr = null;
   if (userId && orgId) {
     const audienceFilter = await audienceService.buildFeedFilter(userId, orgId, 'targetAudience');
@@ -581,6 +594,7 @@ export const getClosedPolls = async (orgId, userId, page, limit, search, sort, u
 };
 
 export const getMyPolls = async (orgId, userId, page, limit, search, sort, userContext = null) => {
+  await closeExpiredPollsNow(orgId);
   let audienceOr = null;
   if (userId && orgId) {
     const audienceFilter = await audienceService.buildFeedFilter(userId, orgId, 'targetAudience');
@@ -594,6 +608,7 @@ export const getMyPolls = async (orgId, userId, page, limit, search, sort, userC
 };
 
 export const getAllPolls = async (orgId, userId, page, limit, search, sort, userContext = null) => {
+  await closeExpiredPollsNow(orgId);
   let audienceOr = null;
   if (userId && orgId) {
     const audienceFilter = await audienceService.buildFeedFilter(userId, orgId, 'targetAudience');
@@ -607,9 +622,14 @@ export const getAllPolls = async (orgId, userId, page, limit, search, sort, user
 };
 
 export const voteOnPoll = async (pollId, orgId, residentId, payload) => {
+  await closeExpiredPollsNow(orgId);
   const poll = await pollRepo.getPollById(pollId, orgId);
   if (!poll) {
     throw new HttpError(404, 'Poll not found');
+  }
+
+  if (poll.endDate && new Date(poll.endDate) < new Date()) {
+    throw new HttpError(400, 'This poll has passed its deadline and is closed for voting.');
   }
 
   if (poll.status !== 'Active') {
@@ -1000,12 +1020,16 @@ export const processScheduledPolls = async (now = new Date(), orgId = null) => {
  * Scans and auto-closes expired active polls.
  * Atomically computes quorum outcome and emits poll_closed.
  */
-export const processExpiredPolls = async (now = new Date()) => {
+export const processExpiredPolls = async (now = new Date(), orgId = null) => {
   const Poll = mongoose.model('Poll');
-  const expiredPolls = await Poll.find({
+  const expiredQuery = {
     status: 'Active',
     endDate: { $lte: now }
-  });
+  };
+  if (orgId) {
+    expiredQuery.orgId = new mongoose.Types.ObjectId(orgId);
+  }
+  const expiredPolls = await Poll.find(expiredQuery);
 
   const closedPolls = [];
   for (const poll of expiredPolls) {

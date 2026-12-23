@@ -152,13 +152,15 @@ export const dispatchPushNotification = async (recipientUserIds, notificationPay
       }
 
       tokenRecordMap.set(token, record);
+      const isGateApproval = data.categoryId === 'GATE_APPROVAL' || resolvedType === 'VISITOR_REQUEST';
       messages.push({
         to: token,
         sound,
         title: pushCopy.title,
         subtitle: pushCopy.subtitle,
         body: pushCopy.body,
-        ...(pushCopy.ttl ? { ttl: pushCopy.ttl } : {}),
+        ...(pushCopy.ttl ? { ttl: pushCopy.ttl } : isGateApproval ? { ttl: 120 } : {}),
+        ...(isGateApproval ? { interruptionLevel: 'time-sensitive' } : {}),
         data: {
           notificationId: data.notificationId || null,
           type: resolvedType,

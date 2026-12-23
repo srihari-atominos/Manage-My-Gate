@@ -444,10 +444,8 @@ export const useVoiceAssistant = () => {
           const shouldAutoNavigate =
             (result as any).status === 'navigating' ||
             (result as any).autoNavigate === true ||
-            (result.data as any)?.autoNavigate === true ||
-            (result.conversationState?.activeIntent === 'amenity_create' &&
-              result.conversationState?.collectedDetails?.archetype &&
-              primaryAction?.route?.includes('admin-master'));
+            (result.data as any)?.autoNavigate === true;
+          // An amenity archetype pick no longer jumps to the wizard: the form is filled in the chat.
 
           if (shouldAutoNavigate && primaryAction?.route) {
             setTimeout(() => {
@@ -948,10 +946,8 @@ export const useVoiceAssistant = () => {
           const shouldAutoNavigate =
             (result as any).status === 'navigating' ||
             (result as any).autoNavigate === true ||
-            (result.data as any)?.autoNavigate === true ||
-            (result.conversationState?.activeIntent === 'amenity_create' &&
-              result.conversationState?.collectedDetails?.archetype &&
-              primaryAction?.route?.includes('admin-master'));
+            (result.data as any)?.autoNavigate === true;
+          // An amenity archetype pick no longer jumps to the wizard: the form is filled in the chat.
 
           if (shouldAutoNavigate && primaryAction?.route) {
             setTimeout(() => {

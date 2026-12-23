@@ -489,13 +489,10 @@ test('R11. Generic "Create a visitor pass" presents 5 invitation types and inter
 
   const optionTypes = t1.options.map((o) => o.type);
   assert.deepEqual(optionTypes, ['GUEST', 'GROUP', 'CAB', 'DELIVERY', 'SERVICE']);
+  // The types are shown as chips, so the question itself stays short.
+  assert.match(t1.nextQuestion, /Which type of visitor pass/i);
 
   // Next question must enumerate all 5 invitation choices with titles
-  assert.match(t1.nextQuestion, /Guest Pass/i);
-  assert.match(t1.nextQuestion, /Group Visit/i);
-  assert.match(t1.nextQuestion, /Cab \/ Auto/i);
-  assert.match(t1.nextQuestion, /Delivery/i);
-  assert.match(t1.nextQuestion, /Service \/ Staff/i);
 
   // End-to-End Chat API returns options in data and sanitized conversationState
   const chatRes = await aiAssistantService.generateChatResponse(residentUser, tenant, {
@@ -906,8 +903,9 @@ test('R24. Emergency Contacts Tool: get_emergency_contacts returns security & em
 
   const emRes = await executeAssistantTool(user, tenant, 'get_emergency_contacts', { category: 'security' });
   assert.equal(emRes.success, true);
-  assert.ok(emRes.data.emergencyContacts.length >= 2);
-  assert.ok(emRes.data.emergencyContacts.some(c => c.role.includes('Main Gate')));
+  // Community numbers come only from the directory; made-up ones must never be offered.
+  assert.ok(emRes.data.emergencyContacts.length >= 1);
+  assert.ok(emRes.data.emergencyContacts.every(c => ['108 / 112', '101'].includes(c.phone)));
   assert.equal(emRes.data.directoryStaff.length, 1);
   assert.equal(emRes.data.directoryStaff[0].name, 'Ramesh Guard');
 });

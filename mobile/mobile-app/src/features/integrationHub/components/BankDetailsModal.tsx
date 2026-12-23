@@ -4,6 +4,7 @@ import { View, ActivityIndicator } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/common/Button';
+import { noAutofillProps } from '../utils.noAutofill';
 import { TextInput } from '@/components/forms/TextInput';
 import { DropdownSelect } from '@/components/forms/DropdownSelect';
 import { Icon } from '@/components/ui/icon';
@@ -128,6 +129,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             </View>
 
             <TextInput
+              {...noAutofillProps()}
               label="Account Holder Name *"
               placeholder="e.g. Apex Heights HOA Operations"
               value={accountHolderName}
@@ -135,6 +137,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             />
 
             <TextInput
+              {...noAutofillProps()}
               label="Bank Name *"
               placeholder="e.g. State Bank of India / HDFC Bank"
               value={bankName}
@@ -142,6 +145,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             />
 
             <TextInput
+              {...noAutofillProps()}
               label="Account Number *"
               placeholder="9 to 18 digit account number"
               keyboardType="number-pad"
@@ -150,6 +154,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             />
 
             <TextInput
+              {...noAutofillProps()}
               label="IFSC Code *"
               placeholder="e.g. SBIN0001234"
               autoCapitalize="characters"
@@ -178,6 +183,7 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             </View>
 
             <TextInput
+              {...noAutofillProps()}
               label="Razorpay Key ID"
               placeholder="rzp_live_xxxxxxxxxxxx"
               value={razorpayKeyId}
@@ -185,9 +191,11 @@ export const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             />
 
             <TextInput
+              {...noAutofillProps()}
               label="Razorpay Key Secret"
               placeholder="Enter Key Secret..."
               secureTextEntry
+              {...noAutofillProps(true)}
               value={razorpayKeySecret}
               onChangeText={setRazorpayKeySecret}
             />

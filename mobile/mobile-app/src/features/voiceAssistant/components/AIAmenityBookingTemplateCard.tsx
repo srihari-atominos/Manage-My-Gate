@@ -36,6 +36,8 @@ export interface AmenityBookingTemplateData {
   archetype?: string;
   ratePerHour?: number;
   pricingDisplay?: string;
+  requestedTime?: string;
+  requestedHeadcount?: number;
   capacity?: number;
   maxUsersPerSlot?: number;
   operatingHours?: string;
@@ -73,16 +75,17 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
   const initialDateStr = template.date || new Date(Date.now() + 86400000).toISOString().split('T')[0];
   const [selectedDate, setSelectedDate] = useState<string>(initialDateStr);
   const [customDate, setCustomDate] = useState<string>(initialDateStr);
-  const [selectedSlot, setSelectedSlot] = useState<string>(
-    availableSlots.length > 0 ? availableSlots[0].startTime : '07:00'
+  // Start from the time and people the resident asked for, when that slot is open.
+  const askedSlot = availableSlots.find((s) => s.startTime === template.requestedTime);
+  const initialSlot = askedSlot?.startTime ?? (availableSlots.length > 0 ? availableSlots[0].startTime : '07:00');
+  const [selectedSlot, setSelectedSlot] = useState<string>(initialSlot);
+  const [customTime, setCustomTime] = useState<string>(initialSlot);
+  const [headcount, setHeadcount] = useState<number>(
+    Math.max(1, Math.min(template.requestedHeadcount || 1, askedSlot?.remainingCapacity ?? maxCapacity, maxCapacity))
   );
-  const [customTime, setCustomTime] = useState<string>(
-    availableSlots.length > 0 ? availableSlots[0].startTime : '07:00'
-  );
-  const [headcount, setHeadcount] = useState<number>(1);
   const [customNotes, setCustomNotes] = useState<string>('');
-  // Custom edit is open by default so residents can directly fill custom parameters
-  const [isCustomEditExpanded, setIsCustomEditExpanded] = useState<boolean>(true);
+  // The presets cover most bookings; the typed fields open only when asked for.
+  const [isCustomEditExpanded, setIsCustomEditExpanded] = useState<boolean>(false);
 
   // Find remaining capacity for selected slot
   const currentSlotObj = availableSlots.find((s) => s.startTime === (customTime || selectedSlot));
@@ -499,6 +502,12 @@ export const AIAmenityBookingTemplateCard: React.FC<AIAmenityBookingTemplateCard
       </View>
 
       <View className="h-px bg-border" />
+
+      {template.requestedTime && !askedSlot ? (
+        <Text className="mb-2 text-xs font-semibold text-warning">
+          {template.requestedTime} is not open. Please check the time selected above.
+        </Text>
+      ) : null}
 
       {/* 6. Pricing & Final Pay Page Notice (NO In-Chat Payment Options) */}
       <View className="gap-3">

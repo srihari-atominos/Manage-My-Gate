@@ -40,6 +40,7 @@ export default function ResidentLayout() {
       <Stack.Screen name="community-engagement" />
       <Stack.Screen name="visitor" />
       <Stack.Screen name="sos" />
+      <Stack.Screen name="voice-help" />
       <Stack.Screen name="profile/index" options={{ ...instantTransition }} />
       <Stack.Screen name="account/index" options={{ ...instantTransition }} />
       <Stack.Screen name="directory/index" options={{ ...instantTransition }} />

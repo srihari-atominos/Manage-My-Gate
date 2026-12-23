@@ -22,9 +22,13 @@ import { sizes } from '@/lib/theme/tokens';
 import { useTheme } from '@/lib/theme/useTheme';
 
 import { CollapsibleHeader } from '@/components/navigation/CollapsibleHeader';
+import { Button } from '@/components/ui/button';
+import { Mic } from 'lucide-react-native';
+import { useAuth } from '@/src/features/auth/hooks/useAuth';
 export default function DashboardScreen() {
   const { width: windowWidth, gutter, isTablet, isLandscape } = useResponsive();
   const router = useRouter();
+  const { user } = useAuth();
   const [customiseOpen, setCustomiseOpen] = React.useState(false);
   const scrollViewRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const { scrollHandlerProps, registerScrollRef } = useBottomNavScroll();
@@ -157,7 +161,18 @@ export default function DashboardScreen() {
   const splitGap = 32;
   const splitPaneWidth = (windowWidth - gutter * 2 - splitGap) / 2;
 
-  const greeting = <RoleBasedGreeting />;
+  // One-tap speaking screen for residents who find menus hard to use.
+  const canUseVoiceHelp = /resident|owner|tenant|family/i.test(String(user?.role || ''));
+  const greeting = (
+    <View className="gap-3">
+      <RoleBasedGreeting />
+      {canUseVoiceHelp ? (
+        <Button size="lg" variant="secondary" leftIcon={Mic} onPress={() => router.push('/(resident)/voice-help' as any)}>
+          Speak for help · பேசுங்கள்
+        </Button>
+      ) : null}
+    </View>
+  );
   const quickActions = (
     <QuickActionsGrid
       activeFeatureIds={activeQuickActions}

@@ -106,6 +106,13 @@ const complaintSchema = new mongoose.Schema({
     timestamp: { type: Date, default: Date.now }
   }],
   
+  // Other residents affected by the same problem ("me too")
+  meToo: [{
+    _id: false,
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    at: { type: Date, default: Date.now }
+  }],
+
   // Feedback
   feedback: {
     overallRating: { type: Number, min: 1, max: 5 },

@@ -1,3 +1,5 @@
+import { restoreLocalFromBlob } from '../../services/blobStorage.service.js';
+import { deleteBlobForLocalPath } from '../../services/blobStorage.service.js';
 import blacklistRepository from './blacklist.repository.js';
 import blacklistEvents from './blacklist.events.js';
 import HttpError from '../../utils/httpError.utils.js';
@@ -35,7 +37,7 @@ export class BlacklistService {
     if (normalizedData.photoUrl) {
       normalizedData.photoUrl = String(normalizedData.photoUrl).trim();
       // The path is validated by the route, but the upload must also really exist on disk.
-      if (!fs.existsSync(uploadedVisitorPhotoPath(normalizedData.photoUrl))) {
+      if (!(await restoreLocalFromBlob(uploadedVisitorPhotoPath(normalizedData.photoUrl)))) {
         throw new HttpError(400, 'The uploaded photo could not be found. Please upload it again.');
       }
     } else {
@@ -87,6 +89,7 @@ export class BlacklistService {
       const stillUsed = await blacklistRepository.isPhotoReferenced(deleted.photoUrl);
       if (!stillUsed) {
         fs.promises.unlink(uploadedVisitorPhotoPath(deleted.photoUrl)).catch(() => {});
+        void deleteBlobForLocalPath(uploadedVisitorPhotoPath(deleted.photoUrl));
       }
     }
 
@@ -158,6 +161,10 @@ export class BlacklistService {
    */
   async getBlacklistByOrg(orgId, skip = 0, limit = 10) {
     return await blacklistRepository.findByOrgPaginated(orgId, skip, limit);
+  }
+
+  async isPhotoReferenced(photoUrl) {
+    return await blacklistRepository.isPhotoReferenced(photoUrl);
   }
 }
 

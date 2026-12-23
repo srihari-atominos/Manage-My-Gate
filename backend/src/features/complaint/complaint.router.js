@@ -9,6 +9,9 @@ import { authorizePermission } from '../../middlewares/rbac.middleware.js';
 import isAuthenticated from '../../middlewares/auth.middleware.js';
 import tenantContext from '../../middlewares/tenant.middleware.js';
 import { upload, complaintFileSignatureValidator } from './middlewares/upload.middleware.js';
+import { syncMulterUploadToAzure } from '../../middlewares/azureUploadSync.middleware.js';
+
+import { findSimilar, addMeToo, getClusters } from './complaint.cluster.controller.js';
 
 const router = express.Router();
 
@@ -42,6 +45,11 @@ router.get(
   complaintController.getAll
 );
 
+// Same-problem reports. These must stay above '/:id'.
+router.get('/similar', authorizePermission('complaints', ['create', 'raise_ticket']), findSimilar);
+router.get('/clusters', authorizePermission('complaints', 'complaint_management'), getClusters);
+router.post('/:id/me-too', authorizePermission('complaints', ['create', 'raise_ticket']), addMeToo);
+
 // Get complaint by ID
 router.get(
   '/:id',
@@ -55,6 +63,7 @@ router.post(
   authorizePermission('complaints', ['create', 'raise_ticket', 'track_requests', 'complaint_management']),
   upload.array('attachments', 5),
   complaintFileSignatureValidator,
+  syncMulterUploadToAzure('complaints'),
   complaintController.uploadAttachments
 );
 

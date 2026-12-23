@@ -274,6 +274,22 @@
       "./plugins/withNahomAudioStream",
       "expo-router",
       [
+        "expo-share-intent",
+        {
+          "iosAppGroupIdentifier": "group.com.atominosconsulting.nahom",
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsText": true,
+            "NSExtensionActivationSupportsImageWithMaxCount": 1,
+            "NSExtensionActivationSupportsFileWithMaxCount": 1
+          },
+          "androidIntentFilters": [
+            "image/*",
+            "application/pdf",
+            "text/*"
+          ]
+        }
+      ],
+      [
         "expo-calendar",
         {
           "calendarPermission": "Nahom adds community events you choose to your calendar, with a reminder, so you do not miss them."
@@ -350,7 +366,9 @@
           "motionUsagePermission": "Nahom uses your phone's motion sensors only when you turn on Shake for SOS, to detect a firm shake and open the emergency SOS screen.",
           "isIosBackgroundLocationEnabled": false
         }
-      ]
+      ],
+      "@sentry/react-native",
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

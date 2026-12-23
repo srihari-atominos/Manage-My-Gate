@@ -20,6 +20,7 @@ import { PressableScale } from '@/lib/theme/motion';
 import { cn } from '@/lib/utils';
 
 import { useComplaints } from '../hooks/useComplaints';
+import { SimilarComplaints } from './SimilarComplaints';
 import complaintService from '../services/complaintService';
 import { parseBackendError } from '@/src/utils/validation';
 
@@ -88,6 +89,8 @@ export function RaiseTicketForm() {
   });
 
   const selectedPriority = watch('priority');
+  const typedTitle = watch('title');
+  const selectedCategory = watch('category');
 
   const handleAddAttachments = useCallback((newFiles: Attachment[]) => {
     setAttachments((prev) => {
@@ -179,6 +182,8 @@ export function RaiseTicketForm() {
             />
           </View>
         ) : null}
+
+        <SimilarComplaints title={typedTitle || ''} category={selectedCategory} />
 
         {/* Section 1: Issue Classification */}
         <View className="mb-4 gap-4 rounded-2xl bg-card border border-border/60 p-4 shadow-xs">

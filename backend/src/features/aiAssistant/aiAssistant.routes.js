@@ -13,6 +13,8 @@ import tenantContext from '../../middlewares/tenant.middleware.js';
 import { aiAssistantLimiter } from './aiAssistant.limiter.js';
 import authorizePermission from '../../middlewares/rbac.middleware.js';
 import HttpError from '../../utils/httpError.utils.js';
+import { body } from 'express-validator';
+import { understand } from './voiceHelp.service.js';
 
 /**
  * Enforces role-based access control (RBAC) on the AI Assistant.
@@ -145,6 +147,25 @@ router.post(
   '/tts/synthesize',
   validate(synthesizeSpeechValidator),
   aiAssistantController.synthesizeSpeech
+);
+
+/**
+ * POST /api/v1/ai-assistant/voice-help
+ * Turns one spoken sentence into a draft. It creates nothing; the app confirms and calls the normal APIs.
+ */
+router.post(
+  '/voice-help',
+  validate([body('text').isString().trim().isLength({ min: 2, max: 300 }), body('useAi').optional().isBoolean()]),
+  async (req, res, next) => {
+    try {
+      const draft = await understand(req.body.text, { useAi: req.body.useAi === true });
+      const membership = req.tenantMembership;
+      const villaId = membership?.villaId || membership?.units?.[0]?.villaId || null;
+      res.success({ ...draft, villaId }, 'Voice command understood');
+    } catch (err) {
+      next(err);
+    }
+  }
 );
 
 export default router;

@@ -1,3 +1,4 @@
+import { goBackToPrevious } from '@/src/utils/navTrail';
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { View, TouchableOpacity, ScrollView, TextInput, BackHandler, Pressable, useWindowDimensions, Platform } from 'react-native';
 import { AdaptiveGrid } from '@/components/ds/AdaptiveGrid';
@@ -164,6 +165,7 @@ export default function AllFeaturesScreen() {
   // Standard Back Button Handler: Navigates back to previous page
   const closedOnPressInRef = useRef(false);
   const handleBackPress = useCallback(() => {
+    if (goBackToPrevious(router as any)) return true;
     if (router.canGoBack()) {
       router.back();
       return true;

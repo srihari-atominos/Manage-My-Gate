@@ -516,7 +516,7 @@ test('11. Complaints: Retrieves resident complaints, maps status filter to canon
   assert.equal(res.data.count, 1);
   assert.equal(res.data.complaints[0].complaintNumber, 'CMP-2026-081');
   assert.equal(res.data.complaints[0].status, 'In Progress');
-  assert.equal(res.action.route, '/(resident)/complaints/manage');
+  assert.equal(res.action.route, '/(resident)/complaints/my-tickets');
 });
 
 // ============================================================================

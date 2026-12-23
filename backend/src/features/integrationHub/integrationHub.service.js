@@ -5,9 +5,28 @@ import { getCatalogEntry, PLATFORM_ONLY_PROVIDERS } from './integrationHub.catal
 import auditLogService from '../auditLog/auditLog.services.js';
 import logger from '../../utils/logger.utils.js';
 import HttpError from '../../utils/httpError.utils.js';
+import User from '../user/user.model.js';
+import { notifyIntegrationChange } from './integrationHub.notify.js';
 
-const decryptCredentialDoc = (cred) =>
-  cred.authTag ? decryptGCM(cred.encryptedValue, cred.iv, cred.authTag) : decrypt(cred.encryptedValue, cred.iv, cred.authTag);
+const maskAccountNumber = (value) => {
+  const digits = String(value || '').replace(/\D/g, '');
+  return digits.length > 4 ? `${'X'.repeat(digits.length - 4)}${digits.slice(-4)}` : digits ? 'XXXX' : '';
+};
+
+const actorDisplayName = async (userId) => {
+  if (!userId) return '';
+  try {
+    const u = await User.findById(userId).select('name username').lean();
+    return u?.name || u?.username || '';
+  } catch {
+    return '';
+  }
+};
+
+const decryptCredentialDoc = (cred, orgId) =>
+  cred.authTag
+    ? decryptGCM(cred.encryptedValue, cred.iv, cred.authTag, cred.kv === 2 ? orgId : null)
+    : decrypt(cred.encryptedValue, cred.iv, cred.authTag);
 
 /** Never put a credential value in a log or an audit entry: only names and outcomes. */
 const audit = async (action, { orgId, userId, connection, details = {} }) => {
@@ -64,16 +83,25 @@ export class IntegrationHubService {
     return picked;
   }
 
-  encryptAll(credentials) {
+  /** Banking credentials get a per-community key (kv 2); everything else keeps the shared vault key. */
+  encryptAll(credentials, orgId = null, provider = '') {
+    const perCommunity = provider === 'banking' && Boolean(orgId);
     return Object.entries(credentials).map(([key, value]) => {
-      const { encryptedValue, iv, authTag } = encryptGCM(String(value));
-      return { key, encryptedValue, iv, authTag };
+      const { encryptedValue, iv, authTag } = encryptGCM(String(value), perCommunity ? orgId : null);
+      return { key, encryptedValue, iv, authTag, kv: perCommunity ? 2 : 1 };
     });
+  }
+
+  /** What may be stored in the clear for display: masked number and last 4 digits only. */
+  bankSummaryPatch(provider, credentials) {
+    if (provider !== 'banking') return {};
+    const masked = maskAccountNumber(credentials.accountNumber);
+    return { bankSummary: { accountNumberMasked: masked, last4: String(credentials.accountNumber || '').slice(-4) } };
   }
 
   decryptAll(connection) {
     const out = {};
-    for (const cred of connection.credentials || []) out[cred.key] = decryptCredentialDoc(cred);
+    for (const cred of connection.credentials || []) out[cred.key] = decryptCredentialDoc(cred, connection.orgId);
     return out;
   }
 
@@ -103,11 +131,18 @@ export class IntegrationHubService {
       orgId,
       providerLower,
       accountLabel,
-      this.encryptAll(clean),
-      'connected'
+      this.encryptAll(clean, orgId, providerLower),
+      'connected',
+      undefined,
+      this.bankSummaryPatch(providerLower, clean)
     );
 
     await audit('Integration Connected', { orgId, userId, connection, details: { keys: Object.keys(clean) } });
+    await notifyIntegrationChange({
+      orgId, actorId: userId, actorName: await actorDisplayName(userId), connection, action: 'connected',
+      changedKeys: Object.keys(clean),
+      extra: providerLower === 'banking' ? `New account ${maskAccountNumber(clean.accountNumber)} (${clean.ifscCode}).` : '',
+    });
     return sanitizeConnection(connection);
   }
 
@@ -127,8 +162,28 @@ export class IntegrationHubService {
       safeLimit
     );
 
+    const bankingSummaries = {};
+    for (const conn of data.filter((c) => c.provider === 'banking')) {
+      if (conn.bankSummary?.accountNumberMasked) {
+        bankingSummaries[String(conn._id)] = { accountNumberMasked: conn.bankSummary.accountNumberMasked, last4: conn.bankSummary.last4 };
+        continue;
+      }
+      try {
+        const full = await integrationHubRepository.getConnectionById(conn._id, orgId);
+        const c = this.decryptAll(full);
+        bankingSummaries[String(conn._id)] = {
+          accountName: c.accountName || '',
+          accountNumberMasked: maskAccountNumber(c.accountNumber),
+          ifscCode: c.ifscCode || '',
+        };
+      } catch (err) {
+        logger.warn(`[IntegrationHub] banking summary failed: ${err.message}`);
+      }
+    }
+
     return {
       data: data.map((conn) => ({
+        bankSummary: bankingSummaries[String(conn._id)] || undefined,
         id: conn._id,
         provider: conn.provider,
         accountLabel: conn.accountLabel,
@@ -168,6 +223,9 @@ export class IntegrationHubService {
     if (!connection) throw new HttpError(404, `No connection found for ID: ${connectionId}`);
 
     await audit('Integration Disconnected', { orgId, userId, connection });
+    await notifyIntegrationChange({
+      orgId, actorId: userId, actorName: await actorDisplayName(userId), connection, action: 'disconnected',
+    });
     return { id: connection._id, provider: connection.provider, status: 'disconnected' };
   }
 
@@ -187,17 +245,25 @@ export class IntegrationHubService {
     if (accountLabel) patch.accountLabel = String(accountLabel).trim();
 
     let changedKeys = [];
+    let accountChange = '';
     if (credentials && Object.keys(credentials).length > 0) {
       const incoming = this.pickKnownFields(existing.provider, credentials);
       changedKeys = Object.keys(incoming);
       if (changedKeys.length > 0) {
-        const merged = { ...this.decryptAll(existing), ...incoming };
+        const previous = this.decryptAll(existing);
+        const merged = { ...previous, ...incoming };
+        if (existing.provider === 'banking') {
+          accountChange =
+            `Account ${maskAccountNumber(previous.accountNumber)} (${previous.ifscCode}) -> ` +
+            `${maskAccountNumber(merged.accountNumber)} (${merged.ifscCode}).`;
+        }
         try {
           await verifyProviderConnection(existing.provider, merged);
         } catch (err) {
           throw new HttpError(400, err.message);
         }
-        patch.credentials = this.encryptAll(merged);
+        patch.credentials = this.encryptAll(merged, orgId, existing.provider);
+        Object.assign(patch, this.bankSummaryPatch(existing.provider, merged));
         patch.lastCheck = { ok: true, at: new Date(), message: 'Verified when updated' };
       }
     }
@@ -221,6 +287,10 @@ export class IntegrationHubService {
       userId,
       connection,
       details: { keys: changedKeys, labelChanged: Boolean(accountLabel) },
+    });
+    await notifyIntegrationChange({
+      orgId, actorId: userId, actorName: await actorDisplayName(userId), connection,
+      action: changedKeys.length ? 'updated' : 'relabelled', changedKeys, extra: accountChange,
     });
     return sanitizeConnection(connection);
   }
@@ -282,7 +352,7 @@ export class IntegrationHubService {
     const decryptedCredentials = {};
     for (const cred of connection.credentials) {
       if (cred.authTag) {
-        decryptedCredentials[cred.key] = decryptGCM(cred.encryptedValue, cred.iv, cred.authTag);
+        decryptedCredentials[cred.key] = decryptGCM(cred.encryptedValue, cred.iv, cred.authTag, cred.kv === 2 ? connection.orgId : null);
       } else {
         decryptedCredentials[cred.key] = decrypt(cred.encryptedValue, cred.iv, cred.authTag);
       }
@@ -340,11 +410,179 @@ export class IntegrationHubService {
     };
   }
 
+  /** Masked community bank account for screens, invoices, receipts and reports. Null when none is saved. */
+  async getBankSummary(orgId) {
+    if (!orgId) return null;
+    const connection = await integrationHubRepository.findConnectionByOrgAndProvider(orgId, 'banking');
+    if (!connection || connection.status !== 'connected') return null;
+    try {
+      const c = this.decryptAll(connection);
+      return {
+        accountName: c.accountName || '',
+        accountNumberMasked: maskAccountNumber(c.accountNumber),
+        ifscCode: c.ifscCode || '',
+        upiId: c.upiId || '',
+      };
+    } catch (err) {
+      logger.warn(`[IntegrationHub] bank summary failed: ${err.message}`);
+      return null;
+    }
+  }
+
+  /**
+   * FULL account details, for server-side payout calls only (vendor / staff payments). Never return this to a
+   * client: use getBankSummary for anything shown on screen.
+   */
+  async getDestinationAccount(orgId) {
+    const connection = await integrationHubRepository.findConnectionByOrgAndProvider(orgId, 'banking');
+    if (!connection || connection.status !== 'connected') throw new HttpError(409, 'No community bank account is saved.');
+    const c = this.decryptAll(connection);
+    return { accountName: c.accountName, accountNumber: c.accountNumber, ifscCode: c.ifscCode };
+  }
+
+  /**
+   * "Pay by bank transfer" card for residents: masked by default, plus a UPI QR when a UPI ID is saved.
+   * Pass { reveal: true } to include the full account number; every reveal is audit-logged.
+   */
+  async getTransferDetails(orgId, { userId = null, reveal = false, amount, invoiceNumber } = {}) {
+    const summary = await this.getBankSummary(orgId);
+    if (!summary) return null;
+
+    const out = { ...summary };
+    if (reveal) {
+      const full = await this.getDestinationAccount(orgId);
+      out.accountNumber = full.accountNumber;
+      await audit('Bank Account Revealed', {
+        orgId,
+        userId,
+        connection: { provider: 'banking', accountLabel: '' },
+        details: {},
+      });
+    }
+
+    if (summary.upiId) {
+      const params = new URLSearchParams({ pa: summary.upiId, pn: summary.accountName, cu: 'INR' });
+      const amt = Number(amount);
+      if (Number.isFinite(amt) && amt > 0) params.set('am', amt.toFixed(2));
+      if (invoiceNumber) params.set('tn', `Maintenance ${String(invoiceNumber).slice(0, 40)}`);
+      out.upiLink = `upi://pay?${params.toString()}`;
+      const QRCode = (await import('qrcode')).default;
+      out.upiQrDataUrl = await QRCode.toDataURL(out.upiLink, { margin: 1, width: 280 });
+    }
+    return out;
+  }
+
+  /** Treasurer dashboard: readiness, saved account, latest payouts and this month's reconciliation. */
+  async getTreasurerSummary(orgId) {
+    const readiness = await this.getPaymentsReadiness(orgId);
+    const now = new Date();
+    const summary = { readiness, settlements: [], reconciliation: null, razorpayError: null };
+    if (readiness.razorpayConnected) {
+      try {
+        summary.settlements = (await this.getSettlements(orgId, { count: 5 })).slice(0, 5);
+        const r = await this.reconcileSettlements(orgId, { year: now.getUTCFullYear(), month: now.getUTCMonth() + 1 });
+        summary.reconciliation = {
+          period: r.period,
+          matched: r.matched,
+          notYetSettledCount: r.notYetSettled.length,
+          notYetSettledAmount: r.notYetSettled.reduce((t, p) => t + (p.amount || 0), 0),
+          settledNotRecordedCount: r.settledNotRecorded.length,
+        };
+      } catch (err) {
+        summary.razorpayError = String(err.message || 'Could not reach Razorpay').slice(0, 200);
+      }
+    }
+    return summary;
+  }
+
+  /** Onboarding check: can this community collect and receive online payments? */
+  async getPaymentsReadiness(orgId) {
+    const [razorpay, bank] = await Promise.all([this.isProviderConfigured(orgId, 'razorpay'), this.getBankSummary(orgId)]);
+    const missing = [];
+    if (!razorpay) missing.push('Connect Razorpay to collect online payments.');
+    if (!bank) missing.push('Save the community bank account to receive settlements.');
+    return { ready: missing.length === 0, razorpayConnected: razorpay, bankAccountSaved: Boolean(bank), bankAccount: bank, missing };
+  }
+
+  async razorpayGet(orgId, path) {
+    const creds = await this.getDecryptedCredentials(orgId, 'razorpay');
+    if (!creds.isConfigured) throw new HttpError(409, 'Razorpay is not connected for this community.');
+    const res = await fetch(`https://api.razorpay.com${path}`, {
+      headers: { Authorization: 'Basic ' + Buffer.from(`${creds.keyId}:${creds.keySecret}`).toString('base64') },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) throw new HttpError(502, `Razorpay request failed (${res.status}).`);
+    return res.json();
+  }
+
+  /** Payout status shown to admins: Razorpay's own settlements to the community bank account. */
+  async getSettlements(orgId, { count = 20, skip = 0 } = {}) {
+    const safeCount = Math.min(Math.max(1, Number(count) || 20), 100);
+    const data = await this.razorpayGet(orgId, `/v1/settlements?count=${safeCount}&skip=${Math.max(0, Number(skip) || 0)}`);
+    return (data.items || []).map((s) => ({
+      id: s.id,
+      amount: (s.amount || 0) / 100,
+      fees: (s.fees || 0) / 100,
+      tax: (s.tax || 0) / 100,
+      status: s.status,
+      utr: s.utr || null,
+      createdAt: s.created_at ? new Date(s.created_at * 1000) : null,
+    }));
+  }
+
+  /**
+   * Reconcile one month: Razorpay payments that were settled to the bank against successful online payments
+   * recorded in this system.
+   */
+  async reconcileSettlements(orgId, { year, month }) {
+    const y = Number(year);
+    const m = Number(month);
+    if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) {
+      throw new HttpError(400, 'A valid year and month are required.');
+    }
+    const recon = await this.razorpayGet(orgId, `/v1/settlements/recon/combined?year=${y}&month=${m}&count=1000`);
+    const settledIds = new Set((recon.items || []).filter((i) => i.type === 'payment').map((i) => i.entity_id));
+
+    const Payment = (await import('../payment/payment.model.js')).default;
+    const from = new Date(Date.UTC(y, m - 1, 1));
+    const to = new Date(Date.UTC(y, m, 1));
+    const local = await Payment.find({
+      orgId,
+      gateway: 'razorpay',
+      status: { $in: ['success', 'PAID'] },
+      type: 'Payment',
+      paymentDate: { $gte: from, $lt: to },
+    })
+      .select('gatewayTransactionId amount paymentDate')
+      .lean();
+
+    const localIds = new Set(local.map((p) => p.gatewayTransactionId).filter(Boolean));
+    const notYetSettled = local.filter((p) => p.gatewayTransactionId && !settledIds.has(p.gatewayTransactionId));
+    const settledNotRecorded = [...settledIds].filter((id) => !localIds.has(id));
+
+    return {
+      period: { year: y, month: m },
+      recordedOnlinePayments: local.length,
+      settledPayments: settledIds.size,
+      notYetSettled: notYetSettled.map((p) => ({ paymentId: p.gatewayTransactionId, amount: p.amount, paymentDate: p.paymentDate })),
+      settledNotRecorded,
+      matched: local.length - notYetSettled.length,
+    };
+  }
+
   async findSmtpConnection(orgId, session = null) {
     if (!orgId) {
       throw new HttpError(400, 'Organization ID is required.');
     }
     return await integrationHubRepository.findSmtpConnection(orgId, session);
+  }
+
+  /**
+   * Community-level connection by orgId and provider (connected status only).
+   */
+  async getConnectionByOrgAndProvider(orgId, provider, session = null) {
+    if (!orgId || !provider) return null;
+    return await integrationHubRepository.findConnectionByOrgAndProvider(orgId, provider, session);
   }
 
   /**

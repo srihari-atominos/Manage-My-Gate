@@ -12,6 +12,7 @@ import {
 import Animated from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Circle, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { goBackToPrevious } from '@/src/utils/navTrail';
 import { usePathname, useNavigation, useIsFocused } from 'expo-router';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -89,6 +90,12 @@ export interface ScreenShellProps {
   loaderVariant?: 'skeleton' | 'spinner' | 'none'; // Defines what loader to show when loading
   disableInteractionDeferral?: boolean; // Set to true if a screen shouldn't wait for interactions
 }
+
+/** Route folders (under /(resident)) that have their own index screen, used as the back-navigation parent. */
+const SECTION_HOME_ROUTES = new Set([
+  'account', 'billing', 'community-engagement', 'complaints', 'directory', 'events', 'expense-manager',
+  'notes', 'notices', 'polls', 'profile', 'settings', 'sos', 'visitor', 'admin/billing', 'visitor/admin',
+]);
 
 export function ScreenShell({
   title,
@@ -191,6 +198,7 @@ export function ScreenShell({
       onBackPress();
       return true;
     }
+    if (goBackToPrevious(router as any)) return true;
     if (router.canGoBack()) {
       router.back();
       return true;
@@ -204,10 +212,20 @@ export function ScreenShell({
       }
       parentNav = parentNav.getParent ? parentNav.getParent() : null;
     }
-    // Safe fallback if no history exists in any ancestor navigator
+    // No history (browser refresh, deep link, page opened via replace): go UP one level in the
+    // route tree to the nearest section home, so e.g. Complaints > My Tickets returns to
+    // Complaints rather than jumping to the dashboard.
+    const segments = pathname.split('?')[0].split('/').filter(Boolean);
+    for (let n = segments.length - 1; n >= 1; n--) {
+      const ancestor = segments.slice(0, n).join('/');
+      if (SECTION_HOME_ROUTES.has(ancestor)) {
+        router.replace(`/(resident)/${ancestor}` as any);
+        return true;
+      }
+    }
     router.replace('/(resident)/dashboard' as any);
     return true;
-  }, [onBackPress, router, navigation]);
+  }, [onBackPress, router, navigation, pathname]);
 
   // Hardware Back Button Handler for Android / Mobile devices
   React.useEffect(() => {

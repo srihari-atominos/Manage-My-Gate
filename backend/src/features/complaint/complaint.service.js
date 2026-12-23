@@ -11,6 +11,7 @@ import ComplaintSettings from '../complaintSettings/complaintSettings.model.js';
 import Complaint from './complaint.model.js';
 import visitorPassService from '../visitorPass/visitorPass.service.js';
 import { messageBroker } from '../../utils/messageBroker.util.js';
+import { deleteUploadedFiles } from '../../utils/uploadCleanup.utils.js';
 
 
 // Roles allowed to act on any complaint (matches the checks used across this service).
@@ -1387,6 +1388,45 @@ class ComplaintService {
     const deleted = await complaintRepository.update(id, orgId, { status: 'Cancelled' });
     complaintEvents.emit('complaint.updated', { orgId, complaint: deleted, action: 'Deleted' });
     return deleted;
+  }
+
+  /**
+   * Deletes attachment files on disk for complaints closed/cancelled before cutoffDate
+   * and clears their attachment references while preserving the ticket history.
+   */
+  async purgeClosedComplaintAttachments(cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
+    let ticketsProcessed = 0;
+    let filesDeleted = 0;
+
+    while (true) {
+      const batch = await complaintRepository.findClosedWithAttachmentsBefore(cutoffDate, 200);
+      if (!batch.length) break;
+
+      const urls = [];
+      const ids = [];
+      for (const doc of batch) {
+        ids.push(doc._id);
+        if (Array.isArray(doc.attachments)) {
+          urls.push(...doc.attachments);
+        }
+        if (Array.isArray(doc.timeline)) {
+          for (const event of doc.timeline) {
+            if (Array.isArray(event?.attachments)) {
+              urls.push(...event.attachments);
+            }
+          }
+        }
+      }
+
+      const { deletedCount } = await deleteUploadedFiles(urls, 'uploads/complaints');
+      await complaintRepository.clearAttachmentsByIds(ids);
+
+      ticketsProcessed += ids.length;
+      filesDeleted += deletedCount;
+      if (batch.length < 200) break;
+    }
+
+    return { ticketsProcessed, filesDeleted };
   }
 }
 

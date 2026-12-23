@@ -1,3 +1,4 @@
+import { syncMulterUploadToAzure } from '../../middlewares/azureUploadSync.middleware.js';
 import { Router } from 'express';
 import issueReportController from './issueReport.controller.js';
 import { upload, imageSignatureValidator } from './middlewares/upload.middleware.js';
@@ -29,6 +30,7 @@ router.post(
   upload.single('screenshot'),
   imageSignatureValidator,
   validate(createReportRules),
+  syncMulterUploadToAzure('issueReports'),
   issueReportController.submitReport.bind(issueReportController)
 );
 

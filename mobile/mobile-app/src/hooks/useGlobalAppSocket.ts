@@ -30,6 +30,7 @@ import {
 } from '../features/staff/store/staffSlice';
 import { getUserRoleName } from '../utils/rbac';
 import { visitorRefetchPlan } from './socketLifecycle';
+import { syncGateRosterDelta } from '../features/visitor/offline/gateRosterCache';
 
 // Event names as emitted by the backend dispatchers (see backend/src/features/*/*.socket.js, visitorPass.events.js)
 const VISITOR_PASS_EVENTS = [
@@ -432,11 +433,20 @@ export const useGlobalAppSocket = () => {
     COMMUNITY_NOTE_EVENTS.forEach((name) => socket.on(name, handleCommunityNoteUpdate));
 
     // Events emitted while the phone was offline or backgrounded are never replayed by the server, so
-    // refetch the live lists when the socket reconnects and when the app returns to the foreground.
+    // run delta sync (gate roster since cursor + live lists) when the socket reconnects or returns to foreground.
     const resyncLiveData = () => {
       debounceDispatch(
         'resync_all',
         () => {
+          const u = currentUserRef.current;
+          const activeOrgId = String(u?.orgId || u?.activeOrgId || '');
+          const perms: string[] = Array.isArray(u?.permissions) ? u.permissions : [];
+          const isGateOrAdmin = perms.some((p) =>
+            ['*', 'platform:super_admin', 'visitor:guard', 'visitor:gate_console', 'visitor:admin', 'visitor:admin_console'].includes(p)
+          );
+          if (activeOrgId && isGateOrAdmin) {
+            void syncGateRosterDelta(activeOrgId).catch(() => {});
+          }
           handleVisitorUpdate();
           handleBillingUpdate();
           handleComplaintUpdate();

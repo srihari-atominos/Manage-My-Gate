@@ -44,10 +44,25 @@ class ComplaintCron {
       try {
         const result = await complaintService.processAwaitingConfirmations();
         if (result.reminded || result.autoClosed) {
-          console.log(`Complaint confirmation job: reminded ${result.reminded}, auto-closed ${result.autoClosed}`);
+          logger.info(`Complaint confirmation job: reminded ${result.reminded}, auto-closed ${result.autoClosed}`);
         }
       } catch (error) {
-        console.error('Error in complaint confirmation cron job:', error);
+        logger.error('Error in complaint confirmation cron job:', error);
+      }
+    });
+
+    // Daily at 02:00 UTC: delete attachment files for complaints closed/cancelled > 30 days ago
+    cron.schedule('0 2 * * *', async () => {
+      try {
+        const cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+        const result = await complaintService.purgeClosedComplaintAttachments(cutoffDate);
+        if (result.ticketsProcessed > 0 || result.filesDeleted > 0) {
+          logger.info(
+            `[ComplaintCron] Purged ${result.filesDeleted} attachment file(s) from ${result.ticketsProcessed} closed complaint(s) older than 30 days.`
+          );
+        }
+      } catch (error) {
+        logger.error('[ComplaintCron] Error purging closed complaint attachments:', error);
       }
     });
   }

@@ -493,10 +493,11 @@ export function generateReceiptPdfBuffer(invoice, options = {}) {
       };
 
       // Bank account resolution
-      const bankAccount =
-        org.billingSettings?.bankAccount ||
-        org.financialSettings?.bankAccount ||
-        'INDIAN BANK 2397';
+      // Never print a made-up account: use the community's saved bank account, else whatever the org record has.
+      const bank = options.bank || null;
+      const bankAccount = bank
+        ? `${bank.accountName} · ${bank.accountNumberMasked} · ${bank.ifscCode}`
+        : org.billingSettings?.bankAccount || org.financialSettings?.bankAccount || '—';
 
       // Gateway Transaction / UTR reference
       const txnId =

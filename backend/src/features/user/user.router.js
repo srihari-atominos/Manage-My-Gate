@@ -18,6 +18,7 @@ import {
 import isAuthenticated from '../../middlewares/auth.middleware.js'
 import { authorizePermission, authorizeAnyPermission } from '../../middlewares/rbac.middleware.js'
 import { upload, imageSignatureValidator } from './middlewares/upload.middleware.js'
+import { syncMulterUploadToAzure } from '../../middlewares/azureUploadSync.middleware.js'
 import { otpLimiter, authLimiter } from '../../middlewares/rateLimiter.middleware.js'
 import tenantContext from '../../middlewares/tenant.middleware.js'
 
@@ -375,6 +376,7 @@ router.put(
   '/profile',
   upload.single('avatar'),
   imageSignatureValidator,
+  syncMulterUploadToAzure('avatars'),
   validate(updateProfileRules),
   userController.updateProfile
 )

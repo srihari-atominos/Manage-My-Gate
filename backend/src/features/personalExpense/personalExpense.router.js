@@ -1,3 +1,4 @@
+import { syncMulterUploadToAzure } from '../../middlewares/azureUploadSync.middleware.js';
 import { Router } from 'express';
 import isAuthenticated from '../../middlewares/auth.middleware.js';
 import tenantContext from '../../middlewares/tenant.middleware.js';
@@ -19,7 +20,7 @@ router.put('/budgets', validate(budgetRules), controller.saveBudget);
 router.delete('/budgets', validate(periodQueryRules), controller.removeBudget);
 router.get('/transactions', validate(listRules), controller.list);
 router.post('/transactions', validate(createTransactionRules), controller.create);
-router.post('/transactions/:id/receipt', validate(idRules), receiptUpload.single('receipt'), receiptSignatureValidator, controller.uploadReceipt);
+router.post('/transactions/:id/receipt', validate(idRules), receiptUpload.single('receipt'), receiptSignatureValidator, syncMulterUploadToAzure('personal-expense-receipts'), controller.uploadReceipt);
 router.post('/transactions/:id/receipt/ocr', validate(idRules), controller.retryReceipt);
 router.patch('/transactions/:id/receipt', validate(receiptReviewRules), controller.updateReceipt);
 router.delete('/transactions/:id/receipt', validate(idRules), controller.removeReceipt);

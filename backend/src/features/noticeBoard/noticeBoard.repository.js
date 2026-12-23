@@ -114,6 +114,57 @@ export class NoticeBoardRepository {
     };
     return await Notice.updateMany(query, { status: 'Expired' }, { session });
   }
+
+  /**
+   * Find Expired/Archived notices older than cutoffDate that still have image or attachment files.
+   */
+  async findClosedWithAttachmentsBefore(cutoffDate, limit = 200) {
+    return await Notice.find({
+      status: { $in: ['Expired', 'Archived'] },
+      updatedAt: { $lt: cutoffDate },
+      $or: [
+        { image: { $nin: [null, ''] } },
+        { 'images.0': { $exists: true } },
+        { 'attachments.0': { $exists: true } },
+      ],
+    })
+      .select('_id image images attachments')
+      .limit(limit)
+      .lean();
+  }
+
+  /**
+   * Clear image and attachment references on notices after their files have been purged from disk.
+   */
+  async clearAttachmentsByIds(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) return { modifiedCount: 0 };
+    return await Notice.updateMany(
+      { _id: { $in: ids } },
+      { $set: { image: null, images: [], attachments: [] } }
+    );
+  }
+
+  /**
+   * Check whether any Notice document still references the given filename.
+   */
+  async isAttachmentFilenameReferenced(filename) {
+    const candidates = [
+      `/public/uploads/notices/${filename}`,
+      `/uploads/notices/${filename}`,
+      `public/uploads/notices/${filename}`,
+      `uploads/notices/${filename}`,
+    ];
+    return Boolean(
+      await Notice.exists({
+        $or: [
+          { image: { $in: candidates } },
+          { 'images.filename': filename },
+          { 'images.url': { $in: candidates } },
+          { attachments: { $in: candidates } },
+        ],
+      })
+    );
+  }
 }
 
 export default new NoticeBoardRepository();

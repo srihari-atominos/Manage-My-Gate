@@ -1681,8 +1681,11 @@ export class InvoiceService {
       } catch {}
     }
 
+    const integrationHubService = (await import('../integrationHub/integrationHub.service.js')).default;
+    const bank = await integrationHubService.getBankSummary(invOrgId).catch(() => null);
     const buffer = await invoicePdfService.generateReceiptPdfBuffer(invoice, {
       payment,
+      bank,
       org,
       user: invoice.targetUserId,
       villa,

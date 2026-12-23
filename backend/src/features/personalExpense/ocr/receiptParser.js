@@ -700,7 +700,7 @@ export function extractHeaderMerchant(lines, fullText) {
     topLines.push(line);
   }
 
-  const commercialKeywords = /\b(?:enterprises?|agency|agencies|solutions?|services?|traders?|stores?|mart|supermarket|hypermarket|company|co|ltd|limited|pvt|private|corporation|corp|electricals?|hardware|plumbing|sanitation|consulting|industries|stationery|hospital|pharmacy|clinic|lab|bhavan|restaurant|hotel|cafe|foods?|sweets|bakery|dairy|textiles|fashions|motors?|automobiles?|garage|petrol|fuels|gas|power|telecom|fibernet|broadband|systems?|tech|technologies)\b/i;
+  const commercialKeywords = /\b(?:enterprises?|agency|agencies|solutions?|services?|traders?|stores?|mart|supermarket|hypermarket|company|co|ltd|limited|pvt|private|corporation|corp|electricals?|hardware|plumbing|sanitation|consulting|industries|stationery|hospital|pharmacy|clinic|lab|bhavan|restaurant|hotel|cafe|foods?|sweets|bakery|dairy|textiles|fashions|motors?|automobiles?|garage|petrol|fuels|gas|power|telecom|fibernet|broadband|systems?|tech|technologies|autos?|fuel|stationers?|opticals?|jewell?ers?|jewell?ery|electronics?|mobiles?|salon|studio|tailors?|boutique|medicals?|labs?|travels?|transports?|logistics|builders?|constructions?)\b/i;
   const tamilCommercial = /(?:மளிகை|ஸ்டோர்|என்டர்பிரைசஸ்|நிலையம்|அங்காடி|ஏஜென்சி|டிரேடர்ஸ்|கடை|ஹோட்டல்|பவன்|பார்மசி|டெக்ஸ்டைல்ஸ்)/u;
   const addressPattern = /\b(?:street|st\b|road|rd\b|lane|nagar|colony|avenue|ave\b|floor|flr|building|bldg|cross|near|opp|opposite|dist|district|pin|pincode|po\s*box|coimbatore|chennai|bangalore|bengaluru|mumbai|delhi|kovil|salai|puram|layout|block|sector)\b/i;
 
@@ -736,6 +736,10 @@ export function extractHeaderMerchant(lines, fullText) {
     }
 
     if (/^#?\d{1,4}[A-Za-z0-9/-]*\s*[,.]/.test(raw)) score -= 35;
+    // Sentence-like footer text ("with tags for store credit.") is prose, never the shop name.
+    if (/^[a-z]/.test(raw.trim()) && raw.trim().split(/\s+/).length >= 4) score -= 60;
+    // A line carrying a quantity, unit or price ("Petrol 3.2 L", "Tape x 5", "Rice 25kg") is an item, not the shop name.
+    if (/\b\d+(?:\.\d+)?\s*(?:l|ltr|litre|liters?|kg|g|gm|ml|pcs?|nos?)\b|\bx\s*\d+\b|\b\d+\s*x\b|\d+\.\d{2}\b/i.test(raw)) score -= 50;
     if (/\b(?:ph|phone|tel|mob|mobile|cell|call|contact|fax|gst|gstin|pan|cin|fssai|arn)\b/i.test(raw)) score -= 30;
 
     scoredCandidates.push({ candidate, score, index: i });
@@ -803,7 +807,7 @@ export function extractInvoiceOrBillNumber(lines, fullText) {
   };
 
   // 1. Same-line explicit matching
-  const labelPattern = /\b(?:tax\s*invoice|retail\s*invoice|commercial\s*invoice|proforma\s*invoice|invoice|inv|bill|cash\s*memo|memo|receipt|rcpt|voucher|vch|challan|order|token|slip|b\.?no|sl\.?\s*no)\s*(?:(?:no\.?|number|num|#|id|ref|code)\s*[:#=-]?|[:#=-])\s*([A-Za-z0-9/-]*\d[A-Za-z0-9/-]*)/i;
+  const labelPattern = /\b(?:tax\s*invoice|retail\s*invoice|commercial\s*invoice|proforma\s*invoice|sale\s*doc(?:ument)?|invoice|inv|bill|cash\s*memo|memo|receipt|rcpt|voucher|vch|challan|order|token|slip|b\.?no|sl\.?\s*no)\s*(?:(?:no\.?|number|num|#|id|ref|code)\s*[:#=-]?|[:#=-])\s*([A-Za-z0-9/-]*\d[A-Za-z0-9/-]*)/i;
   const shortNoPattern = /(?<!phone\s*|ph\s*|mob\s*|mobile\s*|cell\s*|flat\s*|door\s*|table\s*|counter\s*|hsn\s*)\b(?:no\.?|#)\s*[:#=-]?\s*([A-Za-z0-9/-]*\d{2,}[A-Za-z0-9/-]*)/i;
   const invLabelPattern = /\binv\s*(?:(?:no\.?|number|num|#|id|ref|code)\s*[:#-]?|[:#])\s*([A-Za-z0-9/-]*\d[A-Za-z0-9/-]*)/i;
   const tamilLabelPattern = /(?:^|[^\p{L}\p{N}])(?:பில்|ரசீது|இன்வாய்ஸ்)\s*(?:(?:எண்|நெ|#)?\s*[:#=-]?|[:#=-])\s*([A-Za-z0-9/-]*\d[A-Za-z0-9/-]*)/u;
@@ -1289,6 +1293,28 @@ function tableReceiptNumber(lines) {
  * Calculates field-level confidence scores (HIGH, MEDIUM, LOW) based on OCR word confidence,
  * presence of surrounding labels, and cross-field arithmetic validation.
  */
+/**
+ * How readable the OCR text is, 0..1. Noisy or blurred photos come back as strings of stray symbols and
+ * one-letter fragments; a clean receipt is mostly real words, amounts, dates and reference numbers.
+ */
+export function scanQualityScore(text = '') {
+  const tokens = String(text || '').split(/\s+/).filter(Boolean);
+  if (tokens.length < 3) return 0;
+  const readable = tokens.filter((t) => {
+    const core = t.replace(/^[^\p{L}\p{M}\p{N}₹]+|[^\p{L}\p{M}\p{N}%]+$/gu, '');
+    if (!core) return false;
+    if (/^[₹]?\d[\d,./:-]*%?$/.test(core)) return true; // amounts, dates, times, references
+    if (/^[\p{L}\p{M}]{3,}$/u.test(core)) return /[^\u0000-\u024f]/.test(core) || /[aeiouyAEIOUY]/.test(core); // real word
+    if (/^[\p{L}\p{N}._@/-]{2,}$/u.test(core)) {
+      if (/\d/.test(core)) return true; // ids like INV-42
+      // Two-letter fragments are common OCR debris ("pe", "ee"); only real receipt abbreviations count.
+      return /^(?:rs|no|qty|kg|gm|ml|mg|pc|pcs|of|to|at|by|on|in|is|or|id|gst|mrp|inr|upi|am|pm|cr|dr|ph|st|rd|dt|nos|ltr)$/i.test(core);
+    }
+    return false;
+  }).length;
+  return readable / tokens.length;
+}
+
 export function calculateFieldConfidence(parsed, { ocrConfidence = null, warnings = [] } = {}) {
   const baseConfidence = ocrConfidence ?? 85;
   const hasMismatch = warnings.some((w) => w.code === 'TOTAL_MISMATCH' || w.code === 'ITEMS_MISMATCH');
@@ -1326,6 +1352,15 @@ export function calculateFieldConfidence(parsed, { ocrConfidence = null, warning
   const referenceValue = parsed.transactionReference || parsed.receiptNumber || parsed.invoiceNumber || parsed.billNumber || parsed.orderId;
   if (referenceValue) {
     refScore = /^\d{12}$/.test(referenceValue) ? 98 : 85;
+  }
+
+  // A hard-to-read scan never reports high confidence, whatever the parser managed to pick out.
+  const scanCap = warnings.some((w) => w.code === 'LOW_QUALITY_SCAN') ? 40 : warnings.some((w) => w.code === 'PARTIAL_QUALITY_SCAN') ? 65 : null;
+  if (scanCap != null) {
+    totalScore = Math.min(totalScore, scanCap);
+    merchantScore = Math.min(merchantScore, scanCap);
+    refScore = Math.min(refScore, scanCap);
+    dateScore = Math.min(dateScore, scanCap);
   }
 
   const toLevel = (score) => (score >= 80 ? 'HIGH' : score >= 50 ? 'MEDIUM' : 'LOW');
@@ -1398,6 +1433,24 @@ export function analyzeReceiptExtraction(result, { ocrConfidence = null, now = n
     warnings.push({ code: 'DATE_MISSING', message: 'The date could not be read or is ambiguous (e.g. 10/11/2026). Enter it manually.' });
   } else if (new Date(`${effectiveDate}T00:00:00Z`).getTime() > now.getTime() + 24 * 60 * 60 * 1000) {
     warnings.push({ code: 'DATE_IN_FUTURE', message: 'The date read from the receipt is in the future.' });
+  }
+
+  // Measured once from the OCR text (parseReceiptText passes it as _scanText); later re-analysis keeps the stored value.
+  const sourceText = out._scanText ?? out.recognizedText;
+  const quality = out.scanQuality != null && sourceText == null ? out.scanQuality / 100 : scanQualityScore(sourceText);
+  const hasText = sourceText != null || out.scanQuality != null;
+  delete out._scanText;
+  out.scanQuality = Math.round(quality * 100);
+  if (hasText && quality < 0.55) {
+    warnings.unshift({
+      code: 'LOW_QUALITY_SCAN',
+      message: 'This image is hard to read, so the values below may be wrong. Retake the photo in good light, or enter the details manually.',
+    });
+  } else if (hasText && quality < 0.75) {
+    warnings.unshift({
+      code: 'PARTIAL_QUALITY_SCAN',
+      message: 'Part of this image could not be read clearly. Please double-check the amount, date and shop name.',
+    });
   }
 
   const penalty = warnings.filter((w) => w.code !== 'TOTAL_DERIVED').length * 8;
@@ -1475,6 +1528,7 @@ export function parseReceiptText(text = '', options = {}) {
   const paymentMethod = isPaymentScreenshot ? (isBankTransfer ? 'BANK_TRANSFER' : 'UPI') : null;
 
   const rawResult = {
+    _scanText: cleanText,
     expenseDate: receiptDate,
     receiptDate,
     totalAmount,

@@ -17,6 +17,7 @@ export default function ExpenseManagerLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="add-expense" />
       <Stack.Screen name="add-income" />
+      <Stack.Screen name="pay" />
       <Stack.Screen name="budgets" />
       <Stack.Screen name="categories" />
       <Stack.Screen name="reports" />

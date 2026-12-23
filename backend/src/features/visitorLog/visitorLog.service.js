@@ -10,6 +10,7 @@ import visitorPassTokenService from '../visitorPassToken/visitorPassToken.servic
 import orgMembershipService from '../orgMembership/orgMembership.services.js';
 import { verifyVisitorFaceToken } from '../../utils/visitorFaceToken.utils.js';
 import { withSingleUseFaceNonce } from '../../utils/faceNonce.utils.js';
+import { purgeOlderFilesInDir } from '../../utils/uploadCleanup.utils.js';
 import {
   assertVisitorPermission,
   assertWalkInResolutionAccess,
@@ -469,11 +470,21 @@ export class VisitorLogService {
   }
 
   /**
-   * Purges visitor logs older than the specified cutoff date (defaults to 30 days ago).
+   * Purges visitor logs older than the specified cutoff date (defaults to 30 days ago)
+   * and deletes expired visitor photos from uploads/visitors/ unless still referenced by Blacklist.
    * @param {Date} [cutoffDate]
    */
   async purgeExpiredLogs(cutoffDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) {
-    return await visitorLogRepository.purgeExpiredLogs(cutoffDate);
+    const dbResult = await visitorLogRepository.purgeExpiredLogs(cutoffDate);
+    const { deletedCount: filesDeleted } = await purgeOlderFilesInDir(
+      'uploads/visitors',
+      cutoffDate,
+      async (filename) => await blacklistService.isPhotoReferenced(`/uploads/visitors/${filename}`)
+    );
+    return {
+      deletedCount: dbResult?.deletedCount || 0,
+      filesDeleted,
+    };
   }
 
   /**

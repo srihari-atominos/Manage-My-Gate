@@ -72,17 +72,33 @@ export class VisitorPassController {
       const orgId = req.tenant.orgId;
       const now = new Date();
       const horizon = new Date(now.getTime() + 24 * 3600 * 1000);
+      const rawSince = typeof req.query.since === 'string' ? req.query.since.trim() : '';
+      const parsedSince = rawSince ? new Date(rawSince) : null;
+      const isDelta = Boolean(parsedSince && !Number.isNaN(parsedSince.getTime()));
+
       const { VisitorPass } = await import('./visitorPass.model.js');
       const { VisitorPassToken } = await import('../visitorPassToken/visitorPassToken.model.js');
-      const passes = await VisitorPass.find({
+      const activeFilter = {
         orgId,
         status: { $in: ['PENDING', 'ACTIVE'] },
         'validity.endDate': { $gte: now },
         'validity.startDate': { $lte: horizon },
-      })
+        ...(isDelta ? { updatedAt: { $gte: parsedSince } } : {}),
+      };
+      const passes = await VisitorPass.find(activeFilter)
         .select('passType status purpose visitorDetails.name vehicleDetails.number validity usageLimit createdById')
         .limit(3000)
         .lean();
+      const removedPasses = isDelta
+        ? await VisitorPass.find({
+            orgId,
+            updatedAt: { $gte: parsedSince },
+            status: { $in: ['REVOKED', 'EXPIRED', 'COMPLETED', 'CANCELLED'] },
+          })
+            .select('_id')
+            .limit(1000)
+            .lean()
+        : [];
       const tokens = await VisitorPassToken.find({ orgId, passId: { $in: passes.map((p) => p._id) } })
         .select('passId shortKey')
         .lean();
@@ -95,6 +111,8 @@ export class VisitorPassController {
       res.success(
         {
           generatedAt: now.toISOString(),
+          delta: isDelta,
+          removedPassIds: removedPasses.map((p) => String(p._id)),
           passes: passes.map((p) => ({
             passId: String(p._id),
             codes: codesByPass.get(String(p._id)) || [],

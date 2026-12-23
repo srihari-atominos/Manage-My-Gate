@@ -2,9 +2,12 @@ import { body } from 'express-validator';
 import validate from '../../middlewares/validator.middleware.js';
 
 export const createComplaintValidator = validate([
-  body('category').notEmpty().withMessage('Category is required'),
-  body('title').notEmpty().withMessage('Title is required'),
-  body('description').optional({ checkFalsy: true }).isString(),
+  body('category').notEmpty().withMessage('Category is required')
+    .isString().trim().isLength({ max: 60 }).withMessage('Category is too long')
+    .not().matches(/[<>]/).withMessage('Category contains characters that are not allowed'),
+  body('title').notEmpty().withMessage('Title is required')
+    .isString().trim().isLength({ max: 200 }).withMessage('Title cannot exceed 200 characters'),
+  body('description').optional({ checkFalsy: true }).isString().isLength({ max: 5000 }).withMessage('Description cannot exceed 5000 characters'),
   body('priority').optional().isIn(['Low', 'Medium', 'High', 'Critical']).withMessage('Invalid priority'),
   body('location').optional().isObject(),
   body('attachments').optional().isArray().custom((value) => {

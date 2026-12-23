@@ -91,7 +91,7 @@ class AIAssistantController {
   chat = async (req, res, next) => {
     try {
       const { user, tenant } = this._resolveUserAndTenant(req);
-      const response = await aiAssistantService.generateChatResponse(user, tenant, {
+      const response = await aiAssistantService.generateLocalizedResponse(user, tenant, {
         message: req.body?.message,
         history: req.body?.history,
         context: req.body?.context,

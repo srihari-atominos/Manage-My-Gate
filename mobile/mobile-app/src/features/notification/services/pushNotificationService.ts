@@ -97,16 +97,28 @@ export async function setupAndroidNotificationChannels() {
       enableVibrate: true,
     });
 
-    // 3. Visitor Management & Gate Approvals (MAX importance for urgent approvals)
+    // 3. Visitor Management & Gate Approvals (MAX importance, call-style ringtone & DND bypass)
     await Notifications.setNotificationChannelAsync('visitors', {
       name: 'Visitor & Gate Requests',
-      description: 'Urgent gate approvals, visitor check-ins, and guest arrivals',
+      description: 'Urgent call-style gate approvals, visitor check-ins, and guest arrivals',
       importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 300, 200, 300],
+      vibrationPattern: [0, 700, 350, 700, 350, 700, 350, 700],
       lightColor: '#2563EB',
       sound: 'default',
       enableLights: true,
       enableVibrate: true,
+      bypassDnd: true,
+      ...(Notifications.AndroidNotificationVisibility?.PUBLIC
+        ? { lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC }
+        : {}),
+      ...(Notifications.AndroidAudioUsage?.NOTIFICATION_RINGTONE
+        ? {
+            audioAttributes: {
+              usage: Notifications.AndroidAudioUsage.NOTIFICATION_RINGTONE,
+              contentType: Notifications.AndroidAudioContentType?.SONIFICATION,
+            },
+          }
+        : {}),
     });
 
     // 4. Billing, Invoices & Maintenance Payments

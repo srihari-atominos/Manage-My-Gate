@@ -11,6 +11,7 @@ import { CheckCircle2, Star, AlertCircle } from 'lucide-react-native';
 import { useRouter } from '@/src/utils/safeRouter';
 import { useComplaints } from '../hooks/useComplaints';
 import { ComplaintCard } from '../components/ComplaintCard';
+import { ComplaintClusters } from '../components/ComplaintClusters';
 import { ComplaintFilterDrawer } from '../components/ComplaintFilterDrawer';
 import { AssignTechnicianSheet } from '../components/AssignTechnicianSheet';
 import { ComplaintDetailSheet } from '../components/ComplaintDetailSheet';
@@ -182,6 +183,8 @@ export function AdminComplaintManagementScreen() {
               {'Ratings & Feedback'}
             </Button>
           </EnterView>
+
+          <ComplaintClusters refreshKey={complaints.length} />
 
           {/* TICKETS QUEUE FEED */}
           <EnterView index={2} className="px-4 tablet:px-6 pt-2">

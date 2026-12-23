@@ -19,16 +19,21 @@ const getEncryptionKey = () => {
 };
 
 /**
- * Derives a 32-byte key for AES-256-GCM vault from VAULT_ENCRYPTION_KEY.
- * Strictly uses process.env.VAULT_ENCRYPTION_KEY (with safe fallbacks).
+ * Derives a 32-byte key for the AES-256-GCM vault from VAULT_ENCRYPTION_KEY only: there is deliberately no
+ * fallback to the general encryption key, so a leak of one key never exposes vault data.
+ * With an orgId the key is further derived per community (HKDF), so a key recovered for one community
+ * cannot decrypt another's data.
+ * @param {string} [orgId]
  * @returns {Buffer} 32-byte key buffer
  */
-const getVaultEncryptionKey = () => {
-  const rawKey = process.env.VAULT_ENCRYPTION_KEY || config.vaultEncryptionKey || config.encryptionKey;
+const getVaultEncryptionKey = (orgId) => {
+  const rawKey = process.env.VAULT_ENCRYPTION_KEY || config.vaultEncryptionKey;
   if (!rawKey) {
     throw new Error('VAULT_ENCRYPTION_KEY is required but not defined in environment');
   }
-  return crypto.createHash('sha256').update(rawKey).digest();
+  const master = crypto.createHash('sha256').update(rawKey).digest();
+  if (!orgId) return master;
+  return Buffer.from(crypto.hkdfSync('sha256', master, String(orgId), 'nahom-vault-v2', 32));
 };
 
 /**
@@ -88,12 +93,12 @@ export const decrypt = (encryptedText, ivHex, authTagHex = null) => {
  * @param {string} text - Plain text to encrypt
  * @returns {object} { encryptedValue, iv, authTag }
  */
-export const encryptGCM = (text) => {
+export const encryptGCM = (text, orgId = null) => {
   if (!text) {
     throw new Error('Text to encrypt cannot be empty');
   }
 
-  const key = getVaultEncryptionKey();
+  const key = getVaultEncryptionKey(orgId);
   const iv = crypto.randomBytes(GCM_IV_LENGTH);
   const cipher = crypto.createCipheriv(GCM_ALGORITHM, key, iv);
 
@@ -116,12 +121,12 @@ export const encryptGCM = (text) => {
  * @param {string} authTagHex - Hex-encoded Auth Tag (16 bytes)
  * @returns {string} Plain text decrypted string
  */
-export const decryptGCM = (encryptedText, ivHex, authTagHex) => {
+export const decryptGCM = (encryptedText, ivHex, authTagHex, orgId = null) => {
   if (!encryptedText || !ivHex || !authTagHex) {
     throw new Error('Encrypted text, IV, and authTag are required for GCM decryption');
   }
 
-  const key = getVaultEncryptionKey();
+  const key = getVaultEncryptionKey(orgId);
   const iv = Buffer.from(ivHex, 'hex');
   const authTag = Buffer.from(authTagHex, 'hex');
 

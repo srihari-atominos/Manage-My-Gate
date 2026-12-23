@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Image, useWindowDimensions } from 'react-native';
+import { View, Image, useWindowDimensions, Platform, Vibration } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/button';
@@ -73,6 +73,20 @@ export const WalkInQuickDecisionModal: React.FC<WalkInQuickDecisionModalProps> =
   useEffect(() => {
     setImageError(false);
   }, [notification?.id, notification?._id, photoUrl]);
+
+  useEffect(() => {
+    if (!visible || !notification || Platform.OS === 'web') return;
+    try {
+      Vibration.vibrate([0, 650, 350], true);
+    } catch {
+      // Safe no-op on devices without vibration hardware
+    }
+    return () => {
+      try {
+        Vibration.cancel();
+      } catch {}
+    };
+  }, [visible, notification?.id, notification?._id]);
 
   if (!notification) return null;
 

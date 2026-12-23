@@ -1,3 +1,4 @@
+import { syncMulterUploadToAzure } from '../../middlewares/azureUploadSync.middleware.js';
 import { Router } from 'express';
 import invoiceController from './invoice.controller.js';
 import { validate } from '../../middlewares/validator.middleware.js';
@@ -23,6 +24,7 @@ router.post(
   '/upload-proof',
   invoiceUpload.single('proof'),
   invoiceProofSignatureValidator,
+  syncMulterUploadToAzure('invoices'),
   invoiceController.uploadProof
 );
 

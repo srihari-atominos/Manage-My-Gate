@@ -81,7 +81,9 @@ const resolveApiBaseUrl = () => {
     const isLocalBrowser = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)$/i.test(window.location.hostname);
     if (isLocalBrowser) {
       if (url && (url.includes(':5006') || url.includes('localhost') || url.includes('127.0.0.1'))) {
-        return url;
+        // The .env host is often a stale LAN IP (DHCP changes); the backend runs on the same
+        // machine that serves this page, so reuse the browser's own hostname.
+        return url.replace(/^(https?:\/\/)[^/:]+/i, `$1${window.location.hostname}`);
       }
       return `${window.location.origin}/api/v1`;
     }
@@ -199,7 +201,7 @@ export const getSocketBaseUrl = () => {
     const isLocalBrowser = /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)$/i.test(window.location.hostname);
     if (isLocalBrowser) {
       if (socketUrl && (socketUrl.includes(':5006') || socketUrl.includes('localhost') || socketUrl.includes('127.0.0.1'))) {
-        return socketUrl;
+        return socketUrl.replace(/^(https?:\/\/)[^/:]+/i, `$1${window.location.hostname}`);
       }
       return window.location.origin;
     }

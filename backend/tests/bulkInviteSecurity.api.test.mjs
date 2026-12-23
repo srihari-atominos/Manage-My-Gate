@@ -1,12 +1,17 @@
+import { startMemoryDb, stopMemoryDb } from './helpers/memoryDb.mjs';
+import { describe, it, before, after } from 'node:test';
 import request from 'supertest';
-import { assert } from 'chai';
+import { assert } from './helpers/chaiAssert.mjs';
 import mongoose from 'mongoose';
-import app from '../src/app.js';
+import app from '../index.js';
 import User from '../src/features/user/user.model.js';
 import Organization from '../src/features/organization/organization.model.js';
 import Role from '../src/features/role/role.model.js';
 import OrgMembership from '../src/features/orgMembership/orgMembership.model.js';
 import { signToken } from '../src/utils/jwt.utils.js';
+
+before(startMemoryDb);
+after(stopMemoryDb);
 
 describe('Bulk Invite Security - Phase 5.2 Hardening', () => {
   let platformAdminToken, commAdminToken, tenantToken;
@@ -16,9 +21,9 @@ describe('Bulk Invite Security - Phase 5.2 Hardening', () => {
 
   before(async () => {
     // 1. Setup mock users
-    platformUser = await User.create({ name: 'Platform Admin', email: 'plat@test.com', status: 'Active' });
-    commUser = await User.create({ name: 'Comm Admin', email: 'comm@test.com', status: 'Active' });
-    tenantUser = await User.create({ name: 'Tenant', email: 'tenant@test.com', status: 'Active' });
+    platformUser = await User.create({ username: 'user_bulkIn_1', name: 'Platform Admin', email: 'plat@test.com', status: 'Active' });
+    commUser = await User.create({ username: 'user_bulkIn_2', name: 'Comm Admin', email: 'comm@test.com', status: 'Active' });
+    tenantUser = await User.create({ username: 'user_bulkIn_3', name: 'Tenant', email: 'tenant@test.com', status: 'Active' });
 
     // 2. Setup organizations
     const orgA = await Organization.create({ name: 'Target Org' });

@@ -305,6 +305,17 @@ export const validateNumber = (
 /**
  * Translates technical backend / Mongo / Axios errors into human-readable user messages
  */
+/**
+ * The first field problem the server reported with a 400 (e.g. "Validity end date must be after the start date").
+ * express-validator's default "Invalid value" says nothing useful, so it is skipped.
+ */
+export const firstFieldError = (error: any): { field?: string; message: string } | null => {
+  const details = error?.response?.data?.details;
+  if (!Array.isArray(details)) return null;
+  const useful = details.find((d) => d && typeof d.message === 'string' && d.message.trim() && d.message !== 'Invalid value');
+  return useful ? { field: useful.field, message: useful.message.trim() } : null;
+};
+
 export const parseBackendError = (
   error: any,
   fallbackMessage: string = 'Something went wrong. Please try again.'
@@ -378,10 +389,12 @@ export const parseBackendError = (
     };
   }
 
-  // Validation Failed 400
+  // Validation Failed 400: the server lists what is wrong with each field; show the first reason.
   if (status === 400 && rawMsg.toLowerCase().includes('validation failed')) {
+    const fieldError = firstFieldError(error);
     return {
-      userMessage: 'Please check your inputs and make sure all required fields are filled correctly.',
+      userMessage: fieldError?.message || 'Please check your inputs and make sure all required fields are filled correctly.',
+      ...(fieldError?.field ? { field: fieldError.field } : {}),
       isDuplicate: false,
     };
   }

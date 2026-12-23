@@ -86,6 +86,11 @@ const visitorLogSchema = new mongoose.Schema(
     checkOutTime: {
       type: Date,
     },
+    // When the overstay alert went out, so it is sent only once.
+    overstayAlertedAt: {
+      type: Date,
+      default: null,
+    },
     actionHistory: [
       {
         action: { type: String, enum: ['REQUESTED', 'APPROVED', 'REJECTED', 'CHECKED_IN', 'CHECKED_OUT', 'LEFT_AT_GATE'], required: true },

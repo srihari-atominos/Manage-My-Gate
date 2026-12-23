@@ -72,7 +72,7 @@ export const config = {
     secret: process.env.SESSION_SECRET,
   },
   encryptionKey: process.env.ENCRYPTION_KEY,
-  vaultEncryptionKey: process.env.VAULT_ENCRYPTION_KEY || process.env.ENCRYPTION_KEY,
+  vaultEncryptionKey: process.env.VAULT_ENCRYPTION_KEY,
 
   cors: {
     allowedOrigins: (() => {
@@ -154,7 +154,7 @@ export const config = {
     enabled: process.env.VOICE_ASSISTANT_ENABLED !== 'false',
     geminiApiKey: process.env.GEMINI_API_KEY || '',
     geminiModel: process.env.GEMINI_LIVE_MODEL || 'gemini-3.8-live',
-    geminiChatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-3.6-flash',
+    geminiChatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-3.5-flash-lite',
     fishAudioApiKey: process.env.FISH_AUDIO_API_KEY || '',
     fishAudioModel: process.env.FISH_AUDIO_MODEL || 's2.1-pro-free',
     maxDailySessions: Math.max(1, parseInt(process.env.AI_ASSISTANT_MAX_DAILY_SESSIONS || '5', 10) || 5),

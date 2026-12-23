@@ -113,3 +113,10 @@ export const checkoutRules = [
     .isLength({ max: 120 })
     .withMessage('Gate name must be at most 120 characters'),
 ];
+
+export const overstaySettingsRules = ['DELIVERY', 'CAB', 'GUEST', 'ADMIN_GUEST', 'SERVICE', 'WALK_IN'].map((key) =>
+  body(key)
+    .optional()
+    .isInt({ min: 1, max: 1440 })
+    .withMessage(`${key} must be a whole number of minutes between 1 and 1440`)
+);

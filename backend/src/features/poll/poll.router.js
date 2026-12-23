@@ -13,10 +13,11 @@ router.use(isAuthenticated);
 router.use(tenantContext);
 
 const POLL_READ_PERMISSIONS = ['polls', 'manage_notices', 'manage_polls', 'view_polls', 'active_board', 'read', 'dashboard', 'polls:read'];
-const POLL_MANAGE_PERMISSIONS = ['manage_polls', 'manage_notices', 'polls', 'create', 'update', 'delete', 'publish', 'close', 'polls:create', 'polls:update', 'polls:delete', 'polls:close'];
+// "notices:polls" is what every resident gets to see and vote in polls, so it must not manage them.
+const POLL_MANAGE_PERMISSIONS = ['manage_polls', 'manage_notices', 'create', 'update', 'delete', 'publish', 'close', 'polls:create', 'polls:update', 'polls:delete', 'polls:close'];
 const POLL_VOTE_PERMISSIONS = ['polls', 'vote_polls', 'manage_notices', 'active_board', 'read', 'vote', 'polls:vote'];
-const POLL_VIEW_VOTERS_PERMISSIONS = ['manage_polls', 'manage_notices', 'polls', 'view_voters', 'polls:view_voters'];
-const POLL_EXPORT_PERMISSIONS = ['manage_polls', 'manage_notices', 'polls', 'export', 'polls:export'];
+const POLL_VIEW_VOTERS_PERMISSIONS = ['manage_polls', 'manage_notices', 'view_voters', 'polls:view_voters'];
+const POLL_EXPORT_PERMISSIONS = ['manage_polls', 'manage_notices', 'export', 'polls:export'];
 
 // Collection endpoints
 router.post(

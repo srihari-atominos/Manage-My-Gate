@@ -276,8 +276,9 @@ export class TextToSpeechService {
       return;
     }
 
-    // 1. Attempt High-Fidelity Fish Audio Neural Synthesis first if configured
-    if (!isTestEnvironment) {
+    // 1. Attempt High-Fidelity Fish Audio Neural Synthesis first if configured.
+    // Its voices are English, so other languages go straight to the phone's own voice.
+    if (!isTestEnvironment && language.startsWith('en') && !/[\u0B80-\u0BFF]/.test(cleaned)) {
       try {
         const fishModelId = options?.fishAudioModelId || options?.voice;
         const fishRes = await synthesizeSpeechWithFishAudio({

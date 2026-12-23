@@ -1,6 +1,7 @@
 import winston from 'winston';
 import { AsyncLocalStorage } from 'async_hooks';
 import config from '../config/config.js';
+import { ErrorAlertTransport } from './errorAlert.utils.js';
 
 export const loggerStorage = new AsyncLocalStorage();
 
@@ -152,7 +153,10 @@ const logger = winston.createLogger({
       : winston.format.json()
   ),
   transports: [
-    new winston.transports.Console()
+    new winston.transports.Console(),
+    ...(process.env.ERROR_ALERT_EMAIL && config.nodeEnv !== 'test'
+      ? [new ErrorAlertTransport({ to: process.env.ERROR_ALERT_EMAIL })]
+      : []),
   ],
   exitOnError: false
 });

@@ -1,3 +1,4 @@
+import { syncMulterUploadToAzure } from '../../middlewares/azureUploadSync.middleware.js';
 import { Router } from 'express'
 import noticeController from './noticeBoard.controller.js'
 import { validate } from '../../middlewares/validator.middleware.js'
@@ -33,6 +34,7 @@ router.post(
   noticeUpload.array('images', 5),
   noticeImageSignatureValidator,
   validate(createNoticeRules),
+  syncMulterUploadToAzure('notices'),
   noticeController.create,
 )
 
@@ -89,6 +91,7 @@ router.put(
   noticeUpload.array('images', 5),
   noticeImageSignatureValidator,
   validate(updateNoticeRules),
+  syncMulterUploadToAzure('notices'),
   noticeController.update,
 )
 

@@ -1,6 +1,7 @@
 import React from 'react'
 import logger from '../../utils/logger.js'
 import config from '../../config/config.js'
+import { reportWebCrash } from '../../utils/crashReporter.js'
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -16,6 +17,7 @@ class ErrorBoundary extends React.Component {
     this.setState({ errorInfo })
     // Log crash details using the environment-aware logger
     logger.error('React Component Crash:', error, errorInfo)
+    reportWebCrash(error, { source: 'error_boundary', fatal: true })
   }
 
   handleReload = () => {

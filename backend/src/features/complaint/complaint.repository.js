@@ -449,6 +449,42 @@ const safeDiv = (numerator, denominator, fallback = 0) => {
     };
     return await Complaint.find(query).select('complaintNumber title status priority category slaDueDate createdAt assignedTechnicianName');
   }
+
+  /**
+   * Find closed/cancelled complaints older than cutoffDate that still have stored attachments.
+   */
+  async findClosedWithAttachmentsBefore(cutoffDate, limit = 200) {
+    return await Complaint.find({
+      status: { $in: ['Closed', 'Cancelled'] },
+      $or: [
+        { closedAt: { $lt: cutoffDate } },
+        { closedAt: null, updatedAt: { $lt: cutoffDate } },
+        { closedAt: { $exists: false }, updatedAt: { $lt: cutoffDate } },
+      ],
+      $and: [
+        {
+          $or: [
+            { 'attachments.0': { $exists: true } },
+            { 'timeline.attachments.0': { $exists: true } },
+          ],
+        },
+      ],
+    })
+      .select('_id attachments timeline.attachments')
+      .limit(limit)
+      .lean();
+  }
+
+  /**
+   * Clear attachment references on complaints once their files have been purged from disk.
+   */
+  async clearAttachmentsByIds(ids) {
+    if (!Array.isArray(ids) || ids.length === 0) return { modifiedCount: 0 };
+    return await Complaint.updateMany(
+      { _id: { $in: ids } },
+      { $set: { attachments: [], 'timeline.$[].attachments': [] } }
+    );
+  }
 }
 
 export default new ComplaintRepository();

@@ -33,6 +33,7 @@ import auditLogCron from './src/features/auditLog/auditLog.cron.js';
 import securityLogCron from './src/features/securityLog/securityLog.cron.js';
 import visitorPassCron from './src/features/visitorPass/visitorPass.cron.js';
 import visitorLogCron from './src/features/visitorLog/visitorLog.cron.js';
+import issueReportCron from './src/features/issueReport/issueReport.cron.js';
 import outboxWorker from './src/workers/outbox.worker.js';
 import {
   amenityHoldExpirationWorker,
@@ -55,23 +56,30 @@ const initCronJobs = () => {
     auditLogCron.init();
     securityLogCron.init();
     visitorLogCron.init();
+    issueReportCron.init();
     logger.info('Background Cron Jobs Initialized');
   }
 };
 
+const runWorkersInApi = process.env.RUN_WORKERS_IN_API !== 'false';
+
 const startServer = async () => {
   try {
-    initCronJobs();
-    outboxWorker.init();
+    if (runWorkersInApi) {
+      initCronJobs();
+      outboxWorker.init();
 
-    // Unit/integration tests drive the workers directly; the E2E suite opts in so the
-    // real in-process workers (and their socket/notification emits) run.
-    if (config.nodeEnv !== 'test' || process.env.AMENITY_WORKERS_ENABLED === 'true') {
-      amenityHoldExpirationWorker.initWorker();
-      amenityOutboxWorker.initWorker();
-      amenityReservationLifecycleWorker.initWorker();
-      amenityWaitlistWorker.initWorker();
-      logger.info('Amenity Management Background Workers Initialized');
+      // Unit/integration tests drive the workers directly; the E2E suite opts in so the
+      // real in-process workers (and their socket/notification emits) run.
+      if (config.nodeEnv !== 'test' || process.env.AMENITY_WORKERS_ENABLED === 'true') {
+        amenityHoldExpirationWorker.initWorker();
+        amenityOutboxWorker.initWorker();
+        amenityReservationLifecycleWorker.initWorker();
+        amenityWaitlistWorker.initWorker();
+        logger.info('Amenity Management Background Workers Initialized');
+      }
+    } else {
+      logger.info('RUN_WORKERS_IN_API=false: cron jobs and background workers delegated to nahom-worker.');
     }
 
     // 1. Connect the database FIRST

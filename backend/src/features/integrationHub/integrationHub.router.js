@@ -21,6 +21,16 @@ router.use(tenantContext);
 
 // ...and a specific permission. Integration credentials (payment keys, mail accounts) are the most sensitive
 // data a community holds: being a member is never enough. Community and platform admins pass by role.
+// Any signed-in member may see where to pay (masked by default); every full-number reveal is audit-logged.
+const revealLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.user?.id || req.user?._id || ipKeyGenerator(req.ip)),
+  message: { success: false, message: 'Too many requests. Please wait a few minutes and try again.' },
+});
+
 const canRead = authorizeAnyPermission(['integrations:read', 'roles:create', 'roles:update']);
 const canCreate = authorizeAnyPermission(['integrations:create']);
 const canUpdate = authorizeAnyPermission(['integrations:update']);
@@ -45,6 +55,14 @@ const verifyLimiter = rateLimit({
  *     tags: [Integration Hub]
  */
 router.get('/catalog', canRead, integrationHubController.getCatalog);
+
+router.get('/pay-by-transfer', integrationHubController.getTransferDetails);
+router.post('/pay-by-transfer/reveal', revealLimiter, integrationHubController.getTransferDetails);
+router.get('/treasurer-summary', canRead, integrationHubController.getTreasurerSummary);
+router.get('/bank-account', canRead, integrationHubController.getBankAccount);
+router.get('/payments-readiness', canRead, integrationHubController.getPaymentsReadiness);
+router.get('/settlements', canRead, integrationHubController.getSettlements);
+router.get('/settlements/reconcile', canRead, verifyLimiter, integrationHubController.reconcileSettlements);
 
 /**
  * @swagger
