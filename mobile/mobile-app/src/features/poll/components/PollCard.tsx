@@ -47,7 +47,6 @@ export function PollCard({
   const isCommunityAdmin = checkIsAdmin(currentUser);
   const canShowDetails = showViewDetails !== undefined ? showViewDetails : true;
 
-  const [submittingIndex, setSubmittingIndex] = useState<number | null>(null);
   // A poll past its deadline is closed even if the server has not flipped its status yet (or a saved copy is old).
   const isClosed = poll.status === 'Closed' || (poll.status === 'Active' && Boolean(poll.endDate) && new Date(poll.endDate).getTime() < Date.now());
   const isVoted = Boolean(poll.hasVoted);
